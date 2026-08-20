@@ -1,0 +1,558 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KERTAS KERJA BOSP 2026</title>
+  <link rel="stylesheet" href="style.css?v=49" />
+</head>
+<body>
+  <!-- Sprite ikon SVG (gaya line-art, currentColor) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M4 2v20l3-2 3 2 3-2 3 2 4-2V2H4z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M6 2h13l7 7v19a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#fff" stroke="none" d="M19 2v7h7z"/><text x="16" y="22" text-anchor="middle" fill="#fff" font-size="6.5" font-family="Arial,sans-serif" font-weight="900">PDF</text></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></symbol>
+    <symbol id="i-filesearch" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.5 16.5 16 19"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 11.5 11 13.5 15 9.5"/></symbol>
+    <symbol id="i-emblem" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M6.5 8.6c1.8 0 3.7.7 5.5 2 1.8-1.3 3.7-2 5.5-2v6.9c-1.8 0-3.7.7-5.5 2-1.8-1.3-3.7-2-5.5-2z"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></symbol>
+
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-login" viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+    <symbol id="i-google" viewBox="0 0 48 48">
+      <path fill="#EA4335" stroke="none" d="M24 9.5c3.54 0 4.71 1.22 6.07 2.48l4.53-4.53C31.83 4.74 28.31 3 24 3 14.86 3 7.33 8.35 4.02 16.08l5.22 4.05C10.5 14.54 16.63 9.5 24 9.5z"/>
+      <path fill="#4285F4" stroke="none" d="M44.5 24c0-1.55-.23-3.04-.67-4.45H24v9.11h11.5c-.5 2.68-2.01 4.96-4.28 6.47l5.22 4.05C39.49 35.21 44.5 30.06 44.5 24z"/>
+      <path fill="#FBBC05" stroke="none" d="M10.24 28.13c-.49-1.46-.77-3.01-.77-4.63s.28-3.17.77-4.63l-5.22-4.05C3.31 17.51 2.25 20.64 2.25 24s1.06 6.49 2.77 9.13l5.22-4.05z"/>
+      <path fill="#34A853" stroke="none" d="M24 44.5c6.52 0 12.01-2.14 16.01-5.8l-5.22-4.05c-2.14 1.43-4.88 2.27-7.79 2.27-7.37 0-13.5-5.04-15.74-11.83l-5.22 4.05C7.33 39.65 14.86 45 24 44.5z"/>
+    </symbol>
+  </svg>
+
+  <div id="login-screen" class="login-screen">
+    <div class="decor-dots dot-tl"></div>
+    <div class="decor-dots dot-br"></div>
+    <div class="decor-wave wave-bl"></div>
+
+    <div class="login-landing">
+      <section class="login-hero">
+        <div class="login-hero-brand">
+          <img src="icons/logo.png?v=1" class="login-hero-logo" alt="Logo BOSP" />
+          <div>
+            <div class="login-hero-kicker">SISTEM ADMINISTRASI</div>
+            <div class="login-hero-title">KEUANGAN SEKOLAH</div>
+            <p>Kelola keuangan sekolah dengan sistem<br />terintegrasi, aman, akurat, dan transparan<br />dalam satu platform.</p>
+          </div>
+        </div>
+        
+        <div class="login-benefits">
+          <div class="benefit-card">
+            <div class="benefit-ico-wrap chip-blue"><svg class="ico"><use href="#i-shield"/></svg></div>
+            <div><b>Aman</b><span>Sistem terjamin keamanannya</span></div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-ico-wrap chip-blue"><svg class="ico"><use href="#i-chart"/></svg></div>
+            <div><b>Akuntabel</b><span>Laporan transparan dan akurat</span></div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-ico-wrap chip-blue"><svg class="ico"><use href="#i-clock"/></svg></div>
+            <div><b>Efisien</b><span>Kelola data dengan lebih mudah</span></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="login-card-container">
+        <div class="login-card">
+          <div class="login-card-header">
+            <img src="icons/logo.png?v=1" class="login-card-logo" alt="Logo" />
+            <h1 class="login-card-title">Selamat Datang</h1>
+            <p class="login-card-subtitle">Silakan masuk untuk melanjutkan ke sistem</p>
+          </div>
+          
+          <form id="login-form" class="login-form">
+            <div class="form-group">
+              <label for="login-username">Username</label>
+              <div class="input-with-icon">
+                <svg class="input-ico"><use href="#i-user"/></svg>
+                <input id="login-username" name="username" autocomplete="username" placeholder="Masukkan username" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <div class="input-with-icon">
+                <svg class="input-ico"><use href="#i-lock"/></svg>
+                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+                <button type="button" class="pass-toggle" id="toggle-password">
+                  <svg class="ico-sm"><use href="#i-eye"/></svg>
+                </button>
+              </div>
+            </div>
+            
+            <div class="form-options">
+              <label class="checkbox-label">
+                <input type="checkbox" name="remember" /> Ingat saya
+              </label>
+              <a href="#" class="forgot-link">Lupa password?</a>
+            </div>
+
+            <button class="login-submit" type="submit">
+              <svg class="btn-ico"><use href="#i-login"/></svg> Masuk
+            </button>
+            
+            <div class="login-divider"><span>atau masuk dengan</span></div>
+            
+            <button class="btn-google" type="button">
+              <svg class="btn-ico"><use href="#i-google"/></svg> Login dengan Google
+            </button>
+
+            <div id="login-message" class="login-message hidden" role="alert"></div>
+          </form>
+          
+          <div class="login-card-footer">
+            Belum punya akun? <button id="show-register" class="link-btn" type="button">Hubungi administrator</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="register-form" class="verification-container hidden" novalidate>
+        <div class="verif-header">
+          <div class="verif-title-block">
+            <div class="verif-brand-title">
+              <img src="/ref-assets/LOGO.png" class="verif-header-logo" alt="Logo" />
+              <div>
+                <h1>Verifikasi Daftar Sekolah</h1>
+                <p>Lengkapi dan verifikasi data sekolah sebelum dapat mengelola Dana BOS</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verif-main">
+          <!-- Kolom kiri: Identitas Sekolah → hasil NPSN → Data Sekolah -->
+          <div class="verif-col-left">
+            <div class="verif-card verif-identity-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></div>
+                  <div class="verif-identity-heading-copy">
+                   <div class="verif-identity-title-row">
+                     <div class="verif-section-title">Identitas Sekolah</div>
+                   </div>
+                   <p class="verif-section-sub">Masukkan Nomor Pokok Sekolah Nasional (NPSN) untuk memverifikasi data sekolah.</p>
+                 </div>
+                 <span id="npsn-status-slot" class="npsn-status-slot hidden" role="status" aria-live="polite">
+                   <img alt="" />
+                 </span>
+               </div>
+               <div class="input-action-row">
+                 <div class="form-group flex-1">
+                   <label>NPSN <span class="required-mark">*</span> <span id="npsn-status-text"></span></label>
+                   <div class="input-action-group">
+                     <input id="register-npsn" inputmode="numeric" placeholder="Masukkan NPSN" />
+                     <button id="verify-school" class="btn-blue-action" type="button">Cek Data</button>
+                     <button id="btn-back-register" class="btn-danger-action" type="button">Batal</button>
+                   </div>
+                 </div>
+               </div>
+              <div class="info-alert-inline">
+                <img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Peringatan" class="verif-status-img" />
+                Pastikan NPSN yang dimasukkan sesuai dengan data sekolah.
+              </div>
+            </div>
+            <div id="school-preview" class="school-preview hidden"></div>
+            <div id="verify-message" class="login-message hidden" role="alert"></div>
+
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-emblem"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Data Sekolah</div>
+                  <p class="verif-section-sub">Data NPSN dan Nama Sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="verif-data-fields">
+                <div class="form-group">
+                  <label for="v-npsn">NPSN</label>
+                  <input id="v-npsn" readonly value="-" />
+                </div>
+                <div class="form-group">
+                  <label for="v-nama">Nama Sekolah</label>
+                  <input id="v-nama" readonly value="-" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom tengah: Kepala Sekolah → Bendahara Sekolah (dapat diedit) -->
+          <div class="verif-col-mid">
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-user"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Kepala Sekolah</div>
+                  <p class="verif-section-sub">Data kepala sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nama Kepala Sekolah</label>
+                <input id="v-kepala" placeholder="-" />
+              </div>
+              <div class="form-group">
+                <label>NIP Kepala Sekolah</label>
+                <input id="v-nip-kepala" placeholder="-" />
+              </div>
+            </div>
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-file"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Bendahara Sekolah</div>
+                  <p class="verif-section-sub">Data bendahara sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nama Bendahara</label>
+                <input id="v-bendahara" placeholder="-" />
+              </div>
+              <div class="form-group">
+                <label>NIP Bendahara</label>
+                <input id="v-nip-bendahara" placeholder="-" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom kanan: panel logo → Akun Pendaftaran -->
+          <div class="verif-col-right">
+            <div class="verif-deco-panel">
+              <img src="/ref-assets/LOGO.png" class="verif-logo" alt="Logo" />
+            </div>
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Akun Pendaftaran</div>
+                  <p class="verif-section-sub">Email & password untuk masuk ke aplikasi.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="v-email">Email / Username</label>
+                <input id="v-email" autocomplete="username" placeholder="Email atau username sekolah" />
+              </div>
+              <div class="form-group">
+                <label for="v-password">Password (acak & dapat diedit)</label>
+                <input id="v-password" type="text" autocomplete="new-password" placeholder="Password minimal 6 karakter" />
+              </div>
+              <div id="register-message" class="login-message hidden" role="alert"></div>
+            </div>
+            <div class="verif-card verif-note-card">
+              <div class="verif-note-content">
+                <div class="icb-title"><img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Catatan" class="verif-status-img" /> Catatan</div>
+                <p>Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.</p>
+              </div>
+              <button id="btn-submit-register" class="btn-save-action" type="button">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </div>
+    <div class="global-footer">© 2026 Sistem Informasi Dana BOS. Semua hak dilindungi.</div>
+  </div>
+
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Sidebar full-height (kiri) -->
+    <aside class="sidebar">
+      <div class="side-logo">
+        <img src="icons/logo.png?v=1" class="logo-img" alt="Logo" />
+        <div class="side-logo-text">
+          <div class="side-logo-title">KERTAS KERJA BOSP 2026</div>
+          <div class="side-logo-sub" data-school>SD NEGERI SIDAMEKAR</div>
+        </div>
+      </div>
+      <div class="sidebar-label">MENU UTAMA</div>
+      <nav id="nav">
+        <button class="nav-item" data-module="arkas"><svg class="nav-ico"><use href="#i-file"/></svg>ARKAS</button>
+        <button class="nav-item active" data-module="bku"><svg class="nav-ico"><use href="#i-folder"/></svg>BKU</button>
+        <button class="nav-item" data-module="pajak"><svg class="nav-ico"><use href="#i-receipt"/></svg>PAJAK</button>
+        <button class="nav-item" data-module="rekap"><svg class="nav-ico"><use href="#i-chart"/></svg>REKAP SEMESTER</button>
+        <button class="nav-item" data-module="ro"><svg class="nav-ico"><use href="#i-clipboard"/></svg>RO</button>
+        <button class="nav-item" data-module="belanja"><svg class="nav-ico"><use href="#i-bag"/></svg>REKAP BELANJA</button>
+        <button class="nav-item" data-module="barekon"><svg class="nav-ico"><use href="#i-filesearch"/></svg>BA REKON</button>
+        <button class="nav-item" data-module="lam"><svg class="nav-ico"><use href="#i-file"/></svg>LAM BA REKON</button>
+        <button class="nav-item" data-module="sptjm"><svg class="nav-ico"><use href="#i-pencil"/></svg>SPTJM</button>
+        <button class="nav-item" data-module="bhp"><svg class="nav-ico"><use href="#i-box"/></svg>BHP</button>
+        <button class="nav-item" data-module="unduh"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>
+      </nav>
+      <div class="sidebar-settings">
+        <button class="nav-item" data-module="pengaturan"><svg class="nav-ico"><use href="#i-gear"/></svg>PENGATURAN</button>
+      </div>
+    </aside>
+
+    <!-- Kolom kanan: topbar + konten -->
+    <div class="main-col">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="doc-block">
+        <img src="icons/folder.png?v=2" class="doc-ico-img" alt="Dokumen" />
+        <div class="doc-text">
+          <b>Kertas Kerja 2026 Semester I</b>
+          <span id="brand-school" data-school>SD NEGERI SIDAMEKAR</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" title="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
+        <button class="icon-btn" title="Folder"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Folder" /></button>
+        <button class="icon-btn" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
+        <div class="account-menu-wrap">
+          <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">
+            <img src="/ref-assets/Icon%20Top%20Bar/Logo%20User..png" class="avatar avatar-image" id="avatar" alt="Akun pengguna" />
+            <svg class="chev"><use href="#i-chev"/></svg>
+          </button>
+          <div id="account-menu" class="account-menu hidden" role="menu">
+            <div class="account-menu-profile">
+              <img src="/ref-assets/Icon%20Top%20Bar/Logo%20User..png" class="account-menu-avatar avatar-image" id="account-menu-avatar" alt="Akun pengguna" />
+              <div class="account-menu-user">
+                <b id="account-menu-name">Akun sekolah</b>
+                <span id="account-menu-email">-</span>
+              </div>
+              <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
+            </div>
+            <button class="account-menu-item account-upgrade" id="account-upgrade" type="button" role="menuitem">
+              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/ChatGPT%20Image%20Aug%2018%2C%202026%2C%2011_06_29%20AM.png" alt="Upgrade to Pro" />
+              <span>Upgrade to Pro</span>
+              <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
+            </button>
+            <button class="account-menu-item account-theme-toggle" id="account-theme-toggle" type="button" role="menuitem" aria-expanded="false">
+              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Tema.png" alt="Tema" />
+              <span>Tema</span>
+              <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
+            </button>
+            <div id="theme-menu" class="theme-menu hidden" role="menu">
+               <button class="theme-menu-item" type="button" data-theme-choice="light"><img src="/ref-assets/Icon%20Mode%20User/Terang.png" alt="Terang" /><span>Terang</span></button>
+               <button class="theme-menu-item" type="button" data-theme-choice="dark"><img src="/ref-assets/Icon%20Mode%20User/Gelap.png" alt="Gelap" /><span>Gelap</span></button>
+               <button class="theme-menu-item" type="button" data-theme-choice="system"><img src="/ref-assets/Icon%20Mode%20User/PERANGKAT.png" alt="Sistem" /><span>Sistem</span></button>
+            </div>
+            <button class="account-menu-item account-logout" id="account-logout" type="button" role="menuitem">
+              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Keluar.png" alt="Keluar" />
+              <span>Keluar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Konten -->
+    <main class="content">
+
+      <!-- ===== ARKAS / BKU / BHP editor bersama ===== -->
+      <section id="panel-editor" class="panel active">
+        <div class="page-head">
+          <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
+          <p id="page-subtitle" class="period">Periode Januari s/d Juni 2026</p>
+        </div>
+
+        <div class="top-row">
+          <div class="school-info" id="school-info">
+            <div class="si-item"><span class="si-label">NPSN</span><b id="si-npsn">-</b></div>
+            <div class="si-item"><span class="si-label">Nama Sekolah</span><b id="si-nama">-</b></div>
+            <div class="si-item"><span class="si-label">Desa/Kecamatan</span><b id="si-kecamatan">-</b></div>
+            <div class="si-item"><span class="si-label">Kabupaten / Kota</span><b id="si-kabupaten">-</b></div>
+            <div class="si-item"><span class="si-label">Provinsi</span><b id="si-provinsi">-</b></div>
+            <div class="si-item"><span class="si-label">Sumber Dana</span><b id="si-sumber">-</b></div>
+          </div>
+
+          <div class="summary-col">
+            <div class="cards-row">
+              <div class="sum-card" id="card-1">
+                <img class="sum-ico asset-card-icon" src="/ref-assets/Icon%20Card/Saldo.png" alt="Saldo" />
+                <div class="sum-label" id="sum-1-label">SALDO</div>
+                <div class="sum-value" id="sum-1-value">0</div>
+              </div>
+              <div class="sum-card" id="card-2">
+                <img class="sum-ico asset-card-icon" src="/ref-assets/Icon%20Card/Penerimaan.png" alt="Penerimaan" />
+                <div class="sum-label" id="sum-2-label">PENERIMAAN</div>
+                <div class="sum-value" id="sum-2-value">0</div>
+              </div>
+            </div>
+            <div class="import-box" id="import-box">
+              <img class="pdf-icon asset-card-icon" src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt="PDF" />
+              <div class="import-info">
+                <div class="import-file" id="import-file">Belum ada file PDF</div>
+                <div class="import-hint" id="import-hint">Unggah file PDF BKU atau BHP</div>
+              </div>
+              <button class="btn-ghost" id="btn-upload">Ganti PDF</button>
+              <input type="file" id="file-input" accept=".pdf,application/pdf" hidden />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <span id="table-title">Data BKU</span>
+              <span class="row-count" id="row-count">0 baris</span>
+            </div>
+            <div class="toolbar-right">
+              <button class="btn-outline" id="btn-add-row"><svg class="ico"><use href="#i-plus"/></svg>Tambah Baris</button>
+              <button class="btn-green" id="btn-excel"><svg class="ico"><use href="#i-file"/></svg>Unduh Excel</button>
+              <button class="btn-blue" id="btn-pdf"><svg class="ico"><use href="#i-file"/></svg>Unduh PDF</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="data-table">
+              <thead id="table-head"></thead>
+              <tbody id="table-body"></tbody>
+            </table>
+            <div id="empty-note" class="empty-note">Belum ada data. Upload file PDF untuk memetakan baris secara otomatis.</div>
+          </div>
+          <div class="table-footer" id="table-footer">
+            <span id="page-info">Menampilkan 1 - 0 dari 0 baris</span>
+            <div class="pager" id="pager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Viewer sheet (PAJAK, RO, REKAP, ...) ===== -->
+      <section id="panel-view" class="panel">
+        <div class="page-head viewer-page-head">
+          <div class="viewer-title-row">
+            <h2 id="view-title">Sheet</h2>
+            <input type="text" id="view-search" class="search-input hidden" placeholder="Cari kecamatan / nama sekolah..." />
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-wrap wide" id="view-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ===== Pengaturan ===== -->
+      <section id="panel-settings" class="panel">
+        <div class="page-head">
+          <h2>PENGATURAN</h2>
+          <p class="period">Kelola referensi &amp; master data - perubahan tersimpan ke template (formula tetap utuh)</p>
+        </div>
+
+        <div class="settings-meta">
+          <div class="sum-card"><div class="sum-label">Kode Saldo Awal (BKU)</div><div class="sum-value" id="set-saldokode">-</div></div>
+          <div class="sum-card"><div class="sum-label">Kode Penerimaan (BKU)</div><div class="sum-value" id="set-penerimaankode">-</div></div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-stab="kode"><span id="stab-kode-count">KODE REKENING</span></button>
+          <button class="tab" data-stab="sekolah">DAFTAR SEKOLAH</button>
+        </div>
+
+        <div id="stab-kode" class="spanel active">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left"><span>Referensi Rekening Belanja</span></div>
+              <div class="toolbar-right">
+                <button class="link-add" id="kr-add"><svg class="ico"><use href="#i-plus"/></svg>Tambah Kode</button>
+                <button class="btn-green" id="kr-save">Simpan Perubahan</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="editable" id="kr-table">
+                <thead><tr><th>KODE REKENING</th><th>RINCIAN OBJEK</th><th>BLOK BELANJA</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="stab-sekolah" class="spanel">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left">
+                <input type="text" id="ds-search" class="search-input" placeholder="Cari NPSN / nama sekolah..." />
+              </div>
+              <div class="toolbar-right">
+                <button class="btn-green" id="ds-save">Simpan Perubahan</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="editable" id="ds-table">
+                <thead><tr><th>NO</th><th>NPSN</th><th>Nama Sekolah</th><th>Status</th><th>Alamat</th><th>Kecamatan</th><th>Pagu</th><th>Salur Tahap I</th><th>B. Modal</th><th>No Rekening</th><th>Nama Rekening</th><th>Kepala Sekolah</th><th>NIP Kepala Sekolah</th><th>Bendahara</th><th>NIP Bendahara</th><th>AKUN SEKOLAH</th><th>PASSWORD</th><th>ROLE / LEVEL</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ===== Unduh ===== -->
+      <section id="panel-unduh" class="panel">
+        <div class="page-head">
+          <h2>UNDUH</h2>
+          <p class="period">Ekspor hasil kerja</p>
+        </div>
+        <div class="download-grid">
+          <div class="sum-card dl-card">
+            <div class="dl-ico"><svg class="ico"><use href="#i-file"/></svg></div>
+            <div class="sum-label">Excel BKU &amp; BHP</div>
+            <p class="dl-desc">Data BKU/BHP sesuai format template (ringkas, cepat)</p>
+            <button class="btn-green" id="dl-excel">Unduh Excel</button>
+          </div>
+          <div class="sum-card dl-card">
+            <div class="dl-ico"><svg class="ico"><use href="#i-file"/></svg></div>
+            <div class="sum-label">PDF BKU &amp; BHP</div>
+            <p class="dl-desc">Render rapi untuk dicetak</p>
+            <button class="btn-blue" id="dl-pdf">Unduh PDF</button>
+          </div>
+          <div class="sum-card dl-card">
+            <div class="dl-ico"><svg class="ico"><use href="#i-download"/></svg></div>
+            <div class="sum-label">Template Lengkap (Semua Sheet)</div>
+            <p class="dl-desc">Seluruh sheet + formula utuh, diisi data BKU/BHP &amp; pengaturan admin</p>
+            <button class="btn-green" id="dl-full">Unduh Template Lengkap</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+    </main>
+    </div>
+  </div>
+
+  <script src="app.js?v=46"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

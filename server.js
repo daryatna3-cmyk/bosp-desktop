@@ -1,0 +1,620 @@
+/**
+ * server.js — Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP)
+ * Berjalan di: http://localhost:3000
+ */
+'use strict';
+
+require('dotenv').config();
+const crypto = require('crypto');
+const { promisify } = require('util');
+const scryptAsync = promisify(crypto.scrypt);
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+const { execFile } = require('child_process');
+const express = require('express');
+const multer = require('multer');
+const passport = require('passport');
+const GoogleStrategy = require('passport-google-oauth20').Strategy;
+const { parsePdf, parseArkasPdf } = require('./lib/parser');
+const { exportExcel, exportPdf } = require('./lib/exporter');
+
+const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
+const { compute: computeEngine } = require('./lib/engine');
+const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
+const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
+
+// Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
+const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
+const sessions = new Map();
+const SESSION_COOKIE = 'bosp_session';
+const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+let lastPayload = null;   // hasil upload PDF terakhir (meta/bku/bhp)
+let engineCache = null;   // { payloadKey, overrides }
+
+// file kerja admin (persisten): inisialisasi dari template asli jika belum ada
+if (!fs.existsSync(CURRENT_XLSX)) {
+  try { fs.copyFileSync(TEMPLATE_SRC, CURRENT_XLSX); } catch (e) { /* abaikan */ }
+}
+
+const viewFile = (name) => {
+  if (name === 'DAFTAR SEKOLAH' || name === 'KODE REKENING') {
+    return fs.existsSync(CURRENT_XLSX) ? CURRENT_XLSX : TEMPLATE_SRC;
+  }
+  return TEMPLATE_SRC;
+};
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+/* ===== Login dengan Google (OAuth 2.0) — opsional =====
+ * Aktif hanya jika GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET diisi di .env.
+ * Email Google harus cocok dengan kolom "AKUN SEKOLAH" (kolom P) di DAFTAR SEKOLAH.
+ */
+const GOOGLE_CLIENT_ID = (process.env.GOOGLE_CLIENT_ID || '').trim();
+const GOOGLE_CLIENT_SECRET = (process.env.GOOGLE_CLIENT_SECRET || '').trim();
+const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
+const googleConfigured = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
+// Sesi pendaftaran Google yang belum selesai (menunggu verifikasi sekolah), TTL 10 menit
+const pendingGoogle = new Map(); // token → { email, createdAt }
+const PENDING_COOKIE = 'bosp_google_pending';
+const PENDING_TTL_MS = 10 * 60 * 1000;
+function getPendingGoogle(req) {
+  const token = readCookies(req)[PENDING_COOKIE];
+  if (!token) return null;
+  const p = pendingGoogle.get(token);
+  if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) {
+    if (p) pendingGoogle.delete(token);
+    return null;
+  }
+  return { token, email: p.email };
+}
+function clearPendingCookie(res) {
+  res.setHeader('Set-Cookie', `${PENDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+}
+
+app.use(express.static(path.join(__dirname, 'public')));
+// Asset autentikasi lokal dari sample/ref, tidak bergantung CDN eksternal.
+app.use('/ref-assets', express.static(path.join(__dirname, 'sample', 'ref')));
+app.use(express.json({ limit: '25mb' }));
+
+function cleanAuthValue(value) {
+  return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID');
+}
+function isPasswordHash(value) {
+  return /^scrypt\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/.test(String(value || ''));
+}
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const derivedKey = await scryptAsync(String(password), salt, 64, { N: 16384, r: 8, p: 1 });
+  return `scrypt$${salt.toString('base64url')}$${Buffer.from(derivedKey).toString('base64url')}`;
+}
+async function verifyPassword(password, storedValue) {
+  const stored = String(storedValue || '');
+  if (isPasswordHash(stored)) {
+    const [, saltEncoded, keyEncoded] = stored.split('$');
+    try {
+      const salt = Buffer.from(saltEncoded, 'base64url');
+      const expected = Buffer.from(keyEncoded, 'base64url');
+      const actual = Buffer.from(await scryptAsync(String(password), salt, expected.length, { N: 16384, r: 8, p: 1 }));
+      return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+    } catch (_) {
+      return false;
+    }
+  }
+  // Kompatibilitas satu kali untuk akun lama. Akun akan di-hash setelah login sukses.
+  const actual = Buffer.from(String(password).trim());
+  const expected = Buffer.from(stored);
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+function validatePdfSchool(req, meta) {
+  const session = getSession(req);
+  const pdfNpsn = cleanAuthValue(meta && meta.npsn);
+  const pdfName = cleanAuthValue(meta && meta.namaSekolah);
+  const userNpsn = cleanAuthValue(session && session.user && session.user.npsn);
+  const userName = cleanAuthValue(session && session.user && session.user.namaSekolah);
+  if (!pdfNpsn || !pdfName) {
+    const error = new Error('PDF ditolak: NPSN dan Nama Sekolah tidak terbaca dari isi PDF.');
+    error.code = 'PDF_IDENTITY_MISSING';
+    error.status = 422;
+    throw error;
+  }
+  if (!userNpsn || !userName || pdfNpsn !== userNpsn || pdfName !== userName) {
+    const error = new Error('PDF ditolak: NPSN dan Nama Sekolah tidak sesuai dengan sekolah yang sedang login.');
+    error.code = 'PDF_SCHOOL_MISMATCH';
+    error.status = 403;
+    throw error;
+  }
+  return session.user;
+}
+function readCookies(req) {
+  const raw = String(req.headers.cookie || '');
+  return Object.fromEntries(raw.split(';').map(x => x.trim().split('=')) .filter(x => x.length === 2).map(([k, v]) => [k, decodeURIComponent(v)]));
+}
+function getSession(req) {
+  const token = readCookies(req)[SESSION_COOKIE];
+  if (!token) return null;
+  const session = sessions.get(token);
+  if (!session || session.expiresAt < Date.now()) { if (session) sessions.delete(token); return null; }
+  session.expiresAt = Date.now() + SESSION_TTL_MS;
+  return session;
+}
+function setSession(res, user) {
+  const token = require('crypto').randomBytes(32).toString('hex');
+  sessions.set(token, { user, expiresAt: Date.now() + SESSION_TTL_MS });
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`);
+}
+function clearSession(req, res) {
+  const token = readCookies(req)[SESSION_COOKIE];
+  if (token) sessions.delete(token);
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+}
+async function getSchoolRows() {
+  const data = await viewSheet('DAFTAR SEKOLAH', 1500, null, viewFile('DAFTAR SEKOLAH'));
+  return data.rows || [];
+}
+function cellsObject(row) {
+  return Object.fromEntries((row.cells || []).map(c => [c.c, c.v]));
+}
+function userFromRow(row, cells) {
+  return {
+    npsn: String(cells.B || '').trim(),
+    namaSekolah: String(cells.C || '').trim(),
+    username: String(cells.P || '').trim(),
+    role: String(cells.R || 'USER').trim() || 'USER',
+    row: row.r
+  };
+}
+async function findSchoolByNpsn(npsn) {
+  const wantedNpsn = cleanAuthValue(npsn);
+  if (!wantedNpsn) return null;
+  const row = (await getSchoolRows()).find(r => cleanAuthValue(cellsObject(r).B) === wantedNpsn);
+  if (!row) return null;
+  const cells = cellsObject(row);
+  return { row, cells, user: userFromRow(row, cells), registered: Boolean(String(cells.P || '').trim() && String(cells.Q || '').trim()) };
+}
+async function findSchoolByIdentity(npsn, schoolName) {
+  const wantedNpsn = cleanAuthValue(npsn);
+  const wantedName = cleanAuthValue(schoolName);
+  const row = (await getSchoolRows()).find(r => {
+    const cells = cellsObject(r);
+    return cleanAuthValue(cells.B) === wantedNpsn && cleanAuthValue(cells.C) === wantedName;
+  });
+  if (!row) return null;
+  const cells = cellsObject(row);
+  return { row, cells, user: userFromRow(row, cells), registered: Boolean(String(cells.P || '').trim() && String(cells.Q || '').trim()) };
+}
+async function findUserByCredentials(username, password) {
+  const wantedUser = cleanAuthValue(username);
+  const wantedPassword = String(password == null ? '' : password).trim();
+  const rows = await getSchoolRows();
+  for (const row of rows) {
+    const cells = cellsObject(row);
+    if (cleanAuthValue(cells.P) !== wantedUser) continue;
+    const storedPassword = String(cells.Q == null ? '' : cells.Q).trim();
+    if (!await verifyPassword(wantedPassword, storedPassword)) return null;
+    if (storedPassword && !isPasswordHash(storedPassword)) {
+      // Migrasi transparan: plaintext lama diubah menjadi hash setelah login valid.
+      await applyEdits('DAFTAR SEKOLAH', { ['Q' + row.r]: await hashPassword(wantedPassword) }, [], CURRENT_XLSX, CURRENT_XLSX);
+    }
+    return userFromRow(row, cells);
+  }
+  return null;
+}
+async function findUserByEmail(email) {
+  const wanted = cleanAuthValue(email);
+  if (!wanted) return null;
+  const row = (await getSchoolRows()).find(r => {
+    const cells = cellsObject(r);
+    return cleanAuthValue(cells.P) === wanted; // kolom P = AKUN SEKOLAH (bisa berupa email)
+  });
+  return row ? userFromRow(row, cellsObject(row)) : null;
+}
+app.get('/api/auth/me', (req, res) => {
+  const session = getSession(req);
+  if (!session) return res.status(401).json({ authenticated: false });
+  res.json({ authenticated: true, user: session.user });
+});
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { username, password } = req.body || {};
+    if (!username || !password) return res.status(400).json({ error: 'Username dan Password wajib diisi.' });
+    const user = await findUserByCredentials(username, password);
+    if (!user) return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
+    setSession(res, user);
+    res.json({ authenticated: true, user });
+  } catch (e) {
+    console.error('[auth/login]', e);
+    res.status(500).json({ error: 'Login gagal: ' + e.message });
+  }
+});
+app.post('/api/auth/verify-school', async (req, res) => {
+  try {
+    const { npsn, namaSekolah } = req.body || {};
+    if (!npsn) return res.status(400).json({ error: 'NPSN wajib diisi.' });
+    // Cari berdasarkan NPSN saja; nama sekolah opsional (jika dikirim, dicocokkan juga)
+    const found = namaSekolah ? await findSchoolByIdentity(npsn, namaSekolah) : await findSchoolByNpsn(npsn);
+    if (!found) return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
+    const c = found.cells;
+    res.json({
+      verified: true,
+      registered: found.registered,
+      school: {
+        no: c.A || '', npsn: c.B || '', namaSekolah: c.C || '', status: c.D || '',
+        alamat: c.E || '', kecamatan: c.F || '', kepalaSekolah: c.L || '',
+        nipKepala: c.M || '', bendahara: c.N || '', nipBendahara: c.O || '', row: found.row.r
+      }
+    });
+  } catch (e) {
+    console.error('[auth/verify-school]', e);
+    res.status(500).json({ error: 'Verifikasi gagal: ' + e.message });
+  }
+});
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const { npsn, namaSekolah, username, password, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    if (!npsn || !namaSekolah || !username || !password) return res.status(400).json({ error: 'NPSN, Nama Sekolah, Username, dan Password wajib diisi.' });
+    if (String(password).trim().length < 6) return res.status(400).json({ error: 'Password minimal 6 karakter.' });
+    const found = await findSchoolByIdentity(npsn, namaSekolah);
+    if (!found) return res.status(404).json({ error: 'Data sekolah belum terverifikasi.' });
+    if (found.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
+    const rows = await getSchoolRows();
+    const duplicate = rows.some(r => cleanAuthValue(cellsObject(r).P) === cleanAuthValue(username));
+    if (duplicate) return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.' });
+    // Tulis akun + data kepala/bendahara (jika diubah saat verifikasi)
+    const cells = {
+      ['P' + found.row.r]: String(username).trim(),
+      ['Q' + found.row.r]: await hashPassword(String(password).trim()),
+      ['R' + found.row.r]: 'USER'
+    };
+    if (kepalaSekolah != null) cells['L' + found.row.r] = String(kepalaSekolah).trim();
+    if (nipKepala != null) cells['M' + found.row.r] = String(nipKepala).trim();
+    if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
+    if (nipBendahara != null) cells['O' + found.row.r] = String(nipBendahara).trim();
+    await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
+    const user = { ...found.user, username: String(username).trim(), role: 'USER' };
+    setSession(res, user);
+    res.json({ registered: true, authenticated: true, user });
+  } catch (e) {
+    console.error('[auth/register]', e);
+    res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
+  }
+});
+app.post('/api/auth/logout', (req, res) => { clearSession(req, res); res.json({ ok: true }); });
+app.get('/api/auth/google-status', (req, res) => {
+  const session = getSession(req);
+  res.json({ configured: googleConfigured, authenticated: Boolean(session), user: session ? session.user : null });
+});
+/* Email Google yang menunggu verifikasi sekolah (sesi pendaftaran) */
+app.get('/api/auth/google-pending', (req, res) => {
+  const p = getPendingGoogle(req);
+  res.json(p ? { pending: true, email: p.email } : { pending: false });
+});
+/* Selesaikan pendaftaran Google: verifikasi sekolah lalu simpan email ke DAFTAR SEKOLAH */
+app.post('/api/auth/google-register', async (req, res) => {
+  try {
+    const p = getPendingGoogle(req);
+    if (!p) return res.status(400).json({ error: 'Sesi pendaftaran Google berakhir. Silakan ulangi dari tombol "Login dengan Google".', code: 'GOOGLE_PENDING_EXPIRED' });
+    const { npsn, namaSekolah, username, password: userPassword, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    if (!npsn || !namaSekolah) return res.status(400).json({ error: 'NPSN dan Nama Sekolah wajib diisi.' });
+    const found = await findSchoolByIdentity(npsn, namaSekolah);
+    if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan. Periksa NPSN dan Nama Sekolah.' });
+    // Email yang dipakai = isian user (bisa diedit di form) atau email Google dari sesi pendaftaran
+    const wantEmail = String(username || '').trim() || p.email;
+    const currentAkun = String(found.cells.P || '').trim();
+    if (currentAkun && currentAkun.toLowerCase() !== wantEmail.toLowerCase()) {
+      return res.status(409).json({ error: 'Sekolah ini sudah memiliki akun dengan email lain. Gunakan email tersebut saat login, atau hubungi administrator.', akunEmail: currentAkun });
+    }
+    let password = String(userPassword || '').trim() || null;
+    const cells = {};
+    if (!currentAkun) {
+      password = password || crypto.randomBytes(12).toString('base64url');
+      cells['P' + found.row.r] = wantEmail;
+      cells['Q' + found.row.r] = await hashPassword(password);
+      cells['R' + found.row.r] = 'USER';
+    }
+    // Data kepala/bendahara (jika diubah saat verifikasi tahap 2/3)
+    if (kepalaSekolah != null) cells['L' + found.row.r] = String(kepalaSekolah).trim();
+    if (nipKepala != null) cells['M' + found.row.r] = String(nipKepala).trim();
+    if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
+    if (nipBendahara != null) cells['O' + found.row.r] = String(nipBendahara).trim();
+    if (Object.keys(cells).length) await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
+    const user = { ...found.user, username: wantEmail, role: 'USER', provider: 'google', googleEmail: wantEmail };
+    setSession(res, user);
+    clearPendingCookie(res);
+    pendingGoogle.delete(p.token);
+    res.json({ registered: true, authenticated: true, user, password });
+  } catch (e) {
+    console.error('[auth/google-register]', e);
+    res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
+  }
+});
+/* Batalkan sesi pendaftaran Google */
+app.post('/api/auth/google-cancel', (req, res) => {
+  const p = getPendingGoogle(req);
+  if (p) pendingGoogle.delete(p.token);
+  clearPendingCookie(res);
+  res.json({ ok: true });
+});
+function requireAuth(req, res, next) {
+  const PUBLIC_AUTH = ['/auth/me', '/auth/login', '/auth/logout', '/auth/google-status', '/auth/google-pending', '/auth/google-register', '/auth/google-cancel'];
+  if (PUBLIC_AUTH.includes(req.path)) return next();
+  if (getSession(req)) return next();
+  res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+}
+app.use('/api', requireAuth);
+
+/* ===== Alur OAuth Google (hanya aktif jika dikonfigurasi di .env) =====
+ * Google dipakai sebagai jalur PENDAFTARAN akun sekolah:
+ *  - email Google yang sudah cocok dengan kolom AKUN SEKOLAH → langsung masuk
+ *  - email Google baru → sesi pendaftaran (pending) → verifikasi sekolah di frontend
+ *    → email otomatis disimpan ke kolom AKUN SEKOLAH (P) di DAFTAR SEKOLAH
+ */
+if (googleConfigured) {
+  passport.use(new GoogleStrategy({
+    clientID: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    callbackURL: BASE_URL + '/auth/google/callback'
+  }, async (accessToken, refreshToken, profile, done) => {
+    try {
+      const email = String((profile.emails || []).find(e => e && e.value && e.value.includes('@'))?.value || '').trim();
+      if (!email) return done(null, false, { message: 'NO_EMAIL' });
+      const existingUser = await findUserByEmail(email);
+      done(null, { email, existingUser });
+    } catch (e) {
+      console.error('[auth/google]', e);
+      done(e);
+    }
+  }));
+
+  // Mulai pendaftaran: redirect ke halaman pilih akun Google
+  app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
+
+  // Callback setelah user memilih & menyetujui akun Google
+  app.get('/auth/google/callback',
+    passport.authenticate('google', { session: false, failureRedirect: '/?login=google-fail' }),
+    (req, res) => {
+      const { email, existingUser } = req.user;
+      if (existingUser) {
+        // Email sudah menjadi akun sekolah → langsung masuk
+        setSession(res, { ...existingUser, provider: 'google', googleEmail: email });
+        return res.redirect('/?login=google-ok');
+      }
+      // Email baru → simpan sesi pendaftaran, arahkan ke verifikasi sekolah
+      const token = require('crypto').randomBytes(24).toString('hex');
+      pendingGoogle.set(token, { email, createdAt: Date.now() });
+      res.setHeader('Set-Cookie', `${PENDING_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
+      res.redirect('/?register=google');
+    });
+}
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 30 * 1024 * 1024 }
+});
+
+/* Upload PDF → mapping otomatis ke kolom BKU & BHP */
+app.post('/api/upload', requireAuth, upload.single('pdf'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'File PDF tidak ditemukan pada request.' });
+    }
+    const name = req.file.originalname || 'file.pdf';
+    if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(req.file.mimetype)) {
+      return res.status(400).json({ error: 'File harus berformat PDF.' });
+    }
+    const result = await parsePdf(req.file.buffer);
+    validatePdfSchool(req, result.meta || {});
+    result.filename = name;
+    lastPayload = { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] };
+    engineCache = null;
+    res.json(result);
+  } catch (e) {
+    console.error('[upload]', e);
+    res.status(e.status || 500).json({ error: e.message, code: e.code || 'UPLOAD_FAILED' });
+  }
+});
+
+/* Upload PDF ARKAS — parser terpisah dari BKU/BHP */
+app.post('/api/upload-arkas', requireAuth, upload.single('pdf'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'File PDF ARKAS tidak ditemukan.' });
+    const name = req.file.originalname || 'file.pdf';
+    if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(req.file.mimetype)) {
+      return res.status(400).json({ error: 'File ARKAS harus berformat PDF.' });
+    }
+    const result = await parseArkasPdf(req.file.buffer);
+    validatePdfSchool(req, result.meta || {});
+    result.filename = name;
+    res.json(result);
+  } catch (e) {
+    console.error('[upload-arkas]', e);
+    res.status(e.status || 500).json({ error: e.message, code: e.code || 'UPLOAD_ARKAS_FAILED' });
+  }
+});
+
+/* Sinkronkan BKU yang sudah dinormalisasi frontend ke engine sheet turunan. */
+app.post('/api/sync-payload', (req, res) => {
+  try {
+    const body = req.body || {};
+    lastPayload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
+    engineCache = null;
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('[sync-payload]', e);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/* Ekspor Excel dengan format menyerupai template */
+app.post('/api/export-excel', async (req, res) => {
+  try {
+    const buf = await exportExcel(req.body || {});
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_BOSP.xlsx"');
+    res.send(Buffer.from(buf));
+  } catch (e) {
+    console.error('[export-excel]', e);
+    res.status(500).json({ error: 'Gagal ekspor Excel: ' + e.message });
+  }
+});
+
+/* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */
+app.post('/api/export-arkas', async (req, res) => {
+  try {
+    const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');
+    const result = await exportArkas(req.body || {}, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
+    const buf = fs.readFileSync(tmpOut);
+    fs.unlinkSync(tmpOut);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="RKAS_Hasil_Mapping.xlsx"');
+    res.setHeader('X-RKAS-Rows', String(result.rows));
+    res.send(buf);
+  } catch (e) {
+    console.error('[export-arkas]', e);
+    res.status(500).json({ error: 'Gagal ekspor Excel RKAS: ' + e.message });
+  }
+});
+
+/* Ekspor PDF hasil render */
+app.post('/api/export-pdf', async (req, res) => {
+  try {
+    const buf = await exportPdf(req.body || {});
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_BOSP.pdf"');
+    res.send(buf);
+  } catch (e) {
+    console.error('[export-pdf]', e);
+    res.status(500).json({ error: 'Gagal ekspor PDF: ' + e.message });
+  }
+});
+
+/* ========== Modul template lengkap (lib/xlsx-ops.js — JSZip, tanpa proses eksternal) ========== */
+
+/* Daftar sheet */
+app.get('/api/sheets', async (req, res) => {
+  try {
+    const list = await listSheets(TEMPLATE_SRC);
+    res.json(list);
+  } catch (e) {
+    console.error('[sheets]', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/* Lihat isi sheet template */
+app.get('/api/sheet/:name', async (req, res) => {
+  try {
+    const name = req.params.name;
+    const max = parseInt(req.query.max || '200', 10);
+    const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
+    const q = req.query.q || null;
+    const out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q);
+    // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU aktif
+    if (DEPENDENT_SHEETS.has(name) && lastPayload) {
+      if (!engineCache) {
+        const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+        engineCache = await computeEngine(lastPayload, ds.rows || []);
+      }
+      applyOverrides(out, engineCache.overrides[name]);
+    }
+    res.json(out);
+  } catch (e) {
+    console.error('[sheet]', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Terapkan nilai hasil engine ke baris view: { "row:col": value }
+function applyOverrides(out, overrides) {
+  if (!overrides) return;
+  const byRow = {};
+  for (const key of Object.keys(overrides)) {
+    const m = /^(\d+):([A-Z]+)$/.exec(key);
+    if (!m) continue;
+    const r = +m[1], c = m[2];
+    if (!byRow[r]) byRow[r] = [];
+    byRow[r].push({ c, v: String(overrides[key]) });
+  }
+  for (const r of Object.keys(byRow)) {
+    let row = (out.rows || []).find(x => x.r === +r);
+    if (!row) {
+      row = { r: +r, cells: [] };
+      out.rows.push(row);
+    }
+    for (const cell of byRow[r]) {
+      const existing = row.cells.find(x => x.c === cell.c);
+      if (existing) existing.v = cell.v;
+      else row.cells.push(cell);
+    }
+  }
+}
+
+/* Simpan pengaturan admin (DAFTAR SEKOLAH & KODE REKENING) — persisten */
+app.post('/api/sheet/:name/save', async (req, res) => {
+  const name = req.params.name;
+  if (name !== 'DAFTAR SEKOLAH' && name !== 'KODE REKENING') {
+    return res.status(403).json({ error: 'Sheet ini hanya untuk tampilan.' });
+  }
+  try {
+    await applyEdits(name, req.body.cells || {}, req.body.appendRows || [], CURRENT_XLSX, CURRENT_XLSX);
+    res.json({ ok: true });
+  } catch (e) {
+    console.error('[save]', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/* Pengaturan: kode saldo/penerimaan + daftar kode rekening */
+app.get('/api/settings', async (req, res) => {
+  try {
+    const bku = await viewSheet('BKU', 10, null, TEMPLATE_SRC);
+    let saldoKode = '4.1.4.17.002';
+    let penerimaanKode = '4.2.01.01.04.001';
+    for (const row of (bku.rows || [])) {
+      const hasSaldo = row.cells.some(c => String(c.v || '').toUpperCase() === 'SALDO');
+      const hasPenerimaan = row.cells.some(c => String(c.v || '').toUpperCase() === 'PENERIMAAN');
+      const code = row.cells.find(c => /^\d{1,2}\.\d{1,2}\.\d{2}\./.test(String(c.v || '')));
+      if (code) {
+        if (hasSaldo) saldoKode = String(code.v);
+        if (hasPenerimaan) penerimaanKode = String(code.v);
+      }
+    }
+    const kr = await viewSheet('KODE REKENING', 400, null, viewFile('KODE REKENING'));
+    const kodeRekening = [];
+    for (const row of (kr.rows || [])) {
+      const a = row.cells.find(c => c.c === 'A');
+      if (a && /^\d{1,2}\.\d{1,2}\.\d{2}\./.test(String(a.v || ''))) {
+        const b = row.cells.find(c => c.c === 'B');
+        kodeRekening.push({ kode: String(a.v), rincian: String((b && b.v) || ''), row: row.r });
+      }
+    }
+    res.json({ saldoKode, penerimaanKode, kodeRekening });
+  } catch (e) {
+    console.error('[settings]', e.message);
+    res.status(500).json({ error: e.message });
+  }
+});
+
+/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) */
+app.post('/api/export-full', async (req, res) => {
+  try {
+    const body = req.body || {};
+    const payload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
+    if (body.periode) payload.periode = body.periode;
+    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
+    await fullExport(payload, tmpOut, CURRENT_XLSX);
+    const buf = fs.readFileSync(tmpOut);
+    fs.unlinkSync(tmpOut);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="Template Kertas Kerja BOSP Lengkap.xlsx"');
+    res.send(buf);
+  } catch (e) {
+    console.error('[export-full]', e.message);
+    res.status(500).json({ error: 'Gagal ekspor template lengkap: ' + e.message });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log('Aplikasi BOSP PDF Mapper berjalan di http://localhost:' + PORT);
+});

@@ -1,0 +1,32 @@
+# Local secrets and environment overrides
+.env
+.env.*
+!.env.example
+
+# Dependencies and runtime logs
+node_modules/
+*.log
+
+# Local runtime data and backups
+.env.local
+/template/current.xlsx
+/template/backups/
+/sample/*.xlsx
+
+# Generated audit/debug artifacts (keep source/test assets explicitly tracked)
+/*-result.json
+/audit-*.json
+/check-*.json
+/desktop*.json
+/layout-metrics.json
+/inspect_*.json
+/login_check*_result.json
+/*.png
+/*.jpg
+/*.jpeg
+/*.mjs
+/*.ps1
+/$null
+/temp/
+/shots/
+/pip-*/

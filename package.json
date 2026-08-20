@@ -1,0 +1,21 @@
+{
+  "name": "bosp-pdf-mapper",
+  "version": "1.0.0",
+  "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "migrate-passwords": "node scripts/migrate-passwords.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "jszip": "^3.10.1",
+    "multer": "^1.4.5-lts.1",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "pdfjs-dist": "^4.0.379",
+    "pdfmake": "^0.2.10"
+  }
+}
