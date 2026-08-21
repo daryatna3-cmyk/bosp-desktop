@@ -30,6 +30,7 @@
     page: 1,
     googleConfigured: false,
     googleEmail: null,
+    currentUser: null,
     emailResetMode: false
   };
 
@@ -258,6 +259,7 @@
     const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = admin ? `${email} · ${adminDisplayScope(user)}` : email;
   }
   function showLoggedIn(user) {
+    state.currentUser = user || null;
     const admin = isAdminUser(user);
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
@@ -301,6 +303,7 @@
     if (npsnStatus) { npsnStatus.className = 'npsn-status-slot hidden'; npsnStatus.querySelector('img').removeAttribute('src'); }
     if (npsnStatusText) { npsnStatusText.textContent = ''; npsnStatusText.className = ''; }
     state.googleEmail = null;
+    state.currentUser = null;
     // Reset card verifikasi & form akun
     ['#v-npsn', '#v-nama'].forEach(sel => { const el = $(sel); if (el) el.value = '-'; });
     ['#v-alamat', '#v-kecamatan'].forEach(sel => { const el = $(sel); if (el) el.textContent = '-'; });
@@ -907,9 +910,13 @@
 
     $('#page-title').textContent = mod.title;
     $('#page-subtitle').textContent = mod.period;
-    const schoolName = state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR';
-    document.querySelectorAll('[data-school]').forEach(el => { el.textContent = schoolName; });
-    $('#avatar').textContent = (state.meta.namaSekolah || 'SD').slice(0, 2).toUpperCase();
+    const admin = isAdminUser(state.currentUser);
+    const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
+    const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;
+    document.querySelectorAll('[data-school]').forEach(el => { el.textContent = displayScope; });
+    $('#brand-title').textContent = admin ? displayName : 'Kertas Kerja 2026 Semester I';
+    $('#brand-school').textContent = displayScope;
+    $('#avatar').textContent = (admin ? displayName : (state.meta.namaSekolah || 'SD')).slice(0, 2).toUpperCase();
     $('#table-title').textContent = mod.tableTitle;
     $('#row-count').textContent = dataRows.length + ' baris';
     $('#btn-excel').title = state.current === 'arkas' ? 'Unduh hasil mapping RKAS (file terpisah)' : 'Unduh Excel BOSP';
