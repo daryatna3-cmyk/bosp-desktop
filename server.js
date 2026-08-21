@@ -205,7 +205,7 @@ function userFromRow(row, cells) {
   return {
     npsn: String(cells.B || '').trim(),
     namaSekolah: String(cells.C || '').trim(),
-    kecamatan: String(cells.F || '').trim(),
+    kecamatan: String(cells.F || '').replace(/^Kec\.\s*/i, '').replace(/^Kecamatan\s*/i, '').trim(),
     kabupaten: 'Subang',
     provinsi: 'Jawa Barat',
     username: String(cells.P || '').trim(),

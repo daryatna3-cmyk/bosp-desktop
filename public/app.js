@@ -267,7 +267,8 @@
   function applyAccountRegionMeta() {
     const user = state.currentUser;
     if (!user || isAdminUser(user)) return;
-    if (user.kecamatan) state.meta.kecamatan = user.kecamatan;
+    const kecamatan = String(user.kecamatan || '').replace(/^Kec\.\s*/i, '').replace(/^Kecamatan\s*/i, '').trim();
+    if (kecamatan) state.meta.kecamatan = kecamatan;
     state.meta.kabupaten = 'Subang';
     state.meta.provinsi = 'Jawa Barat';
   }
@@ -919,6 +920,7 @@
   }
 
   function renderEditor() {
+    applyAccountRegionMeta();
     if (state.current === 'arkas') {
       state.arkas = normalizeArkasRows(state.arkas);
     }

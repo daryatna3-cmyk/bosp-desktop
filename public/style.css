@@ -90,15 +90,15 @@ body {
   flex-shrink: 0;
 }
 .doc-ico-img {
-  width: 48px; height: 48px;
+  width: 40px; height: 40px;
   object-fit: contain;
   flex-shrink: 0;
 }
 .icon-img {
-  width: 24px; height: 24px;
+  width: 21px; height: 21px;
   object-fit: contain;
 }
-.icon-img-3d { width: 48px; height: 48px; }
+.icon-img-3d { width: 36px; height: 36px; }
 .avatar-image {
   object-fit: contain;
   background: transparent !important;
@@ -111,10 +111,10 @@ body {
 .pdf-icon.asset-card-icon { width: 46px; height: 46px; object-fit: contain; background: transparent; }
 .menu-item-img,
 .theme-menu-item img {
-  width: 42px;
-  height: 42px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
-  flex: 0 0 42px;
+  flex: 0 0 28px;
   display: block;
 }
 .account-menu-item .menu-item-img,
@@ -148,8 +148,8 @@ body {
 .search-ph { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .top-actions { display: flex; align-items: center; gap: 14px; }
-.top-actions .icon-btn { width: 56px; height: 56px; }
-.top-actions .avatar-wrap { min-height: 58px; }
+.top-actions .icon-btn { width: 44px; height: 44px; }
+.top-actions .avatar-wrap { min-height: 46px; }
 .icon-btn {
   position: relative;
   width: 48px; height: 48px; border-radius: 0; border: 0;
@@ -170,15 +170,15 @@ body {
 .account-menu-wrap { position: relative; }
 .avatar-wrap { display: flex; align-items: center; gap: 2px; cursor: pointer; border: 0; background: transparent; padding: 0; box-shadow: none; }
 .avatar {
-  width: 58px; height: 58px; border-radius: 50%;
+  width: 46px; height: 46px; border-radius: 50%;
   background: linear-gradient(135deg, var(--blue-from), var(--blue-to));
   color: #fff;
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: 15px;
   box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.4);
 }
-.avatar.avatar-image { width: 58px; height: 58px; background: transparent !important; border-radius: 50%; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
-.avatar-wrap .chev { width: 16px; height: 16px; color: #64748b; transition: transform .18s ease; }
+.avatar.avatar-image { width: 46px; height: 46px; background: transparent !important; border-radius: 50%; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+.avatar-wrap .chev { width: 13px; height: 13px; color: #64748b; transition: transform .18s ease; }
 .avatar-wrap[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .account-menu {
   position: absolute; top: calc(100% + 10px); right: 0; width: 292px; z-index: 100;
@@ -187,12 +187,12 @@ body {
 }
 .account-menu-profile { display: flex; align-items: center; gap: 10px; padding: 10px 9px 12px; border-bottom: 1px solid #edf2f7; }
 .account-menu-avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; flex: 0 0 34px; background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 700; }
-.account-menu-avatar.avatar-image { width: 58px; height: 58px; flex-basis: 58px; object-fit: contain; background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+.account-menu-avatar.avatar-image { width: 44px; height: 44px; flex-basis: 44px; object-fit: contain; background: transparent !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; }
 .account-menu-user { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .account-menu-user b, .account-menu-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .account-menu-user b { color: #1e293b; font-size: 13px; }
 .account-menu-user span { color: #64748b; font-size: 11px; }
-.account-menu-arrow { width: 15px; height: 15px; color: #64748b; flex: 0 0 auto; }
+.account-menu-arrow { width: 12px; height: 12px; color: #64748b; flex: 0 0 auto; }
 .account-menu-item { width: 100%; display: flex; align-items: center; gap: 10px; border: 0; border-radius: 8px; padding: 10px 9px; background: transparent; color: #334155; cursor: pointer; text-align: left; font: inherit; font-size: 12px; }
 .account-menu-item:hover, .account-menu-item[aria-expanded="true"] { background: #f5f7fa; }
 .menu-item-ico { width: 17px; height: 17px; color: #64748b; flex: 0 0 auto; }
