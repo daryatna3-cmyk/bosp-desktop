@@ -29,12 +29,6 @@ create index if not exists idx_email_reset_scope_status
 create index if not exists idx_email_reset_school_status
   on email_reset_requests(school_id, status, created_at desc);
 
--- API backend memakai service_role; user tidak pernah mendapat akses langsung.
-grant select, insert, update on table public.email_reset_requests to service_role;
-grant update on table public.users to service_role;
-grant insert on table public.audit_log to service_role;
-grant execute on function approve_email_reset_request(uuid, uuid) to service_role;
-grant execute on function reject_email_reset_request(uuid, uuid, text) to service_role;
 create unique index if not exists email_reset_one_pending_school
   on email_reset_requests(school_id) where status = 'PENDING';
 create unique index if not exists email_reset_email_case_insensitive
@@ -105,3 +99,10 @@ begin
   return result;
 end;
 $$;
+
+-- API backend memakai service_role; user tidak pernah mendapat akses langsung.
+grant select, insert, update on table public.email_reset_requests to service_role;
+grant update on table public.users to service_role;
+grant insert on table public.audit_log to service_role;
+grant execute on function approve_email_reset_request(uuid, uuid) to service_role;
+grant execute on function reject_email_reset_request(uuid, uuid, text) to service_role;
