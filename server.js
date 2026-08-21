@@ -21,7 +21,16 @@ const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
 const { compute: computeEngine } = require('./lib/engine');
-const { configured: supabaseConfigured, host: supabaseHost, getPilotSummary } = require('./lib/supabase');
+const {
+  configured: supabaseConfigured,
+  host: supabaseHost,
+  getPilotSummary,
+  getSchoolByNpsn,
+  getSchoolById,
+  getSchoolUserBySchoolId,
+  getUserByUsername,
+  createGoogleSchoolUser
+} = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
 
@@ -81,6 +90,12 @@ app.use(express.json({ limit: '25mb' }));
 
 function cleanAuthValue(value) {
   return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID');
+}
+function normalizeDistrict(value) {
+  return cleanAuthValue(value).replace(/^kec\.\s*/i, '').replace(/^kecamatan\s*/i, '').trim();
+}
+function isPurwadadi(value) {
+  return normalizeDistrict(value) === 'purwadadi';
 }
 function isPasswordHash(value) {
   return /^scrypt\$[A-Za-z0-9_-]+\$[A-Za-z0-9_-]+$/.test(String(value || ''));
@@ -209,7 +224,23 @@ async function findUserByEmail(email) {
     const cells = cellsObject(r);
     return cleanAuthValue(cells.P) === wanted; // kolom P = AKUN SEKOLAH (bisa berupa email)
   });
-  return row ? userFromRow(row, cellsObject(row)) : null;
+  if (row) return userFromRow(row, cellsObject(row));
+  if (!supabaseConfigured()) return null;
+  const supabaseUser = await getUserByUsername(email);
+  if (!supabaseUser || !supabaseUser.active || supabaseUser.role !== 'SEKOLAH' || !supabaseUser.school_id) return null;
+  const school = await getSchoolById(supabaseUser.school_id);
+  if (!school) return null;
+  return {
+    npsn: school.npsn,
+    namaSekolah: school.nama_sekolah,
+    username: supabaseUser.username,
+    role: 'USER',
+    provider: 'google',
+    googleEmail: supabaseUser.username,
+    schoolId: school.id,
+    kecamatan: school.kecamatan && school.kecamatan.nama,
+    kabupaten: school.kabupaten && school.kabupaten.nama
+  };
 }
 app.get('/api/auth/me', (req, res) => {
   const session = getSession(req);
@@ -236,6 +267,18 @@ app.post('/api/auth/verify-school', async (req, res) => {
     // Cari berdasarkan NPSN saja; nama sekolah opsional (jika dikirim, dicocokkan juga)
     const found = namaSekolah ? await findSchoolByIdentity(npsn, namaSekolah) : await findSchoolByNpsn(npsn);
     if (!found) return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
+    if (!found.registered && supabaseConfigured()) {
+      const supabaseSchool = await getSchoolByNpsn(npsn);
+      if (supabaseSchool) {
+        const supabaseAccount = await getSchoolUserBySchoolId(supabaseSchool.id);
+        if (supabaseAccount) {
+          return res.json({ verified: true, registered: true, school: null, code: 'SCHOOL_ACCOUNT_REGISTERED' });
+        }
+        if (!isPurwadadi(found.cells.F) && !getPendingGoogle(req)) {
+          return res.status(403).json({ error: 'Sekolah di luar Kecamatan Purwadadi wajib menggunakan Login dengan Google.', code: 'GOOGLE_REGISTRATION_REQUIRED' });
+        }
+      }
+    }
     const c = found.cells;
     res.json({
       verified: true,
@@ -259,6 +302,9 @@ app.post('/api/auth/register', async (req, res) => {
     const found = await findSchoolByIdentity(npsn, namaSekolah);
     if (!found) return res.status(404).json({ error: 'Data sekolah belum terverifikasi.' });
     if (found.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
+    if (!isPurwadadi(found.cells.F)) {
+      return res.status(403).json({ error: 'Sekolah di luar Kecamatan Purwadadi wajib mendaftar melalui Login dengan Google.', code: 'GOOGLE_REGISTRATION_REQUIRED' });
+    }
     const rows = await getSchoolRows();
     const duplicate = rows.some(r => cleanAuthValue(cellsObject(r).P) === cleanAuthValue(username));
     if (duplicate) return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.' });
@@ -300,9 +346,41 @@ app.post('/api/auth/google-register', async (req, res) => {
     if (!npsn || !namaSekolah) return res.status(400).json({ error: 'NPSN dan Nama Sekolah wajib diisi.' });
     const found = await findSchoolByIdentity(npsn, namaSekolah);
     if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan. Periksa NPSN dan Nama Sekolah.' });
-    // Email yang dipakai = isian user (bisa diedit di form) atau email Google dari sesi pendaftaran
-    const wantEmail = String(username || '').trim() || p.email;
+    const wantEmail = p.email;
     const currentAkun = String(found.cells.P || '').trim();
+    if (!isPurwadadi(found.cells.F)) {
+      const school = await getSchoolByNpsn(npsn);
+      if (!school || normalizeDistrict(school.kecamatan && school.kecamatan.nama) === 'purwadadi') {
+        return res.status(409).json({ error: 'Data wilayah sekolah belum tersedia di Supabase.', code: 'SCHOOL_SCOPE_UNAVAILABLE' });
+      }
+      if (cleanAuthValue(school.nama_sekolah) !== cleanAuthValue(namaSekolah)) {
+        return res.status(404).json({ error: 'NPSN dan Nama Sekolah tidak cocok.', code: 'SCHOOL_IDENTITY_MISMATCH' });
+      }
+      if (currentAkun) {
+        return res.status(409).json({ error: 'NPSN sekolah ini sudah memiliki akun. Silakan login dengan akun yang sudah terdaftar.', code: 'SCHOOL_ACCOUNT_EXISTS' });
+      }
+      try {
+        const result = await createGoogleSchoolUser({ email: wantEmail, school });
+        const user = {
+          npsn: school.npsn,
+          namaSekolah: school.nama_sekolah,
+          username: result.user.username,
+          role: 'USER',
+          provider: 'google',
+          googleEmail: wantEmail,
+          schoolId: school.id,
+          kecamatan: school.kecamatan && school.kecamatan.nama,
+          kabupaten: school.kabupaten && school.kabupaten.nama
+        };
+        setSession(res, user);
+        clearPendingCookie(res);
+        pendingGoogle.delete(p.token);
+        return res.json({ registered: result.created, authenticated: true, automatic: true, user });
+      } catch (error) {
+        const status = error.code === 'SCHOOL_ACCOUNT_EXISTS' || error.code === 'GOOGLE_EMAIL_EXISTS' ? 409 : 502;
+        return res.status(status).json({ error: error.message, code: error.code || 'SUPABASE_ACCOUNT_FAILED' });
+      }
+    }
     if (currentAkun && currentAkun.toLowerCase() !== wantEmail.toLowerCase()) {
       return res.status(409).json({ error: 'Sekolah ini sudah memiliki akun dengan email lain. Gunakan email tersebut saat login, atau hubungi administrator.', akunEmail: currentAkun });
     }

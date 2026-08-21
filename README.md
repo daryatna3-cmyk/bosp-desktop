@@ -183,6 +183,8 @@ npm run migrate-passwords -- --apply
 
 - Login pertama setelah migrasi tetap memakai password lama; server juga memiliki migrasi transparan untuk akun legacy yang belum dimigrasikan.
 - `template/current.xlsx` dan `template/backups/` bersifat lokal dan diabaikan Git. Jangan meng-commit file tersebut.
+- Aturan akun: Purwadadi tetap memakai pendaftaran manual; sekolah di luar Purwadadi hanya membuat akun melalui Google OAuth + verifikasi NPSN.
+- Akun luar Purwadadi dibuat di Supabase sebagai `users.role = 'SEKOLAH'` dengan `school_id` yang ditentukan dari NPSN.
 
 ## Test
 
