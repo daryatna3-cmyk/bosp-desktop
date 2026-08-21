@@ -7,7 +7,7 @@
 - **Project:** BOSP PDF Mapper
 - **Workspace:** `D:\tes`
 - **Branch:** `master`
-- **Checkpoint dokumentasi terakhir:** `(akan dipin setelah commit panel rekap wilayah)`
+- **Checkpoint dokumentasi terakhir:** `12a6a91 feat: add scoped regional recap panel`
 - **Status:** pilot/fondasi aktif; **belum public-ready**
 - **Fase aktif:** **Fase 3 — Migrasi BKU/BHP ke Supabase** (Fase 2A & 2B selesai)
 
