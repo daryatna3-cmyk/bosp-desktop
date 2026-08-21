@@ -124,7 +124,7 @@ Fase 2A guard dasar (selesai sebagian)
    - Fungsi baru di `lib/supabase.js`: `listSchoolsInScope`, `getRegionalSummary`.
 3. **Bug laten diperbaiki:** `getEmailResetRequestById`, `updateEmailResetRequest`, `updateSupabaseUserEmail`, `createAuditLog` tidak di-export dari `lib/supabase.js` padahal dipakai `server.js` → endpoint admin reset email berpotensi 500. Sudah di-export.
 4. **Env baru `BOSP_CURRENT_XLSX`:** mengarahkan file kerja admin (`current.xlsx`) untuk pengujian; tanpa di-set tetap memakai `template/current.xlsx`.
-5. **Workflow rekap role (frontend/backend):** tab `REKAP SEMESTER` (sheet `REKAP TRIWULAN`) dan `REKAP BELANJA` menjadi viewer otomatis. Admin Kabupaten/Kecamatan hanya melihat dua tab ini; server menentukan scope dari `kabupaten_id`/`kecamatan_id` session dan menyaring baris berdasarkan kolom B (NPSN). Query filter dari admin regional diabaikan. Admin regional tidak melihat ARKAS/BKU/PAJAK/RO/BA REKON/LAM BA REKON/SPTJM/BHP/UNDUH dan tidak dapat upload PDF. Sekolah tetap self-only pada rekap; formula engine tidak diubah. Tab REKAP WILAYAH dihapus.
+5. **Workflow regional final (frontend/backend):** Admin Kabupaten/Kecamatan tetap dapat membuka semua tab kerja (`ARKAS`, `BKU`, `PAJAK`, `REKAP SEMESTER`, `RO`, `REKAP BELANJA`, `BA REKON`, `LAM BA REKON`, `SPTJM`, `BHP`) sebagai viewer read-only. Data hanya berasal dari payload sekolah yang sudah dikirim lewat sinkronisasi; admin regional tidak dapat upload PDF. Filter role server-side: Admin Kecamatan hanya `SD NEGERI`; Admin Kabupaten hanya `SD NEGERI` + `SMP NEGERI`; sekolah swasta tidak ditampilkan. `REKAP SEMESTER`/`REKAP BELANJA` tetap otomatis berscope. Sekolah tetap self-only; formula engine tidak diubah. Tab REKAP WILAYAH dihapus.
 
 ### Verifikasi
 
@@ -132,13 +132,13 @@ Fase 2A guard dasar (selesai sebagian)
 - `node scripts/test-isolation.js` → **17/17 PASS**.
 - `node --check` server.js / lib/supabase.js / public/app.js / lib/engine.js PASS.
 - Endpoint regional tanpa session → 401 (`AUTH_REQUIRED`) terverifikasi live.
-- **Verifikasi live sebelum perubahan scope sheet:** sesi browser pernah terdeteksi sebagai `ADMIN_KECAMATAN` dengan scope Purwadadi dan endpoint master regional berhasil. Setelah perubahan terbaru, browser perlu login ulang karena restart server menghapus sesi; verifikasi live sheet belum diklaim. Static/syntax/test isolasi lulus.
+- **Verifikasi terbaru:** syntax backend/frontend/adapter lulus; authorization static lulus; test isolasi dua sekolah lulus. Verifikasi browser live seluruh tab regional perlu login ulang setelah restart server dan belum diklaim tanpa sesi admin aktif. Data regional saat ini memakai `payloadStore` memory sebagai transisi; jangan menganggapnya persisten lintas restart.
 
 ### Langkah berikutnya
 
 ```text
 Fase 3: migrasi BKU/BHP ke Supabase (adapter CRUD bku/bhp + simpan/baca per school_id+periode)
-→ buka viewer sheet global berscope untuk Admin Kecamatan/Kabupaten
+→ migrasikan payload published ke Supabase agar viewer semua tab regional persisten setelah restart
 → Fase 4 dashboard role
 → Fase 5 audit/backup/hardening
 → finalisasi style → deployment & soft launch

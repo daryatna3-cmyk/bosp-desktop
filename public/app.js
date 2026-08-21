@@ -46,7 +46,7 @@
       fetch('/api/sync-payload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ meta: state.meta, bku: state.bku, bhp: state.bhp })
+        body: JSON.stringify({ meta: state.meta, bku: state.bku, bhp: state.bhp, arkas: state.arkas, arkasMeta: state.arkasMeta, files: state.files })
       }).catch(() => { /* sinkronisasi viewer bersifat best-effort */ });
     }, 180);
   }
@@ -135,7 +135,10 @@
   };
 
   const SHEET_MODULES = {
+    arkas: { sheet: 'ARKAS', title: 'ARKAS' },
+    bku: { sheet: 'BKU', title: 'BKU' },
     pajak: { sheet: 'PAJAK', title: 'PAJAK' },
+    bhp: { sheet: 'BHP', title: 'BHP' },
     rekap: { sheet: 'REKAP TRIWULAN', title: 'REKAP SEMESTER' },
     ro: { sheet: 'RO', title: 'RO' },
     belanja: { sheet: 'REKAP BELANJA', title: 'REKAP BELANJA' },
@@ -239,6 +242,9 @@
   function isAdminUser(user) {
     return Boolean(user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role));
   }
+  function isRegionalAdmin(user) {
+    return Boolean(user && ['ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role));
+  }
   function adminDisplayName(user) {
     if (user.role === 'SUPER_ADMIN') return 'SUPER ADMIN';
     if (user.role === 'ADMIN_KABUPATEN') return 'ADMIN KABUPATEN';
@@ -278,7 +284,7 @@
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
-    $$('.nav-item[data-school-only="true"]').forEach(item => item.classList.toggle('hidden', admin));
+    $$('.nav-item[data-school-only="true"]').forEach(item => item.classList.toggle('hidden', isRegionalAdmin(user)));
     const activeModule = admin ? 'rekap' : (state.current || 'bku');
     state.current = activeModule;
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
@@ -717,6 +723,12 @@
     });
   }
   $('#account-logout')?.addEventListener('click', performLogout);
+  $('#btn-sync-workbook')?.addEventListener('click', () => {
+    if (isRegionalAdmin(state.currentUser)) return toast('Admin hanya menerima data sinkron dari sekolah.', true);
+    syncPayload();
+    persistWorkbook();
+    toast('Data sekolah sedang disinkronkan.');
+  });
   $('#account-admin-settings')?.addEventListener('click', () => {
     switchModule('admin-account');
     $('#account-menu')?.classList.add('hidden');
@@ -768,7 +780,8 @@
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.module === mod));
     $$('.panel').forEach(p => p.classList.remove('active'));
 
-    if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
+    const regionalAdmin = isRegionalAdmin(state.currentUser);
+    if (!regionalAdmin && (mod === 'arkas' || mod === 'bku' || mod === 'bhp')) {
       $('#panel-editor').classList.add('active');
       renderEditor();
     } else if (SHEET_MODULES[mod]) {
@@ -796,9 +809,13 @@
   const fileInput = $('#file-input');
   const importBox = $('#import-box');
 
-  $('#btn-upload').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
-  importBox.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+  $('#btn-upload').addEventListener('click', e => {
+    e.stopPropagation();
+    if (isRegionalAdmin(state.currentUser)) return toast('Upload PDF hanya tersedia untuk akun sekolah.', true);
+    fileInput.click();
+  });
+  importBox.addEventListener('click', () => { if (!isRegionalAdmin(state.currentUser)) fileInput.click(); });
+  fileInput.addEventListener('change', () => { if (!isRegionalAdmin(state.currentUser) && fileInput.files.length) handleFile(fileInput.files[0]); });
   ['dragover', 'drop'].forEach(ev => importBox.addEventListener(ev, e => e.preventDefault()));
   importBox.addEventListener('dragover', () => importBox.classList.add('dragover'));
   importBox.addEventListener('dragleave', () => importBox.classList.remove('dragover'));
@@ -835,6 +852,7 @@
         state.files.arkas = state.arkasFile;
         state.uploadStatus.arkas = 'success';
         persistWorkbook();
+        syncPayload();
         switchModule('arkas');
         toast(state.arkas.length + ' baris ARKAS berhasil diimpor');
         return;
@@ -1407,7 +1425,7 @@
     const editablePajak = sheetName === 'PAJAK';
     const pajakEdits = state.viewEdits.PAJAK || {};
 
-    if (DOC_SHEETS.has(sheetName)) {
+    if (DOC_SHEETS.has(sheetName) && !isAdminUser(state.currentUser)) {
       renderDocView(wrap, sheetName, data);
       return;
     }

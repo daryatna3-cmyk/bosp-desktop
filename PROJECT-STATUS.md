@@ -7,7 +7,7 @@
 - **Project:** BOSP PDF Mapper
 - **Workspace:** `D:\tes`
 - **Branch:** `master`
-- **Checkpoint dokumentasi terakhir:** `74c425e feat: scope recap tabs by admin region and school role`
+- **Checkpoint dokumentasi terakhir:** `(akan dipin setelah verifikasi akses semua tab regional selesai)`
 - **Status:** pilot/fondasi aktif; **belum public-ready**
 - **Fase aktif:** **Fase 3 — Migrasi BKU/BHP ke Supabase** (Fase 2A & 2B selesai)
 
@@ -49,7 +49,7 @@
 - Identitas admin tidak lagi tertimpa nama sekolah/PDF.
 - Ikon topbar dan menu akun sudah diperkecil secara proporsional.
 - Menu Pengaturan Akun tersedia untuk admin dan user sekolah.
-- **UI role rekap:** Admin Kabupaten/Kecamatan hanya melihat menu REKAP SEMESTER dan REKAP BELANJA; sekolah tetap melihat tab kerja dan rekap sekolahnya sendiri. Tidak ada tab REKAP WILAYAH.
+- **UI role:** Admin Kabupaten/Kecamatan tetap melihat semua tab kerja (ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP) sebagai viewer read-only; sekolah tetap memiliki editor/upload. Tidak ada tab REKAP WILAYAH.
 
 ### Fase 2A — Authorization Firewall: regional scope (selesai 22/8/2026)
 
@@ -59,10 +59,11 @@
   - `GET /api/admin/region/summary` — rekap ringkas wilayah (jumlah sekolah per kecamatan/kabupaten).
   - Scope: Admin Kecamatan dibatasi `kecamatan_id`, Admin Kabupaten dibatasi `kabupaten_id`, Super Admin seluruh wilayah. Sumber data: Supabase master (kabupaten → kecamatan → schools).
 - `requireRegionalRead` kini mengizinkan admin regional pada endpoint scope-nya; viewer global/master (`/api/sheet/:name`) tetap default-deny untuk admin regional sampai data transaksi ada di server.
-- Endpoint viewer sheet kini mengizinkan Admin Kabupaten/Kecamatan hanya pada `REKAP TRIWULAN` (label UI: REKAP SEMESTER) dan `REKAP BELANJA`.
-- Filter regional ditentukan server dari `kecamatan_id`/`kabupaten_id` session; query `npsn` dari admin regional diabaikan. Baris rekap disaring berdasarkan kolom B (NPSN).
-- Admin regional ditolak pada ARKAS/BKU/PAJAK/RO/BA REKON/LAM BA REKON/SPTJM/BHP/UNDUH dan master. Upload/sync tetap hanya untuk sekolah (Super Admin tetap dapat mengelola sesuai guard yang ada).
-- `scripts/verify-authorization.js` lulus untuk **13 route** (2 route regional lama tetap tersedia sebagai API master, bukan tab UI).
+- Endpoint viewer sheet mengizinkan Admin Kabupaten/Kecamatan pada semua tab kerja: `ARKAS`, `BKU`, `PAJAK`, `REKAP TRIWULAN`, `RO`, `REKAP BELANJA`, `BA REKON`, `LAM BA REKON`, `SPTJM`, dan `BHP`.
+- Data regional hanya berasal dari payload sekolah yang sudah `published` lewat `POST /api/sync-payload`; upload PDF tetap school-only.
+- Filter server-side: Admin Kecamatan hanya `SD NEGERI`; Admin Kabupaten hanya `SD NEGERI` + `SMP NEGERI`; sekolah swasta tidak ditampilkan. Query NPSN dari admin regional diabaikan.
+- `REKAP SEMESTER` dan `REKAP BELANJA` tetap memakai filter otomatis scope wilayah. Formula engine tidak diubah.
+- `scripts/verify-authorization.js` lulus untuk **13 route**.
 
 ### Fase 2B — Isolasi transaksi (selesai 22/8/2026, langkah transisi)
 
@@ -79,7 +80,7 @@
 | Fase 0 — Stabilisasi & keamanan dasar | Sebagian besar selesai | Git, hash password, OAuth, validasi dasar selesai; rate-limit/security headers final belum. |
 | Fase 1 — Fondasi database | Sebagian selesai | Schema/seed/users/wilayah aktif; transaksi BKU/BHP belum menjadi sumber kebenaran Supabase. |
 | Fase 2 — Akun multi-level | Sebagian selesai | Role/scope ID tersedia; middleware scope umum dan session persisten belum. |
-| Fase 2A — Authorization Firewall | **Selesai** | Guard dasar + endpoint regional berscope (`/api/admin/region/*`) aktif; viewer global tetap default-deny untuk admin regional. |
+| Fase 2A — Authorization Firewall | **Selesai** | Guard dasar + viewer semua tab kerja regional berscope aktif; master tetap default-deny. |
 | Fase 2B — Isolasi transaksi | **Selesai (langkah transisi)** | `lastPayload`/`engineCache` diganti `payloadStore` per NPSN; test isolasi dua user 17/17 PASS. |
 | Fase 3 — Migrasi BKU/BHP | **Berikutnya** | `localStorage`, memori server (payloadStore), dan Excel runtime masih dipakai. |
 | Fase 4 — Dashboard role | Belum | Jangan dibuat sebelum firewall dan sumber data server-side aman. |
@@ -88,9 +89,8 @@
 
 ## Blocker public release
 
-1. `requireAuth()` baru memastikan login; belum menjadi otorisasi role + scope umum.
-2. Endpoint sheet global/export belum terbuka untuk admin regional (default-deny sampai data transaksi ada di Supabase).
-3. `POST /api/sheet/:name/save` harus dibatasi hanya Super Admin untuk master sistem.
+1. Data regional yang sudah sinkron masih berada di `payloadStore` memory sebagai langkah transisi; migrasi transaksi ke Supabase diperlukan agar tetap ada setelah restart dan menjadi sumber kebenaran permanen.
+2. `POST /api/sheet/:name/save` harus dibatasi hanya Super Admin untuk master sistem.
 4. Data transaksi masih bergantung pada `localStorage`, memori server (`payloadStore`), dan `current.xlsx`.
 5. Session masih `Map` in-memory; restart server mengakhiri session.
 6. RLS belum aktif atau belum ada keputusan final backend-only vs RLS.
@@ -110,7 +110,7 @@
 - Static test: `node scripts/verify-authorization.js` lulus untuk **13 route**.
 - Syntax backend/frontend/adapter lulus.
 - `scripts/test-api-flow.js` lama belum memiliki login session; setelah firewall aktif, output endpoint terlindungi 401/403 sehingga angka viewer lama kosong. Ini bukan bukti akses matrix lulus.
-- **Verifikasi live sebelum perubahan UI terakhir:** endpoint master regional pernah teruji pada sesi Admin Kecamatan Purwadadi. Setelah perubahan scope sheet, verifikasi browser ulang terblokir karena restart server menghapus sesi login; jangan menganggap hasil lama sebagai verifikasi kode terbaru. Syntax, static authorization, dan test isolasi tetap lulus.
+- **Verifikasi browser:** sesi admin perlu login ulang setelah restart server; verifikasi live seluruh tab regional belum diklaim tanpa sesi aktif. Syntax, static authorization, dan test isolasi tetap lulus.
 
 ## Hasil Fase 2B — Isolasi transaksi (selesai 22/8/2026)
 
@@ -145,9 +145,9 @@ Menjadikan Supabase sumber kebenaran transaksi (bukan `localStorage`/`payloadSto
 
 ## Langkah implementasi berikutnya
 
-1. Fase 3: adapter CRUD BKU/BHP Supabase + endpoint simpan/baca transaksi per sekolah/periode.
-2. Pindahkan alur upload/sync ke Supabase dengan fallback lokal.
-3. Setelah transaksi di Supabase: buka viewer sheet global berscope untuk Admin Kecamatan/Kabupaten.
+1. Fase 3: migrasikan payload published BKU/BHP/ARKAS ke Supabase (adapter CRUD per `school_id` + periode).
+2. Pindahkan alur sinkronisasi ke Supabase dengan fallback lokal.
+3. Tambahkan pagination dan persistensi viewer regional setelah sumber transaksi server-side.
 4. Fase 4: dashboard berdasarkan role (hanya setelah sumber data server-side aman).
 
 ## File rujukan utama
