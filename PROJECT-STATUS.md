@@ -7,7 +7,7 @@
 - **Project:** BOSP PDF Mapper
 - **Workspace:** `D:\tes`
 - **Branch:** `master`
-- **Checkpoint dokumentasi terakhir:** `(akan dipin setelah verifikasi akses semua tab regional selesai)`
+- **Checkpoint dokumentasi terakhir:** `90c2246 feat: publish school payloads to scoped regional viewers`
 - **Status:** pilot/fondasi aktif; **belum public-ready**
 - **Fase aktif:** **Fase 3 — Migrasi BKU/BHP ke Supabase** (Fase 2A & 2B selesai)
 
