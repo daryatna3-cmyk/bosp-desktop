@@ -7,7 +7,7 @@
 - **Project:** BOSP PDF Mapper
 - **Workspace:** `D:\tes`
 - **Branch:** `master`
-- **Checkpoint dokumentasi terakhir:** `(lihat git log setelah commit terakhir)`
+- **Checkpoint dokumentasi terakhir:** `e3f92b5 docs: record phase 2A/2B completion and next steps`
 - **Status:** pilot/fondasi aktif; **belum public-ready**
 - **Fase aktif:** **Fase 3 — Migrasi BKU/BHP ke Supabase** (Fase 2A & 2B selesai)
 
