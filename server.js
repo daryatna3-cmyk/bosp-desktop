@@ -41,7 +41,8 @@ const {
   createAuditLog,
   approveEmailResetRequest,
   rejectEmailResetRequest,
-  updateAdminCredentials
+  updateAdminCredentials,
+  updateSupabaseUserIdentity
 } = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
@@ -80,7 +81,9 @@ const googleConfigured = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 // Sesi pendaftaran Google yang belum selesai (menunggu verifikasi sekolah), TTL 10 menit
 const pendingGoogle = new Map(); // token → { email, createdAt }
 const pendingAdminGoogle = new Map(); // token → { adminId, createdAt }
+const pendingSchoolGoogle = new Map(); // token → { legacyRow, userId, createdAt }
 const ADMIN_GOOGLE_COOKIE = 'bosp_admin_google_link';
+const SCHOOL_GOOGLE_COOKIE = 'bosp_school_google_link';
 const PENDING_COOKIE = 'bosp_google_pending';
 const PENDING_TTL_MS = 10 * 60 * 1000;
 function getPendingGoogle(req) {
@@ -95,10 +98,15 @@ function getPendingGoogle(req) {
 }
 function getPendingAdminGoogle(req) {
   const token = readCookies(req)[ADMIN_GOOGLE_COOKIE];
-  if (!token) return null;
   const p = pendingAdminGoogle.get(token);
   if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) { if (p) pendingAdminGoogle.delete(token); return null; }
   return { token, adminId: p.adminId };
+}
+function getPendingSchoolGoogle(req) {
+  const token = readCookies(req)[SCHOOL_GOOGLE_COOKIE];
+  const p = pendingSchoolGoogle.get(token);
+  if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) { if (p) pendingSchoolGoogle.delete(token); return null; }
+  return { token, legacyRow: p.legacyRow, userId: p.userId };
 }
 function clearPendingCookie(res) {
   res.setHeader('Set-Cookie', `${PENDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
@@ -283,6 +291,7 @@ async function findUserByEmail(email) {
   const school = await getSchoolById(supabaseUser.school_id);
   if (!school) return null;
   return {
+    id: supabaseUser.id,
     npsn: school.npsn,
     namaSekolah: school.nama_sekolah,
     username: supabaseUser.username,
@@ -667,6 +676,14 @@ if (googleConfigured) {
       const token = require('crypto').randomBytes(24).toString('hex');
       pendingAdminGoogle.set(token, { adminId: admin.adminId, createdAt: Date.now() });
       res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
+    } else {
+      const session = getSession(req);
+      const schoolUser = session && session.user;
+      if (schoolUser && ['USER', 'SEKOLAH'].includes(schoolUser.role)) {
+        const token = require('crypto').randomBytes(24).toString('hex');
+        pendingSchoolGoogle.set(token, { legacyRow: schoolUser.row || null, userId: schoolUser.id || null, createdAt: Date.now() });
+        res.setHeader('Set-Cookie', `${SCHOOL_GOOGLE_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
+      }
     }
     next();
   }, passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
@@ -693,6 +710,30 @@ if (googleConfigured) {
         pendingAdminGoogle.delete(adminPending.token);
         res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?admin-google=linked');
+      }
+      const schoolPending = getPendingSchoolGoogle(req);
+      if (schoolPending) {
+        const conflict = await findUserByEmail(email);
+        if (conflict && (conflict.username || '').toLowerCase() !== (getSession(req)?.user?.username || '').toLowerCase()) {
+          return res.redirect('/?school-google=conflict');
+        }
+        const session = getSession(req);
+        const schoolUser = session && session.user;
+        if (!schoolUser || !['USER', 'SEKOLAH'].includes(schoolUser.role)) return res.redirect('/?school-google=invalid');
+        if (schoolUser.row) {
+          await applyEdits('DAFTAR SEKOLAH', { ['P' + schoolUser.row]: email }, [], CURRENT_XLSX, CURRENT_XLSX);
+        } else if (schoolPending.userId) {
+          const updatedSchool = await updateSupabaseUserIdentity(schoolPending.userId, { username: email, googleEmail: email });
+          if (!updatedSchool || updatedSchool.id !== schoolPending.userId) return res.redirect('/?school-google=update-failed');
+        } else {
+          return res.redirect('/?school-google=update-failed');
+        }
+        schoolUser.username = email;
+        schoolUser.googleEmail = email;
+        schoolUser.provider = 'google';
+        pendingSchoolGoogle.delete(schoolPending.token);
+        res.setHeader('Set-Cookie', `${SCHOOL_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+        return res.redirect('/?school-google=linked');
       }
       if (existingUser) {
         // Email sudah menjadi akun sekolah → langsung masuk

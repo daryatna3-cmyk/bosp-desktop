@@ -251,6 +251,7 @@
   }
   function setAccountMenuUser(user) {
     const admin = isAdminUser(user);
+    const school = Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
     const email = user && (user.googleEmail || user.username || user.email) || state.googleEmail || '-';
     const name = admin ? adminDisplayName(user) : ((user && (user.namaSekolah || user.name)) || state.meta.namaSekolah || 'Akun sekolah');
     const initials = String(name || 'SD').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'SD';
@@ -259,8 +260,8 @@
     const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = admin ? `${email} · ${adminDisplayScope(user)}` : email;
     const googleStatus = $('#admin-google-status');
     if (googleStatus) {
-      googleStatus.textContent = admin && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
-      googleStatus.classList.toggle('hidden', !(admin && user.googleEmail));
+      googleStatus.textContent = (admin || school) && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
+      googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
     }
   }
   function showLoggedIn(user) {
@@ -269,7 +270,7 @@
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
-    if (adminSettings) adminSettings.classList.toggle('hidden', !admin);
+    if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
     if (admin) {
       state.meta = {};
       state.bku = [];
@@ -2175,6 +2176,10 @@
     const adminGoogleLinked = qp.get('admin-google') === 'linked';
     const adminGoogleConflict = qp.get('admin-google') === 'conflict';
     const adminGoogleUpdateFailed = qp.get('admin-google') === 'update-failed';
+    const schoolGoogleLinked = qp.get('school-google') === 'linked';
+    const schoolGoogleConflict = qp.get('school-google') === 'conflict';
+    const schoolGoogleUpdateFailed = qp.get('school-google') === 'update-failed';
+    const schoolGoogleInvalid = qp.get('school-google') === 'invalid';
     const googleRegisterMode = qp.get('register') === 'google';
     try {
       const res = await fetch('/api/auth/me');
@@ -2196,6 +2201,10 @@
       if (adminGoogleLinked) toast(`Email Google berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`);
       if (adminGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
       if (adminGoogleUpdateFailed) toast('Email Google dipilih, tetapi penyimpanan akun gagal. Email login belum berubah.', true);
+      if (schoolGoogleLinked) { switchModule('admin-account'); toast(`Email Google sekolah berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`); }
+      if (schoolGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
+      if (schoolGoogleUpdateFailed) toast('Email Google dipilih, tetapi akun sekolah gagal diperbarui.', true);
+      if (schoolGoogleInvalid) toast('Sesi akun sekolah tidak valid. Silakan login ulang.', true);
     } catch (e) { showLoggedOut(); }
   })();
 })();
