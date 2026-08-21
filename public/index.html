@@ -355,6 +355,10 @@
               <span>Upgrade to Pro</span>
               <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
             </button>
+            <button class="account-menu-item" id="account-admin-settings" type="button" role="menuitem">
+              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Tema.png" alt="Pengaturan akun" />
+              <span>Pengaturan Akun</span>
+            </button>
             <button class="account-menu-item account-theme-toggle" id="account-theme-toggle" type="button" role="menuitem" aria-expanded="false">
               <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Tema.png" alt="Tema" />
               <span>Tema</span>
@@ -467,6 +471,20 @@
         <div class="table-card">
           <div class="table-toolbar"><div class="toolbar-left"><span>Request pending sesuai wilayah admin</span></div><div class="toolbar-right"><button class="btn-green" id="email-reset-refresh">Muat ulang</button></div></div>
           <div class="table-wrap"><table class="editable" id="email-reset-table"><thead><tr><th>NPSN</th><th>Email Baru</th><th>Kepala</th><th>NIP Kepala</th><th>Bendahara</th><th>NIP Bendahara</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- ===== Pengaturan akun admin ===== -->
+      <section id="panel-admin-account" class="panel hidden">
+        <div class="page-head"><h2>PENGATURAN AKUN</h2><p class="period">Ganti password sementara dan hubungkan akun Google.</p></div>
+        <div class="table-card" style="padding:20px;max-width:560px">
+          <div class="form-group"><label>Password saat ini</label><input id="admin-current-password" type="password" autocomplete="current-password" /></div>
+          <div class="form-group"><label>Password baru</label><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /></div>
+          <button id="admin-change-password" class="btn-green" type="button">Ganti Password</button>
+          <hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0" />
+          <p>Email Google ditautkan melalui OAuth agar kepemilikannya terverifikasi.</p>
+          <button id="admin-link-google" class="btn-blue-action" type="button">Hubungkan Google</button>
+          <div id="admin-account-message" class="login-message hidden" role="alert"></div>
         </div>
       </section>
 

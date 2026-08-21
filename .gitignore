@@ -21,6 +21,11 @@ supabase/seed-*.sql
 # Local non-project trash
 /_trash/
 
+# Local admin provisioning credentials and source roster
+/_private/
+/Akun Admin.xlsx
+/scripts/test-admin-login.js
+
 # Generated audit/debug artifacts (keep source/test assets explicitly tracked)
 /*-result.json
 /audit-*.json

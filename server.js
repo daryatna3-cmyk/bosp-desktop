@@ -29,6 +29,7 @@ const {
   getSchoolById,
   getSchoolUserBySchoolId,
   getUserByUsername,
+  getUserByGoogleEmail,
   createGoogleSchoolUser,
   createEmailResetRequest,
   getPendingEmailResetBySchool,
@@ -38,7 +39,8 @@ const {
   updateSupabaseUserEmail,
   createAuditLog,
   approveEmailResetRequest,
-  rejectEmailResetRequest
+  rejectEmailResetRequest,
+  updateAdminCredentials
 } = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
@@ -76,6 +78,8 @@ const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\
 const googleConfigured = Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 // Sesi pendaftaran Google yang belum selesai (menunggu verifikasi sekolah), TTL 10 menit
 const pendingGoogle = new Map(); // token → { email, createdAt }
+const pendingAdminGoogle = new Map(); // token → { adminId, createdAt }
+const ADMIN_GOOGLE_COOKIE = 'bosp_admin_google_link';
 const PENDING_COOKIE = 'bosp_google_pending';
 const PENDING_TTL_MS = 10 * 60 * 1000;
 function getPendingGoogle(req) {
@@ -87,6 +91,13 @@ function getPendingGoogle(req) {
     return null;
   }
   return { token, email: p.email };
+}
+function getPendingAdminGoogle(req) {
+  const token = readCookies(req)[ADMIN_GOOGLE_COOKIE];
+  if (!token) return null;
+  const p = pendingAdminGoogle.get(token);
+  if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) { if (p) pendingAdminGoogle.delete(token); return null; }
+  return { token, adminId: p.adminId };
 }
 function clearPendingCookie(res) {
   res.setHeader('Set-Cookie', `${PENDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
@@ -233,7 +244,10 @@ async function findUserByCredentials(username, password) {
     username: admin.username,
     role: admin.role,
     kecamatanId: admin.kecamatan_id || null,
-    kabupatenId: admin.kabupaten_id || null
+    kabupatenId: admin.kabupaten_id || null,
+    mustChangePassword: Boolean(admin.must_change_password),
+    googleEmail: admin.google_email || null,
+    adminId: admin.id
   };
 }
 async function findUserByEmail(email) {
@@ -245,8 +259,22 @@ async function findUserByEmail(email) {
   });
   if (row) return userFromRow(row, cellsObject(row));
   if (!supabaseConfigured()) return null;
-  const supabaseUser = await getUserByUsername(email);
-  if (!supabaseUser || !supabaseUser.active || supabaseUser.role !== 'SEKOLAH' || !supabaseUser.school_id) return null;
+  const supabaseUser = await getUserByUsername(email) || await getUserByGoogleEmail(email);
+  if (!supabaseUser || !supabaseUser.active) return null;
+  if (['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(supabaseUser.role)) {
+    return {
+      id: supabaseUser.id,
+      adminId: supabaseUser.id,
+      username: supabaseUser.username,
+      role: supabaseUser.role,
+      kecamatanId: supabaseUser.kecamatan_id || null,
+      kabupatenId: supabaseUser.kabupaten_id || null,
+      googleEmail: supabaseUser.google_email || email,
+      mustChangePassword: Boolean(supabaseUser.must_change_password),
+      provider: 'google'
+    };
+  }
+  if (supabaseUser.role !== 'SEKOLAH' || !supabaseUser.school_id) return null;
   const school = await getSchoolById(supabaseUser.school_id);
   if (!school) return null;
   return {
@@ -265,6 +293,43 @@ app.get('/api/auth/me', (req, res) => {
   const session = getSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
   res.json({ authenticated: true, user: session.user });
+});
+app.post('/api/admin/change-password', async (req, res) => {
+  try {
+    const admin = getAdminSession(req);
+    if (!admin || !admin.adminId) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    const { currentPassword, newPassword } = req.body || {};
+    if (!currentPassword || !newPassword || String(newPassword).length < 8) return res.status(400).json({ error: 'Password baru minimal 8 karakter.' });
+    const account = await getUserByUsername(admin.username);
+    if (!account || !await verifyPassword(currentPassword, account.password_hash)) return res.status(401).json({ error: 'Password saat ini tidak cocok.' });
+    await updateAdminCredentials(admin.adminId, { passwordHash: await hashPassword(newPassword), mustChangePassword: false });
+    const session = getSession(req);
+    if (session) session.user.mustChangePassword = false;
+    res.json({ changed: true, message: 'Password berhasil diubah.' });
+  } catch (e) {
+    console.error('[admin/change-password]', e);
+    res.status(500).json({ error: 'Gagal mengubah password.' });
+  }
+});
+app.post('/api/admin/link-google-email', async (req, res) => {
+  return res.status(410).json({ error: 'Gunakan tombol Hubungkan Google agar email diverifikasi melalui OAuth.' });
+});
+app.post('/api/admin/link-google-email-legacy-disabled', async (req, res) => {
+  try {
+    const admin = getAdminSession(req);
+    if (!admin || !admin.adminId) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    const { googleEmail } = req.body || {};
+    if (!/^\S+@\S+\.\S+$/.test(String(googleEmail || '').trim())) return res.status(400).json({ error: 'Email Google tidak valid.' });
+    const existing = await getUserByUsername(googleEmail);
+    if (existing && existing.id !== admin.adminId) return res.status(409).json({ error: 'Email tersebut sudah digunakan akun lain.' });
+    await updateAdminCredentials(admin.adminId, { googleEmail: String(googleEmail).trim(), mustChangePassword: false });
+    const session = getSession(req);
+    if (session) { session.user.googleEmail = String(googleEmail).trim(); session.user.mustChangePassword = false; }
+    res.json({ linked: true, googleEmail: String(googleEmail).trim() });
+  } catch (e) {
+    console.error('[admin/link-google-email]', e);
+    res.status(500).json({ error: 'Gagal menautkan email Google.' });
+  }
 });
 app.post('/api/auth/login', async (req, res) => {
   try {
@@ -591,13 +656,30 @@ if (googleConfigured) {
   }));
 
   // Mulai pendaftaran: redirect ke halaman pilih akun Google
-  app.get('/auth/google', passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
+  app.get('/auth/google', (req, res, next) => {
+    const admin = getAdminSession(req);
+    if (admin && admin.adminId) {
+      const token = require('crypto').randomBytes(24).toString('hex');
+      pendingAdminGoogle.set(token, { adminId: admin.adminId, createdAt: Date.now() });
+      res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
+    }
+    next();
+  }, passport.authenticate('google', { scope: ['profile', 'email'], session: false }));
 
   // Callback setelah user memilih & menyetujui akun Google
   app.get('/auth/google/callback',
     passport.authenticate('google', { session: false, failureRedirect: '/?login=google-fail' }),
-    (req, res) => {
+    async (req, res) => {
       const { email, existingUser } = req.user;
+      const adminPending = getPendingAdminGoogle(req);
+      if (adminPending) {
+        const conflict = await getUserByUsername(email);
+        if (conflict && conflict.id !== adminPending.adminId) return res.redirect('/?admin-google=conflict');
+        await updateAdminCredentials(adminPending.adminId, { googleEmail: email });
+        pendingAdminGoogle.delete(adminPending.token);
+        res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+        return res.redirect('/?admin-google=linked');
+      }
       if (existingUser) {
         // Email sudah menjadi akun sekolah → langsung masuk
         setSession(res, { ...existingUser, provider: 'google', googleEmail: email });

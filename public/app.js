@@ -664,6 +664,17 @@
     });
   }
   $('#account-logout')?.addEventListener('click', performLogout);
+  $('#account-admin-settings')?.addEventListener('click', () => {
+    switchModule('admin-account');
+    $('#account-menu')?.classList.add('hidden');
+  });
+  $('#admin-change-password')?.addEventListener('click', async () => {
+    const message = $('#admin-account-message');
+    message.classList.remove('hidden'); message.textContent = 'Menyimpan password...'; message.className = 'login-message';
+    const res = await fetch('/api/admin/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ currentPassword: $('#admin-current-password').value, newPassword: $('#admin-new-password').value }) });
+    const data = await res.json(); message.textContent = data.message || data.error || 'Selesai'; message.className = res.ok ? 'login-message success' : 'login-message error';
+  });
+  $('#admin-link-google')?.addEventListener('click', () => { window.location.href = '/auth/google'; });
   $('#account-upgrade')?.addEventListener('click', () => {
     toast('Sesi pilihan paket Pro siap dibuat.');
     $('#account-menu')?.classList.add('hidden');
@@ -709,6 +720,8 @@
     } else if (mod === 'email-reset-admin') {
       $('#panel-email-reset-admin').classList.add('active');
       loadEmailResetRequests();
+    } else if (mod === 'admin-account') {
+      $('#panel-admin-account').classList.add('active');
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
     }
@@ -2107,6 +2120,8 @@
     } catch (e) { state.googleConfigured = false; }
     const qp = new URLSearchParams(window.location.search);
     const googleFail = qp.get('login') === 'google-fail';
+    const adminGoogleLinked = qp.get('admin-google') === 'linked';
+    const adminGoogleConflict = qp.get('admin-google') === 'conflict';
     const googleRegisterMode = qp.get('register') === 'google';
     try {
       const res = await fetch('/api/auth/me');
@@ -2124,6 +2139,8 @@
       const data = await res.json();
       showLoggedIn(data.user);
       await bootApplication(true);
+      if (adminGoogleLinked) toast('Email Google berhasil ditautkan ke akun admin.');
+      if (adminGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
     } catch (e) { showLoggedOut(); }
   })();
 })();
