@@ -153,6 +153,24 @@ Tercantum di `package.json`:
 
 Catatan: `jszip` dipakai langsung oleh `lib/xlsx-ops.js` dan sudah dideklarasikan eksplisit di `package.json` (15/8/2026) supaya tidak bergantung pada dependency transitif.
 
+## Supabase pilot (Fase 1)
+
+Koneksi read-only backend ke Supabase tersedia melalui `lib/supabase.js`. Endpoint status internal:
+
+```text
+GET /api/supabase/status
+```
+
+Endpoint wajib login dan hanya mengembalikan status koneksi, host, sumber data, serta jumlah sekolah pilot; secret tidak pernah dikirim ke frontend. Pada Fase 1, Excel tetap menjadi jalur utama dan adapter Supabase belum menggantikan login/upload/transaksi lama.
+
+Validasi lokal tanpa mengubah PowerShell Execution Policy:
+
+```bat
+node scripts/verify-supabase.js
+```
+
+Hasil pilot terakhir: koneksi berhasil dan `schoolCount=43`.
+
 ## Keamanan akun
 
 - Password akun sekolah disimpan sebagai hash `scrypt` di `template/current.xlsx`, bukan plaintext.

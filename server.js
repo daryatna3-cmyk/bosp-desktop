@@ -21,6 +21,7 @@ const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
 const { compute: computeEngine } = require('./lib/engine');
+const { configured: supabaseConfigured, host: supabaseHost, getPilotSummary } = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
 
@@ -343,6 +344,20 @@ function requireAuth(req, res, next) {
   res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
 }
 app.use('/api', requireAuth);
+
+/* Supabase pilot — read-only, tidak menggantikan current.xlsx pada Fase 1. */
+app.get('/api/supabase/status', async (req, res) => {
+  try {
+    if (!supabaseConfigured()) {
+      return res.json({ configured: false, connected: false, source: 'supabase' });
+    }
+    const pilot = await getPilotSummary();
+    res.json({ configured: true, connected: true, host: supabaseHost(), ...pilot });
+  } catch (e) {
+    console.error('[supabase/status]', e.message);
+    res.status(502).json({ configured: true, connected: false, error: 'Supabase tidak dapat diakses.' });
+  }
+});
 
 /* ===== Alur OAuth Google (hanya aktif jika dikonfigurasi di .env) =====
  * Google dipakai sebagai jalur PENDAFTARAN akun sekolah:

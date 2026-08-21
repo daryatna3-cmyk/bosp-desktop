@@ -13,6 +13,14 @@ node_modules/
 /template/backups/
 /sample/*.xlsx
 
+# Supabase local secrets/config and generated PII seed output
+/supabase/.env
+/supabase/.temp/
+supabase/seed-*.sql
+
+# Local non-project trash
+/_trash/
+
 # Generated audit/debug artifacts (keep source/test assets explicitly tracked)
 /*-result.json
 /audit-*.json
