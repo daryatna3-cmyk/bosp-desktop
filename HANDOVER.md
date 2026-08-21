@@ -41,6 +41,61 @@ Dokumen ini dibuat agar **akun / agent baru** bisa melanjutkan project BOSP PDF 
 - Style kategori baris dibawa ke aplikasi dan Excel: `group1` pink `#F4CCCC`, `group2` hijau `#D9EAD3`, `group3` kuning `#FFF2CC`, detail tetap style dasar template. Hasil sample: 329 baris, 0 nomor duplikat, 7/17/59 grup dan 246 detail; output Excel terbaca valid.
 - **Perbaikan mapping kolom RKAS:** parser membedakan layout angka baris grup vs detail, sehingga `Jumlah` dan `Triwulan 2` tidak lagi bergeser; kode rekening yang terpotong di baris lanjutan kini digabung sampai lengkap (contoh `5.1.02.01.01.0024`). Verifikasi PDF → UI/parser → Excel kolom B/H/J lulus pada baris contoh dan seluruh E2E BKU/BHP tetap **37/37 PASS**.
 
+## CURRENT CONTINUATION STATUS — 21 Agustus 2026
+
+> Bagian ini adalah status terbaru dan **menggantikan asumsi pada bagian lama yang bertanggal 15/8/2026**. Untuk melanjutkan dari akun/chat baru, baca `PROJECT-STATUS.md` terlebih dahulu.
+
+### Posisi project
+
+- Repository Git aktif, branch `master`.
+- Checkpoint dokumentasi terakhir: `4290af1 docs: update public release readiness analysis`.
+- Supabase aktif dan terverifikasi berisi 1.058 sekolah.
+- Akun admin: 1 Super Admin, 1 Admin Kabupaten, 30 Admin Kecamatan.
+- Password admin/legacy sudah hash `scrypt`.
+- OAuth Google admin dan sekolah sudah berjalan.
+- Status: **belum public-ready**.
+- Fase aktif berikutnya: **Fase 2A — Authorization Firewall**.
+
+### Fase selesai / sebagian
+
+- Fase 0: Git, hash password, cleanup, OAuth, validasi dasar — sebagian besar selesai.
+- Fase 1: schema Supabase, seed wilayah/sekolah, users/admin — sebagian selesai.
+- Fase 2: role dan scope ID — sebagian selesai; middleware scope umum belum.
+- UI Pengaturan Akun, linking Google sekolah/admin, reset email, metadata wilayah sekolah — selesai dan terverifikasi.
+
+### Blocker sebelum dashboard/public release
+
+1. `requireAuth()` baru autentikasi; endpoint sensitif belum seluruhnya dibatasi role/scope.
+2. `lastPayload`/`engineCache` masih global per proses Node.
+3. BKU/BHP masih memakai `localStorage`, memori server, dan Excel runtime.
+4. Session masih `Map` in-memory.
+5. RLS, rate-limit/security headers final, backup/restore, dan audit menyeluruh belum selesai.
+
+### Fase berikutnya — Fase 2A
+
+Implementasikan dan uji:
+
+1. `requireRole(...roles)`.
+2. `requireSchoolSelf()`.
+3. `requireRegionalScope()`.
+4. Kunci endpoint sheet/master/settings/export/upload/sync.
+5. Derivasi scope dari session/database, bukan dari NPSN bebas dari client.
+6. Uji sekolah A/B, kecamatan A/B, kabupaten, dan Super Admin.
+
+**Jangan membuat dashboard terpisah atau finalisasi style sebelum firewall backend lulus.** Dashboard hanya lapisan tampilan; otorisasi tetap di server.
+
+### Urutan lanjutan
+
+```text
+Fase 2A Authorization Firewall
+→ Fase 2B isolasi transaksi
+→ Fase 3 migrasi BKU/BHP ke Supabase
+→ Fase 4 dashboard berdasarkan role
+→ Fase 5 audit/backup/hardening
+→ finalisasi style
+→ deployment dan soft launch
+```
+
 ## Quick Start untuk Akun Baru
 
 ```bat
@@ -48,7 +103,7 @@ cd D:\tes
 npm start        :: atau klik start.bat
 ```
 
-Buka `http://localhost:3000`, upload `sample\SAMPEL BKU SIDA.pdf`, lalu cek tab RO / REKAP TRIWULAN / REKAP BELANJA / BA REKON / LAM BA REKON / SPTJM.
+Baca `PROJECT-STATUS.md` sebelum mengubah kode. Setelah itu buka `http://localhost:3000`, upload `sample\SAMPEL BKU SIDA.pdf`, lalu cek tab RO / REKAP TRIWULAN / REKAP BELANJA / BA REKON / LAM BA REKON / SPTJM.
 
 ## Keputusan Desain Kunci (jangan diubah tanpa alasan kuat)
 
