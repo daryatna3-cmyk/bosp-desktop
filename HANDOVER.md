@@ -107,45 +107,6 @@ Fase 2A guard dasar (selesai sebagian)
 → deployment dan soft launch
 ```
 
-## CURRENT CONTINUATION STATUS — 22 Agustus 2026
-
-> Bagian ini menggantikan asumsi bagian lama yang bertanggal 21/8/2026 untuk hal-hal yang disebutkan di sini. Baca `PROJECT-STATUS.md` terlebih dahulu.
-
-### Yang dikerjakan (22/8/2026) — penyelesaian pending Fase 2A + Fase 2B
-
-1. **Isolasi payload per sekolah (Fase 2B selesai, langkah transisi):**
-   - `lastPayload`/`engineCache` global di `server.js` **dihapus** → `payloadStore` (Map) di-key per NPSN sekolah, TTL 24 jam + sweep otomatis.
-   - Upload (`POST /api/upload`) dan sync (`POST /api/sync-payload`) menyimpan payload ke key sekolah session; sheet dependen (PAJAK/RO/REKAP TRIWULAN/REKAP BELANJA/BA REKON/LAM BA REKON/SPTJM) membaca payload **hanya dari NPSN yang diminta**.
-   - **Test baru `scripts/test-isolation.js`: 17/17 PASS** — dua user sekolah (A upload PDF sample, B sync payload sintetis) tidak saling bocor di RO & REKAP TRIWULAN, sync ulang A tidak mengubah tampilan B, tanpa NPSN → 403. Test ini self-contained: menyalin `current.xlsx` ke temp, menyuntik 2 akun test, menjalankan server **in-process** di port 3199, lalu membersihkan file temp (tidak menyentuh data asli). Jangan ubah menjadi spawn child process — di Windows kadang `spawn EPERM` (flaky).
-2. **Endpoint regional berscope (Fase 2A selesai):**
-   - `GET /api/admin/region/schools` — daftar sekolah dalam scope admin (Admin Kecamatan → `kecamatan_id`, Admin Kabupaten → `kabupaten_id`, Super Admin → semua).
-   - `GET /api/admin/region/summary` — rekap jumlah sekolah per kecamatan/kabupaten.
-   - `requireRegionalRead` kini mengizinkan admin regional pada endpoint scope-nya; viewer global (`/api/sheet/:name`) dan master tetap default-deny untuk admin regional sampai data transaksi di Supabase.
-   - Fungsi baru di `lib/supabase.js`: `listSchoolsInScope`, `getRegionalSummary`.
-3. **Bug laten diperbaiki:** `getEmailResetRequestById`, `updateEmailResetRequest`, `updateSupabaseUserEmail`, `createAuditLog` tidak di-export dari `lib/supabase.js` padahal dipakai `server.js` → endpoint admin reset email berpotensi 500. Sudah di-export.
-4. **Env baru `BOSP_CURRENT_XLSX`:** mengarahkan file kerja admin (`current.xlsx`) untuk pengujian; tanpa di-set tetap memakai `template/current.xlsx`.
-5. **Workflow regional final (frontend/backend):** Admin Kabupaten/Kecamatan tetap dapat membuka semua tab kerja (`ARKAS`, `BKU`, `PAJAK`, `REKAP SEMESTER`, `RO`, `REKAP BELANJA`, `BA REKON`, `LAM BA REKON`, `SPTJM`, `BHP`) sebagai viewer read-only. Data hanya berasal dari payload sekolah yang sudah dikirim lewat sinkronisasi; admin regional tidak dapat upload PDF. Filter role server-side: Admin Kecamatan hanya `SD NEGERI`; Admin Kabupaten hanya `SD NEGERI` + `SMP NEGERI`; sekolah swasta tidak ditampilkan. `REKAP SEMESTER`/`REKAP BELANJA` tetap otomatis berscope. Sekolah tetap self-only; formula engine tidak diubah. Tab REKAP WILAYAH dihapus.
-
-### Verifikasi
-
-- `node scripts/verify-authorization.js` → **13 route PASS** (2 route regional baru ditambahkan).
-- `node scripts/test-isolation.js` → **17/17 PASS**.
-- `node --check` server.js / lib/supabase.js / public/app.js / lib/engine.js PASS.
-- Endpoint regional tanpa session → 401 (`AUTH_REQUIRED`) terverifikasi live.
-- **Verifikasi terbaru:** syntax backend/frontend/adapter lulus; authorization static lulus; test isolasi dua sekolah lulus. Verifikasi browser live seluruh tab regional perlu login ulang setelah restart server dan belum diklaim tanpa sesi admin aktif. Data regional saat ini memakai `payloadStore` memory sebagai transisi; jangan menganggapnya persisten lintas restart.
-
-### Langkah berikutnya
-
-```text
-Fase 3: migrasi BKU/BHP ke Supabase (adapter CRUD bku/bhp + simpan/baca per school_id+periode)
-→ migrasikan payload published ke Supabase agar viewer semua tab regional persisten setelah restart
-→ Fase 4 dashboard role
-→ Fase 5 audit/backup/hardening
-→ finalisasi style → deployment & soft launch
-```
-
-**Jangan membuat dashboard terpisah sebelum data transaksi di Supabase dan rekap dihitung server-side.**
-
 ## Quick Start untuk Akun Baru
 
 ```bat

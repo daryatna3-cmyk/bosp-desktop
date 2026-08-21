@@ -38,19 +38,11 @@ for (const helper of ['function requireRole', 'function requireSuperAdmin', 'fun
 }
 
 if (!source.includes("code: 'MASTER_FORBIDDEN'")) failures.push('master viewer belum default-deny untuk sekolah');
-if (!source.includes("const REGIONAL_WORK_SHEETS = new Set(['ARKAS', 'BKU', 'PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM', 'BHP'])")) failures.push('regional work sheet allowlist hilang');
-if (!source.includes("code: 'REGIONAL_SHEET_FORBIDDEN'")) failures.push('regional sheet non-work belum ditolak');
-if (!source.includes('req.regionalSheetScope')) failures.push('regional scope belum ditempel dari session');
-if (!source.includes("const SCHOOL_TYPE_FILTERS = { ADMIN_KECAMATAN: 'SD_NEGERI', ADMIN_KABUPATEN: 'SD_SMP_NEGERI' }")) failures.push('filter tipe sekolah regional hilang');
-if (!source.includes('published')) failures.push('status published payload regional hilang');
-if (!source.includes('buildRegionalCollection')) failures.push('koleksi payload regional hilang');
-if (!source.includes('ARKAS') || !source.includes('BHP')) failures.push('sheet kerja regional belum lengkap');
 
 const defaultDenyChecks = [
   ['school self NPSN required', "code: 'SCHOOL_SCOPE_REQUIRED'"],
   ['school self NPSN mismatch', "code: 'SCHOOL_SCOPE_FORBIDDEN'"],
-  ['regional admin scope validation', "code: 'REGIONAL_SCOPE_REQUIRED'"],
-  ['regional work sheet allowlist deny', "code: 'REGIONAL_SHEET_FORBIDDEN'"],
+  ['regional admin default deny', "code: 'REGIONAL_SCOPE_REQUIRED'"],
   ['role default deny', "code: 'ROLE_FORBIDDEN'"]
 ];
 for (const [label, marker] of defaultDenyChecks) {
