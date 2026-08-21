@@ -257,6 +257,11 @@
     ['#avatar', '#account-menu-avatar'].forEach(sel => { const el = $(sel); if (el) el.textContent = initials; });
     const nameEl = $('#account-menu-name'); if (nameEl) nameEl.textContent = name;
     const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = admin ? `${email} · ${adminDisplayScope(user)}` : email;
+    const googleStatus = $('#admin-google-status');
+    if (googleStatus) {
+      googleStatus.textContent = admin && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
+      googleStatus.classList.toggle('hidden', !(admin && user.googleEmail));
+    }
   }
   function showLoggedIn(user) {
     state.currentUser = user || null;
@@ -2169,6 +2174,7 @@
     const googleFail = qp.get('login') === 'google-fail';
     const adminGoogleLinked = qp.get('admin-google') === 'linked';
     const adminGoogleConflict = qp.get('admin-google') === 'conflict';
+    const adminGoogleUpdateFailed = qp.get('admin-google') === 'update-failed';
     const googleRegisterMode = qp.get('register') === 'google';
     try {
       const res = await fetch('/api/auth/me');
@@ -2186,9 +2192,10 @@
         const data = await res.json();
       showLoggedIn(data.user);
       await bootApplication(true, isAdminUser(data.user));
-      if (isAdminUser(data.user) && data.user.mustChangePassword) switchModule('admin-account');
-      if (adminGoogleLinked) toast('Email Google berhasil ditautkan ke akun admin.');
+      if (isAdminUser(data.user) && (data.user.mustChangePassword || adminGoogleLinked)) switchModule('admin-account');
+      if (adminGoogleLinked) toast(`Email Google berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`);
       if (adminGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
+      if (adminGoogleUpdateFailed) toast('Email Google dipilih, tetapi penyimpanan akun gagal. Email login belum berubah.', true);
     } catch (e) { showLoggedOut(); }
   })();
 })();

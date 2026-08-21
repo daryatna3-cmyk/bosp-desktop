@@ -678,9 +678,18 @@ if (googleConfigured) {
       const { email, existingUser } = req.user;
       const adminPending = getPendingAdminGoogle(req);
       if (adminPending) {
-        const conflict = await getUserByUsername(email);
+        const conflict = await getUserByUsername(email) || await getUserByGoogleEmail(email);
         if (conflict && conflict.id !== adminPending.adminId) return res.redirect('/?admin-google=conflict');
-        await updateAdminCredentials(adminPending.adminId, { googleEmail: email });
+        const updatedAdmin = await updateAdminCredentials(adminPending.adminId, { username: email, googleEmail: email });
+        if (!updatedAdmin || updatedAdmin.id !== adminPending.adminId) {
+          console.error('[auth/google/callback] Akun admin tidak berhasil diperbarui:', adminPending.adminId);
+          return res.redirect('/?admin-google=update-failed');
+        }
+        const activeSession = getSession(req);
+        if (activeSession && activeSession.user && activeSession.user.adminId === adminPending.adminId) {
+          activeSession.user.username = email;
+          activeSession.user.googleEmail = email;
+        }
         pendingAdminGoogle.delete(adminPending.token);
         res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?admin-google=linked');
