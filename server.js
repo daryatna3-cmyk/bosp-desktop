@@ -205,6 +205,9 @@ function userFromRow(row, cells) {
   return {
     npsn: String(cells.B || '').trim(),
     namaSekolah: String(cells.C || '').trim(),
+    kecamatan: String(cells.F || '').trim(),
+    kabupaten: 'Subang',
+    provinsi: 'Jawa Barat',
     username: String(cells.P || '').trim(),
     role: String(cells.R || 'USER').trim() || 'USER',
     row: row.r
@@ -294,6 +297,9 @@ async function findUserByEmail(email) {
     id: supabaseUser.id,
     npsn: school.npsn,
     namaSekolah: school.nama_sekolah,
+    kecamatan: school.kecamatan && school.kecamatan.nama,
+    kabupaten: 'Subang',
+    provinsi: 'Jawa Barat',
     username: supabaseUser.username,
     role: 'USER',
     provider: 'google',
@@ -573,6 +579,9 @@ app.post('/api/auth/google-register', async (req, res) => {
         const user = {
           npsn: school.npsn,
           namaSekolah: school.nama_sekolah,
+          kecamatan: school.kecamatan && school.kecamatan.nama,
+          kabupaten: 'Subang',
+          provinsi: 'Jawa Barat',
           username: result.user.username,
           role: 'USER',
           provider: 'google',
@@ -607,7 +616,7 @@ app.post('/api/auth/google-register', async (req, res) => {
     if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
     if (nipBendahara != null) cells['O' + found.row.r] = String(nipBendahara).trim();
     if (Object.keys(cells).length) await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
-    const user = { ...found.user, username: wantEmail, role: 'USER', provider: 'google', googleEmail: wantEmail };
+    const user = { ...found.user, username: wantEmail, role: 'USER', provider: 'google', googleEmail: wantEmail, kabupaten: 'Subang', provinsi: 'Jawa Barat' };
     setSession(res, user);
     clearPendingCookie(res);
     pendingGoogle.delete(p.token);

@@ -264,6 +264,13 @@
       googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
     }
   }
+  function applyAccountRegionMeta() {
+    const user = state.currentUser;
+    if (!user || isAdminUser(user)) return;
+    if (user.kecamatan) state.meta.kecamatan = user.kecamatan;
+    state.meta.kabupaten = 'Subang';
+    state.meta.provinsi = 'Jawa Barat';
+  }
   function showLoggedIn(user) {
     state.currentUser = user || null;
     const admin = isAdminUser(user);
@@ -284,6 +291,9 @@
     } else {
       state.meta.npsn = user.npsn || state.meta.npsn || '';
       state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
+      state.meta.kecamatan = user.kecamatan || state.meta.kecamatan || '';
+      state.meta.kabupaten = user.kabupaten || 'Subang';
+      state.meta.provinsi = user.provinsi || 'Jawa Barat';
       document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
     }
     $('#login-screen').classList.add('hidden');
@@ -812,6 +822,7 @@
       if (!res.ok) throw new Error(data.error || 'Upload gagal');
       if (isArkas) {
         Object.assign(state.meta, data.meta || {});
+        applyAccountRegionMeta();
         state.arkas = normalizeArkasRows(data.rows);
         state.arkasMeta = data.meta || {};
         state.arkasFile = data.filename || file.name;
@@ -823,6 +834,7 @@
         return;
       }
       Object.assign(state.meta, data.meta || {});
+      applyAccountRegionMeta();
       if (data.bku && data.bku.length) { state.bku = data.bku; state.files.bku = data.filename || file.name; }
       if (data.bhp && data.bhp.length) { state.bhp = data.bhp; state.files.bhp = data.filename || file.name; }
       state.viewEdits.PAJAK = {};
@@ -929,9 +941,9 @@
 
     $('#si-npsn').textContent = state.meta.npsn || '-';
     $('#si-nama').textContent = state.meta.namaSekolah || '-';
-    $('#si-kecamatan').textContent = state.current === 'arkas' ? (state.meta.alamat || '-') : (state.meta.kecamatan || '-');
-    $('#si-kabupaten').textContent = state.meta.kabupaten || '-';
-    $('#si-provinsi').textContent = state.meta.provinsi || '-';
+    $('#si-kecamatan').textContent = state.current === 'arkas' ? (state.meta.alamat || '-') : (state.meta.kecamatan || (state.currentUser && state.currentUser.kecamatan) || '-');
+    $('#si-kabupaten').textContent = state.meta.kabupaten || (state.currentUser && state.currentUser.kabupaten) || 'Subang';
+    $('#si-provinsi').textContent = state.meta.provinsi || (state.currentUser && state.currentUser.provinsi) || 'Jawa Barat';
     $('#si-sumber').textContent = state.current === 'arkas' ? (state.meta.triwulan || 'I, II, III dan IV') : (state.meta.sumberDana || '-');
     $('#school-info .si-item:nth-child(3) .si-label').textContent = state.current === 'arkas' ? 'ALAMAT' : 'DESA/KECAMATAN';
     $('#school-info .si-item:nth-child(6) .si-label').textContent = state.current === 'arkas' ? 'TRIWULAN' : 'SUMBER DANA';
