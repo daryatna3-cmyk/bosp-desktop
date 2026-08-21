@@ -279,6 +279,8 @@
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
+    const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
+    if (systemSettings) systemSettings.classList.toggle('hidden', !user || user.role !== 'SUPER_ADMIN');
     if (admin) {
       state.meta = {};
       state.bku = [];
@@ -1343,12 +1345,12 @@
       const isRekap = REKAP_SHEETS.has(mod.sheet);
       const isDoc = DOC_SHEETS.has(mod.sheet);
       const npsn = state.meta.npsn || '';
+      const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
       const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 600 : state.viewMax));
       let url = '/api/sheet/' + encodeURIComponent(mod.sheet) + '?max=' + max;
-      // REKAP TRIWULAN & REKAP BELANJA: tanpa filter npsn — filter itu memindahkan
-      // baris sekolah aktif ke paling bawah (di bawah baris JUMLAH). Posisi harus
-      // tetap sesuai urutan template.
-      if (npsn && !REKAP_SHEETS.has(mod.sheet)) url += '&npsn=' + encodeURIComponent(npsn);
+      // Admin Super Admin boleh melihat template penuh. Akun sekolah selalu
+      // wajib mengirim NPSN session, termasuk pada sheet rekap.
+      if (npsn && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
       const data = await (await fetch(url)).json();
       if (data.error) throw new Error(data.error);
       state.viewCache = data;

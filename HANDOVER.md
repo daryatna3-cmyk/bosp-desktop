@@ -71,24 +71,33 @@ Dokumen ini dibuat agar **akun / agent baru** bisa melanjutkan project BOSP PDF 
 4. Session masih `Map` in-memory.
 5. RLS, rate-limit/security headers final, backup/restore, dan audit menyeluruh belum selesai.
 
-### Fase berikutnya — Fase 2A
+### Hasil Fase 2A — Authorization Firewall
 
-Implementasikan dan uji:
+Guard dasar sudah aktif dan diverifikasi:
 
-1. `requireRole(...roles)`.
-2. `requireSchoolSelf()`.
-3. `requireRegionalScope()`.
-4. Kunci endpoint sheet/master/settings/export/upload/sync.
-5. Derivasi scope dari session/database, bukan dari NPSN bebas dari client.
-6. Uji sekolah A/B, kecamatan A/B, kabupaten, dan Super Admin.
+- `requireRole`, `requireSuperAdmin`, `requireSchoolSelf`, `requireSchoolUpload`, `requireSchoolPayloadSelf`, `requireScopedSheetViewer`.
+- Upload hanya untuk akun sekolah; PDF tetap diverifikasi NPSN/nama sekolah.
+- Sync/export wajib membawa NPSN yang cocok dengan session.
+- Viewer sekolah wajib berscope NPSN dan tidak dapat membuka master `DAFTAR SEKOLAH`/`KODE REKENING`.
+- Save master/settings hanya Super Admin.
+- Admin Kecamatan/Kabupaten masih default-deny pada viewer global sampai endpoint regional berscope tersedia.
+- Verifikasi: `node scripts/verify-authorization.js` lulus untuk 11 route.
 
-**Jangan membuat dashboard terpisah atau finalisasi style sebelum firewall backend lulus.** Dashboard hanya lapisan tampilan; otorisasi tetap di server.
+### Fase berikutnya — Fase 2B Isolasi Transaksi
+
+1. Hilangkan ketergantungan `lastPayload`/`engineCache` global.
+2. Key payload dengan sekolah + periode + session.
+3. Uji dua user sekolah agar data tidak saling terlihat.
+4. Setelah itu buat endpoint regional berscope untuk Admin Kecamatan/Kabupaten.
+
+**Jangan membuat dashboard terpisah atau finalisasi style sebelum firewall backend dan isolasi transaksi lulus.** Dashboard hanya lapisan tampilan; otorisasi tetap di server.
 
 ### Urutan lanjutan
 
 ```text
-Fase 2A Authorization Firewall
-→ Fase 2B isolasi transaksi
+Fase 2A guard dasar (selesai sebagian)
+→ Fase 2B isolasi transaksi (aktif berikutnya)
+→ endpoint regional berscope
 → Fase 3 migrasi BKU/BHP ke Supabase
 → Fase 4 dashboard berdasarkan role
 → Fase 5 audit/backup/hardening

@@ -9,7 +9,7 @@
 - **Branch:** `master`
 - **Checkpoint dokumentasi terakhir:** `4290af1 docs: update public release readiness analysis`
 - **Status:** pilot/fondasi aktif; **belum public-ready**
-- **Fase aktif:** **Fase 2A — Authorization Firewall**
+- **Fase aktif:** **Fase 2B — Isolasi transaksi** (Fase 2A guard dasar selesai, regional scope masih lanjutan)
 
 ## Yang sudah selesai dan terverifikasi
 
@@ -57,8 +57,8 @@
 | Fase 0 — Stabilisasi & keamanan dasar | Sebagian besar selesai | Git, hash password, OAuth, validasi dasar selesai; rate-limit/security headers final belum. |
 | Fase 1 — Fondasi database | Sebagian selesai | Schema/seed/users/wilayah aktif; transaksi BKU/BHP belum menjadi sumber kebenaran Supabase. |
 | Fase 2 — Akun multi-level | Sebagian selesai | Role/scope ID tersedia; middleware scope umum dan session persisten belum. |
-| Fase 2A — Authorization Firewall | **Fase aktif berikutnya** | Belum dimulai implementasinya. |
-| Fase 2B — Isolasi transaksi | Belum | `lastPayload`/`engineCache` masih global per proses. |
+| Fase 2A — Authorization Firewall | **Guard dasar selesai; regional scope belum** | Role guard, school self-scope, master deny, payload NPSN validation, dan route protection sudah aktif. Admin Kecamatan/Kabupaten belum mendapat viewer global; endpoint regional berscope belum dibuat. |
+| Fase 2B — Isolasi transaksi | **Fase aktif berikutnya** | `lastPayload`/`engineCache` masih global per proses. |
 | Fase 3 — Migrasi BKU/BHP | Belum | `localStorage`, memori server, dan Excel runtime masih dipakai. |
 | Fase 4 — Dashboard role | Belum | Jangan dibuat sebelum firewall dan sumber data server-side aman. |
 | Fase 5 — Audit/backup/hardening | Sebagian | Audit reset email ada; backup, RLS/security headers/rate-limit final belum. |
@@ -76,21 +76,41 @@
 8. Audit log belum mencatat semua login/upload/edit/export.
 9. Backup terjadwal dan uji restore belum tersedia.
 
-## Fase aktif: 2A — Authorization Firewall
+## Hasil Fase 2A — Authorization Firewall
+
+### Selesai
+
+- Helper `requireRole`, `requireSuperAdmin`, `requireSchoolSelf`, `requireSchoolUpload`, `requireSchoolPayloadSelf`, dan `requireScopedSheetViewer` aktif.
+- Upload BKU/BHP/ARKAS hanya untuk akun sekolah aktif; identitas PDF tetap diverifikasi oleh `validatePdfSchool()`.
+- Sync/export sekolah wajib membawa NPSN yang sama dengan session.
+- Viewer sekolah wajib membawa NPSN session dan dilarang mengakses `DAFTAR SEKOLAH`/`KODE REKENING`.
+- Save master dan settings hanya Super Admin.
+- Admin regional belum diberi akses global secara sengaja; default-deny menunggu endpoint regional berscope.
+- Static test: `node scripts/verify-authorization.js` lulus untuk 11 route.
+
+### Belum selesai
+
+- Endpoint viewer/rekap khusus Admin Kecamatan/Kabupaten berbasis `kecamatan_id`/`kabupaten_id`.
+- Isolasi `lastPayload` dan `engineCache` per sekolah/periode.
+
+## Fase berikutnya: 2B — Isolasi transaksi
 
 ### Tujuan
 
-Backend harus menentukan siapa boleh membaca/menulis apa. Dashboard tidak boleh menjadi satu-satunya pengaman.
+Menghilangkan data transaksi global per proses dan menjadikan identitas sekolah/periode sebagai batas wajib di setiap payload.
 
 ### Deliverable
 
-1. `requireRole(...roles)`.
-2. `requireSchoolSelf()`.
-3. `requireRegionalScope()` untuk Admin Kecamatan/Kabupaten.
-4. Scope diturunkan dari session/database, bukan dari `npsn` bebas di body/query.
-5. Kunci endpoint sheet, settings, save, upload, sync, dan export.
-6. Super Admin menjadi satu-satunya role pengelola master sistem.
-7. Test matrix lintas role dan wilayah.
+1. Ganti `lastPayload`/`engineCache` global dengan store keyed by `school_id + periode` sebagai langkah transisi.
+2. Tambahkan `school_id`, `periode`, dan pemilik session pada payload upload/sync.
+3. Tolak payload tanpa identitas sekolah yang cocok dengan session.
+4. Pastikan sheet turunan membaca payload milik session yang benar.
+5. Siapkan adapter CRUD BKU/BHP Supabase sebagai sumber kebenaran berikutnya.
+6. Test dua user upload bersamaan tanpa saling melihat data.
+
+### Lanjutan setelah 2B
+
+Setelah transaksi terisolasi, buat endpoint viewer/rekap Admin Kecamatan/Kabupaten berbasis `kecamatan_id`/`kabupaten_id`, lalu lanjutkan migrasi penuh BKU/BHP ke Supabase.
 
 ### Matriks minimum
 
@@ -104,12 +124,10 @@ Backend harus menentukan siapa boleh membaca/menulis apa. Dashboard tidak boleh 
 
 ## Langkah implementasi berikutnya
 
-1. Tambahkan helper authorization di `server.js`.
-2. Definisikan role dan scope dari `req.session.user`.
-3. Kunci endpoint master: `GET /api/sheet/:name`, `POST /api/sheet/:name/save`, `GET /api/settings`.
-4. Kunci endpoint export berdasarkan role/scope.
-5. Tambahkan test akses: sekolah A/B, kecamatan A/B, kabupaten, Super Admin.
-6. Setelah firewall lulus, lanjutkan Fase 2B isolasi transaksi.
+1. Mulai Fase 2B: isolasi `lastPayload` dan `engineCache` berdasarkan sekolah/periode.
+2. Tambahkan test dua session sekolah dengan payload berbeda.
+3. Setelah isolasi lulus, buat endpoint regional berscope untuk Admin Kecamatan/Kabupaten.
+4. Lanjutkan migrasi CRUD BKU/BHP ke Supabase.
 
 ## File rujukan utama
 

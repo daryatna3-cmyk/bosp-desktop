@@ -483,10 +483,95 @@ app.post('/api/auth/register', async (req, res) => {
     res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
   }
 });
-function getAdminSession(req) {
+function getCurrentUser(req) {
   const session = getSession(req);
-  const user = session && session.user;
-  if (!user || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role)) return null;
+  return session && session.user ? session.user : null;
+}
+function isSchoolRole(user) {
+  return Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
+}
+function isAdminRole(user) {
+  return Boolean(user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role));
+}
+function requireRole(...roles) {
+  return (req, res, next) => {
+    const user = getCurrentUser(req);
+    if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+    if (!roles.includes(user.role)) return res.status(403).json({ error: 'Role tidak memiliki akses ke endpoint ini.', code: 'ROLE_FORBIDDEN' });
+    req.currentUser = user;
+    next();
+  };
+}
+function requireSuperAdmin(req, res, next) {
+  return requireRole('SUPER_ADMIN')(req, res, next);
+}
+function requireSchoolSelf(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Endpoint ini khusus akun sekolah.', code: 'ROLE_FORBIDDEN' });
+  const requestedNpsn = String(req.query.npsn || req.body?.npsn || req.body?.meta?.npsn || '').trim();
+  if (requestedNpsn && requestedNpsn !== String(user.npsn || '').trim()) {
+    return res.status(403).json({ error: 'Akun sekolah hanya boleh mengakses NPSN sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
+  }
+  req.currentUser = user;
+  next();
+}
+function requireSchoolUpload(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Upload PDF hanya tersedia untuk akun sekolah.', code: 'ROLE_FORBIDDEN' });
+  req.currentUser = user;
+  next();
+}
+function requireRegionalRead(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isAdminRole(user)) return res.status(403).json({ error: 'Akses admin wilayah diperlukan.', code: 'ROLE_FORBIDDEN' });
+  if (user.role !== 'SUPER_ADMIN') {
+    return res.status(403).json({ error: 'Dashboard regional berscope sedang dipersiapkan; akses global ditolak.', code: 'REGIONAL_SCOPE_REQUIRED' });
+  }
+  req.currentUser = user;
+  next();
+}
+function requireSchoolPayloadSelf(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Endpoint ini hanya untuk sekolah sendiri atau Super Admin.', code: 'ROLE_FORBIDDEN' });
+  const requestedNpsn = String(req.query.npsn || req.body?.npsn || req.body?.meta?.npsn || '').trim();
+  if (!requestedNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  if (requestedNpsn !== String(user.npsn || '').trim()) {
+    return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
+  }
+  req.currentUser = user;
+  next();
+}
+function requireSchoolOrSuperAdmin(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
+  return requireSchoolSelf(req, res, next);
+}
+function requireScopedSheetViewer(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Viewer regional belum tersedia; akses global ditolak.', code: 'REGIONAL_SCOPE_REQUIRED' });
+  const name = decodeURIComponent(String(req.params.name || '')).trim().toUpperCase();
+  if (name === 'DAFTAR SEKOLAH' || name === 'KODE REKENING') {
+    return res.status(403).json({ error: 'Master sistem hanya dapat diakses Super Admin.', code: 'MASTER_FORBIDDEN' });
+  }
+  const requestedNpsn = String(req.query.npsn || '').trim();
+  if (!requestedNpsn) return res.status(403).json({ error: 'NPSN scope wajib untuk akun sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  if (requestedNpsn !== String(user.npsn || '').trim()) {
+    return res.status(403).json({ error: 'Akun sekolah hanya boleh mengakses NPSN sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
+  }
+  req.currentUser = user;
+  next();
+}
+function getAdminSession(req) {
+  const user = getCurrentUser(req);
+  if (!isAdminRole(user)) return null;
   return user;
 }
 function adminCanReview(admin, request) {
@@ -763,7 +848,7 @@ const upload = multer({
 });
 
 /* Upload PDF → mapping otomatis ke kolom BKU & BHP */
-app.post('/api/upload', requireAuth, upload.single('pdf'), async (req, res) => {
+app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'File PDF tidak ditemukan pada request.' });
@@ -785,7 +870,7 @@ app.post('/api/upload', requireAuth, upload.single('pdf'), async (req, res) => {
 });
 
 /* Upload PDF ARKAS — parser terpisah dari BKU/BHP */
-app.post('/api/upload-arkas', requireAuth, upload.single('pdf'), async (req, res) => {
+app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'File PDF ARKAS tidak ditemukan.' });
     const name = req.file.originalname || 'file.pdf';
@@ -803,7 +888,7 @@ app.post('/api/upload-arkas', requireAuth, upload.single('pdf'), async (req, res
 });
 
 /* Sinkronkan BKU yang sudah dinormalisasi frontend ke engine sheet turunan. */
-app.post('/api/sync-payload', (req, res) => {
+app.post('/api/sync-payload', requireSchoolPayloadSelf, (req, res) => {
   try {
     const body = req.body || {};
     lastPayload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
@@ -816,7 +901,7 @@ app.post('/api/sync-payload', (req, res) => {
 });
 
 /* Ekspor Excel dengan format menyerupai template */
-app.post('/api/export-excel', async (req, res) => {
+app.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const buf = await exportExcel(req.body || {});
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -829,7 +914,7 @@ app.post('/api/export-excel', async (req, res) => {
 });
 
 /* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */
-app.post('/api/export-arkas', async (req, res) => {
+app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');
     const result = await exportArkas(req.body || {}, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
@@ -846,7 +931,7 @@ app.post('/api/export-arkas', async (req, res) => {
 });
 
 /* Ekspor PDF hasil render */
-app.post('/api/export-pdf', async (req, res) => {
+app.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const buf = await exportPdf(req.body || {});
     res.setHeader('Content-Type', 'application/pdf');
@@ -861,7 +946,7 @@ app.post('/api/export-pdf', async (req, res) => {
 /* ========== Modul template lengkap (lib/xlsx-ops.js — JSZip, tanpa proses eksternal) ========== */
 
 /* Daftar sheet */
-app.get('/api/sheets', async (req, res) => {
+app.get('/api/sheets', requireSchoolOrSuperAdmin, async (req, res) => {
   try {
     const list = await listSheets(TEMPLATE_SRC);
     res.json(list);
@@ -872,7 +957,7 @@ app.get('/api/sheets', async (req, res) => {
 });
 
 /* Lihat isi sheet template */
-app.get('/api/sheet/:name', async (req, res) => {
+app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
   try {
     const name = req.params.name;
     const max = parseInt(req.query.max || '200', 10);
@@ -920,7 +1005,7 @@ function applyOverrides(out, overrides) {
 }
 
 /* Simpan pengaturan admin (DAFTAR SEKOLAH & KODE REKENING) — persisten */
-app.post('/api/sheet/:name/save', async (req, res) => {
+app.post('/api/sheet/:name/save', requireSuperAdmin, async (req, res) => {
   const name = req.params.name;
   if (name !== 'DAFTAR SEKOLAH' && name !== 'KODE REKENING') {
     return res.status(403).json({ error: 'Sheet ini hanya untuk tampilan.' });
@@ -935,7 +1020,7 @@ app.post('/api/sheet/:name/save', async (req, res) => {
 });
 
 /* Pengaturan: kode saldo/penerimaan + daftar kode rekening */
-app.get('/api/settings', async (req, res) => {
+app.get('/api/settings', requireSuperAdmin, async (req, res) => {
   try {
     const bku = await viewSheet('BKU', 10, null, TEMPLATE_SRC);
     let saldoKode = '4.1.4.17.002';
@@ -966,7 +1051,7 @@ app.get('/api/settings', async (req, res) => {
 });
 
 /* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) */
-app.post('/api/export-full', async (req, res) => {
+app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const body = req.body || {};
     const payload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };

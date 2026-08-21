@@ -9,7 +9,8 @@
     "verify-supabase": "node scripts/verify-supabase.js",
     "generate-all-schools-seed": "node scripts/generate-all-schools-seed.js",
     "verify-email-reset": "node scripts/verify-email-reset.js",
-    "verify-admins": "node scripts/verify-admins.js"
+    "verify-admins": "node scripts/verify-admins.js",
+    "verify-authorization": "node scripts/verify-authorization.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
