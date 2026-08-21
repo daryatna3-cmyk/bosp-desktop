@@ -30,6 +30,7 @@ const {
   getSchoolUserBySchoolId,
   getUserByUsername,
   getUserByGoogleEmail,
+  getRegionNames,
   createGoogleSchoolUser,
   createEmailResetRequest,
   getPendingEmailResetBySchool,
@@ -239,12 +240,15 @@ async function findUserByCredentials(username, password) {
   const admin = await getUserByUsername(username);
   if (!admin || !admin.active || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(admin.role)) return null;
   if (!await verifyPassword(wantedPassword, admin.password_hash)) return null;
+  const region = await getRegionNames({ kecamatanId: admin.kecamatan_id, kabupatenId: admin.kabupaten_id });
   return {
     id: admin.id,
     username: admin.username,
     role: admin.role,
     kecamatanId: admin.kecamatan_id || null,
     kabupatenId: admin.kabupaten_id || null,
+    kecamatan: region.kecamatan,
+    kabupaten: region.kabupaten,
     mustChangePassword: Boolean(admin.must_change_password),
     googleEmail: admin.google_email || null,
     adminId: admin.id
@@ -269,6 +273,7 @@ async function findUserByEmail(email) {
       role: supabaseUser.role,
       kecamatanId: supabaseUser.kecamatan_id || null,
       kabupatenId: supabaseUser.kabupaten_id || null,
+      ...(await getRegionNames({ kecamatanId: supabaseUser.kecamatan_id, kabupatenId: supabaseUser.kabupaten_id })),
       googleEmail: supabaseUser.google_email || email,
       mustChangePassword: Boolean(supabaseUser.must_change_password),
       provider: 'google'

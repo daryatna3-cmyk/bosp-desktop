@@ -235,27 +235,53 @@
   function onSystemThemeChange() {
     if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
   }
+  function isAdminUser(user) {
+    return Boolean(user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role));
+  }
+  function adminDisplayName(user) {
+    if (user.role === 'SUPER_ADMIN') return 'SUPER ADMIN';
+    if (user.role === 'ADMIN_KABUPATEN') return 'ADMIN KABUPATEN';
+    return 'ADMIN KECAMATAN';
+  }
+  function adminDisplayScope(user) {
+    if (user.role === 'SUPER_ADMIN') return 'Seluruh wilayah';
+    if (user.role === 'ADMIN_KABUPATEN') return 'Kabupaten Subang';
+    return user.kecamatan || 'Wilayah kecamatan';
+  }
   function setAccountMenuUser(user) {
-    const email = user && (user.username || user.email) || state.googleEmail || '-';
-    const name = user && (user.namaSekolah || user.name) || state.meta.namaSekolah || 'Akun sekolah';
+    const admin = isAdminUser(user);
+    const email = user && (user.googleEmail || user.username || user.email) || state.googleEmail || '-';
+    const name = admin ? adminDisplayName(user) : ((user && (user.namaSekolah || user.name)) || state.meta.namaSekolah || 'Akun sekolah');
     const initials = String(name || 'SD').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'SD';
     ['#avatar', '#account-menu-avatar'].forEach(sel => { const el = $(sel); if (el) el.textContent = initials; });
     const nameEl = $('#account-menu-name'); if (nameEl) nameEl.textContent = name;
-    const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = email;
+    const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = admin ? `${email} · ${adminDisplayScope(user)}` : email;
   }
   function showLoggedIn(user) {
-    const admin = user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role);
+    const admin = isAdminUser(user);
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
     if (adminSettings) adminSettings.classList.toggle('hidden', !admin);
-    state.meta.npsn = user.npsn || state.meta.npsn || '';
-    state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
+    if (admin) {
+      state.meta = {};
+      state.bku = [];
+      state.bhp = [];
+      state.arkas = [];
+      state.arkasMeta = {};
+      state.files = { bku: null, bhp: null, arkas: null };
+      $('#brand-title').textContent = adminDisplayName(user);
+      $('#brand-school').textContent = adminDisplayScope(user);
+      document.querySelectorAll('[data-school]').forEach(el => { el.textContent = adminDisplayScope(user); });
+    } else {
+      state.meta.npsn = user.npsn || state.meta.npsn || '';
+      state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
+      document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
+    }
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
     setAccountMenuUser(user);
     applyTheme(localStorage.getItem(THEME_KEY) || 'system');
-    document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
   }
   function showLoggedOut() {
     $('#app-shell').classList.add('hidden');
@@ -677,6 +703,15 @@
     const data = await res.json(); message.textContent = data.message || data.error || 'Selesai'; message.className = res.ok ? 'login-message success' : 'login-message error';
   });
   $('#admin-link-google')?.addEventListener('click', () => { window.location.href = '/auth/google'; });
+  $$('.account-password-toggle').forEach(btn => btn.addEventListener('click', () => {
+    const input = $('#' + btn.dataset.target);
+    if (!input) return;
+    const visible = input.type === 'text';
+    input.type = visible ? 'password' : 'text';
+    const use = btn.querySelector('use');
+    if (use) use.setAttribute('href', visible ? '#i-eye' : '#i-eye-off');
+    btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
+  }));
   $('#account-upgrade')?.addEventListener('click', () => {
     toast('Sesi pilihan paket Pro siap dibuat.');
     $('#account-menu')?.classList.add('hidden');
@@ -2104,8 +2139,8 @@
   });
 
   /* ---------- init ---------- */
-  async function bootApplication(restore = true) {
-    const hasSavedWorkbook = restore && restoreWorkbook();
+  async function bootApplication(restore = true, adminMode = false) {
+    const hasSavedWorkbook = !adminMode && restore && restoreWorkbook();
     try {
       const res = await fetch('/api/settings');
       const data = await res.json();
@@ -2141,9 +2176,10 @@
         }
         return;
       }
-      const data = await res.json();
+        const data = await res.json();
       showLoggedIn(data.user);
-      await bootApplication(true);
+      await bootApplication(true, isAdminUser(data.user));
+      if (isAdminUser(data.user) && data.user.mustChangePassword) switchModule('admin-account');
       if (adminGoogleLinked) toast('Email Google berhasil ditautkan ke akun admin.');
       if (adminGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
     } catch (e) { showLoggedOut(); }

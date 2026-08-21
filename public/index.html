@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERTAS KERJA BOSP 2026</title>
   <link rel="stylesheet" href="style.css?v=49" />
+  <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
 <body>
   <!-- Sprite ikon SVG (gaya line-art, currentColor) -->
@@ -328,7 +329,7 @@
       <div class="doc-block">
         <img src="icons/folder.png?v=2" class="doc-ico-img" alt="Dokumen" />
         <div class="doc-text">
-          <b>Kertas Kerja 2026 Semester I</b>
+          <b id="brand-title">Kertas Kerja 2026 Semester I</b>
           <span id="brand-school" data-school>SD NEGERI SIDAMEKAR</span>
         </div>
       </div>
@@ -476,14 +477,22 @@
 
       <!-- ===== Pengaturan akun admin ===== -->
       <section id="panel-admin-account" class="panel hidden">
-        <div class="page-head"><h2>PENGATURAN AKUN</h2><p class="period">Ganti password sementara dan hubungkan akun Google.</p></div>
-        <div class="table-card" style="padding:20px;max-width:560px">
-          <div class="form-group"><label>Password saat ini</label><input id="admin-current-password" type="password" autocomplete="current-password" /></div>
-          <div class="form-group"><label>Password baru</label><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /></div>
-          <button id="admin-change-password" class="btn-green" type="button">Ganti Password</button>
-          <hr style="margin:20px 0;border:0;border-top:1px solid #e2e8f0" />
-          <p>Email Google ditautkan melalui OAuth agar kepemilikannya terverifikasi.</p>
-          <button id="admin-link-google" class="btn-blue-action" type="button">Hubungkan Google</button>
+        <div class="account-settings-card">
+          <div class="account-settings-heading">
+            <div class="account-settings-icon"><svg class="ico"><use href="#i-lock"/></svg></div>
+            <div><h2>PENGATURAN AKUN</h2><p>Kelola keamanan password dan akun Google Anda.</p></div>
+          </div>
+          <div class="account-settings-section">
+            <div class="account-settings-section-head"><div class="account-settings-mini-icon"><svg class="ico"><use href="#i-lock"/></svg></div><div><h3>Ganti Password</h3><p>Pastikan password baru Anda kuat dan mudah diingat.</p></div></div>
+            <div class="account-field"><label for="admin-current-password">Password saat ini</label><div class="account-password-wrap"><input id="admin-current-password" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="admin-current-password" aria-label="Tampilkan password"><svg class="ico-sm"><use href="#i-eye"/></svg></button></div></div>
+            <div class="account-field"><label for="admin-new-password">Password baru</label><div class="account-password-wrap"><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="admin-new-password" aria-label="Tampilkan password"><svg class="ico-sm"><use href="#i-eye"/></svg></button></div></div>
+            <button id="admin-change-password" class="account-green-button" type="button"><svg class="ico-sm"><use href="#i-shield"/></svg>Ganti Password</button>
+          </div>
+          <div class="account-settings-divider"></div>
+          <div class="account-settings-section google-settings-section">
+            <div class="account-settings-section-head"><div class="account-google-icon">G</div><div><h3>Hubungkan Akun Google</h3><p>Email Google ditautkan melalui OAuth agar kepemilikannya terverifikasi.</p></div></div>
+            <button id="admin-link-google" class="account-google-button" type="button"><span class="google-glyph">G</span>Hubungkan Google</button>
+          </div>
           <div id="admin-account-message" class="login-message hidden" role="alert"></div>
         </div>
       </section>
