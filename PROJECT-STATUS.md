@@ -87,6 +87,8 @@
 - Save master dan settings hanya Super Admin.
 - Admin regional belum diberi akses global secara sengaja; default-deny menunggu endpoint regional berscope.
 - Static test: `node scripts/verify-authorization.js` lulus untuk 11 route.
+- Syntax backend/frontend/adapter lulus.
+- `scripts/test-api-flow.js` lama belum memiliki login session; setelah firewall aktif, output endpoint terlindungi 401/403 sehingga angka viewer lama kosong. Ini bukan bukti akses matrix lulus.
 
 ### Belum selesai
 
@@ -139,6 +141,8 @@ Setelah transaksi terisolasi, buat endpoint viewer/rekap Admin Kecamatan/Kabupat
 - `scripts/provision-admins.js` — provision admin.
 - `scripts/verify-admins.js` — verifikasi admin.
 - `scripts/verify-supabase.js` — verifikasi koneksi/master Supabase.
+- `scripts/verify-authorization.js` — static verification route guard Fase 2A.
+- `scripts/test-api-flow.js` — legacy API flow; perlu login session sebelum dipakai sebagai access test.
 - `ANALISIS-RILIS-PUBLIC.md` — roadmap awal.
 - `ANALISIS-RILIS-STATUS-TERKINI.md` — audit rilis terbaru.
 - `HANDOVER.md` — panduan akun/chat baru.

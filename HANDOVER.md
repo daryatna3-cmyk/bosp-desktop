@@ -81,7 +81,9 @@ Guard dasar sudah aktif dan diverifikasi:
 - Viewer sekolah wajib berscope NPSN dan tidak dapat membuka master `DAFTAR SEKOLAH`/`KODE REKENING`.
 - Save master/settings hanya Super Admin.
 - Admin Kecamatan/Kabupaten masih default-deny pada viewer global sampai endpoint regional berscope tersedia.
-- Verifikasi: `node scripts/verify-authorization.js` lulus untuk 11 route.
+- Verifikasi static: `node scripts/verify-authorization.js` lulus untuk 11 route.
+- Syntax backend/frontend/adapter lulus.
+- `scripts/test-api-flow.js` lama belum melakukan login session; 401/403 setelah firewall adalah expected. Access matrix authenticated masih pending.
 
 ### Fase berikutnya — Fase 2B Isolasi Transaksi
 
