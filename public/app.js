@@ -246,7 +246,9 @@
   function showLoggedIn(user) {
     const admin = user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role);
     const adminNav = $('#nav-email-reset-admin');
+    const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
+    if (adminSettings) adminSettings.classList.toggle('hidden', !admin);
     state.meta.npsn = user.npsn || state.meta.npsn || '';
     state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
     $('#login-screen').classList.add('hidden');
@@ -715,12 +717,15 @@
       state.viewMax = 200;
       loadSheetView();
     } else if (mod === 'pengaturan') {
+      $('#panel-settings').classList.remove('hidden');
       $('#panel-settings').classList.add('active');
       loadSettings();
     } else if (mod === 'email-reset-admin') {
+      $('#panel-email-reset-admin').classList.remove('hidden');
       $('#panel-email-reset-admin').classList.add('active');
       loadEmailResetRequests();
     } else if (mod === 'admin-account') {
+      $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
