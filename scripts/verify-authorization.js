@@ -38,11 +38,15 @@ for (const helper of ['function requireRole', 'function requireSuperAdmin', 'fun
 }
 
 if (!source.includes("code: 'MASTER_FORBIDDEN'")) failures.push('master viewer belum default-deny untuk sekolah');
+if (!source.includes("const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA'])")) failures.push('regional recap sheet allowlist hilang');
+if (!source.includes("code: 'REGIONAL_SHEET_FORBIDDEN'")) failures.push('regional sheet non-rekap belum ditolak');
+if (!source.includes('req.regionalSheetScope')) failures.push('regional scope belum ditempel dari session');
 
 const defaultDenyChecks = [
   ['school self NPSN required', "code: 'SCHOOL_SCOPE_REQUIRED'"],
   ['school self NPSN mismatch', "code: 'SCHOOL_SCOPE_FORBIDDEN'"],
-  ['regional admin default deny', "code: 'REGIONAL_SCOPE_REQUIRED'"],
+  ['regional admin scope validation', "code: 'REGIONAL_SCOPE_REQUIRED'"],
+  ['regional sheet allowlist deny', "code: 'REGIONAL_SHEET_FORBIDDEN'"],
   ['role default deny', "code: 'ROLE_FORBIDDEN'"]
 ];
 for (const [label, marker] of defaultDenyChecks) {

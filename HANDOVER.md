@@ -124,7 +124,7 @@ Fase 2A guard dasar (selesai sebagian)
    - Fungsi baru di `lib/supabase.js`: `listSchoolsInScope`, `getRegionalSummary`.
 3. **Bug laten diperbaiki:** `getEmailResetRequestById`, `updateEmailResetRequest`, `updateSupabaseUserEmail`, `createAuditLog` tidak di-export dari `lib/supabase.js` padahal dipakai `server.js` → endpoint admin reset email berpotensi 500. Sudah di-export.
 4. **Env baru `BOSP_CURRENT_XLSX`:** mengarahkan file kerja admin (`current.xlsx`) untuk pengujian; tanpa di-set tetap memakai `template/current.xlsx`.
-5. **Panel REKAP WILAYAH (frontend):** menu ini tampil otomatis untuk `SUPER_ADMIN`, `ADMIN_KABUPATEN`, dan `ADMIN_KECAMATAN`. Panel memanggil `GET /api/admin/region/schools` + `GET /api/admin/region/summary`, lalu menampilkan role, scope, jumlah sekolah, jumlah wilayah, dan tabel sekolah. Ini hanya viewer master wilayah—tidak mengubah engine/formula BKU/BHP.
+5. **Workflow rekap role (frontend/backend):** tab `REKAP SEMESTER` (sheet `REKAP TRIWULAN`) dan `REKAP BELANJA` menjadi viewer otomatis. Admin Kabupaten/Kecamatan hanya melihat dua tab ini; server menentukan scope dari `kabupaten_id`/`kecamatan_id` session dan menyaring baris berdasarkan kolom B (NPSN). Query filter dari admin regional diabaikan. Admin regional tidak melihat ARKAS/BKU/PAJAK/RO/BA REKON/LAM BA REKON/SPTJM/BHP/UNDUH dan tidak dapat upload PDF. Sekolah tetap self-only pada rekap; formula engine tidak diubah. Tab REKAP WILAYAH dihapus.
 
 ### Verifikasi
 
@@ -132,8 +132,7 @@ Fase 2A guard dasar (selesai sebagian)
 - `node scripts/test-isolation.js` → **17/17 PASS**.
 - `node --check` server.js / lib/supabase.js / public/app.js / lib/engine.js PASS.
 - Endpoint regional tanpa session → 401 (`AUTH_REQUIRED`) terverifikasi live.
-- **Verifikasi live Admin Kecamatan:** sesi browser terdeteksi sebagai `ADMIN_KECAMATAN` dengan scope Purwadadi; endpoint schools/summary berhasil dan panel REKAP WILAYAH menampilkan daftar sekolah sesuai scope. Seluruh baris tabel berasal dari Kecamatan Purwadadi.
-- Admin Kabupaten dan Super Admin belum diuji ulang pada sesi terpisah; jangan mengklaim access matrix penuh tanpa dua role tersebut.
+- **Verifikasi live sebelum perubahan scope sheet:** sesi browser pernah terdeteksi sebagai `ADMIN_KECAMATAN` dengan scope Purwadadi dan endpoint master regional berhasil. Setelah perubahan terbaru, browser perlu login ulang karena restart server menghapus sesi; verifikasi live sheet belum diklaim. Static/syntax/test isolasi lulus.
 
 ### Langkah berikutnya
 

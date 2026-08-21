@@ -49,7 +49,7 @@
 - Identitas admin tidak lagi tertimpa nama sekolah/PDF.
 - Ikon topbar dan menu akun sudah diperkecil secara proporsional.
 - Menu Pengaturan Akun tersedia untuk admin dan user sekolah.
-- **Panel REKAP WILAYAH tersedia untuk admin regional:** menampilkan role, nama scope, jumlah sekolah, jumlah wilayah, dan daftar sekolah dari endpoint Supabase berscope. Panel ini hanya membaca master wilayah; tidak mengubah formula BKU/BHP atau sheet turunan.
+- **UI role rekap:** Admin Kabupaten/Kecamatan hanya melihat menu REKAP SEMESTER dan REKAP BELANJA; sekolah tetap melihat tab kerja dan rekap sekolahnya sendiri. Tidak ada tab REKAP WILAYAH.
 
 ### Fase 2A — Authorization Firewall: regional scope (selesai 22/8/2026)
 
@@ -59,8 +59,10 @@
   - `GET /api/admin/region/summary` — rekap ringkas wilayah (jumlah sekolah per kecamatan/kabupaten).
   - Scope: Admin Kecamatan dibatasi `kecamatan_id`, Admin Kabupaten dibatasi `kabupaten_id`, Super Admin seluruh wilayah. Sumber data: Supabase master (kabupaten → kecamatan → schools).
 - `requireRegionalRead` kini mengizinkan admin regional pada endpoint scope-nya; viewer global/master (`/api/sheet/:name`) tetap default-deny untuk admin regional sampai data transaksi ada di server.
-- Frontend kini memanggil kedua endpoint tersebut lewat menu **REKAP WILAYAH**; pada sesi browser Admin Kecamatan Purwadadi, panel menampilkan scope Purwadadi dan daftar sekolah sesuai kecamatan.
-- `scripts/verify-authorization.js` lulus untuk **13 route** (2 route regional baru).
+- Endpoint viewer sheet kini mengizinkan Admin Kabupaten/Kecamatan hanya pada `REKAP TRIWULAN` (label UI: REKAP SEMESTER) dan `REKAP BELANJA`.
+- Filter regional ditentukan server dari `kecamatan_id`/`kabupaten_id` session; query `npsn` dari admin regional diabaikan. Baris rekap disaring berdasarkan kolom B (NPSN).
+- Admin regional ditolak pada ARKAS/BKU/PAJAK/RO/BA REKON/LAM BA REKON/SPTJM/BHP/UNDUH dan master. Upload/sync tetap hanya untuk sekolah (Super Admin tetap dapat mengelola sesuai guard yang ada).
+- `scripts/verify-authorization.js` lulus untuk **13 route** (2 route regional lama tetap tersedia sebagai API master, bukan tab UI).
 
 ### Fase 2B — Isolasi transaksi (selesai 22/8/2026, langkah transisi)
 
@@ -108,7 +110,7 @@
 - Static test: `node scripts/verify-authorization.js` lulus untuk **13 route**.
 - Syntax backend/frontend/adapter lulus.
 - `scripts/test-api-flow.js` lama belum memiliki login session; setelah firewall aktif, output endpoint terlindungi 401/403 sehingga angka viewer lama kosong. Ini bukan bukti akses matrix lulus.
-- **Verifikasi live:** sesi browser Admin Kecamatan Purwadadi berhasil mengakses kedua endpoint dan panel REKAP WILAYAH; daftar sekolah yang tampil seluruhnya berada dalam scope kecamatan tersebut. Admin Kabupaten dan Super Admin belum diuji ulang pada sesi terpisah.
+- **Verifikasi live sebelum perubahan UI terakhir:** endpoint master regional pernah teruji pada sesi Admin Kecamatan Purwadadi. Setelah perubahan scope sheet, verifikasi browser ulang terblokir karena restart server menghapus sesi login; jangan menganggap hasil lama sebagai verifikasi kode terbaru. Syntax, static authorization, dan test isolasi tetap lulus.
 
 ## Hasil Fase 2B — Isolasi transaksi (selesai 22/8/2026)
 

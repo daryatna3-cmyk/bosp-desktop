@@ -304,18 +304,17 @@
       </div>
       <div class="sidebar-label">MENU UTAMA</div>
       <nav id="nav">
-        <button class="nav-item" data-module="arkas"><svg class="nav-ico"><use href="#i-file"/></svg>ARKAS</button>
-        <button class="nav-item active" data-module="bku"><svg class="nav-ico"><use href="#i-folder"/></svg>BKU</button>
-        <button class="nav-item" data-module="pajak"><svg class="nav-ico"><use href="#i-receipt"/></svg>PAJAK</button>
+        <button class="nav-item" data-module="arkas" data-school-only="true"><svg class="nav-ico"><use href="#i-file"/></svg>ARKAS</button>
+        <button class="nav-item active" data-module="bku" data-school-only="true"><svg class="nav-ico"><use href="#i-folder"/></svg>BKU</button>
+        <button class="nav-item" data-module="pajak" data-school-only="true"><svg class="nav-ico"><use href="#i-receipt"/></svg>PAJAK</button>
         <button class="nav-item" data-module="rekap"><svg class="nav-ico"><use href="#i-chart"/></svg>REKAP SEMESTER</button>
-        <button class="nav-item hidden" id="nav-region-admin" data-module="region-admin"><svg class="nav-ico"><use href="#i-chart"/></svg>REKAP WILAYAH</button>
-        <button class="nav-item" data-module="ro"><svg class="nav-ico"><use href="#i-clipboard"/></svg>RO</button>
+        <button class="nav-item" data-module="ro" data-school-only="true"><svg class="nav-ico"><use href="#i-clipboard"/></svg>RO</button>
         <button class="nav-item" data-module="belanja"><svg class="nav-ico"><use href="#i-bag"/></svg>REKAP BELANJA</button>
-        <button class="nav-item" data-module="barekon"><svg class="nav-ico"><use href="#i-filesearch"/></svg>BA REKON</button>
-        <button class="nav-item" data-module="lam"><svg class="nav-ico"><use href="#i-file"/></svg>LAM BA REKON</button>
-        <button class="nav-item" data-module="sptjm"><svg class="nav-ico"><use href="#i-pencil"/></svg>SPTJM</button>
-        <button class="nav-item" data-module="bhp"><svg class="nav-ico"><use href="#i-box"/></svg>BHP</button>
-        <button class="nav-item" data-module="unduh"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>
+        <button class="nav-item" data-module="barekon" data-school-only="true"><svg class="nav-ico"><use href="#i-filesearch"/></svg>BA REKON</button>
+        <button class="nav-item" data-module="lam" data-school-only="true"><svg class="nav-ico"><use href="#i-file"/></svg>LAM BA REKON</button>
+        <button class="nav-item" data-module="sptjm" data-school-only="true"><svg class="nav-ico"><use href="#i-pencil"/></svg>SPTJM</button>
+        <button class="nav-item" data-module="bhp" data-school-only="true"><svg class="nav-ico"><use href="#i-box"/></svg>BHP</button>
+        <button class="nav-item" data-module="unduh" data-school-only="true"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>
       </nav>
       <div class="sidebar-settings">
         <button class="nav-item hidden" id="nav-email-reset-admin" data-module="email-reset-admin"><svg class="nav-ico"><use href="#i-mail"/></svg>RESET EMAIL</button>
@@ -448,31 +447,6 @@
             <span id="page-info">Menampilkan 1 - 0 dari 0 baris</span>
             <div class="pager" id="pager"></div>
           </div>
-        </div>
-      </section>
-
-      <!-- ===== Rekap wilayah admin kecamatan/kabupaten ===== -->
-      <section id="panel-region-admin" class="panel hidden">
-        <div class="page-head">
-          <h2>REKAP WILAYAH</h2>
-          <p id="region-admin-subtitle" class="period">Data sekolah sesuai wilayah akun</p>
-        </div>
-        <div class="top-row region-summary-row">
-          <div class="school-info region-scope-card">
-            <div class="si-item"><span class="si-label">ROLE</span><b id="region-role">-</b></div>
-            <div class="si-item"><span class="si-label">WILAYAH</span><b id="region-scope-name">-</b></div>
-          </div>
-          <div class="summary-col region-summary-col">
-            <div class="cards-row">
-              <div class="sum-card"><img class="sum-ico asset-card-icon" src="/ref-assets/Icon%20Card/Saldo.png" alt="Sekolah" /><div class="sum-label">JUMLAH SEKOLAH</div><div class="sum-value" id="region-school-count">0</div></div>
-              <div class="sum-card"><img class="sum-ico asset-card-icon" src="/ref-assets/Icon%20Card/Penerimaan.png" alt="Wilayah" /><div class="sum-label">JUMLAH WILAYAH</div><div class="sum-value" id="region-area-count">0</div></div>
-            </div>
-          </div>
-        </div>
-        <div id="region-admin-message" class="login-message hidden" role="status"></div>
-        <div class="table-card">
-          <div class="table-toolbar"><div class="toolbar-left"><span>DAFTAR SEKOLAH DALAM SCOPE</span><span class="row-count" id="region-row-count">0 sekolah</span></div><div class="toolbar-right"><button class="btn-green" id="region-refresh" type="button">Muat Ulang</button></div></div>
-          <div class="table-wrap wide"><table class="editable" id="region-school-table"><thead><tr><th>NPSN</th><th>Nama Sekolah</th><th>Kecamatan</th><th>Status</th><th>Alamat</th></tr></thead><tbody></tbody></table></div>
         </div>
       </section>
 
