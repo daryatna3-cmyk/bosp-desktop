@@ -31,6 +31,8 @@
     googleConfigured: false,
     googleEmail: null,
     currentUser: null,
+    regionSchools: [],
+    regionSummary: null,
     emailResetMode: false
   };
 
@@ -276,8 +278,10 @@
     state.currentUser = user || null;
     const admin = isAdminUser(user);
     const adminNav = $('#nav-email-reset-admin');
+    const regionNav = $('#nav-region-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
+    if (regionNav) regionNav.classList.toggle('hidden', !admin);
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
     const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
     if (systemSettings) systemSettings.classList.toggle('hidden', !user || user.role !== 'SUPER_ADMIN');
@@ -781,6 +785,10 @@
       $('#panel-email-reset-admin').classList.remove('hidden');
       $('#panel-email-reset-admin').classList.add('active');
       loadEmailResetRequests();
+    } else if (mod === 'region-admin') {
+      $('#panel-region-admin').classList.remove('hidden');
+      $('#panel-region-admin').classList.add('active');
+      loadRegionalDashboard();
     } else if (mod === 'admin-account') {
       $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
@@ -788,6 +796,62 @@
       $('#panel-unduh').classList.add('active');
     }
   }
+
+  /* ========== REKAP WILAYAH ADMIN ========== */
+  function regionalRoleLabel(user) {
+    if (!user) return '-';
+    if (user.role === 'SUPER_ADMIN') return 'SUPER ADMIN';
+    if (user.role === 'ADMIN_KABUPATEN') return 'ADMIN KABUPATEN';
+    return 'ADMIN KECAMATAN';
+  }
+  function regionalScopeLabel(user, summary) {
+    if (!user) return '-';
+    if (user.role === 'SUPER_ADMIN') return 'Seluruh wilayah';
+    if (user.role === 'ADMIN_KABUPATEN') return user.kabupaten || 'Kabupaten';
+    const item = summary && Array.isArray(summary.kecamatan) ? summary.kecamatan[0] : null;
+    return (item && item.nama) || user.kecamatan || 'Kecamatan';
+  }
+  function renderRegionalDashboard() {
+    const user = state.currentUser;
+    const summary = state.regionSummary || {};
+    const schools = Array.isArray(state.regionSchools) ? state.regionSchools : [];
+    const areas = Array.isArray(summary.kecamatan) ? summary.kecamatan : (Array.isArray(summary.kabupaten) ? summary.kabupaten : []);
+    $('#region-role').textContent = regionalRoleLabel(user);
+    $('#region-scope-name').textContent = regionalScopeLabel(user, summary);
+    $('#region-admin-subtitle').textContent = `Data sekolah sesuai scope ${regionalScopeLabel(user, summary)}`;
+    $('#region-school-count').textContent = fmtNum(Number(summary.totalSchools || schools.length));
+    $('#region-area-count').textContent = fmtNum(areas.length || (schools.length ? 1 : 0));
+    $('#region-row-count').textContent = fmtNum(schools.length) + ' sekolah';
+    const tbody = $('#region-school-table tbody');
+    tbody.innerHTML = schools.map(s => {
+      const kec = s.kecamatan && s.kecamatan.nama || user && user.kecamatan || '-';
+      return `<tr><td>${esc(s.npsn || '-')}</td><td>${esc(s.nama_sekolah || '-')}</td><td>${esc(kec)}</td><td>${esc(s.status || '-')}</td><td>${esc(s.alamat || '-')}</td></tr>`;
+    }).join('');
+    if (!schools.length) tbody.innerHTML = '<tr><td colspan="5"><div class="empty-note">Belum ada data sekolah pada scope akun ini.</div></td></tr>';
+  }
+  async function loadRegionalDashboard() {
+    const message = $('#region-admin-message');
+    try {
+      message.classList.add('hidden');
+      const [schoolsRes, summaryRes] = await Promise.all([
+        fetch('/api/admin/region/schools'),
+        fetch('/api/admin/region/summary')
+      ]);
+      const schoolsData = await schoolsRes.json();
+      const summaryData = await summaryRes.json();
+      if (!schoolsRes.ok) throw new Error(schoolsData.error || 'Daftar sekolah wilayah gagal dimuat.');
+      if (!summaryRes.ok) throw new Error(summaryData.error || 'Rekap wilayah gagal dimuat.');
+      state.regionSchools = Array.isArray(schoolsData.schools) ? schoolsData.schools : [];
+      state.regionSummary = summaryData || {};
+      renderRegionalDashboard();
+    } catch (e) {
+      state.regionSchools = [];
+      state.regionSummary = null;
+      message.textContent = 'Gagal memuat rekap wilayah: ' + e.message;
+      message.className = 'login-message error';
+    }
+  }
+  $('#region-refresh')?.addEventListener('click', loadRegionalDashboard);
 
   /* ========== EDITOR BKU/BHP ========== */
   const fileInput = $('#file-input');

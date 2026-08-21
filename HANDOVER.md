@@ -124,6 +124,7 @@ Fase 2A guard dasar (selesai sebagian)
    - Fungsi baru di `lib/supabase.js`: `listSchoolsInScope`, `getRegionalSummary`.
 3. **Bug laten diperbaiki:** `getEmailResetRequestById`, `updateEmailResetRequest`, `updateSupabaseUserEmail`, `createAuditLog` tidak di-export dari `lib/supabase.js` padahal dipakai `server.js` → endpoint admin reset email berpotensi 500. Sudah di-export.
 4. **Env baru `BOSP_CURRENT_XLSX`:** mengarahkan file kerja admin (`current.xlsx`) untuk pengujian; tanpa di-set tetap memakai `template/current.xlsx`.
+5. **Panel REKAP WILAYAH (frontend):** menu ini tampil otomatis untuk `SUPER_ADMIN`, `ADMIN_KABUPATEN`, dan `ADMIN_KECAMATAN`. Panel memanggil `GET /api/admin/region/schools` + `GET /api/admin/region/summary`, lalu menampilkan role, scope, jumlah sekolah, jumlah wilayah, dan tabel sekolah. Ini hanya viewer master wilayah—tidak mengubah engine/formula BKU/BHP.
 
 ### Verifikasi
 
@@ -131,7 +132,8 @@ Fase 2A guard dasar (selesai sebagian)
 - `node scripts/test-isolation.js` → **17/17 PASS**.
 - `node --check` server.js / lib/supabase.js / public/app.js / lib/engine.js PASS.
 - Endpoint regional tanpa session → 401 (`AUTH_REQUIRED`) terverifikasi live.
-- **Belum diuji live:** access-matrix regional dengan login admin asli (butuh kredensial admin; tidak disimpan di repo). Uji setelah ada kredensial: login Admin Kecamatan → `/api/admin/region/schools` hanya berisi sekolah kecamatannya; Admin Kabupaten → sekolah kabupatennya; akun sekolah → 403.
+- **Verifikasi live Admin Kecamatan:** sesi browser terdeteksi sebagai `ADMIN_KECAMATAN` dengan scope Purwadadi; endpoint schools/summary berhasil dan panel REKAP WILAYAH menampilkan daftar sekolah sesuai scope. Seluruh baris tabel berasal dari Kecamatan Purwadadi.
+- Admin Kabupaten dan Super Admin belum diuji ulang pada sesi terpisah; jangan mengklaim access matrix penuh tanpa dua role tersebut.
 
 ### Langkah berikutnya
 
