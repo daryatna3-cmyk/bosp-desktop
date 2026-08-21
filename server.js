@@ -29,7 +29,16 @@ const {
   getSchoolById,
   getSchoolUserBySchoolId,
   getUserByUsername,
-  createGoogleSchoolUser
+  createGoogleSchoolUser,
+  createEmailResetRequest,
+  getPendingEmailResetBySchool,
+  listEmailResetRequests,
+  getEmailResetRequestById,
+  updateEmailResetRequest,
+  updateSupabaseUserEmail,
+  createAuditLog,
+  approveEmailResetRequest,
+  rejectEmailResetRequest
 } = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
@@ -215,7 +224,17 @@ async function findUserByCredentials(username, password) {
     }
     return userFromRow(row, cells);
   }
-  return null;
+  if (!supabaseConfigured()) return null;
+  const admin = await getUserByUsername(username);
+  if (!admin || !admin.active || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(admin.role)) return null;
+  if (!await verifyPassword(wantedPassword, admin.password_hash)) return null;
+  return {
+    id: admin.id,
+    username: admin.username,
+    role: admin.role,
+    kecamatanId: admin.kecamatan_id || null,
+    kabupatenId: admin.kabupaten_id || null
+  };
 }
 async function findUserByEmail(email) {
   const wanted = cleanAuthValue(email);
@@ -262,11 +281,30 @@ app.post('/api/auth/login', async (req, res) => {
 });
 app.post('/api/auth/verify-school', async (req, res) => {
   try {
-    const { npsn, namaSekolah } = req.body || {};
+    const { npsn, namaSekolah, mode } = req.body || {};
     if (!npsn) return res.status(400).json({ error: 'NPSN wajib diisi.' });
     // Cari berdasarkan NPSN saja; nama sekolah opsional (jika dikirim, dicocokkan juga)
     const found = namaSekolah ? await findSchoolByIdentity(npsn, namaSekolah) : await findSchoolByNpsn(npsn);
     if (!found) return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
+    if (mode === 'email-reset') {
+      let hasAccount = found.registered;
+      let resetSchool = {
+        npsn: found.cells.B || '',
+        namaSekolah: found.cells.C || ''
+      };
+      if (supabaseConfigured()) {
+        const school = await getSchoolByNpsn(npsn);
+        if (school) {
+          const target = await getSchoolUserBySchoolId(school.id);
+          if (target) {
+            hasAccount = true;
+            resetSchool = { npsn: school.npsn, namaSekolah: school.nama_sekolah };
+          }
+        }
+      }
+      if (!hasAccount) return res.status(404).json({ error: 'Data sekolah tidak ditemukan.', code: 'SCHOOL_ACCOUNT_NOT_FOUND' });
+      return res.json({ verified: true, registered: true, school: resetSchool, resetMode: true });
+    }
     if (!found.registered && supabaseConfigured()) {
       const supabaseSchool = await getSchoolByNpsn(npsn);
       if (supabaseSchool) {
@@ -292,6 +330,39 @@ app.post('/api/auth/verify-school', async (req, res) => {
   } catch (e) {
     console.error('[auth/verify-school]', e);
     res.status(500).json({ error: 'Verifikasi gagal: ' + e.message });
+  }
+});
+app.post('/api/auth/email-reset-request', async (req, res) => {
+  try {
+    const { npsn, namaSekolah, newEmail, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    if (!npsn || !namaSekolah || !newEmail || !/^\S+@\S+\.\S+$/.test(String(newEmail).trim())) {
+      return res.status(400).json({ error: 'NPSN, nama sekolah, dan email baru yang valid wajib diisi.' });
+    }
+    const found = await findSchoolByIdentity(npsn, namaSekolah);
+    if (!found) return res.status(404).json({ error: 'Data sekolah tidak cocok.', code: 'SCHOOL_IDENTITY_MISMATCH' });
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Layanan pengajuan reset belum tersedia.' });
+    const school = await getSchoolByNpsn(npsn);
+    if (!school) return res.status(409).json({ error: 'Master sekolah belum tersedia di Supabase.' });
+    const target = await getSchoolUserBySchoolId(school.id);
+    if (!found.registered && !target) return res.status(409).json({ error: 'Sekolah ini belum memiliki akun yang perlu dipulihkan.', code: 'SCHOOL_ACCOUNT_NOT_FOUND' });
+    const existingEmail = await findUserByEmail(newEmail);
+    if (existingEmail) return res.status(409).json({ error: 'Email baru sudah digunakan akun lain.', code: 'EMAIL_ALREADY_USED' });
+    const pending = await getPendingEmailResetBySchool(school.id);
+    if (pending) return res.status(409).json({ error: 'Pengajuan reset email sekolah ini sedang ditinjau.', code: 'RESET_ALREADY_PENDING' });
+    const request = await createEmailResetRequest({
+      school,
+      targetUserId: target && target.id,
+      legacySheetRow: found.row.r,
+      newEmail,
+      kepalaSekolah,
+      nipKepala,
+      bendahara,
+      nipBendahara
+    });
+    res.status(201).json({ submitted: true, status: 'PENDING', requestId: request && request.id, message: 'Pengajuan terkirim dan menunggu verifikasi Admin Kecamatan/Kabupaten.' });
+  } catch (e) {
+    console.error('[auth/email-reset-request]', e);
+    res.status(500).json({ error: 'Pengajuan reset email gagal.' });
   }
 });
 app.post('/api/auth/register', async (req, res) => {
@@ -325,6 +396,65 @@ app.post('/api/auth/register', async (req, res) => {
   } catch (e) {
     console.error('[auth/register]', e);
     res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
+  }
+});
+function getAdminSession(req) {
+  const session = getSession(req);
+  const user = session && session.user;
+  if (!user || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role)) return null;
+  return user;
+}
+function adminCanReview(admin, request) {
+  if (admin.role === 'SUPER_ADMIN') return true;
+  if (admin.role === 'ADMIN_KABUPATEN') return String(admin.kabupatenId || '') === String(request.kabupaten_id || '');
+  return admin.role === 'ADMIN_KECAMATAN' && String(admin.kecamatanId || '') === String(request.kecamatan_id || '');
+}
+app.get('/api/admin/email-reset-requests', async (req, res) => {
+  try {
+    const admin = getAdminSession(req);
+    if (!admin) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    const filters = admin.role === 'SUPER_ADMIN' ? {} : admin.role === 'ADMIN_KECAMATAN' ? { kecamatanId: admin.kecamatanId } : { kabupatenId: admin.kabupatenId };
+    const requests = await listEmailResetRequests(filters);
+    res.json({ requests });
+  } catch (e) {
+    console.error('[admin/email-reset-requests]', e);
+    res.status(500).json({ error: 'Daftar pengajuan tidak dapat dimuat.' });
+  }
+});
+app.post('/api/admin/email-reset-requests/:id/approve', async (req, res) => {
+  try {
+    const admin = getAdminSession(req);
+    if (!admin) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    const request = await getEmailResetRequestById(req.params.id);
+    if (!request || !adminCanReview(admin, request)) return res.status(404).json({ error: 'Pengajuan tidak ditemukan.' });
+    if (request.status !== 'PENDING') return res.status(409).json({ error: 'Pengajuan sudah diproses.' });
+    if (request.target_user_id) {
+      const result = await approveEmailResetRequest(request.id, admin.id);
+      return res.json({ approved: true, result });
+    }
+    const schoolRows = await getSchoolRows();
+    const row = schoolRows.find(item => item.r === Number(request.legacy_sheet_row));
+    if (!row) return res.status(409).json({ error: 'Baris akun lama tidak ditemukan.' });
+    await applyEdits('DAFTAR SEKOLAH', { ['P' + row.r]: request.new_email }, [], CURRENT_XLSX, CURRENT_XLSX);
+    await updateEmailResetRequest(request.id, { status: 'APPROVED', reviewed_by: admin.id, reviewed_at: new Date().toISOString() });
+    await createAuditLog({ actorUserId: admin.id, action: 'APPROVE_EMAIL_RESET', entityType: 'email_reset_request', entityId: request.id, schoolId: request.school_id, metadata: { new_email: request.new_email, legacy_sheet_row: row.r } });
+    res.json({ approved: true, result: { id: request.id, status: 'APPROVED' } });
+  } catch (e) {
+    console.error('[admin/email-reset-approve]', e);
+    res.status(500).json({ error: 'Persetujuan reset email gagal.' });
+  }
+});
+app.post('/api/admin/email-reset-requests/:id/reject', async (req, res) => {
+  try {
+    const admin = getAdminSession(req);
+    if (!admin) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    const request = await getEmailResetRequestById(req.params.id);
+    if (!request || !adminCanReview(admin, request)) return res.status(404).json({ error: 'Pengajuan tidak ditemukan.' });
+    const result = await rejectEmailResetRequest(request.id, admin.id, req.body && req.body.note);
+    res.json({ rejected: true, result });
+  } catch (e) {
+    console.error('[admin/email-reset-reject]', e);
+    res.status(500).json({ error: 'Penolakan reset email gagal.' });
   }
 });
 app.post('/api/auth/logout', (req, res) => { clearSession(req, res); res.json({ ok: true }); });

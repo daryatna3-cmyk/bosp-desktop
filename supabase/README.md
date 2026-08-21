@@ -17,7 +17,8 @@
 5. Jalankan `seed-all-schools.sql` untuk seluruh 1.058 sekolah valid dari 30 kecamatan (sudah mencakup Purwadadi).
 6. Jalankan `grants-school-auto-account.sql` agar backend dapat membuat user `SEKOLAH` otomatis.
 7. Jalankan `constraints-school-account.sql` agar satu sekolah hanya punya satu akun.
-8. Pastikan tabel berikut muncul:
+8. Jalankan `email-reset-requests.sql` untuk fitur pengajuan lupa email dan approval admin.
+9. Pastikan tabel berikut muncul:
    - `kabupaten`
    - `kecamatan`
    - `schools`

@@ -110,7 +110,7 @@
               <label class="checkbox-label">
                 <input type="checkbox" name="remember" /> Ingat saya
               </label>
-              <a href="#" class="forgot-link">Lupa password?</a>
+              <a href="#" id="forgot-email-link" class="forgot-link">Lupa email akun sekolah?</a>
             </div>
 
             <button class="login-submit" type="submit">
@@ -244,27 +244,42 @@
               <img src="/ref-assets/LOGO.png" class="verif-logo" alt="Logo" />
             </div>
             <div class="verif-card">
-              <div class="verif-card-heading">
-                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
-                <div>
-                  <div class="verif-section-title">Akun Pendaftaran</div>
-                  <p class="verif-section-sub">Email & password untuk masuk ke aplikasi.</p>
+              <div id="account-registration-card">
+                <div class="verif-card-heading">
+                  <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
+                  <div>
+                    <div class="verif-section-title">Akun Pendaftaran</div>
+                    <p class="verif-section-sub">Email &amp; password untuk masuk ke aplikasi.</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="v-email">Email / Username</label>
+                  <input id="v-email" autocomplete="username" placeholder="Email atau username sekolah" />
+                </div>
+                <div class="form-group">
+                  <label for="v-password">Password (acak &amp; dapat diedit)</label>
+                  <input id="v-password" type="text" autocomplete="new-password" placeholder="Password minimal 6 karakter" />
                 </div>
               </div>
-              <div class="form-group">
-                <label for="v-email">Email / Username</label>
-                <input id="v-email" autocomplete="username" placeholder="Email atau username sekolah" />
-              </div>
-              <div class="form-group">
-                <label for="v-password">Password (acak & dapat diedit)</label>
-                <input id="v-password" type="text" autocomplete="new-password" placeholder="Password minimal 6 karakter" />
+              <div id="email-reset-card" class="hidden">
+                <div class="verif-card-heading">
+                  <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-mail"/></svg></div>
+                  <div>
+                    <div class="verif-section-title">Email Baru</div>
+                    <p class="verif-section-sub">Email baru akan ditinjau admin kecamatan/kabupaten.</p>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="reset-new-email">Email baru</label>
+                  <input id="reset-new-email" type="email" autocomplete="email" placeholder="Masukkan email baru" />
+                </div>
               </div>
               <div id="register-message" class="login-message hidden" role="alert"></div>
             </div>
             <div class="verif-card verif-note-card">
               <div class="verif-note-content">
                 <div class="icb-title"><img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Catatan" class="verif-status-img" /> Catatan</div>
-                <p>Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.</p>
+                <p id="register-note-text">Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.</p>
               </div>
               <button id="btn-submit-register" class="btn-save-action" type="button">Simpan</button>
             </div>
@@ -301,6 +316,7 @@
         <button class="nav-item" data-module="unduh"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>
       </nav>
       <div class="sidebar-settings">
+        <button class="nav-item hidden" id="nav-email-reset-admin" data-module="email-reset-admin"><svg class="nav-ico"><use href="#i-mail"/></svg>RESET EMAIL</button>
         <button class="nav-item" data-module="pengaturan"><svg class="nav-ico"><use href="#i-gear"/></svg>PENGATURAN</button>
       </div>
     </aside>
@@ -439,6 +455,18 @@
         </div>
         <div class="table-card">
           <div class="table-wrap wide" id="view-wrap"></div>
+        </div>
+      </section>
+
+      <!-- ===== Review reset email (admin only) ===== -->
+      <section id="panel-email-reset-admin" class="panel hidden">
+        <div class="page-head">
+          <h2>PENGAJUAN RESET EMAIL</h2>
+          <p class="period">Verifikasi data sekolah sebelum menyetujui perubahan email.</p>
+        </div>
+        <div class="table-card">
+          <div class="table-toolbar"><div class="toolbar-left"><span>Request pending sesuai wilayah admin</span></div><div class="toolbar-right"><button class="btn-green" id="email-reset-refresh">Muat ulang</button></div></div>
+          <div class="table-wrap"><table class="editable" id="email-reset-table"><thead><tr><th>NPSN</th><th>Email Baru</th><th>Kepala</th><th>NIP Kepala</th><th>Bendahara</th><th>NIP Bendahara</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
         </div>
       </section>
 

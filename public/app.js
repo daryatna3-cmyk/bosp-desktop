@@ -29,7 +29,8 @@
     viewEdits: {},
     page: 1,
     googleConfigured: false,
-    googleEmail: null
+    googleEmail: null,
+    emailResetMode: false
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -243,6 +244,9 @@
     const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = email;
   }
   function showLoggedIn(user) {
+    const admin = user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role);
+    const adminNav = $('#nav-email-reset-admin');
+    if (adminNav) adminNav.classList.toggle('hidden', !admin);
     state.meta.npsn = user.npsn || state.meta.npsn || '';
     state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
     $('#login-screen').classList.add('hidden');
@@ -273,7 +277,13 @@
     ['#v-npsn', '#v-nama'].forEach(sel => { const el = $(sel); if (el) el.value = '-'; });
     ['#v-alamat', '#v-kecamatan'].forEach(sel => { const el = $(sel); if (el) el.textContent = '-'; });
     ['#v-kabkota', '#v-provinsi'].forEach(sel => { const el = $(sel); if (el) el.textContent = '-'; });
-    ['#v-kepala', '#v-nip-kepala', '#v-bendahara', '#v-nip-bendahara', '#v-email', '#v-password'].forEach(sel => { const el = $(sel); if (el) el.value = ''; });
+    ['#v-kepala', '#v-nip-kepala', '#v-bendahara', '#v-nip-bendahara', '#v-email', '#v-password', '#reset-new-email'].forEach(sel => { const el = $(sel); if (el) el.value = ''; });
+    state.emailResetMode = false;
+    $('#account-registration-card')?.classList.remove('hidden');
+    $('#email-reset-card')?.classList.add('hidden');
+    $('#btn-submit-register')?.classList.remove('hidden');
+    $('#btn-submit-register').textContent = 'Simpan';
+    $('#register-note-text').textContent = 'Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.';
     $('#login-username').focus();
   }
 
@@ -289,15 +299,32 @@
     });
   }
 
-  $('#show-register').addEventListener('click', () => {
+  function openRegisterMode(emailReset = false) {
+    state.emailResetMode = emailReset;
     $('#login-screen').classList.add('register-mode');
     $('#login-form').classList.add('hidden');
     $('#show-register').classList.add('hidden');
     $('#register-form').classList.remove('hidden');
-    // Form akun: email kosong + password acak (bisa diedit user)
+    const registrationCard = $('#account-registration-card');
+    const resetCard = $('#email-reset-card');
+    const submit = $('#btn-submit-register');
+    const note = $('#register-note-text');
+    if (registrationCard) registrationCard.classList.toggle('hidden', emailReset);
+    if (resetCard) resetCard.classList.toggle('hidden', !emailReset);
+    if (submit) submit.textContent = emailReset ? 'Kirim Pengajuan' : 'Simpan';
+    if (note) note.textContent = emailReset
+      ? 'Data akan diperiksa Admin Kecamatan/Kabupaten. Email lama tidak ditampilkan dan tidak diubah saat pengajuan.'
+      : 'Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.';
     if ($('#v-email')) $('#v-email').value = '';
-    if ($('#v-password')) $('#v-password').value = randomPassword();
+    if ($('#v-password')) $('#v-password').value = emailReset ? '' : randomPassword();
+    if ($('#reset-new-email')) $('#reset-new-email').value = '';
     $('#register-npsn').focus();
+  }
+  $('#show-register').addEventListener('click', () => openRegisterMode(false));
+  const forgotEmailLink = $('#forgot-email-link');
+  if (forgotEmailLink) forgotEmailLink.addEventListener('click', event => {
+    event.preventDefault();
+    openRegisterMode(true);
   });
   /* ---------- verifikasi satu halaman ---------- */
   let verifiedSchool = null;
@@ -323,6 +350,7 @@
   }
   $('#btn-back-register').addEventListener('click', async () => {
     const isGoogleRegistration = Boolean(state.googleEmail);
+    const isEmailReset = Boolean(state.emailResetMode);
     if (isGoogleRegistration) {
       try { await fetch('/api/auth/google-cancel', { method: 'POST' }); } catch (e) { /* UI tetap kembali ke login */ }
     }
@@ -337,6 +365,11 @@
     $('#login-form').classList.remove('hidden');
     $('#show-register').classList.remove('hidden');
     state.googleEmail = null;
+    state.emailResetMode = false;
+    const registrationCard = $('#account-registration-card');
+    const resetCard = $('#email-reset-card');
+    if (registrationCard) registrationCard.classList.remove('hidden');
+    if (resetCard) resetCard.classList.add('hidden');
     $('#login-username').focus();
   });
   $('#btn-submit-register').addEventListener('click', () => {
@@ -347,7 +380,8 @@
       message.className = 'login-message error';
       return;
     }
-    if (state.googleEmail) googleRegister(verifiedSchool);
+    if (state.emailResetMode) submitEmailReset(verifiedSchool);
+    else if (state.googleEmail) googleRegister(verifiedSchool);
     else submitRegistration();
   });
   $('#login-form').addEventListener('submit', async e => {
@@ -394,7 +428,7 @@
     try {
       const res = await fetch('/api/auth/verify-school', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: $('#register-npsn').value })
+        body: JSON.stringify({ npsn: $('#register-npsn').value, mode: state.emailResetMode ? 'email-reset' : 'registration' })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -420,6 +454,30 @@
       const npsnStatus = $('#npsn-status-slot');
       const npsnStatusText = $('#npsn-status-text');
       const registered = Boolean(data.registered);
+      if (state.emailResetMode && data.resetMode) {
+        if (npsnStatus) npsnStatus.className = 'npsn-status-slot matched';
+        if (npsnStatusText) {
+          npsnStatusText.textContent = 'Data sekolah ditemukan. Lengkapi data untuk pengajuan reset email.';
+          npsnStatusText.className = 'matched';
+        }
+        verifiedSchool = data.school;
+        $('#btn-submit-register').classList.remove('hidden');
+        const setField = (sel, val) => { const el = $(sel); if (el) el.value = val || '-'; };
+        setField('#v-npsn', data.school.npsn);
+        setField('#v-nama', data.school.namaSekolah);
+        ['#v-kepala', '#v-nip-kepala', '#v-bendahara', '#v-nip-bendahara'].forEach(sel => setField(sel, ''));
+        ['#v-alamat', '#v-kecamatan', '#v-kabkota', '#v-provinsi'].forEach(sel => { const el = $(sel); if (el) el.textContent = '-'; });
+        message.classList.add('hidden');
+        return;
+      }
+      if (state.emailResetMode && registered) {
+        verifiedSchool = null;
+        $('#btn-submit-register').classList.add('hidden');
+        clearVerificationCards();
+        message.textContent = 'Akun sekolah sudah terdaftar. Data pengajuan tidak dapat diproses melalui formulir ini.';
+        message.className = 'login-message error';
+        return;
+      }
       if (npsnStatus) {
         npsnStatus.className = 'npsn-status-slot ' + (registered ? 'registered' : 'matched');
         const icon = npsnStatus.querySelector('img');
@@ -461,6 +519,37 @@
       message.textContent = '';
     } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
   });
+  async function submitEmailReset(school) {
+    const message = $('#register-message');
+    const newEmail = String($('#reset-new-email')?.value || '').trim();
+    if (!newEmail) {
+      message.textContent = 'Email baru wajib diisi.';
+      message.className = 'login-message error';
+      message.classList.remove('hidden');
+      return;
+    }
+    message.classList.remove('hidden');
+    message.textContent = 'Mengirim pengajuan reset email...';
+    message.className = 'login-message';
+    try {
+      const res = await fetch('/api/auth/email-reset-request', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          npsn: school.npsn, namaSekolah: school.namaSekolah, newEmail,
+          kepalaSekolah: $('#v-kepala').value, nipKepala: $('#v-nip-kepala').value,
+          bendahara: $('#v-bendahara').value, nipBendahara: $('#v-nip-bendahara').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pengajuan gagal');
+      message.textContent = data.message || 'Pengajuan berhasil dikirim dan menunggu persetujuan admin.';
+      message.className = 'login-message success';
+      $('#btn-submit-register').classList.add('hidden');
+    } catch (err) {
+      message.textContent = err.message;
+      message.className = 'login-message error';
+    }
+  }
   async function submitRegistration() {
     if (!verifiedSchool) return;
     const message = $('#register-message');
@@ -617,6 +706,9 @@
     } else if (mod === 'pengaturan') {
       $('#panel-settings').classList.add('active');
       loadSettings();
+    } else if (mod === 'email-reset-admin') {
+      $('#panel-email-reset-admin').classList.add('active');
+      loadEmailResetRequests();
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
     }
@@ -1896,6 +1988,40 @@
     } catch (e) { toast(e.message, true); }
   });
 
+  async function loadEmailResetRequests() {
+    const tbody = $('#email-reset-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '<tr><td colspan="8">Memuat pengajuan...</td></tr>';
+    try {
+      const res = await fetch('/api/admin/email-reset-requests');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat pengajuan');
+      tbody.innerHTML = '';
+      if (!data.requests.length) { tbody.innerHTML = '<tr><td colspan="8">Tidak ada pengajuan pending.</td></tr>'; return; }
+      data.requests.forEach(item => {
+        const tr = document.createElement('tr');
+        const values = [item.npsn, item.new_email, item.nama_kepala, item.nip_kepala, item.nama_bendahara, item.nip_bendahara, new Date(item.created_at).toLocaleString('id-ID')];
+        values.forEach(value => { const td = document.createElement('td'); td.textContent = value || '-'; tr.appendChild(td); });
+        const action = document.createElement('td');
+        const approve = document.createElement('button'); approve.className = 'btn-green'; approve.textContent = 'Accept';
+        approve.addEventListener('click', () => reviewEmailReset(item.id, 'approve'));
+        const reject = document.createElement('button'); reject.className = 'btn-danger-action'; reject.textContent = 'Reject';
+        reject.addEventListener('click', () => reviewEmailReset(item.id, 'reject'));
+        action.append(approve, reject); tr.appendChild(action); tbody.appendChild(tr);
+      });
+    } catch (e) { tbody.innerHTML = `<tr><td colspan="8">${String(e.message || 'Gagal').replace(/[<>]/g, '')}</td></tr>`; }
+  }
+  async function reviewEmailReset(id, action) {
+    if (action === 'reject' && !window.confirm('Tolak pengajuan reset email ini?')) return;
+    const res = await fetch(`/api/admin/email-reset-requests/${encodeURIComponent(id)}/${action}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: action === 'reject' ? 'Ditolak admin setelah verifikasi.' : null })
+    });
+    const data = await res.json();
+    if (!res.ok) return toast(data.error || 'Aksi gagal', true);
+    toast(action === 'approve' ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.');
+    loadEmailResetRequests();
+  }
+  $('#email-reset-refresh')?.addEventListener('click', loadEmailResetRequests);
   $('#ds-search').addEventListener('input', e => renderDSTable(e.target.value.trim()));
 
   function renderDSTable(filter) {

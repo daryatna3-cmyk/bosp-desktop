@@ -7,7 +7,8 @@
     "start": "node server.js",
     "migrate-passwords": "node scripts/migrate-passwords.js",
     "verify-supabase": "node scripts/verify-supabase.js",
-    "generate-all-schools-seed": "node scripts/generate-all-schools-seed.js"
+    "generate-all-schools-seed": "node scripts/generate-all-schools-seed.js",
+    "verify-email-reset": "node scripts/verify-email-reset.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
