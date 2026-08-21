@@ -17,7 +17,9 @@ const expected = [
   { route: "app.get('/api/sheets'", guard: 'requireSchoolOrSuperAdmin' },
   { route: "app.get('/api/sheet/:name'", guard: 'requireScopedSheetViewer' },
   { route: "app.post('/api/sheet/:name/save'", guard: 'requireSuperAdmin' },
-  { route: "app.get('/api/settings'", guard: 'requireSuperAdmin' }
+  { route: "app.get('/api/settings'", guard: 'requireSuperAdmin' },
+  { route: "app.get('/api/admin/region/schools'", guard: 'requireRegionalRead' },
+  { route: "app.get('/api/admin/region/summary'", guard: 'requireRegionalRead' }
 ];
 
 const failures = [];
@@ -50,7 +52,7 @@ for (const [label, marker] of defaultDenyChecks) {
 const result = {
   ok: failures.length === 0,
   checkedRoutes: expected.length,
-  checkedHelpers: 5,
+  checkedHelpers: 8,
   failures
 };
 console.log(JSON.stringify(result, null, 2));

@@ -28,6 +28,8 @@ const {
   getSchoolByNpsn,
   getSchoolById,
   getSchoolUserBySchoolId,
+  listSchoolsInScope,
+  getRegionalSummary,
   getUserByUsername,
   getUserByGoogleEmail,
   getRegionNames,
@@ -45,15 +47,40 @@ const {
   updateSupabaseUserIdentity
 } = require('./lib/supabase');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
-const CURRENT_XLSX = path.join(__dirname, 'template', 'current.xlsx');
+// File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
+// dipakai untuk pengujian agar tidak menyentuh file kerja asli.
+const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : path.join(__dirname, 'template', 'current.xlsx');
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
 const SESSION_COOKIE = 'bosp_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
-let lastPayload = null;   // hasil upload PDF terakhir (meta/bku/bhp)
-let engineCache = null;   // { payloadKey, overrides }
+// Payload kerja per sekolah — menggantikan lastPayload/engineCache global lama yang
+// bisa saling menimpa antar-user. Key = NPSN sekolah (identitas wajib payload).
+const PAYLOAD_TTL_MS = 24 * 60 * 60 * 1000;
+const payloadStore = new Map(); // npsn → { payload, engineCache, updatedAt }
+function payloadKeyFor(npsn) {
+  return cleanAuthValue(npsn);
+}
+function getPayloadEntry(npsn) {
+  const key = payloadKeyFor(npsn);
+  if (!key) return null;
+  const entry = payloadStore.get(key);
+  if (!entry) return null;
+  if (entry.updatedAt + PAYLOAD_TTL_MS < Date.now()) { payloadStore.delete(key); return null; }
+  return entry;
+}
+function setPayloadEntry(npsn, payload) {
+  const key = payloadKeyFor(npsn);
+  if (!key) return;
+  payloadStore.set(key, { payload, engineCache: null, updatedAt: Date.now() });
+  sweepPayloadStore();
+}
+function sweepPayloadStore() {
+  const now = Date.now();
+  for (const [k, v] of payloadStore) if (v.updatedAt + PAYLOAD_TTL_MS < now) payloadStore.delete(k);
+}
 
 // file kerja admin (persisten): inisialisasi dari template asli jika belum ada
 if (!fs.existsSync(CURRENT_XLSX)) {
@@ -527,8 +554,13 @@ function requireRegionalRead(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
   if (!isAdminRole(user)) return res.status(403).json({ error: 'Akses admin wilayah diperlukan.', code: 'ROLE_FORBIDDEN' });
-  if (user.role !== 'SUPER_ADMIN') {
-    return res.status(403).json({ error: 'Dashboard regional berscope sedang dipersiapkan; akses global ditolak.', code: 'REGIONAL_SCOPE_REQUIRED' });
+  // Admin regional hanya boleh mengakses endpoint yang berscope wilayahnya sendiri;
+  // viewer global/master tetap ditolak (lihat requireScopedSheetViewer).
+  if (user.role === 'ADMIN_KECAMATAN' && !user.kecamatanId) {
+    return res.status(403).json({ error: 'Scope kecamatan akun tidak tersedia.', code: 'REGIONAL_SCOPE_REQUIRED' });
+  }
+  if (user.role === 'ADMIN_KABUPATEN' && !user.kabupatenId) {
+    return res.status(403).json({ error: 'Scope kabupaten akun tidak tersedia.', code: 'REGIONAL_SCOPE_REQUIRED' });
   }
   req.currentUser = user;
   next();
@@ -625,6 +657,38 @@ app.post('/api/admin/email-reset-requests/:id/reject', async (req, res) => {
   } catch (e) {
     console.error('[admin/email-reset-reject]', e);
     res.status(500).json({ error: 'Penolakan reset email gagal.' });
+  }
+});
+/* ===== Endpoint regional berscope (Admin Kecamatan / Kabupaten) =====
+ * Basis: Supabase master wilayah (kabupaten → kecamatan → schools).
+ * Transaksi BKU/BHP belum di Supabase (Fase 3), jadi rekap tahap ini berbasis
+ * master sekolah/wilayah, bukan agregat transaksi.
+ */
+function regionScopeFor(user) {
+  if (user.role === 'ADMIN_KECAMATAN') return { kecamatanId: user.kecamatanId };
+  if (user.role === 'ADMIN_KABUPATEN') return { kabupatenId: user.kabupatenId };
+  return {}; // SUPER_ADMIN: seluruh wilayah
+}
+app.get('/api/admin/region/schools', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const scope = regionScopeFor(req.currentUser);
+    const schools = await listSchoolsInScope(scope);
+    res.json({ schools, scope });
+  } catch (e) {
+    console.error('[admin/region/schools]', e.message);
+    res.status(502).json({ error: 'Daftar sekolah wilayah tidak dapat dimuat.' });
+  }
+});
+app.get('/api/admin/region/summary', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const scope = regionScopeFor(req.currentUser);
+    const summary = await getRegionalSummary(scope);
+    res.json(summary);
+  } catch (e) {
+    console.error('[admin/region/summary]', e.message);
+    res.status(502).json({ error: 'Rekap wilayah tidak dapat dimuat.' });
   }
 });
 app.post('/api/auth/logout', (req, res) => { clearSession(req, res); res.json({ ok: true }); });
@@ -858,10 +922,9 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
       return res.status(400).json({ error: 'File harus berformat PDF.' });
     }
     const result = await parsePdf(req.file.buffer);
-    validatePdfSchool(req, result.meta || {});
+    const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
-    lastPayload = { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] };
-    engineCache = null;
+    setPayloadEntry(user.npsn, { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] });
     res.json(result);
   } catch (e) {
     console.error('[upload]', e);
@@ -891,8 +954,9 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
 app.post('/api/sync-payload', requireSchoolPayloadSelf, (req, res) => {
   try {
     const body = req.body || {};
-    lastPayload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
-    engineCache = null;
+    const npsn = req.currentUser.npsn || (body.meta && body.meta.npsn) || body.npsn || null;
+    if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
+    setPayloadEntry(npsn, { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] });
     res.json({ ok: true });
   } catch (e) {
     console.error('[sync-payload]', e);
@@ -964,13 +1028,17 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
     const q = req.query.q || null;
     const out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q);
-    // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU aktif
-    if (DEPENDENT_SHEETS.has(name) && lastPayload) {
-      if (!engineCache) {
-        const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
-        engineCache = await computeEngine(lastPayload, ds.rows || []);
+    // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
+    // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
+    if (DEPENDENT_SHEETS.has(name) && npsn) {
+      const entry = getPayloadEntry(npsn);
+      if (entry) {
+        if (!entry.engineCache) {
+          const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+          entry.engineCache = await computeEngine(entry.payload, ds.rows || []);
+        }
+        applyOverrides(out, entry.engineCache.overrides[name]);
       }
-      applyOverrides(out, engineCache.overrides[name]);
     }
     res.json(out);
   } catch (e) {
