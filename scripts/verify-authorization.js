@@ -5,6 +5,7 @@ const path = require('path');
 
 const serverPath = path.join(__dirname, '..', 'server.js');
 const source = fs.readFileSync(serverPath, 'utf8');
+const supabaseSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'supabase.js'), 'utf8');
 
 const expected = [
   { route: "app.post('/api/upload'", guard: 'requireSchoolUpload' },
@@ -38,6 +39,9 @@ for (const helper of ['function requireRole', 'function requireSuperAdmin', 'fun
 }
 
 if (!source.includes("code: 'MASTER_FORBIDDEN'")) failures.push('master viewer belum default-deny untuk sekolah');
+if (!source.includes("REGIONAL_RECAP_SHEETS")) failures.push('filter rekap regional hilang');
+if (!source.includes('allowedNpsns')) failures.push('allowlist NPSN regional hilang');
+if (!supabaseSource.includes("/^(sd|sdn)\\b/i")) failures.push('filter SD/SDN Admin Kecamatan hilang');
 
 const defaultDenyChecks = [
   ['school self NPSN required', "code: 'SCHOOL_SCOPE_REQUIRED'"],

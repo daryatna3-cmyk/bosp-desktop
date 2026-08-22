@@ -53,6 +53,7 @@ const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BO
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
+const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
 const sessions = new Map();
 const SESSION_COOKIE = 'bosp_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -587,17 +588,22 @@ function requireSchoolOrSuperAdmin(req, res, next) {
 function requireScopedSheetViewer(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
-  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
-  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Viewer regional belum tersedia; akses global ditolak.', code: 'REGIONAL_SCOPE_REQUIRED' });
   const name = decodeURIComponent(String(req.params.name || '')).trim().toUpperCase();
   if (name === 'DAFTAR SEKOLAH' || name === 'KODE REKENING') {
-    return res.status(403).json({ error: 'Master sistem hanya dapat diakses Super Admin.', code: 'MASTER_FORBIDDEN' });
+    if (user.role !== 'SUPER_ADMIN') return res.status(403).json({ error: 'Master sistem hanya dapat diakses Super Admin.', code: 'MASTER_FORBIDDEN' });
   }
+  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
+  if (isAdminRole(user)) {
+    if (user.role === 'ADMIN_KECAMATAN' && !user.kecamatanId) return res.status(403).json({ error: 'Scope kecamatan akun tidak tersedia.', code: 'REGIONAL_SCOPE_REQUIRED' });
+    if (user.role === 'ADMIN_KABUPATEN' && !user.kabupatenId) return res.status(403).json({ error: 'Scope kabupaten akun tidak tersedia.', code: 'REGIONAL_SCOPE_REQUIRED' });
+    req.currentUser = user;
+    req.regionalSheetScope = { kecamatanId: user.kecamatanId || null, kabupatenId: user.kabupatenId || null, regionalRole: user.role };
+    return next();
+  }
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Role tidak memiliki akses viewer.', code: 'ROLE_FORBIDDEN' });
   const requestedNpsn = String(req.query.npsn || '').trim();
   if (!requestedNpsn) return res.status(403).json({ error: 'NPSN scope wajib untuk akun sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
-  if (requestedNpsn !== String(user.npsn || '').trim()) {
-    return res.status(403).json({ error: 'Akun sekolah hanya boleh mengakses NPSN sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
-  }
+  if (requestedNpsn !== String(user.npsn || '').trim()) return res.status(403).json({ error: 'Akun sekolah hanya boleh mengakses NPSN sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
   req.currentUser = user;
   next();
 }
@@ -1027,7 +1033,17 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const max = parseInt(req.query.max || '200', 10);
     const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
     const q = req.query.q || null;
-    const out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q);
+    let allowedNpsns = null;
+    if (req.currentUser && isAdminRole(req.currentUser) && REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) {
+      const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
+        ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
+        : req.currentUser.role === 'ADMIN_KABUPATEN'
+          ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
+          : {};
+      const schools = await listSchoolsInScope(scope);
+      allowedNpsns = schools.map(s => s.npsn);
+    }
+    const out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns);
     // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
     // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
     if (DEPENDENT_SHEETS.has(name) && npsn) {
