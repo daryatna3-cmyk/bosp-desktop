@@ -1035,34 +1035,29 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
     const q = req.query.q || null;
     let allowedNpsns = null;
-    if (req.currentUser && isAdminRole(req.currentUser) && REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) {
+    let publishedNpsns = null;
+    let publishedEntries = [];
+    const regionalAdmin = req.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN'].includes(req.currentUser.role);
+    if (regionalAdmin) {
       const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
         ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
-        : req.currentUser.role === 'ADMIN_KABUPATEN'
-          ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
-          : {};
+        : { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role };
       const schools = await listSchoolsInScope(scope);
-      allowedNpsns = schools.filter(s => {
-        const entry = getPayloadEntry(s.npsn);
-        return entry && entry.published;
-      }).map(s => s.npsn);
-    } else if (req.currentUser && isAdminRole(req.currentUser)) {
-      const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
-        ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
-        : req.currentUser.role === 'ADMIN_KABUPATEN'
-          ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
-          : {};
-      const schools = await listSchoolsInScope(scope);
-      allowedNpsns = schools.filter(s => {
-        const entry = getPayloadEntry(s.npsn);
-        return entry && entry.published;
-      }).map(s => s.npsn);
+      allowedNpsns = schools.map(s => s.npsn);
+      publishedEntries = schools.map(s => ({ school: s, entry: getPayloadEntry(s.npsn) })).filter(x => x.entry && x.entry.published);
+      publishedNpsns = publishedEntries.map(x => x.school.npsn);
+      if (!REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) allowedNpsns = null;
     }
     const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
-    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns, headerRows);
-    if (isAdminRole(req.currentUser) && !allowedNpsns?.length && !REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) out = blankDependentSheet(out, name);
+    const filterNpsns = allowedNpsns && allowedNpsns.length ? allowedNpsns : null;
+    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, filterNpsns, headerRows);
     const activeEntry = npsn ? getPayloadEntry(npsn) : null;
-    if (npsn && EMPTY_DEPENDENT_SHEETS.has(name) && (!activeEntry || !activeEntry.published)) out = blankDependentSheet(out, name);
+    if (regionalAdmin && (!publishedNpsns || publishedNpsns.length === 0)) {
+      out = neutralizeSheetData(out, name);
+    }
+    if (npsn && !activeEntry?.published) {
+      out = neutralizeSheetData(out, name, req.currentUser);
+    }
     // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
     // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
     if (DEPENDENT_SHEETS.has(name) && npsn) {
@@ -1083,10 +1078,54 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
 });
 
 // Terapkan nilai hasil engine ke baris view: { "row:col": value }
-function blankDependentSheet(out, name) {
-  if (!EMPTY_DEPENDENT_SHEETS.has(name)) return out;
-  const maxHeaderRow = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(name) ? 3 : 2;
-  return { ...out, rows: (out.rows || []).filter(row => row.r <= maxHeaderRow) };
+function identityValue(user, field) {
+  if (!user) return '-';
+  if (field === 'npsn') return String(user.npsn || '-');
+  if (field === 'nama') return String(user.namaSekolah || '-');
+  if (field === 'kecamatan') return String(user.kecamatan || '-');
+  return '-';
+}
+
+function setCellValue(out, rowNo, col, value) {
+  const row = (out.rows || []).find(r => r.r === rowNo);
+  if (!row) return;
+  const cell = (row.cells || []).find(c => c.c === col);
+  if (cell) cell.v = value;
+}
+
+function neutralizeSheetData(out, name, user) {
+  const docSheets = new Set(['BA REKON', 'LAM BA REKON', 'SPTJM']);
+  const isDoc = docSheets.has(name);
+  const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (isDoc ? 3 : 7);
+  const rows = (out.rows || []).map(row => ({
+    ...row,
+    cells: row.r <= headerRows ? row.cells : (row.cells || []).map(cell => {
+      const value = String(cell.v == null ? '' : cell.v).trim();
+      // Pertahankan label, kode rekening, dan uraian template; netralkan angka/data lama.
+      if (cell.f || /^-?\d+[.,]?\d*$/.test(value)) return { ...cell, v: '0' };
+      if (name === 'RO' && ['A', 'G', 'H'].includes(cell.c)) return { ...cell, v: '-' };
+      if (name === 'PAJAK' && value) return { ...cell, v: '-' };
+      return cell;
+    })
+  }));
+  const result = { ...out, rows };
+  if (name === 'BA REKON') {
+    setCellValue(result, 4, 'L', identityValue(user, 'npsn'));
+    setCellValue(result, 7, 'E', identityValue(user, 'nama'));
+    setCellValue(result, 8, 'E', identityValue(user, 'npsn'));
+    setCellValue(result, 9, 'E', identityValue(user, 'kecamatan'));
+  } else if (name === 'LAM BA REKON') {
+    setCellValue(result, 4, 'E', identityValue(user, 'npsn'));
+    setCellValue(result, 5, 'C', identityValue(user, 'nama'));
+    setCellValue(result, 6, 'C', identityValue(user, 'npsn'));
+    setCellValue(result, 7, 'C', identityValue(user, 'kecamatan'));
+  } else if (name === 'SPTJM') {
+    setCellValue(result, 4, 'E', identityValue(user, 'nama'));
+    setCellValue(result, 5, 'E', identityValue(user, 'npsn'));
+    setCellValue(result, 5, 'F', identityValue(user, 'npsn'));
+    setCellValue(result, 5, 'L', identityValue(user, 'npsn'));
+  }
+  return result;
 }
 
 function applyOverrides(out, overrides) {
