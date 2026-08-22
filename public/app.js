@@ -1981,7 +1981,7 @@
     for (const row of (data.rows || [])) {
       const r = row.r;
       if (r < 10) continue;
-      const kd = norm(docVal(data, r, 'B'));
+      const kd = norm(docVal(data, r, 'B')).replace(/\s+/g, '');
       const nm = norm(docVal(data, r, 'C'));
       const jml = docVal(data, r, 'D');
       if (!kd && !nm) continue;

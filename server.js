@@ -239,6 +239,10 @@ function userFromRow(row, cells) {
     provinsi: 'Jawa Barat',
     username: String(cells.P || '').trim(),
     role: String(cells.R || 'USER').trim() || 'USER',
+    kepalaSekolah: String(cells.L || '').trim(),
+    nipKepala: String(cells.M || '').trim(),
+    bendahara: String(cells.N || '').trim(),
+    nipBendahara: String(cells.O || '').trim(),
     row: row.r
   };
 }
@@ -1055,7 +1059,9 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         }).map(s => s.npsn);
       }
     }
-    const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
+    const headerRows = name === 'RO' || name === 'PAJAK' ? 2
+      : name === 'REKAP BELANJA' && schoolViewer ? 6
+        : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
     // Dokumen satu-sekolah mempertahankan seluruh baris struktur template; nilai lama
     // dinetralkan khusus untuk akun sekolah sebelum payload sekolahnya tersinkron.
     const viewNpsn = schoolViewer && !REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase()) ? null : npsn;
@@ -1096,8 +1102,22 @@ function setViewerCell(out, rowNo, col, value) {
 function resetSchoolViewerSheet(out, name, user) {
   const npsn = String(user.npsn || '-').trim();
   const nama = String(user.namaSekolah || '-').trim();
-  const kec = String(user.kecamatan || '-').trim();
-  if (name === 'RO') {
+    const kec = String(user.kecamatan || '-').trim();
+    const kepala = String(user.kepalaSekolah || '').trim();
+    const nipKepala = String(user.nipKepala || '').trim();
+    const bendahara = String(user.bendahara || '').trim();
+    const nipBendahara = String(user.nipBendahara || '').trim();
+    if (name === 'REKAP BELANJA') {
+      const dataRows = (out.rows || []).filter(row => row.r > 6);
+      const own = dataRows.find(row => row.cells.some(c => String(c.v || '').trim() === npsn));
+      const row = own || dataRows[0];
+      out.rows = (out.rows || []).filter(item => item.r <= 6 || item === row);
+      if (row) {
+        for (const [col, value] of [['A', '1'], ['B', npsn], ['C', kec], ['D', nama], ['E', 0], ['F', 0], ['G', 0], ['H', 0], ['I', 0], ['J', 0], ['M', 0], ['N', 0], ['O', 0], ['P', 0], ['Q', 0], ['R', 0]]) setViewerCell(out, row.r, col, value);
+      }
+      return;
+    }
+    if (name === 'RO') {
     for (const row of out.rows || []) {
       if (row.r < 3) continue;
       setViewerCell(out, row.r, 'A', npsn);
@@ -1112,6 +1132,8 @@ function resetSchoolViewerSheet(out, name, user) {
     setViewerCell(out, 7, 'E', nama);
     setViewerCell(out, 8, 'E', npsn);
     setViewerCell(out, 9, 'E', kec);
+    setViewerCell(out, 36, 'G', bendahara);
+    setViewerCell(out, 37, 'H', nipBendahara);
     for (const [r, c] of [[12, 'I'], [14, 'F'], [15, 'F'], [16, 'I'], [18, 'F'], [19, 'F'], [20, 'F'], [21, 'I'], [22, 'I'], [24, 'F'], [25, 'F']]) setViewerCell(out, r, c, 0);
     return;
   }
@@ -1133,6 +1155,8 @@ function resetSchoolViewerSheet(out, name, user) {
     setViewerCell(out, 5, 'E', npsn);
     setViewerCell(out, 5, 'F', npsn);
     setViewerCell(out, 5, 'L', npsn);
+    setViewerCell(out, 35, 'G', kepala);
+    setViewerCell(out, 36, 'H', nipKepala);
     for (const [r, c] of [[10, 'I'], [12, 'F'], [13, 'F'], [14, 'I'], [16, 'F'], [17, 'F'], [18, 'F'], [19, 'I'], [20, 'I'], [22, 'F'], [23, 'F']]) setViewerCell(out, r, c, 0);
   }
 }
