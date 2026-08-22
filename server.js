@@ -1035,31 +1035,24 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
     const q = req.query.q || null;
     let allowedNpsns = null;
+    let allowedKecamatans = null;
     if (req.currentUser && isAdminRole(req.currentUser) && REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) {
-      const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
-        ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
-        : req.currentUser.role === 'ADMIN_KABUPATEN'
+      if (req.currentUser.role === 'ADMIN_KECAMATAN') {
+        // Rekap Admin Kecamatan difilter berdasarkan kecamatan, bukan NPSN.
+        allowedKecamatans = req.currentUser.kecamatan ? [req.currentUser.kecamatan] : null;
+      } else {
+        const scope = req.currentUser.role === 'ADMIN_KABUPATEN'
           ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
           : {};
-      const schools = await listSchoolsInScope(scope);
-      allowedNpsns = schools.filter(s => {
-        const entry = getPayloadEntry(s.npsn);
-        return entry && entry.published;
-      }).map(s => s.npsn);
-    } else if (req.currentUser && isAdminRole(req.currentUser)) {
-      const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
-        ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
-        : req.currentUser.role === 'ADMIN_KABUPATEN'
-          ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
-          : {};
-      const schools = await listSchoolsInScope(scope);
-      allowedNpsns = schools.filter(s => {
-        const entry = getPayloadEntry(s.npsn);
-        return entry && entry.published;
-      }).map(s => s.npsn);
+        const schools = await listSchoolsInScope(scope);
+        allowedNpsns = schools.filter(s => {
+          const entry = getPayloadEntry(s.npsn);
+          return entry && entry.published;
+        }).map(s => s.npsn);
+      }
     }
     const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
-    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns, headerRows);
+    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns, headerRows, allowedKecamatans);
     const activeEntry = npsn ? getPayloadEntry(npsn) : null;
     // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
     // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
