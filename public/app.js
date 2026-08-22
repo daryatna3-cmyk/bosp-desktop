@@ -35,6 +35,13 @@
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
+  function storageKeyFor(user) {
+    if (!user) return STORAGE_KEY;
+    const scope = user.role === 'ADMIN_KECAMATAN' ? `kecamatan:${user.kecamatanId || user.kecamatan || ''}`
+      : user.role === 'ADMIN_KABUPATEN' ? `kabupaten:${user.kabupatenId || user.kabupaten || ''}`
+        : user.role === 'SUPER_ADMIN' ? 'super-admin' : `school:${user.npsn || ''}`;
+    return STORAGE_KEY + ':' + scope;
+  }
   const THEME_KEY = 'bosp-theme';
   let restoreNotice = false;
   let syncTimer = null;
@@ -53,7 +60,7 @@
 
   function persistWorkbook() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      localStorage.setItem(storageKeyFor(state.currentUser), JSON.stringify({
         meta: state.meta,
         bku: state.bku,
         bhp: state.bhp,
@@ -73,7 +80,7 @@
 
   function restoreWorkbook() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(storageKeyFor(state.currentUser));
       if (!raw) return false;
       const saved = JSON.parse(raw);
        if (!saved || (!Array.isArray(saved.bku) && !Array.isArray(saved.bhp) && !Array.isArray(saved.arkas))) return false;
@@ -274,6 +281,14 @@
   }
   function showLoggedIn(user) {
     state.currentUser = user || null;
+    state.viewSearch = null;
+    state.viewCache = null;
+    const search = $('#view-search');
+    if (search) {
+      search.value = '';
+      search.autocomplete = 'off';
+      search.placeholder = user && user.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
+    }
     const admin = isAdminUser(user);
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
@@ -693,6 +708,7 @@
     state.arkasMeta = {};
     state.arkasFile = null;
     state.files = { bku: null, bhp: null, arkas: null };
+    localStorage.removeItem(storageKeyFor(state.currentUser));
     localStorage.removeItem(STORAGE_KEY);
     const menu = $('#account-menu');
     if (menu) menu.classList.add('hidden');
@@ -1291,6 +1307,9 @@
   /* ========== VIEWER SHEET ========== */
   // Pencarian hanya dipakai oleh REKAP TRIWULAN dan ditempatkan di samping judul.
   let viewSearchTimer = null;
+  $('#view-search').addEventListener('keydown', e => {
+    if (e.key === 'Enter') e.preventDefault();
+  });
   $('#view-search').addEventListener('input', () => {
     clearTimeout(viewSearchTimer);
     viewSearchTimer = setTimeout(() => {
@@ -1358,7 +1377,9 @@
       const sw = $('#view-search');
       if (SEARCH_SHEETS.has(mod.sheet)) {
         sw.classList.remove('hidden');
-        sw.placeholder = 'Cari kecamatan / nama sekolah...';
+        sw.placeholder = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN'
+          ? 'Cari kecamatan / nama sekolah...'
+          : 'Cari nama sekolah...';
       } else {
         sw.classList.add('hidden');
         sw.value = '';

@@ -170,8 +170,17 @@ async function waitForServer(timeoutMs = 15000) {
     const syncB = await apiB('/api/sync-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadB) });
     check(syncB.status === 200, 'Sync-payload User B diterima (NPSN ' + schoolB.npsn + ')');
 
-    // 9. Sheet dependen harus membaca payload milik sekolah masing-masing:
-    //    RO (nama sekolah) dan REKAP TRIWULAN (angka khas payload).
+    // 9. Sekolah A harus sinkron dulu sebelum RO/dokumen dipublikasikan.
+    const payloadA1 = {
+      meta: { npsn: schoolA.npsn, namaSekolah: schoolA.nama, tahun: '2026', kabupaten: 'Subang', provinsi: 'Jawa Barat' },
+      bku: up && Array.isArray(up.bku) ? up.bku : [],
+      bhp: up && Array.isArray(up.bhp) ? up.bhp : []
+    };
+    const syncA1 = await apiA('/api/sync-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadA1) });
+    check(syncA1.status === 200, 'Sync-payload User A diterima setelah upload');
+
+    // 10. Sheet dependen harus membaca payload milik sekolah masing-masing:
+    //     RO (nama sekolah) dan REKAP TRIWULAN (angka khas payload).
     const roA1 = await apiA('/api/sheet/RO?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
     const roB1 = await apiB('/api/sheet/RO?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
     const rtA1 = await apiA('/api/sheet/REKAP%20TRIWULAN?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');

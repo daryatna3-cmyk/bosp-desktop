@@ -54,6 +54,7 @@ const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BO
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
+const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
 const SESSION_COOKIE = 'bosp_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -72,10 +73,10 @@ function getPayloadEntry(npsn) {
   if (entry.updatedAt + PAYLOAD_TTL_MS < Date.now()) { payloadStore.delete(key); return null; }
   return entry;
 }
-function setPayloadEntry(npsn, payload) {
+function setPayloadEntry(npsn, payload, { published = false } = {}) {
   const key = payloadKeyFor(npsn);
   if (!key) return;
-  payloadStore.set(key, { payload, engineCache: null, updatedAt: Date.now() });
+  payloadStore.set(key, { payload, engineCache: null, published: Boolean(published), updatedAt: Date.now() });
   sweepPayloadStore();
 }
 function sweepPayloadStore() {
@@ -930,7 +931,7 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
     const result = await parsePdf(req.file.buffer);
     const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
-    setPayloadEntry(user.npsn, { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] });
+    setPayloadEntry(user.npsn, { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] }, { published: false });
     res.json(result);
   } catch (e) {
     console.error('[upload]', e);
@@ -962,7 +963,7 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, (req, res) => {
     const body = req.body || {};
     const npsn = req.currentUser.npsn || (body.meta && body.meta.npsn) || body.npsn || null;
     if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
-    setPayloadEntry(npsn, { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] });
+    setPayloadEntry(npsn, { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] }, { published: true });
     res.json({ ok: true });
   } catch (e) {
     console.error('[sync-payload]', e);
@@ -1041,14 +1042,32 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
           : {};
       const schools = await listSchoolsInScope(scope);
-      allowedNpsns = schools.map(s => s.npsn);
+      allowedNpsns = schools.filter(s => {
+        const entry = getPayloadEntry(s.npsn);
+        return entry && entry.published;
+      }).map(s => s.npsn);
+    } else if (req.currentUser && isAdminRole(req.currentUser)) {
+      const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
+        ? { kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role }
+        : req.currentUser.role === 'ADMIN_KABUPATEN'
+          ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
+          : {};
+      const schools = await listSchoolsInScope(scope);
+      allowedNpsns = schools.filter(s => {
+        const entry = getPayloadEntry(s.npsn);
+        return entry && entry.published;
+      }).map(s => s.npsn);
     }
-    const out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns);
+    const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
+    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns, headerRows);
+    if (isAdminRole(req.currentUser) && !allowedNpsns?.length && !REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) out = blankDependentSheet(out, name);
+    const activeEntry = npsn ? getPayloadEntry(npsn) : null;
+    if (npsn && EMPTY_DEPENDENT_SHEETS.has(name) && (!activeEntry || !activeEntry.published)) out = blankDependentSheet(out, name);
     // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
     // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
     if (DEPENDENT_SHEETS.has(name) && npsn) {
-      const entry = getPayloadEntry(npsn);
-      if (entry) {
+      const entry = activeEntry;
+      if (entry && entry.published) {
         if (!entry.engineCache) {
           const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
           entry.engineCache = await computeEngine(entry.payload, ds.rows || []);
@@ -1064,6 +1083,12 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
 });
 
 // Terapkan nilai hasil engine ke baris view: { "row:col": value }
+function blankDependentSheet(out, name) {
+  if (!EMPTY_DEPENDENT_SHEETS.has(name)) return out;
+  const maxHeaderRow = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(name) ? 3 : 2;
+  return { ...out, rows: (out.rows || []).filter(row => row.r <= maxHeaderRow) };
+}
+
 function applyOverrides(out, overrides) {
   if (!overrides) return;
   const byRow = {};
