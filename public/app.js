@@ -1575,12 +1575,13 @@
       if (filledCount < 2 && !(isHdrRow && r === titleR)) continue;
       const isTitle = isHdrRow && r === titleR;
       const isFrzRow = isHdrRow && !isTitle; // header di bawah judul → dibekukan vertikal
+      const rowStatus = rekapStatus(rowObj);
 
-        const tr = document.createElement('tr');
-        tr.dataset.r = r;
-        if (isTitle) tr.classList.add('hdr-title');
-        if (isFrzRow) tr.classList.add('frz-row');
-        if (rekapSchoolEdit && !isHdrRow && status) tr.classList.add(status.valid ? 'rekap-row-valid' : 'rekap-row-invalid');
+      const tr = document.createElement('tr');
+      tr.dataset.r = r;
+      if (isTitle) tr.classList.add('hdr-title');
+      if (isFrzRow) tr.classList.add('frz-row');
+      if (rekapSchoolEdit && !isHdrRow && rowStatus) tr.classList.add(rowStatus.valid ? 'rekap-row-valid' : 'rekap-row-invalid');
       for (let c = 1; c <= maxCol; c++) {
         if (rekapSkipCols.has(c)) continue;
         if (renderedCells.has(r + ':' + c)) {
@@ -1691,6 +1692,9 @@
               if (jumlahSaldo) jumlahSaldo.textContent = fmtNum(total);
               if (selisih) { selisih.textContent = fmtNum(diff); selisih.dataset.status = diff === 0 ? 'valid' : 'invalid'; }
               if (keterangan) { keterangan.textContent = diff === 0 ? 'VALID' : 'INVALID'; keterangan.dataset.status = diff === 0 ? 'valid' : 'invalid'; }
+              const tr = td.closest('tr');
+              if (tr) { tr.classList.toggle('rekap-row-valid', diff === 0); tr.classList.toggle('rekap-row-invalid', diff !== 0); }
+              [selisih, keterangan].forEach(cell => { if (cell) { cell.classList.toggle('rekap-valid', diff === 0); cell.classList.toggle('rekap-invalid', diff !== 0); } });
               persistWorkbook();
               return;
             }
