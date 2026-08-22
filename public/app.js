@@ -1375,7 +1375,7 @@
       state.viewCache = data;
 
       const sw = $('#view-search');
-      if (SEARCH_SHEETS.has(mod.sheet)) {
+      if (SEARCH_SHEETS.has(mod.sheet) && !schoolViewer) {
         sw.classList.remove('hidden');
         sw.placeholder = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN'
           ? 'Cari kecamatan / nama sekolah...'

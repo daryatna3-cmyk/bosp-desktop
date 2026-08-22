@@ -1032,8 +1032,12 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
   try {
     const name = req.params.name;
     const max = parseInt(req.query.max || '200', 10);
-    const npsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
-    const q = req.query.q || null;
+    const requestedNpsn = req.query.npsn && req.query.npsn !== 'none' ? req.query.npsn : null;
+    const schoolViewer = req.currentUser && isSchoolRole(req.currentUser);
+    // Akun sekolah selalu dipaksa ke NPSN sesi; state frontend/query tidak boleh menentukan sekolah lain.
+    const npsn = schoolViewer ? String(req.currentUser.npsn || '').trim() : requestedNpsn;
+    // Akun sekolah tidak boleh memakai pencarian bebas yang dapat melewati scope NPSN.
+    const q = schoolViewer ? null : (req.query.q || null);
     let allowedNpsns = null;
     let allowedKecamatans = null;
     if (req.currentUser && isAdminRole(req.currentUser) && REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase())) {
@@ -1052,8 +1056,16 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       }
     }
     const headerRows = name === 'RO' || name === 'PAJAK' ? 2 : (EMPTY_DEPENDENT_SHEETS.has(name) ? 3 : 7);
-    let out = await viewSheet(name, Math.min(max, 5000), npsn, viewFile(name), q, allowedNpsns, headerRows, allowedKecamatans);
+    // Dokumen satu-sekolah mempertahankan seluruh baris struktur template; nilai lama
+    // dinetralkan khusus untuk akun sekolah sebelum payload sekolahnya tersinkron.
+    const viewNpsn = schoolViewer && !REGIONAL_RECAP_SHEETS.has(String(name).toUpperCase()) ? null : npsn;
+    let out = await viewSheet(name, Math.min(max, 5000), viewNpsn, viewFile(name), q, allowedNpsns, headerRows, allowedKecamatans, schoolViewer);
     const activeEntry = npsn ? getPayloadEntry(npsn) : null;
+    if (schoolViewer) {
+      // Sel dinamis selalu dimulai dari identitas sekolah login dan nominal 0;
+      // payload sekolah sendiri, bila sudah published, diterapkan sesudah reset ini.
+      resetSchoolViewerSheet(out, name, req.currentUser);
+    }
     // Sheet dependen: ganti nilai cache template lama dengan hasil hitung dari BKU
     // aktif sekolah yang bersangkutan (payload di-key per NPSN, bukan global).
     if (DEPENDENT_SHEETS.has(name) && npsn) {
@@ -1074,6 +1086,57 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
 });
 
 // Terapkan nilai hasil engine ke baris view: { "row:col": value }
+function setViewerCell(out, rowNo, col, value) {
+  const row = (out.rows || []).find(r => r.r === rowNo);
+  if (!row) return;
+  const cell = (row.cells || []).find(c => c.c === col);
+  if (cell) cell.v = value;
+}
+
+function resetSchoolViewerSheet(out, name, user) {
+  const npsn = String(user.npsn || '-').trim();
+  const nama = String(user.namaSekolah || '-').trim();
+  const kec = String(user.kecamatan || '-').trim();
+  if (name === 'RO') {
+    for (const row of out.rows || []) {
+      if (row.r < 3) continue;
+      setViewerCell(out, row.r, 'A', npsn);
+      setViewerCell(out, row.r, 'F', 0);
+      setViewerCell(out, row.r, 'G', nama);
+      setViewerCell(out, row.r, 'H', kec);
+    }
+    return;
+  }
+  if (name === 'BA REKON') {
+    setViewerCell(out, 4, 'L', npsn);
+    setViewerCell(out, 7, 'E', nama);
+    setViewerCell(out, 8, 'E', npsn);
+    setViewerCell(out, 9, 'E', kec);
+    for (const [r, c] of [[12, 'I'], [14, 'F'], [15, 'F'], [16, 'I'], [18, 'F'], [19, 'F'], [20, 'F'], [21, 'I'], [22, 'I'], [24, 'F'], [25, 'F']]) setViewerCell(out, r, c, 0);
+    return;
+  }
+  if (name === 'LAM BA REKON') {
+    setViewerCell(out, 4, 'E', npsn);
+    setViewerCell(out, 5, 'C', nama);
+    setViewerCell(out, 6, 'C', npsn);
+    setViewerCell(out, 7, 'C', kec);
+    for (const row of out.rows || []) {
+      if (row.r < 10 || row.r > 297) continue;
+      setViewerCell(out, row.r, 'D', '-');
+      setViewerCell(out, row.r, 'E', '-');
+      setViewerCell(out, row.r, 'F', '-');
+    }
+    return;
+  }
+  if (name === 'SPTJM') {
+    setViewerCell(out, 4, 'E', nama);
+    setViewerCell(out, 5, 'E', npsn);
+    setViewerCell(out, 5, 'F', npsn);
+    setViewerCell(out, 5, 'L', npsn);
+    for (const [r, c] of [[10, 'I'], [12, 'F'], [13, 'F'], [14, 'I'], [16, 'F'], [17, 'F'], [18, 'F'], [19, 'I'], [20, 'I'], [22, 'F'], [23, 'F']]) setViewerCell(out, r, c, 0);
+  }
+}
+
 function applyOverrides(out, overrides) {
   if (!overrides) return;
   const byRow = {};
