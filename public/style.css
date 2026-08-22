@@ -852,6 +852,16 @@ td.act { text-align: center; white-space: nowrap; }
 #view-wrap.belanja-tpl td:nth-child(6) { min-width: auto !important; }
 #view-wrap.belanja-tpl td:nth-child(-n+6) { overflow: hidden; text-overflow: ellipsis; }
 #view-wrap.belanja-tpl td.vh { font-weight: 500; font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; }
+#view-wrap .rekap-editable { background: #fffdf0; cursor: text; outline: none; }
+#view-wrap .rekap-editable:focus { background: #fff7cc; box-shadow: inset 0 0 0 2px #d69e2e; }
+#view-wrap .rekap-row-invalid td { background: #fee2e2 !important; color: #991b1b; }
+#view-wrap .rekap-row-valid td { background: #dcfce7 !important; color: #166534; }
+#view-wrap .rekap-invalid { background: #fecaca !important; color: #991b1b !important; font-weight: 800; }
+#view-wrap .rekap-valid { background: #bbf7d0 !important; color: #166534 !important; font-weight: 800; }
+#view-wrap.school-lam-view .doc-table { table-layout: auto; }
+#view-wrap.school-lam-view .doc-table th:first-child,
+#view-wrap.school-lam-view .doc-table td:first-child { width: 150px; min-width: 150px; max-width: 150px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; }
+#view-wrap.school-lam-view .doc-table td:nth-child(2) { white-space: nowrap; }
 
 .filter-label { font-size: 12.5px; color: #475569; font-weight: 600; }
 .filter-select {

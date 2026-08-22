@@ -1082,6 +1082,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           entry.engineCache = await computeEngine(entry.payload, ds.rows || []);
         }
         applyOverrides(out, entry.engineCache.overrides[name]);
+        if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, entry.engineCache.info);
       }
     }
     res.json(out);
@@ -1099,6 +1100,19 @@ function setViewerCell(out, rowNo, col, value) {
   if (cell) cell.v = value;
 }
 
+function applySchoolBelanjaCorrections(out, info) {
+  const row = (out.rows || []).find(r => r.r > 6);
+  if (!row || !info) return;
+  const belanja = info.belanja || {};
+  const saldoAwal = Number(info.saldoAwal || 0);
+  const salur = Number(info.jmlSalur || 0);
+  const bbj = Number(belanja.BBJ || 0), bmm = Number(belanja.BMM || 0), bma = Number(belanja.BMA || 0);
+  const total = bbj + bmm + bma;
+  const set = (c, v) => setViewerCell(out, row.r, c, v);
+  set('E', salur); set('F', saldoAwal); set('G', bbj); set('H', bmm); set('I', bma); set('J', saldoAwal + salur - total);
+  set('M', 0); set('N', 0); set('O', 0); set('P', 0); set('Q', 0); set('R', 0);
+}
+
 function resetSchoolViewerSheet(out, name, user) {
   const npsn = String(user.npsn || '-').trim();
   const nama = String(user.namaSekolah || '-').trim();
@@ -1107,6 +1121,15 @@ function resetSchoolViewerSheet(out, name, user) {
     const nipKepala = String(user.nipKepala || '').trim();
     const bendahara = String(user.bendahara || '').trim();
     const nipBendahara = String(user.nipBendahara || '').trim();
+    if (name === 'REKAP TRIWULAN') {
+      const dataRows = (out.rows || []).filter(row => row.r > 7);
+      const row = dataRows.find(item => item.cells.some(c => String(c.v || '').trim() === npsn)) || dataRows[0];
+      out.rows = (out.rows || []).filter(item => item.r <= 7 || item === row);
+      if (row) {
+        for (const [col, value] of [['O', 0], ['P', 0], ['Q', 0], ['R', 0], ['S', 'VALID']]) setViewerCell(out, row.r, col, value);
+      }
+      return;
+    }
     if (name === 'REKAP BELANJA') {
       const dataRows = (out.rows || []).filter(row => row.r > 6);
       const own = dataRows.find(row => row.cells.some(c => String(c.v || '').trim() === npsn));

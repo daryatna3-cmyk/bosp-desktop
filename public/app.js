@@ -1410,6 +1410,8 @@
     wrap.classList.toggle('ro-tpl', sheetName === 'RO');
     // REKAP BELANJA: lebar mengikuti isi & tabel muat penuh (hanya tampilan)
     wrap.classList.toggle('belanja-tpl', sheetName === 'REKAP BELANJA');
+    const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
+    wrap.classList.toggle('school-lam-view', schoolViewer && sheetName === 'LAM BA REKON');
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
     // REKAP TRIWULAN: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
     // REKAP BELANJA: K, L (spasi antar grup SALDO dan PENDAPATAN)
@@ -1424,6 +1426,8 @@
     }
     const editablePajak = sheetName === 'PAJAK';
     const pajakEdits = state.viewEdits.PAJAK || {};
+    const rekapSchoolEdit = schoolViewer && sheetName === 'REKAP TRIWULAN';
+    const rekapSchoolEdits = state.viewEdits.REKAP_TRIWULAN || {};
 
     if (DOC_SHEETS.has(sheetName)) {
       renderDocView(wrap, sheetName, data);
@@ -1493,6 +1497,19 @@
     }
     const rows = viewRows.map(r => r.r);
     const rowByR = new Map(viewRows.map(x => [x.r, x]));
+    const rekapStatus = row => {
+      if (!rekapSchoolEdit || row.r < dataStart) return null;
+      const cell = col => (row.cells || []).find(x => x.c === col);
+      const value = col => {
+        const key = row.r + ':' + col;
+        return Object.prototype.hasOwnProperty.call(rekapSchoolEdits, key) ? rekapSchoolEdits[key] : (cell(col)?.v || '0');
+      };
+      const shownSelisih = value('R');
+      const diff = Object.prototype.hasOwnProperty.call(rekapSchoolEdits, row.r + ':O') || Object.prototype.hasOwnProperty.call(rekapSchoolEdits, row.r + ':P')
+        ? parseMoney(value('M')) - parseMoney(value('O')) - parseMoney(value('P'))
+        : parseMoney(shownSelisih);
+      return { diff, valid: diff === 0 };
+    };
 
     // Lebar kolom viewer mengikuti ukuran kolom template seperti baseline semula.
     const colWidths = {};
@@ -1509,6 +1526,17 @@
     if (sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA') {
       colWidths[1] = 42; // NOMOR
       colWidths[2] = 95; // NPSN
+    }
+    const belanjaNominalCols = new Set(['E', 'F', 'G', 'H', 'I', 'J', 'M', 'N', 'O', 'P', 'Q', 'R']);
+    if (schoolViewer && sheetName === 'REKAP BELANJA') {
+      for (const col of belanjaNominalCols) {
+        const maxLen = Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
+          const cell = row.cells.find(c => c.c === col);
+          const edited = cell && rekapSchoolEdits[row.r + ':' + col];
+          return String(edited !== undefined ? edited : (cell && cell.v || '')).trim().length;
+        }));
+        colWidths[colNum(col)] = Math.max(colWidths[colNum(col)] || 100, Math.min(220, maxLen * 8 + 26));
+      }
     }
 
     // PAJAK: kolom aktual Siplah adalah kolom Excel O (td ke-15).
@@ -1548,10 +1576,11 @@
       const isTitle = isHdrRow && r === titleR;
       const isFrzRow = isHdrRow && !isTitle; // header di bawah judul → dibekukan vertikal
 
-      const tr = document.createElement('tr');
-      tr.dataset.r = r;
-      if (isTitle) tr.classList.add('hdr-title');
-      if (isFrzRow) tr.classList.add('frz-row');
+        const tr = document.createElement('tr');
+        tr.dataset.r = r;
+        if (isTitle) tr.classList.add('hdr-title');
+        if (isFrzRow) tr.classList.add('frz-row');
+        if (rekapSchoolEdit && !isHdrRow && status) tr.classList.add(status.valid ? 'rekap-row-valid' : 'rekap-row-invalid');
       for (let c = 1; c <= maxCol; c++) {
         if (rekapSkipCols.has(c)) continue;
         if (renderedCells.has(r + ':' + c)) {
@@ -1565,6 +1594,7 @@
         const f = formula.get(key);
         const td = document.createElement('td');
         const colKey = numCol(c);
+        const status = rekapStatus(rowObj);
         td.style.minWidth = (pajakCompactCols.has(colKey) ? 64 : (colWidths[c] || 100)) + 'px';
         // REKAP TRIWULAN: lebar kolom eksplisit mengikuti template Excel;
         // maxWidth (non-merge) mencegah isi teks memaksa kolom melebar
@@ -1572,9 +1602,14 @@
         // maxWidth (non-merge) mencegah isi teks memaksa kolom melebar
         if (sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA') {
           td.style.width = (colWidths[c] || 100) + 'px';
-          if (!mg) td.style.maxWidth = (colWidths[c] || 100) + 'px';
+          if (!mg && !(schoolViewer && sheetName === 'REKAP BELANJA' && belanjaNominalCols.has(colKey))) td.style.maxWidth = (colWidths[c] || 100) + 'px';
         }
         if (isHdrRow) td.className = 'vh'; // header seragam biru royal
+        if (rekapSchoolEdit && !isHdrRow && status && (colKey === 'R' || colKey === 'S')) {
+          td.classList.add(status.valid ? 'rekap-valid' : 'rekap-invalid');
+        }
+        if (rekapSchoolEdit && !isHdrRow && status) td.dataset.status = status.valid ? 'valid' : 'invalid';
+        if (rekapSchoolEdit && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('rekap-editable');
         if (sheetName === 'PAJAK') {
           const labelsForCol = (headerLabels[colKey] || []).join(' ');
           const compactHeaderCell = isHdrRow && (c === 15 || (mg && mg.r0 === r && mg.c0 <= 15 && mg.c1 >= 15));
@@ -1600,7 +1635,10 @@
           continue;
         }
         // ---- teks sel: perbaikan header, penyaring angka nyasar, format ribuan ----
-        let text = Object.prototype.hasOwnProperty.call(pajakEdits, key) ? pajakEdits[key] : (v || '');
+        let text = Object.prototype.hasOwnProperty.call(pajakEdits, key) ? pajakEdits[key] : (Object.prototype.hasOwnProperty.call(rekapSchoolEdits, key) ? rekapSchoolEdits[key] : (v || ''));
+        if (rekapSchoolEdit && !isHdrRow && colKey === 'Q' && status) text = String(parseMoney(text));
+        if (rekapSchoolEdit && !isHdrRow && colKey === 'R' && status) text = String(status.diff);
+        if (rekapSchoolEdit && !isHdrRow && colKey === 'S' && status) text = status.valid ? 'VALID' : 'INVALID';
         if (isHdrRow) {
           text = fixHeaderText(String(text).trim());
           // REKAP TRIWULAN & REKAP BELANJA: header "NOMOR" disingkat menjadi "NO"
@@ -1632,14 +1670,32 @@
         }
         td.textContent = text;
         if (!isHdrRow) td.dataset.cell = key;
-        if (editablePajak && !isHdrRow && c >= 14 && c <= 23) {
+        const rekapEditable = rekapSchoolEdit && !isHdrRow && (colKey === 'O' || colKey === 'P');
+        if ((editablePajak && !isHdrRow && c >= 14 && c <= 23) || rekapEditable) {
           td.contentEditable = 'true';
           td.classList.add('sheet-editable');
           td.addEventListener('input', () => {
+            const rowKey = key.split(':')[0];
+            if (rekapEditable) {
+              state.viewEdits.REKAP_TRIWULAN = state.viewEdits.REKAP_TRIWULAN || {};
+              state.viewEdits.REKAP_TRIWULAN[key] = td.textContent;
+              const getCell = col => document.querySelector('#view-wrap td[data-cell="' + rowKey + ':' + col + '"]');
+              const num = col => parseMoney(getCell(col)?.textContent || '0');
+              const tunai = num('O'), bank = num('P');
+              const saldo = num('M');
+              const jumlahSaldo = getCell('Q');
+              const selisih = getCell('R');
+              const keterangan = getCell('S');
+              const total = tunai + bank;
+              const diff = saldo - total;
+              if (jumlahSaldo) jumlahSaldo.textContent = fmtNum(total);
+              if (selisih) { selisih.textContent = fmtNum(diff); selisih.dataset.status = diff === 0 ? 'valid' : 'invalid'; }
+              if (keterangan) { keterangan.textContent = diff === 0 ? 'VALID' : 'INVALID'; keterangan.dataset.status = diff === 0 ? 'valid' : 'invalid'; }
+              persistWorkbook();
+              return;
+            }
             state.viewEdits.PAJAK = state.viewEdits.PAJAK || {};
             state.viewEdits.PAJAK[key] = td.textContent;
-            // Formula X-AB dihitung dari kolom input; edit N-W tetap live di sesi.
-            const rowKey = key.split(':')[0];
             const colNum = c;
             const targetCol = colNum === 14 ? 24 : colNum === 16 ? 25 : colNum === 18 ? 26 : colNum === 20 ? 27 : colNum === 22 ? 28 : null;
             if (targetCol) {
