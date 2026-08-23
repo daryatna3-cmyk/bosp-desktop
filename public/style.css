@@ -867,6 +867,7 @@ td.act { text-align: center; white-space: nowrap; }
 #view-wrap.school-lam-view .doc-table th:nth-child(3),
 #view-wrap.school-lam-view .doc-table td:nth-child(3) { width: 92px; min-width: 92px; max-width: 92px; white-space: nowrap; text-align: right; }
 #view-wrap.rekap-tpl .school-rekap-num { text-align: right; }
+#view-wrap.rekap-tpl .school-rekap-bank-safe { min-width: 95px !important; width: 95px !important; max-width: 95px !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
 #view-wrap.rekap-tpl .school-rekap-keterangan { text-align: center; }
 
 .filter-label { font-size: 12.5px; color: #475569; font-weight: 600; }

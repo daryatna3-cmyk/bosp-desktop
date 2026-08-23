@@ -1109,8 +1109,15 @@ function applySchoolBelanjaCorrections(out, info) {
   const bbj = Number(belanja.BBJ || 0), bmm = Number(belanja.BMM || 0), bma = Number(belanja.BMA || 0);
   const total = bbj + bmm + bma;
   const set = (c, v) => setViewerCell(out, row.r, c, v);
-  set('E', salur); set('F', saldoAwal); set('G', bbj); set('H', bmm); set('I', bma); set('J', saldoAwal + salur - total);
-  set('M', 0); set('N', 0); set('O', 0); set('P', 0); set('Q', 0); set('R', 0);
+  const rb = info.rekapBelanja || { salur, saldoAwal, bbj, bmm, bma, saldo: saldoAwal + salur - total };
+  set('E', rb.salur); set('F', rb.saldoAwal); set('G', rb.bbj); set('H', rb.bmm); set('I', rb.bma); set('J', rb.saldo);
+  // Formula persis dari template: RT(H,G,I,J,K,M) - RB(E,F,G,H,I,J).
+  set('M', salur - rb.salur);
+  set('N', saldoAwal - rb.saldoAwal);
+  set('O', bbj - rb.bbj);
+  set('P', bmm - rb.bmm);
+  set('Q', bma - rb.bma);
+  set('R', (saldoAwal + salur - total) - rb.saldo);
 }
 
 function resetSchoolViewerSheet(out, name, user) {

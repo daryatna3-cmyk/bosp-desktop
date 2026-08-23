@@ -1531,8 +1531,8 @@
     if (schoolCompactRekap) {
       // Lebar total dipadatkan agar seluruh tabel sekolah masuk viewport.
       Object.assign(colWidths, {
-        1: 25, 2: 70, 3: 126, 6: 88, 7: 42, 8: 70, 9: 72,
-        10: 78, 11: 78, 12: 72, 13: 58, 15: 48, 16: 48,
+        1: 25, 2: 70, 3: 112, 6: 76, 7: 38, 8: 64, 9: 68,
+        10: 74, 11: 74, 12: 68, 13: 52, 15: 95, 16: 95,
         17: 68, 18: 62, 19: 78
       });
     }
@@ -1621,6 +1621,7 @@
         if (rekapSchoolEdit && !isHdrRow && status) td.dataset.status = status.valid ? 'valid' : 'invalid';
         if (rekapSchoolEdit && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('rekap-editable');
         if (schoolCompactRekap && !isHdrRow && ['G','H','I','J','K','L','M','O','P','Q','R'].includes(colKey)) td.classList.add('school-rekap-num');
+        if (schoolCompactRekap && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('school-rekap-bank-safe');
         if (schoolCompactRekap && !isHdrRow && colKey === 'S') td.classList.add('school-rekap-keterangan');
         if (sheetName === 'PAJAK') {
           const labelsForCol = (headerLabels[colKey] || []).join(' ');
