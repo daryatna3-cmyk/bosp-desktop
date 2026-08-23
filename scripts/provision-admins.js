@@ -56,13 +56,16 @@ async function main() {
     else if (label.toLocaleLowerCase('id-ID').startsWith('kec.')) records.push({ username, role: 'ADMIN_KECAMATAN', kecamatan: normalize(label), kabupaten: 'subang' });
   }
   if (records.length !== 32 || new Set(records.map(x => x.username.toLowerCase())).size !== 32) throw new Error(`Target akun tidak valid: ${records.length}`);
+  const excluded = records.filter(record => record.role === 'SUPER_ADMIN' || (record.role === 'ADMIN_KECAMATAN' && record.kecamatan === 'purwadadi'));
+  const targets = records.filter(record => !excluded.includes(record));
+  if (excluded.length !== 2 || targets.length !== 30) throw new Error(`Pengecualian akun tidak valid: excluded=${excluded.length}, targets=${targets.length}`);
   const kabupaten = await request('kabupaten', { select: 'id,nama', nama: 'eq.Subang', limit: '1' });
   if (!kabupaten || !kabupaten[0]) throw new Error('Kabupaten Subang belum ada di Supabase.');
   const kecamatan = await request('kecamatan', { select: 'id,nama,nama_normalized,kabupaten_id', kabupaten_id: `eq.${kabupaten[0].id}`, limit: '100' });
   const kecMap = new Map(kecamatan.map(x => [normalize(x.nama), x]));
   fs.mkdirSync(PRIVATE_DIR, { recursive: true });
   const output = ['KREDENSIAL SEMENTARA ADMIN — SIMPAN DI PASSWORD MANAGER', `Dibuat: ${new Date().toISOString()}`, 'Jangan commit/kirim file ini. Ganti password setelah login pertama.', ''];
-  for (const record of records) {
+  for (const record of targets) {
     const scope = record.role === 'SUPER_ADMIN' ? {} : record.role === 'ADMIN_KABUPATEN' ? { kabupaten_id: kabupaten[0].id } : { kecamatan_id: (kecMap.get(record.kecamatan) || {}).id, kabupaten_id: kabupaten[0].id };
     if (record.role !== 'SUPER_ADMIN' && record.role === 'ADMIN_KABUPATEN' && record.kabupaten !== 'subang') throw new Error(`Kabupaten tidak dikenal: ${record.kabupaten}`);
     if (record.role === 'ADMIN_KECAMATAN' && !scope.kecamatan_id) throw new Error(`Kecamatan tidak ditemukan: ${record.kecamatan}`);
@@ -74,6 +77,6 @@ async function main() {
     output.push(`${record.role}\t${record.username}\tpassword sementara: ${temporaryPassword}\tscope: ${record.kecamatan || record.kabupaten || 'SEMUA'}\thash-id: ${hashDisplay(temporaryPassword)}`);
   }
   fs.writeFileSync(CREDENTIALS_OUT, output.join('\n') + '\n', { encoding: 'utf8', mode: 0o600 });
-  console.log(JSON.stringify({ ok: true, accounts: records.length, credentialsFile: CREDENTIALS_OUT, note: 'Password tidak ditampilkan di terminal.' }, null, 2));
+  console.log(JSON.stringify({ ok: true, accounts: targets.length, excluded: excluded.length, credentialsFile: CREDENTIALS_OUT, note: 'Password tidak ditampilkan di terminal.' }, null, 2));
 }
 main().catch(error => { console.error('[provision-admins]', error.message); process.exitCode = 1; });
