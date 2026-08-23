@@ -1412,6 +1412,7 @@
     wrap.classList.toggle('belanja-tpl', sheetName === 'REKAP BELANJA');
     const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
     wrap.classList.toggle('school-lam-view', schoolViewer && sheetName === 'LAM BA REKON');
+    const schoolCompactRekap = schoolViewer && sheetName === 'REKAP TRIWULAN';
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
     // REKAP TRIWULAN: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
     // REKAP BELANJA: K, L (spasi antar grup SALDO dan PENDAPATAN)
@@ -1527,6 +1528,14 @@
       colWidths[1] = 42; // NOMOR
       colWidths[2] = 95; // NPSN
     }
+    if (schoolCompactRekap) {
+      // Lebar total dipadatkan agar seluruh tabel sekolah masuk viewport.
+      Object.assign(colWidths, {
+        1: 25, 2: 70, 3: 126, 6: 88, 7: 42, 8: 70, 9: 72,
+        10: 78, 11: 78, 12: 72, 13: 58, 15: 48, 16: 48,
+        17: 68, 18: 62, 19: 78
+      });
+    }
     const belanjaNominalCols = new Set(['E', 'F', 'G', 'H', 'I', 'J', 'M', 'N', 'O', 'P', 'Q', 'R']);
     if (schoolViewer && sheetName === 'REKAP BELANJA') {
       for (const col of belanjaNominalCols) {
@@ -1611,6 +1620,8 @@
         }
         if (rekapSchoolEdit && !isHdrRow && status) td.dataset.status = status.valid ? 'valid' : 'invalid';
         if (rekapSchoolEdit && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('rekap-editable');
+        if (schoolCompactRekap && !isHdrRow && ['G','H','I','J','K','L','M','O','P','Q','R'].includes(colKey)) td.classList.add('school-rekap-num');
+        if (schoolCompactRekap && !isHdrRow && colKey === 'S') td.classList.add('school-rekap-keterangan');
         if (sheetName === 'PAJAK') {
           const labelsForCol = (headerLabels[colKey] || []).join(' ');
           const compactHeaderCell = isHdrRow && (c === 15 || (mg && mg.r0 === r && mg.c0 <= 15 && mg.c1 >= 15));

@@ -859,9 +859,15 @@ td.act { text-align: center; white-space: nowrap; }
 #view-wrap .rekap-invalid { background: #fecaca !important; color: #991b1b !important; font-weight: 800; }
 #view-wrap .rekap-valid { background: #bbf7d0 !important; color: #166534 !important; font-weight: 800; }
 #view-wrap.school-lam-view .doc-table { table-layout: auto; }
+#view-wrap.school-lam-view .doc-table { table-layout: fixed; width: 100%; }
 #view-wrap.school-lam-view .doc-table th:first-child,
-#view-wrap.school-lam-view .doc-table td:first-child { width: 150px; min-width: 150px; max-width: 150px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; }
-#view-wrap.school-lam-view .doc-table td:nth-child(2) { white-space: nowrap; }
+#view-wrap.school-lam-view .doc-table td:first-child { width: 125px; min-width: 125px; max-width: 125px; white-space: nowrap !important; word-break: keep-all !important; overflow: hidden; text-overflow: clip; }
+#view-wrap.school-lam-view .doc-table th:nth-child(2),
+#view-wrap.school-lam-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-wrap.school-lam-view .doc-table th:nth-child(3),
+#view-wrap.school-lam-view .doc-table td:nth-child(3) { width: 92px; min-width: 92px; max-width: 92px; white-space: nowrap; text-align: right; }
+#view-wrap.rekap-tpl .school-rekap-num { text-align: right; }
+#view-wrap.rekap-tpl .school-rekap-keterangan { text-align: center; }
 
 .filter-label { font-size: 12.5px; color: #475569; font-weight: 600; }
 .filter-select {
