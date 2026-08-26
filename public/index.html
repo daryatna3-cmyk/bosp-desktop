@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERTAS KERJA BOSP 2026</title>
-  <link rel="stylesheet" href="style.css?v=49" />
+  <link rel="stylesheet" href="style.css?v=51" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
 <body>
@@ -336,7 +336,7 @@
       <div class="top-actions">
         <button class="icon-btn" title="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
         <button class="icon-btn" title="Folder"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Folder" /></button>
-        <button class="icon-btn" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
+        <button class="icon-btn" id="btn-sync" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
         <div class="account-menu-wrap">
           <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">
             <img src="/ref-assets/Icon%20Top%20Bar/Logo%20User..png" class="avatar avatar-image" id="avatar" alt="Akun pengguna" />
@@ -385,7 +385,10 @@
       <!-- ===== ARKAS / BKU / BHP editor bersama ===== -->
       <section id="panel-editor" class="panel active">
         <div class="page-head">
-          <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
+          <div class="editor-title-row">
+            <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
+            <select id="editor-regional-school-select" class="search-input hidden" aria-label="Pilih sekolah tersinkron"></select>
+          </div>
           <p id="page-subtitle" class="period">Periode Januari s/d Juni 2026</p>
         </div>
 
@@ -420,6 +423,7 @@
               </div>
               <button class="btn-ghost" id="btn-upload">Ganti PDF</button>
               <input type="file" id="file-input" accept=".pdf,application/pdf" hidden />
+              <input type="file" id="regional-file-input" accept=".pdf,application/pdf" multiple hidden />
             </div>
           </div>
         </div>
@@ -456,6 +460,7 @@
           <div class="viewer-title-row">
             <h2 id="view-title">Sheet</h2>
             <input type="search" id="view-search" class="search-input hidden" name="school-search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Cari nama sekolah..." />
+            <select id="regional-school-select" class="search-input hidden" aria-label="Pilih sekolah tersinkron"></select>
           </div>
         </div>
         <div class="table-card">
@@ -587,7 +592,8 @@
     </div>
   </div>
 
-  <script src="app.js?v=46"></script>
+  <script src="periode-resolver.js?v=1"></script>
+  <script src="app.js?v=51"></script>
 </body>
 </html>
 

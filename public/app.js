@@ -27,11 +27,15 @@
     viewMax: 200,
     viewModule: null,
     viewEdits: {},
+    regionalSchools: [],
+    regionalSyncedSchools: [],
+    regionalSelectedNpsn: null,
     page: 1,
     googleConfigured: false,
     googleEmail: null,
     currentUser: null,
-    emailResetMode: false
+    emailResetMode: false,
+    regionalStaged: []
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -47,15 +51,33 @@
   let syncTimer = null;
   let themeMediaQuery = null;
 
-  function syncPayload() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(() => {
-      fetch('/api/sync-payload', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ meta: state.meta, bku: state.bku, bhp: state.bhp })
-      }).catch(() => { /* sinkronisasi viewer bersifat best-effort */ });
-    }, 180);
+  $('#btn-sync')?.addEventListener('click', () => { syncPayload().catch(() => {}); });
+
+  async function syncPayload() {
+    const button = $('#btn-sync');
+    if (button) button.disabled = true;
+    try {
+      let url = '/api/sync-payload';
+      let body;
+      if (isRegionalUploadUser() && state.regionalStaged.length) {
+        url = '/api/admin/region/sync-multi';
+        body = { groups: state.regionalStaged };
+      } else {
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp };
+      }
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Sinkronisasi gagal');
+      state.regionalStaged = [];
+      persistWorkbook();
+      toast('Data berhasil disinkronkan ke server');
+      return data;
+    } catch (e) {
+      toast('Sinkronisasi gagal: ' + e.message, true);
+      throw e;
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   function persistWorkbook() {
@@ -70,7 +92,8 @@
         arkasMeta: state.arkasMeta,
         arkasFile: state.arkasFile,
         current: state.current,
-        viewEdits: state.viewEdits
+        viewEdits: state.viewEdits,
+        regionalStaged: state.regionalStaged
       }));
     } catch (e) {
       // Penyimpanan lokal hanyalah fallback kenyamanan; jangan mengganggu alur utama.
@@ -93,6 +116,7 @@
        state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
        state.arkasFile = saved.arkasFile || null;
        state.viewEdits = saved.viewEdits && typeof saved.viewEdits === 'object' ? saved.viewEdits : {};
+       state.regionalStaged = Array.isArray(saved.regionalStaged) ? saved.regionalStaged : [];
        state.current = ['bku', 'bhp', 'arkas'].includes(saved.current) ? saved.current : 'bku';
       restoreNotice = state.bku.length > 0 || state.bhp.length > 0 || state.arkas.length > 0;
       return restoreNotice;
@@ -141,7 +165,9 @@
     }
   };
 
-  const SHEET_MODULES = {
+    const SHEET_MODULES = {
+    bku: { sheet: 'BKU', title: 'BUKU KAS UMUM (BKU)' },
+    bhp: { sheet: 'BHP', title: 'BUKU PEMBANTU HARGA (BHP)' },
     pajak: { sheet: 'PAJAK', title: 'PAJAK' },
     rekap: { sheet: 'REKAP TRIWULAN', title: 'REKAP SEMESTER' },
     ro: { sheet: 'RO', title: 'RO' },
@@ -195,23 +221,18 @@
     };
     return dataRows.concat(total);
   }
-  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+  function esc(s) { return String(s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c])); }
+  function escAttr(s) { return esc(s); }
   function todayDDMMYYYY() {
     const d = new Date();
     return String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
   }
+  function resolvePeriode(rows) {
+    return window.BospPeriodeResolver.resolve({ bku: rows || [], bhp: state.bhp || [] });
+  }
   function computePeriode(rows) {
-    const MONTHS = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-    const mm = [];
-    for (const r of rows || []) {
-      const m = /^\d{1,2}[-/.](\d{1,2})[-/.](\d{4})$/.exec(String(r.tanggal || ''));
-      if (m) mm.push({ month: +m[1], year: +m[2] });
-    }
-    if (!mm.length) return null;
-    const min = mm.reduce((a, b) => (a.year < b.year || (a.year === b.year && a.month < b.month)) ? a : b);
-    const max = mm.reduce((a, b) => (a.year > b.year || (a.year === b.year && a.month > b.month)) ? a : b);
-    if (min.year === max.year && min.month === max.month) return MONTHS[min.month] + ' ' + min.year;
-    return MONTHS[min.month] + ' s/d ' + MONTHS[max.month] + ' ' + max.year;
+    const info = resolvePeriode(rows);
+    return info.valid ? info.rangeLabel : null;
   }
   let toastTimer = null;
   function toast(msg, isErr) {
@@ -297,6 +318,9 @@
     const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
     if (systemSettings) systemSettings.classList.toggle('hidden', !user || user.role !== 'SUPER_ADMIN');
     if (admin) {
+      state.regionalSelectedNpsn = null;
+      state.regionalSchools = [];
+      state.regionalSyncedSchools = [];
       state.meta = {};
       state.bku = [];
       state.bhp = [];
@@ -729,6 +753,14 @@
       }
     });
   }
+  $('#regional-school-select')?.addEventListener('change', e => {
+    state.regionalSelectedNpsn = e.target.value || null;
+    loadSheetView();
+  });
+  $('#editor-regional-school-select')?.addEventListener('change', e => {
+    state.regionalSelectedNpsn = e.target.value || null;
+    if (state.current === 'bku' || state.current === 'bhp') loadRegionalEditorDataset(state.current);
+  });
   $('#account-logout')?.addEventListener('click', performLogout);
   $('#account-admin-settings')?.addEventListener('click', () => {
     switchModule('admin-account');
@@ -807,8 +839,17 @@
 
   /* ========== EDITOR BKU/BHP ========== */
   const fileInput = $('#file-input');
+  const regionalFileInput = $('#regional-file-input');
   const importBox = $('#import-box');
-
+  function isRegionalUploadUser() { return Boolean(state.currentUser && state.currentUser.role === 'ADMIN_KECAMATAN'); }
+  function syncUploadControl() {
+    const regional = isRegionalUploadUser();
+    const button = $('#btn-upload');
+    const hint = $('#import-hint');
+    if (button) button.textContent = regional ? 'Ganti PDF' : 'Ganti PDF';
+    if (hint) hint.textContent = regional ? 'Upload ulang PDF untuk memperbaiki data sekolah terpilih' : 'Unggah file PDF BKU atau BHP';
+  }
+  let regionalEditorRequest = 0;
   $('#btn-upload').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
   importBox.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
@@ -819,6 +860,38 @@
     importBox.classList.remove('dragover');
     if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
   });
+
+  async function handleRegionalFiles(files) {
+    if (!files.length) return;
+    if (files.length > 50) { toast('Maksimal 50 file per batch', true); return; }
+    toast('Memproses ' + files.length + ' PDF regional ...');
+    const fd = new FormData();
+    files.forEach(file => fd.append('pdfs', file));
+    try {
+      const res = await fetch('/api/admin/region/upload-multi', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        const detail = data.errors && data.errors.length ? ` (${data.errors.map(x => x.filename + ': ' + x.error).join('; ')})` : '';
+        throw new Error((data.error || 'Upload multi-file gagal') + detail);
+      }
+      const first = Array.isArray(data.groups) ? data.groups[0] : null;
+      if (first) {
+        state.meta = { npsn: first.npsn, namaSekolah: first.school, periode: `${first.year}-S${first.semester}`, kecamatan: state.currentUser.kecamatan, kabupaten: 'Subang', provinsi: 'Jawa Barat' };
+        state.bku = first.bku || [];
+        state.bhp = first.bhp || [];
+        state.files.bku = files.map(x => x.name).join(', ');
+        state.files.bhp = state.files.bku;
+        state.uploadStatus.bku = 'success';
+        state.uploadStatus.bhp = 'success';
+      }
+      state.regionalStaged = Array.isArray(data.groups) ? data.groups : [];
+      persistWorkbook();
+      syncUploadControl();
+      toast(`${state.regionalStaged.length} kelompok file siap disinkronkan`);
+      switchModule('rekap');
+    } catch (e) { toast('Gagal: ' + e.message, true); }
+    finally { regionalFileInput.value = ''; }
+  }
 
   async function handleFile(file) {
     const uploadModule = state.current;
@@ -835,7 +908,8 @@
     const fd = new FormData();
     fd.append('pdf', file);
     try {
-      const url = isArkas ? '/api/upload-arkas' : '/api/upload';
+      const url = isArkas ? '/api/upload-arkas' : (isRegionalUploadUser() ? '/api/admin/region/upload-correction' : '/api/upload');
+      if (isRegionalUploadUser() && !isArkas) fd.append('npsn', state.regionalSelectedNpsn || state.meta.npsn || '');
       const res = await fetch(url, { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload gagal');
@@ -852,13 +926,30 @@
         toast(state.arkas.length + ' baris ARKAS berhasil diimpor');
         return;
       }
+      if (isRegionalUploadUser()) {
+        Object.assign(state.meta, data.meta || {});
+        state.bku = data.bku || [];
+        state.bhp = data.bhp || [];
+        state.files.bku = data.filename || file.name;
+        state.files.bhp = data.filename || file.name;
+        state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
+        state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
+        persistWorkbook();
+        renderEditor();
+        toast('Data koreksi berhasil dimuat ke editor. Klik Sinkron untuk menyimpan.');
+        return;
+      }
       Object.assign(state.meta, data.meta || {});
       applyAccountRegionMeta();
       if (data.bku && data.bku.length) { state.bku = data.bku; state.files.bku = data.filename || file.name; }
       if (data.bhp && data.bhp.length) { state.bhp = data.bhp; state.files.bhp = data.filename || file.name; }
       state.viewEdits.PAJAK = {};
       autoFillBKU(state.bku);
-      syncPayload();
+      // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
+      await fetch('/api/stage-payload', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp })
+      });
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
       if (data.bhp && data.bhp.length) state.uploadStatus.bhp = 'success';
@@ -949,6 +1040,7 @@
     $('#page-title').textContent = mod.title;
     $('#page-subtitle').textContent = mod.period;
     const admin = isAdminUser(state.currentUser);
+    syncUploadControl();
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
     const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;
     document.querySelectorAll('[data-school]').forEach(el => { el.textContent = displayScope; });
@@ -1205,7 +1297,6 @@
     $('#sum-1-value').textContent = mod.sum1.calc(rows);
     $('#sum-2-value').textContent = mod.sum2.calc(rows);
     persistWorkbook();
-    syncPayload();
   }
 
   $('#btn-add-row').addEventListener('click', () => {
@@ -1246,7 +1337,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    return JSON.stringify({ meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp) });
+    return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp) });
   }
   function payloadArkas() {
     const clean = state.arkas.map(r => {
@@ -1254,7 +1345,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    return JSON.stringify({ meta: state.arkasMeta || state.meta, arkas: clean });
+    return JSON.stringify({ npsn: (state.arkasMeta || state.meta).npsn, meta: state.arkasMeta || state.meta, arkas: clean });
   }
   function payloadFull() {
     const clean = arr => arr.map(r => {
@@ -1262,7 +1353,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    const p = { meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp) };
+    const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp) };
     const periode = computePeriode(state.bku);
     if (periode) p.periode = periode;
     return JSON.stringify(p);
@@ -1315,9 +1406,14 @@
     viewSearchTimer = setTimeout(() => {
       state.viewSearch = $('#view-search').value.trim() || null;
       state.viewMax = 3000;
-      if (state.viewCache && SHEET_MODULES[state.viewModule] && !DOC_SHEETS.has(SHEET_MODULES[state.viewModule].sheet)) {
-        const mod = SHEET_MODULES[state.viewModule];
-        renderSheetView(state.viewCache, mod.sheet);
+      const mod = SHEET_MODULES[state.viewModule];
+      if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && !DOC_SHEETS.has(mod.sheet)) {
+        try {
+          renderSheetView(state.viewCache.data, mod.sheet);
+        } catch (e) {
+          console.error('render cache:', e);
+          $('#view-wrap').innerHTML = '<div class="empty-note">Gagal memuat: ' + esc(e.message) + '</div>';
+        }
       } else {
         loadSheetView();
       }
@@ -1356,23 +1452,65 @@
     return n.toLocaleString('id-ID');
   }
 
+  let sheetRequestSerial = 0;
   async function loadSheetView() {
     const mod = SHEET_MODULES[state.viewModule];
     if (!mod) return;
+    const requestSerial = ++sheetRequestSerial;
+    const requestedModule = state.viewModule;
+    const viewWrap = $('#view-wrap');
+    const previousViewHTML = viewWrap ? viewWrap.innerHTML : '';
+    const previousViewClass = viewWrap ? viewWrap.className : '';
+    // Deklarasikan sebelum try dan sebelum seluruh request logic agar tidak ada TDZ.
+    const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
     $('#view-title').textContent = mod.title;
     try {
       const isRekap = REKAP_SHEETS.has(mod.sheet);
       const isDoc = DOC_SHEETS.has(mod.sheet);
       const npsn = state.meta.npsn || '';
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
-      const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 600 : state.viewMax));
+      const isRegionalDataset = regionalViewer && (mod.sheet === 'BKU' || mod.sheet === 'BHP');
+      const regionalSingleSchool = regionalViewer && (DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO');
+      const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' && regionalSingleSchool ? 5000 : (mod.sheet === 'RO' ? 600 : state.viewMax)));
       let url = '/api/sheet/' + encodeURIComponent(mod.sheet) + '?max=' + max;
-      // Admin Super Admin boleh melihat template penuh. Akun sekolah selalu
-      // wajib mengirim NPSN session, termasuk pada sheet rekap.
-      if (npsn && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
-      const data = await (await fetch(url)).json();
+      // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
+      // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
+      if (npsn && !regionalViewer && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
+      const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : null;
+      if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
+      const controller = new AbortController();
+      const requestTimeout = setTimeout(() => controller.abort(), 45000);
+      let response;
+      try {
+        response = await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(requestTimeout);
+      }
+      const data = await response.json();
+      if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
       if (data.error) throw new Error(data.error);
-      state.viewCache = data;
+      if (regionalViewer && Array.isArray(data.regionalSchools)) {
+        state.regionalSchools = data.regionalSchools;
+        state.regionalSyncedSchools = Array.isArray(data.regionalSyncedSchools) ? data.regionalSyncedSchools : [];
+        const selectedBefore = state.regionalSelectedNpsn;
+        if ((DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO') && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+        if ((DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO') && !selectedBefore && state.regionalSelectedNpsn) {
+          loadSheetView();
+          return;
+        }
+        const sel = $('#regional-school-select');
+        if (sel) {
+          sel.innerHTML = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
+          sel.value = state.regionalSelectedNpsn || '';
+          sel.classList.toggle('hidden', !(DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO'));
+        }
+      }
+      state.viewCache = { sheet: mod.sheet, data };
+      if (data.emptyState) {
+        $('#view-wrap').innerHTML = '<div class="empty-note regional-empty-note">' + esc(data.emptyMessage || 'Belum ada data sinkronisasi.') + '</div>';
+        $('#view-search').classList.add('hidden');
+        return;
+      }
 
       const sw = $('#view-search');
       if (SEARCH_SHEETS.has(mod.sheet) && !schoolViewer) {
@@ -1388,7 +1526,12 @@
 
       renderSheetView(data, mod.sheet);
     } catch (e) {
-      $('#view-wrap').innerHTML = '<div class="empty-note">Gagal memuat: ' + esc(e.message) + '</div>';
+      if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
+      if (viewWrap && previousViewHTML) {
+        viewWrap.innerHTML = previousViewHTML;
+        viewWrap.className = previousViewClass;
+      }
+      toast('Gagal memuat ' + mod.title + ': ' + (e.name === 'AbortError' ? 'server terlalu lama merespons' : e.message), true);
     }
   }
 
@@ -1402,8 +1545,12 @@
 
   function renderSheetView(data, sheetName) {
     const wrap = $('#view-wrap');
-    wrap.innerHTML = '';
-    wrap.classList.toggle('pajak-view', sheetName === 'PAJAK');
+    const prevHTML = wrap.innerHTML;
+    const prevClass = wrap.className;
+    try {
+      wrap.innerHTML = '';
+      wrap.className = prevClass;
+      wrap.classList.toggle('pajak-view', sheetName === 'PAJAK');
     // REKAP TRIWULAN: lebar kolom & gaya judul mengikuti template Excel (warna header tetap)
     wrap.classList.toggle('rekap-tpl', sheetName === 'REKAP TRIWULAN');
     // RO: header mengikuti gaya tabel BKU; lebar kolom agar tabel muat tanpa scroll
@@ -1411,7 +1558,8 @@
     // REKAP BELANJA: lebar mengikuti isi & tabel muat penuh (hanya tampilan)
     wrap.classList.toggle('belanja-tpl', sheetName === 'REKAP BELANJA');
     const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
-    wrap.classList.toggle('school-lam-view', schoolViewer && sheetName === 'LAM BA REKON');
+    const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
+    wrap.classList.toggle('lam-compact-view', (schoolViewer || regionalViewer) && sheetName === 'LAM BA REKON');
     const schoolCompactRekap = schoolViewer && sheetName === 'REKAP TRIWULAN';
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
     // REKAP TRIWULAN: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
@@ -1730,6 +1878,10 @@
       if (isHdrRow && r === lastHdrRow) tr.classList.add('hdr-last');
       tbody.appendChild(tr);
     }
+    if (tbody.rows.length === 0) {
+      wrap.innerHTML = '<div class="empty-note">Tidak ada data untuk ditampilkan.</div>';
+      return;
+    }
     table.appendChild(tbody);
     wrap.appendChild(table);
     applyFreeze(table, titleR);
@@ -1766,6 +1918,13 @@
     }
 
     return viewRows.filter(x => x.r >= dataStart).length;
+    } catch (e) {
+      console.error('renderSheetView:', sheetName, e);
+      // Jangan biarkan area viewer blank: pulihkan tampilan sebelumnya, lalu beri tahu pemanggil.
+      wrap.innerHTML = prevHTML;
+      wrap.className = prevClass;
+      throw e;
+    }
   }
 
   /* Grafik batang rekap per sekolah (muncul saat pencarian aktif) */
@@ -2268,7 +2427,6 @@
       const data = await res.json();
       if (!data.error) state.settings = data;
     } catch (e) { /* abaikan */ }
-    if (hasSavedWorkbook && state.bku.length) syncPayload();
     switchModule(hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : 'bku');
     if (restoreNotice) {
       toast('Workbook terakhir dipulihkan dari penyimpanan lokal');

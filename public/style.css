@@ -300,6 +300,8 @@ body {
 .panel { display: none; }
 .panel.active { display: block; }
 .page-head { margin-bottom: 16px; }
+.editor-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+#editor-regional-school-select { min-width: 300px; max-width: 420px; }
 .page-head h2 { font-size: 22px; font-weight: 800; color: #10234a; letter-spacing: -.02em; }
 .period { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
@@ -858,14 +860,13 @@ td.act { text-align: center; white-space: nowrap; }
 #view-wrap .rekap-row-valid td { background: #dcfce7 !important; color: #166534; }
 #view-wrap .rekap-invalid { background: #fecaca !important; color: #991b1b !important; font-weight: 800; }
 #view-wrap .rekap-valid { background: #bbf7d0 !important; color: #166534 !important; font-weight: 800; }
-#view-wrap.school-lam-view .doc-table { table-layout: auto; }
-#view-wrap.school-lam-view .doc-table { table-layout: fixed; width: 100%; }
-#view-wrap.school-lam-view .doc-table th:first-child,
-#view-wrap.school-lam-view .doc-table td:first-child { width: 125px; min-width: 125px; max-width: 125px; white-space: nowrap !important; word-break: keep-all !important; overflow: hidden; text-overflow: clip; }
-#view-wrap.school-lam-view .doc-table th:nth-child(2),
-#view-wrap.school-lam-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#view-wrap.school-lam-view .doc-table th:nth-child(3),
-#view-wrap.school-lam-view .doc-table td:nth-child(3) { width: 92px; min-width: 92px; max-width: 92px; white-space: nowrap; text-align: right; }
+#view-wrap.lam-compact-view .doc-table { table-layout: fixed; width: 100%; }
+#view-wrap.lam-compact-view .doc-table th:first-child,
+#view-wrap.lam-compact-view .doc-table td:first-child { width: 190px; min-width: 190px; max-width: 190px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; text-overflow: clip; font-size: 11px; }
+#view-wrap.lam-compact-view .doc-table th:nth-child(2),
+#view-wrap.lam-compact-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-wrap.lam-compact-view .doc-table th:nth-child(3),
+#view-wrap.lam-compact-view .doc-table td:nth-child(3) { width: 92px; min-width: 92px; max-width: 92px; white-space: nowrap; text-align: right; }
 #view-wrap.rekap-tpl .school-rekap-num { text-align: right; }
 #view-wrap.rekap-tpl .school-rekap-bank-safe { min-width: 95px !important; width: 95px !important; max-width: 95px !important; overflow: visible !important; text-overflow: clip !important; white-space: nowrap !important; }
 #view-wrap.rekap-tpl .school-rekap-keterangan { text-align: center; }
@@ -1440,11 +1441,13 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
   body[data-module="bku"], body[data-module="arkas"], body[data-module="bhp"] { height: 100vh; overflow: hidden; }
   body[data-module="bku"] .main-col, body[data-module="arkas"] .main-col, body[data-module="bhp"] .main-col { height: 100vh; overflow: hidden; }
   body[data-module="bku"] .content, body[data-module="arkas"] .content, body[data-module="bhp"] .content { overflow: hidden; padding-bottom: 0; }
-  body[data-module="bku"] #panel-editor, body[data-module="arkas"] #panel-editor, body[data-module="bhp"] #panel-editor { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-  body[data-module="bku"] #panel-editor .top-row, body[data-module="arkas"] #panel-editor .top-row, body[data-module="bhp"] #panel-editor .top-row { flex: 0 0 auto; }
-  body[data-module="bku"] #panel-editor .table-card, body[data-module="arkas"] #panel-editor .table-card, body[data-module="bhp"] #panel-editor .table-card { flex: 1 1 auto; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
-  body[data-module="bku"] #panel-editor .table-wrap, body[data-module="arkas"] #panel-editor .table-wrap, body[data-module="bhp"] #panel-editor .table-wrap { flex: 1 1 auto; min-height: 260px; max-height: none; }
-  body[data-module="bku"] #panel-editor .table-footer, body[data-module="arkas"] #panel-editor .table-footer, body[data-module="bhp"] #panel-editor .table-footer { flex: 0 0 auto; }
+  /* Hanya ARKAS memakai editor saat desktop. BKU/BHP regional memakai #panel-view;
+     jangan paksa #panel-editor tampil karena akan menutupi viewer dengan editor BKU kosong. */
+  body[data-module="arkas"] #panel-editor { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+  body[data-module="arkas"] #panel-editor .top-row { flex: 0 0 auto; }
+  body[data-module="arkas"] #panel-editor .table-card { flex: 1 1 auto; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
+  body[data-module="arkas"] #panel-editor .table-wrap { flex: 1 1 auto; min-height: 260px; max-height: none; }
+  body[data-module="arkas"] #panel-editor .table-footer { flex: 0 0 auto; }
 }
 
 @media (max-width: 900px) {

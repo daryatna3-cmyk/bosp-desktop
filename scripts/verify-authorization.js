@@ -41,7 +41,11 @@ for (const helper of ['function requireRole', 'function requireSuperAdmin', 'fun
 if (!source.includes("code: 'MASTER_FORBIDDEN'")) failures.push('master viewer belum default-deny untuk sekolah');
 if (!source.includes("REGIONAL_RECAP_SHEETS")) failures.push('filter rekap regional hilang');
 if (!source.includes('allowedNpsns')) failures.push('allowlist NPSN regional hilang');
-if (!supabaseSource.includes("/^(sd|sdn)\\b/i")) failures.push('filter SD/SDN Admin Kecamatan hilang');
+if (!source.includes('regionalRole: req.currentUser.role')) failures.push('rekap regional belum meneruskan role ke allowlist sekolah');
+if (!supabaseSource.includes('const isSdNegeri')) failures.push('filter SD Negeri Admin Kecamatan hilang');
+if (!supabaseSource.includes('const isSmpNegeri')) failures.push('filter SMP Negeri Admin Kabupaten hilang');
+if (!supabaseSource.includes('isNegeri && isSdNegeri')) failures.push('Admin Kecamatan belum dibatasi SD Negeri');
+if (!supabaseSource.includes('isNegeri && (isSdNegeri || isSmpNegeri)')) failures.push('Admin Kabupaten belum mengizinkan SD/SMP Negeri');
 
 const defaultDenyChecks = [
   ['school self NPSN required', "code: 'SCHOOL_SCOPE_REQUIRED'"],

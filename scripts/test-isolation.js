@@ -31,6 +31,7 @@ const PORT = 3199;
 const BASE = `http://127.0.0.1:${PORT}`;
 
 let failures = 0;
+let serverLog = '';
 function check(cond, label) {
   console.log((cond ? 'PASS' : 'FAIL') + '  ' + label);
   if (!cond) failures++;
@@ -96,7 +97,7 @@ async function waitForServer(timeoutMs = 15000) {
   const rows = (await viewSheet('DAFTAR SEKOLAH', 1500, null, tmpXlsx)).rows || [];
   const cells = rows.map(r => ({ r, c: cellsObject(r) }));
   const rowA = cells.find(x => String(x.c.B || '').trim() === pdfNpsn);
-  const rowB = cells.find(x => x !== rowA && String(x.c.B || '').trim() && String(x.c.C || '').trim());
+  const rowB = cells.find(x => x !== rowA && /^\d{6,12}$/.test(String(x.c.B || '').trim()) && String(x.c.C || '').trim());
   check(Boolean(rowA), 'Baris sekolah A (NPSN ' + pdfNpsn + ') ditemukan di salinan');
   check(Boolean(rowB), 'Baris sekolah B ditemukan di salinan');
 
@@ -122,6 +123,7 @@ async function waitForServer(timeoutMs = 15000) {
   //    server.js memanggil app.listen saat di-require; env test diset sebelum require.
   process.env.PORT = String(PORT);
   process.env.BOSP_CURRENT_XLSX = tmpXlsx;
+  process.env.BOSP_TEST_MODE = 'true';
   try {
     require('../server.js');
   } catch (e) {
@@ -159,6 +161,8 @@ async function waitForServer(timeoutMs = 15000) {
     // 8. User B sync-payload sintetis → payload B tersimpan di key sekolah B.
     //    Angka sengaja dibuat khas (tidak mungkin ada di template) sebagai penanda data.
     const payloadB = {
+      npsn: schoolB.npsn,
+      periode: 'Januari s/d Juni 2026',
       meta: { npsn: schoolB.npsn, namaSekolah: schoolB.nama, tahun: '2026', kabupaten: 'Subang', provinsi: 'Jawa Barat' },
       bku: [
         { tanggal: '01/01/2026', uraian: 'Saldo Bank', kodeRekening: '', penerimaan: '0', pengeluaran: '0', saldo: '8888888' },
@@ -172,6 +176,8 @@ async function waitForServer(timeoutMs = 15000) {
 
     // 9. Sekolah A harus sinkron dulu sebelum RO/dokumen dipublikasikan.
     const payloadA1 = {
+      npsn: schoolA.npsn,
+      periode: 'Januari s/d Juni 2026',
       meta: { npsn: schoolA.npsn, namaSekolah: schoolA.nama, tahun: '2026', kabupaten: 'Subang', provinsi: 'Jawa Barat' },
       bku: up && Array.isArray(up.bku) ? up.bku : [],
       bhp: up && Array.isArray(up.bhp) ? up.bhp : []
@@ -198,6 +204,8 @@ async function waitForServer(timeoutMs = 15000) {
     // 10. User A sinkronisasi ulang (payload baru berangka khas) — tidak boleh
     //     mengubah tampilan User B, dan payload A yang baru harus tampil untuk A.
     const payloadA2 = {
+      npsn: schoolA.npsn,
+      periode: 'Januari s/d Juni 2026',
       meta: { npsn: schoolA.npsn, namaSekolah: schoolA.nama, tahun: '2026', kabupaten: 'Subang', provinsi: 'Jawa Barat' },
       bku: [
         { tanggal: '01/01/2026', uraian: 'Saldo Bank', kodeRekening: '', penerimaan: '0', pengeluaran: '0', saldo: '1111111' },
