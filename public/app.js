@@ -1676,14 +1676,6 @@
       colWidths[1] = 42; // NOMOR
       colWidths[2] = 95; // NPSN
     }
-    if (schoolCompactRekap) {
-      // Lebar total dipadatkan agar seluruh tabel sekolah masuk viewport.
-      Object.assign(colWidths, {
-        1: 25, 2: 70, 3: 112, 6: 76, 7: 38, 8: 64, 9: 68,
-        10: 74, 11: 74, 12: 68, 13: 52, 15: 95, 16: 95,
-        17: 68, 18: 62, 19: 78
-      });
-    }
     const belanjaNominalCols = new Set(['E', 'F', 'G', 'H', 'I', 'J', 'M', 'N', 'O', 'P', 'Q', 'R']);
     if (schoolViewer && sheetName === 'REKAP BELANJA') {
       for (const col of belanjaNominalCols) {
