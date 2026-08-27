@@ -307,7 +307,7 @@
     const search = $('#view-search');
     if (search) {
       search.value = '';
-      search.autocomplete = 'off';
+      search.autocomplete = 'new-password';
       search.placeholder = user && user.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
     }
     const admin = isAdminUser(user);
@@ -812,6 +812,11 @@
     document.body.dataset.module = mod;
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.module === mod));
     $$('.panel').forEach(p => p.classList.remove('active'));
+    if (!SHEET_MODULES[mod]) {
+      // Batalkan respons viewer yang terlambat saat pindah ke editor/pengaturan.
+      state.viewModule = null;
+      sheetRequestSerial++;
+    }
 
     if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
       $('#panel-editor').classList.add('active');
@@ -1404,7 +1409,12 @@
   $('#view-search').addEventListener('input', () => {
     clearTimeout(viewSearchTimer);
     viewSearchTimer = setTimeout(() => {
-      state.viewSearch = $('#view-search').value.trim() || null;
+      const typedSearch = $('#view-search').value.trim();
+      const accountValues = [state.currentUser && state.currentUser.username, state.currentUser && state.currentUser.email, state.currentUser && state.currentUser.googleEmail]
+        .map(value => String(value || '').trim().toLowerCase())
+        .filter(Boolean);
+      state.viewSearch = accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null);
+      if (state.viewSearch === null) $('#view-search').value = '';
       state.viewMax = 3000;
       const mod = SHEET_MODULES[state.viewModule];
       if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && !DOC_SHEETS.has(mod.sheet)) {
@@ -1513,6 +1523,16 @@
       }
 
       const sw = $('#view-search');
+      if (regionalViewer && sw) {
+        const accidentalAccountValue = [state.currentUser && state.currentUser.username, state.currentUser && state.currentUser.email, state.currentUser && state.currentUser.googleEmail]
+          .map(value => String(value || '').trim().toLowerCase())
+          .filter(Boolean);
+        const currentSearch = String(state.viewSearch || sw.value || '').trim().toLowerCase();
+        if (!currentSearch || accidentalAccountValue.includes(currentSearch)) {
+          state.viewSearch = null;
+          sw.value = '';
+        }
+      }
       if (SEARCH_SHEETS.has(mod.sheet) && !schoolViewer) {
         sw.classList.remove('hidden');
         sw.placeholder = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN'

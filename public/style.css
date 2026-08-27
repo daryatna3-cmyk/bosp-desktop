@@ -1441,13 +1441,22 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
   body[data-module="bku"], body[data-module="arkas"], body[data-module="bhp"] { height: 100vh; overflow: hidden; }
   body[data-module="bku"] .main-col, body[data-module="arkas"] .main-col, body[data-module="bhp"] .main-col { height: 100vh; overflow: hidden; }
   body[data-module="bku"] .content, body[data-module="arkas"] .content, body[data-module="bhp"] .content { overflow: hidden; padding-bottom: 0; }
-  /* Hanya ARKAS memakai editor saat desktop. BKU/BHP regional memakai #panel-view;
-     jangan paksa #panel-editor tampil karena akan menutupi viewer dengan editor BKU kosong. */
-  body[data-module="arkas"] #panel-editor { height: 100%; display: flex; flex-direction: column; min-height: 0; }
-  body[data-module="arkas"] #panel-editor .top-row { flex: 0 0 auto; }
-  body[data-module="arkas"] #panel-editor .table-card { flex: 1 1 auto; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
-  body[data-module="arkas"] #panel-editor .table-wrap { flex: 1 1 auto; min-height: 260px; max-height: none; }
-  body[data-module="arkas"] #panel-editor .table-footer { flex: 0 0 auto; }
+  /* Semua tab editor desktop memakai alur panel dan footer pager yang sama. */
+  body[data-module="bku"] #panel-editor,
+  body[data-module="arkas"] #panel-editor,
+  body[data-module="bhp"] #panel-editor { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+  body[data-module="bku"] #panel-editor .top-row,
+  body[data-module="arkas"] #panel-editor .top-row,
+  body[data-module="bhp"] #panel-editor .top-row { flex: 0 0 auto; }
+  body[data-module="bku"] #panel-editor .table-card,
+  body[data-module="arkas"] #panel-editor .table-card,
+  body[data-module="bhp"] #panel-editor .table-card { flex: 1 1 auto; min-height: 0; margin-bottom: 0; display: flex; flex-direction: column; }
+  body[data-module="bku"] #panel-editor .table-wrap,
+  body[data-module="arkas"] #panel-editor .table-wrap,
+  body[data-module="bhp"] #panel-editor .table-wrap { flex: 1 1 auto; min-height: 260px; max-height: none; }
+  body[data-module="bku"] #panel-editor .table-footer,
+  body[data-module="arkas"] #panel-editor .table-footer,
+  body[data-module="bhp"] #panel-editor .table-footer { flex: 0 0 auto; }
 }
 
 @media (max-width: 900px) {
