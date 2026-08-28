@@ -62,6 +62,9 @@
       if (isRegionalUploadUser() && state.regionalStaged.length) {
         url = '/api/admin/region/sync-multi';
         body = { groups: state.regionalStaged };
+      } else if (isRegionalUploadUser()) {
+        url = '/api/admin/region/forward';
+        body = {};
       } else {
         body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp };
       }
@@ -820,7 +823,15 @@
 
     if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
       $('#panel-editor').classList.add('active');
-      renderEditor();
+      if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp')) {
+        const select = $('#editor-regional-school-select');
+        if (select) select.classList.remove('hidden');
+        loadRegionalEditorDataset(mod);
+      } else {
+        const select = $('#editor-regional-school-select');
+        if (select) select.classList.add('hidden');
+        renderEditor();
+      }
     } else if (SHEET_MODULES[mod]) {
       $('#panel-view').classList.add('active');
       state.viewModule = mod;
@@ -847,6 +858,48 @@
   const regionalFileInput = $('#regional-file-input');
   const importBox = $('#import-box');
   function isRegionalUploadUser() { return Boolean(state.currentUser && state.currentUser.role === 'ADMIN_KECAMATAN'); }
+  function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
+  let regionalEditorRequest = 0;
+  async function loadRegionalEditorSchools() {
+    const res = await fetch('/api/admin/region/editor-schools');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
+    state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
+    const select = $('#editor-regional-school-select');
+    if (select) {
+      select.innerHTML = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
+      if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+      select.value = state.regionalSelectedNpsn || '';
+    }
+    return state.regionalSyncedSchools;
+  }
+  async function loadRegionalEditorDataset(module) {
+    if (!isRegionalEditorUser() || !['bku', 'bhp'].includes(module)) return;
+    const serial = ++regionalEditorRequest;
+    try {
+      if (!state.regionalSyncedSchools.length) await loadRegionalEditorSchools();
+      const npsn = state.regionalSelectedNpsn;
+      if (!npsn) { state.bku = []; state.bhp = []; renderEditor(); return; }
+      const res = await fetch('/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn));
+      const data = await res.json();
+      if (serial !== regionalEditorRequest || state.current !== module) return;
+      if (!res.ok) throw new Error(data.error || 'Dataset sekolah gagal dimuat');
+      state.meta = { ...(state.meta || {}), ...(data.school || {}), npsn: data.npsn, namaSekolah: data.school && data.school.nama, periode: data.periode || state.meta.periode };
+      state.bku = Array.isArray(data.bku) ? data.bku : [];
+      state.bhp = Array.isArray(data.bhp) ? data.bhp : [];
+      const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
+      state.files.bku = files[0] || null;
+      state.files.bhp = files[0] || null;
+      state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
+      state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
+      renderEditor();
+    } catch (e) {
+      if (serial !== regionalEditorRequest || state.current !== module) return;
+      state.bku = []; state.bhp = [];
+      renderEditor();
+      toast('Gagal memuat data sekolah: ' + e.message, true);
+    }
+  }
   function syncUploadControl() {
     const regional = isRegionalUploadUser();
     const button = $('#btn-upload');
@@ -854,7 +907,6 @@
     if (button) button.textContent = regional ? 'Ganti PDF' : 'Ganti PDF';
     if (hint) hint.textContent = regional ? 'Upload ulang PDF untuk memperbaiki data sekolah terpilih' : 'Unggah file PDF BKU atau BHP';
   }
-  let regionalEditorRequest = 0;
   $('#btn-upload').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
   importBox.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
@@ -1401,7 +1453,7 @@
   bindDownload('#dl-full', '/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull);
 
   /* ========== VIEWER SHEET ========== */
-  // Pencarian hanya dipakai oleh REKAP TRIWULAN dan ditempatkan di samping judul.
+  // Satu filter bersama dipakai oleh REKAP SEMESTER dan REKAP BELANJA.
   let viewSearchTimer = null;
   $('#view-search').addEventListener('keydown', e => {
     if (e.key === 'Enter') e.preventDefault();
@@ -1431,8 +1483,8 @@
   });
 
   const REKAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
-  // Sesuai arahan user, hanya REKAP TRIWULAN yang mempertahankan kotak pencarian.
-  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN']);
+  // Filter yang sama ditampilkan dan diterapkan pada kedua tab rekap.
+  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
   const HEADER_FIXES = [
@@ -1540,8 +1592,10 @@
           : 'Cari nama sekolah...';
       } else {
         sw.classList.add('hidden');
-        sw.value = '';
-        state.viewSearch = null;
+        if (!SEARCH_SHEETS.has(mod.sheet)) {
+          sw.value = '';
+          state.viewSearch = null;
+        }
       }
 
       renderSheetView(data, mod.sheet);
@@ -1557,7 +1611,7 @@
 
   function detectKecamatanCol(rows) {
     for (const row of rows.slice(0, 6)) {
-      const cell = (row.cells || []).find(c => /kecamatan/i.test(String(c.v || '')));
+      const cell = (row.cells || []).find(c => /^(?:kecamatan|kec\.?|kec)$/i.test(String(c.v || '').trim()));
       if (cell) return cell.c;
     }
     return 'F';

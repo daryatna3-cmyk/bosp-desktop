@@ -31,6 +31,7 @@ const {
   listSchoolsInScope,
   getRegionalSummary,
   listRegionalTransactionPayloads,
+  forwardRegionalTransactionDatasets,
   getOrCreatePeriod,
   replaceTransactionDataset,
   getUserByUsername,
@@ -805,6 +806,52 @@ app.get('/api/admin/region/schools', requireRegionalRead, async (req, res) => {
     res.status(502).json({ error: 'Daftar sekolah wilayah tidak dapat dimuat.' });
   }
 });
+app.get('/api/admin/region/editor-schools', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), regionalRole: req.currentUser.role });
+    const synced = new Set(payloads.map(item => {
+      const school = schools.find(s => String(s.id) === String(item.schoolId));
+      return school ? String(school.npsn || '').trim() : '';
+    }).filter(Boolean));
+    res.json({
+      schools: schools.filter(s => synced.has(String(s.npsn || '').trim())).map(s => ({
+        npsn: String(s.npsn || '').trim(),
+        nama: s.nama_sekolah,
+        kecamatan: s.kecamatan && s.kecamatan.nama,
+        kabupaten: 'Subang'
+      }))
+    });
+  } catch (e) {
+    console.error('[admin/region/editor-schools]', e.message);
+    res.status(502).json({ error: 'Daftar sekolah tersinkron tidak dapat dimuat.' });
+  }
+});
+app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const npsn = String(req.query.npsn || '').trim();
+    if (!npsn) return res.status(400).json({ error: 'NPSN sekolah wajib dipilih.', code: 'REGIONAL_NPSN_REQUIRED' });
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    const school = schools.find(s => String(s.npsn || '').trim() === npsn);
+    if (!school) return res.status(403).json({ error: 'Sekolah berada di luar scope akun regional.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: [school.id], regionalRole: req.currentUser.role });
+    const payload = payloads[0] || null;
+    if (!payload) return res.json({ emptyState: true, npsn, school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' } });
+    res.json({
+      npsn,
+      periode: payload.periodeId,
+      school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' },
+      bku: payload.bku || [],
+      bhp: payload.bhp || [],
+      datasets: payload.datasets || []
+    });
+  } catch (e) {
+    console.error('[admin/region/editor-dataset]', e.message);
+    res.status(502).json({ error: 'Dataset editor sekolah tidak dapat dimuat.' });
+  }
+});
 app.get('/api/admin/region/summary', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -1118,13 +1165,28 @@ app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUpload
   }
 });
 
+app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
+    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), userId: req.currentUser.id });
+    res.json({ ok: true, forwarded });
+  } catch (e) {
+    console.error('[admin/region/forward]', e);
+    res.status(e.status || 502).json({ error: e.message || 'Penerusan sinkronisasi gagal.', code: e.code || 'REGIONAL_FORWARD_FAILED' });
+  }
+});
+
 app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const groups = Array.isArray(req.body && req.body.groups) ? req.body.groups : [];
     if (!groups.length) return res.status(422).json({ error: 'Tidak ada data staged untuk disinkronkan.', code: 'STAGED_DATA_REQUIRED' });
     await consumeActionQuota(req, 'UPLOAD');
-    res.json({ ok: true, persisted: await persistRegionalGroups(req, groups) });
+    const persisted = await persistRegionalGroups(req, groups);
+    const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
+    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), userId: req.currentUser.id });
+    res.json({ ok: true, persisted, forwarded });
   } catch (e) {
     console.error('[admin/region/sync-multi]', e);
     res.status(e.status || 502).json({ error: e.message || 'Sinkronisasi regional gagal.', code: e.code || 'REGIONAL_SYNC_FAILED' });
@@ -1301,7 +1363,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       const schools = await listSchoolsInScope(scope);
       regionalSchools = schools;
       if (supabaseConfigured()) {
-        const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id) });
+        const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), regionalRole: req.currentUser.role });
         regionalPayloads = storedPayloads;
         for (const stored of storedPayloads) {
           const school = schools.find(s => String(s.id) === String(stored.schoolId));
@@ -1480,6 +1542,17 @@ function regionalNumber(value) {
     : raw.replace(',', '.');
   return Number(normalized) || 0;
 }
+function compareRegionalSchoolMasterOrder(a, b) {
+  const aRawRow = a && a.source_row;
+  const bRawRow = b && b.source_row;
+  const aRow = Number(aRawRow);
+  const bRow = Number(bRawRow);
+  const aHasRow = aRawRow !== null && aRawRow !== undefined && aRawRow !== '' && Number.isFinite(aRow);
+  const bHasRow = bRawRow !== null && bRawRow !== undefined && bRawRow !== '' && Number.isFinite(bRow);
+  if (aHasRow && bHasRow && aRow !== bRow) return aRow - bRow;
+  if (aHasRow !== bHasRow) return aHasRow ? -1 : 1;
+  return String(a && a.nama_sekolah || '').localeCompare(String(b && b.nama_sekolah || ''), 'id-ID');
+}
 function applyRegionalDatasetRows(out, sheetName, entries) {
   const headerRow = (out.rows || []).find(row => row.r === 11) || (out.rows || []).find(row => row.r === 12);
   const templateRow = (out.rows || []).find(row => row.r === 12) || headerRow;
@@ -1526,7 +1599,7 @@ function applyRegionalRoRows(out, entries, regionalSchools = [], payloadMap = ne
   const templateRows = (out.rows || []).filter(row => row.r >= 3);
   const rows = [];
   const byNpsn = new Map(entries.map(x => [x.npsn, x]));
-  const schools = [...regionalSchools].sort((a, b) => String(a.nama_sekolah || '').localeCompare(String(b.nama_sekolah || ''), 'id-ID'));
+  const schools = [...regionalSchools].sort(compareRegionalSchoolMasterOrder);
   for (const school of schools) {
     const npsn = String(school.npsn || '').trim(); const entry = byNpsn.get(npsn); const byKode = {};
     for (const src of entry ? (entry.payload.bku || []) : []) {
@@ -1559,7 +1632,7 @@ function applyRegionalRekapTriwulanRows(out, entries, regionalSchools = [], payl
   }
   const computedByNpsn = new Map(entries.map(x => [x.npsn, x.computed && x.computed.info || {}]));
   const rows = [];
-    const schools = [...regionalSchools].sort((a, b) => String(a.nama_sekolah || '').localeCompare(String(b.nama_sekolah || ''), 'id-ID'));
+    const schools = [...regionalSchools].sort(compareRegionalSchoolMasterOrder);
   for (const [idx, school] of schools.entries()) {
     const npsn = String(school.npsn || '').trim();
     const tpl = templateByNpsn.get(npsn) || templateRows[idx] || templateRows[0]; if (!tpl) continue;
@@ -1577,7 +1650,7 @@ function applyRegionalRekapBelanjaRows(out, entries, regionalSchools = [], paylo
   const templateRows = (out.rows || []).filter(row => row.r >= 7); const templateByNpsn = new Map();
   for (const row of templateRows) { const npsn = String((row.cells || []).find(c => c.c === 'B')?.v || '').trim(); if (npsn) templateByNpsn.set(npsn, row); }
   const computedByNpsn = new Map(entries.map(x => [x.npsn, x.computed && x.computed.info || {}])); const rows = [];
-  const schools = [...regionalSchools].sort((a, b) => String(a.nama_sekolah || '').localeCompare(String(b.nama_sekolah || ''), 'id-ID'));
+  const schools = [...regionalSchools].sort(compareRegionalSchoolMasterOrder);
   for (const [idx, school] of schools.entries()) {
     const npsn = String(school.npsn || '').trim(); const tpl = templateByNpsn.get(npsn) || templateRows[idx] || templateRows[0]; if (!tpl) continue;
     const row = cloneViewerRow(tpl, 7 + rows.length); const set = (c, v) => setRowCell(row, c, v); const info = computedByNpsn.get(npsn) || {}; const b = info.belanja || {};
