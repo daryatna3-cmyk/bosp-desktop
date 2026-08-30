@@ -18,7 +18,7 @@ Fitur regional utama sudah committed, test lokal lulus, dan sebagian status/sche
 
 ```text
 Branch                 : master
-HEAD                   : 2b99d57 fix regional recap sync calculations
+HEAD                   : e902746 test: add offline golden regression baseline
 Tracked source sebelum pembaruan dokumen : CLEAN
 Dokumen status saat ini                    : diperbarui pada working tree
 Supabase live                             : terhubung dan read-only probe PASS
@@ -33,14 +33,16 @@ Working tree tracked bersih. Workspace masih memiliki artefak untracked seperti 
 
 ### Git dan source
 
-- HEAD `2b99d57` sudah memuat perubahan regional terbaru.
-- File migration dan test utama sudah committed.
-- `git diff` tracked kosong.
+- HEAD `e902746` sudah memuat Golden Test formal.
+- File migration, test regional, dan golden harness sudah committed.
+- `lib/engine.js` tidak berubah pada commit Golden.
+- `git diff` tracked kosong sebelum perubahan dokumen status ini.
 
 Commit rujukan:
 
 - `2a34aee restore: pulihkan pekerjaan Fase 3B yang ter-revert oleh git restore + perbaiki nomor urut regional`
 - `2b99d57 fix regional recap sync calculations`
+- `e902746 test: add offline golden regression baseline`
 
 ### Test lokal yang dijalankan pada HEAD sekarang
 

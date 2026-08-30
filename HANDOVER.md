@@ -11,7 +11,7 @@ Project berada pada **pilot regional aktif**, belum public-ready.
 
 ```text
 Branch                 : master
-HEAD                   : 2b99d57 fix regional recap sync calculations
+HEAD                   : e902746 test: add offline golden regression baseline
 Tracked working tree   : CLEAN
 Local URL              : http://localhost:3000
 Supabase active period : 2026 Semester 1
@@ -20,7 +20,7 @@ School master live     : 1.058 sekolah
 
 ### Bukti terkini
 
-- File migration periode aktif dan workflow sudah committed.
+- File migration periode aktif, workflow, dan Golden Test harness sudah committed.
 - `admin_period_settings`, `transaction_datasets`, dan `bosp_periods` tersedia di Supabase live.
 - Kolom `forwarded_by` dan `forwarded_at` tersedia di live.
 - Active period live tersedia untuk scope Kabupaten dan Kecamatan.
@@ -78,7 +78,7 @@ Source endpoint, migration, active-period table, kolom forward, dan data workflo
 
 ---
 
-## Test baseline pada HEAD 2b99d57
+## Test baseline pada HEAD e902746
 
 Test yang sudah dijalankan dan PASS:
 
