@@ -114,7 +114,7 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 ## Yang masih terbuka — delta nyata
 
 1. **Controlled E2E live** upload → sync → forward → validate/lock dengan dataset uji dan rollback plan.
-2. **Golden test formal**: fixture satu periode, expected output, normalizer, comparator, diff report, dan npm script.
+2. **Golden coverage diperluas** bila ada fixture periode/sheet tambahan atau perubahan engine; harness formal sudah PASS.
 3. **DB-first cutover** untuk edit manual, viewer setelah restart, payload runtime, dan seluruh export.
 4. **Export regional scoped** jika dibutuhkan untuk Admin Kecamatan/Kabupaten.
 5. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
@@ -130,7 +130,7 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 
 ```text
 1. Controlled E2E live dengan dataset uji
-2. Golden test formal
+2. Perluas golden coverage bila diperlukan
 3. DB-first cutover + export dari DB scoped
 4. Audit log menyeluruh
 5. Backup otomatis + restore test

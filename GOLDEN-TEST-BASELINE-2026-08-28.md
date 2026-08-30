@@ -2,16 +2,25 @@
 
 Tanggal baseline: 2026-08-30
 Commit source: `2b99d57 fix regional recap sync calculations`
-Status: inventaris fixture tetap berlaku; golden comparator formal belum dibuat.
+Status: golden comparator formal sudah dibuat dan PASS sebagai regression baseline 2026.
 
-## Hasil inventaris
+## Hasil implementasi
 
-Golden test formal belum ada di repository:
+Golden harness tersedia di:
 
-- Tidak ada folder `golden/`.
-- Tidak ada folder `fixtures/`.
-- Tidak ada comparator output-versus-workbook.
-- Test yang tersedia masih berupa contract/static test, isolasi runtime, E2E, dan assertion numerik ad-hoc.
+- `golden/fixtures/bosp-2026-sample.json` — input payload + master row read-only.
+- `golden/expected/bosp-2026-sample.json` — expected info dan cell output yang disetujui.
+- `scripts/test-golden.js` — engine runner, normalizer recursive, comparator, dan diff report.
+- `package.json` — script `npm run test-golden`.
+
+Hasil verifikasi:
+
+```text
+PASS bosp-2026-sample: 52 cells + 12 info fields
+Golden tests: PASS
+```
+
+Comparator membandingkan info scalar/object dan cell output per sheet. Engine production tidak diubah.
 
 ## Input yang tersedia
 
@@ -55,19 +64,11 @@ sample/SAMPEL BHP SIDA.pdf
 
 Assertion tersebut belum membaca expected output dari workbook referensi dan belum menjadi satu golden harness.
 
-## Keputusan tahap 1
+## Keputusan fixture
 
-Comparator numerik belum dibuat pada tahap ini karena pasangan input/expected lintas periode akan menghasilkan false failure.
+Baseline yang dipakai adalah **Opsi B — Regression baseline 2026**. Sample transaksi 2026 tidak dipasangkan dengan workbook referensi 2025. Baseline ini menguji stabilitas parser/engine pada payload 2026; bukan pembuktian kesamaan terhadap workbook 2025.
 
-## Pilihan untuk tahap berikutnya
-
-### Opsi A — Golden sesuai workbook referensi
-
-Sediakan atau pilih PDF/payload BKU+BHP yang periodenya sama dengan workbook 2025, lalu rekonsiliasi expected cell untuk setiap sheet.
-
-### Opsi B — Regression baseline 2026
-
-Bekukan output parser sample 2026 sebagai fixture JSON read-only dan buat comparator engine 2026. Ini valid sebagai regression test 2026, tetapi bukan pembuktian kesamaan terhadap workbook 2025.
+Jika nanti tersedia payload dan expected workbook 2025 yang sudah direkonsiliasi, tambahkan fixture baru sebagai suite terpisah.
 
 ## Urutan implementasi setelah pilihan fixture dikunci
 
@@ -82,6 +83,6 @@ Bekukan output parser sample 2026 sebagai fixture JSON read-only dan buat compar
 
 ```text
 Tahap inventaris fixture : SELESAI
-Comparator golden        : BELUM DIMULAI — menunggu fixture satu periode
+Comparator golden        : SELESAI — baseline 2026 PASS
 Engine production        : TIDAK DIUBAH
 ```

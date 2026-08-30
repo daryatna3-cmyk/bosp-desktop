@@ -1,0 +1,68 @@
+{
+  "name": "bosp-2026-sample",
+  "period": "Januari s/d Juni 2026",
+  "payload": {
+    "periode": "Januari s/d Juni 2026",
+    "meta": {
+      "npsn": "20233250",
+      "namaSekolah": "SD NEGERI SIDAMEKAR",
+      "kecamatan": "Purwadadi",
+      "tahun": "2026"
+    },
+    "bku": [
+      {
+        "tanggal": "01-01-2026",
+        "uraian": "Saldo Bank",
+        "penerimaan": "0",
+        "pengeluaran": "0",
+        "saldo": "1.000.000",
+        "kodeRekening": "",
+        "nomorBukti": ""
+      },
+      {
+        "tanggal": "02-01-2026",
+        "uraian": "Terima Dana BOSP",
+        "penerimaan": "9.000.000",
+        "pengeluaran": "0",
+        "saldo": "10.000.000",
+        "kodeRekening": "",
+        "nomorBukti": ""
+      },
+      {
+        "tanggal": "03-01-2026",
+        "uraian": "Belanja ATK",
+        "penerimaan": "0",
+        "pengeluaran": "1.500.000",
+        "saldo": "8.500.000",
+        "kodeRekening": "5.1.02.01.01.0001",
+        "nomorBukti": "B-001",
+        "kodeKegiatan": "05.01"
+      }
+    ],
+    "bhp": [
+      {
+        "tanggal": "04-01-2026",
+        "uraian": "Kertas A4",
+        "jumlah": "10",
+        "hargaSatuan": "25.000",
+        "realisasi": "250.000",
+        "kodeRekening": "5.1.02.01.01.0001",
+        "nomorBukti": "BHP-001"
+      }
+    ]
+  },
+  "masterRows": [
+    {
+      "r": 10,
+      "cells": [
+        { "c": "B", "v": "20233250" },
+        { "c": "C", "v": "SD NEGERI SIDAMEKAR" },
+        { "c": "F", "v": "Purwadadi" },
+        { "c": "L", "v": "KEPALA" },
+        { "c": "M", "v": "NIP-KEPALA" },
+        { "c": "N", "v": "BENDAHARA" },
+        { "c": "O", "v": "NIP-BENDAHARA" }
+      ]
+    }
+  ]
+}
