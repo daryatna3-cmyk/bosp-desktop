@@ -133,8 +133,9 @@ Aturan yang sudah dikunci:
 | Fase 2A — Authorization firewall | **Committed + Local verified** | Guard role/scope utama dan 13 route teruji. RLS, audit matriks live yang menyeluruh, dan hardening produksi masih terbuka. |
 | Fase 2B — Isolasi runtime | **Local verified untuk pilot** | `test-isolation` PASS dan payload terisolasi per sekolah/periode/owner. Session masih Map in-memory; sebagian state browser/runtime masih transisi. |
 | Fase 3A — Model periode/dataset | **Committed + Local verified + Live schema/data verified** | Resolver, contract, adapter, SQL, active-period table, periode live 2026-S1, dan test tersedia. Full CRUD E2E live belum dijadikan bukti release. |
-| Fase 3B — Persistence BKU/BHP | **Committed + Local verified + Live data verified** | RPC replace atomik, sync, multi-file regional, editor dataset, dan query regional tersedia. Edit manual, viewer, dan export belum seluruhnya DB-first. |
+| Fase 3B — Persistence BKU/BHP | **Committed + Local verified + Live data verified** | RPC replace atomik, sync, multi-file regional, editor dataset, query regional, dan jalur download bertahap tersedia. DB-first penuh untuk edit manual, viewer setelah restart, payload runtime, dan export scoped masih terbuka. |
 | Fase 3C — Golden test engine | **Committed + Local verified** | Golden harness offline tersedia di `scripts/test-golden.js`, fixture/expected baseline 2026 tersedia di `golden/`, comparator menormalisasi nilai dan melaporkan diff per sheet/cell. `npm run test-golden` PASS (52 cell + 12 info fields). |
+| Jalur download A–C | **Committed + Local/XML verified** | Metadata fixed-cell, export PAJAK dari engine, dan penghapusan stale `calcChain` pada hasil export sudah committed di `de7af0e`, `0a3bf21`, `4ae7e18`. Test metadata/PAJAK/XML/Golden PASS. Excel desktop belum diuji otomatis di environment ini. |
 | Fase 4 — Workflow Kecamatan/Kabupaten | **Committed + Local verified + Live schema/data verified** | `SYNCED → FORWARDED → VERIFIED/LOCKED`, endpoint forward/validate, active period, kolom forward, dan dataset live tersedia. Controlled E2E upload → forward → validate masih perlu dijalankan sebagai bukti release, bukan pembangunan ulang. |
 | Fase 5 — Audit, backup, hardening | **Fondasi sebagian** | `audit_log`, helper, snapshot manual, scrypt, upload limit, dan guard tersedia. Wiring audit menyeluruh, restore test, session persistence, RLS, rate limit, headers, dan signature check masih terbuka. |
 | Fase 6 — Public release | **Belum dimulai** | Staging/production deployment, HTTPS, env production, monitoring, rollback, SOP, dan soft launch belum dilakukan. |
@@ -174,7 +175,7 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 
 # Gap nyata yang masih terbuka
 
-1. **Golden coverage diperluas** bila ada fixture periode/sheet tambahan atau perubahan engine.
+1. **Controlled Excel desktop smoke test** untuk memastikan dialog repair benar-benar hilang.
 2. **DB-first penuh** untuk edit manual, viewer setelah restart, payload runtime, dan semua export.
 3. **Export regional scoped** bila dibutuhkan Admin Kecamatan/Kabupaten.
 4. **Selector sekolah scoped** untuk dokumen BA Rekon/LAM/SPTJM bila belum tersedia pada alur regional final.
@@ -190,13 +191,11 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 # Urutan kerja berikutnya — hanya delta, tanpa duplikasi
 
 ```text
-1. Controlled E2E live read/write pada dataset uji
+1. Controlled Excel desktop smoke test untuk download A-C
    ↓
-2. Golden test formal
+2. DB-first cutover + export scoped dari DB
    ↓
-3. DB-first cutover + export scoped dari DB
-   ↓
-4. Audit log menyeluruh
+3. Audit log menyeluruh
    ↓
 5. Backup otomatis + restore test
    ↓

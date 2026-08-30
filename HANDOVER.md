@@ -113,9 +113,8 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 
 ## Yang masih terbuka — delta nyata
 
-1. **Controlled E2E live** upload → sync → forward → validate/lock dengan dataset uji dan rollback plan.
-2. **Golden coverage diperluas** bila ada fixture periode/sheet tambahan atau perubahan engine; harness formal sudah PASS.
-3. **DB-first cutover** untuk edit manual, viewer setelah restart, payload runtime, dan seluruh export.
+1. **Controlled Excel desktop smoke test** untuk memastikan dialog repair download A-C benar-benar hilang.
+2. **DB-first cutover** untuk edit manual, viewer setelah restart, payload runtime, dan seluruh export.
 4. **Export regional scoped** jika dibutuhkan untuk Admin Kecamatan/Kabupaten.
 5. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
 6. **Audit log menyeluruh**: login, register, upload, edit, sync, forward, validate/lock, export, master, akun, role, quota, dan akses ditolak.
@@ -129,13 +128,12 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 ## Urutan eksekusi aman
 
 ```text
-1. Controlled E2E live dengan dataset uji
-2. Perluas golden coverage bila diperlukan
-3. DB-first cutover + export dari DB scoped
-4. Audit log menyeluruh
-5. Backup otomatis + restore test
-6. Session persistence + security hardening
-7. Staging → soft launch → deployment production
+1. Controlled Excel desktop smoke test untuk download A-C
+2. DB-first cutover + export dari DB scoped
+3. Audit log menyeluruh
+4. Backup otomatis + restore test
+5. Session persistence + security hardening
+6. Staging → soft launch → deployment production
 ```
 
 Catatan:
