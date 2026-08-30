@@ -32,7 +32,11 @@ const {
   getRegionalSummary,
   listRegionalTransactionPayloads,
   forwardRegionalTransactionDatasets,
+  validateForwardedRegionalDatasets,
   getOrCreatePeriod,
+  listPeriods,
+  getActiveAdminPeriod,
+  setActiveAdminPeriod,
   replaceTransactionDataset,
   getUserByUsername,
   getUserByGoogleEmail,
@@ -53,6 +57,7 @@ const {
 } = require('./lib/supabase');
 const lifetimeQuota = require('./lib/lifetime-quota-contract');
 const regionalUpload = require('./lib/regional-upload-contract');
+const { assertGroupsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
@@ -122,7 +127,7 @@ function sweepPayloadStore() {
   const now = Date.now();
   for (const [k, v] of payloadStore) if (v.updatedAt + PAYLOAD_TTL_MS < now) payloadStore.delete(k);
 }
-async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], parserVersion = 'school-upload-v1' } = {}) {
+async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], parserVersion = 'school-upload-v1', activePeriod = null } = {}) {
   if (!supabaseConfigured()) return { persisted: false, reason: 'SUPABASE_NOT_CONFIGURED', datasets: [] };
   const school = await getSchoolByNpsn(npsn);
   if (!school) { const error = new Error('NPSN tidak ditemukan pada master Supabase.'); error.status = 422; error.code = 'SCHOOL_NOT_FOUND'; throw error; }
@@ -144,9 +149,11 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
       const error = new Error('Tanggal transaksi tidak ditemukan; periode wajib.'); error.status = 422; error.code = 'PAYLOAD_PERIOD_REQUIRED'; throw error;
     }
   }
+  const groupList = [...groups.values()];
+  if (activePeriod) assertGroupsMatchActivePeriod(activePeriod, groupList);
   const persisted = [];
-  for (const group of groups.values()) {
-    const period = await getOrCreatePeriod({ tahunAnggaran: group.year, semester: group.semester, namaPeriode: `Semester ${group.semester === 1 ? 'I' : 'II'} ${group.year}` });
+  for (const group of groupList) {
+    const period = activePeriod || await getOrCreatePeriod({ tahunAnggaran: group.year, semester: group.semester, namaPeriode: `Semester ${group.semester === 1 ? 'I' : 'II'} ${group.year}` });
     for (const type of ['BKU', 'BHP']) {
       const rows = group[type.toLowerCase()];
       if (!rows.length) continue;
@@ -160,7 +167,7 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
         sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
         parserVersion,
         uploadedBy: req.currentUser && req.currentUser.id,
-        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah, source_files: files }
+        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah, source_files: files, rekap_edits: payload.metadata && payload.metadata.rekap_edits || {} }
       });
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }
@@ -795,6 +802,43 @@ function regionScopeFor(user) {
   if (user.role === 'ADMIN_KABUPATEN') return { kabupatenId: user.kabupatenId };
   return {}; // SUPER_ADMIN: seluruh wilayah
 }
+async function activePeriodForAdmin(user) {
+  if (!user) return null;
+  if (user.role === 'ADMIN_KECAMATAN') return getActiveAdminPeriod({ kecamatanId: user.kecamatanId });
+  if (user.role === 'ADMIN_KABUPATEN') return getActiveAdminPeriod({ kabupatenId: user.kabupatenId });
+  return null;
+}
+async function activePeriodForSchool(school) {
+  if (!school) return null;
+  const kecamatanPeriod = await getActiveAdminPeriod({ kecamatanId: school.kecamatan_id });
+  if (kecamatanPeriod) return kecamatanPeriod;
+  return getActiveAdminPeriod({ kabupatenId: school.kecamatan && school.kecamatan.kabupaten_id });
+}
+app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const periods = await listPeriods();
+    const active = await activePeriodForAdmin(req.currentUser);
+    res.json({ periods: Array.isArray(periods) ? periods : [], active });
+  } catch (e) {
+    console.error('[admin/periods]', e.message);
+    res.status(502).json({ error: 'Daftar periode admin tidak dapat dimuat.', code: 'ADMIN_PERIODS_UNAVAILABLE' });
+  }
+});
+app.post('/api/admin/active-period', requireRegionalRead, async (req, res) => {
+  try {
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    if (!['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN'].includes(req.currentUser.role)) return res.status(403).json({ error: 'Role tidak boleh mengatur periode.', code: 'ROLE_FORBIDDEN' });
+    const periodId = String(req.body && req.body.periodeId || '').trim();
+    if (!periodId) return res.status(422).json({ error: 'Periode wajib dipilih.', code: 'PERIOD_REQUIRED' });
+    const saved = await setActiveAdminPeriod({ kecamatanId: req.currentUser.role === 'ADMIN_KECAMATAN' ? req.currentUser.kecamatanId : null, kabupatenId: req.currentUser.role === 'ADMIN_KABUPATEN' ? req.currentUser.kabupatenId : null, periodeId: periodId, userId: req.currentUser.id });
+    res.json({ ok: true, active: saved.period });
+  } catch (e) {
+    console.error('[admin/active-period]', e.message);
+    const code = e.message === 'PERIOD_NOT_FOUND' ? 'PERIOD_NOT_FOUND' : (e.message || 'ACTIVE_PERIOD_SAVE_FAILED');
+    res.status(e.status || 422).json({ error: code === 'PERIOD_NOT_FOUND' ? 'Periode tidak ditemukan.' : 'Periode aktif gagal disimpan.', code });
+  }
+});
 app.get('/api/admin/region/schools', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -809,8 +853,9 @@ app.get('/api/admin/region/schools', requireRegionalRead, async (req, res) => {
 app.get('/api/admin/region/editor-schools', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), regionalRole: req.currentUser.role });
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
     const synced = new Set(payloads.map(item => {
       const school = schools.find(s => String(s.id) === String(item.schoolId));
       return school ? String(school.npsn || '').trim() : '';
@@ -833,10 +878,11 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const npsn = String(req.query.npsn || '').trim();
     if (!npsn) return res.status(400).json({ error: 'NPSN sekolah wajib dipilih.', code: 'REGIONAL_NPSN_REQUIRED' });
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
     const school = schools.find(s => String(s.npsn || '').trim() === npsn);
     if (!school) return res.status(403).json({ error: 'Sekolah berada di luar scope akun regional.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: [school.id], regionalRole: req.currentUser.role });
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: [school.id], periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
     const payload = payloads[0] || null;
     if (!payload) return res.json({ emptyState: true, npsn, school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' } });
     res.json({
@@ -1086,6 +1132,8 @@ const regionalUploadMiddleware = multer({
 });
 
 async function persistRegionalGroups(req, groups) {
+  const activePeriod = await activePeriodForAdmin(req.currentUser);
+  assertGroupsMatchActivePeriod(activePeriod, groups);
   const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: req.currentUser.role });
   const allowed = new Map(schools.map(s => [String(s.npsn || '').trim(), s]));
   const persisted = [];
@@ -1168,12 +1216,31 @@ app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUpload
 app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
+    if (!activePeriod) throw periodMismatchError(null, []);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
-    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), userId: req.currentUser.id });
+    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id });
     res.json({ ok: true, forwarded });
   } catch (e) {
     console.error('[admin/region/forward]', e);
     res.status(e.status || 502).json({ error: e.message || 'Penerusan sinkronisasi gagal.', code: e.code || 'REGIONAL_FORWARD_FAILED' });
+  }
+});
+
+app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => {
+  try {
+    if (req.currentUser.role !== 'ADMIN_KABUPATEN') return res.status(403).json({ error: 'Validasi dataset hanya tersedia untuk Admin Kabupaten.', code: 'ROLE_FORBIDDEN' });
+    if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
+    if (!activePeriod) throw periodMismatchError(null, []);
+    const nextStatus = String(req.body && req.body.status || 'VERIFIED').trim().toUpperCase();
+    if (!['VERIFIED', 'LOCKED'].includes(nextStatus)) return res.status(422).json({ error: 'Status validasi tidak valid.', code: 'VALIDATION_STATUS_INVALID' });
+    const schools = await listSchoolsInScope({ kabupatenId: req.currentUser.kabupatenId, regionalRole: 'ADMIN_KABUPATEN' });
+    const validated = await validateForwardedRegionalDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
+    res.json({ ok: true, status: nextStatus, validated });
+  } catch (e) {
+    console.error('[admin/region/validate]', e);
+    res.status(e.status || 502).json({ error: e.message || 'Validasi dataset gagal.', code: e.code || 'REGIONAL_VALIDATE_FAILED' });
   }
 });
 
@@ -1184,8 +1251,9 @@ app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res)
     if (!groups.length) return res.status(422).json({ error: 'Tidak ada data staged untuk disinkronkan.', code: 'STAGED_DATA_REQUIRED' });
     await consumeActionQuota(req, 'UPLOAD');
     const persisted = await persistRegionalGroups(req, groups);
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
-    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), userId: req.currentUser.id });
+    const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, userId: req.currentUser.id });
     res.json({ ok: true, persisted, forwarded });
   } catch (e) {
     console.error('[admin/region/sync-multi]', e);
@@ -1262,12 +1330,25 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     const npsn = String(req.currentUser.npsn || '').trim();
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [] };
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {} } };
     payload.periode = payloadPeriod(payload);
+    const school = await getSchoolByNpsn(npsn);
+    const activePeriod = await activePeriodForSchool(school);
+    const groups = [];
+    for (const type of ['bku', 'bhp']) {
+      const split = regionalUpload.splitRowsByPeriod(payload[type], type);
+      if (split.invalid.length) { const error = new Error(`Periode ${type.toUpperCase()} tidak valid.`); error.status = 422; error.code = 'PERIOD_INVALID'; throw error; }
+      for (const group of split.groups) groups.push({ year: group.year, semester: group.semester });
+    }
+    if (!groups.length) {
+      const match = String(payload.periode || '').match(/^(\d{4})-S([12])(?:-|$)/i);
+      if (match) groups.push({ year: Number(match[1]), semester: Number(match[2]) });
+    }
+    assertGroupsMatchActivePeriod(activePeriod, groups);
     await consumeActionQuota(req, 'UPLOAD');
     const persistence = process.env.BOSP_TEST_MODE === 'true'
       ? { persisted: false, reason: 'TEST_MODE', datasets: [] }
-      : await persistPayloadDatasets(req, payload, { npsn, sourceFiles: body.sourceFiles || [], parserVersion: 'school-sync-v1' });
+      : await persistPayloadDatasets(req, payload, { npsn, sourceFiles: body.sourceFiles || [], parserVersion: 'school-sync-v1', activePeriod });
     if (!setPayloadEntry(npsn, payload, { published: true, owner: payloadOwnerKey(req) })) {
       return res.status(422).json({ error: 'Periode payload tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
     }
@@ -1363,13 +1444,15 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       const schools = await listSchoolsInScope(scope);
       regionalSchools = schools;
       if (supabaseConfigured()) {
-        const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), regionalRole: req.currentUser.role });
+        const activePeriod = await activePeriodForAdmin(req.currentUser);
+        const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
         regionalPayloads = storedPayloads;
         for (const stored of storedPayloads) {
           const school = schools.find(s => String(s.id) === String(stored.schoolId));
           if (!school || !stored.year || !stored.semester) continue;
           setPayloadEntry(school.npsn, {
             meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' },
+            metadata: stored.metadata || {},
             periode: `${stored.year}-S${stored.semester}`,
             bku: stored.bku || [], bhp: stored.bhp || []
           }, { published: true, owner: payloadOwnerKey(req) });
@@ -1429,7 +1512,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         if (isRegionalSchoolSheet && npsn && regionalPayloadByNpsn.has(String(npsn))) {
           const stored = regionalPayloadByNpsn.get(String(npsn));
           const school = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
+          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
           if (sheetUpper === 'BKU' || sheetUpper === 'BHP') applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school, payload: selectedPayload }]);
           else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computeEngine(selectedPayload, ds.rows || []) }]);
           else if (sheetUpper === 'RO') {
@@ -1459,7 +1542,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           return {
             npsn: schoolNpsn,
             school,
-            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
+            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
           };
         });
         entries.sort((a, b) => String(a.school && a.school.nama_sekolah || '').localeCompare(String(b.school && b.school.nama_sekolah || ''), 'id-ID'));
@@ -1638,11 +1721,11 @@ function applyRegionalRekapTriwulanRows(out, entries, regionalSchools = [], payl
     const tpl = templateByNpsn.get(npsn) || templateRows[idx] || templateRows[0]; if (!tpl) continue;
     const row = cloneViewerRow(tpl, 8 + rows.length); const set = (c, v) => setRowCell(row, c, v);
     const info = computedByNpsn.get(npsn) || {};
-    const b = info.belanja || {}; const saldoAwal = regionalNumber(info.saldoAwal); const salur = regionalNumber(info.jmlSalur); const bbj = regionalNumber(b.BBJ); const bmm = regionalNumber(b.BMM); const bma = regionalNumber(b.BMA); const total = bbj + bmm + bma; const saldo = saldoAwal + salur - total;
+    const b = info.belanja || {}; const saldoAwal = regionalNumber(info.saldoAwal); const salur = regionalNumber(info.jmlSalur); const bbj = regionalNumber(b.BBJ); const bmm = regionalNumber(b.BMM); const bma = regionalNumber(b.BMA); const total = bbj + bmm + bma; const saldo = saldoAwal + salur - total; const tunai = regionalNumber(info.tunai); const bank = regionalNumber(info.bank); const jumlahSaldo = tunai + bank; const selisih = saldo - jumlahSaldo;
     // NOMOR mengikuti urutan asli workbook/PDF (nilai kolom A baris template), bukan indeks sortir nama.
     const tplNo = String((tpl.cells || []).find(c => c.c === 'A')?.v ?? '').trim();
     set('A', tplNo || idx + 1); set('B', npsn); set('C', school.nama_sekolah); set('D', school.status || 'Negeri'); set('E', school.alamat || ''); set('F', school.kecamatan && school.kecamatan.nama || '');
-    set('G', saldoAwal); set('H', salur); set('I', bbj); set('J', bmm); set('K', bma); set('L', total); set('M', saldo); set('O', 0); set('P', 0); set('Q', 0); set('R', payloadMap.has(npsn) ? saldo : 0); set('S', payloadMap.has(npsn) ? 'VALID' : 'BELUM SINKRON'); rows.push(row);
+    set('G', saldoAwal); set('H', salur); set('I', bbj); set('J', bmm); set('K', bma); set('L', total); set('M', saldo); set('O', tunai); set('P', bank); set('Q', jumlahSaldo); set('R', payloadMap.has(npsn) ? selisih : 0); set('S', payloadMap.has(npsn) ? (selisih === 0 ? 'VALID' : 'SELISIH') : 'BELUM SINKRON'); rows.push(row);
   }
   out.rows = (out.rows || []).filter(row => row.r < 8).concat(rows); out.totalRows = rows.length;
 }

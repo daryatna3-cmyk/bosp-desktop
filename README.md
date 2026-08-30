@@ -24,7 +24,7 @@ Yang belum final:
 - Golden test engine terhadap workbook referensi.
 - Audit transaksi/export, backup/restore, dan hardening produksi.
 
-Baca `PROJECT-STATUS.md` untuk status resmi dan rencana kerja. Baca `HANDOVER.md` saat melanjutkan dari akun/chat baru.
+Baca `PROJECT-STATUS-AKTUAL.md` untuk status resmi dan rencana kerja. Baca `HANDOVER.md` saat melanjutkan dari akun/chat baru.
 
 ## Cara menjalankan
 

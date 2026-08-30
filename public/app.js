@@ -35,7 +35,9 @@
     googleEmail: null,
     currentUser: null,
     emailResetMode: false,
-    regionalStaged: []
+     regionalStaged: [],
+     adminPeriods: [],
+     activeAdminPeriod: null
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -51,7 +53,34 @@
   let syncTimer = null;
   let themeMediaQuery = null;
 
+  $('#admin-period-select')?.addEventListener('change', async e => {
+    const periodeId = String(e.target.value || '').trim();
+    if (!periodeId) return;
+    try {
+      const res = await fetch('/api/admin/active-period', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ periodeId }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Periode aktif gagal disimpan');
+      state.activeAdminPeriod = data.active || null;
+      toast('Periode aktif admin disimpan');
+    } catch (e) { toast(e.message, true); }
+  });
   $('#btn-sync')?.addEventListener('click', () => { syncPayload().catch(() => {}); });
+
+  async function loadAdminPeriods() {
+    if (!isAdminUser(state.currentUser) || state.currentUser.role === 'SUPER_ADMIN') return;
+    try {
+      const res = await fetch('/api/admin/periods');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Periode admin gagal dimuat');
+      state.adminPeriods = Array.isArray(data.periods) ? data.periods : [];
+      state.activeAdminPeriod = data.active || null;
+      const select = $('#admin-period-select');
+      if (select) {
+        select.innerHTML = '<option value="">Pilih periode</option>' + state.adminPeriods.map(p => '<option value="' + escAttr(p.id) + '">' + esc(p.nama_periode || (p.tahun_anggaran + ' Semester ' + p.semester)) + '</option>').join('');
+        select.value = state.activeAdminPeriod ? state.activeAdminPeriod.id : '';
+      }
+    } catch (e) { toast('Periode admin gagal dimuat: ' + e.message, true); }
+  }
 
   async function syncPayload() {
     const button = $('#btn-sync');
@@ -59,21 +88,24 @@
     try {
       let url = '/api/sync-payload';
       let body;
-      if (isRegionalUploadUser() && state.regionalStaged.length) {
+      if (state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN') {
+        url = '/api/admin/region/validate';
+        body = { status: ($('#admin-validation-status')?.value || 'VERIFIED') };
+      } else if (isRegionalUploadUser() && state.regionalStaged.length) {
         url = '/api/admin/region/sync-multi';
         body = { groups: state.regionalStaged };
       } else if (isRegionalUploadUser()) {
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp };
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {} };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Sinkronisasi gagal');
       state.regionalStaged = [];
       persistWorkbook();
-      toast('Data berhasil disinkronkan ke server');
+      toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan ke server');
       return data;
     } catch (e) {
       toast('Sinkronisasi gagal: ' + e.message, true);
@@ -314,6 +346,10 @@
       search.placeholder = user && user.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
     }
     const admin = isAdminUser(user);
+    const periodControl = $('#admin-period-control');
+    if (periodControl) periodControl.classList.toggle('hidden', !admin || user.role === 'SUPER_ADMIN');
+    const validationControl = $('#admin-validation-control');
+    if (validationControl) validationControl.classList.toggle('hidden', !admin || user.role !== 'ADMIN_KABUPATEN');
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
@@ -343,8 +379,9 @@
     }
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
-    setAccountMenuUser(user);
-    applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+     setAccountMenuUser(user);
+     loadAdminPeriods().catch(() => {});
+     applyTheme(localStorage.getItem(THEME_KEY) || 'system');
   }
   function showLoggedOut() {
     $('#app-shell').classList.add('hidden');
@@ -860,17 +897,22 @@
   function isRegionalUploadUser() { return Boolean(state.currentUser && state.currentUser.role === 'ADMIN_KECAMATAN'); }
   function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
   let regionalEditorRequest = 0;
+  function renderRegionalSchoolSelectors() {
+    const options = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
+    ['#editor-regional-school-select', '#regional-school-select'].forEach(selector => {
+      const select = $(selector);
+      if (!select) return;
+      select.innerHTML = options;
+      select.value = state.regionalSelectedNpsn || '';
+    });
+  }
   async function loadRegionalEditorSchools() {
     const res = await fetch('/api/admin/region/editor-schools');
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
     state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
-    const select = $('#editor-regional-school-select');
-    if (select) {
-      select.innerHTML = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
-      if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
-      select.value = state.regionalSelectedNpsn || '';
-    }
+    if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+    renderRegionalSchoolSelectors();
     return state.regionalSyncedSchools;
   }
   async function loadRegionalEditorDataset(module) {
@@ -878,6 +920,10 @@
     const serial = ++regionalEditorRequest;
     try {
       if (!state.regionalSyncedSchools.length) await loadRegionalEditorSchools();
+      else {
+        if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+        renderRegionalSchoolSelectors();
+      }
       const npsn = state.regionalSelectedNpsn;
       if (!npsn) { state.bku = []; state.bhp = []; renderEditor(); return; }
       const res = await fetch('/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn));

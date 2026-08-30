@@ -336,6 +336,14 @@
       <div class="top-actions">
         <button class="icon-btn" title="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
         <button class="icon-btn" title="Folder"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Folder" /></button>
+        <label class="admin-period-control hidden" id="admin-period-control" title="Periode aktif untuk Sinkron">
+          <span>Periode</span>
+          <select id="admin-period-select" aria-label="Periode aktif admin"><option value="">Pilih periode</option></select>
+        </label>
+        <label class="admin-period-control hidden" id="admin-validation-control" title="Status validasi Kabupaten">
+          <span>Status</span>
+          <select id="admin-validation-status" aria-label="Status validasi"><option value="VERIFIED">VERIFIED</option><option value="LOCKED">LOCKED</option></select>
+        </label>
         <button class="icon-btn" id="btn-sync" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
         <div class="account-menu-wrap">
           <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">

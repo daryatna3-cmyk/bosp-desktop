@@ -18,8 +18,10 @@
     "test-phase3a": "node scripts/test-phase3a-model.js",
     "test-transaction-adapter": "node scripts/test-transaction-adapter.js",
     "test-period-resolver": "node scripts/test-period-resolver.js",
+    "test-sync-period-gate": "node scripts/test-sync-period-gate.js",
     "test-lifetime-quota": "node scripts/test-lifetime-quota.js",
     "test-regional-upload": "node scripts/test-regional-upload-contract.js",
+    "test-bank-recap": "node scripts/test-bank-recap-propagation.js",
     "test-phase3b-sql": "node scripts/test-phase3b-sql-contract.js"
   },
   "dependencies": {

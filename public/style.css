@@ -150,6 +150,9 @@ body {
 .top-actions { display: flex; align-items: center; gap: 14px; }
 .top-actions .icon-btn { width: 44px; height: 44px; }
 .top-actions .avatar-wrap { min-height: 46px; }
+.admin-period-control { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: #475569; font-weight: 700; }
+.admin-period-control select { min-width: 150px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #1e3a8a; font-size: 12px; }
+.admin-period-control.hidden { display: none; }
 .icon-btn {
   position: relative;
   width: 48px; height: 48px; border-radius: 0; border: 0;

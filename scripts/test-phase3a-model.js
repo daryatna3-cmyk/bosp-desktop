@@ -18,14 +18,15 @@ assert.throws(() => contract.normalizeDatasetMeta({ schoolId: 'school-a', period
 assert.throws(() => contract.normalizeDatasetMeta({ schoolId: 'school-a', periodeId: 'period-1', datasetType: 'BHP', status: 'BROKEN' }), /DATASET_STATUS_INVALID/);
 
 assert.strictEqual(contract.assertTransition('DRAFT', 'SYNCED'), true);
-assert.strictEqual(contract.assertTransition('SYNCED', 'VERIFIED'), true);
+assert.strictEqual(contract.assertTransition('SYNCED', 'FORWARDED'), true);
+assert.strictEqual(contract.assertTransition('FORWARDED', 'VERIFIED'), true);
 assert.strictEqual(contract.assertTransition('VERIFIED', 'LOCKED'), true);
 assert.throws(() => contract.assertTransition('DRAFT', 'VERIFIED'), /DATASET_STATUS_TRANSITION_INVALID/);
 assert.throws(() => contract.assertTransition('LOCKED', 'DRAFT'), /DATASET_STATUS_TRANSITION_INVALID/);
 assert.notStrictEqual(contract.datasetKey('school-a', 'period-1', 'BKU'), contract.datasetKey('school-a', 'period-2', 'BKU'));
 assert.notStrictEqual(contract.datasetKey('school-a', 'period-1', 'BKU'), contract.datasetKey('school-b', 'period-1', 'BKU'));
 
-for (const required of ['bosp_periods', 'transaction_datasets', 'periode_id', 'dataset_id', 'replace_transaction_dataset', 'DRAFT', 'SYNCED', 'VERIFIED', 'LOCKED', 'DATASET_IMMUTABLE', 'for update']) {
+for (const required of ['bosp_periods', 'admin_period_settings', 'transaction_datasets', 'periode_id', 'dataset_id', 'replace_transaction_dataset', 'DRAFT', 'SYNCED', 'FORWARDED', 'VERIFIED', 'LOCKED', 'DATASET_IMMUTABLE', 'for update']) {
   assert.ok(migration.includes(required), `migration missing ${required}`);
 }
 assert.ok(migration.includes('unique (school_id, periode_id, dataset_type)'));

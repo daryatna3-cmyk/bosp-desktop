@@ -13,17 +13,31 @@ create table if not exists bosp_periods (
   unique (tahun_anggaran, semester)
 );
 
+create table if not exists admin_period_settings (
+  scope_type text not null check (scope_type in ('KABUPATEN', 'KECAMATAN')),
+  scope_id uuid not null,
+  periode_id uuid not null references bosp_periods(id) on update cascade on delete restrict,
+  set_by uuid references users(id) on update cascade on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  primary key (scope_type, scope_id)
+);
+
+create index if not exists idx_admin_period_settings_period on admin_period_settings(periode_id);
+
 create table if not exists transaction_datasets (
   id uuid primary key default gen_random_uuid(),
   school_id uuid not null references schools(id) on update cascade on delete restrict,
   periode_id uuid not null references bosp_periods(id) on update cascade on delete restrict,
   dataset_type text not null check (dataset_type in ('BKU', 'BHP')),
-  status text not null default 'DRAFT' check (status in ('DRAFT', 'SYNCED', 'VERIFIED', 'LOCKED')),
+  status text not null default 'DRAFT' check (status in ('DRAFT', 'SYNCED', 'FORWARDED', 'VERIFIED', 'LOCKED')),
   source_filename text,
   source_hash text,
   parser_version text,
   uploaded_by uuid references users(id) on update cascade on delete set null,
   uploaded_at timestamptz,
+  forwarded_by uuid references users(id) on update cascade on delete set null,
+  forwarded_at timestamptz,
   verified_by uuid references users(id) on update cascade on delete set null,
   verified_at timestamptz,
   locked_by uuid references users(id) on update cascade on delete set null,
@@ -170,6 +184,7 @@ $$;
 -- Backend memakai service_role melalui REST PostgREST. Hak tabel perlu eksplisit
 -- bila project Supabase pernah mencabut default grants.
 grant select, insert, update on table public.bosp_periods to service_role;
+grant select, insert, update, delete on table public.admin_period_settings to service_role;
 grant select, insert, update, delete on table public.transaction_datasets to service_role;
 grant select, insert, update, delete on table public.bku to service_role;
 grant select, insert, update, delete on table public.bhp to service_role;
