@@ -15,14 +15,19 @@ Yang sudah kuat:
 - Viewer dan export dasar.
 - Fondasi login, role, scope wilayah, dan Supabase master.
 
-Yang belum final:
+Yang sudah tersedia dan terbukti pada pilot:
 
-- Persistence BKU/BHP di Supabase.
-- Model periode persisten.
-- Workflow transaksi Admin Kecamatan/Kabupaten.
-- Selector sekolah/periode untuk dokumen regional.
-- Golden test engine terhadap workbook referensi.
-- Audit transaksi/export, backup/restore, dan hardening produksi.
+- Persistence BKU/BHP dan model periode/dataset terhubung ke Supabase.
+- Gate periode aktif dan workflow `SYNCED → FORWARDED → VERIFIED/LOCKED` tersedia; schema/data workflow sudah terdeteksi di Supabase live.
+- Authorization role/scope dan regression test regional pada HEAD `2b99d57` lulus.
+
+Yang belum final untuk production:
+
+- Golden test formal terhadap fixture/expected workbook.
+- DB-first penuh untuk edit manual, payload runtime, viewer, dan seluruh export.
+- Audit transaksi/export menyeluruh.
+- Backup otomatis dan restore test.
+- Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
 
 Baca `PROJECT-STATUS-AKTUAL.md` untuk status resmi dan rencana kerja. Baca `HANDOVER.md` saat melanjutkan dari akun/chat baru.
 
@@ -68,19 +73,22 @@ PDF BKU/BHP
   → browser atau export
 ```
 
-Data runtime saat ini masih memakai kombinasi state browser, store runtime server, dan Excel runtime. Ini adalah batasan pilot; Fase berikutnya adalah memindahkan BKU/BHP ke Supabase.
+Data runtime masih memakai kombinasi state browser, cache/store runtime server, dan Excel runtime pada bagian pilot yang belum cutover penuh. Persistence BKU/BHP dan model periode/dataset sudah terhubung ke Supabase; sisa Fase 3B adalah memindahkan edit manual, viewer, payload runtime, dan seluruh export ke sumber DB resmi.
 
-Artefak Fase 3A sudah tersedia secara lokal dan belum dideploy ke database live:
+Artefak Fase 3A/3B dan workflow Fase 4 sudah tersedia, committed, dan schema/data utamanya terdeteksi di Supabase live:
 
 - `supabase/phase3a-period-dataset.sql` — model periode, dataset, metadata sumber, dan RPC replace atomik.
+- `supabase/phase3b-rpc-fix.sql` — perbaikan RPC persistence BKU/BHP.
+- `supabase/phase4-admin-active-period.sql` — periode aktif per scope admin.
+- `supabase/phase4-workflow-forwarded.sql` — status `FORWARDED` dan metadata forward.
 - `lib/transaction-dataset-contract.js` — validasi periode, tipe/status dataset, transisi status, dan key dataset.
-- `lib/supabase.js` — adapter periode/dataset untuk read dan RPC replace atomik.
+- `lib/supabase.js` — adapter periode/dataset dan query regional.
 - `scripts/test-phase3a-model.js` — test model periode/dataset.
 - `scripts/test-transaction-adapter.js` — test adapter tanpa credential live.
 - `public/periode-resolver.js` — sumber aturan periode resmi dari tanggal BKU+BHP.
 - `scripts/test-period-resolver.js` — test Triwulan I-IV, Semester I/II, lintas tahun, dan tanggal invalid.
 
-Migration Fase 3A backward-aware: kolom legacy `periode` dipertahankan, dataset `VERIFIED`/`LOCKED` immutable terhadap replace. Route upload/sync dan multi-file regional sudah dihubungkan ke adapter. Grant tabel sudah diverifikasi; RPC live perlu diperbarui agar row BKU/BHP mengisi `dataset_id`. Jalankan `supabase/phase3b-rpc-fix.sql` sebelum pengujian upload persistence.
+Migration dan workflow tersebut tidak perlu dijalankan ulang tanpa migration baru dan rencana rollback. Sisa pekerjaan Fase 3B adalah cutover DB-first penuh untuk edit manual, viewer, payload runtime, dan export.
 
 Fondasi quota lifetime juga tersedia secara lokal:
 
@@ -88,7 +96,7 @@ Fondasi quota lifetime juga tersedia secara lokal:
 - `lib/lifetime-quota-contract.js` — validasi plan/action/counter.
 - `scripts/test-lifetime-quota.js` — test Free/Pro tanpa database live.
 
-Migration quota belum dijalankan dan enforcement tetap nonaktif sampai `BOSP_ENFORCE_LIFETIME_QUOTA=true` disetel setelah verifikasi. Route upload Admin Kecamatan untuk multi-file juga belum dibuat; saat ini upload PDF masih khusus akun sekolah.
+Fondasi quota lifetime tersedia di source. Aktivasi enforcement quota tetap keputusan terpisah dan harus dilakukan setelah verifikasi konfigurasi serta test live. Route upload PDF utama tetap mengikuti role dan kontrak regional yang sudah diuji; jangan menyamakan quota dengan status persistence/workflow.
 
 ## Menu utama
 

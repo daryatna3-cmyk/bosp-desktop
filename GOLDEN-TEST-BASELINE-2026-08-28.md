@@ -1,7 +1,8 @@
 # Golden Test Engine — Baseline Tahap 1
 
-Tanggal: 2026-08-28  
-Commit source: `faea5b7 fix: batch regional queries and share recap filter`
+Tanggal baseline: 2026-08-30
+Commit source: `2b99d57 fix regional recap sync calculations`
+Status: inventaris fixture tetap berlaku; golden comparator formal belum dibuat.
 
 ## Hasil inventaris
 

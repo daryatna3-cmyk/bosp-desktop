@@ -3,148 +3,155 @@
 > Dokumen operasional untuk melanjutkan project dari akun atau chat baru.
 > Sumber status tunggal: `PROJECT-STATUS-AKTUAL.md`.
 > Workspace: `D:\tes`.
+> Jangan memakai status audit lama sebagai status terkini tanpa mencocokkannya dengan HEAD dan probe Supabase live.
 
-## Posisi project saat ini — 2026-08-28
+## Posisi project saat ini — 2026-08-30
 
-Project berada pada **pilot internal**. Fase 3B sudah terhubung secara lokal dan terbukti melalui test; fondasi Fase 2A serta workflow regional Fase 4 sudah sebagian berjalan. Project **belum public-ready**.
-
-Baseline:
-
-```text
-Branch : master
-HEAD   : faea5b7 fix: batch regional queries and share recap filter
-URL    : http://localhost:3000
-```
-
-Urutan kerja berikutnya:
+Project berada pada **pilot regional aktif**, belum public-ready.
 
 ```text
-1. Kunci baseline dan regression test regional
-2. Finalisasi Authorization Firewall
-3. Selesaikan alur berjenjang Admin Kecamatan → Admin Kabupaten
-4. Buat golden test engine terhadap workbook referensi
-5. Audit, backup, hardening
-6. Baru siapkan deployment/public release
+Branch                 : master
+HEAD                   : 2b99d57 fix regional recap sync calculations
+Tracked working tree   : CLEAN
+Local URL              : http://localhost:3000
+Supabase active period : 2026 Semester 1
+School master live     : 1.058 sekolah
 ```
 
-Jangan mulai dari skin visual atau deployment publik sebelum persistence, authorization, dan workflow regional stabil.
+### Bukti terkini
 
-## Keputusan alur sinkronisasi dan periode — dikunci 2026-08-28
+- File migration periode aktif dan workflow sudah committed.
+- `admin_period_settings`, `transaction_datasets`, dan `bosp_periods` tersedia di Supabase live.
+- Kolom `forwarded_by` dan `forwarded_at` tersedia di live.
+- Active period live tersedia untuk scope Kabupaten dan Kecamatan.
+- Dataset live memiliki status `SYNCED` dan `VERIFIED`, termasuk record dengan metadata forward.
+- Tracked source working tree bersih.
+- Test lokal authorization, isolasi, scope regional, gate periode, model Fase 3A, SQL Fase 3B, adapter transaksi, upload regional, regional empty state, PAJAK, dan koneksi Supabase PASS.
+
+### Definisi status yang dipakai
 
 ```text
-Sekolah upload PDF
-  → hanya staging web/session sekolah
-  → hasil render/mapping tetap bisa dilihat dan diunduh
-  → klik Sinkron
-  → cocokkan dengan periode admin
-  → tolak jika periode berbeda
-  → simpan data yang valid sesuai periode admin
-  → Admin Kecamatan menerima data sinkron pada periode yang sama
-  → Admin Kecamatan klik Sinkron/teruskan
-  → Admin Kabupaten memvalidasi menjadi VERIFIED atau LOCKED
+Committed       = source masuk Git
+Local verified  = test lokal pada HEAD sekarang PASS
+Live verified   = schema/data live terbukti melalui probe read-only
+E2E verified    = alur bisnis lengkap berhasil dijalankan
+Production-ready= security, backup/restore, monitoring, rollback, dan deployment siap
 ```
 
-Aturan penting:
+Jangan menyebut fitur sebagai “belum dibuat” bila sudah committed, local verified, dan live verified. Jika masih ada gap production, tulis sebagai gap production atau gap E2E secara spesifik.
 
-- Upload PDF sekolah tidak dibatasi tahun/periode.
-- Upload sebelum Sinkron tidak dipublikasikan ke admin; hanya disimpan di web/session sekolah.
-- Sekolah tetap dapat melihat dan mengunduh hasil render/mapping.
-- Validasi periode dilakukan saat Sinkron.
-- Periode ditentukan oleh periode aktif Admin Kecamatan/Admin Kabupaten.
-- Data dengan periode berbeda wajib ditolak saat Sinkron.
-- Workbook referensi hanya sample struktur/layout, bukan sumber tahun aplikasi.
+---
 
-## Yang sudah tersedia
-
-### Akun dan wilayah
-
-- Login username/password dan Google OAuth sesuai konfigurasi.
-- Master relasional `kabupaten → kecamatan → schools`.
-- Admin Kecamatan dibatasi sekolah SD/SDN Negeri dalam kecamatannya.
-- Admin Kabupaten dibatasi SD/SDN Negeri dan SMP Negeri dalam kabupatennya.
-- Guard role/scope utama tersedia di server.
+## Yang sudah tersedia — jangan dibuat ulang
 
 ### Aplikasi sekolah
 
-- Upload dan parser PDF BKU/BHP.
-- Editor BKU/BHP dan ARKAS.
-- Sheet turunan PAJAK, RO, REKAP SEMESTER, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, dan BHP.
-- Export Excel/PDF/template lengkap secara lokal.
-- Resolver periode dan kontrak dataset tersedia.
+- Upload/parser PDF BKU/BHP dan ARKAS.
+- Editor BKU/BHP/ARKAS.
+- Sheet turunan PAJAK, RO, REKAP SEMESTER/TRIWULAN, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, dan BHP.
+- Export Excel/PDF/template lokal.
+- Login username/password dan Google OAuth.
+- Resolver periode dan kontrak dataset.
 
-### Regional terbaru
+### Regional dan authorization
 
-- Query Supabase regional dipecah menjadi batch agar scope Kabupaten tidak menghasilkan URL REST terlalu panjang.
-- Urutan sekolah rekap mengikuti `source_row` master.
-- Filter yang sama dibagikan antara REKAP SEMESTER dan REKAP BELANJA.
-- Filter mengenali header `Kecamatan`, `Kec`, dan `Kec.`.
-- Uji live `purwadadi` menghasilkan 39 sekolah pada kedua rekap: 35 SD dan 4 SMP, semuanya Kecamatan Purwadadi.
-- Admin Kabupaten live berhasil membaca scope sekolah dan data tersinkron.
+- Master relasional `kabupaten → kecamatan → schools`.
+- Scope Admin Kecamatan untuk SD/SDN Negeri dalam wilayahnya.
+- Scope Admin Kabupaten untuk SD/SDN Negeri dan SMP Negeri dalam wilayahnya.
+- Batching query regional.
+- Urutan sekolah berdasarkan `source_row`.
+- Filter bersama REKAP SEMESTER dan REKAP BELANJA.
+- Gate periode aktif dan selector periode.
+- Guard role/scope utama.
+- Isolasi payload per sekolah/periode/owner untuk pilot.
 
-## Yang masih parsial atau belum selesai
-
-- Fase 2A: guard utama sudah ada, tetapi audit semua endpoint/export dan hardening produksi belum selesai.
-- Fase 3B: persistence BKU/BHP dan RPC sudah terhubung; sistem belum sepenuhnya DB-first untuk edit manual, payload, dan seluruh export.
-- Session masih berada di memory process; belum persisten setelah restart.
-- `localStorage`, `payloadStore`, dan `current.xlsx` masih berperan dalam pilot.
-- Workflow bisnis `SYNCED → VERIFIED → LOCKED` belum lengkap sebagai alur verifikasi Kecamatan → Kabupaten.
-- Golden test engine terhadap workbook referensi belum dibuat.
-- Audit transaksi/export, backup/restore, RLS, rate-limit, security headers, dan production hardening belum selesai.
-- Skin visual navy 3D ditunda.
-- Deployment/public release belum dimulai.
-
-## Test baseline
-
-Test inti terakhir dijalankan dengan hasil `FAILED=0`:
+### Workflow
 
 ```text
-verify-authorization
- test-regional-scope
-test-isolation
-verify-pajak-original
-test-phase3a
-test-transaction-adapter
-test-period-resolver
-test-lifetime-quota
-test-regional-upload
-test-phase3b-sql
-verify-regional-empty
+Sekolah staging
+  → SYNCED
+  → FORWARDED oleh Admin Kecamatan
+  → VERIFIED atau LOCKED oleh Admin Kabupaten
 ```
 
-Peringatan DOMMatrix pada `test-isolation` berasal dari runtime PDF dan bukan kegagalan test.
+Source endpoint, migration, active-period table, kolom forward, dan data workflow sudah tersedia di live. Jangan membuat ulang migration atau endpoint tersebut.
 
-## File inti
+---
 
-- `server.js` — auth, session, API, guard, scope, orchestration.
-- `lib/parser.js` — parser PDF BKU/BHP.
-- `lib/engine.js` — kalkulasi sheet turunan.
-- `lib/xlsx-ops.js` — operasi XLSX.
-- `lib/exporter.js` — export.
-- `lib/supabase.js` — adapter Supabase dan query regional.
-- `public/app.js` — state, viewer, editor, filter, localStorage UI.
-- `public/style.css` — layout/style visual.
-- `supabase/` — schema dan migration SQL.
-- `PROJECT-STATUS-AKTUAL.md` — status tunggal proyek.
+## Test baseline pada HEAD 2b99d57
+
+Test yang sudah dijalankan dan PASS:
+
+```text
+node --check server.js
+node --check lib/supabase.js
+node --check public/app.js
+verify-authorization
+test-regional-scope
+test-isolation
+test-sync-period-gate
+test-phase3a-model
+test-phase3b-sql-contract
+test-transaction-adapter
+test-regional-upload-contract
+verify-regional-empty-state
+verify-pajak-original
+verify-supabase
+```
+
+Bukti ringkas:
+
+```text
+verify-authorization: 13 routes, 8 helpers, failures []
+test-isolation: HASIL: SEMUA PASS
+verify-supabase: ok true, schoolCount 1058
+```
+
+Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali ada perubahan source yang memengaruhinya.
+
+---
+
+## Yang masih terbuka — delta nyata
+
+1. **Controlled E2E live** upload → sync → forward → validate/lock dengan dataset uji dan rollback plan.
+2. **Golden test formal**: fixture satu periode, expected output, normalizer, comparator, diff report, dan npm script.
+3. **DB-first cutover** untuk edit manual, viewer setelah restart, payload runtime, dan seluruh export.
+4. **Export regional scoped** jika dibutuhkan untuk Admin Kecamatan/Kabupaten.
+5. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
+6. **Audit log menyeluruh**: login, register, upload, edit, sync, forward, validate/lock, export, master, akun, role, quota, dan akses ditolak.
+7. **Backup otomatis dan restore test** ke environment terpisah.
+8. **Session persistence** setelah restart server.
+9. **Security hardening**: RLS/policy, rate limit, security headers, cookie Secure melalui HTTPS, magic-byte PDF, content scan, brute-force/access-cross tests.
+10. **Deployment**: staging, HTTPS, env production, monitoring, rollback, SOP, soft launch.
+
+---
+
+## Urutan eksekusi aman
+
+```text
+1. Controlled E2E live dengan dataset uji
+2. Golden test formal
+3. DB-first cutover + export dari DB scoped
+4. Audit log menyeluruh
+5. Backup otomatis + restore test
+6. Session persistence + security hardening
+7. Staging → soft launch → deployment production
+```
+
+Catatan:
+
+- Migration periode aktif dan workflow sudah aktif di live. Jangan menjalankan ulang tanpa migration baru dan rollback plan.
+- Authorization/regression regional sudah committed dan PASS. Hanya lakukan perubahan atau tambahan test yang menutup gap spesifik.
+- Golden pair tidak boleh memasangkan transaksi 2026 dengan workbook referensi 2025.
+- `current.xlsx` boleh tetap menjadi template/master runtime selama belum ada keputusan cutover, tetapi tidak boleh diperlakukan sebagai database transaksi multi-sekolah.
+- Folder `_private` terlindungi dan tidak boleh disentuh tanpa instruksi eksplisit.
+
+---
 
 ## Aturan aman
 
-- Jangan menampilkan secret `.env`, password, token OAuth, atau credential admin.
-- Jangan menjadikan workbook atau `current.xlsx` sebagai database transaksi multi-sekolah.
-- Jangan mengubah database/Supabase tanpa rencana rollback.
-- Jangan menghapus struktur/header/layout saat hanya data dinamis yang perlu dibersihkan.
-- Jangan membuat dashboard final sebelum persistence dan authorization server-side selesai.
-- Folder `_private` bersifat terlindungi dan tidak boleh disentuh tanpa instruksi eksplisit.
-
-## Quick start
-
-```powershell
-cd D:\tes
-npm install
-npm start
-```
-
-Buka `http://localhost:3000`.
-
-## Tahap berikut yang disarankan
-
-Mulai dari audit Authorization Firewall dan test silang role. Setelah itu lanjutkan workflow verifikasi/teruskan Admin Kecamatan → Admin Kabupaten. Jangan memperbaiki tab regional satu per satu tanpa regression test.
+- Jangan menampilkan secret `.env`, service key, password, token OAuth, atau credential admin.
+- Jangan mengubah database live tanpa rencana rollback dan dataset uji.
+- Jangan menghapus struktur/header/layout template ketika hanya data dinamis yang perlu dibersihkan.
+- Jangan membuat dashboard final sebelum DB-first dan authorization server-side selesai.
+- Sebelum audit baru, selalu cek `git status`, `git log`, test pada HEAD, lalu probe schema/live read-only.
