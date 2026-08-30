@@ -24,7 +24,8 @@
     "test-bank-recap": "node scripts/test-bank-recap-propagation.js",
     "test-phase3b-sql": "node scripts/test-phase3b-sql-contract.js",
     "test-golden": "node scripts/test-golden.js",
-    "test-download-metadata": "node scripts/test-download-metadata.js"
+    "test-download-metadata": "node scripts/test-download-metadata.js",
+    "test-download-pajak": "node scripts/test-download-pajak.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

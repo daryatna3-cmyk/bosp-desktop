@@ -1955,8 +1955,10 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
     const body = req.body || {};
     const payload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
     if (body.periode) payload.periode = body.periode;
+    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+    const computed = await computeEngine(payload, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
-    await fullExport(payload, tmpOut, CURRENT_XLSX);
+    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {});
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
