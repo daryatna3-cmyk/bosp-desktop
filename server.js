@@ -35,9 +35,10 @@ const {
   validateForwardedRegionalDatasets,
   getOrCreatePeriod,
   listPeriods,
-  getActiveAdminPeriod,
-  setActiveAdminPeriod,
-  replaceTransactionDataset,
+   getActiveAdminPeriod,
+   setActiveAdminPeriod,
+   getSchoolTransactionPayload,
+   replaceTransactionDataset,
   getUserByUsername,
   getUserByGoogleEmail,
   getRegionNames,
@@ -814,6 +815,52 @@ async function activePeriodForSchool(school) {
   if (kecamatanPeriod) return kecamatanPeriod;
   return getActiveAdminPeriod({ kabupatenId: school.kecamatan && school.kecamatan.kabupaten_id });
 }
+
+async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = {}) {
+  if (!supabaseConfigured()) {
+    if (required) {
+      const error = new Error('Supabase belum dikonfigurasi sebagai sumber transaksi DB-first.');
+      error.status = 503; error.code = 'DB_FIRST_UNAVAILABLE'; throw error;
+    }
+    return null;
+  }
+  const school = await getSchoolByNpsn(npsn);
+  if (!school) {
+    const error = new Error('NPSN sekolah tidak ditemukan pada master Supabase.');
+    error.status = 404; error.code = 'SCHOOL_NOT_FOUND'; throw error;
+  }
+  let period = null;
+  if (periodId) {
+    const periods = await listPeriods();
+    period = (Array.isArray(periods) ? periods : []).find(item => String(item.id) === String(periodId)) || null;
+  } else {
+    period = await activePeriodForSchool(school);
+  }
+  if (!period) {
+    const error = new Error('Periode aktif sekolah belum ditentukan.');
+    error.status = 428; error.code = 'ACTIVE_PERIOD_NOT_CONFIGURED'; throw error;
+  }
+  const payload = await getSchoolTransactionPayload({ school, periode: period });
+  payload.meta = {
+    ...payload.meta,
+    npsn: school.npsn,
+    namaSekolah: school.nama_sekolah,
+    kecamatan: school.kecamatan && school.kecamatan.nama,
+    kabupaten: school.kabupaten && school.kabupaten.nama,
+    provinsi: school.provinsi || 'Jawa Barat'
+  };
+  payload.metadata = payload.datasets && payload.datasets[0] && payload.datasets[0].metadata || {};
+  return payload;
+}
+
+async function resolveSchoolExportPayload(req, body = {}) {
+  // Fixture/test mode tetap boleh memakai payload lokal; production sekolah wajib DB-first.
+  if (process.env.BOSP_TEST_MODE === 'true') return body;
+  const user = req.currentUser || {};
+  const npsn = String(user.npsn || body.npsn || body.meta && body.meta.npsn || '').trim();
+  const periodId = user.role === 'SUPER_ADMIN' ? (body.periodeId || null) : null;
+  return loadSchoolDbPayload(npsn, { periodId });
+}
 app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -1362,7 +1409,8 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor Excel dengan format menyerupai template */
 app.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {
   try {
-    const buf = await exportExcel(req.body || {});
+    const payload = await resolveSchoolExportPayload(req, req.body || {});
+    const buf = await exportExcel(payload);
     await consumeActionQuota(req, 'DOWNLOAD');
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_BOSP.xlsx"');
@@ -1376,8 +1424,9 @@ app.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */
 app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
   try {
+    const payload = await resolveSchoolExportPayload(req, req.body || {});
     const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');
-    const result = await exportArkas(req.body || {}, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
+    const result = await exportArkas(payload, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -1394,7 +1443,8 @@ app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor PDF hasil render */
 app.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {
   try {
-    const buf = await exportPdf(req.body || {});
+    const payload = await resolveSchoolExportPayload(req, req.body || {});
+    const buf = await exportPdf(payload);
     await consumeActionQuota(req, 'DOWNLOAD');
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_BOSP.pdf"');
@@ -1492,9 +1542,15 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // dinetralkan khusus untuk akun sekolah sebelum payload sekolahnya tersinkron.
     const viewNpsn = schoolViewer ? null : (regionalViewer ? null : npsn);
     let out = await viewSheet(name, Math.min(max, 5000), viewNpsn, viewFile(name), q, viewAllowedNpsns, headerRows, null, schoolViewer);
-    const activeEntry = npsn
+    let activeEntry = npsn
       ? getLatestPayloadEntry(npsn, schoolViewer ? payloadOwnerKey(req) : null, schoolViewer ? false : true)
       : null;
+    // DB-first: cache runtime hanya akselerator; setelah restart, viewer sekolah
+    // wajib memuat ulang dataset berdasarkan sekolah + periode aktif dari Supabase.
+    if (schoolViewer && npsn && supabaseConfigured() && (DEPENDENT_SHEETS.has(name) || ['BKU', 'BHP'].includes(sheetUpper))) {
+      const dbPayload = await loadSchoolDbPayload(npsn);
+      activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
+    }
     const hasSchoolPayload = Boolean(activeEntry && (activeEntry.published || (schoolViewer && activeEntry.localOnly)));
     const hasRegionalPayload = regionalViewer && regionalPayloadByNpsn.size > 0;
     const selectedRegionalEntry = regionalViewer && npsn
@@ -1504,6 +1560,9 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     if (schoolViewer) {
       // Sekolah hanya melihat identitas dan transaksi miliknya sendiri.
       resetSchoolViewerSheet(out, name, req.currentUser);
+      if (hasSchoolPayload && ['BKU', 'BHP'].includes(sheetUpper)) {
+        applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school: null, payload: activeEntry.payload }]);
+      }
     } else if (regionalViewer) {
       // Regional tidak boleh menampilkan nilai bawaan workbook sebagai data sinkron.
       resetRegionalEmptySheet(out, name, regionalAllNpsns, regionalPublishedNpsns);
@@ -1953,8 +2012,7 @@ app.get('/api/settings', requireSuperAdmin, async (req, res) => {
 app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const body = req.body || {};
-    const payload = { meta: body.meta || {}, bku: body.bku || [], bhp: body.bhp || [] };
-    if (body.periode) payload.periode = body.periode;
+    const payload = await resolveSchoolExportPayload(req, body);
     const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
     const computed = await computeEngine(payload, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');

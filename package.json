@@ -27,7 +27,9 @@
     "test-download-metadata": "node scripts/test-download-metadata.js",
     "test-download-pajak": "node scripts/test-download-pajak.js",
     "test-download-xml": "node scripts/test-download-xml.js",
-    "test-download-formula-safety": "node scripts/test-download-formula-safety.js"
+    "test-download-formula-safety": "node scripts/test-download-formula-safety.js",
+    "test-db-first-loader": "node scripts/test-db-first-loader.js",
+    "test-db-first-contract": "node scripts/test-db-first-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
