@@ -26,6 +26,8 @@ assert.ok(app.includes('/api/dataset-history/group/'), 'UI harus memuat detail g
 assert.ok(app.includes('data.bku') && app.includes('data.bhp') && app.includes('data.arkas'), 'detail grouped harus mengisi semua tab');
 assert.ok(server.includes('primaryLabel') && server.includes('secondaryLabel'), 'label konteks dan periode harus tersedia');
 assert.ok(server.includes('groupHistoryItems'), 'list tidak boleh satu item per file');
+assert.ok(server.includes("item.datasetType !== 'ARKAS'"), 'delete periode transaksi tidak boleh ikut menghapus ARKAS');
+assert.ok(server.includes('metadata: group.metadata || {}'), 'detail grouped harus membawa metadata rekap');
 assert.ok(html.includes('id="history-modal"'), 'modal history harus tersedia');
 assert.ok(sql.includes("'FORWARDED', 'VERIFIED', 'LOCKED'"), 'ARKAS harus mengikuti status workflow');
 assert.ok(validation.includes('select table_name'), 'validasi Supabase harus read-only');

@@ -1030,10 +1030,11 @@ function groupHistoryItems(items, scope) {
     else if (role === 'ADMIN_KABUPATEN') key = `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}`;
     else key = `SCHOOL|${item.schoolId}|${item.periodId}`;
     if (!groups.has(key)) {
-      groups.set(key, { groupId: key, groupType: key.split('|')[0], datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: item.schoolId, schoolName: school && school.nama_sekolah || null, kecamatanId: school && school.kecamatan_id || null, kecamatanName: school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [], datasets: [], status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
+      groups.set(key, { groupId: key, groupType: key.split('|')[0], datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: item.schoolId, schoolName: school && school.nama_sekolah || null, kecamatanId: school && school.kecamatan_id || null, kecamatanName: school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [],       datasets: [], metadata: {}, status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
     }
     const group = groups.get(key);
     if (item.period && !group.period) group.period = item.period;
+    group.metadata = { ...group.metadata, ...(item.metadata || {}) };
     if (!group.datasetTypes.includes(item.datasetType)) group.datasetTypes.push(item.datasetType);
     group.datasets.push({ id: item.id, datasetType: item.datasetType, status: item.status, sourceFilename: item.sourceFilename, uploadedAt: item.uploadedAt, forwardedAt: item.forwardedAt, verifiedAt: item.verifiedAt, lockedAt: item.lockedAt });
     if ((HISTORY_STATUS_RANK[String(item.status).toUpperCase()] || 0) > (HISTORY_STATUS_RANK[group.status] || 0)) group.status = String(item.status).toUpperCase();
@@ -1106,7 +1107,7 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
       const key = item.datasetType === 'ARKAS' ? `ARKAS|${item.schoolId}|${item.period && item.period.tahun_anggaran || item.periodId}` : (scope.user.role === 'ADMIN_KABUPATEN' ? `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}` : (scope.user.role === 'SEKOLAH' || scope.user.role === 'USER' ? `PERIOD|${item.periodId}` : `SCHOOL|${item.schoolId}|${item.periodId}`));
       return key === group.groupId;
     });
-    const detail = { ...group, bku: [], bhp: [], arkas: [], datasets: selected };
+    const detail = { ...group, bku: [], bhp: [], arkas: [], datasets: selected, metadata: group.metadata || {} };
     for (const item of selected) {
       if (item.datasetType === 'ARKAS') detail.arkas.push(...(item.rows || []));
       else if (item.datasetType === 'BKU') detail.bku.push(...(item.rows || []));
@@ -1128,13 +1129,14 @@ app.delete('/api/dataset-history/group/:groupId', requireSchoolSelf, async (req,
     if (!group.canDelete) return res.status(409).json({ error: 'Periode sudah LOCKED dan tidak dapat dihapus.', code: 'DATASET_IMMUTABLE' });
     const school = await getSchoolByNpsn(req.currentUser.npsn);
     const selected = rawItems.filter(item => {
-      if (item.schoolId !== school.id) return false;
+      if (String(item.schoolId) !== String(school.id)) return false;
       if (group.datasetType === 'ARKAS') return item.datasetType === 'ARKAS' && String(item.period && item.period.tahun_anggaran || item.periodId) === String(group.period && group.period.tahun_anggaran || group.periodId);
-      return item.periodId === group.periodId;
+      return item.datasetType !== 'ARKAS' && String(item.periodId) === String(group.periodId);
     });
+    if (!selected.length) return res.status(404).json({ error: 'Dataset periode tidak ditemukan.', code: 'DATASET_NOT_FOUND' });
     const deleted = [];
     for (const item of selected) deleted.push(await deleteDatasetHistory({ datasetType: item.datasetType, id: item.id, schoolId: school.id }));
-    res.json({ ok: true, deleted });
+    res.json({ ok: true, deleted: deleted.flatMap(item => Array.isArray(item) ? item : [item]) });
   } catch (error) {
     res.status(error.status || 409).json({ error: error.message === 'DATASET_IMMUTABLE' ? 'Periode sudah LOCKED dan tidak dapat dihapus.' : error.message, code: error.code || error.message || 'DATASET_DELETE_FAILED' });
   }
@@ -1663,7 +1665,7 @@ app.post('/api/stage-payload', requireSchoolPayloadSelf, (req, res) => {
     const npsn = String(req.currentUser.npsn || '').trim();
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [] };
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: body.metadata && typeof body.metadata === 'object' ? body.metadata : {} };
     payload.periode = payloadPeriod(payload);
     if (!setPayloadEntry(npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) })) {
       return res.status(422).json({ error: 'Payload staging tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
@@ -1854,8 +1856,16 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // DB-first: cache runtime hanya akselerator; setelah restart, viewer sekolah
     // wajib memuat ulang dataset berdasarkan sekolah + periode aktif dari Supabase.
     if (process.env.BOSP_TEST_MODE !== 'true' && schoolViewer && npsn && supabaseConfigured() && (DEPENDENT_SHEETS.has(name) || ['BKU', 'BHP'].includes(sheetUpper))) {
-      const dbPayload = await loadSchoolDbPayload(npsn);
-      activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
+      // Gunakan payload yang baru dipilih/upload dalam sesi terlebih dahulu. DB hanya fallback
+      // setelah restart; jika selalu dipaksa ke activePeriod, pindah tab dapat mengganti periode
+      // dan membuat O/P/Q REKAP kembali nol.
+      const sessionEntry = getLatestPayloadEntry(npsn, payloadOwnerKey(req), false);
+      if (sessionEntry && (sessionEntry.payload.bku?.length || sessionEntry.payload.bhp?.length)) {
+        activeEntry = sessionEntry;
+      } else {
+        const dbPayload = await loadSchoolDbPayload(npsn);
+        activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
+      }
     }
     const hasSchoolPayload = Boolean(activeEntry && (activeEntry.published || (schoolViewer && activeEntry.localOnly)));
     const hasRegionalPayload = regionalViewer && regionalPayloadByNpsn.size > 0;

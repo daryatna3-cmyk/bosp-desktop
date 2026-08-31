@@ -7,7 +7,7 @@ const engine = fs.readFileSync(path.join(__dirname, '..', 'lib', 'engine.js'), '
 const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
 
-assert.ok(engine.includes('const recapBank = toNum(recapEditValue(\'bank\', \'P\'));'), 'engine must read bank edit');
+assert.ok(engine.includes("const recapBankEdit = recapEditValue('bank', 'P');"), 'engine must read bank edit');
 assert.ok(engine.includes('saldoAwal = saldoFirst === null ? 0 : saldoFirst;'), 'missing explicit opening balance must default to zero');
 assert.ok(engine.includes('Saldo\\s+(?:Awal|Bank|Tunai|Kas)'), 'opening balance detection must use explicit saldo wording');
 assert.ok(!engine.includes('saldoFirst = toNum(bku[0] && bku[0].saldo)'), 'engine must not use first transaction balance as opening balance');

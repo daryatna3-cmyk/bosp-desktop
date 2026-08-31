@@ -15,6 +15,10 @@ assert.ok(app.includes('async function hydrateSchoolEditorFromDb()'), 'frontend 
 assert.ok(app.includes("fetch('/api/school/editor-dataset')"), 'frontend harus memanggil endpoint hydration');
 assert.ok(app.includes('if (!state.bku.length && dbBku.length)'), 'DB tidak boleh menimpa draft lokal non-empty');
 assert.ok(app.includes('if (!state.arkas.length && dbArkas.length)'), 'ARKAS DB harus dihydrate bila state kosong');
+assert.ok(app.includes("fetch('/api/stage-payload'"), 'history/upload harus men-stage payload ke engine');
+assert.ok(app.includes('data.metadata && data.metadata.rekap_edits'), 'metadata rekap harus ikut hydration');
+assert.ok(server.includes('const sessionEntry = getLatestPayloadEntry'), 'viewer harus memakai payload sesi sebelum DB fallback');
+assert.ok(server.includes("String(item.periodId) === String(group.periodId)"), 'delete grouped harus scoped ke periode yang sama');
 assert.ok(sql.includes('create table if not exists public.arkas_datasets'), 'migration ARKAS harus tersedia');
 assert.ok(sql.includes('unique (school_id, periode_id)'), 'ARKAS harus scoped per sekolah/periode');
 console.log('School hydration contract tests: PASS');
