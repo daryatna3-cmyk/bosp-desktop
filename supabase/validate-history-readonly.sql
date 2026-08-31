@@ -7,11 +7,11 @@ where table_schema = 'public'
   and table_name in ('bosp_periods', 'transaction_datasets', 'arkas_datasets')
 order by table_name, ordinal_position;
 
-select table_name, indexname
+select tablename as table_name, indexname
 from pg_indexes
 where schemaname = 'public'
-  and table_name in ('transaction_datasets', 'arkas_datasets')
-order by table_name, indexname;
+  and tablename in ('transaction_datasets', 'arkas_datasets')
+order by tablename, indexname;
 
 select status, count(*) as jumlah
 from public.transaction_datasets
