@@ -176,32 +176,40 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 # Gap nyata yang masih terbuka
 
 1. **Controlled Excel desktop smoke test** untuk memastikan dialog repair benar-benar hilang.
-2. **DB-first penuh** untuk edit manual, viewer setelah restart, payload runtime, dan semua export.
-3. **Export regional scoped** bila dibutuhkan Admin Kecamatan/Kabupaten.
-4. **Selector sekolah scoped** untuk dokumen BA Rekon/LAM/SPTJM bila belum tersedia pada alur regional final.
-5. **Audit log menyeluruh** untuk login, register, upload, edit, sync, forward, validate/lock, export, master, akun, role, quota, dan akses ditolak.
-6. **Backup otomatis + restore script + restore test** ke environment terpisah.
-7. **Session persistence** setelah restart server.
-8. **Security hardening**: RLS/policy, rate limit, security headers, cookie `Secure` melalui HTTPS, magic-byte PDF, content scan, dan uji brute-force/akses silang.
-9. **Controlled E2E live** untuk membuktikan satu alur bisnis lengkap tanpa mengulang implementasi.
-10. **Deployment/public release**: staging, HTTPS, env production, monitoring, rollback, SOP, dan soft launch.
+2. **Export regional scoped** bila dibutuhkan Admin Kecamatan/Kabupaten.
+3. **Selector sekolah scoped** untuk dokumen BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
+4. **Controlled E2E live**: login → upload → sync → viewer setelah restart → export → audit log.
+5. **Backup live + restore drill** ke environment staging terpisah. Workflow dan guard sudah tersedia, tetapi restore live belum dijalankan.
+6. **RLS/policy Supabase** dan uji brute-force/access-cross live.
+7. **Session persistence** lintas restart server; session saat ini masih in-memory.
+8. **Production deployment/public release**: target hosting, HTTPS, monitoring, rollback, SOP, dan soft launch.
+
+---
+
+# Yang sudah dikerjakan setelah jalur download A-C
+
+- **DB-first sekolah + export scoped** — committed `965d86b`. Loader BKU/BHP scoped `school_id + periode_id`, viewer reload dari DB setelah restart, export Excel/PDF/RKAS/full memakai DB sebagai sumber transaksi production.
+- **Audit log terpusat** — committed `95b011f`. API request sukses/gagal/denied dicatat ke `audit_log` tanpa body/password/token.
+- **Backup/restore workflow** — committed `64c8c37`. Schema/data dump, manifest checksum, verify, dan restore guard target terpisah tersedia.
+- **Baseline security hardening** — committed `7f53060`. Security headers, rate limit, Secure cookie configurable, dan PDF magic-byte validation.
+- **Deployment gates** — committed `8c23ce2`. `/healthz`, production env validation, dan checklist staging/rollback tersedia.
 
 ---
 
 # Urutan kerja berikutnya — hanya delta, tanpa duplikasi
 
 ```text
-1. Controlled Excel desktop smoke test untuk download A-C
+1. Controlled Excel desktop smoke test download A-C
    ↓
-2. DB-first cutover + export scoped dari DB
+2. Controlled E2E live DB-first + audit log
    ↓
-3. Audit log menyeluruh
+3. Backup live dan restore drill ke staging terpisah
    ↓
-5. Backup otomatis + restore test
+4. RLS/policy + brute-force/access-cross test
    ↓
-6. Session persistence dan security hardening
+5. Session persistence
    ↓
-7. Staging → soft launch → deployment production
+6. Staging → soft launch → production deployment
 ```
 
 Catatan:

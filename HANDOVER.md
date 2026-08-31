@@ -114,25 +114,32 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 ## Yang masih terbuka — delta nyata
 
 1. **Controlled Excel desktop smoke test** untuk memastikan dialog repair download A-C benar-benar hilang.
-2. **DB-first cutover** untuk edit manual, viewer setelah restart, payload runtime, dan seluruh export.
-4. **Export regional scoped** jika dibutuhkan untuk Admin Kecamatan/Kabupaten.
-5. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
-6. **Audit log menyeluruh**: login, register, upload, edit, sync, forward, validate/lock, export, master, akun, role, quota, dan akses ditolak.
-7. **Backup otomatis dan restore test** ke environment terpisah.
-8. **Session persistence** setelah restart server.
-9. **Security hardening**: RLS/policy, rate limit, security headers, cookie Secure melalui HTTPS, magic-byte PDF, content scan, brute-force/access-cross tests.
-10. **Deployment**: staging, HTTPS, env production, monitoring, rollback, SOP, soft launch.
+2. **Export regional scoped** bila dibutuhkan untuk Admin Kecamatan/Kabupaten.
+3. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
+4. **Controlled E2E live** login → upload → sync → viewer setelah restart → export → audit log.
+5. **Backup live + restore drill** ke staging terpisah; workflow guard sudah tersedia.
+6. **RLS/policy Supabase** dan uji brute-force/access-cross live.
+7. **Session persistence** setelah restart server; session masih in-memory.
+8. **Deployment** staging, HTTPS, env production, monitoring, rollback, SOP, dan soft launch.
+
+## Sudah selesai di local/contract level
+
+- DB-first sekolah dan export scoped: commit `965d86b`.
+- Audit log terpusat: commit `95b011f`.
+- Backup/restore workflow: commit `64c8c37`.
+- Baseline security hardening: commit `7f53060`.
+- Health/deployment gates dan rollback checklist: commit `8c23ce2`.
 
 ---
 
 ## Urutan eksekusi aman
 
 ```text
-1. Controlled Excel desktop smoke test untuk download A-C
-2. DB-first cutover + export dari DB scoped
-3. Audit log menyeluruh
-4. Backup otomatis + restore test
-5. Session persistence + security hardening
+1. Controlled Excel desktop smoke test download A-C
+2. Controlled E2E live DB-first + audit log
+3. Backup live dan restore drill ke staging
+4. RLS/policy + brute-force/access-cross test
+5. Session persistence
 6. Staging → soft launch → deployment production
 ```
 
