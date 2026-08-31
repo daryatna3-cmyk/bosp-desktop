@@ -120,7 +120,8 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 5. **Backup live + restore drill** ke staging terpisah; workflow guard sudah tersedia.
 6. **RLS/policy Supabase** dan uji brute-force/access-cross live.
 7. **Session persistence** setelah restart server; session masih in-memory.
-8. **Deployment** staging, HTTPS, env production, monitoring, rollback, SOP, dan soft launch.
+8. **ARKAS persistence live**: jalankan migration `supabase/phase5-arkas-dataset.sql` agar ARKAS ikut pulih setelah restart.
+9. **Deployment** staging, HTTPS, env production, monitoring, rollback, SOP, dan soft launch.
 
 ## Sudah selesai di local/contract level
 
@@ -129,6 +130,7 @@ Jangan menjalankan ulang atau mengusulkan pembuatan ulang test tersebut kecuali 
 - Backup/restore workflow: commit `64c8c37`.
 - Baseline security hardening: commit `7f53060`.
 - Health/deployment gates dan rollback checklist: commit `8c23ce2`.
+- Hydration sekolah BKU/BHP + persistence ARKAS migration: commit `20db252`.
 
 ---
 

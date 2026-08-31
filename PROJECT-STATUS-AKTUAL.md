@@ -182,7 +182,8 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 5. **Backup live + restore drill** ke environment staging terpisah. Workflow dan guard sudah tersedia, tetapi restore live belum dijalankan.
 6. **RLS/policy Supabase** dan uji brute-force/access-cross live.
 7. **Session persistence** lintas restart server; session saat ini masih in-memory.
-8. **Production deployment/public release**: target hosting, HTTPS, monitoring, rollback, SOP, dan soft launch.
+8. **ARKAS persistence live**: jalankan migration `supabase/phase5-arkas-dataset.sql` agar ARKAS ikut pulih setelah restart.
+9. **Production deployment/public release**: target hosting, HTTPS, monitoring, rollback, SOP, dan soft launch.
 
 ---
 
@@ -193,6 +194,7 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 - **Backup/restore workflow** — committed `64c8c37`. Schema/data dump, manifest checksum, verify, dan restore guard target terpisah tersedia.
 - **Baseline security hardening** — committed `7f53060`. Security headers, rate limit, Secure cookie configurable, dan PDF magic-byte validation.
 - **Deployment gates** — committed `8c23ce2`. `/healthz`, production env validation, dan checklist staging/rollback tersedia.
+- **Hydration akun sekolah** — committed `20db252`. BKU/BHP diambil ulang dari DB saat boot/refresh; persistence ARKAS disiapkan melalui migration `supabase/phase5-arkas-dataset.sql`.
 
 ---
 
