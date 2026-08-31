@@ -32,7 +32,9 @@
     "test-db-first-contract": "node scripts/test-db-first-contract.js",
     "test-audit-log-contract": "node scripts/test-audit-log-contract.js",
     "test-backup-restore-contract": "node scripts/test-backup-restore-contract.js",
-    "test-security-hardening-contract": "node scripts/test-security-hardening-contract.js"
+    "test-security-hardening-contract": "node scripts/test-security-hardening-contract.js",
+    "deployment-check": "node scripts/deployment-check.js",
+    "test-deployment-contract": "node scripts/test-deployment-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

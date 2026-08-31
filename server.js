@@ -2100,6 +2100,10 @@ app.get('/api/settings', requireSuperAdmin, async (req, res) => {
   }
 });
 
+app.get('/healthz', (req, res) => {
+  res.json({ ok: true, service: 'bosp-pdf-mapper', dbConfigured: supabaseConfigured(), uptime_s: Math.floor(process.uptime()) });
+});
+
 /* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) */
 app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
   try {
