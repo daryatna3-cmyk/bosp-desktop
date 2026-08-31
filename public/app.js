@@ -161,6 +161,46 @@
     }
   }
 
+  async function hydrateSchoolEditorFromDb() {
+    if (!state.currentUser || isAdminUser(state.currentUser)) return false;
+    try {
+      const res = await fetch('/api/school/editor-dataset');
+      const data = await res.json();
+      if (!res.ok) return false;
+      // DB menjadi sumber pemulihan setelah restart. Draft lokal yang masih berisi
+      // data tidak ditimpa; hanya slot kosong yang dihydrate dari dataset tersinkron.
+      const dbBku = Array.isArray(data.bku) ? data.bku : [];
+      const dbBhp = Array.isArray(data.bhp) ? data.bhp : [];
+      const dbArkas = Array.isArray(data.arkas) ? data.arkas : [];
+      const hadEmptyState = state.bku.length === 0 && state.bhp.length === 0 && state.arkas.length === 0;
+      if (!state.bku.length && dbBku.length) state.bku = dbBku;
+      if (!state.bhp.length && dbBhp.length) state.bhp = dbBhp;
+      if (!state.arkas.length && dbArkas.length) {
+        state.arkas = normalizeArkasRows(dbArkas);
+        state.arkasMeta = data.arkasMeta || {};
+        state.arkasFile = data.arkasFile || null;
+        state.files.arkas = state.arkasFile;
+        state.uploadStatus.arkas = 'success';
+      }
+      state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn };
+      const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
+      if (files.length) {
+        if (!state.files.bku) state.files.bku = files[0];
+        if (!state.files.bhp) state.files.bhp = files[0];
+      }
+      if (state.bku.length) state.uploadStatus.bku = 'success';
+      if (state.bhp.length) state.uploadStatus.bhp = 'success';
+      if (hadEmptyState && (dbBku.length || dbBhp.length || dbArkas.length)) {
+        persistWorkbook();
+        restoreNotice = true;
+      }
+      return dbBku.length > 0 || dbBhp.length > 0 || dbArkas.length > 0;
+    } catch (_) {
+      // Offline/local-only mode tetap dapat memakai localStorage.
+      return false;
+    }
+  }
+
   const NOWRAP_FIELDS = new Set(['tanggal', 'kodeKegiatan', 'kodeRekening', 'nomorBukti', 'idBarang', 'kdjns', 'jumlah', 'npsn']);
 
   const MODULES = {
@@ -2534,6 +2574,7 @@
   /* ---------- init ---------- */
   async function bootApplication(restore = true, adminMode = false) {
     const hasSavedWorkbook = !adminMode && restore && restoreWorkbook();
+    if (!adminMode) await hydrateSchoolEditorFromDb();
     try {
       const res = await fetch('/api/settings');
       const data = await res.json();

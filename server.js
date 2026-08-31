@@ -38,6 +38,8 @@ const {
    getActiveAdminPeriod,
    setActiveAdminPeriod,
    getSchoolTransactionPayload,
+   getSchoolArkasDataset,
+   replaceSchoolArkasDataset,
    replaceTransactionDataset,
   getUserByUsername,
   getUserByGoogleEmail,
@@ -906,6 +908,13 @@ async function activePeriodForSchool(school) {
   return getActiveAdminPeriod({ kabupatenId: school.kecamatan && school.kecamatan.kabupaten_id });
 }
 
+async function loadSchoolArkasFromDb(school, periode) {
+  if (!school || !periode || !supabaseConfigured()) return null;
+  const dataset = await getSchoolArkasDataset({ schoolId: school.id, periodeId: periode.id });
+  if (!dataset || !Array.isArray(dataset.rows)) return null;
+  return { rows: dataset.rows, filename: dataset.source_filename || null, meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah }, dataset };
+}
+
 async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = {}) {
   if (!supabaseConfigured()) {
     if (required) {
@@ -951,6 +960,31 @@ async function resolveSchoolExportPayload(req, body = {}) {
   const periodId = user.role === 'SUPER_ADMIN' ? (body.periodeId || null) : null;
   return loadSchoolDbPayload(npsn, { periodId });
 }
+
+/* Payload editor akun sekolah setelah restart: sumber utama Supabase, bukan localStorage. */
+app.get('/api/school/editor-dataset', requireSchoolSelf, async (req, res) => {
+  try {
+    const payload = await loadSchoolDbPayload(req.currentUser.npsn);
+    const school = await getSchoolByNpsn(req.currentUser.npsn);
+    const periode = { id: payload.periodeId, tahun_anggaran: Number(String(payload.periode).slice(0, 4)), semester: Number(String(payload.periode).match(/S(\d+)/)?.[1] || 1) };
+    const arkas = await loadSchoolArkasFromDb(school, periode);
+    res.json({
+      npsn: payload.meta.npsn,
+      meta: payload.meta,
+      periode: payload.periode,
+      bku: payload.bku || [],
+      bhp: payload.bhp || [],
+      datasets: payload.datasets || [],
+      arkas: arkas ? arkas.rows : [],
+      arkasMeta: arkas ? arkas.meta : {},
+      arkasFile: arkas && arkas.filename,
+      arkasPersisted: Boolean(arkas),
+      arkasMessage: arkas ? null : 'Data ARKAS belum tersimpan untuk periode aktif.'
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message, code: error.code || 'SCHOOL_EDITOR_DATASET_FAILED' });
+  }
+});
 app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -1432,8 +1466,27 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
     }
     assertPdfUpload(req.file, 'File ARKAS harus berupa PDF valid.');
     const result = await parseArkasPdf(req.file.buffer);
-    validatePdfSchool(req, result.meta || {});
+    const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
+    if (supabaseConfigured() && process.env.BOSP_TEST_MODE !== 'true') {
+      const school = await getSchoolByNpsn(user.npsn);
+      const activePeriod = await activePeriodForSchool(school);
+      if (!activePeriod) {
+        const error = new Error('Periode aktif sekolah belum ditentukan untuk menyimpan ARKAS.');
+        error.status = 428; error.code = 'ACTIVE_PERIOD_NOT_CONFIGURED'; throw error;
+      }
+      await replaceSchoolArkasDataset({
+        schoolId: school.id,
+        periodeId: activePeriod.id,
+        rows: result.rows || [],
+        sourceFilename: name,
+        sourceHash: crypto.createHash('sha256').update(req.file.buffer).digest('hex'),
+        parserVersion: 'arkas-upload-v1',
+        uploadedBy: req.currentUser && req.currentUser.id,
+        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah }
+      });
+      result.persisted = true;
+    }
     res.json(result);
   } catch (e) {
     console.error('[upload-arkas]', e);
