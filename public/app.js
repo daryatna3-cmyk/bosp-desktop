@@ -69,10 +69,7 @@
   const historyModal = $('#history-modal');
   const historyBody = $('#history-modal-body');
   function historyStatusClass(status) { return String(status || '').toLowerCase().replace(/[^a-z]+/g, '-'); }
-  function historyLabel(item) {
-    const period = item.period && (item.period.nama_periode || `${item.period.tahun_anggaran || ''} Semester ${item.period.semester || ''}`);
-    return `${item.datasetType || '-'} · ${period || item.periodId || 'Periode tidak diketahui'}`;
-  }
+  function historyLabel(item) { return item.label || 'Riwayat data'; }
   async function loadDatasetHistory() {
     if (!historyBody) return;
     historyBody.innerHTML = '<div class="history-empty">Memuat riwayat...</div>';
@@ -81,42 +78,29 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
       const items = Array.isArray(data.items) ? data.items : [];
-      if (!items.length) { historyBody.innerHTML = '<div class="history-empty">Belum ada dataset tersimpan dalam folder.</div>'; return; }
+      if (!items.length) { historyBody.innerHTML = '<div class="history-empty">Belum ada periode tersimpan dalam folder.</div>'; return; }
       historyBody.innerHTML = items.map(item => {
         const status = String(item.status || '').toUpperCase();
-        const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.datasetType)}:${escAttr(item.id)}">Hapus</button>` : '';
-        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.datasetType)}:${escAttr(item.id)}"><div class="history-item-title">${esc(historyLabel(item))}</div><div class="history-item-meta"><span>${esc(item.sourceFilename || 'Sumber tidak diketahui')}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci alur'}</span></div></div>${deleteButton}</div>`;
+        const tabs = Array.isArray(item.datasetTypes) ? item.datasetTypes.join(' + ') : '';
+        const when = item.syncedAt || item.uploadedAt;
+        const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.groupId)}">Hapus</button>` : '';
+        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Sinkron: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Waktu sinkron belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci alur'}</span></div></div>${deleteButton}</div>`;
       }).join('');
-    } catch (error) {
-      historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`;
-    }
+    } catch (error) { historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`; }
   }
-  async function selectHistoryDataset(datasetType, id) {
+  async function selectHistoryGroup(groupId) {
     try {
-      const res = await fetch('/api/dataset-history/' + encodeURIComponent(datasetType) + '/' + encodeURIComponent(id));
+      const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(groupId));
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Dataset gagal dimuat');
-      const type = String(datasetType).toUpperCase();
-      if (type === 'BKU' || type === 'BHP') {
-        const key = type.toLowerCase();
-        state[key] = Array.isArray(data.rows) ? data.rows.map(row => type === 'BKU' ? ({
-          npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening,
-          nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo
-        }) : ({
-          npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening,
-          nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi
-        })) : [];
-        state.uploadStatus[key] = state[key].length ? 'success' : 'idle';
-        switchModule(key);
-      } else if (type === 'ARKAS') {
-        state.arkas = normalizeArkasRows(data.rows);
-        state.uploadStatus.arkas = state.arkas.length ? 'success' : 'idle';
-        state.arkasFile = data.sourceFilename || state.arkasFile;
-        switchModule('arkas');
-      }
+      if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
+      if (Array.isArray(data.bku)) { state.bku = data.bku.map(row => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map(row => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
+      if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
       persistWorkbook();
       historyModal?.classList.add('hidden');
-      toast(`${type} periode berhasil ditampilkan`);
+      switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
+      toast('Semua data pada riwayat berhasil ditampilkan');
     } catch (error) { toast(error.message, true); }
   }
   $('#btn-history-folder')?.addEventListener('click', async () => { historyModal?.classList.remove('hidden'); await loadDatasetHistory(); });
@@ -124,14 +108,13 @@
   historyModal?.addEventListener('click', event => { if (event.target === historyModal) historyModal.classList.add('hidden'); });
   historyBody?.addEventListener('click', async event => {
     const select = event.target.closest('[data-history-select]');
-    if (select) { const [type, id] = select.dataset.historySelect.split(':'); await selectHistoryDataset(type, id); return; }
+    if (select) { await selectHistoryGroup(select.dataset.historySelect); return; }
     const del = event.target.closest('[data-history-delete]');
     if (!del) return;
-    const [type, id] = del.dataset.historyDelete.split(':');
-    if (!window.confirm('Hapus dataset ini? Dataset yang sudah masuk alur admin tidak dapat dihapus.')) return;
-    const res = await fetch('/api/dataset-history/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+    if (!window.confirm('Hapus seluruh riwayat periode ini? Dataset yang sudah LOCKED tidak dapat dihapus.')) return;
+    const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(del.dataset.historyDelete), { method: 'DELETE' });
     const data = await res.json();
-    if (!res.ok) toast(data.error || 'Dataset tidak dapat dihapus', true); else { toast('Dataset dihapus'); await loadDatasetHistory(); }
+    if (!res.ok) toast(data.error || 'Riwayat tidak dapat dihapus', true); else { toast('Riwayat periode dihapus'); await loadDatasetHistory(); }
   });
 
   async function loadAdminPeriods() {

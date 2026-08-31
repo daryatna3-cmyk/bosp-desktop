@@ -1032,6 +1032,7 @@ table.editable td[contenteditable]:focus { background: #fef9c3; }
 .history-item { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px; margin-bottom: 9px; background: #fbfdff; }
 .history-item-main { min-width: 0; cursor: pointer; }
 .history-item-title { color: #1e3a8a; font-weight: 800; font-size: 13px; }
+.history-item-subtitle { margin-top: 2px; color: #4d6684; font-size: 12px; font-weight: 600; }
 .history-item-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: #64748b; font-size: 11px; margin-top: 4px; }
 .history-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-weight: 800; font-size: 10px; }
 .history-status.synced { color: #166534; background: #dcfce7; }

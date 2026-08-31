@@ -11,16 +11,21 @@ const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'phase5-arkas
 const validation = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'validate-history-readonly.sql'), 'utf8');
 
 assert.ok(server.includes("app.get('/api/dataset-history'"), 'history list endpoint harus tersedia');
-assert.ok(server.includes("app.get('/api/dataset-history/:datasetType/:id'"), 'history detail endpoint harus tersedia');
-assert.ok(server.includes("app.delete('/api/dataset-history/:datasetType/:id', requireSchoolSelf"), 'delete hanya akun sekolah');
-assert.ok(supabase.includes("['LOCKED', 'VERIFIED', 'FORWARDED']"), 'delete guard status immutable harus ada');
+assert.ok(server.includes("app.get('/api/dataset-history/group/:groupId'"), 'grouped history detail endpoint harus tersedia');
+assert.ok(server.includes("app.delete('/api/dataset-history/group/:groupId', requireSchoolSelf"), 'grouped delete hanya akun sekolah');
+assert.ok(server.includes('function groupHistoryItems'), 'grouping per role harus server-side');
+assert.ok(supabase.includes("String(row.status || '').toUpperCase() !== 'LOCKED'"), 'delete guard LOCKED harus ada');
 assert.ok(server.includes("ADMIN_KABUPATEN"), 'scope kabupaten harus diproses');
 assert.ok(server.includes('SMP'), 'jalur SMP langsung kabupaten harus terwakili');
 assert.ok(supabase.includes('async function listDatasetHistory'), 'adapter history list harus ada');
 assert.ok(supabase.includes('async function deleteDatasetHistory'), 'adapter history delete harus ada');
 assert.ok(app.includes("id=\"btn-history-folder\"" ) || app.includes("$('#btn-history-folder')"), 'folder topbar harus punya handler');
 assert.ok(app.includes("fetch('/api/dataset-history')"), 'UI harus memuat history');
-assert.ok(app.includes('data-history-select'), 'UI harus bisa memilih dataset');
+assert.ok(app.includes('data-history-select'), 'UI harus bisa memilih grouped history');
+assert.ok(app.includes('/api/dataset-history/group/'), 'UI harus memuat detail grouped history');
+assert.ok(app.includes('data.bku') && app.includes('data.bhp') && app.includes('data.arkas'), 'detail grouped harus mengisi semua tab');
+assert.ok(server.includes('primaryLabel') && server.includes('secondaryLabel'), 'label konteks dan periode harus tersedia');
+assert.ok(server.includes('groupHistoryItems'), 'list tidak boleh satu item per file');
 assert.ok(html.includes('id="history-modal"'), 'modal history harus tersedia');
 assert.ok(sql.includes("'FORWARDED', 'VERIFIED', 'LOCKED'"), 'ARKAS harus mengikuti status workflow');
 assert.ok(validation.includes('select table_name'), 'validasi Supabase harus read-only');
