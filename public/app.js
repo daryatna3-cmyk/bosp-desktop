@@ -66,6 +66,74 @@
   });
   $('#btn-sync')?.addEventListener('click', () => { syncPayload().catch(() => {}); });
 
+  const historyModal = $('#history-modal');
+  const historyBody = $('#history-modal-body');
+  function historyStatusClass(status) { return String(status || '').toLowerCase().replace(/[^a-z]+/g, '-'); }
+  function historyLabel(item) {
+    const period = item.period && (item.period.nama_periode || `${item.period.tahun_anggaran || ''} Semester ${item.period.semester || ''}`);
+    return `${item.datasetType || '-'} · ${period || item.periodId || 'Periode tidak diketahui'}`;
+  }
+  async function loadDatasetHistory() {
+    if (!historyBody) return;
+    historyBody.innerHTML = '<div class="history-empty">Memuat riwayat...</div>';
+    try {
+      const res = await fetch('/api/dataset-history');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
+      const items = Array.isArray(data.items) ? data.items : [];
+      if (!items.length) { historyBody.innerHTML = '<div class="history-empty">Belum ada dataset tersimpan dalam folder.</div>'; return; }
+      historyBody.innerHTML = items.map(item => {
+        const status = String(item.status || '').toUpperCase();
+        const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.datasetType)}:${escAttr(item.id)}">Hapus</button>` : '';
+        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.datasetType)}:${escAttr(item.id)}"><div class="history-item-title">${esc(historyLabel(item))}</div><div class="history-item-meta"><span>${esc(item.sourceFilename || 'Sumber tidak diketahui')}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci alur'}</span></div></div>${deleteButton}</div>`;
+      }).join('');
+    } catch (error) {
+      historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`;
+    }
+  }
+  async function selectHistoryDataset(datasetType, id) {
+    try {
+      const res = await fetch('/api/dataset-history/' + encodeURIComponent(datasetType) + '/' + encodeURIComponent(id));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Dataset gagal dimuat');
+      const type = String(datasetType).toUpperCase();
+      if (type === 'BKU' || type === 'BHP') {
+        const key = type.toLowerCase();
+        state[key] = Array.isArray(data.rows) ? data.rows.map(row => type === 'BKU' ? ({
+          npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening,
+          nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo
+        }) : ({
+          npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening,
+          nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi
+        })) : [];
+        state.uploadStatus[key] = state[key].length ? 'success' : 'idle';
+        switchModule(key);
+      } else if (type === 'ARKAS') {
+        state.arkas = normalizeArkasRows(data.rows);
+        state.uploadStatus.arkas = state.arkas.length ? 'success' : 'idle';
+        state.arkasFile = data.sourceFilename || state.arkasFile;
+        switchModule('arkas');
+      }
+      persistWorkbook();
+      historyModal?.classList.add('hidden');
+      toast(`${type} periode berhasil ditampilkan`);
+    } catch (error) { toast(error.message, true); }
+  }
+  $('#btn-history-folder')?.addEventListener('click', async () => { historyModal?.classList.remove('hidden'); await loadDatasetHistory(); });
+  $('#history-modal-close')?.addEventListener('click', () => historyModal?.classList.add('hidden'));
+  historyModal?.addEventListener('click', event => { if (event.target === historyModal) historyModal.classList.add('hidden'); });
+  historyBody?.addEventListener('click', async event => {
+    const select = event.target.closest('[data-history-select]');
+    if (select) { const [type, id] = select.dataset.historySelect.split(':'); await selectHistoryDataset(type, id); return; }
+    const del = event.target.closest('[data-history-delete]');
+    if (!del) return;
+    const [type, id] = del.dataset.historyDelete.split(':');
+    if (!window.confirm('Hapus dataset ini? Dataset yang sudah masuk alur admin tidak dapat dihapus.')) return;
+    const res = await fetch('/api/dataset-history/' + encodeURIComponent(type) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+    const data = await res.json();
+    if (!res.ok) toast(data.error || 'Dataset tidak dapat dihapus', true); else { toast('Dataset dihapus'); await loadDatasetHistory(); }
+  });
+
   async function loadAdminPeriods() {
     if (!isAdminUser(state.currentUser) || state.currentUser.role === 'SUPER_ADMIN') return;
     try {

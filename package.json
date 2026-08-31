@@ -35,7 +35,8 @@
     "test-security-hardening-contract": "node scripts/test-security-hardening-contract.js",
     "deployment-check": "node scripts/deployment-check.js",
     "test-deployment-contract": "node scripts/test-deployment-contract.js",
-    "test-school-hydration-contract": "node scripts/test-school-hydration-contract.js"
+    "test-school-hydration-contract": "node scripts/test-school-hydration-contract.js",
+    "test-history-folder-contract": "node scripts/test-history-folder-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

@@ -40,6 +40,10 @@ const {
    getSchoolTransactionPayload,
    getSchoolArkasDataset,
    replaceSchoolArkasDataset,
+   listDatasetHistory,
+   deleteDatasetHistory,
+   forwardArkasDatasets,
+   validateArkasDatasets,
    replaceTransactionDataset,
   getUserByUsername,
   getUserByGoogleEmail,
@@ -985,6 +989,82 @@ app.get('/api/school/editor-dataset', requireSchoolSelf, async (req, res) => {
     res.status(error.status || 500).json({ error: error.message, code: error.code || 'SCHOOL_EDITOR_DATASET_FAILED' });
   }
 });
+
+function historyStatusScope(user, schools) {
+  const role = String(user && user.role || '').toUpperCase();
+  if (role === 'SEKOLAH' || role === 'USER') return { schoolIds: schools.map(s => s.id), statuses: null };
+  if (role === 'ADMIN_KECAMATAN') return { schoolIds: schools.map(s => s.id), statuses: ['SYNCED', 'FORWARDED', 'VERIFIED', 'LOCKED'] };
+  if (role === 'ADMIN_KABUPATEN') return { schoolIds: schools.map(s => s.id), statuses: ['FORWARDED', 'VERIFIED', 'LOCKED'] };
+  return { schoolIds: schools.map(s => s.id), statuses: ['SYNCED', 'FORWARDED', 'VERIFIED', 'LOCKED'] };
+}
+
+async function resolveHistoryScope(req) {
+  const user = req.currentUser || getCurrentUser(req);
+  if (!user) { const e = new Error('AUTH_REQUIRED'); e.status = 401; throw e; }
+  if (isSchoolRole(user)) {
+    const school = await getSchoolByNpsn(user.npsn);
+    if (!school) { const e = new Error('SCHOOL_NOT_FOUND'); e.status = 404; throw e; }
+    return { user, schools: [school], ...historyStatusScope(user, [school]) };
+  }
+  if (!isAdminRole(user)) { const e = new Error('ROLE_FORBIDDEN'); e.status = 403; throw e; }
+  const regionalRole = user.role === 'SUPER_ADMIN' ? null : user.role;
+  const schools = await listSchoolsInScope({ ...regionScopeFor(user), regionalRole });
+  return { user, schools, ...historyStatusScope(user, schools) };
+}
+
+app.get('/api/dataset-history', async (req, res) => {
+  try {
+    const scope = await resolveHistoryScope(req);
+    const type = String(req.query.datasetType || '').trim().toUpperCase();
+    const periodId = String(req.query.periodId || '').trim() || null;
+    const page = Math.max(1, Number.parseInt(req.query.page || '1', 10) || 1);
+    const pageSize = Math.min(200, Math.max(1, Number.parseInt(req.query.pageSize || '200', 10) || 200));
+    let statuses = scope.statuses;
+    let allItems;
+    // SMP negeri dapat langsung masuk alur Kabupaten: izinkan dataset SYNCED khusus SMP.
+    if (scope.user.role === 'ADMIN_KABUPATEN') {
+      const smpIds = scope.schools.filter(s => /^smp\s+negeri\b/i.test(String(s.nama_sekolah || ''))).map(s => s.id);
+      const direct = await listDatasetHistory({ schoolIds: smpIds, periodId, statuses: ['SYNCED'] });
+      const forwarded = await listDatasetHistory({ schoolIds: scope.schoolIds, periodId, statuses: scope.statuses });
+      allItems = [...forwarded, ...direct].filter(item => !type || item.datasetType === type);
+    } else {
+      const items = await listDatasetHistory({ schoolIds: scope.schoolIds, periodId, statuses });
+      allItems = items.filter(item => !type || item.datasetType === type);
+    }
+    allItems.sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
+    const start = (page - 1) * pageSize;
+    res.json({ role: scope.user.role, items: allItems.slice(start, start + pageSize), total: allItems.length, page, pageSize, schools: scope.schools.length });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message, code: error.code || 'DATASET_HISTORY_FAILED' });
+  }
+});
+
+app.get('/api/dataset-history/:datasetType/:id', async (req, res) => {
+  try {
+    const scope = await resolveHistoryScope(req);
+    let items = await listDatasetHistory({ schoolIds: scope.schoolIds, statuses: scope.statuses, includeRows: true });
+    if (scope.user.role === 'ADMIN_KABUPATEN') {
+      const directSmpIds = scope.schools.filter(s => /^smp\s+negeri\b/i.test(String(s.nama_sekolah || ''))).map(s => s.id);
+      if (directSmpIds.length) items = items.concat(await listDatasetHistory({ schoolIds: directSmpIds, statuses: ['SYNCED'], includeRows: true }));
+    }
+    const item = items.find(row => String(row.id) === String(req.params.id) && String(row.datasetType) === String(req.params.datasetType).toUpperCase());
+    if (!item) return res.status(404).json({ error: 'Dataset tidak ditemukan dalam scope akun.', code: 'DATASET_NOT_FOUND' });
+    res.json(item);
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message, code: error.code || 'DATASET_HISTORY_DETAIL_FAILED' });
+  }
+});
+
+app.delete('/api/dataset-history/:datasetType/:id', requireSchoolSelf, async (req, res) => {
+  try {
+    const school = await getSchoolByNpsn(req.currentUser.npsn);
+    if (!school) return res.status(404).json({ error: 'Sekolah tidak ditemukan.', code: 'SCHOOL_NOT_FOUND' });
+    const deleted = await deleteDatasetHistory({ datasetType: req.params.datasetType, id: req.params.id, schoolId: school.id });
+    res.json({ ok: true, deleted: Array.isArray(deleted) ? deleted[0] || null : deleted });
+  } catch (error) {
+    res.status(error.status || 409).json({ error: error.message === 'DATASET_IMMUTABLE' ? 'Dataset sudah diteruskan/diverifikasi/LOCKED dan tidak dapat dihapus.' : error.message, code: error.code || error.message || 'DATASET_DELETE_FAILED' });
+  }
+});
 app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -1391,7 +1471,8 @@ app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) =>
     if (!activePeriod) throw periodMismatchError(null, []);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
     const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id });
-    res.json({ ok: true, forwarded });
+    const arkasForwarded = await forwardArkasDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id });
+    res.json({ ok: true, forwarded, arkasForwarded });
   } catch (e) {
     console.error('[admin/region/forward]', e);
     res.status(e.status || 502).json({ error: e.message || 'Penerusan sinkronisasi gagal.', code: e.code || 'REGIONAL_FORWARD_FAILED' });
@@ -1407,8 +1488,13 @@ app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => 
     const nextStatus = String(req.body && req.body.status || 'VERIFIED').trim().toUpperCase();
     if (!['VERIFIED', 'LOCKED'].includes(nextStatus)) return res.status(422).json({ error: 'Status validasi tidak valid.', code: 'VALIDATION_STATUS_INVALID' });
     const schools = await listSchoolsInScope({ kabupatenId: req.currentUser.kabupatenId, regionalRole: 'ADMIN_KABUPATEN' });
-    const validated = await validateForwardedRegionalDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
-    res.json({ ok: true, status: nextStatus, validated });
+    const allSchoolIds = schools.map(s => s.id);
+    const directSmpIds = schools.filter(s => /^smp\s+negeri\b/i.test(String(s.nama_sekolah || ''))).map(s => s.id);
+    const validated = await validateForwardedRegionalDatasets({ schoolIds: allSchoolIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
+    const directSmpValidated = await validateForwardedRegionalDatasets({ schoolIds: directSmpIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus, sourceStatuses: ['SYNCED'] });
+    const arkasValidated = await validateArkasDatasets({ schoolIds: allSchoolIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
+    const arkasDirectSmpValidated = await validateArkasDatasets({ schoolIds: directSmpIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus, sourceStatuses: ['SYNCED'] });
+    res.json({ ok: true, status: nextStatus, validated, directSmpValidated, arkasValidated, arkasDirectSmpValidated });
   } catch (e) {
     console.error('[admin/region/validate]', e);
     res.status(e.status || 502).json({ error: e.message || 'Validasi dataset gagal.', code: e.code || 'REGIONAL_VALIDATE_FAILED' });
@@ -1425,7 +1511,8 @@ app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res)
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
     const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, userId: req.currentUser.id });
-    res.json({ ok: true, persisted, forwarded });
+    const arkasForwarded = await forwardArkasDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, userId: req.currentUser.id });
+    res.json({ ok: true, persisted, forwarded, arkasForwarded });
   } catch (e) {
     console.error('[admin/region/sync-multi]', e);
     res.status(e.status || 502).json({ error: e.message || 'Sinkronisasi regional gagal.', code: e.code || 'REGIONAL_SYNC_FAILED' });

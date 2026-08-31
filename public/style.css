@@ -1020,6 +1020,26 @@ table.editable td[contenteditable]:focus { background: #fef9c3; }
   font-size: 13px; z-index: 50; box-shadow: 0 6px 20px rgba(0,0,0,.25);
 }
 .hidden { display: none !important; }
+.history-modal { position: fixed; inset: 0; z-index: 100; display: flex; align-items: flex-start; justify-content: flex-end; padding: 82px 28px 28px; background: rgba(15, 42, 76, .24); }
+.history-modal.hidden { display: none !important; }
+.history-modal-card { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 110px); overflow: hidden; background: #fff; border: 1px solid #dbe4f0; border-radius: 16px; box-shadow: 0 18px 45px rgba(15,42,76,.25); }
+.history-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.history-modal-head h3 { color: #173b78; font-size: 17px; margin: 0; }
+.history-modal-head p { color: #718096; font-size: 12px; margin-top: 4px; }
+.history-close { border: 0; background: transparent; color: #64748b; font-size: 26px; line-height: 1; cursor: pointer; }
+.history-modal-body { padding: 12px; overflow: auto; max-height: calc(100vh - 190px); }
+.history-empty { padding: 30px 18px; text-align: center; color: #718096; font-size: 13px; }
+.history-item { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 13px 14px; border: 1px solid #e2e8f0; border-radius: 11px; margin-bottom: 9px; background: #fbfdff; }
+.history-item-main { min-width: 0; cursor: pointer; }
+.history-item-title { color: #1e3a8a; font-weight: 800; font-size: 13px; }
+.history-item-meta { display: flex; flex-wrap: wrap; gap: 6px 10px; color: #64748b; font-size: 11px; margin-top: 4px; }
+.history-status { display: inline-flex; align-items: center; border-radius: 999px; padding: 3px 8px; font-weight: 800; font-size: 10px; }
+.history-status.synced { color: #166534; background: #dcfce7; }
+.history-status.forwarded, .history-status.verified { color: #92400e; background: #fef3c7; }
+.history-status.locked { color: #991b1b; background: #fee2e2; }
+.history-delete { align-self: center; border: 1px solid #fecaca; border-radius: 8px; color: #b91c1c; background: #fff; padding: 6px 9px; cursor: pointer; font-size: 11px; }
+.history-delete:hover { background: #fef2f2; }
+@media (max-width: 600px) { .history-modal { padding: 74px 10px 10px; justify-content: center; } .history-modal-card { width: 100%; } }
 
 /* ---------- Login & Verification ---------- */
 .login-screen {
