@@ -30,7 +30,8 @@
     "test-download-formula-safety": "node scripts/test-download-formula-safety.js",
     "test-db-first-loader": "node scripts/test-db-first-loader.js",
     "test-db-first-contract": "node scripts/test-db-first-contract.js",
-    "test-audit-log-contract": "node scripts/test-audit-log-contract.js"
+    "test-audit-log-contract": "node scripts/test-audit-log-contract.js",
+    "test-backup-restore-contract": "node scripts/test-backup-restore-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
