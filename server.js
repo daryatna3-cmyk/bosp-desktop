@@ -244,6 +244,54 @@ app.use(express.static(path.join(__dirname, 'public'), {
 app.use('/ref-assets', express.static(path.join(__dirname, 'sample', 'ref')));
 app.use(express.json({ limit: '25mb' }));
 
+function auditActionFor(req, statusCode) {
+  const pathName = String(req.path || '').toLowerCase();
+  if (statusCode === 401 || statusCode === 403) return 'ACCESS_DENIED';
+  if (pathName.includes('/login')) return statusCode < 400 ? 'LOGIN_SUCCESS' : 'LOGIN_FAILED';
+  if (pathName.includes('/logout')) return 'LOGOUT';
+  if (pathName.includes('/register')) return statusCode < 400 ? 'REGISTER_SUCCESS' : 'REGISTER_FAILED';
+  if (pathName.includes('/upload')) return statusCode < 400 ? 'UPLOAD_SUCCESS' : 'UPLOAD_FAILED';
+  if (pathName.includes('/sync')) return statusCode < 400 ? 'SYNC_SUCCESS' : 'SYNC_FAILED';
+  if (pathName.includes('/export')) return statusCode < 400 ? 'EXPORT_SUCCESS' : 'EXPORT_FAILED';
+  if (pathName.endsWith('/save')) return statusCode < 400 ? 'EDIT_SUCCESS' : 'EDIT_FAILED';
+  if (pathName.includes('/validate') || pathName.includes('/lock')) return statusCode < 400 ? 'VALIDATE_SUCCESS' : 'VALIDATE_FAILED';
+  if (pathName.includes('/forward')) return statusCode < 400 ? 'FORWARD_SUCCESS' : 'FORWARD_FAILED';
+  if (pathName.includes('/admin')) return statusCode < 400 ? 'ADMIN_ACTION_SUCCESS' : 'ADMIN_ACTION_FAILED';
+  return statusCode < 400 ? 'API_SUCCESS' : 'API_ERROR';
+}
+
+function installAuditMiddleware() {
+  app.use('/api', (req, res, next) => {
+    const beforeUser = getCurrentUser(req);
+    const startedAt = Date.now();
+    res.on('finish', () => {
+      if (!supabaseConfigured()) return;
+      const user = getCurrentUser(req) || beforeUser;
+      const statusCode = Number(res.statusCode || 500);
+      const metadata = {
+        method: req.method,
+        route: req.path,
+        status: statusCode,
+        duration_ms: Date.now() - startedAt,
+        result: statusCode === 401 || statusCode === 403 ? 'DENIED' : (statusCode < 400 ? 'SUCCESS' : 'ERROR'),
+        npsn: user && user.npsn ? String(user.npsn) : null,
+        role: user && user.role ? String(user.role) : null,
+        query_keys: Object.keys(req.query || {})
+      };
+      Promise.resolve(createAuditLog({
+        actorUserId: user && (user.id || user.adminId) || null,
+        action: auditActionFor(req, statusCode),
+        entityType: 'api_request',
+        entityId: null,
+        schoolId: user && user.schoolId || null,
+        metadata
+      })).catch(error => console.error('[audit-log]', error.message));
+    });
+    next();
+  });
+}
+installAuditMiddleware();
+
 function cleanAuthValue(value) {
   return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID');
 }
