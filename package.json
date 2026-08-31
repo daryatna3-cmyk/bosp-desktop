@@ -26,7 +26,8 @@
     "test-golden": "node scripts/test-golden.js",
     "test-download-metadata": "node scripts/test-download-metadata.js",
     "test-download-pajak": "node scripts/test-download-pajak.js",
-    "test-download-xml": "node scripts/test-download-xml.js"
+    "test-download-xml": "node scripts/test-download-xml.js",
+    "test-download-formula-safety": "node scripts/test-download-formula-safety.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
