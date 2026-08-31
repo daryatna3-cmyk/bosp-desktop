@@ -69,7 +69,12 @@ const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJ
 const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
 const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
+const rateBuckets = new Map();
 const SESSION_COOKIE = 'bosp_session';
+const COOKIE_SECURE = String(process.env.COOKIE_SECURE || '').trim().toLowerCase() === 'true' || String(process.env.BASE_URL || '').startsWith('https://');
+const AUTH_RATE_LIMIT = 20;
+const API_RATE_LIMIT = 240;
+const RATE_WINDOW_MS = 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Payload kerja terisolasi per sekolah + periode + pemilik sesi. Ini menggantikan
 // state global lama yang bisa saling menimpa antar-user.
@@ -233,6 +238,32 @@ function clearPendingCookie(res) {
   res.setHeader('Set-Cookie', `${PENDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
 }
 
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  if (COOKIE_SECURE) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  next();
+});
+function rateLimit(name, limit) {
+  return (req, res, next) => {
+    if (process.env.BOSP_TEST_MODE === 'true') return next();
+    const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim();
+    const key = `${name}:${ip}`;
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || bucket.resetAt <= now) rateBuckets.set(key, { count: 1, resetAt: now + RATE_WINDOW_MS });
+    else if (bucket.count >= limit) {
+      res.setHeader('Retry-After', String(Math.ceil((bucket.resetAt - now) / 1000)));
+      return res.status(429).json({ error: 'Terlalu banyak permintaan. Coba lagi nanti.', code: 'RATE_LIMITED' });
+    } else bucket.count++;
+    next();
+  };
+}
+app.use('/api/auth', rateLimit('auth', AUTH_RATE_LIMIT));
+app.use('/api', rateLimit('api', API_RATE_LIMIT));
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('app.js') || filePath.endsWith('index.html')) {
@@ -327,6 +358,17 @@ async function verifyPassword(password, storedValue) {
   const expected = Buffer.from(stored);
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
+function hasPdfMagic(buffer) {
+  return Buffer.isBuffer(buffer) && buffer.length >= 5 && buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+}
+function assertPdfUpload(file, message = 'File harus berupa PDF valid.') {
+  if (!file || !hasPdfMagic(file.buffer)) {
+    const error = new Error(message);
+    error.status = 422;
+    error.code = 'PDF_MAGIC_INVALID';
+    throw error;
+  }
+}
 function validatePdfSchool(req, meta) {
   const session = getSession(req);
   const pdfNpsn = cleanAuthValue(meta && meta.npsn);
@@ -362,12 +404,12 @@ function getSession(req) {
 function setSession(res, user) {
   const token = require('crypto').randomBytes(32).toString('hex');
   sessions.set(token, { user, expiresAt: Date.now() + SESSION_TTL_MS });
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`);
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function clearSession(req, res) {
   const token = readCookies(req)[SESSION_COOKIE];
   if (token) sessions.delete(token);
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 async function getSchoolRows() {
   const data = await viewSheet('DAFTAR SEKOLAH', 1500, null, viewFile('DAFTAR SEKOLAH'));
@@ -1294,8 +1336,8 @@ app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUpload
       if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(file.mimetype || '')) {
         parsed.push({ filename: name, result: { meta: {}, bku: [], bhp: [] }, parseError: { code: 'FILE_NOT_PDF', message: 'File harus berformat PDF.' } }); continue;
       }
-      try { parsed.push({ filename: name, result: await parsePdf(file.buffer) }); }
-      catch (error) { parsed.push({ filename: name, result: { meta: {}, bku: [], bhp: [] }, parseError: { code: 'PDF_PARSE_FAILED', message: error.message || 'PDF tidak dapat diproses.' } }); }
+      try { assertPdfUpload(file); parsed.push({ filename: name, result: await parsePdf(file.buffer) }); }
+      catch (error) { parsed.push({ filename: name, result: { meta: {}, bku: [], bhp: [] }, parseError: { code: error.code || 'PDF_PARSE_FAILED', message: error.message || 'PDF tidak dapat diproses.' } }); }
     }
     const parseErrors = parsed.filter(x => x.parseError).map(x => ({ filename: x.filename, ok: false, code: x.parseError.code, error: x.parseError.message }));
     const grouped = regionalUpload.groupParsedFiles(parsed.filter(x => !x.parseError), schools);
@@ -1366,6 +1408,7 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
     if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(req.file.mimetype)) {
       return res.status(400).json({ error: 'File harus berformat PDF.' });
     }
+    assertPdfUpload(req.file);
     const result = await parsePdf(req.file.buffer);
     const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
@@ -1387,6 +1430,7 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
     if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(req.file.mimetype)) {
       return res.status(400).json({ error: 'File ARKAS harus berformat PDF.' });
     }
+    assertPdfUpload(req.file, 'File ARKAS harus berupa PDF valid.');
     const result = await parseArkasPdf(req.file.buffer);
     validatePdfSchool(req, result.meta || {});
     result.filename = name;
@@ -1595,7 +1639,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       : null;
     // DB-first: cache runtime hanya akselerator; setelah restart, viewer sekolah
     // wajib memuat ulang dataset berdasarkan sekolah + periode aktif dari Supabase.
-    if (schoolViewer && npsn && supabaseConfigured() && (DEPENDENT_SHEETS.has(name) || ['BKU', 'BHP'].includes(sheetUpper))) {
+    if (process.env.BOSP_TEST_MODE !== 'true' && schoolViewer && npsn && supabaseConfigured() && (DEPENDENT_SHEETS.has(name) || ['BKU', 'BHP'].includes(sheetUpper))) {
       const dbPayload = await loadSchoolDbPayload(npsn);
       activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
     }
