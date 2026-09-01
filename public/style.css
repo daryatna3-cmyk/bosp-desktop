@@ -154,7 +154,7 @@ body {
 .admin-period-button img { width: 30px; height: 30px; object-fit: contain; }
 .admin-period-button:hover { background: #eff6ff; color: #1d4ed8; }
 .admin-period-button.hidden { display: none; }
-.period-calendar-stage { position: relative; display: block; flex: 0 0 min(360px, calc(100vw - 40px)); width: min(360px, calc(100vw - 40px)); max-width: calc(100vw - 40px); margin: 0; }
+.period-calendar-stage { position: relative; display: block; flex: 0 0 min(300px, calc(100vw - 40px)); width: min(300px, calc(100vw - 40px)); max-width: calc(100vw - 40px); margin: 0; }
 #period-calendar-modal { padding: 72px 20px 20px; }
 #period-calendar-modal .period-calendar-stage { margin-left: auto; margin-right: 0; }
 .period-calendar-card { position: relative; z-index: 1; display: block; width: 100%; max-width: none; overflow: hidden; border: 0; border-radius: 14px; box-shadow: 0 18px 42px rgba(15,42,76,.28), 0 6px 14px rgba(37,99,235,.12); background: linear-gradient(145deg,#fff,#f8fbff); }
@@ -197,7 +197,7 @@ body {
 .period-calendar-grid button.in-range { color: #1d4ed8; background: #e8f1ff; }
 .period-calendar-popover-foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
 .period-calendar-popover-foot button:first-child { color: #b91c1c; }
-@media (max-width: 760px) { #period-calendar-modal { padding: 74px 10px 10px; } .period-calendar-stage { flex-basis: min(360px, calc(100vw - 20px)); width: min(360px, calc(100vw - 20px)); max-width: calc(100vw - 20px); } .period-calendar-card { width: 100%; max-height: calc(100vh - 40px); overflow: auto; } }
+@media (max-width: 760px) { #period-calendar-modal { padding: 74px 10px 10px; } .period-calendar-stage { flex-basis: min(300px, calc(100vw - 20px)); width: min(300px, calc(100vw - 20px)); max-width: calc(100vw - 20px); } .period-calendar-card { width: 100%; max-height: calc(100vh - 40px); overflow: auto; } }
 .icon-btn {
   position: relative;
   width: 48px; height: 48px; border-radius: 0; border: 0;
