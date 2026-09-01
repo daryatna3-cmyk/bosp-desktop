@@ -149,8 +149,11 @@ Temuan berikut ditutup pada commit sinkronisasi dokumen ini (lihat `git log`):
 | T2 (HEAD dokumen `ecc45ff`) | DITUTUP — PROJECT-STATUS-AKTUAL & STATUS-COMPARE update ke `78e8082` |
 | T3 (HANDOVER tertinggal) | DITUTUP — HANDOVER update tanggal, HEAD, dan baseline test |
 | T7 (`.env.example` kurang key Supabase) | DITUTUP — ditambah SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY (kosong) |
+| T4 (shortcut `.lnk`) | DITUTUP — untrack dari git + file dihapus via Recycle Bin |
+| T5 (`_subagent_*`) | DITUTUP — 7 file artefak dihapus via Recycle Bin; pola `/_subagent_*` ditambah ke `.gitignore` |
+| T6 (`backup/`) | DITUTUP — `/backup/` ditambah ke `.gitignore` (file backup tetap di disk) |
 
-Status yang masih terbuka setelah Tahap A: T4 (shortcut `.lnk`), T5 (`_subagent_*`), T6 (`backup/`), dan seluruh temuan fungsional T8–T11 (menunggu Tahap B).
+Status yang masih terbuka setelah Tahap A: temuan fungsional T8–T11 (menunggu Tahap B). Sisa file untracked yang dibiarkan: workbook referensi, folder `Contoh File Pdf/`, dan PDF sample baru — artefak data, bukan source.
 
 ---
 
