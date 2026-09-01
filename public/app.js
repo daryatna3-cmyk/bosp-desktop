@@ -179,8 +179,6 @@
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-next')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() + 1, 1); renderPeriodCalendar(); });
   periodYearSelect?.addEventListener('change', () => { periodCalendarMonth = new Date(Number(periodYearSelect.value), periodCalendarMonth.getMonth(), 1); renderPeriodCalendar(); });
-  $('#period-calendar-clear')?.addEventListener('click', () => { periodStartInput.value = ''; periodEndInput.value = ''; setManualDate(periodStartDisplay, ''); setManualDate(periodEndDisplay, ''); updatePeriodCalendarPreview(); renderPeriodCalendar(); });
-  $('#period-calendar-today')?.addEventListener('click', () => { const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; periodStartInput.value = today; periodEndInput.value = today; setManualDate(periodStartDisplay, today); setManualDate(periodEndDisplay, today); periodCalendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); showPeriodForm(); });
   periodStartTrigger?.addEventListener('click', () => showPeriodCalendar('start'));
   periodEndTrigger?.addEventListener('click', () => showPeriodCalendar('end'));
   $('#admin-period-control')?.addEventListener('click', () => {

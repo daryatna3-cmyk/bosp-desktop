@@ -196,8 +196,6 @@ body {
 .period-calendar-grid button.muted { color: #94a3b8; box-shadow: none; }
 .period-calendar-grid button.selected { color: #fff; background: linear-gradient(145deg,#4f8df7,#1457d9); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 6px 12px rgba(37,99,235,.32); }
 .period-calendar-grid button.in-range { color: #1d4ed8; background: #e8f1ff; }
-.period-calendar-popover-foot { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
-.period-calendar-popover-foot button:first-child { color: #b91c1c; }
 @media (max-width: 760px) { #period-calendar-modal { padding: 0; } .period-calendar-stage { top: 74px !important; right: 10px !important; width: min(var(--period-popup-width), calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important; } .period-calendar-card, .period-calendar-popover { width: min(var(--period-popup-width), calc(100vw - 20px)) !important; max-width: calc(100vw - 20px) !important; } .period-calendar-card { max-height: calc(100vh - 40px); overflow: auto; } }
 .icon-btn {
   position: relative;
