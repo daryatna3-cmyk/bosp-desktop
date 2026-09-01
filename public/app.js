@@ -1252,6 +1252,14 @@
         state.meta.sptjmNomor = input.value.replace(/\s+/g, ' ').trim().slice(0, 120);
         persistWorkbook();
       });
+      input.addEventListener('blur', () => {
+        if (!state.bku.length && !state.bhp.length) return;
+        fetch('/api/stage-payload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, sptjm_nomor: state.meta.sptjmNomor || '' } })
+        }).catch(() => {});
+      });
     }
   }
 
