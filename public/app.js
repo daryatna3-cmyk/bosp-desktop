@@ -63,6 +63,7 @@
   const periodPreview = $('#period-calendar-preview');
   const periodGrid = $('#period-calendar-grid');
   const periodMonthLabel = $('#period-calendar-month');
+  const periodYearSelect = $('#period-calendar-year');
   const periodPopover = $('#period-calendar-popover');
   const periodStartDisplay = $('#period-start-display');
   const periodEndDisplay = $('#period-end-display');
@@ -72,7 +73,19 @@
   let periodCalendarTarget = 'start';
   function dateDisplay(value) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ''));
-    return m ? `${m[3]}/${m[2]}/${m[1]}` : 'dd/mm/tttt';
+    return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+  }
+  function dateToIso(value) {
+    const text = String(value || '').trim();
+    const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
+    if (!match) return '';
+    const day = Number(match[1]); const month = Number(match[2]); const year = Number(match[3]);
+    const date = new Date(year, month - 1, day);
+    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return '';
+    return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  function setManualDate(input, iso) {
+    if (input) input.value = iso ? dateDisplay(iso) : '';
   }
   function periodCalendarLabel(period) {
     return period && (period.nama_periode || (period.tahun_anggaran + ' Semester ' + period.semester)) || 'Periode';
@@ -102,8 +115,8 @@
     if (!periodPreview) return;
     const start = periodStartInput?.value || '';
     const end = periodEndInput?.value || '';
-    if (periodStartDisplay) periodStartDisplay.textContent = dateDisplay(start);
-    if (periodEndDisplay) periodEndDisplay.textContent = dateDisplay(end);
+    if (periodStartDisplay && document.activeElement !== periodStartDisplay) setManualDate(periodStartDisplay, start);
+    if (periodEndDisplay && document.activeElement !== periodEndDisplay) setManualDate(periodEndDisplay, end);
     const typeLabel = periodTypeLabel(start, end);
     periodPreview.innerHTML = start && end
       ? `<span class="period-calendar-mark">▣</span> ${typeLabel || `Periode ${dateDisplay(start)} s/d ${dateDisplay(end)}`}`
@@ -112,7 +125,14 @@
   function renderPeriodCalendar() {
     if (!periodGrid) return;
     const y = periodCalendarMonth.getFullYear(); const m = periodCalendarMonth.getMonth();
-    if (periodMonthLabel) periodMonthLabel.textContent = periodCalendarMonth.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    if (periodMonthLabel) periodMonthLabel.textContent = periodCalendarMonth.toLocaleDateString('id-ID', { month: 'long' });
+    if (periodYearSelect) {
+      const minYear = Math.min(2000, y - 10); const maxYear = Math.max(new Date().getFullYear() + 10, y + 10);
+      periodYearSelect.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, index) => {
+        const year = minYear + index;
+        return `<option value="${year}"${year === y ? ' selected' : ''}>${year}</option>`;
+      }).join('');
+    }
     const firstDay = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate(); const prevDays = new Date(y, m, 0).getDate();
     const start = periodStartInput?.value || ''; const end = periodEndInput?.value || '';
     const cells = [];
@@ -158,8 +178,9 @@
   });
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-next')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() + 1, 1); renderPeriodCalendar(); });
-  $('#period-calendar-clear')?.addEventListener('click', () => { periodStartInput.value = ''; periodEndInput.value = ''; updatePeriodCalendarPreview(); renderPeriodCalendar(); });
-    $('#period-calendar-today')?.addEventListener('click', () => { const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; periodStartInput.value = today; periodEndInput.value = today; periodCalendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); updatePeriodCalendarPreview(); renderPeriodCalendar(); });
+  periodYearSelect?.addEventListener('change', () => { periodCalendarMonth = new Date(Number(periodYearSelect.value), periodCalendarMonth.getMonth(), 1); renderPeriodCalendar(); });
+  $('#period-calendar-clear')?.addEventListener('click', () => { periodStartInput.value = ''; periodEndInput.value = ''; setManualDate(periodStartDisplay, ''); setManualDate(periodEndDisplay, ''); updatePeriodCalendarPreview(); renderPeriodCalendar(); });
+  $('#period-calendar-today')?.addEventListener('click', () => { const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; periodStartInput.value = today; periodEndInput.value = today; setManualDate(periodStartDisplay, today); setManualDate(periodEndDisplay, today); periodCalendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); showPeriodForm(); });
   periodStartTrigger?.addEventListener('click', () => showPeriodCalendar('start'));
   periodEndTrigger?.addEventListener('click', () => showPeriodCalendar('end'));
   $('#admin-period-control')?.addEventListener('click', () => {
@@ -185,9 +206,24 @@
       periodCalendarModal.classList.add('hidden');
     }
   });
+  function commitManualDate(input, hidden) {
+    if (!input || !hidden) return true;
+    const raw = input.value.trim();
+    if (!raw) { hidden.value = ''; input.classList.remove('invalid'); updatePeriodCalendarPreview(); return true; }
+    const iso = dateToIso(raw);
+    if (!iso) { input.classList.add('invalid'); return false; }
+    input.classList.remove('invalid'); hidden.value = iso; setManualDate(input, iso); updatePeriodCalendarPreview(); return true;
+  }
+  periodStartDisplay?.addEventListener('change', () => commitManualDate(periodStartDisplay, periodStartInput));
+  periodEndDisplay?.addEventListener('change', () => commitManualDate(periodEndDisplay, periodEndInput));
+  periodStartDisplay?.addEventListener('blur', () => commitManualDate(periodStartDisplay, periodStartInput));
+  periodEndDisplay?.addEventListener('blur', () => commitManualDate(periodEndDisplay, periodEndInput));
   periodStartInput?.addEventListener('change', updatePeriodCalendarPreview);
   periodEndInput?.addEventListener('change', updatePeriodCalendarPreview);
   $('#period-calendar-save')?.addEventListener('click', async () => {
+    const startValid = commitManualDate(periodStartDisplay, periodStartInput);
+    const endValid = commitManualDate(periodEndDisplay, periodEndInput);
+    if (!startValid || !endValid) return toast('Gunakan format tanggal dd/mm/tttt yang valid.', true);
     const start = periodStartInput?.value || '';
     const end = periodEndInput?.value || '';
     if (!start || !end || start > end) return toast('Tanggal mulai dan akhir periode harus valid.', true);

@@ -396,8 +396,16 @@
           </div>
           <div class="period-calendar-form">
             <div class="period-date-fields">
-              <button class="period-date-field" id="period-start-trigger" type="button"><span><b>Tanggal mulai</b><em id="period-start-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal mulai" /></button>
-              <button class="period-date-field" id="period-end-trigger" type="button"><span><b>Tanggal akhir</b><em id="period-end-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal akhir" /></button>
+              <div class="period-date-field" id="period-start-field">
+                <label for="period-start-display">Tanggal mulai</label>
+                <input id="period-start-display" class="period-date-manual" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/tttt" maxlength="10" aria-label="Tanggal mulai dalam format dd/mm/tttt" />
+                <button class="period-date-trigger" id="period-start-trigger" type="button" aria-label="Buka kalender tanggal mulai"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal mulai" /></button>
+              </div>
+              <div class="period-date-field" id="period-end-field">
+                <label for="period-end-display">Tanggal akhir</label>
+                <input id="period-end-display" class="period-date-manual" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/tttt" maxlength="10" aria-label="Tanggal akhir dalam format dd/mm/tttt" />
+                <button class="period-date-trigger" id="period-end-trigger" type="button" aria-label="Buka kalender tanggal akhir"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal akhir" /></button>
+              </div>
             </div>
             <input id="period-start-date" type="hidden" />
             <input id="period-end-date" type="hidden" />
@@ -406,7 +414,7 @@
           </div>
         </div>
         <div class="period-calendar-popover hidden" id="period-calendar-popover">
-          <div class="period-calendar-popover-head"><b id="period-calendar-month">September 2026</b><div><button id="period-calendar-prev" type="button" aria-label="Bulan sebelumnya">↑</button><button id="period-calendar-next" type="button" aria-label="Bulan berikutnya">↓</button></div></div>
+          <div class="period-calendar-popover-head"><div class="period-calendar-heading"><b id="period-calendar-month">September</b><select id="period-calendar-year" class="period-calendar-year" aria-label="Pilih tahun"></select></div><div><button id="period-calendar-prev" type="button" aria-label="Bulan sebelumnya">↑</button><button id="period-calendar-next" type="button" aria-label="Bulan berikutnya">↓</button></div></div>
           <div class="period-calendar-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
           <div class="period-calendar-grid" id="period-calendar-grid"></div>
           <div class="period-calendar-popover-foot"><button id="period-calendar-clear" type="button">▥ Hapus</button><button id="period-calendar-today" type="button">▣ Hari ini</button></div>
