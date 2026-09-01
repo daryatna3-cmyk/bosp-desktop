@@ -127,7 +127,7 @@
     const y = periodCalendarMonth.getFullYear(); const m = periodCalendarMonth.getMonth();
     if (periodMonthLabel) periodMonthLabel.textContent = periodCalendarMonth.toLocaleDateString('id-ID', { month: 'long' });
     if (periodYearSelect) {
-      const minYear = Math.min(2000, y - 10); const maxYear = Math.max(new Date().getFullYear() + 10, y + 10);
+      const minYear = Math.max(1900, y - 5); const maxYear = Math.min(2100, y + 5);
       periodYearSelect.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, index) => {
         const year = minYear + index;
         return `<option value="${year}"${year === y ? ' selected' : ''}>${year}</option>`;
