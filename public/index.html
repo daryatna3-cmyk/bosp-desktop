@@ -387,21 +387,23 @@
       </div>
     </header>
     <div id="period-calendar-modal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="period-calendar-title">
-      <div class="history-modal-card period-calendar-card">
-        <div class="period-calendar-head">
-          <div class="period-calendar-head-icon"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Periode" /></div>
-          <div><h3 id="period-calendar-title">Atur Periode</h3><p>Tentukan periode aktual untuk dokumen.</p></div>
-          <button id="period-calendar-close" class="history-close" type="button" aria-label="Tutup">×</button>
-        </div>
-        <div class="period-calendar-form">
-          <div class="period-date-fields">
-            <button class="period-date-field" id="period-start-trigger" type="button"><span><b>Tanggal mulai</b><em id="period-start-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal mulai" /></button>
-            <button class="period-date-field" id="period-end-trigger" type="button"><span><b>Tanggal akhir</b><em id="period-end-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal akhir" /></button>
+      <div class="period-calendar-stage">
+        <div class="history-modal-card period-calendar-card">
+          <div class="period-calendar-head">
+            <div class="period-calendar-head-icon"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Periode" /></div>
+            <div><h3 id="period-calendar-title">Atur Periode</h3><p>Tentukan periode aktual untuk dokumen.</p></div>
+            <button id="period-calendar-close" class="history-close" type="button" aria-label="Tutup">×</button>
           </div>
-          <input id="period-start-date" type="hidden" />
-          <input id="period-end-date" type="hidden" />
-          <p id="period-calendar-preview" class="period-calendar-preview"><span class="period-calendar-mark">▣</span> Pilih rentang tanggal.</p>
-          <button id="period-calendar-save" class="btn-primary period-save-button" type="button"><span>▣</span> Simpan periode</button>
+          <div class="period-calendar-form">
+            <div class="period-date-fields">
+              <button class="period-date-field" id="period-start-trigger" type="button"><span><b>Tanggal mulai</b><em id="period-start-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal mulai" /></button>
+              <button class="period-date-field" id="period-end-trigger" type="button"><span><b>Tanggal akhir</b><em id="period-end-display">dd/mm/tttt</em></span><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Pilih tanggal akhir" /></button>
+            </div>
+            <input id="period-start-date" type="hidden" />
+            <input id="period-end-date" type="hidden" />
+            <p id="period-calendar-preview" class="period-calendar-preview"><span class="period-calendar-mark">▣</span> Pilih rentang tanggal.</p>
+            <button id="period-calendar-save" class="btn-primary period-save-button" type="button"><span>▣</span> Simpan periode</button>
+          </div>
         </div>
         <div class="period-calendar-popover hidden" id="period-calendar-popover">
           <div class="period-calendar-popover-head"><b id="period-calendar-month">September 2026</b><div><button id="period-calendar-prev" type="button" aria-label="Bulan sebelumnya">↑</button><button id="period-calendar-next" type="button" aria-label="Bulan berikutnya">↓</button></div></div>
