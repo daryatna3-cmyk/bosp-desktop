@@ -1030,7 +1030,7 @@ function groupHistoryItems(items, scope) {
     else if (role === 'ADMIN_KABUPATEN') key = `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}`;
     else key = `SCHOOL|${item.schoolId}|${item.periodId}`;
     if (!groups.has(key)) {
-      groups.set(key, { groupId: key, groupType: key.split('|')[0], datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: item.schoolId, schoolName: school && school.nama_sekolah || null, kecamatanId: school && school.kecamatan_id || null, kecamatanName: school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [],       datasets: [], metadata: {}, status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
+      groups.set(key, { groupId: key, groupType: key.split('|')[0], datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: item.schoolId, schoolName: school && school.nama_sekolah || null, schoolNpsn: school && school.npsn || null, kecamatanId: school && school.kecamatan_id || null, kecamatanName: school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [],       datasets: [], metadata: {}, status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
     }
     const group = groups.get(key);
     if (item.period && !group.period) group.period = item.period;
@@ -1829,6 +1829,43 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     for (const stored of regionalPayloads) {
       const school = regionalSchools.find(s => String(s.id) === String(stored.schoolId));
       if (school) regionalPayloadByNpsn.set(String(school.npsn).trim(), stored);
+    }
+    // Jika folder admin memilih satu grouped history, gunakan hanya dataset yang
+    // termasuk group tersebut. Ini mencegah viewer kembali ke periode aktif umum.
+    const historyGroupId = String(req.query.historyGroupId || '').trim();
+    if (regionalViewer && historyGroupId) {
+      const historyScope = await resolveHistoryScope(req);
+      const historyItems = await loadHistoryItems(historyScope);
+      const historyGroups = groupHistoryItems(historyItems, historyScope);
+      const historyGroup = historyGroups.find(item => item.groupId === historyGroupId);
+      if (!historyGroup) return res.status(404).json({ error: 'Riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
+      const selectedHistory = historyItems.filter(item => {
+        const school = historyScope.schools.find(s => String(s.id) === String(item.schoolId));
+        const key = item.datasetType === 'ARKAS'
+          ? `ARKAS|${item.schoolId}|${item.period && item.period.tahun_anggaran || item.periodId}`
+          : (historyScope.user.role === 'ADMIN_KABUPATEN'
+            ? `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}`
+            : `SCHOOL|${item.schoolId}|${item.periodId}`);
+        return key === historyGroupId;
+      });
+      const groupedBySchool = new Map();
+      for (const item of selectedHistory) {
+        if (item.datasetType !== 'BKU' && item.datasetType !== 'BHP') continue;
+        const school = historyScope.schools.find(s => String(s.id) === String(item.schoolId));
+        if (!school) continue;
+        const npsnKey = String(school.npsn || '').trim();
+        if (!npsnKey) continue;
+        if (!groupedBySchool.has(npsnKey)) groupedBySchool.set(npsnKey, {
+          schoolId: school.id, year: item.period && item.period.tahun_anggaran, semester: item.period && item.period.semester,
+          metadata: {}, bku: [], bhp: []
+        });
+        const payload = groupedBySchool.get(npsnKey);
+        payload.metadata = { ...payload.metadata, ...(item.metadata || {}) };
+        if (item.datasetType === 'BKU') payload.bku.push(...(item.rows || []));
+        if (item.datasetType === 'BHP') payload.bhp.push(...(item.rows || []));
+      }
+      regionalPayloadByNpsn.clear();
+      for (const [npsnKey, payload] of groupedBySchool) regionalPayloadByNpsn.set(npsnKey, payload);
     }
     const isRegionalTableSheet = ['REKAP TRIWULAN', 'REKAP BELANJA'].includes(sheetUpper);
     const isRegionalSchoolSheet = ['RO', 'PAJAK', 'BKU', 'BHP', 'BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);

@@ -28,6 +28,8 @@ assert.ok(server.includes('primaryLabel') && server.includes('secondaryLabel'), 
 assert.ok(server.includes('groupHistoryItems'), 'list tidak boleh satu item per file');
 assert.ok(server.includes("item.datasetType !== 'ARKAS'"), 'delete periode transaksi tidak boleh ikut menghapus ARKAS');
 assert.ok(server.includes('metadata: group.metadata || {}'), 'detail grouped harus membawa metadata rekap');
+assert.ok(server.includes('historyGroupId'), 'viewer regional harus menerima group yang dipilih dari folder');
+assert.ok(server.includes('regionalPayloadByNpsn.clear()'), 'payload regional harus diganti dengan dataset group terpilih');
 assert.ok(html.includes('id="history-modal"'), 'modal history harus tersedia');
 assert.ok(sql.includes("'FORWARDED', 'VERIFIED', 'LOCKED'"), 'ARKAS harus mengikuti status workflow');
 assert.ok(validation.includes('select table_name'), 'validasi Supabase harus read-only');

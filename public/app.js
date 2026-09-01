@@ -37,7 +37,9 @@
     emailResetMode: false,
      regionalStaged: [],
      adminPeriods: [],
-     activeAdminPeriod: null
+     activeAdminPeriod: null,
+    historyGroupId: null,
+    historyGroupPayload: null
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -97,11 +99,16 @@
       if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map(row => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
       if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
       if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
-      state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || state.meta.npsn, periode: data.periodId || data.period?.id || state.meta.periode };
+      state.historyGroupId = groupId;
+      state.historyGroupPayload = data;
+      state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode };
       state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
-      const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN } }) });
-      const stageData = await stageRes.json().catch(() => ({}));
-      if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
+      const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
+      if (schoolViewer) {
+        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN } }) });
+        const stageData = await stageRes.json().catch(() => ({}));
+        if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
+      }
       persistWorkbook();
       historyModal?.classList.add('hidden');
       switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
@@ -1682,6 +1689,7 @@
       // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
       // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
       if (npsn && !regionalViewer && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
+      if (regionalViewer && state.historyGroupId) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
       const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : null;
       if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
       const controller = new AbortController();
