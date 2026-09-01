@@ -36,7 +36,8 @@
     "deployment-check": "node scripts/deployment-check.js",
     "test-deployment-contract": "node scripts/test-deployment-contract.js",
     "test-school-hydration-contract": "node scripts/test-school-hydration-contract.js",
-    "test-history-folder-contract": "node scripts/test-history-folder-contract.js"
+    "test-history-folder-contract": "node scripts/test-history-folder-contract.js",
+    "test-document-metadata": "node scripts/test-document-metadata.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

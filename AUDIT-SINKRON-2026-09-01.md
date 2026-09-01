@@ -119,10 +119,10 @@ Urutan berdasarkan dampak: bereskan sinkronisasi dokumen/konfigurasi → tutup t
 5. Bersihkan: hapus `start - Pintasan.lnk` dari git, putuskan nasib `_subagent_*` (hapus/ignore) dan `backup/` (commit/ignore).
 
 ### Tahap B — Tutup temuan fungsional (sebelum kerja fitur baru)
-6. **Investigasi T8 (prioritas #1)**: telusuri kenapa REKAP SEMESTER tampil `SELISIH` di Admin Kecamatan tapi `VALID` di akun sekolah untuk group yang sama; verifikasi sumber kolom selisih dan jalur `rekap_edits` sebelum menyentuh formula.
-7. Perbaiki T9: sinkronkan teks tahun BA REKON dengan header; cek mapping sumber Kas Tunai/Bank.
-8. Perbaiki T10: atur nomor surat SPTJM.
-9. Perbaiki T11: ganti `row.cells.find(...)` → `(row.cells || []).find(...)` di app.js:1909.
+6. **T8 — tidak diubah:** user mengonfirmasi perbandingan sebelumnya memakai data sinkron lama, sehingga perbedaan antar-role bukan bukti bug pada dataset terbaru. Formula regional tetap dipertahankan.
+7. **T9 — DITUTUP sebagian:** tahun/triwulan/semester BA REKON, LAM BA REKON, dan SPTJM sekarang mengikuti seluruh tanggal transaksi BKU+BHP; nama bulan BA/SPTJM juga diperbaiki. Mapping Kas Tunai/Bank tetap tidak diubah.
+8. **T10 — DITUTUP:** akun sekolah memiliki input manual Nomor Surat SPTJM; nilai disimpan sebagai `metadata.sptjm_nomor` pada dataset dan dipakai engine saat render/export. Nomor kosong tidak dibuat otomatis.
+9. **T11 — DITUTUP:** semua akses target `row.cells.find(...)` diubah ke `(row.cells || []).find(...)`.
 
 ### Tahap C — Lanjutkan gate produksi (roadmap resmi PROJECT-STATUS-AKTUAL)
 10. Backup live + restore drill ke staging terpisah.
@@ -153,7 +153,7 @@ Temuan berikut ditutup pada commit sinkronisasi dokumen ini (lihat `git log`):
 | T5 (`_subagent_*`) | DITUTUP — 7 file artefak dihapus via Recycle Bin; pola `/_subagent_*` ditambah ke `.gitignore` |
 | T6 (`backup/`) | DITUTUP — `/backup/` ditambah ke `.gitignore` (file backup tetap di disk) |
 
-Status yang masih terbuka setelah Tahap A: temuan fungsional T8–T11 (menunggu Tahap B). Sisa file untracked yang dibiarkan: workbook referensi, folder `Contoh File Pdf/`, dan PDF sample baru — artefak data, bukan source.
+Status setelah Tahap B: T8 dinyatakan aman/tidak diubah berdasarkan klarifikasi user; T9–T11 ditutup pada perubahan kode Tahap B. Sisa file untracked yang dibiarkan: workbook referensi, folder `Contoh File Pdf/`, dan PDF sample baru — artefak data, bukan source.
 
 ---
 

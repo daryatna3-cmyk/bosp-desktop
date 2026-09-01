@@ -1665,7 +1665,8 @@ app.post('/api/stage-payload', requireSchoolPayloadSelf, (req, res) => {
     const npsn = String(req.currentUser.npsn || '').trim();
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: body.metadata && typeof body.metadata === 'object' ? body.metadata : {} };
+    const rawMetadata = body.metadata && typeof body.metadata === 'object' ? body.metadata : {};
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...rawMetadata, sptjm_nomor: String(rawMetadata.sptjm_nomor || '').replace(/\s+/g, ' ').trim().slice(0, 120) } };
     payload.periode = payloadPeriod(payload);
     if (!setPayloadEntry(npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) })) {
       return res.status(422).json({ error: 'Payload staging tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
@@ -1685,7 +1686,8 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     const npsn = String(req.currentUser.npsn || '').trim();
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {} } };
+    const rawRekapEdits = body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {};
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: rawRekapEdits, sptjm_nomor: String(body.sptjmNomor || '').replace(/\s+/g, ' ').trim().slice(0, 120) } };
     payload.periode = payloadPeriod(payload);
     const school = await getSchoolByNpsn(npsn);
     const activePeriod = await activePeriodForSchool(school);

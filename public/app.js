@@ -102,10 +102,11 @@
       state.historyGroupId = groupId;
       state.historyGroupPayload = data;
       state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode };
+      if (data.metadata && data.metadata.sptjm_nomor !== undefined) state.meta.sptjmNomor = String(data.metadata.sptjm_nomor || '');
       state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
       if (schoolViewer) {
-        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN } }) });
+        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp,         metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN, sptjm_nomor: state.meta.sptjmNomor || '' } }) });
         const stageData = await stageRes.json().catch(() => ({}));
         if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
       }
@@ -163,7 +164,7 @@
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {} };
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {}, sptjmNomor: state.meta.sptjmNomor || '' };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
@@ -248,6 +249,8 @@
         state.uploadStatus.arkas = 'success';
       }
       state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn };
+      const datasetMetadata = data.datasets && data.datasets.find(d => d.metadata && d.metadata.sptjm_nomor)?.metadata;
+      if (datasetMetadata && datasetMetadata.sptjm_nomor !== undefined) state.meta.sptjmNomor = String(datasetMetadata.sptjm_nomor || '');
       const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
       if (files.length) {
         if (!state.files.bku) state.files.bku = files[0];
@@ -1156,7 +1159,7 @@
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
       await fetch('/api/stage-payload', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp })
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } })
       });
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
@@ -1236,6 +1239,22 @@
     }
   }
 
+  function syncSptjmNumberControl() {
+    const control = $('#sptjm-number-control');
+    const input = $('#sptjm-number');
+    const school = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
+    if (!control || !input) return;
+    control.classList.toggle('hidden', !school);
+    if (document.activeElement !== input) input.value = String(state.meta.sptjmNomor || '');
+    if (!input.dataset.bound) {
+      input.dataset.bound = '1';
+      input.addEventListener('input', () => {
+        state.meta.sptjmNomor = input.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+        persistWorkbook();
+      });
+    }
+  }
+
   function renderEditor() {
     applyAccountRegionMeta();
     if (state.current === 'arkas') {
@@ -1265,6 +1284,7 @@
     $('#si-kabupaten').textContent = state.meta.kabupaten || (state.currentUser && state.currentUser.kabupaten) || 'Subang';
     $('#si-provinsi').textContent = state.meta.provinsi || (state.currentUser && state.currentUser.provinsi) || 'Jawa Barat';
     $('#si-sumber').textContent = state.current === 'arkas' ? (state.meta.triwulan || 'I, II, III dan IV') : (state.meta.sumberDana || '-');
+    syncSptjmNumberControl();
     $('#school-info .si-item:nth-child(3) .si-label').textContent = state.current === 'arkas' ? 'ALAMAT' : 'DESA/KECAMATAN';
     $('#school-info .si-item:nth-child(6) .si-label').textContent = state.current === 'arkas' ? 'TRIWULAN' : 'SUMBER DANA';
 
@@ -1545,7 +1565,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp) });
+    return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp), metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } });
   }
   function payloadArkas() {
     const clean = state.arkas.map(r => {
@@ -1561,7 +1581,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp) };
+    const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp), metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } };
     const periode = computePeriode(state.bku);
     if (periode) p.periode = periode;
     return JSON.stringify(p);
@@ -1906,7 +1926,7 @@
     if (schoolViewer && sheetName === 'REKAP BELANJA') {
       for (const col of belanjaNominalCols) {
         const maxLen = Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
-          const cell = row.cells.find(c => c.c === col);
+          const cell = (row.cells || []).find(c => c.c === col);
           const edited = cell && rekapSchoolEdits[row.r + ':' + col];
           return String(edited !== undefined ? edited : (cell && cell.v || '')).trim().length;
         }));
