@@ -179,7 +179,13 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
         sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
         parserVersion,
         uploadedBy: req.currentUser && req.currentUser.id,
-        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah, source_files: files, rekap_edits: payload.metadata && payload.metadata.rekap_edits || {} }
+        metadata: {
+          npsn: school.npsn,
+          nama_sekolah: school.nama_sekolah,
+          source_files: files,
+          rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
+          sptjm_nomor: String(payload.metadata && payload.metadata.sptjm_nomor || '').replace(/\s+/g, ' ').trim().slice(0, 120)
+        }
       });
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }

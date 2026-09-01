@@ -4,6 +4,9 @@ const path = require('path');
 const { compute } = require('../lib/engine');
 const { viewSheet } = require('../lib/xlsx-ops');
 
+const serverSource = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+assert.match(serverSource, /sptjm_nomor:\s*String\(payload\.metadata/);
+
 (async () => {
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
   const template = path.join(__dirname, '..', 'template', 'Template Kertas Kerja BOSP.xlsx');
