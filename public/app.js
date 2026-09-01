@@ -111,12 +111,25 @@
     periodStartInput.value = active.tanggal_mulai || '';
     periodEndInput.value = active.tanggal_akhir || '';
     updatePeriodCalendarPreview();
+    periodPopover?.classList.add('hidden');
+    periodStartTrigger?.classList.remove('active');
+    periodEndTrigger?.classList.remove('active');
     periodCalendarModal?.classList.remove('hidden');
-    periodPopover?.classList.remove('hidden');
-    renderPeriodCalendar();
   });
-  $('#period-calendar-close')?.addEventListener('click', () => periodCalendarModal?.classList.add('hidden'));
-  periodCalendarModal?.addEventListener('click', e => { if (e.target === periodCalendarModal) periodCalendarModal.classList.add('hidden'); });
+  $('#period-calendar-close')?.addEventListener('click', () => {
+    periodPopover?.classList.add('hidden');
+    periodStartTrigger?.classList.remove('active');
+    periodEndTrigger?.classList.remove('active');
+    periodCalendarModal?.classList.add('hidden');
+  });
+  periodCalendarModal?.addEventListener('click', e => {
+    if (e.target === periodCalendarModal) {
+      periodPopover?.classList.add('hidden');
+      periodStartTrigger?.classList.remove('active');
+      periodEndTrigger?.classList.remove('active');
+      periodCalendarModal.classList.add('hidden');
+    }
+  });
   periodStartInput?.addEventListener('change', updatePeriodCalendarPreview);
   periodEndInput?.addEventListener('change', updatePeriodCalendarPreview);
   $('#period-calendar-save')?.addEventListener('click', async () => {
