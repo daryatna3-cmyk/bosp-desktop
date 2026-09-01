@@ -184,8 +184,7 @@ body {
 .period-calendar-popover.hidden { display: none; }
 .period-calendar-popover-head, .period-calendar-popover-foot { display: flex; align-items: center; justify-content: space-between; }
 .period-calendar-heading { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.period-calendar-popover-head b { color: #172554; font-size: 16px; }
-.period-calendar-year { border: 1px solid #dbe4f0; border-radius: 7px; background: #fff; color: #172554; font-size: 13px; font-weight: 800; padding: 4px 5px; }
+.period-calendar-year { width: 142px; border: 1px solid #dbe4f0; border-radius: 7px; background: #fff; color: #172554; font-size: 13px; font-weight: 800; padding: 4px 5px; }
 .period-calendar-popover-head button, .period-calendar-popover-foot button { border: 0; background: #fff; color: #1e3a8a; border-radius: 10px; padding: 9px 11px; box-shadow: 0 5px 12px rgba(15,42,76,.10); cursor: pointer; font-weight: 800; }
 .period-calendar-popover-head button + button { margin-left: 7px; }
 .period-calendar-weekdays, .period-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; text-align: center; }

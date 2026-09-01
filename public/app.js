@@ -62,7 +62,6 @@
   const periodEndInput = $('#period-end-date');
   const periodPreview = $('#period-calendar-preview');
   const periodGrid = $('#period-calendar-grid');
-  const periodMonthLabel = $('#period-calendar-month');
   const periodYearSelect = $('#period-calendar-year');
   const periodPopover = $('#period-calendar-popover');
   const periodStartDisplay = $('#period-start-display');
@@ -125,12 +124,15 @@
   function renderPeriodCalendar() {
     if (!periodGrid) return;
     const y = periodCalendarMonth.getFullYear(); const m = periodCalendarMonth.getMonth();
-    if (periodMonthLabel) periodMonthLabel.textContent = periodCalendarMonth.toLocaleDateString('id-ID', { month: 'long' });
     if (periodYearSelect) {
       const minYear = Math.max(1900, y - 5); const maxYear = Math.min(2100, y + 5);
-      periodYearSelect.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, index) => {
-        const year = minYear + index;
-        return `<option value="${year}"${year === y ? ' selected' : ''}>${year}</option>`;
+      const monthNames = Array.from({ length: 12 }, (_, month) => new Date(2000, month, 1).toLocaleDateString('id-ID', { month: 'long' }));
+      periodYearSelect.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, yearIndex) => {
+        const year = minYear + yearIndex;
+        return monthNames.map((monthName, month) => {
+          const selected = year === y && month === m ? ' selected' : '';
+          return `<option value="${year}-${String(month + 1).padStart(2, '0')}"${selected}>${monthName} ${year}</option>`;
+        }).join('');
       }).join('');
     }
     const firstDay = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate(); const prevDays = new Date(y, m, 0).getDate();
@@ -178,7 +180,10 @@
   });
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-next')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() + 1, 1); renderPeriodCalendar(); });
-  periodYearSelect?.addEventListener('change', () => { periodCalendarMonth = new Date(Number(periodYearSelect.value), periodCalendarMonth.getMonth(), 1); renderPeriodCalendar(); });
+  periodYearSelect?.addEventListener('change', () => {
+    const [year, month] = String(periodYearSelect.value || '').split('-').map(Number);
+    if (year && month) { periodCalendarMonth = new Date(year, month - 1, 1); renderPeriodCalendar(); }
+  });
   periodStartTrigger?.addEventListener('click', () => showPeriodCalendar('start'));
   periodEndTrigger?.addEventListener('click', () => showPeriodCalendar('end'));
   $('#admin-period-control')?.addEventListener('click', () => {
