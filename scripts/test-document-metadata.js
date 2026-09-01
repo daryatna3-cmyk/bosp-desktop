@@ -4,23 +4,34 @@ const path = require('path');
 const { compute } = require('../lib/engine');
 const { viewSheet } = require('../lib/xlsx-ops');
 
-const serverSource = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
-assert.match(serverSource, /sptjm_nomor:\s*String\(payload\.metadata/);
-
 (async () => {
   const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
   const template = path.join(__dirname, '..', 'template', 'Template Kertas Kerja BOSP.xlsx');
   const master = (await viewSheet('DAFTAR SEKOLAH', 1200, null, template)).rows;
-  const withNumber = await compute({ ...fixture.payload, metadata: { sptjm_nomor: '   SP/001/SDN-SIDA/2026  ' } }, master);
-  const get = (sheet, r, c) => withNumber.overrides[sheet] && withNumber.overrides[sheet][`${r}:${c}`];
-  assert.strictEqual(get('SPTJM', 2, 'A'), 'Nomor :  SP/001/SDN-SIDA/2026');
-  assert.match(get('BA REKON', 2, 'A'), /TAHUN 2026/);
-  assert.match(get('LAM BA REKON', 2, 'A'), /Tahun 2026/);
-  assert.match(get('SPTJM', 9, 'A'), /Tahun Anggaran 2026/);
-  assert.match(get('SPTJM', 29, 'G'), /Januari 2026/);
+  const serverSource = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
+  assert.match(serverSource, /document_edits/);
+  assert.doesNotMatch(serverSource, /sptjm_nomor/);
+  const templateData = await viewSheet('BA REKON', 60, null, template);
+  const originalBaText = (templateData.rows.find(row => row.r === 5).cells || []).find(cell => cell.c === 'A').v;
 
-  const withoutNumber = await compute(fixture.payload, master);
-  const getEmpty = (sheet, r, c) => withoutNumber.overrides[sheet] && withoutNumber.overrides[sheet][`${r}:${c}`];
-  assert.strictEqual(getEmpty('SPTJM', 2, 'A'), undefined, 'nomor kosong tidak boleh dibuat otomatis');
-  console.log('Document metadata tests: PASS');
+  const editedText = 'Pada hari ini, Kamis tanggal Sepuluh Bulan April Tahun Dua Ribu Dua Puluh Lima, Kami Pengelola BOS Kabupaten Subang telah melakukan Rekonsiliasi Realisasi BOS Reguler Triwulan I Tahun 2025, kepada:';
+  const result = await compute({ ...fixture.payload, metadata: {
+    document_edits: {
+      'BA REKON!A5': editedText,
+      'SPTJM!A2': 'Nomor : .............................................'
+    }
+  } }, master);
+  const get = (sheet, r, c) => result.overrides[sheet] && result.overrides[sheet][`${r}:${c}`];
+
+  assert.strictEqual(get('BA REKON', 5, 'A'), editedText, 'teks hijau harus mengikuti edit langsung akun sekolah');
+  assert.strictEqual(get('SPTJM', 2, 'A'), 'Nomor :  .............................................', 'baris nomor harus diedit langsung, tanpa nomor otomatis');
+  assert.match(get('BA REKON', 2, 'A'), /TRIWULAN I TAHUN 2026/);
+  assert.match(get('BA REKON', 11, 'A'), /Triwulan I Tahun Anggaran 2026/);
+  assert.match(get('BA REKON', 16, 'B'), /Jumlah Penerimaan Triwulan I/);
+  assert.match(get('LAM BA REKON', 2, 'A'), /Triwulan I Tahun 2026/);
+  assert.match(get('SPTJM', 9, 'A'), /semester I Tahun Anggaran 2026/);
+  assert.match(get('SPTJM', 14, 'B'), /Jumlah Penerimaan Semester I/);
+  assert.strictEqual(String(get('BA REKON', 5, 'A')).includes('2026'), false, 'teks hijau tidak boleh dipaksa mengikuti periode');
+  assert.strictEqual(originalBaText, 'Pada hari ini, Kamis tanggal Sepuluh Bulan April Tahun Dua Ribu Dua Puluh Lima, Kami Pengelola BOS Kabupaten Subang telah melakukan Rekonsiliasi Realisasi BOS Reguler Triwulan I Tahun 2025, kepada:', 'template asli harus tetap persis');
+  console.log('Document metadata and direct edit tests: PASS');
 })().catch(error => { console.error(error.stack || error); process.exit(1); });

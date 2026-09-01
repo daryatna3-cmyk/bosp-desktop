@@ -121,7 +121,7 @@ Urutan berdasarkan dampak: bereskan sinkronisasi dokumen/konfigurasi → tutup t
 ### Tahap B — Tutup temuan fungsional (sebelum kerja fitur baru)
 6. **T8 — tidak diubah:** user mengonfirmasi perbandingan sebelumnya memakai data sinkron lama, sehingga perbedaan antar-role bukan bukti bug pada dataset terbaru. Formula regional tetap dipertahankan.
 7. **T9 — DITUTUP sebagian:** tahun/triwulan/semester BA REKON, LAM BA REKON, dan SPTJM sekarang mengikuti seluruh tanggal transaksi BKU+BHP; nama bulan BA/SPTJM juga diperbaiki. Mapping Kas Tunai/Bank tetap tidak diubah.
-8. **T10 — DITUTUP:** akun sekolah memiliki input manual Nomor Surat SPTJM; nilai disimpan sebagai `metadata.sptjm_nomor` pada dataset Supabase, dipulihkan melalui hydration/riwayat, dan dipakai engine saat render/export. Nomor kosong tidak dibuat otomatis. Persistence diverifikasi ulang dan PASS.
+8. **T10 — DISESUAIKAN:** akun sekolah mengedit langsung area kuning pada baris `SPTJM!A2`; nilai disimpan sebagai `metadata.document_edits` dan dipakai engine saat render/export. Tidak ada kotak input Nomor Surat terpisah.
 9. **T11 — DITUTUP:** semua akses target `row.cells.find(...)` diubah ke `(row.cells || []).find(...)`.
 
 ### Tahap C — Lanjutkan gate produksi (roadmap resmi PROJECT-STATUS-AKTUAL)

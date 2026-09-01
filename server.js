@@ -184,7 +184,7 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
           nama_sekolah: school.nama_sekolah,
           source_files: files,
           rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
-          sptjm_nomor: String(payload.metadata && payload.metadata.sptjm_nomor || '').replace(/\s+/g, ' ').trim().slice(0, 120)
+          document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {}
         }
       });
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
@@ -1672,7 +1672,8 @@ app.post('/api/stage-payload', requireSchoolPayloadSelf, (req, res) => {
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
     const rawMetadata = body.metadata && typeof body.metadata === 'object' ? body.metadata : {};
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...rawMetadata, sptjm_nomor: String(rawMetadata.sptjm_nomor || '').replace(/\s+/g, ' ').trim().slice(0, 120) } };
+    const documentEdits = rawMetadata.document_edits && typeof rawMetadata.document_edits === 'object' ? rawMetadata.document_edits : {};
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...rawMetadata, document_edits: documentEdits } };
     payload.periode = payloadPeriod(payload);
     if (!setPayloadEntry(npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) })) {
       return res.status(422).json({ error: 'Payload staging tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
@@ -1693,7 +1694,8 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     if (!bodyNpsn) return res.status(403).json({ error: 'NPSN scope wajib pada payload sekolah.', code: 'SCHOOL_SCOPE_REQUIRED' });
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
     const rawRekapEdits = body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {};
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: rawRekapEdits, sptjm_nomor: String(body.sptjmNomor || '').replace(/\s+/g, ' ').trim().slice(0, 120) } };
+    const documentEdits = body.documentEdits && typeof body.documentEdits === 'object' ? body.documentEdits : {};
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: rawRekapEdits, document_edits: documentEdits } };
     payload.periode = payloadPeriod(payload);
     const school = await getSchoolByNpsn(npsn);
     const activePeriod = await activePeriodForSchool(school);

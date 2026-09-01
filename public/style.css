@@ -307,13 +307,6 @@ body {
 #editor-regional-school-select { min-width: 300px; max-width: 420px; }
 .page-head h2 { font-size: 22px; font-weight: 800; color: #10234a; letter-spacing: -.02em; }
 .period { font-size: 13px; color: var(--muted); margin-top: 3px; }
-.sptjm-number-control { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; margin-top: 8px; color: var(--muted); font-size: 11px; }
-.sptjm-number-control label { color: var(--text); font-weight: 800; }
-.sptjm-number-control input { min-width: 260px; max-width: 420px; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; color: var(--text); font-size: 12px; }
-.sptjm-number-control input:focus { border-color: var(--blue-to); box-shadow: 0 0 0 3px rgba(49,130,206,.15); outline: none; }
-.sptjm-number-control span { flex-basis: 100%; }
-.sptjm-number-control.hidden { display: none; }
-body[data-theme="dark"] .sptjm-number-control input { background: #172033; color: #e2e8f0; border-color: #40516d; }
 
 /* Viewer: pencarian REKAP TRIWULAN berada di sisi kanan judul tanpa mengubah layout umum. */
 .viewer-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
@@ -911,6 +904,8 @@ td.act { text-align: center; white-space: nowrap; }
 }
 .doc-subtitle { text-align: center; font-size: 13.5px; font-weight: 600; margin-bottom: 18px; }
 .doc-nomor { text-align: center; margin-bottom: 16px; font-size: 13px; }
+.doc-editable-para[contenteditable="true"], .doc-editable-number[contenteditable="true"] { outline: 2px dashed rgba(234, 179, 8, .55); outline-offset: 3px; cursor: text; }
+.doc-editable-para[contenteditable="true"]:focus, .doc-editable-number[contenteditable="true"]:focus { outline-color: #ca8a04; background: rgba(254, 240, 138, .22); }
 .doc-para { text-align: justify; margin: 10px 0; font-size: 13px; }
 .doc-info { display: flex; gap: 8px; margin: 3px 0; font-size: 13px; }
 .di-label { min-width: 190px; font-weight: 600; }

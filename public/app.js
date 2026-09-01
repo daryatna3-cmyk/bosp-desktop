@@ -27,6 +27,7 @@
     viewMax: 200,
     viewModule: null,
     viewEdits: {},
+    documentEdits: {},
     regionalSchools: [],
     regionalSyncedSchools: [],
     regionalSelectedNpsn: null,
@@ -102,11 +103,11 @@
       state.historyGroupId = groupId;
       state.historyGroupPayload = data;
       state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode };
-      if (data.metadata && data.metadata.sptjm_nomor !== undefined) state.meta.sptjmNomor = String(data.metadata.sptjm_nomor || '');
+      if (data.metadata && data.metadata.document_edits && typeof data.metadata.document_edits === 'object') state.documentEdits = { ...data.metadata.document_edits, ...state.documentEdits };
       state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
       if (schoolViewer) {
-        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp,         metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN, sptjm_nomor: state.meta.sptjmNomor || '' } }) });
+        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp,         metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN, document_edits: state.documentEdits } }) });
         const stageData = await stageRes.json().catch(() => ({}));
         if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
       }
@@ -164,7 +165,7 @@
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {}, sptjmNomor: state.meta.sptjmNomor || '' };
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {}, documentEdits: state.documentEdits || {} };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
@@ -193,8 +194,9 @@
         arkasMeta: state.arkasMeta,
         arkasFile: state.arkasFile,
         current: state.current,
-        viewEdits: state.viewEdits,
-        regionalStaged: state.regionalStaged
+         viewEdits: state.viewEdits,
+         documentEdits: state.documentEdits,
+         regionalStaged: state.regionalStaged
       }));
     } catch (e) {
       // Penyimpanan lokal hanyalah fallback kenyamanan; jangan mengganggu alur utama.
@@ -217,6 +219,7 @@
        state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
        state.arkasFile = saved.arkasFile || null;
        state.viewEdits = saved.viewEdits && typeof saved.viewEdits === 'object' ? saved.viewEdits : {};
+       state.documentEdits = saved.documentEdits && typeof saved.documentEdits === 'object' ? saved.documentEdits : {};
        state.regionalStaged = Array.isArray(saved.regionalStaged) ? saved.regionalStaged : [];
        state.current = ['bku', 'bhp', 'arkas'].includes(saved.current) ? saved.current : 'bku';
       restoreNotice = state.bku.length > 0 || state.bhp.length > 0 || state.arkas.length > 0;
@@ -249,8 +252,8 @@
         state.uploadStatus.arkas = 'success';
       }
       state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn };
-      const datasetMetadata = data.datasets && data.datasets.find(d => d.metadata && d.metadata.sptjm_nomor)?.metadata;
-      if (datasetMetadata && datasetMetadata.sptjm_nomor !== undefined) state.meta.sptjmNomor = String(datasetMetadata.sptjm_nomor || '');
+      const datasetMetadata = data.datasets && data.datasets.find(d => d.metadata && d.metadata.document_edits)?.metadata;
+      if (datasetMetadata && datasetMetadata.document_edits && typeof datasetMetadata.document_edits === 'object') state.documentEdits = { ...datasetMetadata.document_edits, ...state.documentEdits };
       const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
       if (files.length) {
         if (!state.files.bku) state.files.bku = files[0];
@@ -1159,7 +1162,7 @@
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
       await fetch('/api/stage-payload', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } })
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { document_edits: state.documentEdits } })
       });
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
@@ -1239,30 +1242,6 @@
     }
   }
 
-  function syncSptjmNumberControl() {
-    const control = $('#sptjm-number-control');
-    const input = $('#sptjm-number');
-    const school = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
-    if (!control || !input) return;
-    control.classList.toggle('hidden', !school);
-    if (document.activeElement !== input) input.value = String(state.meta.sptjmNomor || '');
-    if (!input.dataset.bound) {
-      input.dataset.bound = '1';
-      input.addEventListener('input', () => {
-        state.meta.sptjmNomor = input.value.replace(/\s+/g, ' ').trim().slice(0, 120);
-        persistWorkbook();
-      });
-      input.addEventListener('blur', () => {
-        if (!state.bku.length && !state.bhp.length) return;
-        fetch('/api/stage-payload', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, sptjm_nomor: state.meta.sptjmNomor || '' } })
-        }).catch(() => {});
-      });
-    }
-  }
-
   function renderEditor() {
     applyAccountRegionMeta();
     if (state.current === 'arkas') {
@@ -1292,7 +1271,6 @@
     $('#si-kabupaten').textContent = state.meta.kabupaten || (state.currentUser && state.currentUser.kabupaten) || 'Subang';
     $('#si-provinsi').textContent = state.meta.provinsi || (state.currentUser && state.currentUser.provinsi) || 'Jawa Barat';
     $('#si-sumber').textContent = state.current === 'arkas' ? (state.meta.triwulan || 'I, II, III dan IV') : (state.meta.sumberDana || '-');
-    syncSptjmNumberControl();
     $('#school-info .si-item:nth-child(3) .si-label').textContent = state.current === 'arkas' ? 'ALAMAT' : 'DESA/KECAMATAN';
     $('#school-info .si-item:nth-child(6) .si-label').textContent = state.current === 'arkas' ? 'TRIWULAN' : 'SUMBER DANA';
 
@@ -1573,7 +1551,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp), metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } });
+    return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp), metadata: { document_edits: state.documentEdits || {} } });
   }
   function payloadArkas() {
     const clean = state.arkas.map(r => {
@@ -1589,7 +1567,7 @@
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
     });
-    const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp), metadata: { sptjm_nomor: state.meta.sptjmNomor || '' } };
+    const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp), metadata: { document_edits: state.documentEdits || {} } };
     const periode = computePeriode(state.bku);
     if (periode) p.periode = periode;
     return JSON.stringify(p);
@@ -2334,6 +2312,41 @@
     const cell = (row.cells || []).find(x => x.c === c);
     return cell && cell.v !== null && cell.v !== undefined ? String(cell.v) : '';
   }
+  function documentEditorEnabled() {
+    return Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
+  }
+  function documentEditValue(key, fallback) {
+    return Object.prototype.hasOwnProperty.call(state.documentEdits || {}, key)
+      ? String(state.documentEdits[key] || '')
+      : String(fallback || '');
+  }
+  function documentEditAttr(key) {
+    return documentEditorEnabled()
+      ? ' data-document-edit="' + escAttr(key) + '" contenteditable="true" spellcheck="false"'
+      : '';
+  }
+  function bindDocumentEdits(root) {
+    if (!documentEditorEnabled()) return;
+    root.querySelectorAll('[data-document-edit]').forEach(el => {
+      const key = el.dataset.documentEdit;
+      el.addEventListener('input', () => {
+        state.documentEdits[key] = el.textContent;
+        persistWorkbook();
+      });
+      el.addEventListener('blur', () => {
+        if (!state.bku.length && !state.bhp.length) return;
+        fetch('/api/stage-payload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
+            bku: state.bku, bhp: state.bhp,
+            metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits }
+          })
+        }).catch(() => {});
+      });
+    });
+  }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function fmtRupiah(v) {
     const s = String(v == null ? '' : v).trim();
@@ -2405,7 +2418,7 @@
     const h = [];
     h.push('<div class="doc-title">' + esc(docVal(data, 1, 'A')) + '</div>');
     h.push('<div class="doc-subtitle">' + esc(docVal(data, 2, 'A')) + '</div>');
-    h.push('<p class="doc-para">' + esc(norm(docVal(data, 5, 'A'))) + '</p>');
+    h.push('<p class="doc-para doc-editable-para"' + documentEditAttr('BA REKON!A5') + '>' + esc(documentEditValue('BA REKON!A5', norm(docVal(data, 5, 'A')))) + '</p>');
     h.push(docInfoHtml(data, 7));
     h.push(docInfoHtml(data, 8));
     h.push(docInfoHtml(data, 9));
@@ -2415,6 +2428,7 @@
     h.push(docSign2Html(data, 30, 36, 37));
     el.innerHTML = h.join('');
     wrap.appendChild(el);
+    bindDocumentEdits(el);
   }
 
   function renderSptjm(wrap, data) {
@@ -2422,7 +2436,7 @@
     el.className = 'doc-sheet';
     const h = [];
     h.push('<div class="doc-title">' + esc(docVal(data, 1, 'A')) + '</div>');
-    h.push('<div class="doc-nomor">' + esc(norm(docVal(data, 2, 'A'))) + '</div>');
+    h.push('<div class="doc-nomor doc-editable-number"' + documentEditAttr('SPTJM!A2') + '>' + esc(documentEditValue('SPTJM!A2', norm(docVal(data, 2, 'A')))) + '</div>');
     h.push(docInfoHtml(data, 4));
     h.push(docInfoHtml(data, 5));
     h.push(docInfoHtml(data, 6));
@@ -2440,6 +2454,7 @@
       '<div class="doc-sign-name doc-sign-underlined">' + esc(name) + '</div><div class="doc-sign-nip">' + esc(nip) + '</div></div>');
     el.innerHTML = h.join('');
     wrap.appendChild(el);
+    bindDocumentEdits(el);
   }
 
   function renderLam(wrap, data) {
