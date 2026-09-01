@@ -19,7 +19,9 @@ check(['01-01-2026', '30-06-2026'], { tahun: 2026, triwulan: ['I', 'II'], semest
 check(['01-07-2026', '30-12-2026'], { tahun: 2026, triwulan: ['III', 'IV'], semester: ['II'], periodKind: 'SEMESTER', periodLabel: 'Semester II 2026' });
 check(['01-01-2026', '01-04-2026', '01-07-2026', '01-10-2026', '30-12-2026'], { tahun: 2026, triwulan: ['I', 'II', 'III', 'IV'], semester: ['I', 'II'], periodKind: 'TAHUN', periodLabel: 'Tahun Anggaran 2026' });
 
+const bkuOnly = resolver.resolve({ bku: [row('01-01-2026')], bhp: [] });
 const bhpMixed = resolver.resolve({ bku: [row('01-01-2026')], bhp: [row('30-06-2026')] });
+assert.deepStrictEqual(bkuOnly.triwulan, ['I']);
 assert.deepStrictEqual(bhpMixed.triwulan, ['I', 'II']);
 assert.strictEqual(bhpMixed.periodLabel, 'Semester I 2026');
 
