@@ -950,6 +950,9 @@ async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = 
     error.status = 428; error.code = 'ACTIVE_PERIOD_NOT_CONFIGURED'; throw error;
   }
   const payload = await getSchoolTransactionPayload({ school, periode: period });
+  payload.adminPeriod = period;
+  const scopedAdminPeriod = await activePeriodForSchool(school);
+  if (scopedAdminPeriod && scopedAdminPeriod.tanggal_mulai && scopedAdminPeriod.tanggal_akhir) payload.adminPeriod = scopedAdminPeriod;
   payload.meta = {
     ...payload.meta,
     npsn: school.npsn,
@@ -1162,10 +1165,21 @@ app.post('/api/admin/active-period', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     if (!['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN'].includes(req.currentUser.role)) return res.status(403).json({ error: 'Role tidak boleh mengatur periode.', code: 'ROLE_FORBIDDEN' });
-    const periodId = String(req.body && req.body.periodeId || '').trim();
-    if (!periodId) return res.status(422).json({ error: 'Periode wajib dipilih.', code: 'PERIOD_REQUIRED' });
-    const saved = await setActiveAdminPeriod({ kecamatanId: req.currentUser.role === 'ADMIN_KECAMATAN' ? req.currentUser.kecamatanId : null, kabupatenId: req.currentUser.role === 'ADMIN_KABUPATEN' ? req.currentUser.kabupatenId : null, periodeId: periodId, userId: req.currentUser.id });
-    res.json({ ok: true, active: saved.period });
+    let periodId = String(req.body && req.body.periodeId || '').trim();
+    const tanggalMulai = String(req.body && req.body.tanggalMulai || '').trim();
+    const tanggalAkhir = String(req.body && req.body.tanggalAkhir || '').trim();
+    if (!periodId && tanggalMulai && tanggalAkhir) {
+      const start = new Date(tanggalMulai + 'T00:00:00');
+      const end = new Date(tanggalAkhir + 'T00:00:00');
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) return res.status(422).json({ error: 'Rentang tanggal periode tidak valid.', code: 'PERIOD_DATE_RANGE_INVALID' });
+      const semester = start.getMonth() < 6 ? 1 : 2;
+      const year = start.getFullYear();
+      const period = await getOrCreatePeriod({ tahunAnggaran: year, semester, namaPeriode: `Periode ${tanggalMulai} s/d ${tanggalAkhir}` });
+      periodId = period && period.id;
+    }
+    if (!periodId) return res.status(422).json({ error: 'Periode atau rentang tanggal wajib dipilih.', code: 'PERIOD_REQUIRED' });
+    const saved = await setActiveAdminPeriod({ kecamatanId: req.currentUser.role === 'ADMIN_KECAMATAN' ? req.currentUser.kecamatanId : null, kabupatenId: req.currentUser.role === 'ADMIN_KABUPATEN' ? req.currentUser.kabupatenId : null, periodeId: periodId, tanggalMulai, tanggalAkhir, userId: req.currentUser.id });
+    res.json({ ok: true, active: { ...saved.period, tanggal_mulai: tanggalMulai || null, tanggal_akhir: tanggalAkhir || null } });
   } catch (e) {
     console.error('[admin/active-period]', e.message);
     const code = e.message === 'PERIOD_NOT_FOUND' ? 'PERIOD_NOT_FOUND' : (e.message || 'ACTIVE_PERIOD_SAVE_FAILED');
@@ -1802,6 +1816,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     let allowedNpsns = null;
     let regionalSchools = [];
     let regionalPayloads = [];
+    let regionalActivePeriod = null;
     if (regionalViewer) {
       // Semua endpoint regional memakai allowlist master Supabase, termasuk RO dan dokumen.
       const scope = req.currentUser.role === 'ADMIN_KECAMATAN'
@@ -1813,6 +1828,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       regionalSchools = schools;
       if (supabaseConfigured()) {
         const activePeriod = await activePeriodForAdmin(req.currentUser);
+        regionalActivePeriod = activePeriod;
         const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
         regionalPayloads = storedPayloads;
         for (const stored of storedPayloads) {
@@ -1821,6 +1837,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           setPayloadEntry(school.npsn, {
             meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' },
             metadata: stored.metadata || {},
+            adminPeriod: activePeriod || null,
             periode: `${stored.year}-S${stored.semester}`,
             bku: stored.bku || [], bhp: stored.bhp || []
           }, { published: true, owner: payloadOwnerKey(req) });
@@ -1914,6 +1931,11 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
       }
     }
+    if (schoolViewer && isRegionalSingleSchoolSheet && npsn && supabaseConfigured()) {
+      const school = await getSchoolByNpsn(npsn);
+      const activeDocumentPeriod = await activePeriodForSchool(school);
+      if (activeEntry && activeDocumentPeriod) activeEntry.payload = { ...activeEntry.payload, adminPeriod: activeDocumentPeriod };
+    }
     const hasSchoolPayload = Boolean(activeEntry && (activeEntry.published || (schoolViewer && activeEntry.localOnly)));
     const hasRegionalPayload = regionalViewer && regionalPayloadByNpsn.size > 0;
     const selectedRegionalEntry = regionalViewer && npsn
@@ -1934,7 +1956,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         if (isRegionalSchoolSheet && npsn && regionalPayloadByNpsn.has(String(npsn))) {
           const stored = regionalPayloadByNpsn.get(String(npsn));
           const school = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
+          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
           if (sheetUpper === 'BKU' || sheetUpper === 'BHP') applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school, payload: selectedPayload }]);
           else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computeEngine(selectedPayload, ds.rows || []) }]);
           else if (sheetUpper === 'RO') {
@@ -1964,7 +1986,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           return {
             npsn: schoolNpsn,
             school,
-            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
+            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
           };
         });
         entries.sort((a, b) => String(a.school && a.school.nama_sekolah || '').localeCompare(String(b.school && b.school.nama_sekolah || ''), 'id-ID'));

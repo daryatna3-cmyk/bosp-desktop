@@ -56,15 +56,43 @@
   let syncTimer = null;
   let themeMediaQuery = null;
 
-  $('#admin-period-select')?.addEventListener('change', async e => {
-    const periodeId = String(e.target.value || '').trim();
-    if (!periodeId) return;
+  const periodCalendarModal = $('#period-calendar-modal');
+  const periodStartInput = $('#period-start-date');
+  const periodEndInput = $('#period-end-date');
+  const periodPreview = $('#period-calendar-preview');
+  function periodCalendarLabel(period) {
+    return period && (period.nama_periode || (period.tahun_anggaran + ' Semester ' + period.semester)) || 'Periode';
+  }
+  function updatePeriodCalendarPreview() {
+    if (!periodPreview) return;
+    const start = periodStartInput?.value || '';
+    const end = periodEndInput?.value || '';
+    periodPreview.textContent = start && end ? `Periode dipilih: ${start} s/d ${end}` : 'Pilih rentang tanggal.';
+  }
+  $('#admin-period-control')?.addEventListener('click', () => {
+    const active = state.activeAdminPeriod || {};
+    periodStartInput.value = active.tanggal_mulai || '';
+    periodEndInput.value = active.tanggal_akhir || '';
+    updatePeriodCalendarPreview();
+    periodCalendarModal?.classList.remove('hidden');
+  });
+  $('#period-calendar-close')?.addEventListener('click', () => periodCalendarModal?.classList.add('hidden'));
+  periodCalendarModal?.addEventListener('click', e => { if (e.target === periodCalendarModal) periodCalendarModal.classList.add('hidden'); });
+  periodStartInput?.addEventListener('change', updatePeriodCalendarPreview);
+  periodEndInput?.addEventListener('change', updatePeriodCalendarPreview);
+  $('#period-calendar-save')?.addEventListener('click', async () => {
+    const start = periodStartInput?.value || '';
+    const end = periodEndInput?.value || '';
+    if (!start || !end || start > end) return toast('Tanggal mulai dan akhir periode harus valid.', true);
     try {
-      const res = await fetch('/api/admin/active-period', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ periodeId }) });
+      const res = await fetch('/api/admin/active-period', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tanggalMulai: start, tanggalAkhir: end }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Periode aktif gagal disimpan');
       state.activeAdminPeriod = data.active || null;
+      $('#admin-period-label').textContent = periodCalendarLabel(state.activeAdminPeriod);
+      periodCalendarModal?.classList.add('hidden');
       toast('Periode aktif admin disimpan');
+      if (DOC_SHEETS.has(SHEET_MODULES[state.viewModule]?.sheet)) loadSheetView();
     } catch (e) { toast(e.message, true); }
   });
   $('#btn-sync')?.addEventListener('click', () => { syncPayload().catch(() => {}); });
@@ -141,11 +169,8 @@
       if (!res.ok) throw new Error(data.error || 'Periode admin gagal dimuat');
       state.adminPeriods = Array.isArray(data.periods) ? data.periods : [];
       state.activeAdminPeriod = data.active || null;
-      const select = $('#admin-period-select');
-      if (select) {
-        select.innerHTML = '<option value="">Pilih periode</option>' + state.adminPeriods.map(p => '<option value="' + escAttr(p.id) + '">' + esc(p.nama_periode || (p.tahun_anggaran + ' Semester ' + p.semester)) + '</option>').join('');
-        select.value = state.activeAdminPeriod ? state.activeAdminPeriod.id : '';
-      }
+      const periodLabel = $('#admin-period-label');
+      if (periodLabel) periodLabel.textContent = periodCalendarLabel(state.activeAdminPeriod);
     } catch (e) { toast('Periode admin gagal dimuat: ' + e.message, true); }
   }
 
