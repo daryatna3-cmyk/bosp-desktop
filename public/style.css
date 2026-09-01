@@ -184,7 +184,16 @@ body {
 .period-calendar-popover.hidden { display: none; }
 .period-calendar-popover-head, .period-calendar-popover-foot { display: flex; align-items: center; justify-content: space-between; }
 .period-calendar-heading { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
-.period-calendar-year { width: 142px; border: 1px solid #dbe4f0; border-radius: 7px; background: #fff; color: #172554; font-size: 13px; font-weight: 800; padding: 4px 5px; }
+.period-calendar-picker { display: inline-flex; align-items: center; gap: 4px; border: 0; background: transparent; color: #172554; font-size: 16px; font-weight: 800; padding: 4px 6px; cursor: pointer; }
+.period-calendar-picker-chevron { font-size: 14px; color: #334155; }
+.period-calendar-picker-menu { position: absolute; z-index: 20; top: 42px; left: 12px; width: 190px; max-height: 270px; overflow-y: auto; padding: 6px 7px; border: 1px solid #b9c4d3; border-radius: 5px; background: linear-gradient(145deg,#fff,#eef3f9); box-shadow: 6px 7px 0 rgba(15,42,76,.18), 0 14px 28px rgba(15,42,76,.28), inset 0 1px 0 rgba(255,255,255,.9); }
+.period-calendar-picker-menu.hidden { display: none; }
+.period-calendar-picker-current-year { padding: 6px 8px; color: #172554; font-size: 13px; font-weight: 800; background: #e9edf3; border-bottom: 1px solid #d8e0eb; }
+.period-calendar-picker-months { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 5px 0; }
+.period-calendar-picker-months button, .period-calendar-picker-years button { border: 0; background: transparent; color: #1e293b; padding: 6px 4px; font-size: 12px; cursor: pointer; }
+.period-calendar-picker-months button:hover, .period-calendar-picker-years button:hover { background: #dbeafe; }
+.period-calendar-picker-months button.selected, .period-calendar-picker-years button.selected { color: #fff; background: linear-gradient(180deg,#3988f4,#125bd3); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(15,42,76,.25); }
+.period-calendar-picker-years { display: grid; gap: 1px; padding-top: 3px; border-top: 1px solid #d5dee9; }
 .period-calendar-popover-head button, .period-calendar-popover-foot button { border: 0; background: #fff; color: #1e3a8a; border-radius: 10px; padding: 9px 11px; box-shadow: 0 5px 12px rgba(15,42,76,.10); cursor: pointer; font-weight: 800; }
 .period-calendar-popover-head button + button { margin-left: 7px; }
 .period-calendar-weekdays, .period-calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; text-align: center; }

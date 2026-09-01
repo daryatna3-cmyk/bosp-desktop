@@ -62,7 +62,12 @@
   const periodEndInput = $('#period-end-date');
   const periodPreview = $('#period-calendar-preview');
   const periodGrid = $('#period-calendar-grid');
-  const periodYearSelect = $('#period-calendar-year');
+  const periodPickerToggle = $('#period-calendar-picker-toggle');
+  const periodPickerMenu = $('#period-calendar-picker-menu');
+  const periodPickerLabel = $('#period-calendar-picker-label');
+  const periodPickerCurrentYear = $('#period-calendar-picker-current-year');
+  const periodPickerMonths = $('#period-calendar-picker-months');
+  const periodPickerYears = $('#period-calendar-picker-years');
   const periodPopover = $('#period-calendar-popover');
   const periodStartDisplay = $('#period-start-display');
   const periodEndDisplay = $('#period-end-display');
@@ -124,16 +129,15 @@
   function renderPeriodCalendar() {
     if (!periodGrid) return;
     const y = periodCalendarMonth.getFullYear(); const m = periodCalendarMonth.getMonth();
-    if (periodYearSelect) {
+    const monthNames = Array.from({ length: 12 }, (_, month) => new Date(2000, month, 1).toLocaleDateString('id-ID', { month: 'short' }));
+    if (periodPickerLabel) periodPickerLabel.textContent = `${new Date(y, m, 1).toLocaleDateString('id-ID', { month: 'long' })} ${y}`;
+    if (periodPickerCurrentYear) periodPickerCurrentYear.textContent = String(y);
+    if (periodPickerMonths) {
+      periodPickerMonths.innerHTML = monthNames.map((monthName, month) => `<button type="button" class="${month === m ? 'selected' : ''}" data-period-picker-month="${month}">${monthName}</button>`).join('');
+    }
+    if (periodPickerYears) {
       const minYear = Math.max(1900, y - 5); const maxYear = Math.min(2100, y + 5);
-      const monthNames = Array.from({ length: 12 }, (_, month) => new Date(2000, month, 1).toLocaleDateString('id-ID', { month: 'long' }));
-      periodYearSelect.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, yearIndex) => {
-        const year = minYear + yearIndex;
-        return monthNames.map((monthName, month) => {
-          const selected = year === y && month === m ? ' selected' : '';
-          return `<option value="${year}-${String(month + 1).padStart(2, '0')}"${selected}>${monthName} ${year}</option>`;
-        }).join('');
-      }).join('');
+      periodPickerYears.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, index) => { const year = minYear + index; return `<button type="button" class="${year === y ? 'selected' : ''}" data-period-picker-year="${year}">${year}</button>`; }).join('');
     }
     const firstDay = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate(); const prevDays = new Date(y, m, 0).getDate();
     const start = periodStartInput?.value || ''; const end = periodEndInput?.value || '';
@@ -180,9 +184,17 @@
   });
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-next')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() + 1, 1); renderPeriodCalendar(); });
-  periodYearSelect?.addEventListener('change', () => {
-    const [year, month] = String(periodYearSelect.value || '').split('-').map(Number);
-    if (year && month) { periodCalendarMonth = new Date(year, month - 1, 1); renderPeriodCalendar(); }
+  periodPickerToggle?.addEventListener('click', () => {
+    const open = periodPickerMenu?.classList.toggle('hidden') === false;
+    periodPickerToggle.setAttribute('aria-expanded', String(open));
+    renderPeriodCalendar();
+  });
+  periodPickerMenu?.addEventListener('click', e => {
+    const monthButton = e.target.closest('[data-period-picker-month]');
+    const yearButton = e.target.closest('[data-period-picker-year]');
+    if (monthButton) periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), Number(monthButton.dataset.periodPickerMonth), 1);
+    if (yearButton) periodCalendarMonth = new Date(Number(yearButton.dataset.periodPickerYear), periodCalendarMonth.getMonth(), 1);
+    if (monthButton || yearButton) { periodPickerMenu.classList.add('hidden'); periodPickerToggle?.setAttribute('aria-expanded', 'false'); renderPeriodCalendar(); }
   });
   periodStartTrigger?.addEventListener('click', () => showPeriodCalendar('start'));
   periodEndTrigger?.addEventListener('click', () => showPeriodCalendar('end'));

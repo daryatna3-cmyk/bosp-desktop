@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERTAS KERJA BOSP 2026</title>
-  <link rel="stylesheet" href="style.css?v=55" />
+  <link rel="stylesheet" href="style.css?v=56" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
 <body>
@@ -414,7 +414,7 @@
           </div>
         </div>
         <div class="period-calendar-popover hidden" id="period-calendar-popover">
-          <div class="period-calendar-popover-head"><div class="period-calendar-heading"><select id="period-calendar-year" class="period-calendar-year" aria-label="Pilih bulan dan tahun"></select></div><div><button id="period-calendar-prev" type="button" aria-label="Bulan sebelumnya">↑</button><button id="period-calendar-next" type="button" aria-label="Bulan berikutnya">↓</button></div></div>
+          <div class="period-calendar-popover-head"><div class="period-calendar-heading"><button id="period-calendar-picker-toggle" class="period-calendar-picker" type="button" aria-expanded="false" aria-controls="period-calendar-picker-menu"><span id="period-calendar-picker-label">September 2026</span><span class="period-calendar-picker-chevron">⌄</span></button><div id="period-calendar-picker-menu" class="period-calendar-picker-menu hidden"><div id="period-calendar-picker-current-year" class="period-calendar-picker-current-year">2026</div><div id="period-calendar-picker-months" class="period-calendar-picker-months"></div><div id="period-calendar-picker-years" class="period-calendar-picker-years"></div></div></div><div><button id="period-calendar-prev" type="button" aria-label="Bulan sebelumnya">↑</button><button id="period-calendar-next" type="button" aria-label="Bulan berikutnya">↓</button></div></div>
           <div class="period-calendar-weekdays"><span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span></div>
           <div class="period-calendar-grid" id="period-calendar-grid"></div>
         </div>
@@ -641,7 +641,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=55"></script>
+  <script src="app.js?v=56"></script>
 </body>
 </html>
 
