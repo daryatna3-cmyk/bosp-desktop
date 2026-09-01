@@ -6,22 +6,22 @@
 
 ---
 
-# STATUS SEKARANG — 2026-08-30
+# STATUS SEKARANG — 2026-09-01
 
 ## Ringkasan posisi
 
 Project berada pada **pilot regional aktif** dan **belum public-ready**.
 
-Fitur regional utama sudah committed, test lokal lulus, dan sebagian status/schema/data workflow sudah diverifikasi di Supabase live. Sisa pekerjaan bukan membangun ulang Fase 3A/3B, authorization, regression regional, atau workflow dasar, melainkan menyelesaikan cutover DB-first dan lapisan production-readiness.
+Fitur regional utama sudah committed, test lokal lulus, dan berdasarkan laporan uji terbaru user: smoke test Excel, E2E sekolah, E2E folder riwayat, Forward Kecamatan, serta Lock/validasi Kabupaten sudah OK. Sisa gate yang masih terbuka adalah backup/restore staging, RLS dan akses silang, session persistence, serta deployment production.
 
 ### Status bukti terbaru
 
 ```text
 Branch                 : master
-HEAD                   : e902746 test: add offline golden regression baseline
-Tracked source sebelum pembaruan dokumen : CLEAN
-Dokumen status saat ini                    : diperbarui pada working tree
-Supabase live                             : terhubung dan read-only probe PASS
+HEAD                   : ecc45ff fix: allow regional history group viewing
+Tracked source         : CLEAN
+Status E2E terbaru     : OK berdasarkan laporan uji user
+Supabase live          : status/schema sebelumnya read-only probe PASS
 Active period live     : 2026 Semester 1
 School master live     : 1.058 sekolah
 URL lokal              : http://localhost:3000
@@ -33,16 +33,16 @@ Working tree tracked bersih. Workspace masih memiliki artefak untracked seperti 
 
 ### Git dan source
 
-- HEAD `e902746` sudah memuat Golden Test formal.
+- HEAD `ecc45ff` memuat grouped history regional dan perbaikan akses detail folder admin.
+- Golden Test formal tetap tersedia dan PASS.
 - File migration, test regional, dan golden harness sudah committed.
-- `lib/engine.js` tidak berubah pada commit Golden.
-- `git diff` tracked kosong sebelum perubahan dokumen status ini.
+- `git diff` source tracked kosong sebelum perubahan dokumentasi status ini.
 
 Commit rujukan:
 
-- `2a34aee restore: pulihkan pekerjaan Fase 3B yang ter-revert oleh git restore + perbaiki nomor urut regional`
-- `2b99d57 fix regional recap sync calculations`
-- `e902746 test: add offline golden regression baseline`
+- `f3de5fe feat: group history by period and region`
+- `bd790ec fix: preserve school derived data across tabs`
+- `ecc45ff fix: allow regional history group viewing`
 
 ### Test lokal yang dijalankan pada HEAD sekarang
 
@@ -133,12 +133,12 @@ Aturan yang sudah dikunci:
 | Fase 2A — Authorization firewall | **Committed + Local verified** | Guard role/scope utama dan 13 route teruji. RLS, audit matriks live yang menyeluruh, dan hardening produksi masih terbuka. |
 | Fase 2B — Isolasi runtime | **Local verified untuk pilot** | `test-isolation` PASS dan payload terisolasi per sekolah/periode/owner. Session masih Map in-memory; sebagian state browser/runtime masih transisi. |
 | Fase 3A — Model periode/dataset | **Committed + Local verified + Live schema/data verified** | Resolver, contract, adapter, SQL, active-period table, periode live 2026-S1, dan test tersedia. Full CRUD E2E live belum dijadikan bukti release. |
-| Fase 3B — Persistence BKU/BHP | **Committed + Local verified + Live data verified** | RPC replace atomik, sync, multi-file regional, editor dataset, query regional, dan jalur download bertahap tersedia. DB-first penuh untuk edit manual, viewer setelah restart, payload runtime, dan export scoped masih terbuka. |
+| Fase 3B — Persistence BKU/BHP | **Committed + Local verified + E2E user-reported** | RPC replace atomik, sync, multi-file regional, editor dataset, query regional, hydration, dan jalur download tersedia. User melaporkan E2E sekolah BKU/BHP dan folder riwayat OK; cakupan live produksi penuh tetap mengikuti bukti audit dan gate keamanan. |
 | Fase 3C — Golden test engine | **Committed + Local verified** | Golden harness offline tersedia di `scripts/test-golden.js`, fixture/expected baseline 2026 tersedia di `golden/`, comparator menormalisasi nilai dan melaporkan diff per sheet/cell. `npm run test-golden` PASS (52 cell + 12 info fields). |
-| Jalur download A–C | **Committed + Local/XML verified** | Metadata fixed-cell, export PAJAK dari engine, dan penghapusan stale `calcChain` pada hasil export sudah committed di `de7af0e`, `0a3bf21`, `4ae7e18`. Test metadata/PAJAK/XML/Golden PASS. Excel desktop belum diuji otomatis di environment ini. |
-| Fase 4 — Workflow Kecamatan/Kabupaten | **Committed + Local verified + Live schema/data verified** | `SYNCED → FORWARDED → VERIFIED/LOCKED`, endpoint forward/validate, active period, kolom forward, dan dataset live tersedia. Controlled E2E upload → forward → validate masih perlu dijalankan sebagai bukti release, bukan pembangunan ulang. |
-| Fase 5 — Audit, backup, hardening | **Fondasi sebagian** | `audit_log`, helper, snapshot manual, scrypt, upload limit, dan guard tersedia. Wiring audit menyeluruh, restore test, session persistence, RLS, rate limit, headers, dan signature check masih terbuka. |
-| Fase 6 — Public release | **Belum dimulai** | Staging/production deployment, HTTPS, env production, monitoring, rollback, SOP, dan soft launch belum dilakukan. |
+| Jalur download A–C | **Committed + E2E user-reported** | Metadata fixed-cell, export PAJAK dari engine, dan penghapusan stale `calcChain` pada hasil export sudah committed. User melaporkan Excel desktop smoke test OK; bukti ini dicatat sebagai user-reported, bukan re-run independen pada audit ini. |
+| Fase 4 — Workflow Kecamatan/Kabupaten | **Committed + E2E user-reported** | `SYNCED → FORWARDED → VERIFIED/LOCKED`, endpoint forward/validate, active period, kolom forward, dan dataset live tersedia. User melaporkan Forward Kecamatan dan Lock/validasi Kabupaten OK; bukti ini dicatat sebagai user-reported. |
+| Fase 5 — Audit, backup, hardening | **Fondasi sebagian; gate OPEN** | `audit_log`, helper, snapshot manual, scrypt, upload limit, rate limit, headers, dan guard tersedia. Backup/restore staging, RLS/akses silang, dan session persistence masih OPEN. |
+| Fase 6 — Public release | **Belum dimulai; gate OPEN** | Deployment production, HTTPS, env production, monitoring, rollback, SOP, dan soft launch belum dilakukan. |
 | Skin visual navy 3D | **Ditunda** | Dikerjakan setelah data dan workflow produksi stabil. |
 
 ---
@@ -175,41 +175,40 @@ Pekerjaan berikutnya tidak boleh ditulis sebagai “buat ulang migration”, “
 
 # Gap nyata yang masih terbuka
 
-1. **Controlled Excel desktop smoke test** untuk memastikan dialog repair benar-benar hilang.
-2. **Export regional scoped** bila dibutuhkan Admin Kecamatan/Kabupaten.
-3. **Selector sekolah scoped** untuk dokumen BA Rekon/LAM/SPTJM jika belum tersedia di alur regional final.
-4. **Controlled E2E live**: login → upload → sync → viewer setelah restart → export → audit log.
-5. **Backup live + restore drill** ke environment staging terpisah. Workflow dan guard sudah tersedia, tetapi restore live belum dijalankan.
-6. **RLS/policy Supabase** dan uji brute-force/access-cross live.
-7. **Session persistence** lintas restart server; session saat ini masih in-memory.
-8. **ARKAS persistence live**: jalankan migration `supabase/phase5-arkas-dataset.sql` agar ARKAS ikut pulih setelah restart.
-9. **Production deployment/public release**: target hosting, HTTPS, monitoring, rollback, SOP, dan soft launch.
+1. **Backup staging** — backup staging belum selesai.
+2. **Restore ke staging terpisah** — restore drill belum selesai.
+3. **RLS dan akses silang** — review policy, uji akses silang, dan brute-force belum selesai.
+4. **Session persistence** — session lintas restart server masih terbuka.
+5. **ARKAS persistence live** — tetap perlu dipastikan jika belum termasuk dalam E2E terbaru.
+6. **Deployment production/public release** — HTTPS, monitoring, rollback, SOP, dan soft launch belum selesai.
+7. **Export regional scoped** bila dibutuhkan Admin Kecamatan/Kabupaten.
+8. **Selector sekolah scoped** untuk BA Rekon/LAM/SPTJM jika masih diperlukan pada alur regional final.
 
 ---
 
 # Yang sudah dikerjakan setelah jalur download A-C
 
-- **DB-first sekolah + export scoped** — committed `965d86b`. Loader BKU/BHP scoped `school_id + periode_id`, viewer reload dari DB setelah restart, export Excel/PDF/RKAS/full memakai DB sebagai sumber transaksi production.
-- **Audit log terpusat** — committed `95b011f`. API request sukses/gagal/denied dicatat ke `audit_log` tanpa body/password/token.
-- **Backup/restore workflow** — committed `64c8c37`. Schema/data dump, manifest checksum, verify, dan restore guard target terpisah tersedia.
-- **Baseline security hardening** — committed `7f53060`. Security headers, rate limit, Secure cookie configurable, dan PDF magic-byte validation.
-- **Deployment gates** — committed `8c23ce2`. `/healthz`, production env validation, dan checklist staging/rollback tersedia.
-- **Hydration akun sekolah** — committed `20db252`. BKU/BHP diambil ulang dari DB saat boot/refresh; persistence ARKAS disiapkan melalui migration `supabase/phase5-arkas-dataset.sql`.
+- **DB-first sekolah + export scoped** — tersedia pada history implementasi; loader BKU/BHP scoped `school_id + periode_id`, viewer reload dari DB setelah restart, export memakai DB sebagai sumber transaksi production.
+- **Audit log terpusat** — tersedia pada history implementasi; API request sukses/gagal/denied dicatat tanpa body/password/token.
+- **Backup/restore workflow** — tersedia; backup/restore staging masih OPEN dan belum dianggap selesai.
+- **Baseline security hardening** — tersedia secara local/contract; RLS dan akses silang live masih OPEN.
+- **Deployment gates** — tersedia; deployment production, monitoring, rollback, dan soft launch masih OPEN.
+- **Hydration akun sekolah** — tersedia; BKU/BHP diambil ulang dari DB saat boot/refresh dan grouped history mempertahankan periode yang dipilih; persistence ARKAS live masih perlu dipastikan.
 
 ---
 
-# Urutan kerja berikutnya — hanya delta, tanpa duplikasi
+# Urutan kerja berikutnya — hanya gate yang masih OPEN
 
 ```text
-1. Controlled Excel desktop smoke test download A-C
+1. Backup staging
    ↓
-2. Controlled E2E live DB-first + audit log
+2. Restore ke staging terpisah
    ↓
-3. Backup live dan restore drill ke staging terpisah
+3. RLS/policy + akses silang + brute-force test
    ↓
-4. RLS/policy + brute-force/access-cross test
+4. Session persistence
    ↓
-5. Session persistence
+5. Verifikasi ARKAS persistence live bila belum tercakup
    ↓
 6. Staging → soft launch → production deployment
 ```
@@ -218,7 +217,8 @@ Catatan:
 
 - Migration periode/workflow sudah live; jangan dijalankan ulang tanpa kebutuhan migration baru dan rollback plan.
 - Authorization/regression regional sudah committed dan local PASS; hanya tambahkan test untuk perubahan baru atau gap live yang spesifik.
-- Controlled E2E live harus menggunakan akun/dataset uji dan rencana rollback; jangan mengubah data produksi sembarangan.
+- Status E2E yang dilaporkan user dicatat sebagai `E2E user-reported`; jangan menyamakannya dengan re-run independen tanpa bukti baru.
+- Gate OPEN tetap harus ditutup berurutan dengan akun/dataset uji dan rencana rollback; jangan mengubah data produksi sembarangan.
 - Golden pair tidak boleh mencampur payload 2026 dengan workbook referensi 2025.
 
 ---
