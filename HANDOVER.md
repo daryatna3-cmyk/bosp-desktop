@@ -5,13 +5,13 @@
 > Workspace: `D:\tes`.
 > Jangan memakai status audit lama sebagai status terkini tanpa mencocokkannya dengan HEAD dan probe Supabase live.
 
-## Posisi project saat ini — 2026-08-30
+## Posisi project saat ini — 2026-09-01
 
 Project berada pada **pilot regional aktif**, belum public-ready.
 
 ```text
 Branch                 : master
-HEAD                   : e902746 test: add offline golden regression baseline
+HEAD                   : 78e8082 docs: align project status with latest E2E gates
 Tracked working tree   : CLEAN
 Local URL              : http://localhost:3000
 Supabase active period : 2026 Semester 1
@@ -78,7 +78,7 @@ Source endpoint, migration, active-period table, kolom forward, dan data workflo
 
 ---
 
-## Test baseline pada HEAD e902746
+## Test baseline pada HEAD 78e8082
 
 Test yang sudah dijalankan dan PASS:
 

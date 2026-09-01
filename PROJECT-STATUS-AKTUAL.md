@@ -18,7 +18,7 @@ Fitur regional utama sudah committed, test lokal lulus, dan berdasarkan laporan 
 
 ```text
 Branch                 : master
-HEAD                   : ecc45ff fix: allow regional history group viewing
+HEAD                   : 78e8082 docs: align project status with latest E2E gates
 Tracked source         : CLEAN
 Status E2E terbaru     : OK berdasarkan laporan uji user
 Supabase live          : status/schema sebelumnya read-only probe PASS

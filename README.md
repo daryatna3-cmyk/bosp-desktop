@@ -19,7 +19,7 @@ Yang sudah tersedia dan terbukti pada pilot:
 
 - Persistence BKU/BHP dan model periode/dataset terhubung ke Supabase.
 - Gate periode aktif dan workflow `SYNCED → FORWARDED → VERIFIED/LOCKED` tersedia; schema/data workflow sudah terdeteksi di Supabase live.
-- Authorization role/scope dan regression test regional pada HEAD `e902746` lulus; Golden Test formal juga PASS.
+- Authorization role/scope dan regression test regional pada HEAD `78e8082` lulus; Golden Test formal juga PASS.
 
 Yang belum final untuk production:
 
