@@ -57,6 +57,7 @@
   let themeMediaQuery = null;
 
   const periodCalendarModal = $('#period-calendar-modal');
+  const periodCard = $('.period-calendar-card');
   const periodStartInput = $('#period-start-date');
   const periodEndInput = $('#period-end-date');
   const periodPreview = $('#period-calendar-preview');
@@ -76,13 +77,37 @@
   function periodCalendarLabel(period) {
     return period && (period.nama_periode || (period.tahun_anggaran + ' Semester ' + period.semester)) || 'Periode';
   }
+  function periodTypeLabel(startValue, endValue) {
+    const start = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(startValue || ''));
+    const end = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(endValue || ''));
+    if (!start || !end || start[1] !== end[1]) return null;
+    const year = Number(start[1]);
+    const startMonth = Number(start[2]);
+    const startDay = Number(start[3]);
+    const endMonth = Number(end[2]);
+    const endDay = Number(end[3]);
+    const lastDay = new Date(year, endMonth, 0).getDate();
+    if (startMonth === 1 && startDay === 1 && endMonth === 12 && endDay === 31) return 'Periode 1 Tahun';
+    const semester = startMonth <= 6 ? 1 : 2;
+    const semesterStart = semester === 1 ? [1, 1] : [7, 1];
+    const semesterEnd = semester === 1 ? [6, 30] : [12, 31];
+    if (startMonth === semesterStart[0] && startDay === semesterStart[1] && endMonth === semesterEnd[0] && endDay === semesterEnd[1]) return `Periode Semester ${semester === 1 ? 'I' : 'II'}`;
+    const quarter = Math.floor((startMonth - 1) / 3) + 1;
+    const quarterStartMonth = (quarter - 1) * 3 + 1;
+    const quarterEndMonth = quarter * 3;
+    if (startMonth === quarterStartMonth && startDay === 1 && endMonth === quarterEndMonth && endDay === new Date(year, quarterEndMonth, 0).getDate()) return `Periode Triwulan ${['I', 'II', 'III', 'IV'][quarter - 1]}`;
+    return null;
+  }
   function updatePeriodCalendarPreview() {
     if (!periodPreview) return;
     const start = periodStartInput?.value || '';
     const end = periodEndInput?.value || '';
     if (periodStartDisplay) periodStartDisplay.textContent = dateDisplay(start);
     if (periodEndDisplay) periodEndDisplay.textContent = dateDisplay(end);
-    periodPreview.innerHTML = start && end ? `<span class="period-calendar-mark">▣</span> Periode dipilih: ${dateDisplay(start)} s/d ${dateDisplay(end)}` : '<span class="period-calendar-mark">▣</span> Pilih rentang tanggal.';
+    const typeLabel = periodTypeLabel(start, end);
+    periodPreview.innerHTML = start && end
+      ? `<span class="period-calendar-mark">▣</span> ${typeLabel || `Periode ${dateDisplay(start)} s/d ${dateDisplay(end)}`}`
+      : '<span class="period-calendar-mark">▣</span> Pilih rentang tanggal.';
   }
   function renderPeriodCalendar() {
     if (!periodGrid) return;
@@ -98,26 +123,55 @@
     }
     periodGrid.innerHTML = cells.join('');
   }
-  function openPeriodCalendar(target) { periodCalendarTarget = target; periodStartTrigger?.classList.toggle('active', target === 'start'); periodEndTrigger?.classList.toggle('active', target === 'end'); periodPopover?.classList.remove('hidden'); renderPeriodCalendar(); }
-  periodGrid?.addEventListener('click', e => { const button = e.target.closest('[data-period-date]'); if (!button) return; const value = button.dataset.periodDate; if (periodCalendarTarget === 'start') { periodStartInput.value = value; if (periodEndInput.value && periodEndInput.value < value) periodEndInput.value = value; periodCalendarTarget = 'end'; } else { periodEndInput.value = value; if (periodStartInput.value && periodStartInput.value > value) periodStartInput.value = value; } updatePeriodCalendarPreview(); renderPeriodCalendar(); });
+  function showPeriodForm() {
+    periodPopover?.classList.add('hidden');
+    periodCard?.classList.remove('period-card-hidden');
+    periodStartTrigger?.classList.remove('active');
+    periodEndTrigger?.classList.remove('active');
+    updatePeriodCalendarPreview();
+  }
+  function showPeriodCalendar(target) {
+    periodCalendarTarget = target;
+    periodStartTrigger?.classList.toggle('active', target === 'start');
+    periodEndTrigger?.classList.toggle('active', target === 'end');
+    periodCard?.classList.add('period-card-hidden');
+    periodPopover?.classList.remove('hidden');
+    const value = target === 'start' ? periodStartInput?.value : periodEndInput?.value;
+    if (value) {
+      const match = /^(\d{4})-(\d{2})-/.exec(value);
+      if (match) periodCalendarMonth = new Date(Number(match[1]), Number(value.slice(5, 7)) - 1, 1);
+    }
+    renderPeriodCalendar();
+  }
+  periodGrid?.addEventListener('click', e => {
+    const button = e.target.closest('[data-period-date]');
+    if (!button) return;
+    const value = button.dataset.periodDate;
+    if (periodCalendarTarget === 'start') {
+      periodStartInput.value = value;
+      if (periodEndInput.value && periodEndInput.value < value) periodEndInput.value = value;
+    } else {
+      periodEndInput.value = value;
+      if (periodStartInput.value && periodStartInput.value > value) periodStartInput.value = value;
+    }
+    showPeriodForm();
+  });
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-next')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() + 1, 1); renderPeriodCalendar(); });
   $('#period-calendar-clear')?.addEventListener('click', () => { periodStartInput.value = ''; periodEndInput.value = ''; updatePeriodCalendarPreview(); renderPeriodCalendar(); });
     $('#period-calendar-today')?.addEventListener('click', () => { const now = new Date(); const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`; periodStartInput.value = today; periodEndInput.value = today; periodCalendarMonth = new Date(now.getFullYear(), now.getMonth(), 1); updatePeriodCalendarPreview(); renderPeriodCalendar(); });
-  periodStartTrigger?.addEventListener('click', () => openPeriodCalendar('start'));
-  periodEndTrigger?.addEventListener('click', () => openPeriodCalendar('end'));
+  periodStartTrigger?.addEventListener('click', () => showPeriodCalendar('start'));
+  periodEndTrigger?.addEventListener('click', () => showPeriodCalendar('end'));
   $('#admin-period-control')?.addEventListener('click', () => {
     const active = state.activeAdminPeriod || {};
     periodStartInput.value = active.tanggal_mulai || '';
     periodEndInput.value = active.tanggal_akhir || '';
-    updatePeriodCalendarPreview();
-    periodPopover?.classList.add('hidden');
-    periodStartTrigger?.classList.remove('active');
-    periodEndTrigger?.classList.remove('active');
+    showPeriodForm();
     periodCalendarModal?.classList.remove('hidden');
   });
   $('#period-calendar-close')?.addEventListener('click', () => {
     periodPopover?.classList.add('hidden');
+    periodCard?.classList.remove('period-card-hidden');
     periodStartTrigger?.classList.remove('active');
     periodEndTrigger?.classList.remove('active');
     periodCalendarModal?.classList.add('hidden');
@@ -125,6 +179,7 @@
   periodCalendarModal?.addEventListener('click', e => {
     if (e.target === periodCalendarModal) {
       periodPopover?.classList.add('hidden');
+      periodCard?.classList.remove('period-card-hidden');
       periodStartTrigger?.classList.remove('active');
       periodEndTrigger?.classList.remove('active');
       periodCalendarModal.classList.add('hidden');
@@ -142,6 +197,8 @@
       if (!res.ok) throw new Error(data.error || 'Periode aktif gagal disimpan');
       state.activeAdminPeriod = data.active || null;
       $('#admin-period-label').textContent = periodCalendarLabel(state.activeAdminPeriod);
+      periodPopover?.classList.add('hidden');
+      periodCard?.classList.remove('period-card-hidden');
       periodCalendarModal?.classList.add('hidden');
       toast('Periode aktif admin disimpan');
       if (DOC_SHEETS.has(SHEET_MODULES[state.viewModule]?.sheet)) loadSheetView();
