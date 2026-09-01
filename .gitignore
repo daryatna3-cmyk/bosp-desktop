@@ -12,6 +12,7 @@ node_modules/
 /template/current.xlsx
 /template/backups/
 /sample/*.xlsx
+/backup/
 
 # Supabase local secrets/config and generated PII seed output
 /supabase/.env
@@ -34,6 +35,7 @@ supabase/seed-*.sql
 /layout-metrics.json
 /inspect_*.json
 /login_check*_result.json
+/_subagent_*
 /*.png
 /*.jpg
 /*.jpeg
