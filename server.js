@@ -1461,13 +1461,12 @@ if (googleConfigured) {
           return res.redirect('/?admin-google=update-failed');
         }
         const activeSession = getSession(req);
-        if (activeSession && activeSession.user && activeSession.user.adminId === adminPending.adminId) {
-          activeSession.user.googleEmail = email;
-        }
-        if (!activeSession && adminPending.user) setSession(res, { ...adminPending.user, googleEmail: email, provider: 'google' });
+        const linkedAdmin = { ...(activeSession && activeSession.user && activeSession.user.adminId === adminPending.adminId ? activeSession.user : adminPending.user), googleEmail: email, provider: 'google' };
+        if (!activeSession && adminPending.user) setSession(res, linkedAdmin);
+        const handoff = createPendingGoogleSession(linkedAdmin);
         pendingAdminGoogle.delete(adminPending.token);
         appendSetCookie(res, `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
-        return res.redirect('/?admin-google=linked');
+        return res.redirect('/?admin-google=linked&session_handoff=' + encodeURIComponent(handoff));
       }
       const schoolPending = getPendingSchoolGoogle(req);
       if (schoolPending) {
@@ -1491,9 +1490,10 @@ if (googleConfigured) {
         schoolUser.googleEmail = email;
         schoolUser.provider = 'google';
         if (!session) setSession(res, schoolUser);
+        const handoff = createPendingGoogleSession(schoolUser);
         pendingSchoolGoogle.delete(schoolPending.token);
         appendSetCookie(res, `${SCHOOL_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
-        return res.redirect('/?school-google=linked');
+        return res.redirect('/?school-google=linked&session_handoff=' + encodeURIComponent(handoff));
       }
       if (existingUser) {
         const user = { ...existingUser, provider: 'google', googleEmail: email };
