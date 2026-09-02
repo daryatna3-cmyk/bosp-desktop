@@ -1938,10 +1938,6 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     }
     const hasSchoolPayload = Boolean(activeEntry && (activeEntry.published || (schoolViewer && activeEntry.localOnly)));
     const hasRegionalPayload = regionalViewer && regionalPayloadByNpsn.size > 0;
-    const selectedRegionalEntry = regionalViewer && npsn
-      ? getLatestPayloadEntry(npsn, null, true)
-      : null;
-    const hasSelectedRegionalPayload = Boolean(selectedRegionalEntry && selectedRegionalEntry.published);
     if (schoolViewer) {
       // Sekolah hanya melihat identitas dan transaksi miliknya sendiri.
       resetSchoolViewerSheet(out, name, req.currentUser);
@@ -2012,13 +2008,24 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       }
     }
     // Dokumen regional meniru akun sekolah: satu NPSN terpilih, satu engine lengkap.
-    if (regionalViewer && npsn && hasSelectedRegionalPayload && ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper)) {
-      const selected = selectedRegionalEntry;
-      if (!selected.engineCache) {
+    // Gunakan payload regional yang baru dimuat dari Supabase; cache global sekolah
+    // tidak memiliki owner yang sama untuk akun Admin Kecamatan.
+    if (regionalViewer && npsn && ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper)) {
+      const regionalStored = regionalPayloadByNpsn.get(String(npsn).trim());
+      if (regionalStored) {
+        const selectedSchool = regionalSchools.find(s => String(s.npsn).trim() === String(npsn).trim());
+        const regionalPayload = {
+          meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' },
+          metadata: regionalStored.metadata || {},
+          adminPeriod: regionalActivePeriod || null,
+          bku: regionalStored.bku || [],
+          bhp: regionalStored.bhp || [],
+          periode: `${regionalStored.year}-S${regionalStored.semester}`
+        };
         const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
-        selected.engineCache = await computeEngine(selected.payload, ds.rows || []);
+        const regionalEngine = await computeEngine(regionalPayload, ds.rows || []);
+        applyOverrides(out, regionalEngine.overrides[sheetUpper]);
       }
-      applyOverrides(out, selected.engineCache.overrides[sheetUpper]);
     }
     // Sheet dependen sekolah dihitung dari payload aktif milik sesi sekolah.
     if (DEPENDENT_SHEETS.has(name) && npsn && hasSchoolPayload) {
