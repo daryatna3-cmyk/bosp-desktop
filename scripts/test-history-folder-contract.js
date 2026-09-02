@@ -12,7 +12,10 @@ const validation = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'valid
 
 assert.ok(server.includes("app.get('/api/dataset-history'"), 'history list endpoint harus tersedia');
 assert.ok(server.includes("app.get('/api/dataset-history/group/:groupId'"), 'grouped history detail endpoint harus tersedia');
-assert.ok(server.includes("app.delete('/api/dataset-history/group/:groupId', requireSchoolSelf"), 'grouped delete hanya akun sekolah');
+assert.ok(server.includes("app.delete('/api/dataset-history/group/:groupId'"), 'grouped delete endpoint harus tersedia');
+assert.ok(server.includes("user.role === 'SUPER_ADMIN'"), 'Super Admin harus punya jalur hapus riwayat');
+assert.ok(app.includes('btn-validation') && app.includes('data-validation-status'), 'dropdown validasi harus tersedia');
+assert.ok(server.includes('deleteHistoryGroup(req, res, true)'), 'Super Admin harus melewati delete guard LOCKED');
 assert.ok(server.includes('function groupHistoryItems'), 'grouping per role harus server-side');
 assert.ok(supabase.includes("String(row.status || '').toUpperCase() !== 'LOCKED'"), 'delete guard LOCKED harus ada');
 assert.ok(server.includes("ADMIN_KABUPATEN"), 'scope kabupaten harus diproses');

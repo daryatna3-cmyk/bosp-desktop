@@ -340,10 +340,19 @@
           <img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Periode" />
           <span id="admin-period-label">Periode</span>
         </button>
-        <label class="admin-period-control hidden" id="admin-validation-control" title="Status validasi Kabupaten">
-          <span>Status</span>
-          <select id="admin-validation-status" aria-label="Status validasi"><option value="VERIFIED">VERIFIED</option><option value="LOCKED">LOCKED</option></select>
-        </label>
+        <div class="validation-menu-wrap hidden" id="admin-validation-control">
+          <button class="validation-toggle" id="btn-validation" type="button" title="Validasi" aria-expanded="false" aria-haspopup="menu" aria-controls="admin-validation-menu">
+            <span>Validasi</span><svg class="validation-chevron"><use href="#i-chev"/></svg>
+          </button>
+          <div class="validation-menu hidden" id="admin-validation-menu" role="menu">
+            <button class="validation-menu-item" type="button" data-validation-status="VERIFIED" role="menuitem">
+              <img src="/ref-assets/Icon%20Validasi%20Admin%20Kabupaten/Verifide.png" alt="Verified" /><span>Verified</span>
+            </button>
+            <button class="validation-menu-item" type="button" data-validation-status="LOCKED" role="menuitem">
+              <img src="/ref-assets/Icon%20Validasi%20Admin%20Kabupaten/Locked.png" alt="Locked" /><span>Locked</span>
+            </button>
+          </div>
+        </div>
         <button class="icon-btn" id="btn-sync" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
         <div class="account-menu-wrap">
           <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">

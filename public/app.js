@@ -39,6 +39,7 @@
      regionalStaged: [],
      adminPeriods: [],
      activeAdminPeriod: null,
+    validationStatus: 'VERIFIED',
     historyGroupId: null,
     historyGroupPayload: null
   };
@@ -255,7 +256,29 @@
       if (DOC_SHEETS.has(SHEET_MODULES[state.viewModule]?.sheet)) loadSheetView();
     } catch (e) { toast(e.message, true); }
   });
-  $('#btn-sync')?.addEventListener('click', () => { syncPayload().catch(() => {}); });
+  const validationToggle = $('#btn-validation');
+  const validationMenu = $('#admin-validation-menu');
+  validationToggle?.addEventListener('click', event => {
+    if (!state.currentUser || state.currentUser.role !== 'ADMIN_KABUPATEN') return;
+    event.stopPropagation();
+    const open = validationMenu?.classList.toggle('hidden') === false;
+    validationToggle.setAttribute('aria-expanded', String(open));
+  });
+  validationMenu?.addEventListener('click', event => {
+    const option = event.target.closest('[data-validation-status]');
+    if (!option) return;
+    const status = option.dataset.validationStatus;
+    state.validationStatus = status;
+    validationMenu.classList.add('hidden');
+    validationToggle?.setAttribute('aria-expanded', 'false');
+    syncPayload().catch(() => {});
+  });
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#admin-validation-control')) {
+      validationMenu?.classList.add('hidden');
+      validationToggle?.setAttribute('aria-expanded', 'false');
+    }
+  });
 
   const historyModal = $('#history-modal');
   const historyBody = $('#history-modal-body');
@@ -284,8 +307,8 @@
       const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(groupId));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
-      if (Array.isArray(data.bku)) { state.bku = data.bku.map(row => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
-      if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map(row => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.bku)) { state.bku = data.bku.map((row, index) => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo, sourceRow: Number(row.source_row) || index + 1 })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map((row, index) => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi, sourceRow: Number(row.source_row) || index + 1 })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
       if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
       if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
       state.historyGroupId = groupId;
@@ -335,14 +358,14 @@
   }
 
   async function syncPayload() {
-    const button = $('#btn-sync');
+    const button = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? $('#btn-validation') : $('#btn-sync');
     if (button) button.disabled = true;
     try {
       let url = '/api/sync-payload';
       let body;
       if (state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN') {
         url = '/api/admin/region/validate';
-        body = { status: ($('#admin-validation-status')?.value || 'VERIFIED') };
+        body = { status: state.validationStatus || 'VERIFIED' };
       } else if (isRegionalUploadUser() && state.regionalStaged.length) {
         url = '/api/admin/region/sync-multi';
         body = { groups: state.regionalStaged };
@@ -646,6 +669,10 @@
     if (periodControl) periodControl.classList.toggle('hidden', !admin || user.role === 'SUPER_ADMIN');
     const validationControl = $('#admin-validation-control');
     if (validationControl) validationControl.classList.toggle('hidden', !admin || user.role !== 'ADMIN_KABUPATEN');
+    if (user.role !== 'ADMIN_KABUPATEN') {
+      $('#admin-validation-menu')?.classList.add('hidden');
+      $('#btn-validation')?.setAttribute('aria-expanded', 'false');
+    }
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
@@ -1347,7 +1374,7 @@
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
       await fetch('/api/stage-payload', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, metadata: { document_edits: state.documentEdits } })
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, adminPeriod: state.activeAdminPeriod || null, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits } })
       });
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
@@ -2265,6 +2292,19 @@
               if (tr) { tr.classList.toggle('rekap-row-valid', diff === 0); tr.classList.toggle('rekap-row-invalid', diff !== 0); }
               [selisih, keterangan].forEach(cell => { if (cell) { cell.classList.toggle('rekap-valid', diff === 0); cell.classList.toggle('rekap-invalid', diff !== 0); } });
               persistWorkbook();
+              // Dokumen BA REKON/SPTJM membaca O/P dari REKAP SEMESTER
+              // sebelum Sinkron; stage ulang setiap kali sekolah mengedit O/P.
+              if (state.bku.length || state.bhp.length) {
+                fetch('/api/stage-payload', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
+                    bku: state.bku, bhp: state.bhp,
+                    metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits }
+                  })
+                }).catch(() => {});
+              }
               return;
             }
             state.viewEdits.PAJAK = state.viewEdits.PAJAK || {};

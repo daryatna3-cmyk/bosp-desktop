@@ -1059,7 +1059,8 @@ function groupHistoryItems(items, scope) {
     const isArkas = group.datasetType === 'ARKAS';
     const primaryLabel = isArkas ? `ARKAS ${period.tahun_anggaran || ''}`.trim() : (role === 'SEKOLAH' || role === 'USER' ? periodLabel : role === 'ADMIN_KABUPATEN' ? (group.kecamatanName || 'Kecamatan') : (group.schoolName || 'Sekolah'));
     const secondaryLabel = isArkas ? (group.schoolName || '') : (role === 'SEKOLAH' || role === 'USER' ? '' : periodLabel);
-    return { ...group, label: historyGroupLabel(group, role), primaryLabel, secondaryLabel, canDelete: role === 'SEKOLAH' || role === 'USER' ? group.canDelete : false };
+    const canDelete = role === 'SUPER_ADMIN' ? true : role === 'SEKOLAH' || role === 'USER' ? group.canDelete : false;
+    return { ...group, label: historyGroupLabel(group, role), primaryLabel, secondaryLabel, canDelete };
   }).sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
 }
 
@@ -1128,28 +1129,37 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
   }
 });
 
-app.delete('/api/dataset-history/group/:groupId', requireSchoolSelf, async (req, res) => {
+app.delete('/api/dataset-history/group/:groupId', async (req, res, next) => {
+  const user = getCurrentUser(req);
+  if (user && user.role === 'SUPER_ADMIN') return deleteHistoryGroup(req, res, true);
+  return requireSchoolSelf(req, res, () => deleteHistoryGroup(req, res, false));
+});
+
+async function deleteHistoryGroup(req, res, allowLocked) {
   try {
     const scope = await resolveHistoryScope(req);
     const rawItems = await loadHistoryItems(scope);
     const grouped = groupHistoryItems(rawItems, scope);
     const group = grouped.find(item => item.groupId === req.params.groupId);
     if (!group) return res.status(404).json({ error: 'Riwayat tidak ditemukan.', code: 'HISTORY_GROUP_NOT_FOUND' });
-    if (!group.canDelete) return res.status(409).json({ error: 'Periode sudah LOCKED dan tidak dapat dihapus.', code: 'DATASET_IMMUTABLE' });
-    const school = await getSchoolByNpsn(req.currentUser.npsn);
+    if (!allowLocked && !group.canDelete) return res.status(409).json({ error: 'Periode sudah LOCKED dan tidak dapat dihapus.', code: 'DATASET_IMMUTABLE' });
+    const targetSchool = allowLocked
+      ? scope.schools.find(item => String(item.id) === String(group.schoolId))
+      : scope.schools[0];
+    if (!targetSchool) return res.status(404).json({ error: 'Sekolah dalam riwayat tidak ditemukan.', code: 'SCHOOL_NOT_FOUND' });
     const selected = rawItems.filter(item => {
-      if (String(item.schoolId) !== String(school.id)) return false;
+      if (String(item.schoolId) !== String(targetSchool.id)) return false;
       if (group.datasetType === 'ARKAS') return item.datasetType === 'ARKAS' && String(item.period && item.period.tahun_anggaran || item.periodId) === String(group.period && group.period.tahun_anggaran || group.periodId);
       return item.datasetType !== 'ARKAS' && String(item.periodId) === String(group.periodId);
     });
     if (!selected.length) return res.status(404).json({ error: 'Dataset periode tidak ditemukan.', code: 'DATASET_NOT_FOUND' });
     const deleted = [];
-    for (const item of selected) deleted.push(await deleteDatasetHistory({ datasetType: item.datasetType, id: item.id, schoolId: school.id }));
+    for (const item of selected) deleted.push(await deleteDatasetHistory({ datasetType: item.datasetType, id: item.id, schoolId: targetSchool.id, allowLocked }));
     res.json({ ok: true, deleted: deleted.flatMap(item => Array.isArray(item) ? item : [item]) });
   } catch (error) {
     res.status(error.status || 409).json({ error: error.message === 'DATASET_IMMUTABLE' ? 'Periode sudah LOCKED dan tidak dapat dihapus.' : error.message, code: error.code || error.message || 'DATASET_DELETE_FAILED' });
   }
-});
+}
 app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });

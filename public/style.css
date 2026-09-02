@@ -153,6 +153,19 @@ body {
 .admin-period-button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #334155; font-size: 12px; font-weight: 800; cursor: pointer; padding: 5px 7px; border-radius: 8px; }
 .admin-period-button img { width: 30px; height: 30px; object-fit: contain; }
 .admin-period-button:hover { background: #eff6ff; color: #1d4ed8; }
+.validation-menu-wrap { position: relative; }
+.validation-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: transparent; color: #334155; cursor: pointer; padding: 7px 5px; font: inherit; font-size: 12px; font-weight: 700; }
+.validation-toggle:hover, .validation-toggle[aria-expanded="true"] { background: #eff6ff; color: #1d4ed8; }
+.validation-chevron { width: 13px; height: 13px; color: #64748b; transition: transform .18s ease; }
+.validation-toggle[aria-expanded="true"] .validation-chevron { transform: rotate(180deg); }
+.validation-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 110; width: 164px; padding: 7px; border: 1px solid #e2e8f0; border-radius: 11px; background: #fff; box-shadow: 0 16px 34px rgba(15,42,76,.18), 0 2px 0 rgba(119,157,214,.2); }
+.validation-menu-item { width: 100%; display: flex; align-items: center; gap: 9px; border: 0; border-radius: 8px; padding: 9px; background: transparent; color: #334155; cursor: pointer; font: inherit; font-size: 12px; text-align: left; }
+.validation-menu-item:hover { background: #f1f5f9; }
+.validation-menu-item img { width: 24px; height: 24px; object-fit: contain; }
+body[data-theme="dark"] .validation-toggle { color: #e5edf9; }
+body[data-theme="dark"] .validation-menu { background: #14213a; border-color: #2a3d5e; }
+body[data-theme="dark"] .validation-menu-item { color: #e5edf9; }
+body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
  .admin-period-button.hidden { display: none; }
 :root { --period-popup-width: 300px; }
 .period-calendar-stage { position: fixed !important; top: 72px !important; right: 12px !important; left: auto !important; display: block; width: min(var(--period-popup-width), calc(100vw - 24px)) !important; max-width: calc(100vw - 24px) !important; margin: 0 !important; box-sizing: border-box; }
