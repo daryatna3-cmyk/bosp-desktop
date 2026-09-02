@@ -75,6 +75,7 @@ const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJ
 const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
 const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
+const pendingGoogleSession = new Map();
 const rateBuckets = new Map();
 const SESSION_COOKIE = 'bosp_session';
 const COOKIE_SECURE = String(process.env.COOKIE_SECURE || '').trim().toLowerCase() === 'true' || String(process.env.BASE_URL || '').startsWith('https://');
@@ -429,6 +430,17 @@ function clearSession(req, res) {
   if (token) sessions.delete(token);
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`);
 }
+function createPendingGoogleSession(user) {
+  const token = crypto.randomBytes(32).toString('hex');
+  pendingGoogleSession.set(token, { user, expiresAt: Date.now() + PENDING_TTL_MS });
+  return token;
+}
+function consumePendingGoogleSession(token) {
+  const item = pendingGoogleSession.get(String(token || ''));
+  if (!item || item.expiresAt < Date.now()) { if (item) pendingGoogleSession.delete(String(token || '')); return null; }
+  pendingGoogleSession.delete(String(token || ''));
+  return item.user;
+}
 async function getSchoolRows() {
   const data = await viewSheet('DAFTAR SEKOLAH', 1500, null, viewFile('DAFTAR SEKOLAH'));
   return data.rows || [];
@@ -553,6 +565,12 @@ app.get('/api/auth/me', (req, res) => {
   const session = getSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
   res.json({ authenticated: true, user: session.user });
+});
+app.post('/api/auth/google-session', (req, res) => {
+  const user = consumePendingGoogleSession(req.body && req.body.token);
+  if (!user) return res.status(401).json({ authenticated: false, error: 'Sesi Google kedaluwarsa atau tidak valid.' });
+  setSession(res, user);
+  res.json({ authenticated: true, user });
 });
 app.post('/api/admin/change-password', async (req, res) => {
   try {
@@ -1365,7 +1383,7 @@ app.post('/api/auth/google-cancel', (req, res) => {
   res.json({ ok: true });
 });
 function requireAuth(req, res, next) {
-  const PUBLIC_AUTH = ['/auth/me', '/auth/login', '/auth/logout', '/auth/google-status', '/auth/google-pending', '/auth/google-register', '/auth/google-cancel'];
+  const PUBLIC_AUTH = ['/auth/me', '/auth/login', '/auth/logout', '/auth/google-status', '/auth/google-pending', '/auth/google-register', '/auth/google-cancel', '/auth/google-session'];
   if (PUBLIC_AUTH.includes(req.path)) return next();
   if (getSession(req)) return next();
   res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
@@ -1478,8 +1496,9 @@ if (googleConfigured) {
         return res.redirect('/?school-google=linked');
       }
       if (existingUser) {
-        setSession(res, { ...existingUser, provider: 'google', googleEmail: email });
-        return res.redirect('/?login=google-ok');
+        const user = { ...existingUser, provider: 'google', googleEmail: email };
+        const handoff = createPendingGoogleSession(user);
+        return res.redirect('/?login=google-ok&session_handoff=' + encodeURIComponent(handoff));
       }
       const token = require('crypto').randomBytes(24).toString('hex');
       pendingGoogle.set(token, { email, createdAt: Date.now() });

@@ -2975,6 +2975,7 @@
     } catch (e) { state.googleConfigured = false; }
     const qp = new URLSearchParams(window.location.search);
     const googleFail = qp.get('login') === 'google-fail';
+    const sessionHandoff = qp.get('session_handoff');
     const adminGoogleLinked = qp.get('admin-google') === 'linked';
     const adminGoogleConflict = qp.get('admin-google') === 'conflict';
     const adminGoogleUpdateFailed = qp.get('admin-google') === 'update-failed';
@@ -2984,7 +2985,15 @@
     const schoolGoogleInvalid = qp.get('school-google') === 'invalid';
     const googleRegisterMode = qp.get('register') === 'google';
     try {
-      const res = await fetch('/api/auth/me');
+      let res = await fetch('/api/auth/me');
+      if (!res.ok && sessionHandoff) {
+        res = await fetch('/api/auth/google-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: sessionHandoff })
+        });
+        if (res.ok) window.history.replaceState({}, '', '/');
+      }
       if (!res.ok) {
         showLoggedOut();
         if (googleFail) {
