@@ -519,7 +519,7 @@
       sum2: { label: 'PENERIMAAN', calc: rows => fmtNum(sum(rows.filter(r => /^BBU\s*\d+/i.test(String(r.nomorBukti || '').trim())), 'penerimaan')) }
     },
     bhp: {
-      title: 'BUKU PEMBANTU HARGA (BHP)', period: 'Kertas Kerja 2026 Semester I', tableTitle: 'Data BHP',
+      title: 'BARANG HABIS PAKAI (BHP)', period: 'Kertas Kerja 2026 Semester I', tableTitle: 'Data BHP',
       fields: [
         ['npsn', 'NPSN', false], ['kdjns', 'KdJns', false], ['tanggal', 'Tanggal', false],
         ['kodeKegiatan', 'Kode Kegiatan', false], ['kodeRekening', 'Kode Rekening', false],
@@ -544,7 +544,7 @@
 
     const SHEET_MODULES = {
     bku: { sheet: 'BKU', title: 'BUKU KAS UMUM (BKU)' },
-    bhp: { sheet: 'BHP', title: 'BUKU PEMBANTU HARGA (BHP)' },
+    bhp: { sheet: 'BHP', title: 'BARANG HABIS PAKAI (BHP)' },
     pajak: { sheet: 'PAJAK', title: 'PAJAK' },
     rekap: { sheet: 'REKAP TRIWULAN', title: 'REKAP SEMESTER' },
     ro: { sheet: 'RO', title: 'RO' },
@@ -1247,7 +1247,7 @@
   function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
   let regionalEditorRequest = 0;
   function renderRegionalSchoolSelectors() {
-    const options = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
+    const options = '<option value="">Semua sekolah dalam scope</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">Detail: ' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
     ['#editor-regional-school-select', '#regional-school-select'].forEach(selector => {
       const select = $(selector);
       if (!select) return;
@@ -1260,7 +1260,6 @@
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
     state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
-    if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
     renderRegionalSchoolSelectors();
     return state.regionalSyncedSchools;
   }
@@ -1269,19 +1268,18 @@
     const serial = ++regionalEditorRequest;
     try {
       if (!state.regionalSyncedSchools.length) await loadRegionalEditorSchools();
-      else {
-        if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
-        renderRegionalSchoolSelectors();
-      }
+      else renderRegionalSchoolSelectors();
       const npsn = state.regionalSelectedNpsn;
-      if (!npsn) { state.bku = []; state.bhp = []; renderEditor(); return; }
-      const res = await fetch('/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn));
+      const url = npsn ? '/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn) : '/api/admin/region/editor-dataset';
+      const res = await fetch(url);
       const data = await res.json();
       if (serial !== regionalEditorRequest || state.current !== module) return;
       if (!res.ok) throw new Error(data.error || 'Dataset sekolah gagal dimuat');
-      state.meta = { ...(state.meta || {}), ...(data.school || {}), npsn: data.npsn, namaSekolah: data.school && data.school.nama, periode: data.periode || state.meta.periode };
+      const selectedSchool = npsn && Array.isArray(data.schools) ? data.schools.find(s => String(s.npsn) === String(npsn)) : null;
+      state.meta = { ...(state.meta || {}), ...(data.school || {}), npsn: data.mode === 'single' ? data.npsn : '', namaSekolah: data.mode === 'single' ? data.school?.nama : (data.school?.nama || ''), periode: data.periode || state.meta.periode };
       state.bku = Array.isArray(data.bku) ? data.bku : [];
       state.bhp = Array.isArray(data.bhp) ? data.bhp : [];
+      if (Array.isArray(data.schools) && data.schools.length) state.regionalSyncedSchools = data.schools;
       const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
       state.files.bku = files[0] || null;
       state.files.bhp = files[0] || null;
@@ -1492,6 +1490,16 @@
     $('#page-title').textContent = mod.title;
     $('#page-subtitle').textContent = mod.period;
     const admin = isAdminUser(state.currentUser);
+    const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
+    const editorPanel = $('#panel-editor');
+    if (editorPanel) editorPanel.classList.toggle('regional-editor-compact', regionalEditor);
+    const importBoxEl = $('#import-box');
+    const importSlot = $('#editor-import-slot');
+    const schoolImportSlot = $('#school-import-slot');
+    if (importBoxEl) {
+      if (regionalEditor && importSlot) importSlot.appendChild(importBoxEl);
+      else if (schoolImportSlot) schoolImportSlot.appendChild(importBoxEl);
+    }
     syncUploadControl();
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
     const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;
@@ -1878,8 +1886,8 @@
   });
 
   const REKAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
-  // Filter yang sama ditampilkan dan diterapkan pada kedua tab rekap.
-  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
+  // Filter regional ditampilkan pada rekap dan RO; BKU/BHP memakai selector editor.
+  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
   const HEADER_FIXES = [
@@ -1927,8 +1935,8 @@
       const npsn = state.meta.npsn || '';
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
       const isRegionalDataset = regionalViewer && (mod.sheet === 'BKU' || mod.sheet === 'BHP');
-      const regionalSingleSchool = regionalViewer && (DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO');
-      const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' && regionalSingleSchool ? 5000 : (mod.sheet === 'RO' ? 600 : state.viewMax)));
+      const regionalSingleSchool = regionalViewer && DOC_SHEETS.has(mod.sheet);
+      const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 5000 : state.viewMax));
       let url = '/api/sheet/' + encodeURIComponent(mod.sheet) + '?max=' + max;
       // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
       // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
@@ -1951,8 +1959,8 @@
         state.regionalSchools = data.regionalSchools;
         state.regionalSyncedSchools = Array.isArray(data.regionalSyncedSchools) ? data.regionalSyncedSchools : [];
         const selectedBefore = state.regionalSelectedNpsn;
-        if ((DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO') && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
-        if ((DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO') && !selectedBefore && state.regionalSelectedNpsn) {
+        if (DOC_SHEETS.has(mod.sheet) && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+        if (DOC_SHEETS.has(mod.sheet) && !selectedBefore && state.regionalSelectedNpsn) {
           loadSheetView();
           return;
         }
@@ -1960,7 +1968,7 @@
         if (sel) {
           sel.innerHTML = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
           sel.value = state.regionalSelectedNpsn || '';
-          sel.classList.toggle('hidden', !(DOC_SHEETS.has(mod.sheet) || mod.sheet === 'RO'));
+          sel.classList.toggle('hidden', !DOC_SHEETS.has(mod.sheet));
         }
       }
       state.viewCache = { sheet: mod.sheet, data };

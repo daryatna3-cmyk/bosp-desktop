@@ -10,7 +10,7 @@ const checks = [
   ['regional viewer uses master allowlist', server.includes('const viewAllowedNpsns = regionalViewer && isRegionalTableSheet ? regionalAllNpsns : null')],
   ['regional recap keeps all master schools', server.includes('applyRegionalRekapTriwulanRows(out, computedEntries, regionalSchools') && server.includes('applyRegionalRekapBelanjaRows(out, computedEntries, regionalSchools') && server.includes('for (const [idx, school] of schools.entries())')],
   ['regional rows follow master school order', server.includes('function compareRegionalSchoolMasterOrder') && server.includes('sort(compareRegionalSchoolMasterOrder)') && server.includes('source_row')],
-  ['rekap tabs share one search filter', app.includes("const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA'])") && app.includes("if (!SEARCH_SHEETS.has(mod.sheet))")],
+  ['regional rekap and RO share one search filter', app.includes("const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO'])") && app.includes("if (!SEARCH_SHEETS.has(mod.sheet))")],
   ['rekap filter recognizes Kecamatan and Kec headers', app.includes("/^(?:kecamatan|kec\\.?|kec)$/i.test(String(c.v || '').trim())")],
   ['editor and viewer share regional school selector data', app.includes('function renderRegionalSchoolSelectors') && app.includes("['#editor-regional-school-select', '#regional-school-select']") && app.includes('renderRegionalSchoolSelectors();')],
   ['regional data reset keeps structure', server.includes('function resetRegionalEmptySheet') && server.includes('const refs = new Set(dynamicRefs)')],

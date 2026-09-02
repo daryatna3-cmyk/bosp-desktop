@@ -1291,21 +1291,51 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const npsn = String(req.query.npsn || '').trim();
-    if (!npsn) return res.status(400).json({ error: 'NPSN sekolah wajib dipilih.', code: 'REGIONAL_NPSN_REQUIRED' });
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    const school = schools.find(s => String(s.npsn || '').trim() === npsn);
-    if (!school) return res.status(403).json({ error: 'Sekolah berada di luar scope akun regional.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: [school.id], periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
-    const payload = payloads[0] || null;
-    if (!payload) return res.json({ emptyState: true, npsn, school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' } });
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+    const schoolById = new Map(schools.map(s => [String(s.id), s]));
+    const payloadByNpsn = new Map();
+    for (const payload of payloads) {
+      const school = schoolById.get(String(payload.schoolId));
+      const key = school && String(school.npsn || '').trim();
+      if (key) payloadByNpsn.set(key, { payload, school });
+    }
+    if (npsn) {
+      const selected = payloadByNpsn.get(npsn);
+      const school = schools.find(s => String(s.npsn || '').trim() === npsn);
+      if (!school) return res.status(403).json({ error: 'Sekolah berada di luar scope akun regional.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
+      if (!selected) return res.json({ emptyState: true, npsn, school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' } });
+      const payload = selected.payload;
+      res.json({
+        mode: 'single',
+        npsn,
+        periode: payload.periodeId,
+        school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' },
+        bku: (payload.bku || []).map(row => ({ ...row, npsn })),
+        bhp: (payload.bhp || []).map(row => ({ ...row, npsn })),
+        datasets: payload.datasets || [],
+        schools: [{ npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }]
+      });
+      return;
+    }
+    const entries = [...payloadByNpsn.values()].sort((a, b) => String(a.school.nama_sekolah || '').localeCompare(String(b.school.nama_sekolah || ''), 'id-ID'));
+    const bku = []; const bhp = []; const datasets = [];
+    for (const { payload, school } of entries) {
+      const schoolNpsn = String(school.npsn || '').trim();
+      bku.push(...(payload.bku || []).map(row => ({ ...row, npsn: schoolNpsn })));
+      bhp.push(...(payload.bhp || []).map(row => ({ ...row, npsn: schoolNpsn })));
+      datasets.push(...(payload.datasets || []));
+    }
     res.json({
-      npsn,
-      periode: payload.periodeId,
-      school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' },
-      bku: payload.bku || [],
-      bhp: payload.bhp || [],
-      datasets: payload.datasets || []
+      mode: 'aggregate',
+      periode: activePeriod && activePeriod.id || (entries[0] && entries[0].payload.periodeId) || null,
+      school: { nama: req.currentUser.role === 'SUPER_ADMIN' ? 'SUPER ADMIN' : (req.currentUser.role === 'ADMIN_KABUPATEN' ? 'ADMIN KABUPATEN' : 'ADMIN KECAMATAN'), kecamatan: req.currentUser.kecamatan || '', kabupaten: 'Subang' },
+      bku,
+      bhp,
+      datasets,
+      schoolCount: entries.length,
+      schools: entries.map(({ school }) => ({ npsn: String(school.npsn || '').trim(), nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }))
     });
   } catch (e) {
     console.error('[admin/region/editor-dataset]', e.message);
@@ -1967,12 +1997,13 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     }
     const isRegionalTableSheet = ['REKAP TRIWULAN', 'REKAP BELANJA'].includes(sheetUpper);
     const isRegionalSchoolSheet = ['RO', 'PAJAK', 'BKU', 'BHP', 'BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
-    const isRegionalSingleSchoolSheet = ['RO', 'BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
+    const isRegionalSingleSchoolSheet = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
     // Tabel regional rekap memakai allowlist master agar Binong/SMP tidak bocor ke kecamatan.
     const viewAllowedNpsns = regionalViewer && isRegionalTableSheet ? regionalAllNpsns : null;
     if (regionalViewer && isRegionalSingleSchoolSheet && !npsn) {
-      // RO dan dokumen regional harus memilih satu sekolah agar tidak merender seluruh kecamatan sekaligus.
+      // Dokumen regional harus memilih satu sekolah; RO memakai agregat semua sekolah.
       // Frontend akan mengisi daftar sekolah tersinkron dari metadata respons lalu mengulang dengan npsn.
+
       return res.json({ rows: [], cols: [], totalRows: 0, emptyState: true, emptyMessage: 'Pilih sekolah yang sudah sinkron untuk menampilkan data.', regionalSchools: regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })), regionalSyncedSchools: regionalSchools.filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim())).map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })) });
     }
     if (regionalViewer && isRegionalSchoolSheet && npsn && !regionalAllNpsns.includes(String(npsn))) {
@@ -2031,8 +2062,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           resetRegionalEmptySheet(out, name, regionalAllNpsns, []);
         }
         if (isRegionalSingleSchoolSheet && npsn) {
-          // RO dan dokumen hanya merender sekolah terpilih agar browser tidak memproses seluruh kecamatan.
-          // Rekap/detail agregat tetap memakai entries semua sekolah di bawah ini.
+          // Dokumen hanya merender sekolah terpilih; RO memakai entries semua sekolah di bawah ini.
           const selectedStored = regionalPayloadByNpsn.get(String(npsn));
           if (selectedStored) {
             const selectedSchool = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));

@@ -368,8 +368,13 @@ body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
 .panel { display: none; }
 .panel.active { display: block; }
 .page-head { margin-bottom: 16px; }
-.editor-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.editor-head-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.editor-head-copy { min-width: 0; flex: 1 1 auto; }
 #editor-regional-school-select { min-width: 300px; max-width: 420px; }
+#editor-import-slot { flex: 0 1 520px; min-width: 360px; }
+#editor-import-slot .import-box { width: 100%; }
+.school-import-slot { display: contents; }
 .page-head h2 { font-size: 22px; font-weight: 800; color: #10234a; letter-spacing: -.02em; }
 .period { font-size: 13px; color: var(--muted); margin-top: 3px; }
 
@@ -481,6 +486,21 @@ body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
   cursor: pointer;
 }
 .import-box.dragover { background: #f8fafc; border-color: var(--blue-to); }
+
+/* Admin regional: BKU/BHP memaksimalkan area tabel; kartu identitas dan ringkasan
+   hanya relevan untuk akun sekolah dan tidak ditampilkan di mode agregat admin. */
+#panel-editor.regional-editor-compact .school-info,
+#panel-editor.regional-editor-compact .cards-row,
+#panel-editor.regional-editor-compact .top-row { display: none; }
+#panel-editor.regional-editor-compact .summary-col { width: 100%; }
+#panel-editor.regional-editor-compact #editor-import-slot { flex: 0 1 520px; }
+#panel-editor.regional-editor-compact .import-box { max-width: 100%; margin: 0; }
+@media (max-width: 900px) {
+  .editor-head-row { align-items: stretch; flex-direction: column; }
+  #editor-import-slot { min-width: 0; flex-basis: auto; }
+  .editor-title-row { align-items: flex-start; flex-wrap: wrap; }
+  #editor-regional-school-select { min-width: min(300px, 100%); max-width: 100%; }
+}
 .pdf-icon {
   width: 46px; height: 46px; border-radius: 7px;
   background: #fff; border: 0;

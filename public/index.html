@@ -442,11 +442,16 @@
       <!-- ===== ARKAS / BKU / BHP editor bersama ===== -->
       <section id="panel-editor" class="panel active">
         <div class="page-head">
-          <div class="editor-title-row">
-            <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
-            <select id="editor-regional-school-select" class="search-input hidden" aria-label="Pilih sekolah tersinkron"></select>
+          <div class="editor-head-row">
+            <div class="editor-head-copy">
+              <div class="editor-title-row">
+                <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
+                <select id="editor-regional-school-select" class="search-input hidden" aria-label="Pilih sekolah tersinkron"></select>
+              </div>
+              <p id="page-subtitle" class="period">Periode Januari s/d Juni 2026</p>
+            </div>
+            <div id="editor-import-slot"></div>
           </div>
-          <p id="page-subtitle" class="period">Periode Januari s/d Juni 2026</p>
         </div>
 
         <div class="top-row">
@@ -472,17 +477,19 @@
                 <div class="sum-value" id="sum-2-value">0</div>
               </div>
             </div>
-            <div class="import-box" id="import-box">
-              <img class="pdf-icon asset-card-icon" src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt="PDF" />
-              <div class="import-info">
-                <div class="import-file" id="import-file">Belum ada file PDF</div>
-                <div class="import-hint" id="import-hint">Unggah file PDF BKU atau BHP</div>
-              </div>
-              <button class="btn-ghost" id="btn-upload">Ganti PDF</button>
-              <input type="file" id="file-input" accept=".pdf,application/pdf" hidden />
-              <input type="file" id="regional-file-input" accept=".pdf,application/pdf" multiple hidden />
-            </div>
+            <div id="school-import-slot" class="school-import-slot"></div>
           </div>
+        </div>
+
+        <div class="import-box" id="import-box">
+          <img class="pdf-icon asset-card-icon" src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt="PDF" />
+          <div class="import-info">
+            <div class="import-file" id="import-file">Belum ada file PDF</div>
+            <div class="import-hint" id="import-hint">Unggah file PDF BKU atau BHP</div>
+          </div>
+          <button class="btn-ghost" id="btn-upload">Ganti PDF</button>
+          <input type="file" id="file-input" accept=".pdf,application/pdf" hidden />
+          <input type="file" id="regional-file-input" accept=".pdf,application/pdf" multiple hidden />
         </div>
 
         <div class="table-card">

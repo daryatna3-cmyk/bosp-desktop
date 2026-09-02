@@ -37,7 +37,10 @@
     "test-deployment-contract": "node scripts/test-deployment-contract.js",
     "test-school-hydration-contract": "node scripts/test-school-hydration-contract.js",
     "test-history-folder-contract": "node scripts/test-history-folder-contract.js",
-    "test-document-metadata": "node scripts/test-document-metadata.js"
+    "test-document-metadata": "node scripts/test-document-metadata.js",
+    "test-stage1-regional-editor": "node scripts/test-stage1-regional-editor-contract.js",
+    "test-stage1-ro-aggregate": "node scripts/test-stage1-ro-aggregate-contract.js",
+    "test-bhp-title": "node scripts/test-bhp-title-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
