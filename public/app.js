@@ -279,6 +279,11 @@
       validationToggle?.setAttribute('aria-expanded', 'false');
     }
   });
+  // Tombol Sinkron tetap dipakai akun sekolah dan Admin Kecamatan.
+  $('#btn-sync')?.addEventListener('click', () => {
+    if (state.currentUser?.role === 'ADMIN_KABUPATEN') return;
+    syncPayload().catch(() => {});
+  });
 
   const historyModal = $('#history-modal');
   const historyBody = $('#history-modal-body');
@@ -417,23 +422,41 @@
       const raw = localStorage.getItem(storageKeyFor(state.currentUser));
       if (!raw) return false;
       const saved = JSON.parse(raw);
-       if (!saved || (!Array.isArray(saved.bku) && !Array.isArray(saved.bhp) && !Array.isArray(saved.arkas))) return false;
+      if (!saved || (!Array.isArray(saved.bku) && !Array.isArray(saved.bhp) && !Array.isArray(saved.arkas))) return false;
       state.meta = saved.meta && typeof saved.meta === 'object' ? saved.meta : {};
       state.bku = Array.isArray(saved.bku) ? saved.bku : [];
       state.bhp = Array.isArray(saved.bhp) ? saved.bhp : [];
-       state.files = saved.files && typeof saved.files === 'object' ? saved.files : { bku: null, bhp: null, arkas: null };
-       state.uploadStatus = saved.uploadStatus && typeof saved.uploadStatus === 'object' ? saved.uploadStatus : { bku: 'idle', bhp: 'idle', arkas: 'idle' };
-       state.arkas = normalizeArkasRows(saved.arkas);
-       state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
-       state.arkasFile = saved.arkasFile || null;
-       state.viewEdits = saved.viewEdits && typeof saved.viewEdits === 'object' ? saved.viewEdits : {};
-       state.documentEdits = saved.documentEdits && typeof saved.documentEdits === 'object' ? saved.documentEdits : {};
-       state.regionalStaged = Array.isArray(saved.regionalStaged) ? saved.regionalStaged : [];
-       state.current = ['bku', 'bhp', 'arkas'].includes(saved.current) ? saved.current : 'bku';
+      state.files = saved.files && typeof saved.files === 'object' ? saved.files : { bku: null, bhp: null, arkas: null };
+      state.uploadStatus = saved.uploadStatus && typeof saved.uploadStatus === 'object' ? saved.uploadStatus : { bku: 'idle', bhp: 'idle', arkas: 'idle' };
+      state.arkas = normalizeArkasRows(saved.arkas);
+      state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
+      state.arkasFile = saved.arkasFile || null;
+      state.viewEdits = saved.viewEdits && typeof saved.viewEdits === 'object' ? saved.viewEdits : {};
+      state.documentEdits = saved.documentEdits && typeof saved.documentEdits === 'object' ? saved.documentEdits : {};
+      state.regionalStaged = Array.isArray(saved.regionalStaged) ? saved.regionalStaged : [];
+      state.current = ['bku', 'bhp', 'arkas'].includes(saved.current) ? saved.current : 'bku';
       restoreNotice = state.bku.length > 0 || state.bhp.length > 0 || state.arkas.length > 0;
       return restoreNotice;
     } catch (e) {
       console.warn('Workbook lokal tidak dapat dipulihkan:', e);
+      return false;
+    }
+  }
+
+  function restoreSchoolArkasOnly() {
+    try {
+      const raw = localStorage.getItem(storageKeyFor(state.currentUser));
+      if (!raw) return false;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.arkas) || !saved.arkas.length) return false;
+      state.arkas = normalizeArkasRows(saved.arkas);
+      state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
+      state.arkasFile = saved.arkasFile || null;
+      state.files.arkas = state.arkasFile;
+      state.uploadStatus.arkas = 'success';
+      return state.arkas.length > 0;
+    } catch (e) {
+      console.warn('ARKAS lokal tidak dapat dipulihkan:', e);
       return false;
     }
   }
@@ -2913,15 +2936,34 @@
 
   /* ---------- init ---------- */
   async function bootApplication(restore = true, adminMode = false) {
-    const hasSavedWorkbook = !adminMode && restore && restoreWorkbook();
-    if (!adminMode) await hydrateSchoolEditorFromDb();
+    const schoolSession = isSchoolRole(state.currentUser);
+    // Akun sekolah selalu mulai dari state data kosong setelah login/reload.
+    // Workbook lokal dan dataset tersinkron baru dimuat saat pengguna memilih
+    // folder/riwayat secara eksplisit atau mengunggah PDF baru.
+    if (schoolSession) {
+      state.bku = [];
+      state.bhp = [];
+      state.arkas = [];
+      state.arkasMeta = {};
+      state.arkasFile = null;
+      state.files = { bku: null, bhp: null, arkas: null };
+      state.uploadStatus = { bku: 'idle', bhp: 'idle', arkas: 'idle' };
+      state.viewEdits = {};
+      state.documentEdits = {};
+      state.regionalStaged = [];
+      state.current = 'bku';
+    }
+    const hasSavedWorkbook = !adminMode && !schoolSession && restore && restoreWorkbook();
+    const hasSavedSchoolArkas = schoolSession && restore && restoreSchoolArkasOnly();
+    if (!adminMode && !schoolSession) await hydrateSchoolEditorFromDb();
+    restoreNotice = false;
     try {
       const res = await fetch('/api/settings');
       const data = await res.json();
       if (!data.error) state.settings = data;
     } catch (e) { /* abaikan */ }
-    switchModule(hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : 'bku');
-    if (restoreNotice) {
+    switchModule(hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku'));
+    if (restoreNotice && !schoolSession) {
       toast('Workbook terakhir dipulihkan dari penyimpanan lokal');
       restoreNotice = false;
     }

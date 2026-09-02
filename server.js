@@ -238,13 +238,13 @@ function getPendingAdminGoogle(req) {
   const token = readCookies(req)[ADMIN_GOOGLE_COOKIE];
   const p = pendingAdminGoogle.get(token);
   if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) { if (p) pendingAdminGoogle.delete(token); return null; }
-  return { token, adminId: p.adminId };
+  return { token, adminId: p.adminId, user: p.user || null };
 }
 function getPendingSchoolGoogle(req) {
   const token = readCookies(req)[SCHOOL_GOOGLE_COOKIE];
   const p = pendingSchoolGoogle.get(token);
   if (!p || p.createdAt + PENDING_TTL_MS < Date.now()) { if (p) pendingSchoolGoogle.delete(token); return null; }
-  return { token, legacyRow: p.legacyRow, userId: p.userId };
+  return { token, legacyRow: p.legacyRow, userId: p.userId, user: p.user || null };
 }
 function clearPendingCookie(res) {
   res.setHeader('Set-Cookie', `${PENDING_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
@@ -438,6 +438,7 @@ function userFromRow(row, cells) {
     kabupaten: 'Subang',
     provinsi: 'Jawa Barat',
     username: String(cells.P || '').trim(),
+    googleEmail: String(cells.S || '').trim() || null,
     role: String(cells.R || 'USER').trim() || 'USER',
     kepalaSekolah: String(cells.L || '').trim(),
     nipKepala: String(cells.M || '').trim(),
@@ -503,7 +504,7 @@ async function findUserByEmail(email) {
   if (!wanted) return null;
   const row = (await getSchoolRows()).find(r => {
     const cells = cellsObject(r);
-    return cleanAuthValue(cells.P) === wanted; // kolom P = AKUN SEKOLAH (bisa berupa email)
+    return cleanAuthValue(cells.P) === wanted || cleanAuthValue(cells.S) === wanted; // P = login lama, S = Google tertaut
   });
   if (row) return userFromRow(row, cellsObject(row));
   if (!supabaseConfigured()) return null;
@@ -1407,14 +1408,14 @@ if (googleConfigured) {
     const admin = getAdminSession(req);
     if (admin && admin.adminId) {
       const token = require('crypto').randomBytes(24).toString('hex');
-      pendingAdminGoogle.set(token, { adminId: admin.adminId, createdAt: Date.now() });
+      pendingAdminGoogle.set(token, { adminId: admin.adminId, user: admin, createdAt: Date.now() });
       res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
     } else {
       const session = getSession(req);
       const schoolUser = session && session.user;
       if (schoolUser && ['USER', 'SEKOLAH'].includes(schoolUser.role)) {
         const token = require('crypto').randomBytes(24).toString('hex');
-        pendingSchoolGoogle.set(token, { legacyRow: schoolUser.row || null, userId: schoolUser.id || null, createdAt: Date.now() });
+        pendingSchoolGoogle.set(token, { legacyRow: schoolUser.row || null, userId: schoolUser.id || null, user: schoolUser, createdAt: Date.now() });
         res.setHeader('Set-Cookie', `${SCHOOL_GOOGLE_COOKIE}=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(PENDING_TTL_MS / 1000)}`);
       }
     }
@@ -1430,16 +1431,16 @@ if (googleConfigured) {
       if (adminPending) {
         const conflict = await getUserByUsername(email) || await getUserByGoogleEmail(email);
         if (conflict && conflict.id !== adminPending.adminId) return res.redirect('/?admin-google=conflict');
-        const updatedAdmin = await updateAdminCredentials(adminPending.adminId, { username: email, googleEmail: email });
+        const updatedAdmin = await updateAdminCredentials(adminPending.adminId, { googleEmail: email });
         if (!updatedAdmin || updatedAdmin.id !== adminPending.adminId) {
           console.error('[auth/google/callback] Akun admin tidak berhasil diperbarui:', adminPending.adminId);
           return res.redirect('/?admin-google=update-failed');
         }
         const activeSession = getSession(req);
         if (activeSession && activeSession.user && activeSession.user.adminId === adminPending.adminId) {
-          activeSession.user.username = email;
           activeSession.user.googleEmail = email;
         }
+        if (!activeSession && adminPending.user) setSession(res, { ...adminPending.user, googleEmail: email, provider: 'google' });
         pendingAdminGoogle.delete(adminPending.token);
         res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?admin-google=linked');
@@ -1451,19 +1452,21 @@ if (googleConfigured) {
           return res.redirect('/?school-google=conflict');
         }
         const session = getSession(req);
-        const schoolUser = session && session.user;
+        const schoolUser = (session && session.user) || schoolPending.user;
         if (!schoolUser || !['USER', 'SEKOLAH'].includes(schoolUser.role)) return res.redirect('/?school-google=invalid');
         if (schoolUser.row) {
-          await applyEdits('DAFTAR SEKOLAH', { ['P' + schoolUser.row]: email }, [], CURRENT_XLSX, CURRENT_XLSX);
+          // Akun lama tetap dipakai untuk login password; Google hanya ditautkan
+          // sebagai identitas tambahan pada jalur legacy workbook.
+          await applyEdits('DAFTAR SEKOLAH', { ['S' + schoolUser.row]: email }, [], CURRENT_XLSX, CURRENT_XLSX);
         } else if (schoolPending.userId) {
-          const updatedSchool = await updateSupabaseUserIdentity(schoolPending.userId, { username: email, googleEmail: email });
+          const updatedSchool = await updateSupabaseUserIdentity(schoolPending.userId, { googleEmail: email });
           if (!updatedSchool || updatedSchool.id !== schoolPending.userId) return res.redirect('/?school-google=update-failed');
         } else {
           return res.redirect('/?school-google=update-failed');
         }
-        schoolUser.username = email;
         schoolUser.googleEmail = email;
         schoolUser.provider = 'google';
+        if (!session) setSession(res, schoolUser);
         pendingSchoolGoogle.delete(schoolPending.token);
         res.setHeader('Set-Cookie', `${SCHOOL_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?school-google=linked');
@@ -1936,9 +1939,6 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       const sessionEntry = getLatestPayloadEntry(npsn, payloadOwnerKey(req), false);
       if (sessionEntry && (sessionEntry.payload.bku?.length || sessionEntry.payload.bhp?.length)) {
         activeEntry = sessionEntry;
-      } else {
-        const dbPayload = await loadSchoolDbPayload(npsn);
-        activeEntry = { payload: dbPayload, engineCache: null, published: true, localOnly: false, owner: payloadOwnerKey(req), updatedAt: Date.now(), source: 'supabase' };
       }
     }
     if (schoolViewer && isRegionalSingleSchoolSheet && npsn && supabaseConfigured()) {
@@ -2277,6 +2277,24 @@ function resetSchoolViewerSheet(out, name, user) {
     const nipKepala = String(user.nipKepala || '').trim();
     const bendahara = String(user.bendahara || '').trim();
     const nipBendahara = String(user.nipBendahara || '').trim();
+    if (name === 'BKU' || name === 'BHP') {
+      // Struktur/header template tetap ditampilkan; hanya baris transaksi yang kosong
+      // sebelum pengguna mengunggah PDF atau memilih riwayat secara eksplisit.
+      for (const row of out.rows || []) {
+        if (row.r < 12) continue;
+        for (const cell of row.cells || []) cell.v = '';
+      }
+      return;
+    }
+    if (name === 'PAJAK') {
+      // Header PAJAK tetap utuh, tetapi nominal dan isi baris data lama tidak
+      // boleh ikut tampil tanpa payload BKU aktif dari sesi pengguna.
+      for (const row of out.rows || []) {
+        if (row.r < 4) continue;
+        for (const cell of row.cells || []) cell.v = '';
+      }
+      return;
+    }
     if (name === 'REKAP TRIWULAN') {
       const dataRows = (out.rows || []).filter(row => row.r > 7);
       const row = dataRows.find(item => item.cells.some(c => String(c.v || '').trim() === npsn)) || dataRows[0];
