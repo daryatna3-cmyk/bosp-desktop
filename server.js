@@ -413,10 +413,16 @@ function getSession(req) {
   session.expiresAt = Date.now() + SESSION_TTL_MS;
   return session;
 }
+function appendSetCookie(res, cookie) {
+  const current = res.getHeader('Set-Cookie');
+  const cookies = Array.isArray(current) ? current.slice() : current ? [current] : [];
+  cookies.push(cookie);
+  res.setHeader('Set-Cookie', cookies);
+}
 function setSession(res, user) {
   const token = require('crypto').randomBytes(32).toString('hex');
   sessions.set(token, { user, expiresAt: Date.now() + SESSION_TTL_MS });
-  res.setHeader('Set-Cookie', `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
+  appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function clearSession(req, res) {
   const token = readCookies(req)[SESSION_COOKIE];
@@ -1442,7 +1448,7 @@ if (googleConfigured) {
         }
         if (!activeSession && adminPending.user) setSession(res, { ...adminPending.user, googleEmail: email, provider: 'google' });
         pendingAdminGoogle.delete(adminPending.token);
-        res.setHeader('Set-Cookie', `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+        appendSetCookie(res, `${ADMIN_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?admin-google=linked');
       }
       const schoolPending = getPendingSchoolGoogle(req);
@@ -1468,7 +1474,7 @@ if (googleConfigured) {
         schoolUser.provider = 'google';
         if (!session) setSession(res, schoolUser);
         pendingSchoolGoogle.delete(schoolPending.token);
-        res.setHeader('Set-Cookie', `${SCHOOL_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
+        appendSetCookie(res, `${SCHOOL_GOOGLE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0`);
         return res.redirect('/?school-google=linked');
       }
       if (existingUser) {
