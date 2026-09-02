@@ -14,7 +14,7 @@ assert.ok(server.includes('schoolIds: schools.map(s => s.id)'), 'aggregate endpo
 assert.ok(server.includes("bku.push(...(payload.bku || []).map"), 'aggregate BKU rows retain school NPSN');
 assert.ok(server.includes("bhp.push(...(payload.bhp || []).map"), 'aggregate BHP rows retain school NPSN');
 assert.ok(app.includes("const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');"), 'compact mode is admin BKU/BHP only');
-assert.ok(app.includes("const url = npsn ? '/api/admin/region/editor-dataset?npsn='"), 'detail selection remains optional');
+assert.ok(app.includes("const baseUrl = npsn ? '/api/admin/region/editor-dataset?npsn='"), 'detail selection remains optional');
 assert.ok(app.includes("'/api/admin/region/editor-dataset'"), 'default aggregate request omits NPSN');
 assert.ok(css.includes('#panel-editor.regional-editor-compact .school-info'), 'admin school card hidden in compact mode');
 assert.ok(css.includes('#panel-editor.regional-editor-compact .cards-row'), 'admin summary cards hidden in compact mode');

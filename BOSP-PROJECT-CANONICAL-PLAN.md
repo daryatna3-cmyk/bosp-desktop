@@ -472,9 +472,19 @@ Mulai pekerjaan berikutnya dari **Tahap 0**, lalu **Tahap 1 kontrak rekap semua 
 - UI BKU/BHP admin: compact UI + header title/selector/upload card implemented; visual smoke Browser Relay tertunda login ulang.
 - Label BHP UI: `BARANG HABIS PAKAI (BHP)` implemented; identifier teknis tetap `BHP`.
 - RO regional: aggregate renderer + search/filter implemented; browser smoke tertunda login ulang.
+- Tahap berikutnya local implementation: `selectedHistoryNpsn` disimpan saat Folder Riwayat dipilih; BKU/PAJAK/RO/BHP memakai konteks itu sebagai filter sekolah, sedangkan REKAP SEMESTER/REKAP BELANJA mempertahankan semua baris dan memberi highlight + scroll ke NPSN terpilih.
+- Backend tidak lagi mempersempit payload ke satu history group saat merender dua tab rekap; sekolah tersinkron lain tetap dipakai untuk angka rekap.
+- Source tahap berikutnya berubah: `server.js`, `public/app.js`, `public/style.css`, `package.json`, `scripts/test-history-cross-tab-contract.js`.
 - Grafik akun sekolah: terbuka.
 - Tema gelap semua tab: terbuka.
 - Backup/RLS/session persistence/deployment: tetap terbuka dan dikerjakan setelah fitur baru lulus regression.
+- Cross-tab history context: local implementation + contract verified; browser smoke read-only masih perlu dilakukan setelah sesi Admin Kecamatan tersedia.
+- History summary/manual search: local implementation + contract verified; browser smoke belum dilakukan.
+- Konsep popup riwayat diperbarui: akun Admin Kecamatan menampilkan ringkasan ARKAS SD + Kertas Kerja SD; Admin Kabupaten menampilkan ARKAS SD + Kertas Kerja SD + ARKAS SMP + Kertas Kerja SMP. Group dibuat dari kategori/jenjang/periode, bukan satu item per sekolah.
+- Klik ringkasan memuat seluruh dataset sekolah yang termasuk kategori tersebut. Label menampilkan jumlah sekolah sinkron, jumlah sekolah dalam scope, jumlah kecamatan bila relevan, status tertinggi, dan waktu update terakhir.
+- Selector sekolah diubah menjadi input pencarian manual. BKU/PAJAK/RO/BHP mempersempit hasil transaksi; REKAP SEMESTER/REKAP BELANJA tetap menampilkan semua baris lalu mencari, highlight, dan scroll ke baris yang cocok.
+- Popup history diperpendek: Kecamatan memakai format `2/35 sekolah`; Kabupaten `1 kec. • 2/839 sekolah • 30 kec.`. Petunjuk klik panjang dihapus; status dipendekkan menjadi `Terkunci` dan waktu menjadi `Update`.
+- Tahap ringkasan riwayat dan manual search sudah local implemented + contract verified; browser smoke belum dilakukan dan belum di-commit.
 
 ### Tahap 0 — hasil pengecekan web 2026-09-03
 
@@ -539,3 +549,5 @@ Mulai pekerjaan berikutnya dari **Tahap 0**, lalu **Tahap 1 kontrak rekap semua 
 | 2026-09-03 | Koreksi konsep berdasarkan workbook: REKAP SEMESTER/REKAP BELANJA tetap menampilkan semua sekolah termasuk nilai 0; riwayat hanya fokus/menandai baris terpilih, sedangkan BKU/PAJAK/RO/BHP mengaktifkan filter sekolah terpilih lintas tab | Concept corrected |
 | 2026-09-03 | Tahap 1 local implementation: endpoint editor BKU/BHP aggregate semua sekolah scope, detail opsional, compact admin tanpa kartu identitas/saldo/penerimaan, contract test + regional regression PASS; Browser Relay pending login ulang setelah restart server | Implemented / local verified |
 | 2026-09-03 | Penyelarasan lanjutan: upload card dipindah ke header title/selector admin; RO regional tidak lagi single-school dan memakai aggregate + search; label UI BHP menjadi BARANG HABIS PAKAI (BHP); seluruh test lokal PASS, browser pending login ulang | Implemented / local verified |
+| 2026-09-03 | Cross-tab history context: selected NPSN disimpan; filter transaksi BKU/PAJAK/RO/BHP, highlight+scroll tanpa filter pada REKAP SEMESTER/REKAP BELANJA, backend rekap tidak dipersempit history group; contract/regression PASS, browser pending | Implemented / local verified |
+| 2026-09-03 | History summary/manual search: popup admin digroup per ARKAS/Kertas Kerja + SD/SMP + periode, klik memuat semua dataset kategori, hitungan scope dinamis, input pencarian manual, rekap highlight/scroll; seluruh test lokal PASS, browser pending, belum commit | Implemented / local verified |

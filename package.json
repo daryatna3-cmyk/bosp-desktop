@@ -40,7 +40,9 @@
     "test-document-metadata": "node scripts/test-document-metadata.js",
     "test-stage1-regional-editor": "node scripts/test-stage1-regional-editor-contract.js",
     "test-stage1-ro-aggregate": "node scripts/test-stage1-ro-aggregate-contract.js",
-    "test-bhp-title": "node scripts/test-bhp-title-contract.js"
+    "test-bhp-title": "node scripts/test-bhp-title-contract.js",
+    "test-history-cross-tab": "node scripts/test-history-cross-tab-contract.js",
+    "test-history-summary": "node scripts/test-history-summary-contract.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

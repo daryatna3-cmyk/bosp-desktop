@@ -41,7 +41,9 @@
      activeAdminPeriod: null,
     validationStatus: 'VERIFIED',
     historyGroupId: null,
-    historyGroupPayload: null
+    historyGroupPayload: null,
+    selectedHistoryNpsn: null,
+    selectedHistorySchoolName: null
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -303,7 +305,7 @@
         const tabs = Array.isArray(item.datasetTypes) ? item.datasetTypes.join(' + ') : '';
         const when = item.syncedAt || item.uploadedAt;
         const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.groupId)}">Hapus</button>` : '';
-        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Sinkron: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Waktu sinkron belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci alur'}</span></div></div>${deleteButton}</div>`;
+        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Update: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Update belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci'}</span></div></div>${deleteButton}</div>`;
       }).join('');
     } catch (error) { historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`; }
   }
@@ -318,6 +320,9 @@
       if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
       state.historyGroupId = groupId;
       state.historyGroupPayload = data;
+      state.selectedHistoryNpsn = data.schoolNpsn || data.npsn || data.school?.npsn || null;
+      state.selectedHistorySchoolName = data.schoolName || data.school?.nama || null;
+      if (isRegionalEditorUser() && state.selectedHistoryNpsn) state.regionalSelectedNpsn = state.selectedHistoryNpsn;
       state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode };
       if (data.metadata && data.metadata.document_edits && typeof data.metadata.document_edits === 'object') state.documentEdits = { ...data.metadata.document_edits, ...state.documentEdits };
       state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
@@ -1142,14 +1147,17 @@
       }
     });
   }
-  $('#regional-school-select')?.addEventListener('change', e => {
-    state.regionalSelectedNpsn = e.target.value || null;
-    loadSheetView();
-  });
-  $('#editor-regional-school-select')?.addEventListener('change', e => {
-    state.regionalSelectedNpsn = e.target.value || null;
-    if (state.current === 'bku' || state.current === 'bhp') loadRegionalEditorDataset(state.current);
-  });
+  function handleRegionalSchoolSearchInput(event, target) {
+    const value = event.target.value;
+    const npsn = resolveRegionalSchoolSearch(value);
+    state.selectedHistoryNpsn = npsn;
+    state.selectedHistorySchoolName = npsn ? (state.regionalSyncedSchools.find(s => String(s.npsn) === String(npsn))?.nama || value) : value;
+    state.regionalSelectedNpsn = npsn;
+    if (target === 'editor' && (state.current === 'bku' || state.current === 'bhp')) loadRegionalEditorDataset(state.current);
+    else loadSheetView();
+  }
+  $('#regional-school-select')?.addEventListener('input', event => handleRegionalSchoolSearchInput(event, 'view'));
+  $('#editor-regional-school-select')?.addEventListener('input', event => handleRegionalSchoolSearchInput(event, 'editor'));
   $('#account-logout')?.addEventListener('click', performLogout);
   $('#account-admin-settings')?.addEventListener('click', () => {
     switchModule('admin-account');
@@ -1247,13 +1255,18 @@
   function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
   let regionalEditorRequest = 0;
   function renderRegionalSchoolSelectors() {
-    const options = '<option value="">Semua sekolah dalam scope</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">Detail: ' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
-    ['#editor-regional-school-select', '#regional-school-select'].forEach(selector => {
-      const select = $(selector);
-      if (!select) return;
-      select.innerHTML = options;
-      select.value = state.regionalSelectedNpsn || '';
-    });
+    const selected = state.selectedHistorySchoolName || '';
+    const editorInput = $('#editor-regional-school-select');
+    if (editorInput) editorInput.value = selected || state.regionalSelectedNpsn || '';
+    const viewInput = $('#regional-school-select');
+    if (viewInput) viewInput.value = selected || state.regionalSelectedNpsn || '';
+  }
+  function normalizeSchoolSearch(value) { return String(value || '').trim().toLowerCase(); }
+  function resolveRegionalSchoolSearch(value) {
+    const q = normalizeSchoolSearch(value);
+    if (!q) return null;
+    const found = state.regionalSyncedSchools.find(s => normalizeSchoolSearch(s.nama).includes(q) || normalizeSchoolSearch(s.npsn) === q);
+    return found ? found.npsn : null;
   }
   async function loadRegionalEditorSchools() {
     const res = await fetch('/api/admin/region/editor-schools');
@@ -1270,7 +1283,8 @@
       if (!state.regionalSyncedSchools.length) await loadRegionalEditorSchools();
       else renderRegionalSchoolSelectors();
       const npsn = state.regionalSelectedNpsn;
-      const url = npsn ? '/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn) : '/api/admin/region/editor-dataset';
+      const baseUrl = npsn ? '/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn) : '/api/admin/region/editor-dataset';
+      const url = state.historyGroupId && String(state.historyGroupId).startsWith('SUMMARY|') ? baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'historyGroupId=' + encodeURIComponent(state.historyGroupId) : baseUrl;
       const res = await fetch(url);
       const data = await res.json();
       if (serial !== regionalEditorRequest || state.current !== module) return;
@@ -1868,10 +1882,18 @@
       const accountValues = [state.currentUser && state.currentUser.username, state.currentUser && state.currentUser.email, state.currentUser && state.currentUser.googleEmail]
         .map(value => String(value || '').trim().toLowerCase())
         .filter(Boolean);
-      state.viewSearch = accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null);
-      if (state.viewSearch === null) $('#view-search').value = '';
-      state.viewMax = 3000;
       const mod = SHEET_MODULES[state.viewModule];
+      const isRekapSearch = Boolean(mod && REKAP_SHEETS.has(mod.sheet));
+      if (isRekapSearch && typedSearch) {
+        const npsn = resolveRegionalSchoolSearch(typedSearch);
+        state.selectedHistoryNpsn = npsn;
+        state.selectedHistorySchoolName = typedSearch;
+        state.viewSearch = null;
+      } else {
+        state.viewSearch = accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null);
+      }
+      if (state.viewSearch === null && !isRekapSearch) $('#view-search').value = '';
+      state.viewMax = 3000;
       if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && !DOC_SHEETS.has(mod.sheet)) {
         try {
           renderSheetView(state.viewCache.data, mod.sheet);
@@ -1888,6 +1910,7 @@
   const REKAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
   // Filter regional ditampilkan pada rekap dan RO; BKU/BHP memakai selector editor.
   const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO']);
+  const TRANSACTION_CONTEXT_SHEETS = new Set(['PAJAK', 'RO']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
   const HEADER_FIXES = [
@@ -1941,8 +1964,10 @@
       // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
       // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
       if (npsn && !regionalViewer && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
-      if (regionalViewer && state.historyGroupId) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
-      const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : null;
+      if (regionalViewer && state.historyGroupId && !String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
+      if (regionalViewer && state.historyGroupId && String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
+      const transactionContextNpsn = regionalViewer && state.selectedHistoryNpsn && TRANSACTION_CONTEXT_SHEETS.has(mod.sheet) ? state.selectedHistoryNpsn : null;
+      const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : transactionContextNpsn;
       if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
       const controller = new AbortController();
       const requestTimeout = setTimeout(() => controller.abort(), 45000);
@@ -2055,6 +2080,7 @@
     const pajakEdits = state.viewEdits.PAJAK || {};
     const rekapSchoolEdit = schoolViewer && sheetName === 'REKAP TRIWULAN';
     const rekapSchoolEdits = state.viewEdits.REKAP_TRIWULAN || {};
+    const rekapSelectedNpsn = regionalViewer && REKAP_SHEETS.has(sheetName) ? String(state.selectedHistoryNpsn || '').trim() : '';
 
     if (DOC_SHEETS.has(sheetName)) {
       renderDocView(wrap, sheetName, data);
@@ -2202,12 +2228,16 @@
       if (filledCount < 2 && !(isHdrRow && r === titleR)) continue;
       const isTitle = isHdrRow && r === titleR;
       const isFrzRow = isHdrRow && !isTitle; // header di bawah judul → dibekukan vertikal
-      const rowStatus = rekapStatus(rowObj);
+       const rowStatus = rekapStatus(rowObj);
+       const rowNpsn = String((cellsArr.find(cell => String(cell.c || '').toUpperCase() === 'B') || {}).v || '').trim();
+       const isSelectedRekapRow = Boolean(rekapSelectedNpsn && !isHdrRow && rowNpsn === rekapSelectedNpsn);
 
-      const tr = document.createElement('tr');
-      tr.dataset.r = r;
-      if (isTitle) tr.classList.add('hdr-title');
-      if (isFrzRow) tr.classList.add('frz-row');
+       const tr = document.createElement('tr');
+       tr.dataset.r = r;
+       if (isTitle) tr.classList.add('hdr-title');
+       if (isFrzRow) tr.classList.add('frz-row');
+       if (isSelectedRekapRow) { tr.classList.add('rekap-selected-school'); tr.dataset.selectedNpsn = rowNpsn; }
+
       if (rekapSchoolEdit && !isHdrRow && rowStatus) tr.classList.add(rowStatus.valid ? 'rekap-row-valid' : 'rekap-row-invalid');
       for (let c = 1; c <= maxCol; c++) {
         if (rekapSkipCols.has(c)) continue;
@@ -2368,6 +2398,10 @@
     table.appendChild(tbody);
     wrap.appendChild(table);
     applyFreeze(table, titleR);
+    if (rekapSelectedNpsn) {
+      const selectedRow = tbody.querySelector('tr.rekap-selected-school');
+      if (selectedRow) setTimeout(() => selectedRow.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0);
+    }
 
     // RO: JML, NMSKL, KECAMATAN (dan KODE REKENING) menyesuaikan lebar dengan isi
     // terpanjangnya — mengikuti data sekolah aktif; RINCIAN OBJEK (kolom D)

@@ -12,7 +12,7 @@ const checks = [
   ['regional rows follow master school order', server.includes('function compareRegionalSchoolMasterOrder') && server.includes('sort(compareRegionalSchoolMasterOrder)') && server.includes('source_row')],
   ['regional rekap and RO share one search filter', app.includes("const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO'])") && app.includes("if (!SEARCH_SHEETS.has(mod.sheet))")],
   ['rekap filter recognizes Kecamatan and Kec headers', app.includes("/^(?:kecamatan|kec\\.?|kec)$/i.test(String(c.v || '').trim())")],
-  ['editor and viewer share regional school selector data', app.includes('function renderRegionalSchoolSelectors') && app.includes("['#editor-regional-school-select', '#regional-school-select']") && app.includes('renderRegionalSchoolSelectors();')],
+  ['editor and viewer share regional manual search data', app.includes('function renderRegionalSchoolSelectors') && app.includes("const editorInput = $('#editor-regional-school-select')") && app.includes("const viewInput = $('#regional-school-select')") && app.includes('resolveRegionalSchoolSearch') && app.includes('renderRegionalSchoolSelectors();')],
   ['regional data reset keeps structure', server.includes('function resetRegionalEmptySheet') && server.includes('const refs = new Set(dynamicRefs)')],
   ['document dynamic fields are cleared selectively', server.includes("'BA REKON': ['E7', 'E8', 'E9', 'L4") && server.includes("'SPTJM': ['E4', 'E5', 'F5")],
   ['frontend does not require total blanking', !server.includes("return res.json({ name, totalRows: 0, rawTotal: 0, rows: [], merges: [], cols: [], emptyState")],

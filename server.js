@@ -1064,6 +1064,24 @@ function historyStatusScope(user, schools) {
   return { schoolIds: schools.map(s => s.id), statuses: ['SYNCED', 'FORWARDED', 'VERIFIED', 'LOCKED'] };
 }
 
+function historySchoolLevel(school) {
+  const name = String(school && school.nama_sekolah || '').trim();
+  if (/^smp\s+negeri\b/i.test(name)) return 'SMP';
+  if (/^(?:sd\s+negeri|sdn)\b/i.test(name)) return 'SD';
+  return 'LAINNYA';
+}
+
+function historySummaryKey(item, role, schoolMap) {
+  const school = schoolMap.get(String(item.schoolId));
+  const periodKey = item.datasetType === 'ARKAS'
+    ? String(item.period && item.period.tahun_anggaran || item.metadata && item.metadata.tahun_anggaran || item.periodId || 'unknown')
+    : String(item.periodId || 'unknown');
+  const kind = item.datasetType === 'ARKAS' ? 'ARKAS' : 'KERTAS_KERJA';
+  const level = historySchoolLevel(school);
+  if (role === 'ADMIN_KECAMATAN' || role === 'ADMIN_KABUPATEN' || role === 'SUPER_ADMIN') return `SUMMARY|${kind}|${level}|${periodKey}`;
+  return null;
+}
+
 function historyGroupKey(item, role, schoolMap) {
   const school = schoolMap.get(String(item.schoolId));
   const period = String(item.periodId || 'unknown');
@@ -1076,6 +1094,7 @@ function historyGroupKey(item, role, schoolMap) {
 function historyGroupLabel(group, role) {
   const period = group.period || {};
   const periodLabel = period.nama_periode || `Semester ${period.semester || ''} ${period.tahun_anggaran || ''}`.trim();
+  if (group.summaryKind) return `${group.summaryKind === 'ARKAS' ? 'ARKAS' : 'Kertas Kerja'} ${group.level}${group.summaryKind === 'ARKAS' ? ` PERIODE ${period.tahun_anggaran || group.periodKey || ''}` : ` ${periodLabel}`}`.trim();
   if (group.datasetType === 'ARKAS') return `ARKAS ${period.tahun_anggaran || ''}`.trim();
   if (role === 'SEKOLAH' || role === 'USER') return periodLabel;
   if (role === 'ADMIN_KABUPATEN') return `${group.kecamatanName || 'Kecamatan'} — ${periodLabel}`;
@@ -1089,20 +1108,19 @@ function groupHistoryItems(items, scope) {
   const groups = new Map();
   for (const item of Array.isArray(items) ? items : []) {
     const school = schoolMap.get(String(item.schoolId));
+    const summaryKey = historySummaryKey(item, role, schoolMap);
+    const isAdminSummary = Boolean(summaryKey);
     const year = item.period && item.period.tahun_anggaran || item.metadata && item.metadata.tahun_anggaran || item.periodId;
-    let key;
-    if (item.datasetType === 'ARKAS') key = `ARKAS|${item.schoolId}|${year}`;
-    else if (role === 'SEKOLAH' || role === 'USER') key = `PERIOD|${item.periodId}`;
-    else if (role === 'ADMIN_KABUPATEN') key = `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}`;
-    else key = `SCHOOL|${item.schoolId}|${item.periodId}`;
+    const key = isAdminSummary ? summaryKey : (item.datasetType === 'ARKAS' ? `ARKAS|${item.schoolId}|${year}` : role === 'SEKOLAH' || role === 'USER' ? `PERIOD|${item.periodId}` : role === 'ADMIN_KABUPATEN' ? `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}` : `SCHOOL|${item.schoolId}|${item.periodId}`);
     if (!groups.has(key)) {
-      groups.set(key, { groupId: key, groupType: key.split('|')[0], datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: item.schoolId, schoolName: school && school.nama_sekolah || null, schoolNpsn: school && school.npsn || null, kecamatanId: school && school.kecamatan_id || null, kecamatanName: school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [],       datasets: [], metadata: {}, status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
+      groups.set(key, { groupId: key, groupType: isAdminSummary ? 'SUMMARY' : key.split('|')[0], summaryKind: isAdminSummary ? (item.datasetType === 'ARKAS' ? 'ARKAS' : 'KERTAS_KERJA') : null, level: isAdminSummary ? historySchoolLevel(school) : null, periodKey: isAdminSummary ? String(item.datasetType === 'ARKAS' ? year : item.periodId) : null, datasetType: item.datasetType === 'ARKAS' ? 'ARKAS' : 'TRANSACTION', period: item.period || null, periodId: item.periodId, schoolId: isAdminSummary ? null : item.schoolId, schoolName: isAdminSummary ? null : school && school.nama_sekolah || null, schoolNpsn: isAdminSummary ? null : school && school.npsn || null, kecamatanId: isAdminSummary ? null : school && school.kecamatan_id || null, kecamatanName: isAdminSummary ? null : school && school.kecamatan && school.kecamatan.nama || null, datasetTypes: [], datasets: [], schoolIds: new Set(), kecamatanIds: new Set(), metadata: {}, status: 'DRAFT', uploadedAt: null, syncedAt: null, canDelete: true });
     }
     const group = groups.get(key);
     if (item.period && !group.period) group.period = item.period;
+    if (school) { group.schoolIds.add(String(school.id)); if (school.kecamatan_id) group.kecamatanIds.add(String(school.kecamatan_id)); }
     group.metadata = { ...group.metadata, ...(item.metadata || {}) };
     if (!group.datasetTypes.includes(item.datasetType)) group.datasetTypes.push(item.datasetType);
-    group.datasets.push({ id: item.id, datasetType: item.datasetType, status: item.status, sourceFilename: item.sourceFilename, uploadedAt: item.uploadedAt, forwardedAt: item.forwardedAt, verifiedAt: item.verifiedAt, lockedAt: item.lockedAt });
+    group.datasets.push({ id: item.id, schoolId: item.schoolId, datasetType: item.datasetType, status: item.status, sourceFilename: item.sourceFilename, uploadedAt: item.uploadedAt, forwardedAt: item.forwardedAt, verifiedAt: item.verifiedAt, lockedAt: item.lockedAt });
     if ((HISTORY_STATUS_RANK[String(item.status).toUpperCase()] || 0) > (HISTORY_STATUS_RANK[group.status] || 0)) group.status = String(item.status).toUpperCase();
     for (const field of ['uploadedAt', 'forwardedAt', 'verifiedAt', 'lockedAt']) if (item[field] && (!group[field] || String(item[field]) > String(group[field]))) group[field] = item[field];
     if (item.uploadedAt && (!group.uploadedAt || String(item.uploadedAt) > String(group.uploadedAt))) group.uploadedAt = item.uploadedAt;
@@ -1114,12 +1132,24 @@ function groupHistoryItems(items, scope) {
     const period = group.period || {};
     const periodLabel = period.nama_periode || `Semester ${period.semester || ''} ${period.tahun_anggaran || ''}`.trim();
     const isArkas = group.datasetType === 'ARKAS';
-    const primaryLabel = isArkas ? `ARKAS ${period.tahun_anggaran || ''}`.trim() : (role === 'SEKOLAH' || role === 'USER' ? periodLabel : role === 'ADMIN_KABUPATEN' ? (group.kecamatanName || 'Kecamatan') : (group.schoolName || 'Sekolah'));
-    const secondaryLabel = isArkas ? (group.schoolName || '') : (role === 'SEKOLAH' || role === 'USER' ? '' : periodLabel);
+    const scopeSchools = group.summaryKind ? scope.schools.filter(s => historySchoolLevel(s) === group.level) : [];
+    const scopeKecamatanIds = new Set(scopeSchools.map(s => String(s.kecamatan_id || '')).filter(Boolean));
+    const syncedSchoolCount = group.schoolIds.size;
+    const scopeSchoolCount = group.summaryKind ? scopeSchools.length : 0;
+    const syncedKecamatanCount = group.kecamatanIds.size;
+    const scopeKecamatanCount = group.summaryKind ? scopeKecamatanIds.size : 0;
+    const countText = group.summaryKind
+      ? role === 'ADMIN_KABUPATEN'
+        ? `${syncedKecamatanCount} kec. • ${syncedSchoolCount}/${scopeSchoolCount} sekolah • ${scopeKecamatanCount} kec.`
+        : `${syncedSchoolCount}/${scopeSchoolCount} sekolah`
+      : '';
+    const primaryLabel = group.summaryKind ? historyGroupLabel(group, role) : isArkas ? `ARKAS ${period.tahun_anggaran || ''}`.trim() : (role === 'SEKOLAH' || role === 'USER' ? periodLabel : role === 'ADMIN_KABUPATEN' ? (group.kecamatanName || 'Kecamatan') : (group.schoolName || 'Sekolah'));
+    const secondaryLabel = group.summaryKind ? countText : isArkas ? (group.schoolName || '') : (role === 'SEKOLAH' || role === 'USER' ? '' : periodLabel);
     const canDelete = role === 'SUPER_ADMIN' ? true : role === 'SEKOLAH' || role === 'USER' ? group.canDelete : false;
-    return { ...group, label: historyGroupLabel(group, role), primaryLabel, secondaryLabel, canDelete };
+    return { ...group, schoolIds: [...group.schoolIds], kecamatanIds: [...group.kecamatanIds], scopeSchoolCount, syncedSchoolCount, scopeKecamatanCount, syncedKecamatanCount, label: historyGroupLabel(group, role), primaryLabel, secondaryLabel, canDelete };
   }).sort((a, b) => String(b.uploadedAt || '').localeCompare(String(a.uploadedAt || '')));
 }
+
 
 async function loadHistoryItems(scope, periodId = null, type = '') {
   let allItems;
@@ -1171,6 +1201,7 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
     if (!group) return res.status(404).json({ error: 'Riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
     const selected = rawItems.filter(item => {
       const school = scope.schools.find(s => String(s.id) === String(item.schoolId));
+      if (group.summaryKind) return historySummaryKey(item, scope.user.role, new Map(scope.schools.map(s => [String(s.id), s]))) === group.groupId;
       const key = item.datasetType === 'ARKAS' ? `ARKAS|${item.schoolId}|${item.period && item.period.tahun_anggaran || item.periodId}` : (scope.user.role === 'ADMIN_KABUPATEN' ? `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}` : (scope.user.role === 'SEKOLAH' || scope.user.role === 'USER' ? `PERIOD|${item.periodId}` : `SCHOOL|${item.schoolId}|${item.periodId}`));
       return key === group.groupId;
     });
@@ -1291,6 +1322,7 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const npsn = String(req.query.npsn || '').trim();
+    const historyGroupId = String(req.query.historyGroupId || '').trim();
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
     const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
@@ -1300,6 +1332,26 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
       const school = schoolById.get(String(payload.schoolId));
       const key = school && String(school.npsn || '').trim();
       if (key) payloadByNpsn.set(key, { payload, school });
+    }
+    if (historyGroupId && historyGroupId.startsWith('SUMMARY|')) {
+      const historyScope = await resolveHistoryScope({ ...req, currentUser: req.currentUser });
+      const historyItems = await loadHistoryItems(historyScope);
+      const historyGroups = groupHistoryItems(historyItems, historyScope);
+      const historyGroup = historyGroups.find(item => item.groupId === historyGroupId);
+      if (!historyGroup) return res.status(404).json({ error: 'Ringkasan riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
+      const schoolMap = new Map(historyScope.schools.map(s => [String(s.id), s]));
+      payloadByNpsn.clear();
+      for (const item of historyItems) {
+        if (historySummaryKey(item, historyScope.user.role, schoolMap) !== historyGroupId) continue;
+        const school = schoolMap.get(String(item.schoolId));
+        const key = school && String(school.npsn || '').trim();
+        if (!key) continue;
+        if (!payloadByNpsn.has(key)) payloadByNpsn.set(key, { payload: { schoolId: school.id, periodeId: item.periodId, bku: [], bhp: [], datasets: [] }, school });
+        const entry = payloadByNpsn.get(key).payload;
+        if (item.datasetType === 'BKU') entry.bku.push(...(item.rows || []));
+        if (item.datasetType === 'BHP') entry.bhp.push(...(item.rows || []));
+        entry.datasets.push({ source_filename: item.sourceFilename, datasetType: item.datasetType, metadata: item.metadata || {} });
+      }
     }
     if (npsn) {
       const selected = payloadByNpsn.get(npsn);
@@ -1961,13 +2013,15 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // Jika folder admin memilih satu grouped history, gunakan hanya dataset yang
     // termasuk group tersebut. Ini mencegah viewer kembali ke periode aktif umum.
     const historyGroupId = String(req.query.historyGroupId || '').trim();
-    if (regionalViewer && historyGroupId) {
+    if (regionalViewer && historyGroupId && ['BKU', 'BHP', 'PAJAK', 'RO'].includes(sheetUpper)) {
       const historyScope = await resolveHistoryScope(req);
       const historyItems = await loadHistoryItems(historyScope);
       const historyGroups = groupHistoryItems(historyItems, historyScope);
       const historyGroup = historyGroups.find(item => item.groupId === historyGroupId);
       if (!historyGroup) return res.status(404).json({ error: 'Riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
+      const schoolMap = new Map(historyScope.schools.map(s => [String(s.id), s]));
       const selectedHistory = historyItems.filter(item => {
+        if (historyGroupId.startsWith('SUMMARY|')) return historySummaryKey(item, historyScope.user.role, schoolMap) === historyGroupId;
         const school = historyScope.schools.find(s => String(s.id) === String(item.schoolId));
         const key = item.datasetType === 'ARKAS'
           ? `ARKAS|${item.schoolId}|${item.period && item.period.tahun_anggaran || item.periodId}`
