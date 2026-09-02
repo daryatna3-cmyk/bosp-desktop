@@ -2603,7 +2603,13 @@
     const h = [];
     h.push('<div class="doc-title">' + esc(docVal(data, 1, 'A')) + '</div>');
     h.push('<div class="doc-subtitle">' + esc(docVal(data, 2, 'A')) + '</div>');
-    h.push('<p class="doc-para doc-editable-para"' + documentEditAttr('BA REKON!A5') + '>' + esc(documentEditValue('BA REKON!A5', norm(docVal(data, 5, 'A')))) + '</p>');
+    const baText = documentEditValue('BA REKON!A5', norm(docVal(data, 5, 'A')));
+    const baSplit = baText.split(/Kabupaten\s+Subang\s+telah\s+melakukan\s+Rekonsiliasi/i);
+    const baPrefix = (baSplit[0] || '').trim() || 'Pada hari ini, Kamis tanggal Sepuluh Bulan April Tahun Dua Ribu Dua Puluh Lima, Kami Pengelola BOS';
+    const baAutoSuffix = baSplit.length > 1
+      ? 'Kabupaten Subang telah melakukan Rekonsiliasi Realisasi BOS Reguler ' + (baText.match(/Realisasi BOS Reguler\s+(.+?)(?:,\s*kepada:)?$/i)?.[1] || '').replace(/,\s*kepada:$/i, '') + ', kepada:'
+      : '';
+    h.push('<p class="doc-para"><span class="doc-editable-para"' + documentEditAttr('BA REKON!A5') + '>' + esc(baPrefix) + '</span> ' + (baAutoSuffix ? '<span class="doc-auto-text">' + esc(baAutoSuffix) + '</span>' : '') + '</p>');
     h.push(docInfoHtml(data, 7));
     h.push(docInfoHtml(data, 8));
     h.push(docInfoHtml(data, 9));
