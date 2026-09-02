@@ -75,6 +75,7 @@ const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJ
 const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
 const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
+const activeSessions = new Map(); // account key → current session token
 const pendingGoogleSession = new Map();
 const rateBuckets = new Map();
 const SESSION_COOKIE = 'bosp_session';
@@ -406,13 +407,34 @@ function readCookies(req) {
   const raw = String(req.headers.cookie || '');
   return Object.fromEntries(raw.split(';').map(x => x.trim().split('=')) .filter(x => x.length === 2).map(([k, v]) => [k, decodeURIComponent(v)]));
 }
+function sessionAccountKey(user) {
+  if (!user) return '';
+  const identity = user.id || user.adminId || user.schoolId || (user.npsn ? `school:${user.npsn}` : '') || user.username;
+  return cleanAuthValue(identity);
+}
 function getSession(req) {
   const token = readCookies(req)[SESSION_COOKIE];
   if (!token) return null;
   const session = sessions.get(token);
-  if (!session || session.expiresAt < Date.now()) { if (session) sessions.delete(token); return null; }
+  if (!session || session.expiresAt < Date.now()) {
+    if (session) sessions.delete(token);
+    if (session && session.accountKey && activeSessions.get(session.accountKey) === token) activeSessions.delete(session.accountKey);
+    return null;
+  }
+  if (session.accountKey && activeSessions.get(session.accountKey) !== token) {
+    sessions.delete(token);
+    return null;
+  }
   session.expiresAt = Date.now() + SESSION_TTL_MS;
   return session;
+}
+function activeSessionConflict(user, req) {
+  const key = sessionAccountKey(user);
+  if (!key) return false;
+  const activeToken = activeSessions.get(key);
+  if (!activeToken) return false;
+  const currentToken = req ? readCookies(req)[SESSION_COOKIE] : '';
+  return activeToken !== currentToken;
 }
 function appendSetCookie(res, cookie) {
   const current = res.getHeader('Set-Cookie');
@@ -422,12 +444,20 @@ function appendSetCookie(res, cookie) {
 }
 function setSession(res, user) {
   const token = require('crypto').randomBytes(32).toString('hex');
-  sessions.set(token, { user, expiresAt: Date.now() + SESSION_TTL_MS });
+  const accountKey = sessionAccountKey(user);
+  if (accountKey) {
+    const previousToken = activeSessions.get(accountKey);
+    if (previousToken && previousToken !== token) sessions.delete(previousToken);
+    activeSessions.set(accountKey, token);
+  }
+  sessions.set(token, { user, accountKey, expiresAt: Date.now() + SESSION_TTL_MS });
   appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function clearSession(req, res) {
   const token = readCookies(req)[SESSION_COOKIE];
+  const session = token ? sessions.get(token) : null;
   if (token) sessions.delete(token);
+  if (session && session.accountKey && activeSessions.get(session.accountKey) === token) activeSessions.delete(session.accountKey);
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function createPendingGoogleSession(user) {
@@ -569,6 +599,7 @@ app.get('/api/auth/me', (req, res) => {
 app.post('/api/auth/google-session', (req, res) => {
   const user = consumePendingGoogleSession(req.body && req.body.token);
   if (!user) return res.status(401).json({ authenticated: false, error: 'Sesi Google kedaluwarsa atau tidak valid.' });
+  if (activeSessionConflict(user, req)) return res.status(409).json({ authenticated: false, code: 'ACCOUNT_ALREADY_ACTIVE', error: 'Akun ini sedang aktif di perangkat atau browser lain.' });
   setSession(res, user);
   res.json({ authenticated: true, user });
 });
@@ -615,6 +646,7 @@ app.post('/api/auth/login', async (req, res) => {
     if (!username || !password) return res.status(400).json({ error: 'Username dan Password wajib diisi.' });
     const user = await findUserByCredentials(username, password);
     if (!user) return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
+    if (activeSessionConflict(user, req)) return res.status(409).json({ code: 'ACCOUNT_ALREADY_ACTIVE', error: 'Akun ini sedang aktif di perangkat atau browser lain.' });
     setSession(res, user);
     res.json({ authenticated: true, user });
   } catch (e) {
@@ -1497,6 +1529,7 @@ if (googleConfigured) {
       }
       if (existingUser) {
         const user = { ...existingUser, provider: 'google', googleEmail: email };
+        if (activeSessionConflict(user, req)) return res.redirect('/?login=google-active');
         const handoff = createPendingGoogleSession(user);
         return res.redirect('/?login=google-ok&session_handoff=' + encodeURIComponent(handoff));
       }

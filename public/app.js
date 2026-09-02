@@ -2978,6 +2978,7 @@
     } catch (e) { state.googleConfigured = false; }
     const qp = new URLSearchParams(window.location.search);
     const googleFail = qp.get('login') === 'google-fail';
+    const googleActive = qp.get('login') === 'google-active';
     const sessionHandoff = qp.get('session_handoff');
     const adminGoogleLinked = qp.get('admin-google') === 'linked';
     const adminGoogleConflict = qp.get('admin-google') === 'conflict';
@@ -3002,6 +3003,10 @@
         if (googleFail) {
           const message = $('#login-message');
           message.textContent = 'Login Google dibatalkan atau tidak selesai. Silakan coba lagi.';
+          message.className = 'login-message error';
+        } else if (googleActive) {
+          const message = $('#login-message');
+          message.textContent = 'Akun ini sedang aktif di perangkat atau browser lain.';
           message.className = 'login-message error';
         } else if (googleRegisterMode) {
           await showGoogleRegisterMode();
