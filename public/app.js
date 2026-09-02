@@ -644,6 +644,9 @@
   function isAdminUser(user) {
     return Boolean(user && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(user.role));
   }
+  function isSchoolRole(user) {
+    return Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
+  }
   function adminDisplayName(user) {
     if (user.role === 'SUPER_ADMIN') return 'SUPER ADMIN';
     if (user.role === 'ADMIN_KABUPATEN') return 'ADMIN KABUPATEN';
