@@ -820,6 +820,62 @@ td.act { text-align: center; white-space: nowrap; }
 .stat-value { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .stat-label { font-size: 11px; font-weight: 700; color: #64748b; margin-top: 2px; text-transform: uppercase; letter-spacing: .04em; }
 
+#view-chart.school-chart-shell { padding: 16px 18px; border-top: 1px solid var(--line); }
+.school-rekap-dashboard { max-width: 1180px; margin: 0 auto; padding: 18px 18px 22px; border: 1px solid var(--line); border-radius: 16px; background: #fff; box-shadow: var(--shadow-card); }
+.school-metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 8px 0 18px; }
+.school-metric-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 12px 10px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 5px 14px rgba(15,42,76,.08); }
+.school-metric-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 50%; background: var(--metric-color); color: #fff; font-size: 19px; font-weight: 800; }
+.school-metric-body { min-width: 0; }
+.school-metric-label { display: block; color: #475569; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.school-metric-value { display: block; margin-top: 3px; color: #0f274a; font-size: 18px; line-height: 1.1; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.school-metric-body small { display: block; margin-top: 4px; color: #94a3b8; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.school-chart-panel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.school-chart-panel { min-width: 0; padding: 16px 18px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; box-shadow: 0 5px 16px rgba(15,42,76,.06); }
+.school-chart-panel:nth-child(3) { grid-column: 1 / -1; }
+.school-chart-panel h3 { margin: 0; color: #0f172a; font-size: 14px; }
+.school-chart-panel p { margin: 4px 0 14px; color: #94a3b8; font-size: 11px; }
+.school-donut-layout { display: flex; align-items: center; gap: 22px; min-height: 210px; }
+.school-donut { flex: 0 0 190px; width: 190px; height: 190px; border-radius: 50%; position: relative; }
+.school-donut::after { content: ''; position: absolute; inset: 42px; border-radius: 50%; background: #fff; }
+.school-donut-legend { display: grid; gap: 12px; min-width: 0; }
+.school-donut-legend > div { display: flex; align-items: flex-start; gap: 8px; color: #475569; font-size: 11px; }
+.school-donut-legend i { flex: 0 0 10px; width: 10px; height: 10px; margin-top: 3px; border-radius: 50%; }
+.school-donut-legend span { min-width: 0; }
+.school-donut-legend b, .school-donut-legend small { display: block; margin-top: 2px; color: #334155; }
+.school-donut-legend small { color: #64748b; }
+.school-chart-total { margin-top: 12px; color: #475569; font-size: 11px; }
+.school-compare-chart { display: flex; align-items: end; justify-content: center; gap: 70px; min-height: 250px; padding: 16px 20px 4px; border-bottom: 1px solid #94a3b8; }
+.school-compare-bar { display: flex; flex-direction: column; align-items: center; justify-content: end; gap: 5px; min-width: 100px; color: #475569; font-size: 11px; font-weight: 700; }
+.school-compare-bar strong { color: #334155; font-size: 11px; }
+.school-compare-bar > div { width: 78px; min-height: 10px; border-radius: 8px 8px 0 0; }
+.school-compare-bar span { text-align: center; }
+.school-trend-chart { position: relative; min-height: 250px; margin-top: 8px; border-bottom: 1px solid #94a3b8; background: repeating-linear-gradient(to bottom, transparent 0, transparent 49px, #e2e8f0 50px); }
+.school-trend-point { position: absolute; bottom: 30px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--trend-color); font-size: 11px; white-space: nowrap; }
+.school-trend-point b { color: #334155; font-size: 11px; }
+.school-trend-point i { display: block; width: 13px; height: 13px; border: 3px solid #fff; border-radius: 50%; background: var(--trend-color); box-shadow: 0 0 0 2px var(--trend-color); }
+.school-trend-point span { color: var(--trend-color); font-weight: 700; }
+.school-trend-axis { position: absolute; bottom: 8px; left: 50%; color: #64748b; font-size: 11px; transform: translateX(-50%); }
+.school-chart-title { color: #0f172a; font-size: 15px; font-weight: 800; margin-bottom: 14px; }
+.school-chart-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.school-chart-stat { border: 1px solid var(--line); border-top: 4px solid #3b82f6; border-radius: 10px; padding: 9px 10px; background: #f8fafc; }
+.school-chart-stat strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.school-chart-stat span { display: block; margin-top: 3px; color: #64748b; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.school-chart-bars { display: flex; align-items: end; justify-content: space-around; gap: 18px; min-height: 190px; padding: 20px 12px 0; border-bottom: 1px solid #94a3b8; }
+.school-chart-bar-group { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: end; gap: 5px; color: #475569; font-size: 10px; font-weight: 800; }
+.school-chart-bar-group strong { font-size: 11px; color: #0f172a; font-variant-numeric: tabular-nums; }
+.school-chart-bar { width: min(70px, 70%); min-height: 8px; border-radius: 8px 8px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.school-chart-bar-group span { text-align: center; }
+.school-chart-title { color: #0f172a; font-size: 15px; font-weight: 800; margin-bottom: 14px; }
+.school-chart-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.school-chart-stat { border: 1px solid var(--line); border-top: 4px solid #3b82f6; border-radius: 10px; padding: 9px 10px; background: #f8fafc; }
+.school-chart-stat strong { display: block; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.school-chart-stat span { display: block; margin-top: 3px; color: #64748b; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.school-chart-bars { display: flex; align-items: end; justify-content: space-around; gap: 18px; min-height: 190px; padding: 20px 12px 0; border-bottom: 1px solid #94a3b8; }
+.school-chart-bar-group { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; justify-content: end; gap: 5px; color: #475569; font-size: 10px; font-weight: 800; }
+.school-chart-bar-group strong { font-size: 11px; color: #0f172a; font-variant-numeric: tabular-nums; }
+.school-chart-bar { width: min(70px, 70%); min-height: 8px; border-radius: 8px 8px 0 0; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+.school-chart-bar-group span { text-align: center; }
+
 /* Viewer tables: hanya area tabel yang bergerak, scrollbar disembunyikan. */
 #view-wrap.table-wrap {
   scrollbar-width: none;
@@ -1549,6 +1605,24 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
 }
 
 /* Ponsel — sidebar jadi bilah menu horizontal di atas */
+@media (max-width: 600px) {
+  .school-rekap-dashboard { padding: 12px 10px 16px; }
+  .school-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .school-metric-card { padding: 9px 7px; gap: 7px; }
+  .school-metric-icon { flex-basis: 32px; width: 32px; height: 32px; font-size: 14px; }
+  .school-metric-value { font-size: 13px; }
+  .school-chart-panel-grid { grid-template-columns: 1fr; }
+  .school-chart-panel:nth-child(3) { grid-column: auto; }
+  .school-donut-layout { flex-direction: column; align-items: center; }
+  .school-donut { flex-basis: 160px; width: 160px; height: 160px; }
+  .school-compare-chart { gap: 24px; }
+  .school-compare-bar > div { width: 58px; }
+  .school-chart-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .school-chart-bars { gap: 8px; padding-left: 4px; padding-right: 4px; }
+  .school-chart-bar { width: min(46px, 68%); }
+  .school-chart-stat strong { font-size: 13px; }
+}
+
 @media (min-width: 601px) {
   /* Semua tab tabel memakai shell fixed seperti BKU. */
   body:not([data-module="pengaturan"]) { height: 100vh; overflow: hidden; }

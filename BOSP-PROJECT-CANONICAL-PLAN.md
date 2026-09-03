@@ -290,11 +290,15 @@ test-history-cross-tab           PASS
 
 ## STEP 6 — Grafik sekolah
 
-**Status:** ⏳ NOT STARTED.
+**Status:** ✅ **DONE 100%** untuk akun sekolah yang diaudit.
 
-- Hanya akun sekolah.
-- REKAP SEMESTER dan REKAP BELANJA.
-- Angka harus parity dengan tabel dan engine.
+- Grafik hanya muncul pada akun sekolah dan dua tab target: REKAP SEMESTER serta REKAP BELANJA.
+- Desain mengikuti referensi: 5 metric cards, Rincian Belanja donut + legend, Perbandingan Dana, dan Trend Penyaluran & Belanja.
+- Angka chart membaca sel tabel yang sudah dirender dari engine yang sama; parity browser PASS pada kedua tab.
+- BKU/PAJAK tidak menampilkan dashboard grafik.
+- Mobile viewport 375px tidak overflow horizontal.
+- Console/runtime error selama audit: kosong.
+- Evidence: `step3/s6d_semester_design.png`, `step3/s6d_belanja_design.png`, `step3/s6d_mobile375.png`.
 
 ## STEP 7 — Tema gelap
 
@@ -344,20 +348,20 @@ test-history-cross-tab           PASS
 
 ## 🟠 PENDING VERIFICATION
 
-- Full regression/E2E semua role, periode, empty-state, dan responsive pada STEP 8.
+- Full regression/E2E semua role, periode, empty-state, chart, dan responsive pada STEP 8.
 - Release/security gate pada STEP 9.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
 
-STEP 3 role matrix sudah ditutup DONE 100% berdasarkan audit browser dan contract test. Full regression/release bukan blocker untuk status STEP 3.
+STEP 3 role matrix dan STEP 6 grafik akun sekolah sudah ditutup DONE 100% berdasarkan audit browser dan contract test. Full regression/release tetap dikelola pada STEP 8–9.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Mulai STEP 6: grafik akun sekolah.
-2. Jalankan full regression/E2E STEP 8 secara terjadwal setelah perubahan grafik.
-3. Lanjutkan STEP 7 dan kemudian STEP 9 release/security.
+1. Lanjutkan STEP 7: tema gelap semua tab.
+2. Jalankan full regression/E2E STEP 8 setelah perubahan tema.
+3. Lanjutkan STEP 9 release/security.
 ```
 
 ---

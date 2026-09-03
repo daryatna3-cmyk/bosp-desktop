@@ -6,6 +6,7 @@ const path = require('path');
 
 const app = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
 
 assert.ok(app.includes('selectedHistoryNpsn: null'), 'selected history NPSN state exists');
 assert.ok(app.includes('state.selectedHistoryNpsn = data.schoolNpsn || data.npsn || data.school?.npsn || null;'), 'history selection stores school context');
@@ -25,5 +26,19 @@ assert.ok(app.includes('state.viewCache = null;'), 'search reset invalidates fil
 assert.ok(app.includes("resetWrap.scrollTo({ top: 0, left: 0, behavior: 'auto' });"), 'search reset returns viewer scroll to top');
 assert.ok(app.includes('const wrapRect = wrap.getBoundingClientRect();'), 'rekap highlight measures the viewer container');
 assert.ok(app.includes('wrap.scrollTo({ top: Math.max(0, targetTop), behavior: \'smooth\' });'), 'rekap highlight scrolls the viewer container');
+assert.ok(app.includes("function renderSchoolRekapChart(data, sheetName)"), 'school rekap chart renderer exists');
+assert.ok(app.includes("if (!schoolViewer || !isTarget || !data || !Array.isArray(data.rows))"), 'chart is limited to school target tabs');
+assert.ok(app.includes("renderSchoolRekapChart(data, mod.sheet);"), 'chart renders after school rekap table');
+assert.ok(app.includes("String(td.dataset.cell || '').endsWith(':B')"), 'chart identifies school row by NPSN cell');
+assert.ok(app.includes("endsWith(':' + col)"), 'chart reads rendered table cells by dataset key');
+assert.ok(app.includes("const saldoAwal = number(semester ? 'G' : 'F');"), 'chart reads opening balance columns');
+assert.ok(app.includes("const salur = number(semester ? 'H' : 'E');"), 'chart reads distribution columns');
+assert.ok(app.includes("const totalBelanja = number(semester ? 'L' : 'J');"), 'chart reads total spending columns');
+assert.ok(app.includes("school-metric-grid"), 'reference metric card grid exists');
+assert.ok(app.includes("school-donut-layout"), 'reference donut panel exists');
+assert.ok(app.includes("school-compare-chart"), 'reference comparison panel exists');
+assert.ok(app.includes("school-trend-chart"), 'reference trend panel exists');
+assert.ok(html.includes('id="view-chart"'), 'school chart mount exists');
+assert.ok(css.includes('.school-metric-grid') && css.includes('.school-donut-layout'), 'reference chart styles exist');
 
 console.log('History cross-tab contract tests: PASS');
