@@ -1893,17 +1893,20 @@
         .filter(Boolean);
       const mod = SHEET_MODULES[state.viewModule];
       const isRekapSearch = Boolean(mod && REKAP_SHEETS.has(mod.sheet));
+      const isRegionalSearch = Boolean(mod && SEARCH_SHEETS.has(mod.sheet) && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser?.role));
       if (isRekapSearch && typedSearch) {
         const npsn = resolveRegionalSchoolSearch(typedSearch);
         state.selectedHistoryNpsn = npsn;
         state.selectedHistorySchoolName = typedSearch;
         state.viewSearch = null;
       } else {
-        state.viewSearch = accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null);
+        state.viewSearch = isRegionalSearch
+          ? (typedSearch || null)
+          : (accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null));
       }
       if (state.viewSearch === null && !isRekapSearch) $('#view-search').value = '';
       state.viewMax = 3000;
-      if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && !DOC_SHEETS.has(mod.sheet)) {
+      if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)) {
         try {
           renderSheetView(state.viewCache.data, mod.sheet);
         } catch (e) {
@@ -1917,8 +1920,8 @@
   });
 
   const REKAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
-  // Filter regional ditampilkan pada rekap dan RO; BKU/BHP memakai selector editor.
-  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO']);
+  // Filter regional ditampilkan pada rekap, RO, dan PAJAK; BKU/BHP memakai selector editor.
+  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO', 'PAJAK']);
   const TRANSACTION_CONTEXT_SHEETS = new Set(['PAJAK', 'RO']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
@@ -1970,6 +1973,7 @@
       const regionalSingleSchool = regionalViewer && DOC_SHEETS.has(mod.sheet);
       const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 5000 : state.viewMax));
       let url = '/api/sheet/' + encodeURIComponent(mod.sheet) + '?max=' + max;
+      if (regionalViewer && SEARCH_SHEETS.has(mod.sheet) && state.viewSearch) url += '&q=' + encodeURIComponent(state.viewSearch);
       // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
       // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
       if (npsn && !regionalViewer && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
@@ -2008,7 +2012,14 @@
       state.viewCache = { sheet: mod.sheet, data };
       if (data.emptyState) {
         $('#view-wrap').innerHTML = '<div class="empty-note regional-empty-note">' + esc(data.emptyMessage || 'Belum ada data sinkronisasi.') + '</div>';
-        $('#view-search').classList.add('hidden');
+        const emptySearch = $('#view-search');
+        if (emptySearch) {
+          const keepSearch = Boolean(data.keepSearch && SEARCH_SHEETS.has(mod.sheet) && regionalViewer);
+          emptySearch.classList.toggle('hidden', !keepSearch);
+          if (keepSearch) {
+            emptySearch.placeholder = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
+          }
+        }
         return;
       }
 

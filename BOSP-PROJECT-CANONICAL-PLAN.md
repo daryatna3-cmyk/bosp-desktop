@@ -242,7 +242,7 @@ test-history-cross-tab           PASS
 
 ## STEP 3 — Filter manual dan role matrix
 
-**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS, Super Admin BLOCKED.
+**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS; Super Admin sebagian PASS, re-test RO/PAJAK/Rekap masih wajib.
 
 - Input manual nama sekolah/NPSN sudah ada.
 - Filter kecamatan/kabupaten mengikuti role.
@@ -251,7 +251,10 @@ test-history-cross-tab           PASS
 - Contract, isolation, authorization, hydration, dan role tests PASS.
 - Temuan state role-switch diperbaiki: konteks history/sekolah lama kini di-reset saat login role baru.
 - Evidence: `shots/STEP3-findings-2026-09-03.md`.
-- E2E Super Admin masih wajib ditutup dengan sesi/kredensial valid sebelum release target lintas role.
+- Audit Super Admin 2026-09-03: role/scope seluruh wilayah, BKU/BHP search-reset, history summary, dan lintas-sekolah PASS.
+- Temuan audit Super Admin: RO agregat global berpotensi merender 283.002 baris hingga UI hang; PAJAK belum menampilkan search. Source fix sudah ditambahkan untuk meminta sekolah pada RO, mengaktifkan search PAJAK berbasis scope server-side, dan melewati cache RO saat reset.
+- Rekap Semester/Rekap Belanja dan browser re-test setelah restart belum selesai karena koneksi Browser Relay terputus.
+- E2E Super Admin masih wajib ditutup setelah browser re-test dan reset/scope boundary terverifikasi.
 
 ## STEP 4 — UI BKU/BHP admin
 
@@ -329,19 +332,19 @@ test-history-cross-tab           PASS
 
 ## 🟠 PENDING VERIFICATION
 
-- Super Admin full E2E karena sesi/kredensial belum tersedia.
+- Super Admin full E2E belum selesai: sesi tersedia, tetapi browser re-test RO/PAJAK/Rekap terputus setelah restart.
 - Reset/scope boundary release check lintas semua role.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
 
-STEP 3 release gate lintas semua role tertahan oleh tidak tersedianya sesi/kredensial Super Admin; bukan blocker teknis source.
+STEP 3 release gate lintas semua role tertahan oleh browser re-test setelah source terbaru aktif; source blocker RO/PAJAK sudah diperbaiki, bukan blocker kredensial.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Dapatkan sesi/kredensial Super Admin yang sah dan tutup E2E STEP 3.
-2. Jalankan full regression/E2E matrix.
+1. Ulangi browser Super Admin setelah restart: RO, PAJAK, REKAP SEMESTER, REKAP BELANJA.
+2. Jika PASS, jalankan full regression/E2E matrix.
 3. Setelah gate verifikasi lolos, mulai STEP 6: grafik akun sekolah.
 ```
 

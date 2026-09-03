@@ -1970,8 +1970,11 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const schoolViewer = req.currentUser && isSchoolRole(req.currentUser);
     const regionalViewer = req.currentUser && isAdminRole(req.currentUser);
     const sheetUpper = String(name).toUpperCase();
+    const regionalSearch = regionalViewer && ['RO', 'PAJAK'].includes(sheetUpper)
+      ? String(req.query.q || '').trim().toLowerCase()
+      : '';
     // Akun sekolah selalu dipaksa ke NPSN sesi; state frontend/query tidak boleh menentukan sekolah lain.
-    const npsn = schoolViewer ? String(req.currentUser.npsn || '').trim() : requestedNpsn;
+    let npsn = schoolViewer ? String(req.currentUser.npsn || '').trim() : requestedNpsn;
     // Akun sekolah tidak boleh memakai pencarian bebas yang dapat melewati scope NPSN.
     const q = schoolViewer ? null : (regionalViewer ? null : (req.query.q || null));
     let allowedNpsns = null;
@@ -2062,6 +2065,18 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     const isRegionalSingleSchoolSheet = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
     // Tabel regional rekap memakai allowlist master agar Binong/SMP tidak bocor ke kecamatan.
     const viewAllowedNpsns = regionalViewer && isRegionalTableSheet ? regionalAllNpsns : null;
+    const regionalSearchMatch = regionalSearch
+      ? regionalSchools.find(s => String(s.npsn || '').trim().toLowerCase() === regionalSearch
+        || String(s.nama_sekolah || '').trim().toLowerCase().includes(regionalSearch)
+        || String(s.kecamatan && s.kecamatan.nama || '').trim().toLowerCase().includes(regionalSearch))
+      : null;
+    if (regionalViewer && !npsn && regionalSearchMatch && ['RO', 'PAJAK'].includes(sheetUpper)) {
+      npsn = String(regionalSearchMatch.npsn || '').trim() || null;
+    }
+    const effectiveRegionalNpsn = npsn || null;
+    if (regionalViewer && ((sheetUpper === 'RO' && !effectiveRegionalNpsn) || (sheetUpper === 'PAJAK' && regionalSearch && !effectiveRegionalNpsn))) {
+      return res.json({ rows: [], cols: [], totalRows: 0, emptyState: true, keepSearch: true, emptyMessage: sheetUpper === 'RO' ? 'Cari dan pilih sekolah untuk menampilkan RO.' : 'Sekolah tidak ditemukan dalam scope akun.', regionalSchools: regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })), regionalSyncedSchools: regionalSchools.filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim())).map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })) });
+    }
     if (regionalViewer && isRegionalSingleSchoolSheet && !npsn) {
       // Dokumen regional harus memilih satu sekolah; RO memakai agregat semua sekolah.
       // Frontend akan mengisi daftar sekolah tersinkron dari metadata respons lalu mengulang dengan npsn.
