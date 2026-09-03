@@ -1911,7 +1911,11 @@
       }
       if (state.viewSearch === null && !isRekapSearch) $('#view-search').value = '';
       state.viewMax = 3000;
-      if (isSearchReset) state.viewCache = null;
+      if (isSearchReset) {
+        state.viewCache = null;
+        const resetWrap = $('#view-wrap');
+        if (resetWrap) resetWrap.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+      }
       if (!isSearchReset && state.viewCache && mod && state.viewCache.sheet === mod.sheet && mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)) {
         try {
           renderSheetView(state.viewCache.data, mod.sheet);
@@ -1975,6 +1979,18 @@
       const isDoc = DOC_SHEETS.has(mod.sheet);
       const npsn = state.meta.npsn || '';
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
+      const searchInput = $('#view-search');
+      const accountValues = [state.currentUser && state.currentUser.username, state.currentUser && state.currentUser.email, state.currentUser && state.currentUser.googleEmail]
+        .map(value => String(value || '').trim().toLowerCase())
+        .filter(Boolean);
+      if (regionalViewer && searchInput && accountValues.includes(String(searchInput.value || '').trim().toLowerCase())) {
+        searchInput.value = '';
+        state.viewSearch = null;
+        if (REKAP_SHEETS.has(mod.sheet)) {
+          state.selectedHistoryNpsn = null;
+          state.selectedHistorySchoolName = null;
+        }
+      }
       const isRegionalDataset = regionalViewer && (mod.sheet === 'BKU' || mod.sheet === 'BHP');
       const regionalSingleSchool = regionalViewer && DOC_SHEETS.has(mod.sheet);
       const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 5000 : state.viewMax));
@@ -2426,7 +2442,12 @@
     applyFreeze(table, titleR);
     if (rekapSelectedNpsn) {
       const selectedRow = tbody.querySelector('tr.rekap-selected-school');
-      if (selectedRow) setTimeout(() => selectedRow.scrollIntoView({ block: 'center', behavior: 'smooth' }), 0);
+      if (selectedRow) setTimeout(() => {
+        const wrapRect = wrap.getBoundingClientRect();
+        const rowRect = selectedRow.getBoundingClientRect();
+        const targetTop = wrap.scrollTop + (rowRect.top - wrapRect.top) - Math.max(0, (wrap.clientHeight - selectedRow.offsetHeight) / 2);
+        wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      }, 0);
     }
 
     // RO: JML, NMSKL, KECAMATAN (dan KODE REKENING) menyesuaikan lebar dengan isi

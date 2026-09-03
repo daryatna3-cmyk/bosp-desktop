@@ -257,8 +257,11 @@ test-history-cross-tab           PASS
 - Browser Super Admin 2026-09-03: REKAP SEMESTER 1000 baris baseline → tetap 1000 saat search `sida` dengan 1 highlight → 1000 dan 0 highlight setelah reset; REKAP BELANJA pola sama.
 - Console/runtime error selama rangkaian audit: kosong; tidak ada aksi tulis.
 - Reset search diperbaiki: reset menghapus konteks sekolah terpilih, membatalkan cache hasil filter, dan memuat ulang baseline dari server; contract/syntax test PASS.
-- Catatan minor: pada putaran ini highlight rekap tidak auto-scroll meskipun baris tetap ada; tidak menghapus data dan tidak menghalangi reset baseline.
-- E2E Super Admin search/reset utama sudah PASS; full regression/E2E dan release gate masih pending.
+- Browser verification final: REKAP SEMESTER dan REKAP BELANJA masing-masing 1000 baris; search `sida` mempertahankan 1000 baris, 1 highlight, dan scrollTop berubah dari 0 ke area hasil; reset mengembalikan scrollTop ke 0 dan highlight ke 0.
+- Search input saat modul dibuka kosong, tidak lagi membawa email akun.
+- Console/runtime error selama verifikasi final: kosong; audit tetap read-only.
+- Auto-scroll highlight rekap diperbaiki agar menggulir kontainer `#view-wrap`, bukan ancestor halaman.
+- E2E Super Admin search/reset dan auto-scroll utama sudah PASS; full regression/E2E dan release gate masih pending.
 
 ## STEP 4 — UI BKU/BHP admin
 
@@ -338,7 +341,7 @@ test-history-cross-tab           PASS
 
 - Full regression/E2E semua role, periode, empty-state, dan responsive.
 - Reset/scope boundary release check lintas semua role; Super Admin search/reset utama sudah PASS.
-- Perilaku auto-scroll highlight rekap perlu ditinjau sebagai catatan UX minor.
+- Full regression/E2E semua role, periode, empty-state, dan responsive.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
