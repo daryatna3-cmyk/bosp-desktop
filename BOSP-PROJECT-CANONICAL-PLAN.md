@@ -257,11 +257,15 @@ test-history-cross-tab           PASS
 - Browser Super Admin 2026-09-03: REKAP SEMESTER 1000 baris baseline → tetap 1000 saat search `sida` dengan 1 highlight → 1000 dan 0 highlight setelah reset; REKAP BELANJA pola sama.
 - Console/runtime error selama rangkaian audit: kosong; tidak ada aksi tulis.
 - Reset search diperbaiki: reset menghapus konteks sekolah terpilih, membatalkan cache hasil filter, dan memuat ulang baseline dari server; contract/syntax test PASS.
-- Browser verification final: REKAP SEMESTER dan REKAP BELANJA masing-masing 1000 baris; search `sida` mempertahankan 1000 baris, 1 highlight, dan scrollTop berubah dari 0 ke area hasil; reset mengembalikan scrollTop ke 0 dan highlight ke 0.
+- Browser verification final Super Admin: REKAP SEMESTER dan REKAP BELANJA masing-masing 1000 baris; search `sida` mempertahankan 1000 baris, 1 highlight, dan scrollTop berubah dari 0 ke area hasil; reset mengembalikan scrollTop ke 0 dan highlight ke 0.
+- Browser verification Admin Kabupaten terbaru: REKAP SEMESTER dan REKAP BELANJA masing-masing 915 baris; komposisi 837 SD Negeri + 76 SMP Negeri, tanpa non-Negeri; search/reset mempertahankan 915 baris dan mengembalikan highlight/scroll ke baseline.
+- Admin Kabupaten BKU terbaru: baseline 436 baris Sidamekar; pencarian Koranji yang belum ter-forward tidak ter-resolve dan tidak membocorkan data.
+- Folder History Admin Kabupaten: Kertas Kerja SD Semester I 2026 dan ARKAS SD Periode 2026, keduanya FORWARDED/Terkunci; summary terbaca 1 kec. • 1/839 sekolah • 30 kec.
 - Search input saat modul dibuka kosong, tidak lagi membawa email akun.
 - Console/runtime error selama verifikasi final: kosong; audit tetap read-only.
 - Auto-scroll highlight rekap diperbaiki agar menggulir kontainer `#view-wrap`, bukan ancestor halaman.
-- E2E Super Admin search/reset dan auto-scroll utama sudah PASS; full regression/E2E dan release gate masih pending.
+- Evidence terbaru: `step3/kab1_header.png`, `step3/kab2_rekap_semester_top.png`, `step3/kab3_rekap_semester_sida_scrolled.png`.
+- E2E Super Admin/Admin Kecamatan/Admin Kabupaten search, reset, scope, dan auto-scroll utama sudah PASS; full regression/E2E dan release gate masih pending.
 
 ## STEP 4 — UI BKU/BHP admin
 
