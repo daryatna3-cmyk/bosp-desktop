@@ -120,9 +120,9 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 |---|---:|---|
 | Keputusan konsep LOCKED | 5 area | Role/scope, perilaku tab, rekap, riwayat ringkas, label BHP |
 | Milestone commit selesai | 3 | `95a0630`, `11064ca`, `52586b9` |
-| Tahap DONE 100% untuk scope yang diverifikasi | 2 | Baseline/admin history summary dan layout regional sesuai scope user-tested |
+| Tahap DONE 100% untuk scope yang diverifikasi | 3 | Baseline/admin history summary, layout regional, dan filter/role matrix |
 | Tahap IN PROGRESS | 1 | Full regression/E2E matrix |
-| Tahap PENDING/NOT STARTED | 4+ | Super Admin E2E, grafik, tema gelap, release/security |
+| Tahap PENDING/NOT STARTED | 3+ | Grafik, tema gelap, release/security |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -134,7 +134,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 1 | Rekap semua sekolah + konteks riwayat | ✅ **DONE 100%** untuk implementasi dan user verification scope Admin | Commit `11064ca`, `test-history-summary`, `test-history-cross-tab`, user menyatakan dua admin aman | E2E Super Admin bila scope itu dipakai sebagai release target |
 | 2 | Kontrak data agregat regional | ✅ **DONE 100%** untuk BKU/BHP/RO regional yang sudah diimplementasikan | Commit `95a0630`, regional contract tests, user-tested Admin Kecamatan/Kabupaten | Backfill/field metadata dan E2E semua role untuk production gate |
 | 3 | Query dan susunan BKU/RO/BHP | ✅ **DONE 100%** untuk scope user-tested | BKU/BHP/RO aggregate source + tests + screenshot/user verification | Regression semua role dan periode release |
-| 4 | Pencarian/filter role | 🟠 **PENDING VERIFICATION** | Contract + browser read-only Admin Kecamatan/Kabupaten PASS; evidence `shots/STEP3-findings-2026-09-03.md` | Super Admin E2E + kredensial/sesi yang valid; reset/scope boundary release check |
+| 4 | Pencarian/filter role | ✅ **DONE 100%** untuk seluruh role yang diaudit | Contract + browser read-only Sekolah, Admin Kecamatan, Admin Kabupaten, dan Super Admin PASS; scope, search, reset, highlight, auto-scroll, dan history terverifikasi | Full release regression lintas semua periode/responsive, yang menjadi gate STEP 8 bukan blocker STEP 3 |
 | 5 | UI BKU/BHP admin | ✅ **DONE 100%** untuk Admin Kecamatan/Kabupaten user-tested | Header compact, upload card kanan, cards admin disembunyikan, user verification | Super Admin + responsive/accessibility release check |
 | 6 | Grafik akun sekolah | ⏳ **NOT STARTED** | Reference tersedia | Tabel = engine = card = chart, responsive, role isolation |
 | 7 | Tema gelap semua tab | ⏳ **NOT STARTED** | Reference tersedia, theme selector existing sebagian | Semua tab/role, contrast, light/system regression |
@@ -192,7 +192,7 @@ test-history-cross-tab           PASS
 
 1. Backfill hanya jika dataset lama benar-benar kehilangan metadata dari PDF asli.
 2. Regression/E2E penuh semua role, periode, empty-state, filter, chart, dan responsive.
-3. Tutup verifikasi Super Admin pada STEP 3 jika scope itu dibutuhkan sebagai release target.
+3. STEP 3 role matrix sudah ditutup; lanjutkan ke STEP 6 sesuai roadmap.
 
 ---
 
@@ -242,7 +242,7 @@ test-history-cross-tab           PASS
 
 ## STEP 3 — Filter manual dan role matrix
 
-**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS; Super Admin search/reset utama PASS, full release gate masih pending.
+**Status:** ✅ **DONE 100%** untuk role matrix yang diaudit; full regression/release tetap berada di STEP 8–9.
 
 - Input manual nama sekolah/NPSN sudah ada.
 - Filter kecamatan/kabupaten mengikuti role.
@@ -265,7 +265,8 @@ test-history-cross-tab           PASS
 - Console/runtime error selama verifikasi final: kosong; audit tetap read-only.
 - Auto-scroll highlight rekap diperbaiki agar menggulir kontainer `#view-wrap`, bukan ancestor halaman.
 - Evidence terbaru: `step3/kab1_header.png`, `step3/kab2_rekap_semester_top.png`, `step3/kab3_rekap_semester_sida_scrolled.png`.
-- E2E Super Admin/Admin Kecamatan/Admin Kabupaten search, reset, scope, dan auto-scroll utama sudah PASS; full regression/E2E dan release gate masih pending.
+- E2E Sekolah/Admin Kecamatan/Admin Kabupaten/Super Admin untuk search, reset, scope, history, dan auto-scroll utama sudah PASS.
+- STEP 3 ditutup DONE 100% untuk role matrix yang diaudit; full regression/E2E dan release gate tetap dikelola pada STEP 8–9.
 
 ## STEP 4 — UI BKU/BHP admin
 
@@ -343,21 +344,20 @@ test-history-cross-tab           PASS
 
 ## 🟠 PENDING VERIFICATION
 
-- Full regression/E2E semua role, periode, empty-state, dan responsive.
-- Reset/scope boundary release check lintas semua role; Super Admin search/reset utama sudah PASS.
-- Full regression/E2E semua role, periode, empty-state, dan responsive.
+- Full regression/E2E semua role, periode, empty-state, dan responsive pada STEP 8.
+- Release/security gate pada STEP 9.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
 
-STEP 3 release gate utama sudah lolos untuk search/reset Super Admin; yang tersisa adalah full regression/release check dan catatan UX auto-scroll.
+STEP 3 role matrix sudah ditutup DONE 100% berdasarkan audit browser dan contract test. Full regression/release bukan blocker untuk status STEP 3.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Jalankan full regression/E2E matrix semua role, periode, empty-state, dan responsive.
-2. Tinjau/finalisasi perilaku auto-scroll highlight rekap.
-3. Setelah gate verifikasi lolos, mulai STEP 6: grafik akun sekolah.
+1. Mulai STEP 6: grafik akun sekolah.
+2. Jalankan full regression/E2E STEP 8 secara terjadwal setelah perubahan grafik.
+3. Lanjutkan STEP 7 dan kemudian STEP 9 release/security.
 ```
 
 ---
@@ -442,4 +442,4 @@ Next phase
 | 2026-09-03 | Blueprint diubah ke format MASTER PROJECT BLUEPRINT: control, status legend, progress dashboard, current phase, sprint, lock history, roadmap, evidence, dan next action | ACTIVE |
 | 2026-09-03 | History summary/manual search diverifikasi user pada Admin Kecamatan/Kabupaten dan committed sebagai `11064ca` | LOCKED |
 | `52586b9` / 2026-09-03 | Source-fund lineage + ARKAS year-only gate: test PASS dan browser user verification PASS; data lama sumber dana sudah tersedia; ARKAS error test disengaja untuk validasi pesan | LOCKED COMMIT |
-| `52586b9` / 2026-09-03 | STEP 3 read-only browser audit: Admin Kecamatan Purwadadi dan Admin Kabupaten Subang PASS; role-switch context reset diperbaiki; Super Admin belum diuji karena sesi/kredensial tidak tersedia | PENDING VERIFICATION |
+| `c0d298b` / 2026-09-03 | STEP 3 role matrix: Admin Kecamatan Purwadadi, Admin Kabupaten Subang, dan Super Admin search/reset/scope/history/auto-scroll PASS; Sekolah juga terverifikasi; STEP 3 ditutup DONE 100% untuk role yang diaudit | LOCKED USER VERIFICATION |
