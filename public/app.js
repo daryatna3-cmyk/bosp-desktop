@@ -1894,19 +1894,25 @@
       const mod = SHEET_MODULES[state.viewModule];
       const isRekapSearch = Boolean(mod && REKAP_SHEETS.has(mod.sheet));
       const isRegionalSearch = Boolean(mod && SEARCH_SHEETS.has(mod.sheet) && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser?.role));
+      const isSearchReset = !typedSearch && Boolean(mod && SEARCH_SHEETS.has(mod.sheet));
       if (isRekapSearch && typedSearch) {
         const npsn = resolveRegionalSchoolSearch(typedSearch);
         state.selectedHistoryNpsn = npsn;
         state.selectedHistorySchoolName = typedSearch;
         state.viewSearch = null;
       } else {
+        if (isSearchReset && isRekapSearch) {
+          state.selectedHistoryNpsn = null;
+          state.selectedHistorySchoolName = null;
+        }
         state.viewSearch = isRegionalSearch
           ? (typedSearch || null)
           : (accountValues.includes(typedSearch.toLowerCase()) ? null : (typedSearch || null));
       }
       if (state.viewSearch === null && !isRekapSearch) $('#view-search').value = '';
       state.viewMax = 3000;
-      if (state.viewCache && mod && state.viewCache.sheet === mod.sheet && mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)) {
+      if (isSearchReset) state.viewCache = null;
+      if (!isSearchReset && state.viewCache && mod && state.viewCache.sheet === mod.sheet && mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)) {
         try {
           renderSheetView(state.viewCache.data, mod.sheet);
         } catch (e) {

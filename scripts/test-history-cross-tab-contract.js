@@ -18,5 +18,8 @@ assert.ok(css.includes('tr.rekap-selected-school td'), 'selected rekap row has v
 assert.ok(app.includes('state.historyGroupId = null;'), 'login role switch clears history group context');
 assert.ok(app.includes('state.selectedHistoryNpsn = null;'), 'login role switch clears selected school context');
 assert.ok(app.includes('state.selectedHistorySchoolName = null;'), 'login role switch clears selected school name');
+assert.ok(app.includes('const isSearchReset = !typedSearch && Boolean(mod && SEARCH_SHEETS.has(mod.sheet));'), 'empty search is handled as an explicit reset');
+assert.ok(app.includes('if (isSearchReset && isRekapSearch)'), 'rekap reset clears selected school context');
+assert.ok(app.includes('if (isSearchReset) state.viewCache = null;'), 'search reset invalidates filtered view cache');
 
 console.log('History cross-tab contract tests: PASS');

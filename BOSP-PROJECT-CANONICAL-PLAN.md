@@ -253,8 +253,9 @@ test-history-cross-tab           PASS
 - Evidence: `shots/STEP3-findings-2026-09-03.md`.
 - Audit Super Admin 2026-09-03: role/scope seluruh wilayah, BKU/BHP search-reset, history summary, dan lintas-sekolah PASS.
 - Temuan audit Super Admin: RO agregat global berpotensi merender 283.002 baris hingga UI hang; PAJAK belum menampilkan search. Source fix sudah ditambahkan untuk meminta sekolah pada RO, mengaktifkan search PAJAK berbasis scope server-side, dan melewati cache RO saat reset.
-- Rekap Semester/Rekap Belanja dan browser re-test setelah restart belum selesai karena koneksi Browser Relay terputus.
-- E2E Super Admin masih wajib ditutup setelah browser re-test dan reset/scope boundary terverifikasi.
+- Rekap Semester/Rekap Belanja dan browser re-test setelah restart belum selesai karena sesi Super Admin hilang saat server restart.
+- Reset search diperbaiki: reset menghapus konteks sekolah terpilih, membatalkan cache hasil filter, dan memuat ulang baseline dari server; contract/syntax test PASS.
+- E2E Super Admin masih wajib ditutup setelah browser login ulang dan reset/scope boundary terverifikasi.
 
 ## STEP 4 — UI BKU/BHP admin
 
