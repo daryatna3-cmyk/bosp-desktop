@@ -35,6 +35,8 @@ assert.ok(app.includes("const sisa = number(semester ? 'M' : 'J');"), 'chart rea
 assert.ok(app.includes("const salur = number(semester ? 'H' : 'E');"), 'chart reads distribution columns');
 assert.ok(app.includes("const totalBelanja = number(semester ? 'L' : 'J');"), 'chart reads total spending columns');
 assert.ok(app.includes("school-metric-grid"), 'reference metric card grid exists');
+assert.ok(app.includes("ICON JUMLAH SALUR.png") && app.includes("ICON TOTAL BELANJA.png") && app.includes("ICON SISA DANA.png") && app.includes("ICON PERSENTASE SERAPAN.png") && app.includes("ICON SISA BANK.png"), 'metric cards use named reference icon assets');
+assert.ok(app.includes("/ref-assets/rencana%20perubahan%20UI/Icon%20Card/"), 'metric card asset route exists');
 assert.ok(app.includes("school-donut-layout"), 'reference donut panel exists');
 assert.ok(app.includes("school-compare-chart"), 'reference comparison panel exists');
 assert.ok(app.includes("school-trend-chart"), 'reference trend panel exists');

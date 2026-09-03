@@ -2541,11 +2541,11 @@
     box.appendChild(heading);
 
     const metrics = [
-      { icon: '▣', label: 'JUMLAH SALUR', value: salur, note: 'Total dana yang telah disalurkan', color: '#2563eb' },
-      { icon: '▰', label: 'TOTAL BELANJA', value: totalBelanja, note: 'Total belanja terealisasi', color: '#16a34a' },
-      { icon: '◔', label: 'SISA DANA', value: sisa, note: 'Sisa dana tersedia', color: '#eab308' },
-      { icon: '%', label: 'PERSENTASE SERAPAN', valueText: pct, note: 'Dari total dana salur', color: '#7c3aed' },
-      { icon: '♜', label: 'SISA DI BANK', value: bank, note: 'Dana tersimpan di bank', color: '#22a6b3' }
+      { asset: 'ICON JUMLAH SALUR.png', label: 'JUMLAH SALUR', value: salur, note: 'Total dana yang telah disalurkan' },
+      { asset: 'ICON TOTAL BELANJA.png', label: 'TOTAL BELANJA', value: totalBelanja, note: 'Total belanja terealisasi' },
+      { asset: 'ICON SISA DANA.png', label: 'SISA DANA', value: sisa, note: 'Sisa dana tersedia' },
+      { asset: 'ICON PERSENTASE SERAPAN.png', label: 'PERSENTASE SERAPAN', valueText: pct, note: 'Dari total dana salur' },
+      { asset: 'ICON SISA BANK.png', label: 'SISA DI BANK', value: bank, note: 'Dana tersimpan di bank' }
     ];
     const metricGrid = document.createElement('div');
     metricGrid.className = 'school-metric-grid';
@@ -2553,7 +2553,7 @@
       const card = document.createElement('div');
       card.className = 'school-metric-card';
       card.style.setProperty('--metric-color', item.color);
-      const icon = document.createElement('span'); icon.className = 'school-metric-icon'; icon.textContent = item.icon;
+      const icon = document.createElement('img'); icon.className = 'school-metric-icon'; icon.src = '/ref-assets/rencana%20perubahan%20UI/Icon%20Card/' + encodeURIComponent(item.asset); icon.alt = item.label;
       const body = document.createElement('div'); body.className = 'school-metric-body';
       const label = document.createElement('span'); label.className = 'school-metric-label'; label.textContent = item.label;
       const value = document.createElement('strong'); value.className = 'school-metric-value'; value.textContent = item.valueText || fmt(item.value); value.title = value.textContent;
@@ -2622,16 +2622,27 @@
     const trendMax = Math.max(1, salur, totalBelanja, sisa);
     const trend = document.createElement('div'); trend.className = 'school-trend-chart';
     trend.appendChild(makeAxis(trendMax, 4)); trend.appendChild(makeGrid(4));
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 320 250'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 640 250'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
     const chartSeries = [{ label: 'Jumlah Salur', value: salur, color: '#2563eb' }, { label: 'Total Belanja', value: totalBelanja, color: '#16a34a' }, { label: 'Sisa Dana', value: sisa, color: '#db2777' }];
-    const xPoints = [40, 160, 280]; const yFor = value => 220 - (value / trendMax * 180);
-    const pointCoords = chartSeries.map((item, index) => [xPoints[index], yFor(item.value)]);
-    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); polyline.setAttribute('points', pointCoords.map(point => point.join(',')).join(' ')); polyline.setAttribute('fill', 'none'); polyline.setAttribute('stroke', '#94a3b8'); polyline.setAttribute('stroke-width', '3'); polyline.setAttribute('stroke-linecap', 'round'); polyline.setAttribute('stroke-linejoin', 'round'); svg.appendChild(polyline);
-    chartSeries.forEach((item, index) => {
-      const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); point.setAttribute('cx', xPoints[index]); point.setAttribute('cy', yFor(item.value)); point.setAttribute('r', '6'); point.setAttribute('fill', item.color); point.setAttribute('stroke', '#fff'); point.setAttribute('stroke-width', '3'); svg.appendChild(point);
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text'); text.setAttribute('x', xPoints[index]); text.setAttribute('y', Math.max(18, yFor(item.value) - 13)); text.setAttribute('text-anchor', 'middle'); text.textContent = fmt(item.value); svg.appendChild(text);
+    const yFor = value => 220 - (value / trendMax * 180);
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); polyline.setAttribute('fill', 'none'); polyline.setAttribute('stroke', '#94a3b8'); polyline.setAttribute('stroke-width', '3'); polyline.setAttribute('stroke-linecap', 'round'); polyline.setAttribute('stroke-linejoin', 'round'); svg.appendChild(polyline);
+    const pointNodes = []; const labelNodes = [];
+    chartSeries.forEach((item) => {
+      const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); point.setAttribute('r', '6'); point.setAttribute('fill', item.color); point.setAttribute('stroke', '#fff'); point.setAttribute('stroke-width', '3'); svg.appendChild(point); pointNodes.push(point);
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text'); text.setAttribute('text-anchor', 'middle'); text.textContent = fmt(item.value); svg.appendChild(text); labelNodes.push(text);
     });
-    trend.appendChild(svg);
+    const resizeTrendSvg = () => {
+      const renderedWidth = Math.round(svg.getBoundingClientRect().width || 0);
+      const plotWidth = Math.max(180, renderedWidth || trend.clientWidth - 42);
+      const xPoints = [plotWidth * 0.12, plotWidth * 0.5, plotWidth * 0.88];
+      svg.setAttribute('viewBox', '0 0 ' + plotWidth + ' 250');
+      const pointCoords = chartSeries.map((item, index) => [xPoints[index], yFor(item.value)]);
+      polyline.setAttribute('points', pointCoords.map(point => point.join(',')).join(' '));
+      pointNodes.forEach((point, index) => { point.setAttribute('cx', xPoints[index]); point.setAttribute('cy', pointCoords[index][1]); });
+      labelNodes.forEach((text, index) => { text.setAttribute('x', xPoints[index]); text.setAttribute('y', Math.max(18, pointCoords[index][1] - 13)); });
+    };
+    trend.appendChild(svg); resizeTrendSvg();
+    if (typeof ResizeObserver === 'function') new ResizeObserver(resizeTrendSvg).observe(trend);
     const trendLabels = document.createElement('div'); trendLabels.className = 'school-trend-labels'; trendLabels.innerHTML = '<span></span><span>Semester I</span><span></span>'; trend.appendChild(trendLabels);
     trendPanel.appendChild(trend);
     const trendLegend = document.createElement('div'); trendLegend.className = 'school-chart-legend';

@@ -172,10 +172,12 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 - Reference user terbaru dikonfirmasi: gambar pertama = tampilan saat ini, gambar kedua = target; ukuran reference tidak disalin mentah, posisi/proporsi disesuaikan dengan viewport.
 - `public/app.js`: tiga panel chart kini sejajar pada desktop; Perbandingan Dana memakai sumbu/grid/legend; Trend memakai SVG garis + titik + sumbu/grid/legend; tabel tetap berada di atas dashboard.
-- `public/style.css`: dashboard responsif; donut + legend menumpuk saat panel sempit agar tidak terpotong; metric value mengecil/ellipsis sesuai lebar kartu; desktop/mobile layout disesuaikan.
-- Kontrak chart diperbarui agar memeriksa mapping kolom SISA yang aktual (bukan nama variabel lama).
-- Verifikasi: `node --check public/app.js` PASS; `node --check server.js` PASS; `test-history-cross-tab-contract` PASS; `git diff --check` PASS; browser read-only desktop 1280×800 dan mobile 375×800 PASS untuk struktur/layout, console error 0.
-- Bukti render: `step6_desktop_1280.png`, `step6_mobile_375.png` (artefak lokal, belum di-commit).
+- `public/style.css`: dashboard responsif; container query mengikuti lebar area konten setelah sidebar (bukan hanya viewport); metric grid bertahap 5/3/2 kolom; chart panel 3/2/1 kolom; donut + legend menyesuaikan panel sempit agar tidak terpotong.
+- Lima icon metric card sekarang memakai asset lokal sesuai nama: `ICON JUMLAH SALUR.png`, `ICON TOTAL BELANJA.png`, `ICON SISA DANA.png`, `ICON PERSENTASE SERAPAN.png`, `ICON SISA BANK.png`; `alt` mengikuti label card.
+- Trend SVG memakai `ResizeObserver` dan viewBox dinamis berdasarkan lebar render aktual, sehingga resize bertahap tidak membuat grafik gepeng/menyisakan ruang kosong besar.
+- Kontrak chart diperbarui agar memeriksa mapping kolom SISA yang aktual dan keberadaan lima asset icon.
+- Verifikasi: `node --check public/app.js` PASS; `node --check server.js` PASS; `test-history-cross-tab-contract` PASS; `git diff --check` PASS; browser read-only 1440/1280/1100/900/768/375 PASS untuk overflow/overlap/icon/chart, console error 0; residual mobile Trend sudah diperbaiki.
+- Bukti render lama: `step6_desktop_1280.png`, `step6_mobile_375.png` (artefak lokal, belum di-commit).
 
 ### Sisa pekerjaan sprint (rework)
 
@@ -197,7 +199,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 | 2026-09-03 | Label UI `BARANG HABIS PAKAI (BHP)` | 🔒 LOCKED |
 | `52586b9` / 2026-09-03 | Sumber dana lineage fix + ARKAS year-only gate; browser verified; data lama sumber dana sudah ada; backfill tidak diperlukan untuk kasus ini | 🔒 LOCKED COMMIT |
 | 2026-09-03 | User memberikan dua reference visual STEP 6: gambar pertama = kondisi saat ini, gambar kedua = target; ukuran reference tidak disalin mentah, posisi dan proporsi disesuaikan viewport | 🔒 LOCKED USER DESIGN INPUT |
-| 2026-09-03 | Rework awal STEP 6: tabel di atas dashboard; tiga panel sejajar desktop; chart grid/sumbu/legend; trend SVG; layout responsif; syntax/contract/browser read-only PASS | 🟡 IN PROGRESS — menunggu user verification final |
+| 2026-09-03 | Rework STEP 6 lanjutan: icon card memakai lima asset bernama; container query mengikuti lebar area konten; breakpoint metric/chart 5/3/2 dan 3/2/1; Trend SVG viewBox dinamis via ResizeObserver; browser 6 viewport PASS tanpa overlap/overflow/error | 🟡 IN PROGRESS — menunggu user verification final |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 
