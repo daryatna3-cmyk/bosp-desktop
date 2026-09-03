@@ -177,6 +177,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 - Trend SVG memakai `ResizeObserver` dan viewBox dinamis berdasarkan lebar render aktual, sehingga resize bertahap tidak membuat grafik gepeng/menyisakan ruang kosong besar.
 - Kontrak chart diperbarui agar memeriksa mapping kolom SISA yang aktual dan keberadaan lima asset icon.
 - Verifikasi: `node --check public/app.js` PASS; `node --check server.js` PASS; `test-history-cross-tab-contract` PASS; `git diff --check` PASS; browser read-only 1440/1280/1100/900/768/375 PASS untuk overflow/overlap/icon/chart, console error 0; residual mobile Trend sudah diperbaiki.
+- Patch visual terbaru: jarak tabel→dashboard 6px desktop/tablet dan 4px mobile; batas kiri/kanan dashboard sama dengan table-card; scrollbar tersembunyi global tetapi scroll internal tetap aktif; heading tambahan `GRAFIK ...` dihapus; dashboard/metric/panel diberi gradient, bevel highlight, border, dan shadow 3D; chart-shell desktop/tablet dibatasi `calc(100vh - 280px)` agar tidak melewati viewport.
 - Bukti render lama: `step6_desktop_1280.png`, `step6_mobile_375.png` (artefak lokal, belum di-commit).
 
 ### Sisa pekerjaan sprint (rework)
@@ -200,6 +201,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 | `52586b9` / 2026-09-03 | Sumber dana lineage fix + ARKAS year-only gate; browser verified; data lama sumber dana sudah ada; backfill tidak diperlukan untuk kasus ini | 🔒 LOCKED COMMIT |
 | 2026-09-03 | User memberikan dua reference visual STEP 6: gambar pertama = kondisi saat ini, gambar kedua = target; ukuran reference tidak disalin mentah, posisi dan proporsi disesuaikan viewport | 🔒 LOCKED USER DESIGN INPUT |
 | 2026-09-03 | Rework STEP 6 lanjutan: icon card memakai lima asset bernama; container query mengikuti lebar area konten; breakpoint metric/chart 5/3/2 dan 3/2/1; Trend SVG viewBox dinamis via ResizeObserver; browser 6 viewport PASS tanpa overlap/overflow/error | 🟡 IN PROGRESS — menunggu user verification final |
+| 2026-09-04 | Patch visual berdasarkan anotasi user: gap tabel→dashboard 6/6/4px; alignment full-width; scrollbar hidden global; heading ekstra dihapus; depth 3D diterapkan; browser 1280/768/375 PASS | 🟡 IN PROGRESS — menunggu user verification final |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 

@@ -2535,11 +2535,6 @@
     const pct = salur > 0 ? ((totalBelanja / salur) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
     const box = document.createElement('div');
     box.className = 'school-rekap-dashboard';
-    const heading = document.createElement('div');
-    heading.className = 'school-chart-title';
-    heading.textContent = 'GRAFIK ' + (semester ? 'REKAP SEMESTER' : 'REKAP BELANJA') + ' — ' + schoolName;
-    box.appendChild(heading);
-
     const metrics = [
       { asset: 'ICON JUMLAH SALUR.png', label: 'JUMLAH SALUR', value: salur, note: 'Total dana yang telah disalurkan' },
       { asset: 'ICON TOTAL BELANJA.png', label: 'TOTAL BELANJA', value: totalBelanja, note: 'Total belanja terealisasi' },
