@@ -2503,6 +2503,8 @@
     const isTarget = sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA';
     if (!container) return;
     container.innerHTML = '';
+    container.classList.remove('school-dashboard-visible');
+    document.body.classList.toggle('school-rekap-layout', schoolViewer && isTarget);
     if (!schoolViewer || !isTarget || !data || !Array.isArray(data.rows)) {
       container.classList.add('hidden');
       return;
@@ -2521,7 +2523,6 @@
       return raw ? parseInt(raw, 10) : 0;
     };
     const semester = sheetName === 'REKAP TRIWULAN';
-    const saldoAwal = number(semester ? 'G' : 'F');
     const salur = number(semester ? 'H' : 'E');
     const barjas = number(semester ? 'I' : 'G');
     const bmm = number(semester ? 'J' : 'H');
@@ -2555,44 +2556,89 @@
       const icon = document.createElement('span'); icon.className = 'school-metric-icon'; icon.textContent = item.icon;
       const body = document.createElement('div'); body.className = 'school-metric-body';
       const label = document.createElement('span'); label.className = 'school-metric-label'; label.textContent = item.label;
-      const value = document.createElement('strong'); value.className = 'school-metric-value'; value.textContent = item.valueText || fmt(item.value);
+      const value = document.createElement('strong'); value.className = 'school-metric-value'; value.textContent = item.valueText || fmt(item.value); value.title = value.textContent;
       const note = document.createElement('small'); note.textContent = item.note;
       body.append(label, value, note); card.append(icon, body); metricGrid.appendChild(card);
     });
     box.appendChild(metricGrid);
 
+    const parts = [
+      { label: 'Bel. Barjas', value: barjas, color: '#2563eb' },
+      { label: 'Belanja Modal Peralatan & Mesin', value: bmm, color: '#16a34a' },
+      { label: 'Belanja Modal Aset Tetap Lainnya', value: bma, color: '#eab308' }
+    ];
+    const partTotal = Math.max(1, barjas + bmm + bma);
     const panels = document.createElement('div'); panels.className = 'school-chart-panel-grid';
+
     const donutPanel = document.createElement('section'); donutPanel.className = 'school-chart-panel';
     const donutTitle = document.createElement('h3'); donutTitle.textContent = 'RINCIAN BELANJA'; donutPanel.appendChild(donutTitle);
     const donutSub = document.createElement('p'); donutSub.textContent = 'Perbandingan jenis belanja'; donutPanel.appendChild(donutSub);
     const donutBody = document.createElement('div'); donutBody.className = 'school-donut-layout';
     const donut = document.createElement('div'); donut.className = 'school-donut';
-    const parts = [{ label: 'Bel. Barjas', value: barjas, color: '#2563eb' }, { label: 'Belanja Modal Peralatan & Mesin', value: bmm, color: '#16a34a' }, { label: 'Belanja Modal Aset Tetap Lainnya', value: bma, color: '#eab308' }];
-    const partTotal = Math.max(1, barjas + bmm + bma);
     let angle = 0;
-    const stops = parts.map(part => { const start = angle; angle += part.value / partTotal * 360; return part.color + ' ' + start + 'deg ' + angle + 'deg'; }).join(', ');
-    donut.style.background = 'conic-gradient(' + stops + ')';
+    donut.style.background = 'conic-gradient(' + parts.map(part => { const start = angle; angle += part.value / partTotal * 360; return part.color + ' ' + start + 'deg ' + angle + 'deg'; }).join(', ') + ')';
     donutBody.appendChild(donut);
     const legend = document.createElement('div'); legend.className = 'school-donut-legend';
-    parts.forEach(part => { const line = document.createElement('div'); line.innerHTML = '<i style="background:' + part.color + '"></i><span>' + part.label + '<b>Rp ' + fmt(part.value) + '</b><small>(' + (part.value / partTotal * 100).toFixed(1).replace('.', ',') + '%)</small></span>'; legend.appendChild(line); });
+    parts.forEach(part => {
+      const line = document.createElement('div');
+      line.innerHTML = '<i style="background:' + part.color + '"></i><span>' + part.label + '<b>Rp ' + fmt(part.value) + '</b><small>(' + (part.value / partTotal * 100).toFixed(1).replace('.', ',') + '%)</small></span>';
+      legend.appendChild(line);
+    });
     donutBody.appendChild(legend); donutPanel.appendChild(donutBody);
     const totalNote = document.createElement('div'); totalNote.className = 'school-chart-total'; totalNote.textContent = 'Total Belanja: Rp ' + fmt(totalBelanja); donutPanel.appendChild(totalNote);
 
+    const makeAxis = (maxValue, steps) => {
+      const axis = document.createElement('div'); axis.className = 'school-chart-axis';
+      for (let i = steps; i >= 0; i--) { const label = document.createElement('span'); label.textContent = fmt(Math.round(maxValue * i / steps)); axis.appendChild(label); }
+      return axis;
+    };
+    const makeGrid = (steps) => {
+      const grid = document.createElement('div'); grid.className = 'school-chart-grid-lines';
+      for (let i = 0; i <= steps; i++) grid.appendChild(document.createElement('i'));
+      return grid;
+    };
     const comparePanel = document.createElement('section'); comparePanel.className = 'school-chart-panel';
     const compareTitle = document.createElement('h3'); compareTitle.textContent = 'PERBANDINGAN DANA'; comparePanel.appendChild(compareTitle);
     const compareSub = document.createElement('p'); compareSub.textContent = 'Salur vs Belanja'; comparePanel.appendChild(compareSub);
-    const compare = document.createElement('div'); compare.className = 'school-compare-chart';
-    [{ label: 'Jumlah Salur', value: salur, color: '#2563eb' }, { label: 'Total Belanja', value: totalBelanja, color: '#16a34a' }].forEach(item => { const group = document.createElement('div'); group.className = 'school-compare-bar'; const val = document.createElement('strong'); val.textContent = fmt(item.value); const bar = document.createElement('div'); bar.style.height = Math.max(10, item.value / Math.max(1, salur, totalBelanja) * 170) + 'px'; bar.style.background = item.color; const label = document.createElement('span'); label.textContent = item.label; group.append(val, bar, label); compare.appendChild(group); });
-    comparePanel.appendChild(compare);
+    const compareMax = Math.max(1, salur, totalBelanja);
+    const compareChart = document.createElement('div'); compareChart.className = 'school-compare-chart';
+    compareChart.appendChild(makeAxis(compareMax, 4)); compareChart.appendChild(makeGrid(4));
+    const compareBars = document.createElement('div'); compareBars.className = 'school-compare-bars';
+    [{ label: 'Jumlah Salur', value: salur, color: '#2563eb' }, { label: 'Total Belanja', value: totalBelanja, color: '#16a34a' }].forEach(item => {
+      const group = document.createElement('div'); group.className = 'school-compare-bar';
+      const val = document.createElement('strong'); val.textContent = fmt(item.value);
+      const bar = document.createElement('div'); bar.style.height = Math.max(8, item.value / compareMax * 180) + 'px'; bar.style.background = item.color;
+      const label = document.createElement('span'); label.textContent = item.label;
+      group.append(val, bar, label); compareBars.appendChild(group);
+    });
+    compareChart.appendChild(compareBars); comparePanel.appendChild(compareChart);
+    const compareLegend = document.createElement('div'); compareLegend.className = 'school-chart-legend';
+    compareLegend.innerHTML = '<span><i style="background:#2563eb"></i>Jumlah Salur</span><span><i style="background:#16a34a"></i>Total Belanja</span>';
+    comparePanel.appendChild(compareLegend);
 
     const trendPanel = document.createElement('section'); trendPanel.className = 'school-chart-panel';
     const trendTitle = document.createElement('h3'); trendTitle.textContent = 'TREND PENYALURAN & BELANJA'; trendPanel.appendChild(trendTitle);
     const trendSub = document.createElement('p'); trendSub.textContent = 'Perkembangan dana di Semester I'; trendPanel.appendChild(trendSub);
+    const trendMax = Math.max(1, salur, totalBelanja, sisa);
     const trend = document.createElement('div'); trend.className = 'school-trend-chart';
-    [{ label: 'Jumlah Salur', value: salur, color: '#2563eb' }, { label: 'Total Belanja', value: totalBelanja, color: '#16a34a' }, { label: 'Sisa Dana', value: sisa, color: '#db2777' }].forEach(item => { const point = document.createElement('div'); point.className = 'school-trend-point'; point.style.setProperty('--trend-color', item.color); point.style.left = (item.value / Math.max(1, salur, totalBelanja) * 82 + 8) + '%'; point.innerHTML = '<b>' + fmt(item.value) + '</b><i></i><span>' + item.label + '</span>'; trend.appendChild(point); });
-    const axis = document.createElement('div'); axis.className = 'school-trend-axis'; axis.textContent = 'Semester I'; trend.appendChild(axis); trendPanel.appendChild(trend);
+    trend.appendChild(makeAxis(trendMax, 4)); trend.appendChild(makeGrid(4));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 320 250'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    const chartSeries = [{ label: 'Jumlah Salur', value: salur, color: '#2563eb' }, { label: 'Total Belanja', value: totalBelanja, color: '#16a34a' }, { label: 'Sisa Dana', value: sisa, color: '#db2777' }];
+    const xPoints = [40, 160, 280]; const yFor = value => 220 - (value / trendMax * 180);
+    const pointCoords = chartSeries.map((item, index) => [xPoints[index], yFor(item.value)]);
+    const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline'); polyline.setAttribute('points', pointCoords.map(point => point.join(',')).join(' ')); polyline.setAttribute('fill', 'none'); polyline.setAttribute('stroke', '#94a3b8'); polyline.setAttribute('stroke-width', '3'); polyline.setAttribute('stroke-linecap', 'round'); polyline.setAttribute('stroke-linejoin', 'round'); svg.appendChild(polyline);
+    chartSeries.forEach((item, index) => {
+      const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); point.setAttribute('cx', xPoints[index]); point.setAttribute('cy', yFor(item.value)); point.setAttribute('r', '6'); point.setAttribute('fill', item.color); point.setAttribute('stroke', '#fff'); point.setAttribute('stroke-width', '3'); svg.appendChild(point);
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text'); text.setAttribute('x', xPoints[index]); text.setAttribute('y', Math.max(18, yFor(item.value) - 13)); text.setAttribute('text-anchor', 'middle'); text.textContent = fmt(item.value); svg.appendChild(text);
+    });
+    trend.appendChild(svg);
+    const trendLabels = document.createElement('div'); trendLabels.className = 'school-trend-labels'; trendLabels.innerHTML = '<span></span><span>Semester I</span><span></span>'; trend.appendChild(trendLabels);
+    trendPanel.appendChild(trend);
+    const trendLegend = document.createElement('div'); trendLegend.className = 'school-chart-legend';
+    trendLegend.innerHTML = '<span><i style="background:#2563eb"></i>Jumlah Salur</span><span><i style="background:#16a34a"></i>Total Belanja</span><span><i style="background:#db2777"></i>Sisa Dana</span>';
+    trendPanel.appendChild(trendLegend);
 
-    panels.append(donutPanel, comparePanel, trendPanel); box.appendChild(panels); container.appendChild(box); container.classList.remove('hidden');
+    panels.append(donutPanel, comparePanel, trendPanel); box.appendChild(panels); container.appendChild(box); container.classList.remove('hidden'); container.classList.add('school-dashboard-visible');
   }
 
   /* Grafik batang rekap per sekolah (legacy regional search chart) */

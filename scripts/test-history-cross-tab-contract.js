@@ -31,7 +31,7 @@ assert.ok(app.includes("if (!schoolViewer || !isTarget || !data || !Array.isArra
 assert.ok(app.includes("renderSchoolRekapChart(data, mod.sheet);"), 'chart renders after school rekap table');
 assert.ok(app.includes("String(td.dataset.cell || '').endsWith(':B')"), 'chart identifies school row by NPSN cell');
 assert.ok(app.includes("endsWith(':' + col)"), 'chart reads rendered table cells by dataset key');
-assert.ok(app.includes("const saldoAwal = number(semester ? 'G' : 'F');"), 'chart reads opening balance columns');
+assert.ok(app.includes("const sisa = number(semester ? 'M' : 'J');"), 'chart reads remaining balance columns');
 assert.ok(app.includes("const salur = number(semester ? 'H' : 'E');"), 'chart reads distribution columns');
 assert.ok(app.includes("const totalBelanja = number(semester ? 'L' : 'J');"), 'chart reads total spending columns');
 assert.ok(app.includes("school-metric-grid"), 'reference metric card grid exists');

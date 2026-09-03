@@ -168,14 +168,21 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 - Angka chart membaca sel tabel hasil engine yang sama; BKU/PAJAK tidak menampilkan dashboard.
 - Syntax dan contract test terkait PASS pada `72019fd`; screenshot awal `step3/s6d_*.png`.
 
+### Progress rework 2026-09-03
+
+- Reference user terbaru dikonfirmasi: gambar pertama = tampilan saat ini, gambar kedua = target; ukuran reference tidak disalin mentah, posisi/proporsi disesuaikan dengan viewport.
+- `public/app.js`: tiga panel chart kini sejajar pada desktop; Perbandingan Dana memakai sumbu/grid/legend; Trend memakai SVG garis + titik + sumbu/grid/legend; tabel tetap berada di atas dashboard.
+- `public/style.css`: dashboard responsif; donut + legend menumpuk saat panel sempit agar tidak terpotong; metric value mengecil/ellipsis sesuai lebar kartu; desktop/mobile layout disesuaikan.
+- Kontrak chart diperbarui agar memeriksa mapping kolom SISA yang aktual (bukan nama variabel lama).
+- Verifikasi: `node --check public/app.js` PASS; `node --check server.js` PASS; `test-history-cross-tab-contract` PASS; `git diff --check` PASS; browser read-only desktop 1280×800 dan mobile 375×800 PASS untuk struktur/layout, console error 0.
+- Bukti render: `step6_desktop_1280.png`, `step6_mobile_375.png` (artefak lokal, belum di-commit).
+
 ### Sisa pekerjaan sprint (rework)
 
-1. Identifikasi gap visual/struktural implementasi vs reference (kartu, grafik, warna, tata letak, label).
-2. Perbaiki kode (`public/app.js`, `public/style.css`) tanpa mengubah engine/logika angka.
-3. Verifikasi pemetaan kolom angka (mis. SISA vs TOTAL BELANJA di `app.js` jalur REKAP BELANJA).
-4. Jalankan syntax check + contract test terkait.
-5. Browser/E2E akun sekolah + screenshot bukti baru.
-6. User verification visual terhadap reference → baru boleh ditulis `DONE 100%` dan di-commit.
+1. Verifikasi lanjutan visual terhadap reference terbaru dari user, termasuk perbandingan warna/ikon/typography yang belum dapat diukur piksel demi piksel.
+2. Re-run browser setelah refresh pada semua dua tab: REKAP SEMESTER dan REKAP BELANJA.
+3. Verifikasi bahwa mapping nominal REKAP BELANJA (khusus SISA vs TOTAL BELANJA) sesuai data bisnis dan reference.
+4. User verification final → baru boleh ditulis `DONE 100%` dan di-commit.
 
 ---
 
@@ -189,6 +196,8 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 | 2026-09-03 | User mengonfirmasi Admin Kecamatan dan Admin Kabupaten aman untuk ringkasan/pencarian | 🔒 LOCKED USER VERIFICATION |
 | 2026-09-03 | Label UI `BARANG HABIS PAKAI (BHP)` | 🔒 LOCKED |
 | `52586b9` / 2026-09-03 | Sumber dana lineage fix + ARKAS year-only gate; browser verified; data lama sumber dana sudah ada; backfill tidak diperlukan untuk kasus ini | 🔒 LOCKED COMMIT |
+| 2026-09-03 | User memberikan dua reference visual STEP 6: gambar pertama = kondisi saat ini, gambar kedua = target; ukuran reference tidak disalin mentah, posisi dan proporsi disesuaikan viewport | 🔒 LOCKED USER DESIGN INPUT |
+| 2026-09-03 | Rework awal STEP 6: tabel di atas dashboard; tiga panel sejajar desktop; chart grid/sumbu/legend; trend SVG; layout responsif; syntax/contract/browser read-only PASS | 🟡 IN PROGRESS — menunggu user verification final |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 
