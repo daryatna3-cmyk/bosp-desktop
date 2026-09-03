@@ -4,6 +4,8 @@ Aplikasi web lokal untuk memetakan PDF Kertas Kerja BOSP ke template Excel, meng
 
 ## Status saat ini
 
+> **Dokumen resmi tunggal project adalah `BOSP-PROJECT-CANONICAL-PLAN.md`** (blueprint: roadmap, status per tahap, current phase/sprint, lock history, evidence, dan next action). README ini hanya pengantar teknis dan dapat tertinggal dari blueprint. Dokumen status lama (`PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-*.md`) sudah tidak dipakai/dihapus.
+
 Project masih **pilot/fondasi** dan belum public-ready.
 
 Yang sudah kuat:
@@ -19,7 +21,7 @@ Yang sudah tersedia dan terbukti pada pilot:
 
 - Persistence BKU/BHP dan model periode/dataset terhubung ke Supabase.
 - Gate periode aktif dan workflow `SYNCED → FORWARDED → VERIFIED/LOCKED` tersedia; schema/data workflow sudah terdeteksi di Supabase live.
-- Authorization role/scope dan regression test regional pada HEAD `78e8082` lulus; Golden Test formal juga PASS.
+- Authorization role/scope dan regression test regional lulus (status resmi dan bukti terbaru lihat `BOSP-PROJECT-CANONICAL-PLAN.md`); Golden Test baseline 2026 (Opsi B) PASS.
 
 Yang belum final untuk production:
 
@@ -29,7 +31,7 @@ Yang belum final untuk production:
 - Backup otomatis dan restore test.
 - Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
 
-Baca `PROJECT-STATUS-AKTUAL.md` untuk status resmi dan rencana kerja. Baca `HANDOVER.md` saat melanjutkan dari akun/chat baru.
+Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana kerja tahap berikutnya.
 
 ## Cara menjalankan
 

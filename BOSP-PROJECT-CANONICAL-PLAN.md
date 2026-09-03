@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `52586b9 Fix ARKAS year gate and preserve source fund (current HEAD)` |
-| Previous milestone | `11064ca Summarize regional history and manual search` |
+| Latest committed HEAD | `72019fd Build school rekap dashboard charts` (milestone yang dicerminkan dokumen ini; commit berikutnya akan memperbarui) |
+| Previous milestone | `6257091 Close role filter matrix milestone` |
 | Last update | 2026-09-03 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 
@@ -119,10 +119,10 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Kategori | Jumlah | Catatan |
 |---|---:|---|
 | Keputusan konsep LOCKED | 5 area | Role/scope, perilaku tab, rekap, riwayat ringkas, label BHP |
-| Milestone commit selesai | 3 | `95a0630`, `11064ca`, `52586b9` |
+| Milestone commit selesai | 5 | `95a0630`, `11064ca`, `52586b9`, `6257091`, `72019fd` |
 | Tahap DONE 100% untuk scope yang diverifikasi | 3 | Baseline/admin history summary, layout regional, dan filter/role matrix |
-| Tahap IN PROGRESS | 1 | Full regression/E2E matrix |
-| Tahap PENDING/NOT STARTED | 3+ | Grafik, tema gelap, release/security |
+| Tahap IN PROGRESS | 2 | Full regression/E2E matrix; STEP 6 rework grafik terhadap reference |
+| Tahap PENDING/NOT STARTED | 2+ | Tema gelap, release/security |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -136,7 +136,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 3 | Query dan susunan BKU/RO/BHP | ✅ **DONE 100%** untuk scope user-tested | BKU/BHP/RO aggregate source + tests + screenshot/user verification | Regression semua role dan periode release |
 | 4 | Pencarian/filter role | ✅ **DONE 100%** untuk seluruh role yang diaudit | Contract + browser read-only Sekolah, Admin Kecamatan, Admin Kabupaten, dan Super Admin PASS; scope, search, reset, highlight, auto-scroll, dan history terverifikasi | Full release regression lintas semua periode/responsive, yang menjadi gate STEP 8 bukan blocker STEP 3 |
 | 5 | UI BKU/BHP admin | ✅ **DONE 100%** untuk Admin Kecamatan/Kabupaten user-tested | Header compact, upload card kanan, cards admin disembunyikan, user verification | Super Admin + responsive/accessibility release check |
-| 6 | Grafik akun sekolah | ⏳ **NOT STARTED** | Reference tersedia | Tabel = engine = card = chart, responsive, role isolation |
+| 6 | Grafik akun sekolah | 🟡 **IN PROGRESS** (rework terhadap reference 2026-09-03) | Implementasi awal `72019fd` ada; reference tersedia | User acceptance visual terhadap reference; tabel = engine = card = chart, responsive, role isolation |
 | 7 | Tema gelap semua tab | ⏳ **NOT STARTED** | Reference tersedia, theme selector existing sebagian | Semua tab/role, contrast, light/system regression |
 | 8 | Regression/E2E final | 🟡 **IN PROGRESS** | Contract tests bertambah bertahap | Full matrix + browser + no runtime errors |
 | 9 | Security, backup, deployment | ⏳ **NOT STARTED** | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
@@ -145,54 +145,37 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 
 # 4. CURRENT PHASE
 
-## Phase sekarang: **PHASE 8 — Close metadata and final verification gates**
+## Phase sekarang: **STEP 6 — Grafik akun sekolah (rework terhadap reference)**
+
+> Sprint sumber dana (`52586b9`) dan role matrix (`6257091`) sudah committed; referensi: Lock History dan changelog di bawah.
 
 ### Current sprint
 
-**SPRINT: Fix SUMBER DANA data lineage**
+**SPRINT: Samakan dashboard grafik REKAP SEMESTER/REKAP BELANJA akun sekolah dengan reference**
 
 ### Tujuan sprint
 
-Membawa `sumberDana` yang sudah dibaca parser PDF ke metadata persistence, payload sekolah, payload regional, dan kartu UI tanpa mengubah nominal/transaksi. ARKAS memakai validasi tahun saja; BKU/BHP tetap memakai validasi semester.
+Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincian Belanja, Perbandingan Dana, Trend Penyaluran & Belanja), tetapi **belum diverifikasi user terhadap reference** `sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png`. Status `DONE 100%` yang sempat tercatat dicabut kembali oleh audit 2026-09-03 karena bertentangan dengan pernyataan user bahwa hasil belum sama dengan reference dan tidak ada user verification. Sprint ini menuntaskan kesesuaian visual + angka dengan reference.
 
 ### Status sprint
 
-✅ **COMMITTED di `52586b9` — browser verified; backfill dataset lama opsional/pending**
+🟡 **IN PROGRESS** — audit 2026-09-03 (`AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md`) menurunkan STEP 6 dari DONE menjadi IN PROGRESS.
 
-> Temuan sinkron ARKAS diperjelas: ARKAS adalah dataset tahunan. Mismatch semester `2026-S1` tidak boleh menggagalkan ARKAS tahun `2026`; pesan tersebut berasal dari tombol sinkron umum yang mengirim payload BKU/BHP semester, bukan validasi ARKAS tahunan.
+### Yang sudah dilakukan (sebelum rework)
 
-### Yang sudah dilakukan
+- `72019fd` membangun `renderSchoolRekapChart()` di `public/app.js` + CSS dashboard di `public/style.css`.
+- Grafik hanya dirender untuk role USER/SEKOLAH pada sheet `REKAP TRIWULAN` (label UI REKAP SEMESTER) dan `REKAP BELANJA`.
+- Angka chart membaca sel tabel hasil engine yang sama; BKU/PAJAK tidak menampilkan dashboard.
+- Syntax dan contract test terkait PASS pada `72019fd`; screenshot awal `step3/s6d_*.png`.
 
-- Browser akun sekolah: tab ARKAS menampilkan 331 baris tahun 2026 dan toast menyatakan ARKAS memakai validasi tahun, bukan periode semester.
-- Browser akun sekolah: tab BKU menampilkan `SUMBER DANA: BOSP Reguler` setelah alur sync/restore.
-- User mengonfirmasi hasil browser aman.
-- Parser sudah membaca `meta.sumberDana`.
-- Helper canonical `canonicalSourceFund()` ditambahkan.
-- Persistence metadata menyimpan `sumber_dana`.
-- Regional upload group membawa `sumberDana`.
-- Payload sekolah/regional memetakan metadata ke `meta.sumberDana`.
-- Payload `/api/sync-payload` sekarang mempertahankan `sumber_dana` saat sinkron.
-- Hydration history/database frontend membaca `meta.sumberDana` maupun `metadata.sumber_dana`.
-- Dataset lama tanpa metadata tidak diberi nilai palsu.
-- Tombol sinkron pada tab ARKAS tidak lagi mengirim payload BKU/BHP semester; ARKAS memakai gate tahun-only.
+### Sisa pekerjaan sprint (rework)
 
-### Bukti test
-
-```text
-server.js syntax                 PASS
-public/app.js syntax             PASS
-lib/regional-upload-contract     PASS
-test-source-fund                 PASS
-test-regional-upload             PASS
-test-history-summary             PASS
-test-history-cross-tab           PASS
-```
-
-### Sisa pekerjaan sprint
-
-1. Backfill hanya jika dataset lama benar-benar kehilangan metadata dari PDF asli.
-2. Regression/E2E penuh semua role, periode, empty-state, filter, chart, dan responsive.
-3. STEP 3 role matrix sudah ditutup; lanjutkan ke STEP 6 sesuai roadmap.
+1. Identifikasi gap visual/struktural implementasi vs reference (kartu, grafik, warna, tata letak, label).
+2. Perbaiki kode (`public/app.js`, `public/style.css`) tanpa mengubah engine/logika angka.
+3. Verifikasi pemetaan kolom angka (mis. SISA vs TOTAL BELANJA di `app.js` jalur REKAP BELANJA).
+4. Jalankan syntax check + contract test terkait.
+5. Browser/E2E akun sekolah + screenshot bukti baru.
+6. User verification visual terhadap reference → baru boleh ditulis `DONE 100%` dan di-commit.
 
 ---
 
@@ -290,15 +273,12 @@ test-history-cross-tab           PASS
 
 ## STEP 6 — Grafik sekolah
 
-**Status:** ✅ **DONE 100%** untuk akun sekolah yang diaudit.
+**Status:** 🟡 **IN PROGRESS** — rework terhadap reference (audit 2026-09-03); tidak boleh disebut DONE sebelum user verification visual.
 
-- Grafik hanya muncul pada akun sekolah dan dua tab target: REKAP SEMESTER serta REKAP BELANJA.
-- Desain mengikuti referensi: 5 metric cards, Rincian Belanja donut + legend, Perbandingan Dana, dan Trend Penyaluran & Belanja.
-- Angka chart membaca sel tabel yang sudah dirender dari engine yang sama; parity browser PASS pada kedua tab.
-- BKU/PAJAK tidak menampilkan dashboard grafik.
-- Mobile viewport 375px tidak overflow horizontal.
-- Console/runtime error selama audit: kosong.
-- Evidence: `step3/s6d_semester_design.png`, `step3/s6d_belanja_design.png`, `step3/s6d_mobile375.png`.
+- Implementasi awal `72019fd`: grafik hanya muncul pada akun sekolah dan dua tab target (REKAP SEMESTER serta REKAP BELANJA); 5 metric cards, Rincian Belanja donut + legend, Perbandingan Dana, Trend Penyaluran & Belanja; BKU/PAJAK tidak menampilkan dashboard; angka membaca sel tabel dari engine yang sama.
+- Belum sesuai reference `sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png` menurut user (2026-09-03) → rework wajib sebelum STEP 7.
+- Klaim `DONE 100%` sebelumnya dicabut karena tanpa user acceptance dan bukti screenshot belum terversi (folder `step3/` untracked).
+- Evidence lama: `step3/s6d_semester_design.png`, `step3/s6d_belanja_design.png`, `step3/s6d_mobile375.png` (akan diganti screenshot baru setelah rework).
 
 ## STEP 7 — Tema gelap
 
@@ -340,11 +320,12 @@ test-history-cross-tab           PASS
 - Pencarian manual dasar untuk Admin Kecamatan/Kabupaten, diverifikasi browser.
 - Rekap tetap semua sekolah + highlight/scroll context, diverifikasi browser.
 - State context history/sekolah di-reset saat pergantian role.
-- Commit `95a0630`, `11064ca`, dan `52586b9`.
+- Commit `95a0630`, `11064ca`, `52586b9`, `6257091`, dan `72019fd`.
 
 ## 🟡 IN PROGRESS
 
 - Full regression/E2E matrix.
+- STEP 6 grafik akun sekolah: rework terhadap reference (lihat Current Phase & STEP 6).
 
 ## 🟠 PENDING VERIFICATION
 
@@ -354,14 +335,19 @@ test-history-cross-tab           PASS
 
 ## ⛔ BLOCKED
 
-STEP 3 role matrix dan STEP 6 grafik akun sekolah sudah ditutup DONE 100% berdasarkan audit browser dan contract test. Full regression/release tetap dikelola pada STEP 8–9.
+Tidak ada blocker aktif. STEP 3 role matrix sudah DONE 100% untuk role yang diaudit. STEP 6 grafik sedang IN PROGRESS (rework); STEP 7/8/9 tidak boleh didahului sebelum STEP 6 mendapat user acceptance visual.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Lanjutkan STEP 7: tema gelap semua tab.
-2. Jalankan full regression/E2E STEP 8 setelah perubahan tema.
-3. Lanjutkan STEP 9 release/security.
+1. Rework STEP 6: samakan grafik REKAP SEMESTER/REKAP BELANJA akun sekolah dengan
+   reference (sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA
+   untuk akun sekolah.png); verifikasi kolom angka & tampilan.
+2. Syntax check + contract test terkait, lalu browser/E2E akun sekolah + screenshot baru.
+3. User verification visual terhadap reference; baru catat STEP 6 DONE 100% + commit.
+4. Lanjutkan STEP 7: tema gelap semua tab.
+5. Jalankan full regression/E2E STEP 8 setelah tema.
+6. Lanjutkan STEP 9 release/security.
 ```
 
 ---
@@ -374,6 +360,8 @@ STEP 3 role matrix dan STEP 6 grafik akun sekolah sudah ditutup DONE 100% berdas
 - `95a0630 Implement regional BKU BHP RO layout`
 - `11064ca Summarize regional history and manual search`
 - `52586b9 Fix ARKAS year gate and preserve source fund`
+- `6257091 Close role filter matrix milestone`
+- `72019fd Build school rekap dashboard charts`
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
@@ -394,6 +382,7 @@ public/app.js syntax
 
 - `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx`
 - `sample/ref/rencana perubahan UI/`
+- `AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md` (audit sinkronisasi blueprint vs project)
 - audit, golden fixture, sample PDF, dan hasil browser read-only.
 
 Referensi bukan roadmap. Perubahan konsep hanya sah jika dicatat di blueprint ini.
@@ -447,3 +436,6 @@ Next phase
 | 2026-09-03 | History summary/manual search diverifikasi user pada Admin Kecamatan/Kabupaten dan committed sebagai `11064ca` | LOCKED |
 | `52586b9` / 2026-09-03 | Source-fund lineage + ARKAS year-only gate: test PASS dan browser user verification PASS; data lama sumber dana sudah tersedia; ARKAS error test disengaja untuk validasi pesan | LOCKED COMMIT |
 | `c0d298b` / 2026-09-03 | STEP 3 role matrix: Admin Kecamatan Purwadadi, Admin Kabupaten Subang, dan Super Admin search/reset/scope/history/auto-scroll PASS; Sekolah juga terverifikasi; STEP 3 ditutup DONE 100% untuk role yang diaudit | LOCKED USER VERIFICATION |
+| `6257091` / 2026-09-03 | Penutupan milestone role filter matrix (lanjutan STEP 3) | LOCKED COMMIT |
+| `72019fd` / 2026-09-03 | Implementasi awal dashboard grafik akun sekolah (STEP 6): 5 metric cards, donut Rincian Belanja, Perbandingan Dana, Trend Penyaluran & Belanja | LOCKED COMMIT (implementasi awal) |
+| 2026-09-03 | Audit blueprint vs project (`AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md`): kontrol blueprint tertinggal 8 commit; kontradiksi internal STEP 6; klaim DONE STEP 6 dicabut karena tanpa user verification; kebijakan satu dokumen sah (`BOSP-PROJECT-CANONICAL-PLAN.md`) menggantikan PROJECT-STATUS/HANDOVER/STATUS-COMPARE yang sudah dipindah ke tong sampah | ACTIVE — IN PROGRESS (STEP 6 rework) |
