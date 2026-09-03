@@ -64,7 +64,7 @@ const {
 } = require('./lib/supabase');
 const lifetimeQuota = require('./lib/lifetime-quota-contract');
 const regionalUpload = require('./lib/regional-upload-contract');
-const { assertGroupsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
+const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
@@ -91,6 +91,11 @@ const payloadStore = new Map(); // school|periode|owner → { payload, engineCac
 function payloadOwnerKey(value) {
   if (value && value.headers) return cleanAuthValue(readCookies(value)[SESSION_COOKIE]);
   return cleanAuthValue(value && (value.id || value.username || value.npsn));
+}
+function canonicalSourceFund(meta = {}, metadata = {}) {
+  const value = meta.sumberDana ?? meta.sumber_dana ?? metadata.sumberDana ?? metadata.sumber_dana ?? metadata.sumber_dana_label;
+  const text = String(value == null ? '' : value).replace(/\s+/g, ' ').trim();
+  return text || null;
 }
 function payloadPeriod(payload) {
   const explicit = cleanAuthValue(payload && (payload.periode || (payload.meta && payload.meta.periode)));
@@ -186,7 +191,8 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
           nama_sekolah: school.nama_sekolah,
           source_files: files,
           rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
-          document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {}
+          document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {},
+          sumber_dana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
         }
       });
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
@@ -1010,15 +1016,16 @@ async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = 
   payload.adminPeriod = period;
   const scopedAdminPeriod = await activePeriodForSchool(school);
   if (scopedAdminPeriod && scopedAdminPeriod.tanggal_mulai && scopedAdminPeriod.tanggal_akhir) payload.adminPeriod = scopedAdminPeriod;
+  payload.metadata = payload.datasets && payload.datasets[0] && payload.datasets[0].metadata || {};
   payload.meta = {
     ...payload.meta,
     npsn: school.npsn,
     namaSekolah: school.nama_sekolah,
     kecamatan: school.kecamatan && school.kecamatan.nama,
     kabupaten: school.kabupaten && school.kabupaten.nama,
-    provinsi: school.provinsi || 'Jawa Barat'
+    provinsi: school.provinsi || 'Jawa Barat',
+    sumberDana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
   };
-  payload.metadata = payload.datasets && payload.datasets[0] && payload.datasets[0].metadata || {};
   return payload;
 }
 
@@ -1657,11 +1664,12 @@ async function persistRegionalGroups(req, groups) {
         sourceFilename: files.join(', ') || null,
         sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
         parserVersion: 'regional-multi-v1', uploadedBy: req.currentUser.id,
-        metadata: { npsn, nama_sekolah: school.nama_sekolah, source_files: files, regional_role: req.currentUser.role }
+         metadata: { npsn, nama_sekolah: school.nama_sekolah, source_files: files, regional_role: req.currentUser.role, sumber_dana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }
+
       });
       persisted.push({ npsn, school: school.nama_sekolah, period: `${year}-S${semester}`, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }
-    setPayloadEntry(npsn, { meta: { npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }, periode: `${year}-S${semester}`, bku: group.bku || [], bhp: group.bhp || [] }, { published: true, owner: payloadOwnerKey(req) });
+    setPayloadEntry(npsn, { meta: { npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', sumberDana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }, metadata: { ...(group.metadata || {}), sumber_dana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }, periode: `${year}-S${semester}`, bku: group.bku || [], bhp: group.bhp || [] }, { published: true, owner: payloadOwnerKey(req) });
   }
   return persisted;
 }
@@ -1819,7 +1827,7 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
         sourceHash: crypto.createHash('sha256').update(req.file.buffer).digest('hex'),
         parserVersion: 'arkas-upload-v1',
         uploadedBy: req.currentUser && req.currentUser.id,
-        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah }
+        metadata: { npsn: school.npsn, nama_sekolah: school.nama_sekolah, sumber_dana: canonicalSourceFund(result.meta || {}, {}) }
       });
       result.persisted = true;
     }
@@ -1862,7 +1870,7 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
     const rawRekapEdits = body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {};
     const documentEdits = body.documentEdits && typeof body.documentEdits === 'object' ? body.documentEdits : {};
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { rekap_edits: rawRekapEdits, document_edits: documentEdits } };
+    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...(body.metadata || {}), rekap_edits: rawRekapEdits, document_edits: documentEdits, sumber_dana: canonicalSourceFund(body.meta || {}, body.metadata || {}) } };
     payload.periode = payloadPeriod(payload);
     const school = await getSchoolByNpsn(npsn);
     const activePeriod = await activePeriodForSchool(school);
@@ -1887,7 +1895,7 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     res.json({ ok: true, persistence });
   } catch (e) {
     console.error('[sync-payload]', e);
-    res.status(500).json({ error: e.message });
+    res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });
   }
 });
 
@@ -1988,7 +1996,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           const school = schools.find(s => String(s.id) === String(stored.schoolId));
           if (!school || !stored.year || !stored.semester) continue;
           setPayloadEntry(school.npsn, {
-            meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' },
+            meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) },
             metadata: stored.metadata || {},
             adminPeriod: activePeriod || null,
             periode: `${stored.year}-S${stored.semester}`,
@@ -2105,7 +2113,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         if (isRegionalSchoolSheet && npsn && regionalPayloadByNpsn.has(String(npsn))) {
           const stored = regionalPayloadByNpsn.get(String(npsn));
           const school = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
+          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
           if (sheetUpper === 'BKU' || sheetUpper === 'BHP') applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school, payload: selectedPayload }]);
           else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computeEngine(selectedPayload, ds.rows || []) }]);
           else if (sheetUpper === 'RO') {
@@ -2120,7 +2128,8 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           const selectedStored = regionalPayloadByNpsn.get(String(npsn));
           if (selectedStored) {
             const selectedSchool = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-            const selectedEntry = { npsn: String(npsn), school: selectedSchool, payload: { meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, bku: selectedStored.bku || [], bhp: selectedStored.bhp || [], periode: `${selectedStored.year}-S${selectedStored.semester}` } };
+            const selectedEntry = { npsn: String(npsn), school: selectedSchool, payload: { meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, selectedStored.metadata || {}) }, metadata: selectedStored.metadata || {}, bku: selectedStored.bku || [], bhp: selectedStored.bhp || [], periode: `${selectedStored.year}-S${selectedStored.semester}` } };
+
             if (sheetUpper === 'RO') {
               selectedEntry.computed = await computeEngine(selectedEntry.payload, ds.rows || []);
               applyRegionalRoRows(out, [selectedEntry], [selectedSchool], new Map([[String(npsn), selectedStored]]));
@@ -2134,7 +2143,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           return {
             npsn: schoolNpsn,
             school,
-            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
+            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
           };
         });
         entries.sort((a, b) => String(a.school && a.school.nama_sekolah || '').localeCompare(String(b.school && b.school.nama_sekolah || ''), 'id-ID'));
@@ -2167,7 +2176,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       if (regionalStored) {
         const selectedSchool = regionalSchools.find(s => String(s.npsn).trim() === String(npsn).trim());
         const regionalPayload = {
-          meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat' },
+          meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, regionalStored.metadata || {}) },
           metadata: regionalStored.metadata || {},
           adminPeriod: regionalActivePeriod || null,
           bku: regionalStored.bku || [],

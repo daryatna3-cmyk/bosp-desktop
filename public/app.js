@@ -323,7 +323,8 @@
       state.selectedHistoryNpsn = data.schoolNpsn || data.npsn || data.school?.npsn || null;
       state.selectedHistorySchoolName = data.schoolName || data.school?.nama || null;
       if (isRegionalEditorUser() && state.selectedHistoryNpsn) state.regionalSelectedNpsn = state.selectedHistoryNpsn;
-      state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode };
+      const persistedSourceFund = data.meta?.sumberDana || data.metadata?.sumber_dana || data.metadata?.sumberDana || null;
+      state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode, sumberDana: persistedSourceFund || state.meta.sumberDana || null };
       if (data.metadata && data.metadata.document_edits && typeof data.metadata.document_edits === 'object') state.documentEdits = { ...data.metadata.document_edits, ...state.documentEdits };
       state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
@@ -369,6 +370,10 @@
 
   async function syncPayload() {
     const button = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? $('#btn-validation') : $('#btn-sync');
+    if (state.current === 'arkas' && state.arkas.length) {
+      toast('Data ARKAS sudah tersimpan. Sinkron ARKAS menggunakan validasi tahun, bukan periode semester.');
+      return { ok: true, skipped: true, reason: 'ARKAS_YEAR_SCOPED' };
+    }
     if (button) button.disabled = true;
     try {
       let url = '/api/sync-payload';
@@ -487,7 +492,7 @@
         state.files.arkas = state.arkasFile;
         state.uploadStatus.arkas = 'success';
       }
-      state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn };
+      state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn, sumberDana: data.meta?.sumberDana || data.metadata?.sumber_dana || data.metadata?.sumberDana || state.meta.sumberDana || null };
       const datasetMetadata = data.datasets && data.datasets.find(d => d.metadata && d.metadata.document_edits)?.metadata;
       if (datasetMetadata && datasetMetadata.document_edits && typeof datasetMetadata.document_edits === 'object') state.documentEdits = { ...datasetMetadata.document_edits, ...state.documentEdits };
       const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
