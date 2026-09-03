@@ -242,7 +242,7 @@ test-history-cross-tab           PASS
 
 ## STEP 3 — Filter manual dan role matrix
 
-**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS; Super Admin sebagian PASS, re-test RO/PAJAK/Rekap masih wajib.
+**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS; Super Admin search/reset utama PASS, full release gate masih pending.
 
 - Input manual nama sekolah/NPSN sudah ada.
 - Filter kecamatan/kabupaten mengikuti role.
@@ -253,9 +253,12 @@ test-history-cross-tab           PASS
 - Evidence: `shots/STEP3-findings-2026-09-03.md`.
 - Audit Super Admin 2026-09-03: role/scope seluruh wilayah, BKU/BHP search-reset, history summary, dan lintas-sekolah PASS.
 - Temuan audit Super Admin: RO agregat global berpotensi merender 283.002 baris hingga UI hang; PAJAK belum menampilkan search. Source fix sudah ditambahkan untuk meminta sekolah pada RO, mengaktifkan search PAJAK berbasis scope server-side, dan melewati cache RO saat reset.
-- Rekap Semester/Rekap Belanja dan browser re-test setelah restart belum selesai karena sesi Super Admin hilang saat server restart.
+- Browser Super Admin 2026-09-03: PAJAK 176 → 85 Sidamekar → 176 setelah reset; RO 0 empty state → 283 Koranji → 0 empty state setelah reset; tanpa hang.
+- Browser Super Admin 2026-09-03: REKAP SEMESTER 1000 baris baseline → tetap 1000 saat search `sida` dengan 1 highlight → 1000 dan 0 highlight setelah reset; REKAP BELANJA pola sama.
+- Console/runtime error selama rangkaian audit: kosong; tidak ada aksi tulis.
 - Reset search diperbaiki: reset menghapus konteks sekolah terpilih, membatalkan cache hasil filter, dan memuat ulang baseline dari server; contract/syntax test PASS.
-- E2E Super Admin masih wajib ditutup setelah browser login ulang dan reset/scope boundary terverifikasi.
+- Catatan minor: pada putaran ini highlight rekap tidak auto-scroll meskipun baris tetap ada; tidak menghapus data dan tidak menghalangi reset baseline.
+- E2E Super Admin search/reset utama sudah PASS; full regression/E2E dan release gate masih pending.
 
 ## STEP 4 — UI BKU/BHP admin
 
@@ -333,19 +336,20 @@ test-history-cross-tab           PASS
 
 ## 🟠 PENDING VERIFICATION
 
-- Super Admin full E2E belum selesai: sesi tersedia, tetapi browser re-test RO/PAJAK/Rekap terputus setelah restart.
-- Reset/scope boundary release check lintas semua role.
+- Full regression/E2E semua role, periode, empty-state, dan responsive.
+- Reset/scope boundary release check lintas semua role; Super Admin search/reset utama sudah PASS.
+- Perilaku auto-scroll highlight rekap perlu ditinjau sebagai catatan UX minor.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
 
-STEP 3 release gate lintas semua role tertahan oleh browser re-test setelah source terbaru aktif; source blocker RO/PAJAK sudah diperbaiki, bukan blocker kredensial.
+STEP 3 release gate utama sudah lolos untuk search/reset Super Admin; yang tersisa adalah full regression/release check dan catatan UX auto-scroll.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Ulangi browser Super Admin setelah restart: RO, PAJAK, REKAP SEMESTER, REKAP BELANJA.
-2. Jika PASS, jalankan full regression/E2E matrix.
+1. Jalankan full regression/E2E matrix semua role, periode, empty-state, dan responsive.
+2. Tinjau/finalisasi perilaku auto-scroll highlight rekap.
 3. Setelah gate verifikasi lolos, mulai STEP 6: grafik akun sekolah.
 ```
 
