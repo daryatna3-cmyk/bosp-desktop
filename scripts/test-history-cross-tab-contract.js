@@ -15,5 +15,8 @@ assert.ok(app.includes('const rekapSelectedNpsn = regionalViewer && REKAP_SHEETS
 assert.ok(app.includes("tr.classList.add('rekap-selected-school')"), 'selected rekap row gets highlight class');
 assert.ok(app.includes('selectedRow.scrollIntoView'), 'selected rekap row is focused');
 assert.ok(css.includes('tr.rekap-selected-school td'), 'selected rekap row has visual style');
+assert.ok(app.includes('state.historyGroupId = null;'), 'login role switch clears history group context');
+assert.ok(app.includes('state.selectedHistoryNpsn = null;'), 'login role switch clears selected school context');
+assert.ok(app.includes('state.selectedHistorySchoolName = null;'), 'login role switch clears selected school name');
 
 console.log('History cross-tab contract tests: PASS');

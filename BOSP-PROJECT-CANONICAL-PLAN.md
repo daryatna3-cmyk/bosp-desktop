@@ -16,7 +16,7 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `Fix ARKAS year gate and preserve source fund (current HEAD)` |
+| Latest committed HEAD | `52586b9 Fix ARKAS year gate and preserve source fund (current HEAD)` |
 | Previous milestone | `11064ca Summarize regional history and manual search` |
 | Last update | 2026-09-03 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
@@ -119,10 +119,10 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Kategori | Jumlah | Catatan |
 |---|---:|---|
 | Keputusan konsep LOCKED | 5 area | Role/scope, perilaku tab, rekap, riwayat ringkas, label BHP |
-| Milestone commit selesai | 2 | `95a0630`, `11064ca` |
+| Milestone commit selesai | 3 | `95a0630`, `11064ca`, `52586b9` |
 | Tahap DONE 100% untuk scope yang diverifikasi | 2 | Baseline/admin history summary dan layout regional sesuai scope user-tested |
-| Tahap IN PROGRESS | 1 | Metadata SUMBER DANA |
-| Tahap PENDING/NOT STARTED | 4+ | Filter E2E lengkap, grafik, tema gelap, release/security |
+| Tahap IN PROGRESS | 1 | Full regression/E2E matrix |
+| Tahap PENDING/NOT STARTED | 4+ | Super Admin E2E, grafik, tema gelap, release/security |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -134,7 +134,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 1 | Rekap semua sekolah + konteks riwayat | ✅ **DONE 100%** untuk implementasi dan user verification scope Admin | Commit `11064ca`, `test-history-summary`, `test-history-cross-tab`, user menyatakan dua admin aman | E2E Super Admin bila scope itu dipakai sebagai release target |
 | 2 | Kontrak data agregat regional | ✅ **DONE 100%** untuk BKU/BHP/RO regional yang sudah diimplementasikan | Commit `95a0630`, regional contract tests, user-tested Admin Kecamatan/Kabupaten | Backfill/field metadata dan E2E semua role untuk production gate |
 | 3 | Query dan susunan BKU/RO/BHP | ✅ **DONE 100%** untuk scope user-tested | BKU/BHP/RO aggregate source + tests + screenshot/user verification | Regression semua role dan periode release |
-| 4 | Pencarian/filter role | 🟠 **PENDING VERIFICATION** | Manual input implemented; tests PASS | E2E matriks Kecamatan/Kabupaten/Super Admin + reset/scope boundary |
+| 4 | Pencarian/filter role | 🟠 **PENDING VERIFICATION** | Contract + browser read-only Admin Kecamatan/Kabupaten PASS; evidence `shots/STEP3-findings-2026-09-03.md` | Super Admin E2E + kredensial/sesi yang valid; reset/scope boundary release check |
 | 5 | UI BKU/BHP admin | ✅ **DONE 100%** untuk Admin Kecamatan/Kabupaten user-tested | Header compact, upload card kanan, cards admin disembunyikan, user verification | Super Admin + responsive/accessibility release check |
 | 6 | Grafik akun sekolah | ⏳ **NOT STARTED** | Reference tersedia | Tabel = engine = card = chart, responsive, role isolation |
 | 7 | Tema gelap semua tab | ⏳ **NOT STARTED** | Reference tersedia, theme selector existing sebagian | Semua tab/role, contrast, light/system regression |
@@ -157,7 +157,7 @@ Membawa `sumberDana` yang sudah dibaca parser PDF ke metadata persistence, paylo
 
 ### Status sprint
 
-🟢 **BROWSER VERIFIED — BELUM COMMIT; BACKFILL DATASET LAMA OPSIONAL/PENDING**
+✅ **COMMITTED di `52586b9` — browser verified; backfill dataset lama opsional/pending**
 
 > Temuan sinkron ARKAS diperjelas: ARKAS adalah dataset tahunan. Mismatch semester `2026-S1` tidak boleh menggagalkan ARKAS tahun `2026`; pesan tersebut berasal dari tombol sinkron umum yang mengirim payload BKU/BHP semester, bukan validasi ARKAS tahunan.
 
@@ -190,15 +190,9 @@ test-history-cross-tab           PASS
 
 ### Sisa pekerjaan sprint
 
-1. Restart server dengan source terbaru.
-2. Pastikan tombol ARKAS tidak lagi memunculkan mismatch semester.
-3. Login Admin Kecamatan melalui Browser Relay.
-4. Cek Koranji dan Sidamekar secara read-only.
-5. Pastikan `SUMBER DANA` tetap ada setelah sync dan nilai tidak tertukar.
-6. Jika dataset lama tetap kosong, sinkron ulang/backfill dari PDF asli.
-7. Jalankan regression penuh.
-8. Update blueprint.
-9. Commit sprint.
+1. Backfill hanya jika dataset lama benar-benar kehilangan metadata dari PDF asli.
+2. Regression/E2E penuh semua role, periode, empty-state, filter, chart, dan responsive.
+3. Tutup verifikasi Super Admin pada STEP 3 jika scope itu dibutuhkan sebagai release target.
 
 ---
 
@@ -211,7 +205,7 @@ test-history-cross-tab           PASS
 | `11064ca` | Ringkasan Folder Riwayat admin, manual search, konteks lintas tab, highlight/scroll rekap | 🔒 LOCKED COMMIT |
 | 2026-09-03 | User mengonfirmasi Admin Kecamatan dan Admin Kabupaten aman untuk ringkasan/pencarian | 🔒 LOCKED USER VERIFICATION |
 | 2026-09-03 | Label UI `BARANG HABIS PAKAI (BHP)` | 🔒 LOCKED |
-| 2026-09-03 | Sumber dana lineage fix + ARKAS year-only gate; browser verified; data lama sumber dana sudah ada; backfill tidak diperlukan untuk kasus ini | 🔒 LOCKED COMMIT |
+| `52586b9` / 2026-09-03 | Sumber dana lineage fix + ARKAS year-only gate; browser verified; data lama sumber dana sudah ada; backfill tidak diperlukan untuk kasus ini | 🔒 LOCKED COMMIT |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 
@@ -248,12 +242,16 @@ test-history-cross-tab           PASS
 
 ## STEP 3 — Filter manual dan role matrix
 
-**Status:** 🟠 PENDING VERIFICATION.
+**Status:** 🟠 PENDING VERIFICATION — Admin Kecamatan/Kabupaten PASS, Super Admin BLOCKED.
 
 - Input manual nama sekolah/NPSN sudah ada.
 - Filter kecamatan/kabupaten mengikuti role.
-- Rekap tidak memakai filter baris.
-- E2E Super Admin dan reset/scope boundary masih wajib ditutup.
+- Rekap tidak memakai filter baris; baris cocok di-highlight dan di-scroll.
+- Browser read-only 2026-09-03: Admin Kecamatan Purwadadi dan Admin Kabupaten Subang PASS; scope komposisi Kabupaten 839 SD Negeri + 76 SMP Negeri + 0 swasta.
+- Contract, isolation, authorization, hydration, dan role tests PASS.
+- Temuan state role-switch diperbaiki: konteks history/sekolah lama kini di-reset saat login role baru.
+- Evidence: `shots/STEP3-findings-2026-09-03.md`.
+- E2E Super Admin masih wajib ditutup dengan sesi/kredensial valid sebelum release target lintas role.
 
 ## STEP 4 — UI BKU/BHP admin
 
@@ -266,14 +264,14 @@ test-history-cross-tab           PASS
 
 ## STEP 5 — Metadata sumber dana + ARKAS year-only sync
 
-**Status:** 🟢 BROWSER VERIFIED / SIAP DI-COMMIT.
+**Status:** ✅ **COMMITTED dan BROWSER VERIFIED** pada `52586b9`.
 
 - Local implementation dan contract test PASS.
 - ARKAS memakai tahun saja; BKU/BHP tetap semester.
 - Payload sync dan hydration mempertahankan `sumber_dana`.
 - Browser akun sekolah memverifikasi ARKAS 331 baris tahun 2026 tanpa mismatch semester.
 - Browser akun sekolah memverifikasi `SUMBER DANA: BOSP Reguler` setelah alur sync/restore.
-- Backfill dataset lama yang memang kosong tetap opsional/pending; tidak menghalangi fix baru.
+- Backfill dataset lama yang memang kosong tetap opsional; tidak menghalangi fix baru.
 
 ## STEP 6 — Grafik sekolah
 
@@ -320,9 +318,10 @@ test-history-cross-tab           PASS
 - Header compact BKU/BHP admin.
 - Label `BARANG HABIS PAKAI (BHP)`.
 - Popup history ringkas admin.
-- Pencarian manual dasar.
-- Rekap tetap semua sekolah + highlight/scroll context.
-- Commit `95a0630`, `11064ca`, dan `38315aa`.
+- Pencarian manual dasar untuk Admin Kecamatan/Kabupaten, diverifikasi browser.
+- Rekap tetap semua sekolah + highlight/scroll context, diverifikasi browser.
+- State context history/sekolah di-reset saat pergantian role.
+- Commit `95a0630`, `11064ca`, dan `52586b9`.
 
 ## 🟡 IN PROGRESS
 
@@ -330,20 +329,20 @@ test-history-cross-tab           PASS
 
 ## 🟠 PENDING VERIFICATION
 
-- Super Admin full E2E.
-- Filter reset dan scope boundary semua role.
+- Super Admin full E2E karena sesi/kredensial belum tersedia.
+- Reset/scope boundary release check lintas semua role.
 - Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
 
 ## ⛔ BLOCKED
 
-Tidak ada blocker teknis aktif. ARKAS year-only dan sumber dana sudah browser-verified serta committed.
+STEP 3 release gate lintas semua role tertahan oleh tidak tersedianya sesi/kredensial Super Admin; bukan blocker teknis source.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Full regression/E2E matrix
-2. Mulai STEP 6: grafik akun sekolah
-
+1. Dapatkan sesi/kredensial Super Admin yang sah dan tutup E2E STEP 3.
+2. Jalankan full regression/E2E matrix.
+3. Setelah gate verifikasi lolos, mulai STEP 6: grafik akun sekolah.
 ```
 
 ---
@@ -355,7 +354,7 @@ Tidak ada blocker teknis aktif. ARKAS year-only dan sumber dana sudah browser-ve
 - `a1bffca Enforce one active session per account`
 - `95a0630 Implement regional BKU BHP RO layout`
 - `11064ca Summarize regional history and manual search`
-- `38315aa Fix ARKAS year gate and preserve source fund`
+- `52586b9 Fix ARKAS year gate and preserve source fund`
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
@@ -427,4 +426,5 @@ Next phase
 |---|---|---|
 | 2026-09-03 | Blueprint diubah ke format MASTER PROJECT BLUEPRINT: control, status legend, progress dashboard, current phase, sprint, lock history, roadmap, evidence, dan next action | ACTIVE |
 | 2026-09-03 | History summary/manual search diverifikasi user pada Admin Kecamatan/Kabupaten dan committed sebagai `11064ca` | LOCKED |
-| 2026-09-03 | Source-fund lineage + ARKAS year-only gate: test PASS dan browser user verification PASS; data lama sumber dana sudah tersedia; ARKAS error test disengaja untuk validasi pesan | LOCKED COMMIT |
+| `52586b9` / 2026-09-03 | Source-fund lineage + ARKAS year-only gate: test PASS dan browser user verification PASS; data lama sumber dana sudah tersedia; ARKAS error test disengaja untuk validasi pesan | LOCKED COMMIT |
+| `52586b9` / 2026-09-03 | STEP 3 read-only browser audit: Admin Kecamatan Purwadadi dan Admin Kabupaten Subang PASS; role-switch context reset diperbaiki; Super Admin belum diuji karena sesi/kredensial tidak tersedia | PENDING VERIFICATION |

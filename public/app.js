@@ -694,6 +694,10 @@
     state.currentUser = user || null;
     state.viewSearch = null;
     state.viewCache = null;
+    state.historyGroupId = null;
+    state.historyGroupPayload = null;
+    state.selectedHistoryNpsn = null;
+    state.selectedHistorySchoolName = null;
     const search = $('#view-search');
     if (search) {
       search.value = '';
