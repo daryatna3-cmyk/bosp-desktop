@@ -208,6 +208,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 | 2026-09-04 | Patch visual berdasarkan anotasi user: gap tabel→dashboard 6/6/4px; alignment full-width; scrollbar hidden global; heading ekstra dihapus; depth 3D diterapkan; browser 1280/768/375 PASS | 🟡 IN PROGRESS — menunggu user verification final |
 | 2026-09-04 | Patch label/nominal/layout: `&amp;` → `&`; TOTAL BELANJA REKAP BELANJA = G+H+I; SISA DANA = J; panel dipadatkan; rounded bottom frame konsisten; numeric browser verification tertunda karena payload sesi kosong | 🟡 IN PROGRESS — menunggu verifikasi numeric user dataset |
 | 2026-09-04 | Koreksi reference: ruang bawah dipindahkan menjadi trailing space di dalam outer dashboard card hingga target garis merah; responsive 52–64px desktop/tablet, 44px mobile; browser recheck blocked karena localhost logout | 🟡 IN PROGRESS — menunggu visual verification |
+| 2026-09-04 | Patch: BANK REKAP BELANJA memakai `data.schoolBank` dari engine; scroll desktop/tablet diaktifkan pada `.content`; persentase donut ditempatkan berdasarkan koordinat segmen, bukan tengah; contract PASS | 🟡 IN PROGRESS — menunggu visual verification setelah login |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 
