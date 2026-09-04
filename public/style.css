@@ -827,7 +827,7 @@ td.act { text-align: center; white-space: nowrap; }
 
 #view-chart.school-chart-shell { padding: 0; border-top: 0; border-radius: 0 0 16px 16px; }
 #view-chart.school-dashboard-visible { display: block; }
-.school-rekap-dashboard { width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 14px 20px 10px; border: 1px solid #cbd5e1; border-radius: 16px; background: linear-gradient(145deg, #ffffff 0%, #f8fbff 58%, #e8eef7 100%); box-shadow: 0 14px 28px rgba(15,42,76,.16), 0 4px 8px rgba(15,42,76,.10), inset 0 1px 0 #fff, inset 0 -2px 0 rgba(15,42,76,.08); overflow: hidden; container-type: inline-size; }
+.school-rekap-dashboard { width: 100%; max-width: none; box-sizing: border-box; margin: 0; padding: 14px 20px clamp(52px, 7vh, 64px); border: 1px solid #cbd5e1; border-radius: 16px; background: linear-gradient(145deg, #ffffff 0%, #f8fbff 58%, #e8eef7 100%); box-shadow: 0 14px 28px rgba(15,42,76,.16), 0 4px 8px rgba(15,42,76,.10), inset 0 1px 0 #fff, inset 0 -2px 0 rgba(15,42,76,.08); overflow: hidden; container-type: inline-size; }
 .school-metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 14px); margin: 8px 0 14px; }
 .school-metric-card { display: flex; align-items: center; gap: clamp(7px, 1vw, 12px); min-width: 0; min-height: 84px; padding: 12px clamp(8px, 1.1vw, 14px); border: 1px solid #cbd5e1; border-radius: 12px; background: linear-gradient(145deg, #ffffff 0%, #f8fafc 68%, #e7edf5 100%); box-shadow: 0 8px 14px rgba(15,42,76,.14), 0 2px 4px rgba(15,42,76,.10), inset 0 1px 0 #fff, inset 0 -2px 0 rgba(15,42,76,.08); }
 .school-metric-icon { display: block; object-fit: contain; flex: 0 0 clamp(32px, 3.2vw, 46px); width: clamp(32px, 3.2vw, 46px); height: clamp(32px, 3.2vw, 46px); border-radius: 50%; }
@@ -1641,7 +1641,7 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
   body.school-rekap-layout #panel-view.active .table-card { margin-bottom: 4px; }
   body.school-rekap-layout #panel-view.active #view-wrap { height: auto; min-height: 0; max-height: 170px; }
   body.school-rekap-layout #panel-view.active #view-chart { max-height: none; overflow: visible; }
-  .school-rekap-dashboard { padding: 12px 10px 16px; }
+  .school-rekap-dashboard { padding: 12px 10px 44px; }
   .school-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .school-metric-card { padding: 9px 7px; gap: 7px; }
   .school-metric-icon { flex-basis: 32px; width: 32px; height: 32px; }

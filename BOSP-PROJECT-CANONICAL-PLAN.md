@@ -180,6 +180,8 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 - Patch visual terbaru: jarak tabel→dashboard 6px desktop/tablet dan 4px mobile; batas kiri/kanan dashboard sama dengan table-card; scrollbar tersembunyi global tetapi scroll internal tetap aktif; heading tambahan `GRAFIK ...` dihapus; dashboard/metric/panel diberi gradient, bevel highlight, border, dan shadow 3D; frame dashboard mengikuti tinggi konten dan sudut bawah membulat konsisten.
 - Patch 2026-09-04: label `&amp;` dinormalisasi menjadi `&` pada semua header/teks tabel; mapping TOTAL BELANJA di REKAP BELANJA diperbaiki menjadi kolom G+H+I, sedangkan SISA DANA tetap kolom J; panel grafik dipadatkan untuk menghilangkan ruang kosong bawah.
 - Verifikasi browser layout REKAP BELANJA 1280 PASS (gap, rounded corners, scrollbar, alignment); verifikasi angka bisnis belum final karena sesi baru memuat payload Koranji kosong/semua 0, sehingga tidak dijadikan bukti numeric.
+- Koreksi interpretasi reference 2026-09-04: ruang kosong di bawah panel bukan untuk dihapus, tetapi harus menjadi ruang internal outer card sampai batas garis merah. `.school-rekap-dashboard` kini mendapat trailing padding responsif 52–64px desktop/tablet dan 44px mobile; isi panel tidak dipadatkan atau dipindahkan.
+- Verifikasi browser pengukuran ulang tertunda karena sesi localhost sedang logout dan membutuhkan login manual; syntax/contract/diff check tetap PASS.
 - Bukti render lama: `step6_desktop_1280.png`, `step6_mobile_375.png` (artefak lokal, belum di-commit).
 
 ### Sisa pekerjaan sprint (rework)
@@ -205,6 +207,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 | 2026-09-03 | Rework STEP 6 lanjutan: icon card memakai lima asset bernama; container query mengikuti lebar area konten; breakpoint metric/chart 5/3/2 dan 3/2/1; Trend SVG viewBox dinamis via ResizeObserver; browser 6 viewport PASS tanpa overlap/overflow/error | 🟡 IN PROGRESS — menunggu user verification final |
 | 2026-09-04 | Patch visual berdasarkan anotasi user: gap tabel→dashboard 6/6/4px; alignment full-width; scrollbar hidden global; heading ekstra dihapus; depth 3D diterapkan; browser 1280/768/375 PASS | 🟡 IN PROGRESS — menunggu user verification final |
 | 2026-09-04 | Patch label/nominal/layout: `&amp;` → `&`; TOTAL BELANJA REKAP BELANJA = G+H+I; SISA DANA = J; panel dipadatkan; rounded bottom frame konsisten; numeric browser verification tertunda karena payload sesi kosong | 🟡 IN PROGRESS — menunggu verifikasi numeric user dataset |
+| 2026-09-04 | Koreksi reference: ruang bawah dipindahkan menjadi trailing space di dalam outer dashboard card hingga target garis merah; responsive 52–64px desktop/tablet, 44px mobile; browser recheck blocked karena localhost logout | 🟡 IN PROGRESS — menunggu visual verification |
 
 > `LOCKED` pada konsep tidak berarti semua test production selesai. Commit dan user verification tetap memiliki bukti/gate masing-masing.
 
