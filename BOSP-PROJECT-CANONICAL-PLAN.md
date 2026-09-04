@@ -305,7 +305,8 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 **Status:** 🔵 **AUDITED — IMPLEMENTATION NOT STARTED** (2026-09-04).
 
 - Reference dipelajari: `sample/ref/rencana perubahan UI/THEMA GELAP UNTUK SEMUA TAB.png` + `sample/ref/ui-design-spec.md`.
-- Kontrak implementasi: `STEP7-DARK-THEME-CONTRACT-2026-09-04.md`.
+- Kontrak implementasi lengkap: `STEP7-DARK-THEME-CONTRACT-2026-09-04.md`.
+- Dokumen desain lama yang tetap sah dan menjadi sumber detail: `ANALISIS-STYLE-REFERENSI-ARKAS.md` (CSS-only, Paket A–E, selector, non-goals, risiko, urutan kerja). Kontrak STEP 7 sudah diperluas dengan addendum dari dokumen tersebut.
 - Existing theme system sudah memiliki `light/dark/system`, persistence `bosp-theme`, dan dark selectors untuk banyak komponen; gap utama ada pada dashboard chart sekolah dan beberapa surface/popup yang masih hard-coded light.
 - Scope implementasi berikutnya hanya warna, border, shadow, surface, contrast, dan state visual; tidak boleh mengubah logic/data/layout/role.
 - Semua tab dan role.

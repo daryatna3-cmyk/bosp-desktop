@@ -130,3 +130,193 @@ Do not replace the existing light tokens globally. Dark tokens are scoped under 
 6. Capture evidence and ask user for visual acceptance.
 
 **Current decision:** do not modify code until this contract is accepted as the implementation baseline.
+
+---
+
+# ADDENDUM — DETAIL DOKUMEN LAMA YANG WAJIB DIPERTAHANKAN
+
+Sumber utama addendum ini: `ANALISIS-STYLE-REFERENSI-ARKAS.md`, terutama bagian §1–§7 dan §12. Dokumen lama tersebut masih ada di project dan menjadi referensi desain yang lebih rinci.
+
+## A. Arah visual yang sebenarnya
+
+Target bukan "hitamkan semua background". Targetnya adalah **layout saat ini dengan skin navy 3D seperti reference**:
+
+- navy gelap berlapis dengan gradient halus;
+- glow biru terkontrol;
+- card navy ber-depth;
+- tombol glossy;
+- tabel dengan header royal blue;
+- body tabel dark navy yang tetap terbaca;
+- active navigation royal blue glowing pill;
+- aksen cyan, blue, green, gold/orange, dan red sesuai fungsi.
+
+Dark theme harus terasa sebagai **satu sistem visual lintas tab**, bukan kumpulan override warna yang berbeda-beda.
+
+## B. Batas keras: CSS-only
+
+Eksekusi skin visual yang disepakati hanya mengubah:
+
+- `public/style.css` — token warna, background, card, tombol, tabel, sidebar/topbar, icon color, border, shadow, bevel, hover, focus.
+
+File yang tidak boleh disentuh untuk skin STEP 7:
+
+- `public/index.html`
+- `public/app.js`
+- `server.js`
+- `lib/parser.js`
+- `lib/engine.js`
+- `lib/xlsx-ops.js`
+- endpoint API
+- template Excel/PDF
+
+Tidak boleh menambah markup, ID, class, event handler, data, atau asset baru.
+
+## C. Yang sengaja tidak berubah
+
+- susunan layout dan posisi elemen;
+- lebar sidebar, tinggi topbar, padding utama, ukuran area konten;
+- urutan menu dan susunan toolbar;
+- struktur HTML, ID, dan class;
+- parser, API, state, upload PDF, edit data, pagination, export;
+- isi/data, nama sekolah, jumlah baris, dan perhitungan angka;
+- fungsi/perilaku tombol;
+- penambahan hamburger, global search baru, foto sekolah, card baru, atau elemen UI baru;
+- jenis font, ukuran font, ukuran icon, bentuk icon, dan posisi icon;
+- path `/ref-assets` serta asset icon yang sudah ada.
+
+## D. Paket implementasi yang harus dipenuhi
+
+### Paket A — Background dan surface
+
+- body, shell, main column, content: navy-blue berlapis dengan gradient/radial glow halus;
+- card, toolbar, tabel, viewer, dokumen: dark surfaces yang berbeda tipis agar depth terlihat;
+- border: blue-muted;
+- highlight: cyan/blue transparan;
+- shadow: dark shadow + blue glow terkontrol;
+- tidak mengubah padding, posisi panel, tinggi area, atau struktur.
+
+### Paket B — Semua card
+
+Selector target minimal:
+
+`.school-info`, `.sum-card`, `.import-box`, `.table-card`, `.chart-card`, `.doc-sheet`, `.stat-box`, `.settings-meta .sum-card`, `.school-rekap-dashboard`, `.school-metric-card`, `.school-chart-panel`, modal, popup, filter card.
+
+Setiap card memakai resep yang sama:
+
+- gradient navy;
+- border blue-muted/blue-glow tipis;
+- outer shadow;
+- inset top highlight;
+- inset bottom shade;
+- radius existing tetap;
+- accent blue/cyan, orange/gold, green, red sesuai fungsi;
+- tidak mengubah jumlah kolom, urutan, lebar, tinggi, padding, gap, atau isi card.
+
+### Paket C — Toolbar dan tombol
+
+Selector target minimal:
+
+`.btn-green`, `.btn-blue`, `.btn-outline`, `.btn-ghost`, `.btn-review-pdf`, `.btn-viled-file`, `.btn-del`, `.page-btn`, `.link-add`, `.table-toolbar`.
+
+- tombol biru: royal-blue/cyan glossy;
+- tombol hijau: green glossy;
+- tombol outline: dark/navy surface + border biru + text blue-white;
+- tombol delete: red accent;
+- hover: brightness/glow ringan;
+- active: shadow lebih kecil/pressed feel;
+- tidak mengubah dimensi, padding, gap, label, handler, urutan, atau posisi.
+
+### Paket D — Tabel
+
+Selector target minimal:
+
+`table`, `thead th`, `tbody td`, `tbody tr`, `#data-table`, `#view-wrap table`, `#view-wrap td`, `.doc-table`, `.table-card`, `.table-toolbar`, selector kategori ARKAS.
+
+- header: royal blue gradient, text putih;
+- body: dua tingkat dark navy/blue zebra;
+- grid: blue-muted tipis;
+- hover: blue highlight;
+- editable focus: blue/cyan highlight;
+- kategori ARKAS pink/hijau/kuning dipertahankan sebagai semantic highlight, tetapi disetel lebih gelap agar terbaca di dark navy;
+- viewer, tabel dokumen, pengaturan ikut palet yang sama;
+- tidak mengubah jumlah/urutan kolom, lebar minimum, tinggi layout, scroll, pagination logic, data, atau struktur tabel.
+
+### Paket E — Sidebar, topbar, teks, icon
+
+Selector target minimal:
+
+`.sidebar`, `.side-logo`, `.sidebar-label`, `.nav-item`, `.nav-item.active`, `.nav-item:hover`, `.nav-ico`, `.topbar`, `.doc-block`, `.icon-btn`, `.avatar`, `.search-pill`, `.page-head`, `.page-head h2`, `.period`, `.si-label`, `.si-item b`, `.sum-label`, `.sum-value`, `.import-file`, `.import-hint`, `.ico`, `.menu-item-ico`, `.sum-ico`, `.pdf-icon`.
+
+- sidebar/topbar: navy gradient lebih dalam;
+- text/icon: high contrast blue-white;
+- active nav: royal-blue gradient + highlight + border + glow;
+- badge/avatar/divider mengikuti palet;
+- judul: white/blue-white tegas;
+- subtitle/label: muted blue;
+- angka utama: high contrast;
+- glow hanya pada active nav, card, tombol, border tabel, panel penting;
+- tidak mengubah ukuran, posisi, font, bentuk, atau asset.
+
+## E. Kontrak warna dari dokumen lama
+
+Palet approximate, harus dipertahankan rasionya:
+
+```css
+/* dark surface */
+--dark-bg: #080f1f;
+--dark-surface-1: #14213a;
+--dark-surface-2: #101b30;
+--dark-surface-3: #172640;
+--dark-sidebar-top: #16294a;
+--dark-sidebar-bottom: #0f2b4c;
+
+/* text */
+--dark-ink: #e5edf9;
+--dark-ink-strong: #eef4ff;
+--dark-muted: #91a2bd;
+
+/* line/grid/state */
+--dark-line: #253653;
+--dark-grid: #1f2d46;
+--dark-row-alt: #0d1729;
+--dark-hover: #162d55;
+--dark-focus: #4f83e8;
+
+/* semantic accents */
+--royal-blue: #3182ce;
+--royal-blue-deep: #2b6cb0;
+--cyan-highlight: #4299e1;
+--green-from: #2f855a;
+--green-to: #48bb78;
+--gold-from: #b7791f;
+--gold-to: #f6e05e;
+--danger: #e53e3e;
+```
+
+All values are approximate reconstructions; preserve relative contrast and hierarchy rather than treating them as pixel-perfect requirements.
+
+## F. Risiko implementasi yang wajib dicek
+
+1. Selector global seperti `thead th`, `.table-card`, `.sum-card`, dan `body[data-theme="dark"]` menyentuh editor, viewer, dokumen, dan pengaturan.
+2. `public/style.css` memiliki beberapa blok dark theme yang tumpang tindih; final cascade harus dirapikan agar tidak ada override kontradiktif.
+3. Warna kategori ARKAS tidak boleh rusak oleh zebra/hover.
+4. Aset tidak boleh dipindah/diganti; `/ref-assets` tetap.
+5. Hindari perubahan padding, width, height, gap, margin, grid, flex, dan positioning.
+6. Jangan menambah markup atau memakai CSS pseudo-element sebagai pengganti elemen UI baru.
+7. Pastikan mode `light` tidak berubah.
+8. Uji semua tab: ARKAS, BKU, BHP, PAJAK, REKAP TRIWULAN/SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, UNDUH, PENGATURAN.
+
+## G. Urutan kerja yang dikunci
+
+1. Baseline visual light mode sebelum patch.
+2. Rapikan/normalisasi dark tokens di `public/style.css` saja.
+3. Patch background/surface shared frame.
+4. Patch card, toolbar, button, table, footer/pagination.
+5. Patch sidebar/topbar/text/icon.
+6. Patch dashboard/chart surfaces tanpa mengubah chart/data.
+7. Uji dark mode seluruh tab dan role.
+8. Uji light/system regression.
+9. Uji desktop/tablet/mobile: no horizontal overflow, scroll tetap aktif.
+10. User visual verification.
+
+STEP 7 baru boleh ditandai DONE setelah semua gate di atas dan user acceptance terpenuhi.
