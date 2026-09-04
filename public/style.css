@@ -1867,6 +1867,70 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
 /* ============================================================
    CETAK — hanya dokumen (BA REKON / LAM BA REKON / SPTJM) & tabel
    ============================================================ */
+/* ============================================================
+   STEP 7 — Dark navy 3D skin
+   CSS-only: tidak mengubah layout, DOM, data, atau perilaku.
+   ============================================================ */
+@media screen {
+  body[data-theme="dark"] {
+    --surface-1: #14213a;
+    --surface-2: #101b30;
+    --surface-3: #172640;
+    --ink-strong: #eef4ff;
+    --dark-shadow: 0 12px 28px rgba(0,0,0,.30), inset 0 1px 0 rgba(143,177,230,.10), inset 0 -2px 0 rgba(0,0,0,.20);
+  }
+  body[data-theme="dark"] .school-rekap-dashboard,
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel {
+    background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+    border-color: #2a3d5e;
+    box-shadow: var(--dark-shadow);
+    color: var(--ink-strong);
+  }
+  body[data-theme="dark"] .school-metric-label,
+  body[data-theme="dark"] .school-chart-panel p,
+  body[data-theme="dark"] .school-chart-total,
+  body[data-theme="dark"] .school-donut-legend > div,
+  body[data-theme="dark"] .school-chart-legend,
+  body[data-theme="dark"] .school-chart-axis,
+  body[data-theme="dark"] .school-trend-labels { color: #91a2bd; }
+  body[data-theme="dark"] .school-metric-value,
+  body[data-theme="dark"] .school-chart-panel h3,
+  body[data-theme="dark"] .school-donut-legend b { color: #eef4ff; }
+  body[data-theme="dark"] .school-donut::after { background: #101b30; }
+  body[data-theme="dark"] .school-chart-grid-lines i { border-color: #253653; }
+  body[data-theme="dark"] .school-compare-bars { border-color: #4a638a; }
+  body[data-theme="dark"] .school-metric-card img { filter: saturate(1.05) brightness(.96); }
+  body[data-theme="dark"] .table-card,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .import-box,
+  body[data-theme="dark"] .school-info,
+  body[data-theme="dark"] .summary-card,
+  body[data-theme="dark"] .stat-box {
+    background: linear-gradient(145deg, var(--surface-1), var(--surface-2));
+    border-color: #2a3d5e;
+    box-shadow: var(--dark-shadow);
+  }
+  body[data-theme="dark"] .table-toolbar,
+  body[data-theme="dark"] .table-footer { background: linear-gradient(180deg, #172640, #122039); border-color: #253653; }
+  body[data-theme="dark"] .btn-blue,
+  body[data-theme="dark"] .btn-green,
+  body[data-theme="dark"] .btn-review-pdf { box-shadow: 0 5px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.24); }
+  body[data-theme="dark"] .btn-outline,
+  body[data-theme="dark"] .btn-ghost { background: #14213a; border-color: #4f83e8; color: #9fc0ff; box-shadow: 0 4px 10px rgba(0,0,0,.22), inset 0 1px 0 rgba(143,177,230,.10); }
+  body[data-theme="dark"] .btn-outline:hover,
+  body[data-theme="dark"] .btn-ghost:hover { background: #1b3151; }
+  body[data-theme="dark"] .row-count { background: #1d2b43; border-color: #2a3d5e; color: #a9bad1; }
+  body[data-theme="dark"] .school-donut-labels span { color: #fff; text-shadow: 0 1px 3px #07101f, 0 0 2px rgba(255,255,255,.25); }
+  body[data-theme="dark"] .page-btn { background: #14213a; border-color: #2a3d5e; color: #c8d5e8; }
+  body[data-theme="dark"] .page-btn.active { background: linear-gradient(135deg, #4778f9, #033dde); border-color: #6d96ff; color: #fff; box-shadow: 0 4px 12px rgba(49,130,206,.42), inset 0 1px 0 rgba(255,255,255,.3); }
+  body[data-theme="dark"] .filter-select,
+  body[data-theme="dark"] .search-input { background: #101b30; border-color: #2a3d5e; color: #e5edf9; }
+  body[data-theme="dark"] .filter-select:focus,
+  body[data-theme="dark"] .search-input:focus { border-color: #4f83e8; box-shadow: 0 0 0 3px rgba(79,131,232,.18); }
+}
+
 @media print {
   @page { size: 210mm 330mm; margin: 14mm 12mm; } /* F4 */
 
