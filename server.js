@@ -2212,6 +2212,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       }
       applyOverrides(out, entry.engineCache.overrides[name]);
       if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, entry.engineCache.info);
+      if (schoolViewer && entry.engineCache.info) out.schoolBank = Number(entry.engineCache.info.bank || 0);
     }
     if (regionalViewer) {
       out.regionalSchools = regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama }));

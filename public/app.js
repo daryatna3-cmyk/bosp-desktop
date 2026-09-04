@@ -2534,7 +2534,7 @@
     const bma = number(semester ? 'K' : 'I');
     const totalBelanja = semester ? number('L') : number('G') + number('H') + number('I');
     const sisa = semester ? number('M') : number('J');
-    const bank = number(semester ? 'P' : 'Q');
+    const bank = Number(data.schoolBank ?? number('P'));
     const schoolName = String(cell(semester ? 'C' : 'D')?.textContent || state.meta.namaSekolah || 'Sekolah').trim();
     const fmt = value => value.toLocaleString('id-ID');
     const pct = salur > 0 ? ((totalBelanja / salur) * 100).toFixed(2).replace('.', ',') + '%' : '0,00%';
@@ -2577,6 +2577,24 @@
     const donut = document.createElement('div'); donut.className = 'school-donut';
     let angle = 0;
     donut.style.background = 'conic-gradient(' + parts.map(part => { const start = angle; angle += part.value / partTotal * 360; return part.color + ' ' + start + 'deg ' + angle + 'deg'; }).join(', ') + ')';
+    const donutLabels = document.createElement('div'); donutLabels.className = 'school-donut-labels';
+    angle = 0;
+    parts.forEach(part => {
+      const percent = part.value / partTotal * 100;
+      const mid = angle + (percent / 100 * 180);
+      const radius = 35;
+      const radians = mid * Math.PI / 180;
+      const x = 50 + radius * Math.sin(radians);
+      const y = 50 - radius * Math.cos(radians);
+      const label = document.createElement('span');
+      label.textContent = percent.toFixed(1).replace('.', ',') + '%';
+      label.style.left = x + '%';
+      label.style.top = y + '%';
+      if (percent < 7) label.classList.add('is-small');
+      donutLabels.appendChild(label);
+      angle += percent / 100 * 360;
+    });
+    donut.appendChild(donutLabels);
     donutBody.appendChild(donut);
     const legend = document.createElement('div'); legend.className = 'school-donut-legend';
     parts.forEach(part => {
