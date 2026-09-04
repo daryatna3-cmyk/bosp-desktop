@@ -31,9 +31,10 @@ assert.ok(app.includes("if (!schoolViewer || !isTarget || !data || !Array.isArra
 assert.ok(app.includes("renderSchoolRekapChart(data, mod.sheet);"), 'chart renders after school rekap table');
 assert.ok(app.includes("String(td.dataset.cell || '').endsWith(':B')"), 'chart identifies school row by NPSN cell');
 assert.ok(app.includes("endsWith(':' + col)"), 'chart reads rendered table cells by dataset key');
-assert.ok(app.includes("const sisa = number(semester ? 'M' : 'J');"), 'chart reads remaining balance columns');
+assert.ok(app.includes("const sisa = semester ? number('M') : number('J');"), 'chart reads remaining balance columns');
 assert.ok(app.includes("const salur = number(semester ? 'H' : 'E');"), 'chart reads distribution columns');
-assert.ok(app.includes("const totalBelanja = number(semester ? 'L' : 'J');"), 'chart reads total spending columns');
+assert.ok(app.includes("const totalBelanja = semester ? number('L') : number('G') + number('H') + number('I');"), 'chart reads total spending columns');
+assert.ok(app.includes("fixVisibleLabel") && app.includes("replace(/&amp;/gi, '&')"), 'visible labels normalize HTML entity ampersand');
 assert.ok(app.includes("school-metric-grid"), 'reference metric card grid exists');
 assert.ok(app.includes("ICON JUMLAH SALUR.png") && app.includes("ICON TOTAL BELANJA.png") && app.includes("ICON SISA DANA.png") && app.includes("ICON PERSENTASE SERAPAN.png") && app.includes("ICON SISA BANK.png"), 'metric cards use named reference icon assets');
 assert.ok(app.includes("/ref-assets/rencana%20perubahan%20UI/Icon%20Card/"), 'metric card asset route exists');

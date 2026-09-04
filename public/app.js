@@ -1941,8 +1941,12 @@
     [/^#$/, 'NO']
   ];
   function fixHeaderText(t) {
-    for (const [re, rep] of HEADER_FIXES) if (re.test(t)) return rep;
-    return t;
+    let fixed = String(t == null ? '' : t).replace(/&amp;/gi, '&');
+    for (const [re, rep] of HEADER_FIXES) if (re.test(fixed)) return rep;
+    return fixed;
+  }
+  function fixVisibleLabel(t) {
+    return String(t == null ? '' : t).replace(/&amp;/gi, '&');
   }
   // kolom identitas: nilainya angka tapi BUKAN uang → jangan diberi pemisah ribuan
   const ID_COL_RE = /NPSN|KODE|KDJNS|KDRO|NOMOR|NO\.|^NO$|ID BARANG|TAHUN|NIP/i;
@@ -2345,6 +2349,7 @@
         }
         // ---- teks sel: perbaikan header, penyaring angka nyasar, format ribuan ----
         let text = Object.prototype.hasOwnProperty.call(pajakEdits, key) ? pajakEdits[key] : (Object.prototype.hasOwnProperty.call(rekapSchoolEdits, key) ? rekapSchoolEdits[key] : (v || ''));
+        text = fixVisibleLabel(text);
         if (rekapSchoolEdit && !isHdrRow && colKey === 'Q' && status) text = String(parseMoney(text));
         if (rekapSchoolEdit && !isHdrRow && colKey === 'R' && status) text = String(status.diff);
         if (rekapSchoolEdit && !isHdrRow && colKey === 'S' && status) text = status.valid ? 'VALID' : 'INVALID';
@@ -2527,8 +2532,8 @@
     const barjas = number(semester ? 'I' : 'G');
     const bmm = number(semester ? 'J' : 'H');
     const bma = number(semester ? 'K' : 'I');
-    const totalBelanja = number(semester ? 'L' : 'J');
-    const sisa = number(semester ? 'M' : 'J');
+    const totalBelanja = semester ? number('L') : number('G') + number('H') + number('I');
+    const sisa = semester ? number('M') : number('J');
     const bank = number(semester ? 'P' : 'Q');
     const schoolName = String(cell(semester ? 'C' : 'D')?.textContent || state.meta.namaSekolah || 'Sekolah').trim();
     const fmt = value => value.toLocaleString('id-ID');
