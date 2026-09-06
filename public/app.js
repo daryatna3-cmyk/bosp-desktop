@@ -663,9 +663,23 @@
     return 'ADMIN KECAMATAN';
   }
   function adminDisplayScope(user) {
-    if (user.role === 'SUPER_ADMIN') return 'Seluruh wilayah';
     if (user.role === 'ADMIN_KABUPATEN') return 'Kabupaten Subang';
     return user.kecamatan || 'Wilayah kecamatan';
+  }
+  function applySchoolBrandIcon(user) {
+    if (!user) return;
+    const docIcon = document.querySelector('.doc-ico-img');
+    if (!docIcon) return;
+    if (isAdminUser(user)) {
+      docIcon.src = '/ref-assets/Penggantian%20Icon/1%20ADMIN.png';
+      return;
+    }
+    if (!['USER', 'SEKOLAH'].includes(user.role)) return;
+    const schoolName = String(user.namaSekolah || user.name || state.meta.namaSekolah || '').trim();
+    const isSmp = /^(SMP|MTS)\b/i.test(schoolName);
+    docIcon.src = isSmp
+      ? '/ref-assets/Penggantian%20Icon/1%20SMPN.png'
+      : '/ref-assets/Penggantian%20Icon/1%20SDN.png';
   }
   function setAccountMenuUser(user) {
     const admin = isAdminUser(user);
@@ -709,6 +723,8 @@
     if (periodControl) periodControl.classList.toggle('hidden', !admin || user.role === 'SUPER_ADMIN');
     const validationControl = $('#admin-validation-control');
     if (validationControl) validationControl.classList.toggle('hidden', !admin || user.role !== 'ADMIN_KABUPATEN');
+    const syncControl = $('#btn-sync');
+    if (syncControl) syncControl.classList.toggle('hidden', admin && user.role === 'ADMIN_KABUPATEN');
     if (user.role !== 'ADMIN_KABUPATEN') {
       $('#admin-validation-menu')?.classList.add('hidden');
       $('#btn-validation')?.setAttribute('aria-expanded', 'false');
@@ -743,6 +759,7 @@
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
      setAccountMenuUser(user);
+     applySchoolBrandIcon(user);
      loadAdminPeriods().catch(() => {});
      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
   }
@@ -786,8 +803,10 @@
     passBtn.addEventListener('click', () => {
       const isPass = passInput.type === 'password';
       passInput.type = isPass ? 'text' : 'password';
-      // Use the correctly sized class ico-sm
-      passBtn.innerHTML = `<svg class="ico-sm"><use href="#i-eye${isPass ? '-off' : ''}"/></svg>`;
+      const eyeAsset = passBtn.dataset.iconEye;
+      passBtn.innerHTML = isPass
+        ? '<svg class="ico-sm"><use href="#i-eye-off"/></svg>'
+        : `<img class="password-icon-asset" src="${eyeAsset}" alt="Tampilkan password" />`;
     });
   }
 
@@ -1184,8 +1203,10 @@
     if (!input) return;
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
-    const use = btn.querySelector('use');
-    if (use) use.setAttribute('href', visible ? '#i-eye' : '#i-eye-off');
+    const eyeAsset = btn.dataset.iconEye;
+    btn.innerHTML = visible
+      ? `<img class="password-icon-asset" src="${eyeAsset}" alt="Tampilkan password" />`
+      : '<svg class="ico-sm"><use href="#i-eye-off"/></svg>';
     btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
   }));
   $('#account-upgrade')?.addEventListener('click', () => {
@@ -1536,12 +1557,15 @@
 
     $('#si-npsn').textContent = state.meta.npsn || '-';
     $('#si-nama').textContent = state.meta.namaSekolah || '-';
-    $('#si-kecamatan').textContent = state.current === 'arkas' ? (state.meta.alamat || '-') : (state.meta.kecamatan || (state.currentUser && state.currentUser.kecamatan) || '-');
-    $('#si-kabupaten').textContent = state.meta.kabupaten || (state.currentUser && state.currentUser.kabupaten) || 'Subang';
-    $('#si-provinsi').textContent = state.meta.provinsi || (state.currentUser && state.currentUser.provinsi) || 'Jawa Barat';
+    const schoolKecamatan = state.meta.kecamatan || (state.currentUser && state.currentUser.kecamatan) || '';
+    const schoolKabupaten = state.meta.kabupaten || (state.currentUser && state.currentUser.kabupaten) || 'Subang';
+    const schoolProvinsi = state.meta.provinsi || (state.currentUser && state.currentUser.provinsi) || 'Jawa Barat';
+    $('#si-kecamatan').textContent = state.meta.alamat || (schoolKecamatan ? `Kec. ${schoolKecamatan}` : '-');
+    $('#si-kabupaten').textContent = schoolKabupaten;
+    $('#si-provinsi').textContent = `Kab. ${schoolKabupaten}, Prov. ${schoolProvinsi}`;
     $('#si-sumber').textContent = state.current === 'arkas' ? (state.meta.triwulan || 'I, II, III dan IV') : (state.meta.sumberDana || '-');
-    $('#school-info .si-item:nth-child(3) .si-label').textContent = state.current === 'arkas' ? 'ALAMAT' : 'DESA/KECAMATAN';
-    $('#school-info .si-item:nth-child(6) .si-label').textContent = state.current === 'arkas' ? 'TRIWULAN' : 'SUMBER DANA';
+    const addressBlock = $('#school-info .si-address-block');
+    if (addressBlock) addressBlock.setAttribute('aria-label', 'Alamat sekolah');
 
     $('#sum-1-label').textContent = mod.sum1.label;
     $('#sum-2-label').textContent = mod.sum2.label;
@@ -1553,7 +1577,7 @@
     const addButton = $('#btn-add-row');
     if (uploadStatus === 'success') {
       addButton.className = 'btn-review-pdf';
-      addButton.innerHTML = '<svg class="ico"><use href="#i-file"/></svg>Review PDF';
+      addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/6.png" alt="Review PDF" />Review PDF';
       addButton.dataset.action = 'review-pdf';
     } else if (uploadStatus === 'failed') {
       addButton.className = 'btn-viled-file';

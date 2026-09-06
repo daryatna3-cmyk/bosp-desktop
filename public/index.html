@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERTAS KERJA BOSP 2026</title>
-  <link rel="stylesheet" href="style.css?v=56" />
+  <link rel="stylesheet" href="style.css?v=58" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
 <body>
@@ -101,8 +101,8 @@
               <div class="input-with-icon">
                 <svg class="input-ico"><use href="#i-lock"/></svg>
                 <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
-                <button type="button" class="pass-toggle" id="toggle-password">
-                  <svg class="ico-sm"><use href="#i-eye"/></svg>
+                <button type="button" class="pass-toggle" id="toggle-password" data-icon-eye="/ref-assets/Penggantian%20Icon/6.png">
+                  <img class="password-icon-asset" src="/ref-assets/Penggantian%20Icon/6.png" alt="Tampilkan password" />
                 </button>
               </div>
             </div>
@@ -327,22 +327,22 @@
     <!-- Topbar -->
     <header class="topbar">
       <div class="doc-block">
-        <img src="icons/folder.png?v=2" class="doc-ico-img" alt="Dokumen" />
+        <img src="/ref-assets/Penggantian%20Icon/1%20SDN.png" class="doc-ico-img" alt="Dokumen" />
         <div class="doc-text">
           <b id="brand-title">Kertas Kerja 2026 Semester I</b>
           <span id="brand-school" data-school>-</span>
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" title="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
-        <button class="icon-btn" id="btn-history-folder" title="Riwayat data"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Riwayat data" /></button>
-        <button class="admin-period-button hidden" id="admin-period-control" type="button" title="Atur periode aktif" aria-haspopup="dialog" aria-controls="period-calendar-modal">
+        <button class="icon-btn" title="Notifikasi" aria-label="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
+        <button class="icon-btn" id="btn-history-folder" title="Riwayat data" aria-label="Riwayat data"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Riwayat data" /></button>
+        <button class="admin-period-button hidden" id="admin-period-control" type="button" title="Atur periode aktif" aria-label="Atur periode aktif" aria-haspopup="dialog" aria-controls="period-calendar-modal">
           <img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Periode" />
           <span id="admin-period-label">Periode</span>
         </button>
         <div class="validation-menu-wrap hidden" id="admin-validation-control">
-          <button class="validation-toggle" id="btn-validation" type="button" title="Validasi" aria-expanded="false" aria-haspopup="menu" aria-controls="admin-validation-menu">
-            <span>Validasi</span><svg class="validation-chevron"><use href="#i-chev"/></svg>
+          <button class="validation-toggle validation-icon-button" id="btn-validation" type="button" title="Validasi" aria-label="Validasi" aria-expanded="false" aria-haspopup="menu" aria-controls="admin-validation-menu">
+            <img src="/ref-assets/Penggantian%20Icon/2.png" class="icon-img icon-img-3d" alt="Validasi" />
           </button>
           <div class="validation-menu hidden" id="admin-validation-menu" role="menu">
             <button class="validation-menu-item" type="button" data-validation-status="VERIFIED" role="menuitem">
@@ -353,15 +353,15 @@
             </button>
           </div>
         </div>
-        <button class="icon-btn" id="btn-sync" title="Sinkron"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
+        <button class="icon-btn" id="btn-sync" title="Sinkron" aria-label="Sinkron"><img src="/ref-assets/Penggantian%20Icon/2.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
         <div class="account-menu-wrap">
           <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">
-            <img src="/ref-assets/Icon%20Top%20Bar/Logo%20User..png" class="avatar avatar-image" id="avatar" alt="Akun pengguna" />
+            <img src="/ref-assets/Penggantian%20Icon/3.png" class="avatar avatar-image" id="avatar" alt="Akun pengguna" />
             <svg class="chev"><use href="#i-chev"/></svg>
           </button>
           <div id="account-menu" class="account-menu hidden" role="menu">
             <div class="account-menu-profile">
-              <img src="/ref-assets/Icon%20Top%20Bar/Logo%20User..png" class="account-menu-avatar avatar-image" id="account-menu-avatar" alt="Akun pengguna" />
+              <img src="/ref-assets/Penggantian%20Icon/3.png" class="account-menu-avatar avatar-image" id="account-menu-avatar" alt="Akun pengguna" />
               <div class="account-menu-user">
                 <b id="account-menu-name">Akun sekolah</b>
                 <span id="account-menu-email">-</span>
@@ -374,7 +374,7 @@
               <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
             </button>
             <button class="account-menu-item" id="account-admin-settings" type="button" role="menuitem">
-              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Tema.png" alt="Pengaturan akun" />
+              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Pengaturan%20akun.png" alt="Pengaturan akun" />
               <span>Pengaturan Akun</span>
             </button>
             <button class="account-menu-item account-theme-toggle" id="account-theme-toggle" type="button" role="menuitem" aria-expanded="false">
@@ -456,12 +456,18 @@
 
         <div class="top-row">
           <div class="school-info" id="school-info">
-            <div class="si-item"><span class="si-label">NPSN</span><b id="si-npsn">-</b></div>
-            <div class="si-item"><span class="si-label">Nama Sekolah</span><b id="si-nama">-</b></div>
-            <div class="si-item"><span class="si-label">Desa/Kecamatan</span><b id="si-kecamatan">-</b></div>
-            <div class="si-item"><span class="si-label">Kabupaten / Kota</span><b id="si-kabupaten">-</b></div>
-            <div class="si-item"><span class="si-label">Provinsi</span><b id="si-provinsi">-</b></div>
-            <div class="si-item"><span class="si-label">Sumber Dana</span><b id="si-sumber">-</b></div>
+            <div class="si-content-block">
+              <div class="si-identity-block">
+                <div class="si-name-line"><img class="si-inline-icon si-school-icon" src="/ref-assets/Icon%20Card/Icon%20Sekolah.png" alt="" aria-hidden="true" /><div class="si-name-copy"><b id="si-nama">-</b><span class="si-npsn-inline">NPSN: <b id="si-npsn">-</b></span></div></div>
+              </div>
+              <div class="si-address-block" aria-label="Alamat sekolah">
+                <div class="si-address-line"><img class="si-inline-icon si-location-icon" src="/ref-assets/Icon%20Card/Alamat.png" alt="" aria-hidden="true" /><div class="si-address-copy"><b id="si-kecamatan">-</b><b id="si-provinsi">-</b></div></div>
+              </div>
+            </div>
+            <div class="si-meta-block">
+              <div class="si-meta-row"><img class="si-meta-icon" src="/ref-assets/Icon%20Card/Kabupaten.png" alt="Kabupaten / Kota" /><div class="si-meta-copy"><span class="si-meta-label">KABUPATEN / KOTA</span><b id="si-kabupaten">-</b></div></div>
+              <div class="si-meta-row"><img class="si-meta-icon" src="/ref-assets/Icon%20Card/Triwulan.png" alt="Triwulan" /><div class="si-meta-copy"><span class="si-meta-label">TRIWULAN</span><b id="si-sumber">-</b></div></div>
+            </div>
           </div>
 
           <div class="summary-col">
@@ -500,8 +506,8 @@
             </div>
             <div class="toolbar-right">
               <button class="btn-outline" id="btn-add-row"><svg class="ico"><use href="#i-plus"/></svg>Tambah Baris</button>
-              <button class="btn-green" id="btn-excel"><svg class="ico"><use href="#i-file"/></svg>Unduh Excel</button>
-              <button class="btn-blue" id="btn-pdf"><svg class="ico"><use href="#i-file"/></svg>Unduh PDF</button>
+              <button class="btn-green" id="btn-excel"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" />Unduh Excel</button>
+              <button class="btn-blue" id="btn-pdf"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/5%20dan%208.png" alt="Unduh PDF" />Unduh PDF</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -549,18 +555,18 @@
       <section id="panel-admin-account" class="panel hidden">
         <div class="account-settings-card">
           <div class="account-settings-heading">
-            <div class="account-settings-icon"><svg class="ico"><use href="#i-lock"/></svg></div>
+            <div class="account-settings-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/10.png" alt="Pengaturan Akun" /></div>
             <div><h2>PENGATURAN AKUN</h2><p>Kelola keamanan password dan tautkan akun Google Anda.</p></div>
           </div>
           <div class="account-settings-section">
-            <div class="account-settings-section-head"><div class="account-settings-mini-icon"><svg class="ico"><use href="#i-lock"/></svg></div><div><h3>Ganti Password</h3><p>Pastikan password baru Anda kuat dan mudah diingat.</p></div></div>
-            <div class="account-field"><label for="admin-current-password">Password saat ini</label><div class="account-password-wrap"><input id="admin-current-password" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="admin-current-password" aria-label="Tampilkan password"><svg class="ico-sm"><use href="#i-eye"/></svg></button></div></div>
-            <div class="account-field"><label for="admin-new-password">Password baru</label><div class="account-password-wrap"><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="admin-new-password" aria-label="Tampilkan password"><svg class="ico-sm"><use href="#i-eye"/></svg></button></div></div>
+            <div class="account-settings-section-head"><div class="account-settings-mini-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/11.png" alt="Ganti Password" /></div><div><h3>Ganti Password</h3><p>Pastikan password baru Anda kuat dan mudah diingat.</p></div></div>
+            <div class="account-field"><label for="admin-current-password">Password saat ini</label><div class="account-password-wrap"><input id="admin-current-password" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="admin-current-password" data-icon-eye="/ref-assets/Penggantian%20Icon/6.png" aria-label="Tampilkan password"><img class="password-icon-asset" src="/ref-assets/Penggantian%20Icon/6.png" alt="Tampilkan password" /></button></div></div>
+            <div class="account-field"><label for="admin-new-password">Password baru</label><div class="account-password-wrap"><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="admin-new-password" data-icon-eye="/ref-assets/Penggantian%20Icon/6.png" aria-label="Tampilkan password"><img class="password-icon-asset" src="/ref-assets/Penggantian%20Icon/6.png" alt="Tampilkan password" /></button></div></div>
             <button id="admin-change-password" class="account-green-button" type="button"><svg class="ico-sm"><use href="#i-shield"/></svg>Ganti Password</button>
           </div>
           <div class="account-settings-divider"></div>
           <div class="account-settings-section google-settings-section">
-            <div class="account-settings-section-head"><div class="account-google-icon">G</div><div><h3>Hubungkan Akun Google</h3><p>Email Google akan ditautkan ke akun sekolah ini melalui OAuth agar kepemilikannya terverifikasi.</p></div></div>
+            <div class="account-settings-section-head"><div class="account-google-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/12.png" alt="Hubungkan Akun Google" /></div><div><h3>Hubungkan Akun Google</h3><p>Tautkan Email Google Anda ke akun sekarang melalui OAuth agar kepemilikannya terverifikasi.</p></div></div>
             <button id="admin-link-google" class="account-google-button" type="button"><span class="google-glyph">G</span>Hubungkan Google</button>
             <div id="admin-google-status" class="account-google-status hidden" role="status"></div>
           </div>
@@ -632,19 +638,19 @@
         </div>
         <div class="download-grid">
           <div class="sum-card dl-card">
-            <div class="dl-ico"><svg class="ico"><use href="#i-file"/></svg></div>
+            <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" /></div>
             <div class="sum-label">Excel BKU &amp; BHP</div>
             <p class="dl-desc">Data BKU/BHP sesuai format template (ringkas, cepat)</p>
             <button class="btn-green" id="dl-excel">Unduh Excel</button>
           </div>
           <div class="sum-card dl-card">
-            <div class="dl-ico"><svg class="ico"><use href="#i-file"/></svg></div>
+            <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/5%20dan%208.png" alt="Unduh PDF" /></div>
             <div class="sum-label">PDF BKU &amp; BHP</div>
             <p class="dl-desc">Render rapi untuk dicetak</p>
             <button class="btn-blue" id="dl-pdf">Unduh PDF</button>
           </div>
           <div class="sum-card dl-card">
-            <div class="dl-ico"><svg class="ico"><use href="#i-download"/></svg></div>
+            <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/9.png" alt="Template Lengkap" /></div>
             <div class="sum-label">Template Lengkap (Semua Sheet)</div>
             <p class="dl-desc">Seluruh sheet + formula utuh, diisi data BKU/BHP &amp; pengaturan admin</p>
             <button class="btn-green" id="dl-full">Unduh Template Lengkap</button>

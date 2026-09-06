@@ -1,0 +1,951 @@
+{
+  "blocks": {
+    "chartShell": {
+      "clientH": 550,
+      "clientW": 944,
+      "cls": "school-chart-shell school-dashboard-visible",
+      "found": true,
+      "id": "view-chart",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "chart-shell(.school-chart-shell)",
+      "offsetH": 550,
+      "offsetW": 944,
+      "overflow": "auto",
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "paddingLeft": "0px",
+      "paddingTop": "0px",
+      "rect": {
+        "bottom": 829,
+        "h": 550,
+        "right": 1252,
+        "w": 944,
+        "x": 308,
+        "y": 279
+      },
+      "sbVisible": {
+        "h": false,
+        "v": true
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 1008,
+      "scrollTest": {
+        "v": true
+      },
+      "scrollW": 944,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "boxShadow": "none",
+        "hasGradient": false,
+        "radius": "0px"
+      },
+      "tag": "DIV"
+    },
+    "dashboard": {
+      "clientH": 1006,
+      "clientW": 942,
+      "cls": "school-rekap-dashboard",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "dashboard(.school-rekap-dashboard)",
+      "offsetH": 1008,
+      "offsetW": 944,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "20px",
+      "paddingTop": "18px",
+      "rect": {
+        "bottom": 1287,
+        "h": 1008,
+        "right": 1252,
+        "w": 944,
+        "x": 308,
+        "y": 279
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 1006,
+      "scrollTest": null,
+      "scrollW": 942,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 251, 255) 58%, rgb(232, 238, 247) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.16) 0px 14px 28px 0px, rgba(15, 42, 76, 0.1) 0px 4px 8px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "16px"
+      },
+      "tag": "DIV"
+    },
+    "metricGrid": {
+      "clientH": 182,
+      "clientW": 902,
+      "cls": "school-metric-grid",
+      "found": true,
+      "id": "",
+      "marginBottom": "20px",
+      "marginTop": "10px",
+      "name": "metric-grid",
+      "offsetH": 182,
+      "offsetW": 902,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "0px",
+      "paddingTop": "0px",
+      "rect": {
+        "bottom": 490,
+        "h": 182,
+        "right": 1231,
+        "w": 902,
+        "x": 329,
+        "y": 308
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 182,
+      "scrollTest": null,
+      "scrollW": 902,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "boxShadow": "none",
+        "hasGradient": false,
+        "radius": "0px"
+      },
+      "tag": "DIV"
+    },
+    "tableCard": {
+      "clientH": 137,
+      "clientW": 942,
+      "cls": "table-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "6px",
+      "marginTop": "0px",
+      "name": "table-card",
+      "offsetH": 139,
+      "offsetW": 944,
+      "overflow": "hidden",
+      "overflowX": "hidden",
+      "overflowY": "hidden",
+      "paddingLeft": "0px",
+      "paddingTop": "0px",
+      "rect": {
+        "bottom": 273,
+        "h": 139,
+        "right": 1252,
+        "w": 944,
+        "x": 308,
+        "y": 134
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 137,
+      "scrollTest": null,
+      "scrollW": 942,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "rgba(255, 255, 255, 0.9) 0px 1px 0px 0px inset",
+        "bgColor": "rgb(255, 255, 255)",
+        "bgImage": "none",
+        "boxShadow": "rgba(15, 42, 76, 0.2) 0px 12px 28px -6px, rgba(255, 255, 255, 0.95) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": false,
+        "radius": "14px"
+      },
+      "tag": "DIV"
+    },
+    "tableWrap": {
+      "clientH": 137,
+      "clientW": 942,
+      "cls": "table-wrap wide rekap-tpl",
+      "found": true,
+      "id": "view-wrap",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "table-wrap",
+      "offsetH": 137,
+      "offsetW": 942,
+      "overflow": "auto",
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "paddingLeft": "0px",
+      "paddingTop": "0px",
+      "rect": {
+        "bottom": 272,
+        "h": 137,
+        "right": 1251,
+        "w": 942,
+        "x": 309,
+        "y": 135
+      },
+      "sbVisible": {
+        "h": true,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 137,
+      "scrollTest": {
+        "h": true
+      },
+      "scrollW": 1565,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "boxShadow": "none",
+        "hasGradient": false,
+        "radius": "0px"
+      },
+      "tag": "DIV"
+    },
+    "viewerPageHead": {
+      "clientH": 26,
+      "clientW": 944,
+      "cls": "page-head viewer-page-head",
+      "found": true,
+      "id": "",
+      "marginBottom": "16px",
+      "marginTop": "0px",
+      "name": "viewer-page-head",
+      "offsetH": 26,
+      "offsetW": 944,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "0px",
+      "paddingTop": "0px",
+      "rect": {
+        "bottom": 118,
+        "h": 26,
+        "right": 1252,
+        "w": 944,
+        "x": 308,
+        "y": 92
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 26,
+      "scrollTest": null,
+      "scrollW": 944,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "none",
+        "boxShadow": "none",
+        "hasGradient": false,
+        "radius": "0px"
+      },
+      "tag": "DIV"
+    }
+  },
+  "chartPanelColGapPx": {
+    "gap": 16,
+    "overlap": false
+  },
+  "chartPanels": [
+    {
+      "clientH": 364,
+      "clientW": 441,
+      "cls": "school-chart-panel",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "school-chart-panel#0",
+      "offsetH": 366,
+      "offsetW": 443,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "20px",
+      "paddingTop": "18px",
+      "rect": {
+        "bottom": 876,
+        "h": 366,
+        "right": 772,
+        "w": 443,
+        "x": 329,
+        "y": 510
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 364,
+      "scrollTest": null,
+      "scrollW": 441,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 65%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 10px 18px 0px, rgba(15, 42, 76, 0.1) 0px 3px 6px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.07) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "14px"
+      },
+      "tag": "SECTION"
+    },
+    {
+      "clientH": 364,
+      "clientW": 441,
+      "cls": "school-chart-panel",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "school-chart-panel#1",
+      "offsetH": 366,
+      "offsetW": 443,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "20px",
+      "paddingTop": "18px",
+      "rect": {
+        "bottom": 876,
+        "h": 366,
+        "right": 1231,
+        "w": 443,
+        "x": 788,
+        "y": 510
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 364,
+      "scrollTest": null,
+      "scrollW": 441,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 65%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 10px 18px 0px, rgba(15, 42, 76, 0.1) 0px 3px 6px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.07) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "14px"
+      },
+      "tag": "SECTION"
+    },
+    {
+      "clientH": 370,
+      "clientW": 900,
+      "cls": "school-chart-panel",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "school-chart-panel#2",
+      "offsetH": 372,
+      "offsetW": 902,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "20px",
+      "paddingTop": "18px",
+      "rect": {
+        "bottom": 1264,
+        "h": 372,
+        "right": 1231,
+        "w": 902,
+        "x": 329,
+        "y": 892
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 370,
+      "scrollTest": null,
+      "scrollW": 900,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 65%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 10px 18px 0px, rgba(15, 42, 76, 0.1) 0px 3px 6px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.07) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "14px"
+      },
+      "tag": "SECTION"
+    }
+  ],
+  "gap": {
+    "dashboard_paddingTop": "18px",
+    "geometricGapTableCardBottom_to_ShellTop": 6,
+    "metricGrid_marginTop": "10px",
+    "shellTop": 279,
+    "shell_marginTop": "0px",
+    "tableCardBottom": 273,
+    "tableCard_marginBottom": "6px"
+  },
+  "iconAssets": [
+    {
+      "cls": "school-metric-icon",
+      "loaded": true,
+      "nw": 1254,
+      "src": "ICON%20JUMLAH%20SALUR.png"
+    },
+    {
+      "cls": "school-metric-icon",
+      "loaded": true,
+      "nw": 1254,
+      "src": "ICON%20TOTAL%20BELANJA.png"
+    },
+    {
+      "cls": "school-metric-icon",
+      "loaded": true,
+      "nw": 1254,
+      "src": "ICON%20SISA%20DANA.png"
+    },
+    {
+      "cls": "school-metric-icon",
+      "loaded": true,
+      "nw": 1254,
+      "src": "ICON%20PERSENTASE%20SERAPAN.png"
+    },
+    {
+      "cls": "school-metric-icon",
+      "loaded": true,
+      "nw": 1254,
+      "src": "ICON%20SISA%20BANK.png"
+    }
+  ],
+  "imageStats": {
+    "broken": 0,
+    "loaded": 5,
+    "notComplete": 0,
+    "total": 5
+  },
+  "images": [
+    {
+      "alt": "JUMLAH SALUR",
+      "complete": true,
+      "h": 1254,
+      "loaded": true,
+      "src": "ICON%20JUMLAH%20SALUR.png",
+      "w": 1254
+    },
+    {
+      "alt": "TOTAL BELANJA",
+      "complete": true,
+      "h": 1254,
+      "loaded": true,
+      "src": "ICON%20TOTAL%20BELANJA.png",
+      "w": 1254
+    },
+    {
+      "alt": "SISA DANA",
+      "complete": true,
+      "h": 1254,
+      "loaded": true,
+      "src": "ICON%20SISA%20DANA.png",
+      "w": 1254
+    },
+    {
+      "alt": "PERSENTASE SERAPAN",
+      "complete": true,
+      "h": 1254,
+      "loaded": true,
+      "src": "ICON%20PERSENTASE%20SERAPAN.png",
+      "w": 1254
+    },
+    {
+      "alt": "SISA DI BANK",
+      "complete": true,
+      "h": 1254,
+      "loaded": true,
+      "src": "ICON%20SISA%20BANK.png",
+      "w": 1254
+    }
+  ],
+  "metricCards": [
+    {
+      "clientH": 82,
+      "clientW": 289,
+      "cls": "school-metric-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "metric-card#0",
+      "offsetH": 84,
+      "offsetW": 291,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "14px",
+      "paddingTop": "12px",
+      "rect": {
+        "bottom": 392,
+        "h": 84,
+        "right": 620.3,
+        "w": 291.3,
+        "x": 329,
+        "y": 308
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 82,
+      "scrollTest": null,
+      "scrollW": 289,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 68%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 8px 14px 0px, rgba(15, 42, 76, 0.1) 0px 2px 4px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "12px"
+      },
+      "tag": "DIV"
+    },
+    {
+      "clientH": 82,
+      "clientW": 289,
+      "cls": "school-metric-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "metric-card#1",
+      "offsetH": 84,
+      "offsetW": 291,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "14px",
+      "paddingTop": "12px",
+      "rect": {
+        "bottom": 392,
+        "h": 84,
+        "right": 925.7,
+        "w": 291.3,
+        "x": 634.3,
+        "y": 308
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 82,
+      "scrollTest": null,
+      "scrollW": 289,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 68%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 8px 14px 0px, rgba(15, 42, 76, 0.1) 0px 2px 4px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "12px"
+      },
+      "tag": "DIV"
+    },
+    {
+      "clientH": 82,
+      "clientW": 289,
+      "cls": "school-metric-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "metric-card#2",
+      "offsetH": 84,
+      "offsetW": 291,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "14px",
+      "paddingTop": "12px",
+      "rect": {
+        "bottom": 392,
+        "h": 84,
+        "right": 1231,
+        "w": 291.3,
+        "x": 939.7,
+        "y": 308
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 82,
+      "scrollTest": null,
+      "scrollW": 289,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 68%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 8px 14px 0px, rgba(15, 42, 76, 0.1) 0px 2px 4px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "12px"
+      },
+      "tag": "DIV"
+    },
+    {
+      "clientH": 82,
+      "clientW": 289,
+      "cls": "school-metric-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "metric-card#3",
+      "offsetH": 84,
+      "offsetW": 291,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "14px",
+      "paddingTop": "12px",
+      "rect": {
+        "bottom": 490,
+        "h": 84,
+        "right": 620.3,
+        "w": 291.3,
+        "x": 329,
+        "y": 406
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 82,
+      "scrollTest": null,
+      "scrollW": 289,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 68%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 8px 14px 0px, rgba(15, 42, 76, 0.1) 0px 2px 4px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "12px"
+      },
+      "tag": "DIV"
+    },
+    {
+      "clientH": 82,
+      "clientW": 289,
+      "cls": "school-metric-card",
+      "found": true,
+      "id": "",
+      "marginBottom": "0px",
+      "marginTop": "0px",
+      "name": "metric-card#4",
+      "offsetH": 84,
+      "offsetW": 291,
+      "overflow": "visible",
+      "overflowX": "visible",
+      "overflowY": "visible",
+      "paddingLeft": "14px",
+      "paddingTop": "12px",
+      "rect": {
+        "bottom": 490,
+        "h": 84,
+        "right": 925.7,
+        "w": 291.3,
+        "x": 634.3,
+        "y": 406
+      },
+      "sbVisible": {
+        "h": false,
+        "v": false
+      },
+      "sbWidthPx": {
+        "h": 0,
+        "v": 0
+      },
+      "scrollH": 82,
+      "scrollTest": null,
+      "scrollW": 289,
+      "style": {
+        "after_bgImage": "none",
+        "after_boxShadow": "none",
+        "before_bgImage": "none",
+        "before_boxShadow": "none",
+        "bgColor": "rgba(0, 0, 0, 0)",
+        "bgImage": "linear-gradient(145deg, rgb(255, 255, 255) 0%, rgb(248, 250, 252) 68%, rgb(231, 237, 245) 100%)",
+        "boxShadow": "rgba(15, 42, 76, 0.14) 0px 8px 14px 0px, rgba(15, 42, 76, 0.1) 0px 2px 4px 0px, rgb(255, 255, 255) 0px 1px 0px 0px inset, rgba(15, 42, 76, 0.08) 0px -2px 0px 0px inset",
+        "hasGradient": true,
+        "radius": "12px"
+      },
+      "tag": "DIV"
+    }
+  ],
+  "metricGridGapPx": {
+    "colGap": 14
+  },
+  "overflow": {
+    "bodyOverflowX": "hidden",
+    "bodyOverflowY": "hidden",
+    "countCrossingX": 20,
+    "docClientW": 1280,
+    "docScrollW": 1280,
+    "elementsCrossingViewportX": [
+      {
+        "cls": "",
+        "left": 309,
+        "right": 1874,
+        "tag": "TABLE"
+      },
+      {
+        "cls": "",
+        "left": 310,
+        "right": 1874,
+        "tag": "TBODY"
+      },
+      {
+        "cls": "hdr-title",
+        "left": 310,
+        "right": 1874,
+        "tag": "TR"
+      },
+      {
+        "cls": "vh",
+        "left": 310,
+        "right": 1874,
+        "tag": "TD"
+      },
+      {
+        "cls": "frz-row",
+        "left": 310,
+        "right": 1874,
+        "tag": "TR"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1248,
+        "right": 1357,
+        "tag": "TD"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1357,
+        "right": 1656,
+        "tag": "TD"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1656,
+        "right": 1765,
+        "tag": "TD"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1765,
+        "right": 1874,
+        "tag": "TD"
+      },
+      {
+        "cls": "frz-row hdr-last",
+        "left": 310,
+        "right": 1874,
+        "tag": "TR"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1357,
+        "right": 1452,
+        "tag": "TD"
+      },
+      {
+        "cls": "vh frz-top",
+        "left": 1452,
+        "right": 1547,
+        "tag": "TD"
+      }
+    ],
+    "htmlOverflowY": "visible",
+    "pageHorizontalOverflow": false
+  },
+  "panelSection": {
+    "clientH": 708,
+    "clientW": 944,
+    "cls": "panel active",
+    "found": true,
+    "id": "panel-view",
+    "marginBottom": "0px",
+    "marginTop": "0px",
+    "name": "section.panel.active",
+    "offsetH": 708,
+    "offsetW": 944,
+    "overflow": "visible",
+    "overflowX": "visible",
+    "overflowY": "visible",
+    "paddingLeft": "0px",
+    "paddingTop": "0px",
+    "rect": {
+      "bottom": 800,
+      "h": 708,
+      "right": 1252,
+      "w": 944,
+      "x": 308,
+      "y": 92
+    },
+    "sbVisible": {
+      "h": false,
+      "v": true
+    },
+    "sbWidthPx": {
+      "h": 0,
+      "v": 0
+    },
+    "scrollH": 737,
+    "scrollTest": {
+      "v": false
+    },
+    "scrollW": 944,
+    "style": {
+      "after_bgImage": "none",
+      "after_boxShadow": "none",
+      "before_bgImage": "none",
+      "before_boxShadow": "none",
+      "bgColor": "rgba(0, 0, 0, 0)",
+      "bgImage": "none",
+      "boxShadow": "none",
+      "hasGradient": false,
+      "radius": "0px"
+    },
+    "tag": "SECTION"
+  },
+  "scrollContainersInView": [
+    {
+      "cls": "table-wrap wide rekap-tpl",
+      "sbH": true,
+      "sbV": false,
+      "tag": "DIV"
+    },
+    {
+      "cls": "school-chart-shell school-dashboard-visible",
+      "sbH": false,
+      "sbV": true,
+      "tag": "DIV"
+    }
+  ],
+  "titles": {
+    "grafHeadingOrTextVisibleCount": 0,
+    "grafItems": [],
+    "schoolChartTitleCountGlobal": 0,
+    "schoolChartTitleVisible": 0
+  },
+  "viewport": {
+    "dpr": 1,
+    "ih": 800,
+    "iw": 1280,
+    "url": "http://localhost:3000/"
+  },
+  "widthCompare": {
+    "dashboardShell": {
+      "w": 944,
+      "x": 308
+    },
+    "sameWidth": true,
+    "sameX": true,
+    "tableCard": {
+      "w": 944,
+      "x": 308
+    }
+  }
+}

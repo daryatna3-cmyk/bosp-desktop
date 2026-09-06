@@ -1,0 +1,163 @@
+{
+  "activePanel": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "rgb(229, 237, 249)",
+    "cls": "panel active",
+    "color": "rgb(229, 237, 249)",
+    "radius": "0px",
+    "shadow": "none",
+    "tag": "SECTION"
+  },
+  "activePanelLight": [],
+  "autoFillSelectors": [],
+  "backdropSummary": {
+    ".panel.active": "none",
+    ".sum-card": "none",
+    ".table-card": "none",
+    "aside.sidebar": "none",
+    "header.topbar": "none",
+    "main.content": "none"
+  },
+  "cardsRow": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "rgb(229, 237, 249)",
+    "cls": "cards-row",
+    "color": "rgb(229, 237, 249)",
+    "radius": "0px",
+    "shadow": "none",
+    "tag": "DIV"
+  },
+  "charts": {
+    "canvas": 0,
+    "chartjs": false,
+    "recharts": false,
+    "svg": 5
+  },
+  "docBlock": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "rgb(226, 232, 240)",
+    "cls": "doc-block",
+    "color": "rgb(226, 232, 240)",
+    "radius": "0px",
+    "shadow": "none",
+    "tag": "DIV"
+  },
+  "importBox": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(145deg, rgb(20, 33, 58) 0%, rgb(16, 27, 48) 100%)",
+    "border": "rgb(42, 61, 94)",
+    "cls": "import-box",
+    "color": "rgb(238, 244, 255)",
+    "radius": "14px",
+    "shadow": "rgba(0, 0, 0, 0.3) 0px 12px 28px 0px, rgba(143, 177, 230, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.2) 0px -2px 0px 0px inset",
+    "tag": "DIV"
+  },
+  "lightInputsVisible": [],
+  "mainContent": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "radial-gradient(at 78% 0%, rgba(32, 87, 190, 0.2), rgba(0, 0, 0, 0) 34%), linear-gradient(rgb(7, 14, 30) 0%, rgb(8, 19, 39) 56%, rgb(5, 13, 27) 100%)",
+    "border": "rgb(229, 237, 249)",
+    "cls": "content",
+    "color": "rgb(229, 237, 249)",
+    "radius": "0px",
+    "shadow": "none",
+    "tag": "MAIN"
+  },
+  "navActive": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(135deg, rgb(60, 114, 255) 0%, rgb(20, 83, 222) 52%, rgb(7, 50, 156) 100%)",
+    "border": "rgba(151, 201, 255, 0.76)",
+    "cls": "nav-item active",
+    "color": "rgb(255, 255, 255)",
+    "radius": "10px",
+    "shadow": "rgba(29, 108, 255, 0.58) 0px 0px 20px 0px, rgba(255, 255, 255, 0.34) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.24) 0px -2px 0px 0px inset",
+    "tag": "BUTTON"
+  },
+  "navActive-after": {
+    "bg": "none",
+    "bgc": "rgba(0, 0, 0, 0)",
+    "shadow": "none"
+  },
+  "navActive-before": {
+    "bg": "none",
+    "bgc": "rgb(185, 214, 255)",
+    "shadow": "none"
+  },
+  "navNormal": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "rgb(220, 234, 255)",
+    "cls": "nav-item",
+    "color": "rgb(220, 234, 255)",
+    "radius": "10px",
+    "shadow": "none",
+    "tag": "BUTTON"
+  },
+  "pageHead": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "none",
+    "border": "rgb(229, 237, 249)",
+    "cls": "page-head",
+    "color": "rgb(229, 237, 249)",
+    "radius": "0px",
+    "shadow": "none",
+    "tag": "DIV"
+  },
+  "sidebar": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(rgb(6, 25, 58) 0%, rgb(7, 28, 67) 50%, rgb(3, 17, 40) 100%)",
+    "border": "rgb(229, 237, 249) rgba(43, 101, 190, 0.46) rgb(229, 237, 249) rgb(229, 237, 249)",
+    "cls": "sidebar",
+    "color": "rgb(229, 237, 249)",
+    "radius": "0px",
+    "shadow": "rgba(0, 0, 0, 0.34) 8px 0px 28px 0px, rgba(88, 154, 245, 0.22) -1px 0px 0px 0px inset",
+    "tag": "ASIDE"
+  },
+  "sumCard": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(145deg, rgb(20, 33, 58) 0%, rgb(16, 27, 48) 100%)",
+    "border": "rgb(42, 61, 94)",
+    "cls": "sum-card",
+    "color": "rgb(238, 244, 255)",
+    "radius": "14px",
+    "shadow": "rgba(0, 0, 0, 0.3) 0px 12px 28px 0px, rgba(143, 177, 230, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.2) 0px -2px 0px 0px inset",
+    "tag": "DIV"
+  },
+  "tableCard": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(145deg, rgb(20, 33, 58) 0%, rgb(16, 27, 48) 100%)",
+    "border": "rgb(42, 61, 94)",
+    "cls": "table-card",
+    "color": "rgb(238, 244, 255)",
+    "radius": "14px",
+    "shadow": "rgba(0, 0, 0, 0.3) 0px 12px 28px 0px, rgba(143, 177, 230, 0.1) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.2) 0px -2px 0px 0px inset",
+    "tag": "DIV"
+  },
+  "topbar": {
+    "backdrop": "none undefined",
+    "bgColor": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(rgb(12, 28, 59) 0%, rgb(6, 19, 43) 100%)",
+    "border": "rgb(41, 74, 123) rgb(41, 74, 123) rgba(74, 137, 242, 0.48)",
+    "cls": "topbar",
+    "color": "rgb(226, 232, 240)",
+    "radius": "0px",
+    "shadow": "rgba(0, 0, 0, 0.42) 0px 5px 18px 0px, rgba(87, 157, 255, 0.28) 0px -1px 0px 0px inset",
+    "tag": "HEADER"
+  },
+  "url": "http://localhost:3000/?_cb=step7verify",
+  "visibleInputs": []
+}

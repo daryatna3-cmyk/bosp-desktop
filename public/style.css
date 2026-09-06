@@ -159,7 +159,10 @@ body {
 .admin-period-button img { width: 30px; height: 30px; object-fit: contain; }
 .admin-period-button:hover { background: #eff6ff; color: #1d4ed8; }
 .validation-menu-wrap { position: relative; }
-.validation-toggle { display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 8px; background: transparent; color: #334155; cursor: pointer; padding: 7px 5px; font: inherit; font-size: 12px; font-weight: 700; }
+.validation-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-radius: 8px; background: transparent; color: #334155; cursor: pointer; padding: 7px 5px; font: inherit; font-size: 12px; font-weight: 700; }
+.validation-icon-button { width: 44px; height: 44px; padding: 0; }
+.validation-icon-button .icon-img { width: 36px; height: 36px; object-fit: contain; }
+.validation-icon-button:hover, .validation-icon-button[aria-expanded="true"] { background: rgba(55,125,238,.16); }
 .validation-toggle:hover, .validation-toggle[aria-expanded="true"] { background: #eff6ff; color: #1d4ed8; }
 .validation-chevron { width: 13px; height: 13px; color: #64748b; transition: transform .18s ease; }
 .validation-toggle[aria-expanded="true"] .validation-chevron { transform: rotate(180deg); }
@@ -168,6 +171,8 @@ body {
 .validation-menu-item:hover { background: #f1f5f9; }
 .validation-menu-item img { width: 24px; height: 24px; object-fit: contain; }
 body[data-theme="dark"] .validation-toggle { color: #e5edf9; }
+body[data-theme="dark"] .validation-icon-button:hover,
+body[data-theme="dark"] .validation-icon-button[aria-expanded="true"] { background: rgba(55,125,238,.20); }
 body[data-theme="dark"] .validation-menu { background: #14213a; border-color: #2a3d5e; }
 body[data-theme="dark"] .validation-menu-item { color: #e5edf9; }
 body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
@@ -2542,4 +2547,2696 @@ body:has(.login-screen.register-mode) {
     top: 8px;
     right: 8px;
   }
+}
+
+/* ============================================================
+   STEP 7 — FINAL DARK NAVY 3D CASCADE
+   CSS-only skin: visual values only; DOM, layout, data and behavior stay unchanged.
+   This block is intentionally last so it is the single visual authority for dark mode.
+   ============================================================ */
+@media screen {
+  body[data-theme="dark"] {
+    --bg: #080f1f;
+    --surface-1: #14213a;
+    --surface-2: #101b30;
+    --surface-3: #172640;
+    --ink: #e5edf9;
+    --ink-strong: #eef4ff;
+    --muted: #91a2bd;
+    --line: #253653;
+    --grid: #1f2d46;
+    --row-alt: #0d1729;
+    --hover: #162d55;
+    --focus: #4f83e8;
+    --dark-shadow: 0 12px 28px rgba(0,0,0,.30), inset 0 1px 0 rgba(143,177,230,.10), inset 0 -2px 0 rgba(0,0,0,.20);
+    background: #080f1f !important;
+    color: var(--ink) !important;
+  }
+
+  /* Shared frame: deep navy gradient with restrained blue glow. */
+  body[data-theme="dark"] .app-shell,
+  body[data-theme="dark"] .main-col,
+  body[data-theme="dark"] .content {
+    background: radial-gradient(circle at 76% 0%, rgba(52,103,206,.16), transparent 32%), linear-gradient(180deg, #080f1f 0%, #0b1427 48%, #071225 100%) !important;
+    color: var(--ink) !important;
+  }
+  body[data-theme="dark"] .topbar {
+    background: linear-gradient(180deg, #122341 0%, #0a1730 100%) !important;
+    border-color: #294a7b !important;
+    box-shadow: 0 8px 22px rgba(0,0,0,.34), inset 0 -1px 0 rgba(89,151,255,.18) !important;
+  }
+  body[data-theme="dark"] .sidebar {
+    background: linear-gradient(180deg, #16294a 0%, #0f2b4c 48%, #07152e 100%) !important;
+    border-right-color: #1d4377 !important;
+    box-shadow: 8px 0 24px rgba(0,0,0,.28), inset -1px 0 0 rgba(83,145,235,.14) !important;
+  }
+  body[data-theme="dark"] .side-logo,
+  body[data-theme="dark"] .sidebar-settings { border-color: rgba(143,177,230,.16) !important; }
+  body[data-theme="dark"] .sidebar-label { color: #8fa9ce !important; }
+  body[data-theme="dark"] .side-logo-title,
+  body[data-theme="dark"] .side-logo-sub,
+  body[data-theme="dark"] .nav-item,
+  body[data-theme="dark"] .nav-ico { color: #d5e3f8 !important; }
+  body[data-theme="dark"] .nav-item:hover {
+    background: linear-gradient(90deg, rgba(44,105,218,.30), rgba(27,63,125,.16)) !important;
+    color: #fff !important;
+  }
+  body[data-theme="dark"] .nav-item.active,
+  body[data-theme="dark"] .nav-item.active[data-module="bku"],
+  body[data-theme="dark"] .nav-item.active[data-module="bhp"] {
+    background: linear-gradient(135deg, #3d7cff 0%, #124bd0 55%, #092f93 100%) !important;
+    border: 1px solid rgba(133,181,255,.52) !important;
+    box-shadow: 0 0 18px rgba(49,130,246,.38), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -2px 0 rgba(0,0,0,.22) !important;
+    color: #fff !important;
+  }
+  body[data-theme="dark"] .nav-item.active::before { background: #b9d6ff !important; }
+
+  /* Topbar controls and menus. Existing image assets remain untouched. */
+  body[data-theme="dark"] .doc-text b,
+  body[data-theme="dark"] .page-head h2,
+  body[data-theme="dark"] .chart-title,
+  body[data-theme="dark"] #table-title { color: var(--ink-strong) !important; }
+  body[data-theme="dark"] .doc-text span,
+  body[data-theme="dark"] .period { color: #8fa9ce !important; }
+  body[data-theme="dark"] .search-pill {
+    background: #17243a !important;
+    border-color: #2a3d5e !important;
+    color: #94a8c7 !important;
+    box-shadow: inset 0 1px 0 rgba(145,190,255,.10), 0 4px 12px rgba(0,0,0,.22) !important;
+  }
+  body[data-theme="dark"] .icon-btn,
+  body[data-theme="dark"] .avatar-wrap { color: #c8d5e8 !important; }
+  body[data-theme="dark"] .icon-btn:hover,
+  body[data-theme="dark"] .avatar-wrap:hover { background: transparent !important; color: #fff !important; }
+  body[data-theme="dark"] .badge { border-color: #0a1730 !important; }
+  body[data-theme="dark"] .account-menu,
+  body[data-theme="dark"] .theme-menu,
+  body[data-theme="dark"] .validation-menu,
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover,
+  body[data-theme="dark"] .period-calendar-picker-menu,
+  body[data-theme="dark"] .history-modal-card {
+    background: linear-gradient(145deg, #14213a 0%, #101b30 100%) !important;
+    border-color: #2a3d5e !important;
+    color: var(--ink) !important;
+    box-shadow: 0 16px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(143,177,230,.10) !important;
+  }
+  body[data-theme="dark"] .account-menu-profile,
+  body[data-theme="dark"] .history-modal-head,
+  body[data-theme="dark"] .period-calendar-head { border-color: #253653 !important; }
+  body[data-theme="dark"] .account-menu-user b,
+  body[data-theme="dark"] .account-menu-item,
+  body[data-theme="dark"] .theme-menu-item,
+  body[data-theme="dark"] .validation-menu-item,
+  body[data-theme="dark"] .history-modal-head h3,
+  body[data-theme="dark"] .period-calendar-head h3,
+  body[data-theme="dark"] .period-calendar-picker,
+  body[data-theme="dark"] .period-calendar-picker-current-year { color: var(--ink-strong) !important; }
+  body[data-theme="dark"] .account-menu-user span,
+  body[data-theme="dark"] .menu-item-ico,
+  body[data-theme="dark"] .account-menu-arrow,
+  body[data-theme="dark"] .history-modal-head p,
+  body[data-theme="dark"] .period-calendar-head p { color: var(--muted) !important; }
+  body[data-theme="dark"] .account-menu-item:hover,
+  body[data-theme="dark"] .account-menu-item[aria-expanded="true"],
+  body[data-theme="dark"] .theme-menu-item:hover,
+  body[data-theme="dark"] .theme-menu-item.active,
+  body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152 !important; }
+  body[data-theme="dark"] .account-logout { border-color: #2a3d5e !important; color: #fda4af !important; }
+
+  /* Reusable 3D surfaces: same gradient, bevel and depth across all tabs. */
+  body[data-theme="dark"] .school-info,
+  body[data-theme="dark"] .sum-card,
+  body[data-theme="dark"] .import-box,
+  body[data-theme="dark"] .table-card,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .stat-box,
+  body[data-theme="dark"] .filter-card,
+  body[data-theme="dark"] .summary-card,
+  body[data-theme="dark"] .settings-meta .sum-card,
+  body[data-theme="dark"] .school-rekap-dashboard,
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel,
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover {
+    background: linear-gradient(145deg, #14213a 0%, #101b30 100%) !important;
+    border-color: #2a3d5e !important;
+    color: var(--ink-strong) !important;
+    box-shadow: var(--dark-shadow) !important;
+  }
+  body[data-theme="dark"] .school-info::after,
+  body[data-theme="dark"] .table-card::before { box-shadow: inset 0 0 0 1px rgba(143,177,230,.10) !important; }
+  body[data-theme="dark"] .si-label,
+  body[data-theme="dark"] .sum-label,
+  body[data-theme="dark"] .stat-label,
+  body[data-theme="dark"] .import-hint,
+  body[data-theme="dark"] .empty-note,
+  body[data-theme="dark"] #page-info,
+  body[data-theme="dark"] .dl-desc { color: var(--muted) !important; }
+  body[data-theme="dark"] .si-item b,
+  body[data-theme="dark"] .sum-value,
+  body[data-theme="dark"] .import-file,
+  body[data-theme="dark"] .stat-value { color: var(--ink-strong) !important; }
+  body[data-theme="dark"] .sum-card::before { background: linear-gradient(90deg, #3182ce 0%, #4299e1 52%, rgba(66,153,225,.08) 100%) !important; }
+  body[data-theme="dark"] .pdf-icon { background: #16243b !important; }
+
+  /* Toolbar, buttons and state treatment. Dimensions are inherited unchanged. */
+  body[data-theme="dark"] .table-toolbar { background: linear-gradient(180deg, #172640, #122039) !important; border-color: #253653 !important; }
+  body[data-theme="dark"] .table-footer { background: linear-gradient(180deg, #172640, #101b30) !important; border-color: #253653 !important; }
+  body[data-theme="dark"] .btn-blue,
+  body[data-theme="dark"] .btn-review-pdf { box-shadow: 0 5px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.24) !important; }
+  body[data-theme="dark"] .btn-green { box-shadow: 0 5px 12px rgba(24,96,63,.38), inset 0 1px 0 rgba(255,255,255,.24) !important; }
+  body[data-theme="dark"] .btn-viled-file,
+  body[data-theme="dark"] .btn-del { color: #ff9ca8 !important; }
+  body[data-theme="dark"] .btn-outline,
+  body[data-theme="dark"] .btn-ghost,
+  body[data-theme="dark"] .page-btn {
+    background: #14213a !important;
+    border-color: #4f83e8 !important;
+    color: #9fc0ff !important;
+    box-shadow: 0 4px 10px rgba(0,0,0,.22), inset 0 1px 0 rgba(143,177,230,.10) !important;
+  }
+  body[data-theme="dark"] .btn-outline:hover,
+  body[data-theme="dark"] .btn-ghost:hover,
+  body[data-theme="dark"] .page-btn:hover:not(:disabled),
+  body[data-theme="dark"] .btn-del:hover { background: #1b3151 !important; color: #dce9ff !important; }
+  body[data-theme="dark"] .btn-blue:hover,
+  body[data-theme="dark"] .btn-green:hover,
+  body[data-theme="dark"] .btn-review-pdf:hover,
+  body[data-theme="dark"] .btn-viled-file:hover { filter: brightness(1.10) saturate(1.05) !important; }
+  body[data-theme="dark"] .btn-blue:active,
+  body[data-theme="dark"] .btn-green:active,
+  body[data-theme="dark"] .btn-outline:active,
+  body[data-theme="dark"] .btn-ghost:active,
+  body[data-theme="dark"] .page-btn:active { box-shadow: 0 2px 6px rgba(0,0,0,.35), inset 0 2px 0 rgba(0,0,0,.18) !important; }
+  body[data-theme="dark"] .page-btn.active {
+    background: linear-gradient(135deg, #4778f9, #033dde) !important;
+    border-color: #6d96ff !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(49,130,206,.42), inset 0 1px 0 rgba(255,255,255,.30) !important;
+  }
+  body[data-theme="dark"] .row-count { background: #1d2b43 !important; border-color: #2a3d5e !important; color: #a9bad1 !important; }
+  body[data-theme="dark"] .link-add { color: #9fc0ff !important; }
+
+  /* Inputs, filters and editable states. */
+  body[data-theme="dark"] .filter-select,
+  body[data-theme="dark"] .search-input,
+  body[data-theme="dark"] input:not(.verification-container input),
+  body[data-theme="dark"] select,
+  body[data-theme="dark"] textarea {
+    background: #101b30 !important;
+    border-color: #2a3d5e !important;
+    color: #e5edf9 !important;
+  }
+  body[data-theme="dark"] input::placeholder,
+  body[data-theme="dark"] textarea::placeholder { color: #7184a1 !important; }
+  body[data-theme="dark"] .filter-select:focus,
+  body[data-theme="dark"] .search-input:focus,
+  body[data-theme="dark"] input:not(.verification-container input):focus,
+  body[data-theme="dark"] select:focus,
+  body[data-theme="dark"] textarea:focus,
+  body[data-theme="dark"] td[contenteditable="true"]:focus {
+    background: #35445a !important;
+    border-color: #4f83e8 !important;
+    box-shadow: 0 0 0 3px rgba(79,131,232,.18), inset 0 1px 0 rgba(143,177,230,.08) !important;
+    outline: none !important;
+  }
+
+  /* All editor/viewer/document tables. */
+  body[data-theme="dark"] thead th,
+  body[data-theme="dark"] table.editable thead th,
+  body[data-theme="dark"] #view-wrap td.vh,
+  body[data-theme="dark"] #view-wrap .doc-table th {
+    background: linear-gradient(180deg, #4778f9, #033dde) !important;
+    color: #fff !important;
+    border-color: #2458bd !important;
+  }
+  body[data-theme="dark"] thead th:hover,
+  body[data-theme="dark"] #view-wrap td.vh:hover { background: linear-gradient(180deg, #5d8cff, #1648e8) !important; }
+  body[data-theme="dark"] tbody td,
+  body[data-theme="dark"] table.editable td,
+  body[data-theme="dark"] #view-wrap td,
+  body[data-theme="dark"] #view-wrap .doc-table td { background: #101b30 !important; color: #d5e0ef !important; border-color: #1f2d46 !important; }
+  body[data-theme="dark"] tbody tr:nth-child(even) td,
+  body[data-theme="dark"] table.editable tbody tr:nth-child(even) td,
+  body[data-theme="dark"] #view-wrap tbody tr:nth-child(even) td:not(.vh) { background: #0d1729 !important; }
+  body[data-theme="dark"] tbody tr:hover td,
+  body[data-theme="dark"] #view-wrap td:hover,
+  body[data-theme="dark"] #view-wrap .doc-table td:hover { background: #162d55 !important; }
+  body[data-theme="dark"] #data-table th,
+  body[data-theme="dark"] #data-table td,
+  body[data-theme="dark"] #view-wrap table { border-color: #2a3d5e !important; }
+  body[data-theme="dark"] td[contenteditable="true"]:hover { background: #263449 !important; }
+  body[data-theme="dark"] td[contenteditable="true"]:focus,
+  body[data-theme="dark"] table.editable td[contenteditable]:focus,
+  body[data-theme="dark"] #view-wrap.pajak-view td.sheet-editable:focus { background: #35445a !important; color: #eef4ff !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group1 td { background: #5b263f !important; color: #ffe5f0 !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group2 td { background: #174b42 !important; color: #d8ffed !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group3 td { background: #5b4b1d !important; color: #fff4c2 !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group1:hover td,
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group2:hover td,
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group3:hover td { filter: brightness(1.12) !important; }
+  body[data-theme="dark"] #view-wrap tr.hdr-title td { background: #14213a !important; color: #eaf2ff !important; }
+  body[data-theme="dark"] #view-wrap.pajak-view td.sheet-editable { background: #263449 !important; color: #f7d794 !important; }
+  body[data-theme="dark"] .tabs { border-color: #2a3d5e !important; background: transparent !important; }
+  body[data-theme="dark"] .tab { color: #9aabc4 !important; }
+  body[data-theme="dark"] .tab.active { color: #9fc0ff !important; background: #162d55 !important; border-color: #4c82ee !important; }
+
+  /* School dashboard/chart surfaces and labels; data colors stay unchanged. */
+  body[data-theme="dark"] .school-metric-label,
+  body[data-theme="dark"] .school-metric-body small,
+  body[data-theme="dark"] .school-chart-panel p,
+  body[data-theme="dark"] .school-chart-total,
+  body[data-theme="dark"] .school-donut-legend > div,
+  body[data-theme="dark"] .school-donut-legend small,
+  body[data-theme="dark"] .school-chart-legend,
+  body[data-theme="dark"] .school-chart-axis,
+  body[data-theme="dark"] .school-trend-labels,
+  body[data-theme="dark"] .school-compare-bar,
+  body[data-theme="dark"] .school-chart-bar-group { color: #91a2bd !important; }
+  body[data-theme="dark"] .school-metric-value,
+  body[data-theme="dark"] .school-chart-panel h3,
+  body[data-theme="dark"] .school-chart-title,
+  body[data-theme="dark"] .school-donut-legend b,
+  body[data-theme="dark"] .school-compare-bar strong,
+  body[data-theme="dark"] .school-chart-bar-group strong { color: #eef4ff !important; }
+  body[data-theme="dark"] .school-donut::after { background: #101b30 !important; }
+  body[data-theme="dark"] .school-donut-labels span { color: #fff !important; text-shadow: 0 1px 3px #07101f, 0 0 2px rgba(255,255,255,.25) !important; }
+  body[data-theme="dark"] .school-chart-grid-lines i { border-color: #253653 !important; }
+  body[data-theme="dark"] .school-compare-bars,
+  body[data-theme="dark"] .school-chart-bars { border-color: #4a638a !important; }
+  body[data-theme="dark"] .school-trend-chart svg text { fill: #d5e0ef !important; }
+  body[data-theme="dark"] .school-metric-card img { filter: saturate(1.05) brightness(.96); }
+
+  /* Toasts, alerts and secondary panels. */
+  body[data-theme="dark"] .toast { background: #172640 !important; border-color: #2a3d5e !important; color: #e5edf9 !important; }
+  body[data-theme="dark"] .history-item { background: #101b30 !important; border-color: #2a3d5e !important; }
+  body[data-theme="dark"] .history-item-title { color: #9fc0ff !important; }
+  body[data-theme="dark"] .history-item-subtitle,
+  body[data-theme="dark"] .history-item-meta,
+  body[data-theme="dark"] .history-empty { color: #91a2bd !important; }
+  body[data-theme="dark"] .history-close { color: #c8d5e8 !important; }
+  body[data-theme="dark"] .history-close:hover { color: #fff !important; background: #1b3151 !important; }
+  body[data-theme="dark"] .doc-hl { background: #162d55 !important; border-color: #315895 !important; color: #9fc0ff !important; }
+  body[data-theme="dark"] .filter-label { color: #a9bad1 !important; }
+  body[data-theme="dark"] .validation-toggle { color: #e5edf9 !important; }
+  body[data-theme="dark"] .period-calendar-popover-head button,
+  body[data-theme="dark"] .period-calendar-popover-foot button,
+  body[data-theme="dark"] .period-calendar-grid button { background: #14213a !important; color: #d5e0ef !important; border-color: #2a3d5e !important; }
+  body[data-theme="dark"] .period-calendar-grid button.in-range { background: #162d55 !important; color: #9fc0ff !important; }
+  body[data-theme="dark"] .period-calendar-weekdays { color: #a9bad1 !important; }
+
+  /* Keep user-approved image assets as supplied; only their containers are skinned. */
+  body[data-theme="dark"] .sum-ico.asset-card-icon,
+  body[data-theme="dark"] .pdf-icon.asset-card-icon,
+  body[data-theme="dark"] .school-metric-icon,
+  body[data-theme="dark"] .avatar-image { filter: none !important; }
+
+  /* Keyboard focus is visible without changing dimensions. */
+  body[data-theme="dark"] :focus-visible { outline: 2px solid #6ea4ff !important; outline-offset: 2px; }
+}
+
+/* ============================================================
+   STEP 7 — FINAL SKIN PASS (CSS ONLY)
+   Existing DOM, dimensions, positions, spacing, assets and behavior stay unchanged.
+   ============================================================ */
+@media screen {
+  body[data-theme="dark"] .content {
+    background: radial-gradient(ellipse at 78% 0%, rgba(32,87,190,.20), transparent 34%), linear-gradient(180deg, #070e1e 0%, #081327 56%, #050d1b 100%) !important;
+  }
+  body[data-theme="dark"] .topbar {
+    background: linear-gradient(180deg, #0c1c3b 0%, #06132b 100%) !important;
+    border-bottom-color: rgba(74,137,242,.48) !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.42), inset 0 -1px 0 rgba(87,157,255,.28) !important;
+  }
+  body[data-theme="dark"] .sidebar {
+    background: linear-gradient(180deg, #06193a 0%, #071c43 50%, #031128 100%) !important;
+    border-right-color: rgba(43,101,190,.46) !important;
+    box-shadow: 8px 0 28px rgba(0,0,0,.34), inset -1px 0 rgba(88,154,245,.22) !important;
+  }
+  body[data-theme="dark"] .side-logo,
+  body[data-theme="dark"] .sidebar-settings { border-color: rgba(120,176,255,.22) !important; }
+  body[data-theme="dark"] .logo-img { filter: drop-shadow(0 0 8px rgba(45,129,255,.35)); }
+  body[data-theme="dark"] .side-logo-title { color: #f7fbff !important; }
+  body[data-theme="dark"] .side-logo-sub,
+  body[data-theme="dark"] .sidebar-label { color: #aec7ed !important; }
+  body[data-theme="dark"] .nav-item { color: #dceaff !important; }
+  body[data-theme="dark"] .nav-item:hover { background: linear-gradient(90deg, rgba(44,105,218,.30), rgba(27,63,125,.16)) !important; color: #fff !important; }
+  body[data-theme="dark"] .nav-item.active,
+  body[data-theme="dark"] .nav-item.active[data-module="bku"],
+  body[data-theme="dark"] .nav-item.active[data-module="bhp"] {
+    background: linear-gradient(135deg, #3c72ff 0%, #1453de 52%, #07329c 100%) !important;
+    border-color: rgba(151,201,255,.76) !important;
+    box-shadow: 0 0 20px rgba(29,108,255,.58), inset 0 1px 0 rgba(255,255,255,.34), inset 0 -2px rgba(0,0,0,.24) !important;
+  }
+  body[data-theme="dark"] .nav-item.active::before { background: #b9d6ff !important; }
+  body[data-theme="dark"] .doc-ico-img,
+  body[data-theme="dark"] .top-actions .icon-img-3d { filter: drop-shadow(0 0 8px rgba(45,129,255,.30)); }
+  body[data-theme="dark"] .doc-text b,
+  body[data-theme="dark"] .page-head h2,
+  body[data-theme="dark"] #table-title { color: #f7fbff !important; }
+  body[data-theme="dark"] .doc-text span,
+  body[data-theme="dark"] .period { color: #8fa9ce !important; }
+  body[data-theme="dark"] .search-pill { background: rgba(10,28,61,.82) !important; border-color: #2a5798 !important; box-shadow: inset 0 1px rgba(139,191,255,.16), 0 0 12px rgba(31,93,195,.14) !important; }
+  body[data-theme="dark"] .icon-btn:hover,
+  body[data-theme="dark"] .avatar-wrap:hover { background: transparent !important; color: #fff !important; }
+
+  /* Shared 3D surfaces: visual treatment only. */
+  body[data-theme="dark"] .school-info,
+  body[data-theme="dark"] .sum-card,
+  body[data-theme="dark"] .import-box,
+  body[data-theme="dark"] .table-card,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .stat-box,
+  body[data-theme="dark"] .filter-card,
+  body[data-theme="dark"] .summary-card,
+  body[data-theme="dark"] .settings-meta .sum-card,
+  body[data-theme="dark"] .school-rekap-dashboard,
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel,
+  body[data-theme="dark"] .dl-card {
+    background: linear-gradient(145deg, #14213a 0%, #101b30 100%) !important;
+    border-color: #2a3d5e !important;
+    color: #eef4ff !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.30), inset 0 1px 0 rgba(143,177,230,.10), inset 0 -2px 0 rgba(0,0,0,.20) !important;
+  }
+  body[data-theme="dark"] .school-info::after,
+  body[data-theme="dark"] .table-card::before { box-shadow: inset 0 0 0 1px rgba(143,177,230,.10) !important; }
+  body[data-theme="dark"] .si-label,
+  body[data-theme="dark"] .sum-label,
+  body[data-theme="dark"] .stat-label,
+  body[data-theme="dark"] .import-hint,
+  body[data-theme="dark"] .dl-desc,
+  body[data-theme="dark"] .school-metric-label,
+  body[data-theme="dark"] .school-chart-panel p,
+  body[data-theme="dark"] .school-chart-total,
+  body[data-theme="dark"] .school-donut-legend > div,
+  body[data-theme="dark"] .school-donut-legend small,
+  body[data-theme="dark"] .school-chart-legend,
+  body[data-theme="dark"] .school-chart-axis,
+  body[data-theme="dark"] .school-trend-labels { color: #91a2bd !important; }
+  body[data-theme="dark"] .si-item b,
+  body[data-theme="dark"] .sum-value,
+  body[data-theme="dark"] .import-file,
+  body[data-theme="dark"] .stat-value,
+  body[data-theme="dark"] .school-metric-value,
+  body[data-theme="dark"] .school-chart-panel h3,
+  body[data-theme="dark"] .school-chart-title,
+  body[data-theme="dark"] .school-donut-legend b { color: #eef4ff !important; }
+  body[data-theme="dark"] .sum-card::before { background: linear-gradient(90deg, #3182ce 0%, #4299e1 52%, rgba(66,153,225,.08) 100%) !important; }
+  body[data-theme="dark"] .pdf-icon { background: #16243b !important; }
+  body[data-theme="dark"] .school-donut::after { background: #101b30 !important; }
+  body[data-theme="dark"] .school-donut-labels span { color: #fff !important; text-shadow: 0 1px 3px #07101f, 0 0 2px rgba(255,255,255,.25) !important; }
+  body[data-theme="dark"] .school-chart-grid-lines i { border-color: #253653 !important; }
+  body[data-theme="dark"] .school-compare-bars,
+  body[data-theme="dark"] .school-chart-bars { border-color: #4a638a !important; }
+  body[data-theme="dark"] .school-trend-chart svg text { fill: #d5e0ef !important; }
+
+  /* Toolbar, buttons, pagination and state. */
+  body[data-theme="dark"] .table-toolbar,
+  body[data-theme="dark"] .table-footer { background: linear-gradient(180deg, #172640, #101b30) !important; border-color: #253653 !important; }
+  body[data-theme="dark"] .btn-blue,
+  body[data-theme="dark"] .btn-review-pdf { box-shadow: 0 5px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.24) !important; }
+  body[data-theme="dark"] .btn-green { box-shadow: 0 5px 12px rgba(24,96,63,.38), inset 0 1px 0 rgba(255,255,255,.24) !important; }
+  body[data-theme="dark"] .btn-blue { background: linear-gradient(180deg, #3e8bff, #1255d5) !important; }
+  body[data-theme="dark"] .btn-green { background: linear-gradient(180deg, #31c779, #11884f) !important; }
+  body[data-theme="dark"] .btn-outline,
+  body[data-theme="dark"] .btn-ghost,
+  body[data-theme="dark"] .page-btn { background: #14213a !important; border-color: #4f83e8 !important; color: #9fc0ff !important; box-shadow: 0 4px 10px rgba(0,0,0,.22), inset 0 1px 0 rgba(143,177,230,.10) !important; }
+  body[data-theme="dark"] .btn-outline:hover,
+  body[data-theme="dark"] .btn-ghost:hover,
+  body[data-theme="dark"] .page-btn:hover:not(:disabled),
+  body[data-theme="dark"] .btn-del:hover { background: #1b3151 !important; color: #dce9ff !important; }
+  body[data-theme="dark"] .btn-blue:hover,
+  body[data-theme="dark"] .btn-green:hover,
+  body[data-theme="dark"] .btn-review-pdf:hover,
+  body[data-theme="dark"] .btn-viled-file:hover { filter: brightness(1.10) saturate(1.05) !important; }
+  body[data-theme="dark"] .btn-viled-file,
+  body[data-theme="dark"] .btn-del { color: #ff9ca8 !important; }
+  body[data-theme="dark"] .page-btn.active { background: linear-gradient(135deg, #4e8cff, #1143cd) !important; border-color: #6d96ff !important; color: #fff !important; box-shadow: 0 0 12px rgba(50,128,255,.48), inset 0 1px rgba(255,255,255,.32) !important; }
+  body[data-theme="dark"] .row-count { background: #1d2b43 !important; border-color: #2a3d5e !important; color: #a9bad1 !important; }
+  body[data-theme="dark"] .link-add { color: #9fc0ff !important; }
+
+  /* All data/viewer/document tables. */
+  body[data-theme="dark"] thead th,
+  body[data-theme="dark"] table.editable thead th,
+  body[data-theme="dark"] #view-wrap td.vh,
+  body[data-theme="dark"] #view-wrap .doc-table th {
+    background: linear-gradient(180deg, #4778f9, #033dde) !important;
+    color: #fff !important;
+    border-color: #2458bd !important;
+  }
+  body[data-theme="dark"] thead th:hover,
+  body[data-theme="dark"] #view-wrap td.vh:hover { background: linear-gradient(180deg, #5d8cff, #1648e8) !important; }
+  body[data-theme="dark"] tbody td,
+  body[data-theme="dark"] table.editable td,
+  body[data-theme="dark"] #view-wrap td,
+  body[data-theme="dark"] #view-wrap .doc-table td { background: #101b30 !important; color: #d5e0ef !important; border-color: #1f2d46 !important; }
+  body[data-theme="dark"] tbody tr:nth-child(even) td,
+  body[data-theme="dark"] table.editable tbody tr:nth-child(even) td,
+  body[data-theme="dark"] #view-wrap tbody tr:nth-child(even) td:not(.vh) { background: #0d1729 !important; }
+  body[data-theme="dark"] tbody tr:hover td,
+  body[data-theme="dark"] #view-wrap td:hover,
+  body[data-theme="dark"] #view-wrap .doc-table td:hover { background: #162d55 !important; }
+  body[data-theme="dark"] td[contenteditable="true"]:hover { background: #263449 !important; }
+  body[data-theme="dark"] td[contenteditable="true"]:focus,
+  body[data-theme="dark"] table.editable td[contenteditable]:focus,
+  body[data-theme="dark"] #view-wrap.pajak-view td.sheet-editable:focus { background: #35445a !important; color: #eef4ff !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group1 td { background: #5b263f !important; color: #ffe5f0 !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group2 td { background: #174b42 !important; color: #d8ffed !important; }
+  body[data-theme="dark"] #data-table tbody tr.arkas-row-group3 td { background: #5b4b1d !important; color: #fff4c2 !important; }
+  body[data-theme="dark"] #view-wrap tr.hdr-title td { background: #14213a !important; color: #eaf2ff !important; }
+  body[data-theme="dark"] #view-wrap.pajak-view td.sheet-editable { background: #263449 !important; color: #f7d794 !important; }
+
+  /* Inputs, menus, modals, documents and download cards. */
+  body[data-theme="dark"] .filter-select,
+  body[data-theme="dark"] .search-input,
+  body[data-theme="dark"] input:not(.verification-container input),
+  body[data-theme="dark"] select,
+  body[data-theme="dark"] textarea { background: #101b30 !important; border-color: #2a3d5e !important; color: #e5edf9 !important; }
+  body[data-theme="dark"] .filter-select:focus,
+  body[data-theme="dark"] .search-input:focus,
+  body[data-theme="dark"] input:not(.verification-container input):focus,
+  body[data-theme="dark"] select:focus,
+  body[data-theme="dark"] textarea:focus { background: #35445a !important; border-color: #4f83e8 !important; box-shadow: 0 0 0 3px rgba(79,131,232,.18) !important; }
+  body[data-theme="dark"] .account-menu,
+  body[data-theme="dark"] .theme-menu,
+  body[data-theme="dark"] .validation-menu,
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover,
+  body[data-theme="dark"] .period-calendar-picker-menu,
+  body[data-theme="dark"] .history-modal-card { background: linear-gradient(145deg, #14213a, #101b30) !important; border-color: #2a3d5e !important; color: #e5edf9 !important; box-shadow: 0 16px 34px rgba(0,0,0,.38), inset 0 1px 0 rgba(143,177,230,.10) !important; }
+  body[data-theme="dark"] .account-menu-item:hover,
+  body[data-theme="dark"] .account-menu-item[aria-expanded="true"],
+  body[data-theme="dark"] .theme-menu-item:hover,
+  body[data-theme="dark"] .theme-menu-item.active,
+  body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152 !important; }
+  body[data-theme="dark"] .doc-hl { background: #162d55 !important; border-color: #315895 !important; color: #9fc0ff !important; }
+  body[data-theme="dark"] .dl-desc { color: #91a2bd !important; }
+  body[data-theme="dark"] .toast { background: #172640 !important; border-color: #2a3d5e !important; color: #e5edf9 !important; }
+  body[data-theme="dark"] .btn-del { color: #ff7185 !important; }
+  body[data-theme="dark"] :focus-visible { outline: 2px solid #6ea4ff !important; outline-offset: 2px; }
+}
+
+/* ============================================================
+   STEP 7 — ACCOUNT SETTINGS SKIN (CSS ONLY)
+   Keeps the existing account-settings DOM, dimensions and controls.
+   ============================================================ */
+@media screen {
+  body[data-theme="dark"] .account-settings-card,
+  body[data-theme="dark"] .account-settings-section {
+    background: linear-gradient(145deg, #14213a 0%, #101b30 100%) !important;
+    border-color: #2a3d5e !important;
+    color: #eef4ff !important;
+    box-shadow: 0 12px 28px rgba(0,0,0,.30), inset 0 1px 0 rgba(143,177,230,.10), inset 0 -2px 0 rgba(0,0,0,.20) !important;
+  }
+  body[data-theme="dark"] .account-settings-heading h2,
+  body[data-theme="dark"] .account-settings-section-head h3 { color: #f7fbff !important; }
+  body[data-theme="dark"] .account-settings-heading p,
+  body[data-theme="dark"] .account-settings-section-head p { color: #91a2bd !important; }
+  body[data-theme="dark"] .account-settings-icon,
+  body[data-theme="dark"] .account-settings-mini-icon,
+  body[data-theme="dark"] .account-google-icon {
+    background: linear-gradient(145deg, #17376e 0%, #0d2449 100%) !important;
+    border-color: #3d70ba !important;
+    color: #a9d4ff !important;
+    box-shadow: 0 8px 16px rgba(0,0,0,.28), inset 0 1px 0 rgba(183,220,255,.18) !important;
+  }
+  body[data-theme="dark"] .account-field label { color: #d5e0ef !important; }
+  body[data-theme="dark"] .account-password-wrap input {
+    background: #101b30 !important;
+    border-color: #2a3d5e !important;
+    color: #e5edf9 !important;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,.24), 0 2px 6px rgba(0,0,0,.16) !important;
+  }
+  body[data-theme="dark"] .account-password-wrap input::placeholder { color: #7184a1 !important; }
+  body[data-theme="dark"] .account-password-wrap input:focus {
+    background: #35445a !important;
+    border-color: #4f83e8 !important;
+    box-shadow: 0 0 0 3px rgba(79,131,232,.18), inset 0 1px 0 rgba(143,177,230,.08) !important;
+  }
+  body[data-theme="dark"] .account-password-toggle { color: #91a2bd !important; }
+  body[data-theme="dark"] .account-password-toggle:hover { color: #dce9ff !important; background: #1c3152 !important; }
+  body[data-theme="dark"] .account-settings-divider { background: #253653 !important; }
+  body[data-theme="dark"] .account-green-button,
+  body[data-theme="dark"] .account-google-button {
+    box-shadow: 0 5px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.24), inset 0 -2px 0 rgba(0,0,0,.18) !important;
+  }
+  body[data-theme="dark"] .account-green-button:hover,
+  body[data-theme="dark"] .account-google-button:hover { filter: brightness(1.10) saturate(1.05) !important; }
+  body[data-theme="dark"] .account-google-status { background: #123a35 !important; border-color: #28785e !important; color: #8ce3bb !important; }
+  body[data-theme="dark"] .google-glyph { background: #eef4ff !important; }
+  body[data-theme="dark"] .account-password-wrap input::placeholder { color: #7184a1 !important; opacity: 1 !important; }
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill,
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill:hover,
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #e5edf9 !important;
+    caret-color: #e5edf9 !important;
+    -webkit-box-shadow: 0 0 0 1000px #101b30 inset !important;
+    box-shadow: 0 0 0 1000px #101b30 inset !important;
+    border-color: #2a3d5e !important;
+  }
+  body[data-theme="dark"] #admin-account-message {
+    background: #172640 !important;
+    border-color: #2a3d5e !important;
+    color: #d5e0ef !important;
+  }
+  /* Keep supplied artwork in its original colors. No blend/filter: those rules
+     made the numbered assets black on the dark skin. */
+  body[data-theme="dark"] .logo-img,
+  body[data-theme="dark"] .avatar-image,
+  body[data-theme="dark"] .password-icon-asset,
+  body[data-theme="dark"] .numbered-icon {
+    mix-blend-mode: normal !important;
+    filter: none !important;
+  }
+  /* Remove the old blue icon tiles; the supplied artwork is the icon itself. */
+  body[data-theme="dark"] .dl-ico,
+  body[data-theme="dark"] .account-settings-icon,
+  body[data-theme="dark"] .account-settings-mini-icon,
+  body[data-theme="dark"] .account-google-icon {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  body[data-theme="dark"] .dl-ico::before,
+  body[data-theme="dark"] .dl-ico::after { display: none !important; }
+  .password-icon-asset,
+  .numbered-icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .dl-ico .numbered-icon { width: 52px; height: 52px; }
+  .account-settings-icon .numbered-icon { width: 42px; height: 42px; }
+  .account-settings-mini-icon .numbered-icon,
+  .account-google-icon .numbered-icon { width: 34px; height: 34px; }
+}
+
+/* Numbered icon containers: transparent in every theme and interaction state. */
+.dl-ico,
+.dl-ico:hover,
+.dl-ico:focus,
+.dl-ico:focus-within,
+.dl-ico:active,
+.account-settings-icon,
+.account-settings-icon:hover,
+.account-settings-mini-icon,
+.account-settings-mini-icon:hover,
+.account-google-icon,
+.account-google-icon:hover {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.dl-ico::before,
+.dl-ico::after,
+.account-settings-icon::before,
+.account-settings-icon::after,
+.account-settings-mini-icon::before,
+.account-settings-mini-icon::after,
+.account-google-icon::before,
+.account-google-icon::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+/* The topbar controls must never reveal a hover/focus tile around the artwork. */
+.top-actions .icon-btn,
+.top-actions .icon-btn:hover,
+.top-actions .icon-btn:focus,
+.top-actions .icon-btn:focus-visible,
+.top-actions .icon-btn:active,
+.top-actions .avatar-wrap,
+.top-actions .avatar-wrap:hover,
+.top-actions .avatar-wrap:focus,
+.top-actions .avatar-wrap:focus-visible,
+.top-actions .avatar-wrap:active {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.top-actions .icon-btn::before,
+.top-actions .icon-btn::after,
+.top-actions .avatar-wrap::before,
+.top-actions .avatar-wrap::after {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   STEP 7 — GLASS + AMBIENT PASS (CSS ONLY, STAGE 1)
+   Visual material only. Existing geometry, DOM and behavior remain unchanged.
+   ============================================================ */
+@media screen {
+  body[data-theme="dark"] {
+    background:
+      radial-gradient(ellipse at 8% 18%, rgba(53, 123, 255, .20) 0%, transparent 32%),
+      radial-gradient(ellipse at 92% 22%, rgba(112, 46, 196, .18) 0%, transparent 28%),
+      radial-gradient(ellipse at 58% 92%, rgba(18, 126, 96, .15) 0%, transparent 30%),
+      radial-gradient(ellipse at 74% 2%, rgba(172, 128, 48, .12) 0%, transparent 25%),
+      #050d20 !important;
+  }
+  body[data-theme="dark"] .app-shell,
+  body[data-theme="dark"] .main-col,
+  body[data-theme="dark"] .content {
+    background:
+      radial-gradient(ellipse at 12% 10%, rgba(34, 111, 255, .16) 0%, transparent 30%),
+      radial-gradient(ellipse at 88% 18%, rgba(109, 39, 174, .13) 0%, transparent 25%),
+      radial-gradient(ellipse at 52% 96%, rgba(19, 109, 89, .12) 0%, transparent 28%),
+      linear-gradient(180deg, rgba(8, 18, 43, .92), rgba(3, 12, 29, .96)) !important;
+  }
+  body[data-theme="dark"] .topbar {
+    background: linear-gradient(180deg, rgba(25, 48, 91, .78), rgba(7, 20, 47, .72)) !important;
+    border-color: rgba(112, 171, 255, .36) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(135%) !important;
+    backdrop-filter: blur(16px) saturate(135%) !important;
+  }
+  body[data-theme="dark"] .sidebar {
+    background: linear-gradient(180deg, rgba(19, 48, 91, .82), rgba(4, 20, 50, .88)) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(125%) !important;
+    backdrop-filter: blur(14px) saturate(125%) !important;
+  }
+  body[data-theme="dark"] .school-info,
+  body[data-theme="dark"] .sum-card,
+  body[data-theme="dark"] .import-box,
+  body[data-theme="dark"] .table-card,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .stat-box,
+  body[data-theme="dark"] .filter-card,
+  body[data-theme="dark"] .summary-card,
+  body[data-theme="dark"] .settings-meta .sum-card,
+  body[data-theme="dark"] .school-rekap-dashboard,
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel,
+  body[data-theme="dark"] .dl-card,
+  body[data-theme="dark"] .account-settings-card,
+  body[data-theme="dark"] .account-settings-section,
+  body[data-theme="dark"] .account-menu,
+  body[data-theme="dark"] .theme-menu,
+  body[data-theme="dark"] .validation-menu,
+  body[data-theme="dark"] .history-modal-card,
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover {
+    background: linear-gradient(145deg, rgba(30, 55, 98, .70), rgba(8, 23, 52, .72)) !important;
+    border-color: rgba(111, 169, 255, .34) !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(210, 232, 255, .16), inset 0 -2px 0 rgba(0, 0, 0, .22), 0 0 22px rgba(39, 110, 225, .10) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+    backdrop-filter: blur(18px) saturate(135%) !important;
+  }
+  body[data-theme="dark"] .table-toolbar,
+  body[data-theme="dark"] .table-footer {
+    background: linear-gradient(180deg, rgba(28, 56, 104, .72), rgba(8, 25, 57, .76)) !important;
+    border-color: rgba(111, 169, 255, .30) !important;
+    box-shadow: inset 0 1px 0 rgba(210, 232, 255, .12), inset 0 -1px 0 rgba(0, 0, 0, .22) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(125%) !important;
+    backdrop-filter: blur(14px) saturate(125%) !important;
+  }
+  /* Stage 2 depth: layered edge, semantic color, and pressed-state material. */
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .account-settings-section {
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(226, 241, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .26), 0 0 24px rgba(37, 113, 235, .12) !important;
+  }
+  body[data-theme="dark"] .school-metric-card::before,
+  body[data-theme="dark"] .school-chart-panel::before,
+  body[data-theme="dark"] .chart-card::before,
+  body[data-theme="dark"] .doc-sheet::before,
+  body[data-theme="dark"] .account-settings-section::before {
+    background: linear-gradient(90deg, rgba(78, 163, 255, .42), rgba(78, 163, 255, .04) 68%, transparent) !important;
+    opacity: .72 !important;
+  }
+  body[data-theme="dark"] thead th,
+  body[data-theme="dark"] table.editable thead th,
+  body[data-theme="dark"] #view-wrap td.vh,
+  body[data-theme="dark"] #view-wrap .doc-table th {
+    background: linear-gradient(180deg, rgba(82, 139, 255, .94), rgba(5, 48, 172, .96)) !important;
+    box-shadow: inset 0 1px 0 rgba(231, 243, 255, .28), inset 0 -2px 0 rgba(0, 20, 88, .28) !important;
+  }
+  body[data-theme="dark"] tbody td,
+  body[data-theme="dark"] table.editable td,
+  body[data-theme="dark"] #view-wrap td,
+  body[data-theme="dark"] #view-wrap .doc-table td {
+    background: rgba(12, 29, 63, .72) !important;
+    box-shadow: inset 0 1px 0 rgba(142, 190, 255, .035) !important;
+  }
+  body[data-theme="dark"] tbody tr:nth-child(even) td,
+  body[data-theme="dark"] table.editable tbody tr:nth-child(even) td,
+  body[data-theme="dark"] #view-wrap tbody tr:nth-child(even) td:not(.vh) {
+    background: rgba(7, 21, 48, .78) !important;
+  }
+  body[data-theme="dark"] .school-chart-grid-lines i { border-color: rgba(120, 169, 235, .28) !important; }
+  body[data-theme="dark"] .school-chart-panel svg path,
+  body[data-theme="dark"] .school-trend-chart svg path { filter: drop-shadow(0 0 4px rgba(70, 159, 255, .28)); }
+  body[data-theme="dark"] .btn-blue,
+  body[data-theme="dark"] .btn-review-pdf { box-shadow: 0 7px 16px rgba(0, 36, 128, .42), inset 0 1px 0 rgba(239, 248, 255, .34), inset 0 -2px 0 rgba(0, 28, 112, .28) !important; }
+  body[data-theme="dark"] .btn-green { box-shadow: 0 7px 16px rgba(0, 94, 58, .38), inset 0 1px 0 rgba(239, 255, 247, .32), inset 0 -2px 0 rgba(0, 70, 42, .28) !important; }
+  body[data-theme="dark"] .btn-blue:active,
+  body[data-theme="dark"] .btn-green:active,
+  body[data-theme="dark"] .btn-review-pdf:active,
+  body[data-theme="dark"] .btn-viled-file:active,
+  body[data-theme="dark"] .page-btn:active {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .42), inset 0 2px 0 rgba(0, 0, 0, .24) !important;
+  }
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill,
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill:hover,
+  body[data-theme="dark"] .account-password-wrap input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #e5edf9 !important;
+    -webkit-box-shadow: 0 0 0 1000px rgba(12, 29, 63, .96) inset !important;
+    box-shadow: 0 0 0 1000px rgba(12, 29, 63, .96) inset !important;
+    caret-color: #e5edf9 !important;
+  }
+  /* Remove the last light-theme leak from the verification surface/modal. */
+  body[data-theme="dark"] .verification-container,
+  body[data-theme="dark"] .verification-container .verif-col,
+  body[data-theme="dark"] .verification-container .verif-card {
+    background: linear-gradient(145deg, rgba(30, 55, 98, .70), rgba(8, 23, 52, .78)) !important;
+    border-color: rgba(111, 169, 255, .34) !important;
+    color: #e5edf9 !important;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(210, 232, 255, .14), inset 0 -2px 0 rgba(0, 0, 0, .22) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+    backdrop-filter: blur(18px) saturate(135%) !important;
+  }
+  body[data-theme="dark"] .verification-container input,
+  body[data-theme="dark"] .verification-container input[readonly] {
+    background: rgba(12, 29, 63, .86) !important;
+    border-color: #416aa4 !important;
+    color: #e5edf9 !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .30), 0 0 0 1px rgba(111, 169, 255, .08) !important;
+  }
+  body[data-theme="dark"] .verification-container input:focus {
+    background: rgba(25, 55, 102, .92) !important;
+    border-color: #6ea4ff !important;
+    color: #f3f8ff !important;
+    box-shadow: 0 0 0 3px rgba(79, 131, 232, .20), inset 0 1px 0 rgba(210, 232, 255, .12) !important;
+  }
+  body[data-theme="dark"] .verification-container .form-group label,
+  body[data-theme="dark"] .verification-container .verif-section-title,
+  body[data-theme="dark"] .verification-container .verif-data-title { color: #eef4ff !important; }
+  body[data-theme="dark"] .verification-container .verif-section-sub,
+  body[data-theme="dark"] .verification-container .verif-title-block p,
+  body[data-theme="dark"] .verification-container .verif-note-card p { color: #91a2bd !important; }
+  body[data-theme="dark"] .verification-container .info-alert-inline,
+  body[data-theme="dark"] .verification-container .verif-note-card {
+    background: rgba(18, 50, 92, .68) !important;
+    border-color: rgba(111, 169, 255, .30) !important;
+    color: #cfe1fb !important;
+  }
+}
+
+/* Stage 3: colored light remains visible through the glass layers. */
+@media screen {
+  body[data-theme="dark"] .app-shell {
+    background:
+      radial-gradient(ellipse at 6% 34%, rgba(38, 111, 255, .28) 0%, transparent 28%),
+      radial-gradient(ellipse at 96% 32%, rgba(142, 55, 207, .24) 0%, transparent 25%),
+      radial-gradient(ellipse at 42% 96%, rgba(16, 143, 112, .20) 0%, transparent 27%),
+      radial-gradient(ellipse at 70% 0%, rgba(185, 141, 60, .16) 0%, transparent 22%),
+      #050d20 !important;
+  }
+  body[data-theme="dark"] .main-col,
+  body[data-theme="dark"] .content,
+  body[data-theme="dark"] .sidebar {
+    background:
+      radial-gradient(ellipse at 14% 20%, rgba(44, 121, 255, .20) 0%, transparent 26%),
+      radial-gradient(ellipse at 86% 12%, rgba(124, 45, 193, .18) 0%, transparent 22%),
+      radial-gradient(ellipse at 58% 88%, rgba(17, 132, 103, .14) 0%, transparent 24%),
+      linear-gradient(180deg, rgba(6, 16, 39, .78), rgba(2, 10, 26, .84)) !important;
+    background-attachment: fixed !important;
+    background-size: 160% 160% !important;
+  }
+  body[data-theme="dark"] .school-info,
+  body[data-theme="dark"] .sum-card,
+  body[data-theme="dark"] .import-box,
+  body[data-theme="dark"] .table-card,
+  body[data-theme="dark"] .chart-card,
+  body[data-theme="dark"] .doc-sheet,
+  body[data-theme="dark"] .stat-box,
+  body[data-theme="dark"] .filter-card,
+  body[data-theme="dark"] .summary-card,
+  body[data-theme="dark"] .settings-meta .sum-card,
+  body[data-theme="dark"] .school-rekap-dashboard,
+  body[data-theme="dark"] .school-metric-card,
+  body[data-theme="dark"] .school-chart-panel,
+  body[data-theme="dark"] .dl-card,
+  body[data-theme="dark"] .account-settings-card,
+  body[data-theme="dark"] .account-settings-section,
+  body[data-theme="dark"] .account-menu,
+  body[data-theme="dark"] .theme-menu,
+  body[data-theme="dark"] .validation-menu,
+  body[data-theme="dark"] .history-modal-card,
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover {
+    background: linear-gradient(145deg, rgba(31, 62, 111, .56), rgba(7, 24, 57, .58)) !important;
+    border-color: rgba(126, 183, 255, .40) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+    backdrop-filter: blur(22px) saturate(145%) !important;
+    box-shadow: 0 20px 46px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(231, 244, 255, .20), inset 0 -3px 0 rgba(0, 0, 0, .24), 0 0 28px rgba(44, 126, 255, .14) !important;
+  }
+}
+
+
+/* STEP 7 — ADMIN PERIOD POPUP + CALENDAR FINISH (CSS ONLY)
+   Calendar data/logic stay unchanged. Sunday is marked red by grid column;
+   no holiday dates are invented because the DOM exposes no holiday dataset. */
+@media screen {
+  body[data-theme="dark"] .admin-period-button {
+    color: #dbeaff !important;
+    border-color: transparent !important;
+  }
+  body[data-theme="dark"] .admin-period-button:hover,
+  body[data-theme="dark"] .admin-period-button[aria-expanded="true"] {
+    background: rgba(55, 125, 238, .18) !important;
+    color: #ffffff !important;
+  }
+  body[data-theme="dark"] .period-calendar-card,
+  body[data-theme="dark"] .period-calendar-popover {
+    background:
+      radial-gradient(ellipse at 12% 0%, rgba(62, 137, 255, .20), transparent 42%),
+      linear-gradient(145deg, #193d78 0%, #0b234d 58%, #071936 100%) !important;
+    border: 1px solid rgba(112, 177, 255, .52) !important;
+    color: #edf5ff !important;
+    box-shadow: 0 20px 44px rgba(0, 0, 0, .50), inset 0 1px 0 rgba(225, 241, 255, .22), inset 0 -3px 0 rgba(0, 0, 0, .26), 0 0 25px rgba(35, 111, 239, .20) !important;
+  }
+  body[data-theme="dark"] .period-calendar-head,
+  body[data-theme="dark"] .period-calendar-popover-head {
+    border-color: rgba(111, 169, 255, .30) !important;
+  }
+  body[data-theme="dark"] .period-calendar-head h3,
+  body[data-theme="dark"] .period-calendar-picker {
+    color: #f5f9ff !important;
+  }
+  body[data-theme="dark"] .period-calendar-head p,
+  body[data-theme="dark"] .period-calendar-weekdays {
+    color: #a9c2e8 !important;
+  }
+  body[data-theme="dark"] .period-calendar-popover-head button {
+    background: rgba(18, 49, 99, .82) !important;
+    color: #e6f1ff !important;
+    box-shadow: inset 0 1px 0 rgba(206, 231, 255, .16), 0 5px 12px rgba(0, 0, 0, .24) !important;
+  }
+  body[data-theme="dark"] .period-calendar-picker-chevron {
+    color: #9fc4f5 !important;
+  }
+  body[data-theme="dark"] .period-date-field {
+    background: rgba(7, 23, 53, .88) !important;
+    border-color: rgba(106, 163, 241, .46) !important;
+    color: #edf5ff !important;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, .28), 0 0 0 1px rgba(111, 169, 255, .06) !important;
+  }
+  body[data-theme="dark"] .period-date-field label,
+  body[data-theme="dark"] .period-date-manual,
+  body[data-theme="dark"] .period-date-manual::placeholder {
+    color: #c5d8f2 !important;
+  }
+  body[data-theme="dark"] .period-date-trigger img {
+    background: rgba(28, 76, 145, .78) !important;
+    box-shadow: inset 0 1px 0 rgba(220, 240, 255, .18), 0 3px 8px rgba(0, 0, 0, .26) !important;
+  }
+  body[data-theme="dark"] .period-calendar-preview {
+    color: #9bc7ff !important;
+  }
+  body[data-theme="dark"] .period-calendar-picker-menu {
+    background: linear-gradient(145deg, #193d78, #0b234d) !important;
+    border-color: rgba(112, 177, 255, .52) !important;
+    box-shadow: 0 15px 32px rgba(0, 0, 0, .46), inset 0 1px 0 rgba(225, 241, 255, .18) !important;
+  }
+  body[data-theme="dark"] .period-calendar-picker-current-year {
+    background: rgba(46, 101, 186, .34) !important;
+    border-color: rgba(111, 169, 255, .25) !important;
+    color: #f0f6ff !important;
+  }
+  body[data-theme="dark"] .period-calendar-picker-months button,
+  body[data-theme="dark"] .period-calendar-picker-years button {
+    color: #d7e7fb !important;
+  }
+  body[data-theme="dark"] .period-calendar-picker-months button:hover,
+  body[data-theme="dark"] .period-calendar-picker-years button:hover {
+    background: rgba(66, 137, 239, .28) !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button {
+    background: rgba(18, 49, 99, .86) !important;
+    border: 1px solid rgba(106, 163, 241, .18) !important;
+    color: #e6f1ff !important;
+    box-shadow: inset 0 1px 0 rgba(218, 237, 255, .08), 0 3px 8px rgba(0, 0, 0, .20) !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button.muted {
+    background: rgba(8, 27, 59, .54) !important;
+    color: #6684ad !important;
+    border-color: transparent !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button.in-range {
+    background: rgba(47, 111, 211, .52) !important;
+    color: #cfe5ff !important;
+  }
+  /* Sunday = red date; selected endpoint remains blue/white. */
+  body[data-theme="dark"] .period-calendar-grid button:nth-child(7n + 1):not(.selected) {
+    color: #ff7185 !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button:nth-child(7n + 1).muted:not(.selected) {
+    color: #a55466 !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button:nth-child(7n):not(.selected) {
+    color: #93c5fd !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button.selected {
+    color: #ffffff !important;
+    background: linear-gradient(145deg, #4f9bff, #1555d4) !important;
+    border-color: rgba(176, 218, 255, .70) !important;
+  }
+  body[data-theme="dark"] .period-calendar-grid button:hover:not(.selected) {
+    background: rgba(66, 137, 239, .45) !important;
+    border-color: rgba(150, 205, 255, .52) !important;
+  }
+}
+
+
+/* STEP 8 — SCHOOL IDENTITY CARD LAYOUT (REFERENCE MATCH)
+   Visual/layout treatment only; existing data ids and render bindings remain intact. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .82fr) !important;
+    grid-template-areas:
+      "identity location"
+      "address quarter" !important;
+    column-gap: 28px !important;
+    row-gap: 14px !important;
+    align-content: center !important;
+    min-height: 142px !important;
+    padding: 22px 28px !important;
+    background:
+      radial-gradient(ellipse at 8% 8%, rgba(40, 126, 255, .24), transparent 42%),
+      linear-gradient(145deg, #173b78 0%, #0c2859 58%, #081b3d 100%) !important;
+    border: 1px solid rgba(117, 181, 255, .48) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(219, 239, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .22), 0 0 24px rgba(39, 117, 239, .14) !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block { grid-area: identity; align-self: center; margin-left: 118px; min-width: 0; }
+  body[data-theme="dark"] #school-info .si-name-item,
+  body[data-theme="dark"] #school-info .si-npsn-item { margin-left: 0; }
+  body[data-theme="dark"] #school-info .si-name-item { margin-bottom: 10px; }
+  body[data-theme="dark"] #school-info .si-address-item { grid-area: address; margin-left: 118px; }
+  body[data-theme="dark"] #school-info .si-location-item { grid-area: location; }
+  body[data-theme="dark"] #school-info .si-quarter-item { grid-area: quarter; }
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding-left: 20px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-icon {
+    width: 34px !important;
+    height: 34px !important;
+    object-fit: contain !important;
+    flex: 0 0 34px !important;
+    filter: drop-shadow(0 0 8px rgba(42, 136, 255, .34)) !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-copy { min-width: 0; }
+  body[data-theme="dark"] #school-info .si-label,
+  body[data-theme="dark"] #school-info .si-secondary-label {
+    display: block !important;
+    margin-bottom: 4px !important;
+    color: #a8c2e8 !important;
+    font-size: 10px !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    letter-spacing: .045em !important;
+    text-transform: uppercase !important;
+  }
+  body[data-theme="dark"] #school-info .si-item b {
+    display: block !important;
+    color: #f4f8ff !important;
+    font-size: 14px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+  }
+  body[data-theme="dark"] #school-info .si-name-item b {
+    color: #f8fbff !important;
+    font-size: 17px !important;
+    line-height: 1.18 !important;
+    letter-spacing: .01em !important;
+    text-transform: uppercase !important;
+  }
+  body[data-theme="dark"] #school-info .si-npsn-item b {
+    color: #cde2ff !important;
+    font-size: 13px !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-item {
+    gap: 5px !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-item > b,
+  body[data-theme="dark"] #school-info .si-secondary-value b {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #d9e9ff !important;
+  }
+  body[data-theme="dark"] #school-info .si-secondary-value {
+    display: block !important;
+    margin-top: 8px !important;
+  }
+  body[data-theme="dark"] #school-info .si-secondary-label {
+    display: inline-block !important;
+    margin-right: 8px !important;
+    margin-bottom: 0 !important;
+    font-size: 9px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: "identity" "address" "location" "quarter" !important;
+    gap: 14px !important;
+    min-height: 0 !important;
+    padding: 18px !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-item { margin-left: 0 !important; }
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item { padding-left: 0 !important; border-left: 0 !important; }
+}
+
+
+/* STEP 8 CORRECTION — preserve existing card dimensions; text placement only. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    min-height: 0 !important;
+    padding: 18px 20px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-areas: none !important;
+    column-gap: 26px !important;
+    row-gap: 12px !important;
+    align-content: initial !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-item,
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item {
+    grid-area: auto !important;
+    margin-left: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block {
+    display: contents !important;
+  }
+  body[data-theme="dark"] #school-info .si-name-item { grid-column: 1; grid-row: 1; margin-bottom: 0 !important; }
+  body[data-theme="dark"] #school-info .si-npsn-item { grid-column: 1; grid-row: 2; }
+  body[data-theme="dark"] #school-info .si-address-item { grid-column: 1; grid-row: 3; }
+  body[data-theme="dark"] #school-info .si-location-item { grid-column: 2; grid-row: 1 / span 2; }
+  body[data-theme="dark"] #school-info .si-quarter-item { grid-column: 2; grid-row: 3; }
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item {
+    padding-left: 14px !important;
+  }
+  body[data-theme="dark"] #school-info .si-name-item b { font-size: 14px !important; }
+  body[data-theme="dark"] #school-info .si-npsn-item b,
+  body[data-theme="dark"] #school-info .si-address-item > b,
+  body[data-theme="dark"] #school-info .si-secondary-value b { font-size: 12px !important; }
+  body[data-theme="dark"] #school-info .si-label,
+  body[data-theme="dark"] #school-info .si-secondary-label { font-size: 9px !important; }
+  body[data-theme="dark"] #school-info .si-meta-icon { width: 34px !important; height: 34px !important; flex-basis: 34px !important; }
+  body[data-theme="dark"] #school-info .si-location-item b,
+  body[data-theme="dark"] #school-info .si-quarter-item b { font-size: 13px !important; }
+  body[data-theme="dark"] #school-info .si-address-item .si-secondary-value { margin-top: 5px !important; }
+  /* Match the reference: do not show fields absent from the reference card. */
+  body[data-theme="dark"] #school-info .si-address-item > .si-label { display: block !important; }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-areas: none !important;
+    row-gap: 10px !important;
+  }
+  body[data-theme="dark"] #school-info .si-name-item,
+  body[data-theme="dark"] #school-info .si-npsn-item,
+  body[data-theme="dark"] #school-info .si-address-item,
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+}
+
+
+/* STEP 8 FINAL TEXT LAYOUT — preserve card size, change placement only. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 12px 26px !important;
+    padding: 18px 20px !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+  }
+  body[data-theme="dark"] #school-info .si-left-column,
+  body[data-theme="dark"] #school-info .si-right-column {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  body[data-theme="dark"] #school-info .si-left-column { gap: 8px !important; }
+  body[data-theme="dark"] #school-info .si-right-column {
+    gap: 10px !important;
+    padding-left: 18px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+    justify-content: space-between !important;
+  }
+  body[data-theme="dark"] #school-info .si-item { min-width: 0 !important; margin: 0 !important; }
+  body[data-theme="dark"] #school-info .si-location-item,
+  body[data-theme="dark"] #school-info .si-quarter-item {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding-left: 0 !important;
+    border-left: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-icon {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-copy { min-width: 0 !important; }
+  body[data-theme="dark"] #school-info .si-label {
+    display: block !important;
+    margin-bottom: 3px !important;
+    color: #a8c2e8 !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    font-weight: 700 !important;
+    letter-spacing: .04em !important;
+    text-transform: uppercase !important;
+  }
+  body[data-theme="dark"] #school-info .si-item b {
+    display: block !important;
+    color: #f1f6ff !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+    overflow-wrap: anywhere !important;
+  }
+  body[data-theme="dark"] #school-info .si-name-item b {
+    color: #f8fbff !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+  }
+  body[data-theme="dark"] #school-info .si-npsn-item b { font-size: 12px !important; }
+  body[data-theme="dark"] #school-info .si-location-item b,
+  body[data-theme="dark"] #school-info .si-quarter-item b { font-size: 13px !important; }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+  body[data-theme="dark"] #school-info .si-right-column {
+    padding-left: 0 !important;
+    padding-top: 12px !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+
+
+/* STEP 8 REFERENCE CLEANUP — same compact card footprint, reference text only. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(210px, .9fr) minmax(0, 1fr) minmax(245px, .95fr) !important;
+    grid-template-rows: 1fr !important;
+    gap: 0 22px !important;
+    padding: 18px 20px !important;
+    min-height: 0 !important;
+    align-items: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-block,
+  body[data-theme="dark"] #school-info .si-meta-block { min-width: 0 !important; }
+  body[data-theme="dark"] #school-info .si-identity-block {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block > b {
+    color: #f8fbff !important;
+    font-size: 15px !important;
+    line-height: 1.15 !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+  }
+  body[data-theme="dark"] #school-info .si-npsn-inline {
+    color: #a9c7ef !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    font-weight: 600 !important;
+  }
+  body[data-theme="dark"] #school-info .si-npsn-inline b {
+    color: #d9e9ff !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-block {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+    padding-left: 18px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-block b {
+    color: #d9e9ff !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 11px !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    min-width: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-icon {
+    width: 34px !important;
+    height: 34px !important;
+    flex: 0 0 34px !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-copy { min-width: 0 !important; }
+  body[data-theme="dark"] #school-info .si-meta-label {
+    display: block !important;
+    margin-bottom: 3px !important;
+    color: #a8c2e8 !important;
+    font-size: 9px !important;
+    line-height: 1.1 !important;
+    font-weight: 700 !important;
+    letter-spacing: .04em !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-copy b {
+    display: block !important;
+    color: #f1f6ff !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    font-weight: 700 !important;
+  }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto !important;
+    gap: 12px !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-block {
+    padding-left: 0 !important;
+    padding-top: 10px !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+
+
+/* STEP 8 PHOTO ASSET — school image matches the reference card's left slot. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 176px minmax(210px, .9fr) minmax(245px, .95fr) !important;
+    column-gap: 18px !important;
+    align-items: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 176px !important;
+    height: 126px !important;
+    display: block !important;
+    object-fit: cover !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(125, 190, 255, .56) !important;
+    box-shadow: 0 7px 16px rgba(0, 0, 0, .32), inset 0 1px 0 rgba(235, 247, 255, .24), 0 0 16px rgba(43, 128, 255, .16) !important;
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block { grid-column: 2 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-address-block { grid-column: 2 !important; grid-row: 1 !important; align-self: end !important; margin-top: 72px !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 3 !important; grid-row: 1 !important; }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 1fr !important;
+    row-gap: 12px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image,
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+    margin-top: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image { width: 100% !important; max-width: 176px !important; height: 108px !important; }
+}
+
+
+/* PHOTO WIDTH ADJUSTMENT — use the supplied horizontal school artwork without a narrow slot. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 220px minmax(150px, 1fr) minmax(220px, .95fr) !important;
+    column-gap: 16px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 220px !important;
+    height: 126px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    max-width: none !important;
+    height: 126px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+}
+
+
+/* PHOTO + TEXT ALIGNMENT FIX — horizontal artwork with one aligned content column. */
+@media screen {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 220px minmax(240px, 1fr) minmax(220px, .95fr) !important;
+    column-gap: 16px !important;
+    align-items: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 220px !important;
+    height: 126px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    align-self: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    align-self: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-block {
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block { gap: 6px !important; }
+  body[data-theme="dark"] #school-info .si-address-block { gap: 5px !important; }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    min-width: 0 !important;
+    align-self: center !important;
+  }
+}
+@media (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 1fr !important;
+    row-gap: 12px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    height: 126px !important;
+    max-width: none !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 1 !important;
+  }
+}
+
+
+/* STEP 8 RESPONSIVE FINAL — fluid horizontal image and gradual card reflow. */
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(280px, 1.08fr) minmax(250px, .95fr) minmax(230px, .86fr) !important;
+    column-gap: 18px !important;
+    align-items: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    height: 126px !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { gap: 14px !important; }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(210px, 1fr) minmax(200px, 1fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 16px !important;
+    row-gap: 12px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: 100% !important;
+    height: 126px !important;
+    max-width: none !important;
+    object-fit: cover !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    gap: 10px !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    align-items: stretch !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image,
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    max-width: none !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    height: clamp(110px, 35vw, 150px) !important;
+    object-fit: cover !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { gap: 10px !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { gap: 10px !important; }
+}
+
+
+/* STEP 8 LAST OVERRIDE — proportional image width and stable gradual reflow. */
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .84fr) minmax(0, .92fr) !important;
+    column-gap: 14px !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 112px !important;
+    max-width: none !important;
+    object-fit: fill !important;
+    object-position: center !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    gap: 12px !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr) !important;
+    grid-template-rows: auto auto !important;
+    column-gap: 14px !important;
+    row-gap: 10px !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 112px !important;
+    max-width: none !important;
+    object-fit: fill !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 2 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    width: 100% !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    height: clamp(110px, 30vw, 145px) !important;
+    max-width: none !important;
+    object-fit: fill !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+
+/* STEP 8 ALIGNMENT FINAL — image fills card height; all text columns share one baseline system. */
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(250px, 1.30fr) minmax(185px, .88fr) minmax(205px, .92fr) !important;
+    grid-template-rows: 1fr !important;
+    gap: 0 18px !important;
+    padding: 12px 14px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    align-self: stretch !important;
+    object-fit: fill !important;
+    object-position: center !important;
+    border-radius: 10px !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: stretch !important;
+    gap: 13px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-identity-block,
+  body[data-theme="dark"] #school-info .si-address-block {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 16px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-left: 16px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(220px, 1.12fr) minmax(190px, .88fr) !important;
+    grid-template-rows: 1fr 1fr !important;
+    gap: 8px 16px !important;
+    padding: 12px 14px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    align-self: stretch !important;
+    object-fit: fill !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-address-block,
+  body[data-theme="dark"] #school-info .si-identity-block { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 8px 0 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    width: 100% !important;
+    height: clamp(110px, 32vw, 145px) !important;
+    max-width: none !important;
+    object-fit: fill !important;
+    margin: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { gap: 9px !important; }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    padding: 10px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+
+
+/* STEP 8 INTERMEDIATE BREAKPOINT FIX — give identity card full width before compact reflow. */
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] .top-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  body[data-theme="dark"] .top-row .school-info,
+  body[data-theme="dark"] .top-row .summary-col {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body[data-theme="dark"] .top-row .summary-col {
+    grid-column: 1 !important;
+  }
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(250px, 1.25fr) minmax(190px, .9fr) minmax(215px, .95fr) !important;
+    grid-template-rows: 1fr !important;
+    min-height: 150px !important;
+    height: 150px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: fill !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+  }
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    grid-template-columns: 1fr !important;
+    border-left: 1px solid rgba(124,181,255,.30) !important;
+    border-top: 0 !important;
+    padding: 0 0 0 14px !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="dark"] .top-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  body[data-theme="dark"] .top-row .school-info,
+  body[data-theme="dark"] .top-row .summary-col {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  body[data-theme="dark"] #school-info {
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+
+/* STEP 8 LIGHT-THEME PARITY — geometry must not depend on the color theme. */
+@media screen and (min-width: 1101px) {
+  #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .84fr) minmax(0, .92fr) !important;
+    grid-template-rows: 1fr !important;
+    gap: 0 14px !important;
+    padding: 12px 14px !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+  #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    align-self: stretch !important;
+  }
+  #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  #school-info .si-identity-block,
+  #school-info .si-address-block {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  #school-info .si-meta-block {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 14px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding-left: 14px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  .top-row {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: stretch !important;
+  }
+  .top-row .school-info,
+  .top-row .summary-col {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .top-row .summary-col { grid-column: 1 !important; }
+  #school-info {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr) !important;
+    grid-template-rows: 1fr 1fr !important;
+    gap: 8px 14px !important;
+    height: 150px !important;
+    min-height: 150px !important;
+    padding: 12px 14px !important;
+    overflow: hidden !important;
+  }
+  #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    object-fit: cover !important;
+  }
+  #school-info .si-content-block { grid-column: 2 !important; grid-row: 1 !important; min-width: 0 !important; }
+  #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    min-width: 0 !important;
+    padding: 8px 0 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  .top-row {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+  .top-row .school-info,
+  .top-row .summary-col {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 14px !important;
+    overflow: hidden !important;
+  }
+  #school-info .si-school-image {
+    display: block !important;
+    width: 100% !important;
+    height: clamp(110px, 32vw, 145px) !important;
+    max-width: none !important;
+    object-fit: cover !important;
+  }
+  #school-info .si-content-block,
+  #school-info .si-meta-block {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+  #school-info .si-meta-block {
+    padding: 10px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+
+
+/* STEP 8 GEOMETRY RESET — prevent intrinsic image dimensions from sizing the card. */
+@media screen and (min-width: 1101px) {
+  #school-info {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.24fr) minmax(0, .84fr) minmax(0, .92fr) !important;
+    grid-template-rows: 146px !important;
+    width: 100% !important;
+    height: 170px !important;
+    min-height: 170px !important;
+    max-height: 170px !important;
+    padding: 12px 14px !important;
+    gap: 0 14px !important;
+    overflow: hidden !important;
+    align-items: stretch !important;
+  }
+  #school-info > *,
+  #school-info .si-content-block,
+  #school-info .si-meta-block,
+  #school-info .si-identity-block,
+  #school-info .si-address-block {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-height: 146px !important;
+  }
+  #school-info .si-school-image {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    height: 146px !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+  }
+  #school-info .si-content-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    overflow: hidden !important;
+  }
+  #school-info .si-meta-block {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  .top-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .top-row .school-info,
+  .top-row .summary-col { width: 100% !important; min-width: 0 !important; }
+  #school-info {
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr) !important;
+    grid-template-rows: 126px !important;
+    width: 100% !important;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    padding: 12px 14px !important;
+    gap: 0 14px !important;
+    overflow: hidden !important;
+  }
+  #school-info > * { min-width: 0 !important; min-height: 0 !important; max-height: 126px !important; }
+  #school-info .si-school-image { grid-column: 1 !important; grid-row: 1 !important; width: 100% !important; height: 126px !important; object-fit: cover !important; }
+  #school-info .si-content-block { grid-column: 2 !important; grid-row: 1 !important; min-width: 0 !important; overflow: hidden !important; }
+  #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; align-self: end !important; min-width: 0 !important; overflow: hidden !important; }
+}
+@media screen and (max-width: 760px) {
+  .top-row { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+  .top-row .school-info,
+  .top-row .summary-col { width: 100% !important; min-width: 0 !important; }
+  #school-info {
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 14px !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+  #school-info > * { min-width: 0 !important; max-width: 100% !important; }
+  #school-info .si-school-image { width: 100% !important; height: 126px !important; max-width: 100% !important; object-fit: cover !important; }
+  #school-info .si-content-block,
+  #school-info .si-meta-block { width: 100% !important; min-width: 0 !important; max-height: none !important; overflow: visible !important; }
+}
+
+
+/* STEP 8 TABLET FINAL — keep image, text, and metadata in separate cells. */
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  #school-info {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, .92fr) minmax(0, .92fr) !important;
+    grid-template-rows: 126px !important;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    gap: 0 12px !important;
+  }
+  #school-info .si-school-image { grid-column: 1 !important; grid-row: 1 !important; }
+  #school-info .si-content-block { grid-column: 2 !important; grid-row: 1 !important; align-self: stretch !important; }
+  #school-info .si-meta-block {
+    grid-column: 3 !important;
+    grid-row: 1 !important;
+    align-self: stretch !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 0 0 10px !important;
+    border-left: 1px solid rgba(124, 181, 255, .30) !important;
+    border-top: 0 !important;
+  }
+}
+
+
+/* STEP 8 CLEAN UNIVERSAL CARD — final theme-independent geometry. */
+#school-info {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 170px !important;
+  min-height: 170px !important;
+  max-height: 170px !important;
+  display: grid !important;
+  grid-template-columns: minmax(280px, 1.18fr) minmax(260px, 1fr) minmax(220px, .82fr) !important;
+  grid-template-rows: 146px !important;
+  gap: 0 18px !important;
+  padding: 12px 14px !important;
+  align-items: stretch !important;
+  overflow: hidden !important;
+}
+#school-info > *,
+#school-info .si-content-block,
+#school-info .si-identity-block,
+#school-info .si-address-block,
+#school-info .si-meta-block {
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 146px !important;
+  box-sizing: border-box !important;
+}
+#school-info .si-school-image {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 146px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  align-self: stretch !important;
+}
+#school-info .si-content-block {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+#school-info .si-identity-block,
+#school-info .si-address-block {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  min-width: 0 !important;
+}
+#school-info .si-meta-block {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 14px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 0 16px !important;
+  border-left: 1px solid rgba(124, 181, 255, .30) !important;
+  border-top: 0 !important;
+  overflow: hidden !important;
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  .top-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+  .top-row .school-info,
+  .top-row .summary-col { width: 100% !important; min-width: 0 !important; }
+  #school-info {
+    grid-template-columns: minmax(250px, 1.18fr) minmax(220px, .92fr) minmax(210px, .90fr) !important;
+    grid-template-rows: 126px !important;
+    height: 150px !important;
+    min-height: 150px !important;
+    max-height: 150px !important;
+    gap: 0 14px !important;
+    padding: 12px 14px !important;
+  }
+  #school-info > * { max-height: 126px !important; }
+  #school-info .si-school-image { height: 126px !important; }
+  #school-info .si-meta-block { padding-left: 12px !important; gap: 9px !important; }
+}
+@media screen and (max-width: 760px) {
+  .top-row { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+  .top-row .school-info,
+  .top-row .summary-col { width: 100% !important; min-width: 0 !important; }
+  #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    overflow: hidden !important;
+  }
+  #school-info > * { width: 100% !important; max-height: none !important; }
+  #school-info .si-school-image { height: 126px !important; object-fit: cover !important; }
+  #school-info .si-content-block,
+  #school-info .si-meta-block { max-height: none !important; overflow: visible !important; }
+  #school-info .si-meta-block { padding: 10px 0 0 !important; border-left: 0 !important; border-top: 1px solid rgba(124, 181, 255, .30) !important; }
+}
+
+
+/* STEP 8 LIGHT CONTENT ALIGNMENT — light theme only; dark theme remains unchanged. */
+body[data-theme="light"] #school-info .si-content-block,
+body[data-theme="light"] #school-info .si-meta-block {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+body[data-theme="light"] #school-info .si-content-block {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+body[data-theme="light"] #school-info .si-identity-block,
+body[data-theme="light"] #school-info .si-address-block {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 5px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  line-height: 1.2 !important;
+}
+body[data-theme="light"] #school-info .si-identity-block > b,
+body[data-theme="light"] #school-info .si-npsn-inline,
+body[data-theme="light"] #school-info .si-address-block > b {
+  display: block !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+body[data-theme="light"] #school-info .si-identity-block > b {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  line-height: 1.15 !important;
+}
+body[data-theme="light"] #school-info .si-npsn-inline {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+}
+body[data-theme="light"] #school-info .si-npsn-inline b {
+  font-size: inherit !important;
+  font-weight: 700 !important;
+}
+body[data-theme="light"] #school-info .si-address-block > b {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+body[data-theme="light"] #school-info .si-meta-block {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 0 16px !important;
+  border-left: 1px solid rgba(67, 104, 158, .30) !important;
+  border-top: 0 !important;
+  overflow: hidden !important;
+}
+body[data-theme="light"] #school-info .si-meta-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+body[data-theme="light"] #school-info .si-meta-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  object-fit: contain !important;
+}
+body[data-theme="light"] #school-info .si-meta-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+body[data-theme="light"] #school-info .si-meta-label,
+body[data-theme="light"] #school-info .si-meta-copy b {
+  display: block !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+body[data-theme="light"] #school-info .si-meta-label {
+  font-size: 9px !important;
+  line-height: 1.1 !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em !important;
+}
+body[data-theme="light"] #school-info .si-meta-copy b {
+  font-size: 13px !important;
+  line-height: 1.2 !important;
+  font-weight: 700 !important;
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="light"] #school-info .si-meta-block {
+    padding: 10px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(67, 104, 158, .30) !important;
+  }
+}
+
+/* FINAL SCHOOL CARD PARITY — same image size in both themes, no image border, supplied inline icons. */
+#school-info .si-school-image {
+  width: 100% !important;
+  height: 146px !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#school-info .si-name-line,
+#school-info .si-address-line {
+  display: flex !important;
+  align-items: center !important;
+  min-width: 0 !important;
+}
+#school-info .si-name-line { gap: 7px !important; }
+#school-info .si-address-line { gap: 8px !important; }
+#school-info .si-inline-icon {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  flex: 0 0 24px !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#school-info .si-address-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+#school-info .si-name-line > b,
+#school-info .si-address-copy > b { min-width: 0 !important; }
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  #school-info .si-school-image { height: 126px !important; }
+}
+@media screen and (max-width: 760px) {
+  #school-info .si-school-image { height: 126px !important; }
+}
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(280px, 1.18fr) minmax(260px, 1fr) minmax(220px, .82fr) !important;
+    grid-template-rows: 146px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    height: 146px !important;
+    object-fit: cover !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, .92fr) minmax(0, .92fr) !important;
+    grid-template-rows: 126px !important;
+  }
+  body[data-theme="dark"] #school-info .si-school-image {
+    height: 126px !important;
+    object-fit: cover !important;
+  }
+}
+body[data-theme="dark"] #school-info .si-school-image {
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* FINAL TEXT-ONLY SCHOOL CARD — remove school artwork slot and move all text left. */
+#school-info {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .82fr) !important;
+  grid-template-rows: 146px !important;
+  gap: 0 18px !important;
+}
+#school-info .si-content-block {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  justify-content: center !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#school-info .si-meta-block {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+#school-info .si-inline-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+}
+#school-info .si-address-line {
+  align-items: center !important;
+  gap: 10px !important;
+}
+#school-info .si-address-copy {
+  gap: 5px !important;
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  #school-info {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, .90fr) !important;
+    grid-template-rows: 126px !important;
+  }
+  #school-info .si-content-block,
+  #school-info .si-meta-block {
+    grid-row: 1 !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  #school-info .si-content-block,
+  #school-info .si-meta-block {
+    width: 100% !important;
+    max-height: none !important;
+  }
+  #school-info .si-meta-block {
+    padding: 10px 0 0 !important;
+    border-left: 0 !important;
+    border-top: 1px solid rgba(124, 181, 255, .30) !important;
+  }
+}
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1fr) minmax(220px, .82fr) !important;
+    grid-template-rows: 146px !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 1fr) minmax(210px, .90fr) !important;
+    grid-template-rows: 126px !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; }
+}
+@media screen and (max-width: 760px) {
+  body[data-theme="dark"] #school-info {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    max-height: none !important;
+    grid-column: auto !important;
+    grid-row: auto !important;
+  }
+}
+
+/* FINAL LEFT-ALIGNED TEXT CARD — metadata stays with the text; right column remains open. */
+#school-info .si-content-block {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#school-info .si-name-line,
+#school-info .si-address-line {
+  align-items: center !important;
+  gap: 10px !important;
+}
+#school-info .si-name-copy,
+#school-info .si-address-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+#school-info .si-inline-icon,
+#school-info .si-meta-icon,
+body[data-theme="dark"] #school-info .si-inline-icon,
+body[data-theme="dark"] #school-info .si-meta-icon,
+body[data-theme="light"] #school-info .si-inline-icon,
+body[data-theme="light"] #school-info .si-meta-icon {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  align-self: center !important;
+  object-fit: contain !important;
+}
+#school-info .si-meta-block {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+body[data-theme="dark"] #school-info .si-meta-block {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+@media screen and (min-width: 1101px) {
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+}
+@media screen and (max-width: 760px) {
+  #school-info .si-content-block {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    max-height: none !important;
+  }
+  #school-info .si-meta-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    width: 100% !important;
+    max-height: none !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+}
+
+/* FINAL POSITION ONLY — keep the original two text groups, shift both left, leave the right slot empty. */
+@media screen and (min-width: 1101px) {
+  #school-info {
+    grid-template-columns: 210px 250px minmax(0, 1fr) !important;
+    grid-template-rows: 146px !important;
+    gap: 0 16px !important;
+  }
+  #school-info .si-content-block {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 12px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  #school-info {
+    grid-template-columns: minmax(0, 260px) minmax(230px, 260px) minmax(0, 1fr) !important;
+    grid-template-rows: 126px !important;
+    gap: 0 18px !important;
+  }
+  #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; }
+  #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; }
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; }
+}
+
+/* FINAL THEME-PARITY PLACEMENT — same geometry in light and dark; address stays two lines. */
+@media screen and (min-width: 1101px) {
+  #school-info,
+  body[data-theme="light"] #school-info,
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: 240px 260px minmax(0, 1fr) !important;
+    grid-template-rows: 146px !important;
+    column-gap: 20px !important;
+    row-gap: 0 !important;
+    align-items: center !important;
+  }
+  #school-info .si-content-block,
+  body[data-theme="light"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-content-block {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    width: 240px !important;
+    max-width: 240px !important;
+    min-width: 240px !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 12px !important;
+  }
+  #school-info .si-meta-block,
+  body[data-theme="light"] #school-info .si-meta-block,
+  body[data-theme="dark"] #school-info .si-meta-block {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    width: 260px !important;
+    max-width: 260px !important;
+    min-width: 260px !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    padding: 0 !important;
+    border: 0 !important;
+  }
+  #school-info .si-name-line,
+  #school-info .si-address-line {
+    width: 100% !important;
+    min-width: 0 !important;
+    gap: 10px !important;
+  }
+  #school-info .si-name-copy,
+  #school-info .si-address-copy {
+    min-width: 0 !important;
+    max-width: 196px !important;
+    overflow: visible !important;
+  }
+  #school-info .si-address-copy > b:last-child {
+    display: block !important;
+    max-width: 178px !important;
+    white-space: normal !important;
+    overflow-wrap: normal !important;
+  }
+}
+@media screen and (min-width: 761px) and (max-width: 1100px) {
+  #school-info,
+  body[data-theme="light"] #school-info,
+  body[data-theme="dark"] #school-info {
+    grid-template-columns: minmax(0, 260px) minmax(230px, 260px) minmax(0, 1fr) !important;
+    column-gap: 18px !important;
+    row-gap: 0 !important;
+  }
+  #school-info .si-content-block,
+  body[data-theme="light"] #school-info .si-content-block,
+  body[data-theme="dark"] #school-info .si-content-block { grid-column: 1 !important; grid-row: 1 !important; width: 260px !important; max-width: 260px !important; min-width: 260px !important; overflow: visible !important; }
+  #school-info .si-meta-block,
+  body[data-theme="light"] #school-info .si-meta-block,
+  body[data-theme="dark"] #school-info .si-meta-block { grid-column: 2 !important; grid-row: 1 !important; width: 260px !important; max-width: 260px !important; min-width: 260px !important; overflow: visible !important; padding: 0 !important; border: 0 !important; }
+}
+
+/* FINAL ADDRESS PARITY — light and dark use the same two-line, no-midword-wrap text. */
+#school-info .si-content-block,
+body[data-theme="light"] #school-info .si-content-block,
+body[data-theme="dark"] #school-info .si-content-block {
+  flex: 0 0 240px !important;
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+  overflow: visible !important;
+}
+#school-info .si-address-line,
+body[data-theme="light"] #school-info .si-address-line,
+body[data-theme="dark"] #school-info .si-address-line {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  width: 240px !important;
+  min-width: 240px !important;
+  max-width: 240px !important;
+}
+#school-info .si-address-copy,
+body[data-theme="light"] #school-info .si-address-copy,
+body[data-theme="dark"] #school-info .si-address-copy {
+  display: flex !important;
+  flex: 0 0 196px !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  width: 196px !important;
+  min-width: 196px !important;
+  max-width: 196px !important;
+  overflow: visible !important;
+}
+#school-info .si-address-copy > b,
+body[data-theme="light"] #school-info .si-address-copy > b,
+body[data-theme="dark"] #school-info .si-address-copy > b {
+  display: block !important;
+  width: 196px !important;
+  max-width: 196px !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  font-weight: 600 !important;
+}
+#school-info .si-name-copy,
+body[data-theme="light"] #school-info .si-name-copy,
+body[data-theme="dark"] #school-info .si-name-copy {
+  min-width: 196px !important;
+  max-width: 196px !important;
 }
