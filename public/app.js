@@ -43,7 +43,10 @@
     historyGroupId: null,
     historyGroupPayload: null,
     selectedHistoryNpsn: null,
-    selectedHistorySchoolName: null
+    selectedHistorySchoolName: null,
+    notifications: [],
+    pdfReviewUrl: null,
+    pdfReviewFilename: null
   };
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
@@ -55,6 +58,7 @@
     return STORAGE_KEY + ':' + scope;
   }
   const THEME_KEY = 'bosp-theme';
+  const NOTIFICATION_KEY = 'bosp-notifications-v1';
   let restoreNotice = false;
   let syncTimer = null;
   let themeMediaQuery = null;
@@ -395,6 +399,7 @@
       if (!res.ok) throw new Error(data.error || 'Sinkronisasi gagal');
       state.regionalStaged = [];
       persistWorkbook();
+      addNotification(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan', state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Dataset regional sudah berstatus tervalidasi.' : 'Data terbaru sudah dikirim ke server.', 'success');
       toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan ke server');
       return data;
     } catch (e) {
@@ -505,6 +510,7 @@
       if (hadEmptyState && (dbBku.length || dbBhp.length || dbArkas.length)) {
         persistWorkbook();
         restoreNotice = true;
+        addNotification('Data tersinkron dipulihkan', 'Dataset tersimpan berhasil dimuat kembali dari server.', 'success');
       }
       return dbBku.length > 0 || dbBhp.length > 0 || dbArkas.length > 0;
     } catch (_) {
@@ -622,6 +628,76 @@
     return info.valid ? info.rangeLabel : null;
   }
   let toastTimer = null;
+  let pdfObjectUrl = null;
+  function notificationScopeKey() { return storageKeyFor(state.currentUser || null) + ':' + NOTIFICATION_KEY; }
+  function loadNotifications() {
+    try { const saved = JSON.parse(localStorage.getItem(notificationScopeKey()) || '[]'); state.notifications = Array.isArray(saved) ? saved.slice(0, 30) : []; } catch (_) { state.notifications = []; }
+    renderNotifications();
+  }
+  function addNotification(title, detail, type = 'info') {
+    const item = { id: Date.now() + '-' + Math.random().toString(36).slice(2), title, detail, type, at: new Date().toISOString(), read: false };
+    state.notifications = [item, ...(state.notifications || [])].slice(0, 30);
+    try { localStorage.setItem(notificationScopeKey(), JSON.stringify(state.notifications)); } catch (_) { /* storage optional */ }
+    renderNotifications();
+  }
+  function renderNotifications() {
+    const list = $('#notification-list'); const badge = $('#notification-badge');
+    if (!list) return;
+    const items = Array.isArray(state.notifications) ? state.notifications : [];
+    const unread = items.filter(item => !item.read).length;
+    if (badge) { badge.textContent = String(unread); badge.classList.toggle('hidden', unread === 0); }
+    list.innerHTML = items.length ? items.map(item => `<div class="notification-item ${item.read ? 'read' : ''}"><span class="notification-dot ${item.type}"></span><div><b>${esc(item.title)}</b><p>${esc(item.detail)}</p><small>${esc(new Date(item.at).toLocaleString('id-ID'))}</small></div></div>`).join('') : '<div class="notification-empty">Belum ada notifikasi.</div>';
+  }
+  function markNotificationsRead() {
+    (state.notifications || []).forEach(item => { item.read = true; });
+    try { localStorage.setItem(notificationScopeKey(), JSON.stringify(state.notifications || [])); } catch (_) { /* storage optional */ }
+    renderNotifications();
+  }
+  function closePdfReview() {
+    const modal = $('#pdf-review-modal');
+    modal?.classList.add('hidden');
+    const frame = $('#pdf-review-frame');
+    if (frame) frame.removeAttribute('src');
+    if (pdfObjectUrl) { URL.revokeObjectURL(pdfObjectUrl); pdfObjectUrl = null; }
+  }
+  async function openPdfReview() {
+    const filename = state.pdfReviewFilename || state.files[state.current] || state.files.bku || state.files.bhp || state.arkasFile;
+    if (!filename) return toast('Belum ada PDF yang dapat direview.', true);
+    const cleanFilename = String(filename).split(',')[0].trim();
+    let url = state.pdfReviewUrl;
+    if (!url) url = '/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString();
+    const frame = $('#pdf-review-frame');
+    const source = $('#pdf-review-source');
+    if (!frame) return toast('Viewer PDF belum tersedia.', true);
+    try {
+      const probe = await fetch(url, { method: 'GET', credentials: 'same-origin' });
+      const type = probe.headers.get('content-type') || '';
+      if (!probe.ok || !type.includes('application/pdf')) {
+        let detail = 'File PDF tidak dapat dibuka.';
+        try { const body = await probe.json(); detail = body.error || detail; } catch (_) { /* non-JSON response */ }
+        addNotification('Review PDF gagal dibuka', detail, 'warning');
+        return toast(detail, true);
+      }
+      const pdfBlob = await probe.blob();
+      if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
+      pdfObjectUrl = URL.createObjectURL(pdfBlob);
+      frame.removeAttribute('src');
+      frame.src = pdfObjectUrl;
+      if (source) source.textContent = 'Sumber: ' + cleanFilename;
+      $('#pdf-review-modal')?.classList.remove('hidden');
+    } catch (_) {
+      const detail = 'Server Review PDF tidak dapat dihubungi. Jalankan ulang server aplikasi.';
+      addNotification('Review PDF gagal dibuka', detail, 'warning');
+      toast(detail, true);
+    }
+  }
+  $('#pdf-review-close')?.addEventListener('click', closePdfReview);
+  $('#pdf-review-modal')?.addEventListener('click', event => { if (event.target.id === 'pdf-review-modal') closePdfReview(); });
+  const notificationToggle = $('#notification-toggle');
+  const notificationPanel = $('#notification-panel');
+  notificationToggle?.addEventListener('click', event => { event.stopPropagation(); const open = notificationPanel?.classList.toggle('hidden') === false; notificationToggle.setAttribute('aria-expanded', String(open)); if (open) markNotificationsRead(); });
+  $('#notification-close')?.addEventListener('click', () => { notificationPanel?.classList.add('hidden'); notificationToggle?.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', event => { if (!event.target.closest('#notification-panel') && !event.target.closest('#notification-toggle')) { notificationPanel?.classList.add('hidden'); notificationToggle?.setAttribute('aria-expanded', 'false'); } });
   function toast(msg, isErr) {
     const el = $('#toast');
     el.textContent = msg;
@@ -633,6 +709,8 @@
   }
 
   /* ---------- autentikasi ---------- */
+  // Favicon mengikuti tema browser/OS, bukan tema aplikasi (bosp-theme).
+  function updateThemeIcons() {}
   function applyTheme(theme) {
     const selected = ['light', 'dark', 'system'].includes(theme) ? theme : 'system';
     const resolved = selected === 'system'
@@ -640,6 +718,7 @@
       : selected;
     document.body.dataset.theme = resolved;
     document.documentElement.dataset.themeChoice = selected;
+    updateThemeIcons(resolved);
     $$('.theme-menu-item').forEach(btn => btn.classList.toggle('active', btn.dataset.themeChoice === selected));
     localStorage.setItem(THEME_KEY, selected);
     if (themeMediaQuery && themeMediaQuery.removeEventListener) themeMediaQuery.removeEventListener('change', onSystemThemeChange);
@@ -762,8 +841,11 @@
      applySchoolBrandIcon(user);
      loadAdminPeriods().catch(() => {});
      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+     loadNotifications();
   }
   function showLoggedOut() {
+    // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
+    applyTheme('light');
     $('#app-shell').classList.add('hidden');
     $('#login-screen').classList.remove('hidden');
     $('#login-message').textContent = '';
@@ -1226,7 +1308,10 @@
     $('#theme-menu')?.classList.add('hidden');
     $('#account-theme-toggle')?.setAttribute('aria-expanded', 'false');
   }));
-  applyTheme(localStorage.getItem(THEME_KEY) || 'system');
+  const initialTheme = document.querySelector('#app-shell')?.classList.contains('hidden')
+    ? 'light'
+    : (localStorage.getItem(THEME_KEY) || 'system');
+  applyTheme(initialTheme);
 
   /* ---------- sidebar ---------- */
   document.querySelectorAll('.nav-item[data-module]').forEach(btn => {
@@ -1407,8 +1492,10 @@
       const res = await fetch(url, { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Upload gagal');
-      if (isArkas) {
-        Object.assign(state.meta, data.meta || {});
+       if (isArkas) {
+         state.pdfReviewFilename = data.filename || file.name;
+         Object.assign(state.meta, data.meta || {});
+
         applyAccountRegionMeta();
         state.arkas = normalizeArkasRows(data.rows);
         state.arkasMeta = data.meta || {};
@@ -1416,12 +1503,16 @@
         state.files.arkas = state.arkasFile;
         state.uploadStatus.arkas = 'success';
         persistWorkbook();
-        switchModule('arkas');
-        toast(state.arkas.length + ' baris ARKAS berhasil diimpor');
+         switchModule('arkas');
+         addNotification('PDF ARKAS siap direview', state.arkasFile + ' berhasil dimuat.', 'success');
+         toast(state.arkas.length + ' baris ARKAS berhasil diimpor');
+
         return;
       }
-      if (isRegionalUploadUser()) {
-        Object.assign(state.meta, data.meta || {});
+       if (isRegionalUploadUser()) {
+         state.pdfReviewFilename = data.filename || file.name;
+         Object.assign(state.meta, data.meta || {});
+
         state.bku = data.bku || [];
         state.bhp = data.bhp || [];
         state.files.bku = data.filename || file.name;
@@ -1430,11 +1521,15 @@
         state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
         persistWorkbook();
         renderEditor();
-        toast('Data koreksi berhasil dimuat ke editor. Klik Sinkron untuk menyimpan.');
-        return;
+         addNotification('PDF baru siap direview', state.pdfReviewFilename + ' berhasil dimuat ke editor.', 'success');
+         toast('Data koreksi berhasil dimuat ke editor. Klik Sinkron untuk menyimpan.');
+         return;
+
       }
-      Object.assign(state.meta, data.meta || {});
-      applyAccountRegionMeta();
+       state.pdfReviewFilename = data.filename || file.name;
+       Object.assign(state.meta, data.meta || {});
+       applyAccountRegionMeta();
+
       if (data.bku && data.bku.length) { state.bku = data.bku; state.files.bku = data.filename || file.name; }
       if (data.bhp && data.bhp.length) { state.bhp = data.bhp; state.files.bhp = data.filename || file.name; }
       state.viewEdits.PAJAK = {};
@@ -1449,7 +1544,9 @@
       if (data.bhp && data.bhp.length) state.uploadStatus.bhp = 'success';
       persistWorkbook();
       switchModule(state.current);
-      toast((data.bku ? data.bku.length : 0) + ' baris BKU, ' + (data.bhp ? data.bhp.length : 0) + ' baris BHP diimpor');
+       addNotification('PDF baru siap direview', state.pdfReviewFilename + ' berhasil dimuat ke editor.', 'success');
+       toast((data.bku ? data.bku.length : 0) + ' baris BKU, ' + (data.bhp ? data.bhp.length : 0) + ' baris BHP diimpor');
+
     } catch (e) {
       state.uploadStatus[uploadModule] = 'failed';
       renderEditor();
@@ -1809,8 +1906,7 @@
   $('#btn-add-row').addEventListener('click', () => {
     const action = $('#btn-add-row').dataset.action || 'add-row';
     if (action === 'review-pdf') {
-      $('#import-box').scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('PDF berhasil dimuat dan siap direview');
+      openPdfReview();
       return;
     }
     if (action === 'viled-file') {
@@ -3232,9 +3328,8 @@
   /* ---------- init ---------- */
   async function bootApplication(restore = true, adminMode = false) {
     const schoolSession = isSchoolRole(state.currentUser);
-    // Akun sekolah selalu mulai dari state data kosong setelah login/reload.
-    // Workbook lokal dan dataset tersinkron baru dimuat saat pengguna memilih
-    // folder/riwayat secara eksplisit atau mengunggah PDF baru.
+    // Akun sekolah memulai dari state bersih lalu memulihkan dataset tersinkron
+    // dari server. Draft lokal tidak dipakai sebagai sumber PDF tanpa metadata sumber.
     if (schoolSession) {
       state.bku = [];
       state.bhp = [];
@@ -3250,7 +3345,7 @@
     }
     const hasSavedWorkbook = !adminMode && !schoolSession && restore && restoreWorkbook();
     const hasSavedSchoolArkas = schoolSession && restore && restoreSchoolArkasOnly();
-    if (!adminMode && !schoolSession) await hydrateSchoolEditorFromDb();
+    if (schoolSession) await hydrateSchoolEditorFromDb();
     restoreNotice = false;
     try {
       const res = await fetch('/api/settings');

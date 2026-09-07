@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KERTAS KERJA BOSP 2026</title>
+  <link id="browser-favicon-light" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Terang.png?browser=light-v10" media="(prefers-color-scheme: light)" />
+  <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="style.css?v=58" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
@@ -334,7 +336,7 @@
         </div>
       </div>
       <div class="top-actions">
-        <button class="icon-btn" title="Notifikasi" aria-label="Notifikasi"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span class="badge">3</span></button>
+        <button class="icon-btn" id="notification-toggle" title="Notifikasi" aria-label="Notifikasi" aria-expanded="false" aria-controls="notification-panel"><img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" class="icon-img icon-img-3d" alt="Notifikasi" /><span id="notification-badge" class="badge hidden">0</span></button>
         <button class="icon-btn" id="btn-history-folder" title="Riwayat data" aria-label="Riwayat data"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" class="icon-img icon-img-3d" alt="Riwayat data" /></button>
         <button class="admin-period-button hidden" id="admin-period-control" type="button" title="Atur periode aktif" aria-label="Atur periode aktif" aria-haspopup="dialog" aria-controls="period-calendar-modal">
           <img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="Periode" />
@@ -393,6 +395,10 @@
             </button>
           </div>
         </div>
+      </div>
+      <div id="notification-panel" class="notification-panel hidden" role="dialog" aria-modal="false" aria-labelledby="notification-title">
+        <div class="notification-panel-head"><div><h3 id="notification-title">Notifikasi</h3><p id="notification-subtitle">Aktivitas akun dan data terbaru</p></div><button id="notification-close" class="notification-close" type="button" aria-label="Tutup">×</button></div>
+        <div id="notification-list" class="notification-list"><div class="notification-empty">Belum ada notifikasi.</div></div>
       </div>
     </header>
     <div id="period-calendar-modal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="period-calendar-title">
@@ -498,6 +504,9 @@
           <input type="file" id="regional-file-input" accept=".pdf,application/pdf" multiple hidden />
         </div>
 
+        <div id="pdf-review-modal" class="pdf-review-modal hidden" role="dialog" aria-modal="true" aria-labelledby="pdf-review-title">
+          <div class="pdf-review-card"><div class="pdf-review-head"><div><h3 id="pdf-review-title">Review PDF</h3><p id="pdf-review-source">Sumber PDF</p></div><button id="pdf-review-close" class="history-close" type="button" aria-label="Tutup">×</button></div><iframe id="pdf-review-frame" title="Pratinjau PDF" loading="lazy"></iframe></div>
+        </div>
         <div class="table-card">
           <div class="table-toolbar">
             <div class="toolbar-left">
@@ -664,7 +673,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=56"></script>
+  <script src="app.js?v=59"></script>
 </body>
 </html>
 

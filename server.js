@@ -88,6 +88,7 @@ const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // state global lama yang bisa saling menimpa antar-user.
 const PAYLOAD_TTL_MS = 24 * 60 * 60 * 1000;
 const payloadStore = new Map(); // school|periode|owner → { payload, engineCache, published, updatedAt }
+const pdfReviewStore = new Map(); // session owner → filename → { buffer, uploadedAt }
 function payloadOwnerKey(value) {
   if (value && value.headers) return cleanAuthValue(readCookies(value)[SESSION_COOKIE]);
   return cleanAuthValue(value && (value.id || value.username || value.npsn));
@@ -1790,6 +1791,9 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
     const result = await parsePdf(req.file.buffer);
     const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
+    const owner = payloadOwnerKey(req);
+    if (!pdfReviewStore.has(owner)) pdfReviewStore.set(owner, new Map());
+    pdfReviewStore.get(owner).set(name, { buffer: Buffer.from(req.file.buffer), uploadedAt: Date.now() });
     const payload = { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] };
     payload.periode = payloadPeriod(payload);
     setPayloadEntry(user.npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) });
@@ -1812,6 +1816,9 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
     const result = await parseArkasPdf(req.file.buffer);
     const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
+    const owner = payloadOwnerKey(req);
+    if (!pdfReviewStore.has(owner)) pdfReviewStore.set(owner, new Map());
+    pdfReviewStore.get(owner).set(name, { buffer: Buffer.from(req.file.buffer), uploadedAt: Date.now() });
     if (supabaseConfigured() && process.env.BOSP_TEST_MODE !== 'true') {
       const school = await getSchoolByNpsn(user.npsn);
       const activePeriod = await activePeriodForSchool(school);
@@ -1836,6 +1843,43 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
     console.error('[upload-arkas]', e);
     res.status(e.status || 500).json({ error: e.message, code: e.code || 'UPLOAD_ARKAS_FAILED' });
   }
+});
+
+/* Review PDF: hanya file upload milik sesi aktif atau file project yang memang tersedia. */
+function normalizedPdfName(value) {
+  return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+function findProjectPdf(filename) {
+  const wanted = normalizedPdfName(filename);
+  const roots = [
+    path.join(__dirname, 'Contoh File Pdf'),
+    path.join(__dirname, 'sample')
+  ];
+  const queue = roots.slice();
+  while (queue.length) {
+    const current = queue.shift();
+    let entries = [];
+    try { entries = fs.readdirSync(current, { withFileTypes: true }); } catch (_) { continue; }
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      if (entry.isDirectory()) queue.push(full);
+      else if (entry.isFile() && entry.name.toLowerCase().endsWith('.pdf') && normalizedPdfName(entry.name) === wanted) return full;
+    }
+  }
+  return null;
+}
+app.get('/api/review-pdf', requireAuth, (req, res) => {
+  const filename = path.basename(String(req.query.filename || '').split(',')[0].trim());
+  if (!filename || !filename.toLowerCase().endsWith('.pdf')) return res.status(400).json({ error: 'Nama PDF tidak valid.', code: 'PDF_NAME_INVALID' });
+  const owner = payloadOwnerKey(req);
+  const stored = pdfReviewStore.get(owner)?.get(filename);
+  if (stored?.buffer) {
+    res.type('application/pdf').set('Content-Disposition', `inline; filename="${filename.replace(/"/g, '')}"`).send(stored.buffer);
+    return;
+  }
+  const existing = findProjectPdf(filename);
+  if (!existing) return res.status(404).json({ error: `File sumber "${filename}" belum tersedia. Upload ulang PDF jika file ini berasal dari upload baru.`, code: 'PDF_SOURCE_UNAVAILABLE' });
+  res.type('application/pdf').set('Content-Disposition', `inline; filename="${filename.replace(/"/g, '')}"`).sendFile(existing);
 });
 
 /* Simpan payload staging ke runtime saja; tidak menyentuh Supabase dan tidak memakai quota. */
