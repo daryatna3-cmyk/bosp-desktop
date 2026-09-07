@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `c72ed12 Open PDF review and print views in full tabs` (milestone yang dicerminkan dokumen ini) |
-| Previous milestone | `96a03ba Add browser-theme favicons, notification panel, and PDF review` |
+| Latest committed HEAD | `cb7ba67 Accept STEP 6-8 and record approved logo asset` (milestone yang dicerminkan dokumen ini) |
+| Previous milestone | `c72ed12 Open PDF review and print views in full tabs` |
 | Last update | 2026-09-07 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 
@@ -409,6 +409,7 @@ Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat seb
 - `00a979d Update school identity card layout and assets`
 - `96a03ba Add browser-theme favicons, notification panel, and PDF review`
 - `c72ed12 Open PDF review and print views in full tabs`
+- `cb7ba67 Accept STEP 6-8 and record approved logo asset`
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
@@ -488,4 +489,4 @@ Next phase
 | 2026-09-03 | Audit blueprint vs project (`AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md`): kontrol blueprint tertinggal 8 commit; kontradiksi internal STEP 6; klaim DONE STEP 6 dicabut karena tanpa user verification; kebijakan satu dokumen sah (`BOSP-PROJECT-CANONICAL-PLAN.md`) menggantikan PROJECT-STATUS/HANDOVER/STATUS-COMPARE yang sudah dipindah ke tong sampah | ACTIVE — IN PROGRESS (STEP 6 rework) |
 | 2026-09-07 | Sinkronisasi blueprint vs project setelah audit web STEP 7/8 dan riwayat chat share (`AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`): STEP 6/7 scope audit PASS; Review PDF + Tampilan Cetak desktop/mobile PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` | ACCEPTANCE GATE MENUNGGU USER |
 | `c72ed12` / 2026-09-07 | Review PDF dipindahkan dari modal Blob/iframe ke tab native penuh; Tampilan Cetak BA REKON/LAM BA REKON/SPTJM dibuka di tab penuh dengan scroll F4 mobile; restore filename BKU/BHP/ARKAS diperbaiki; audit runtime final PASS | DONE SCOPE STEP 8 |
-| `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |
+| `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok; logo manual disetujui sebagai aset identitas resmi | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |
