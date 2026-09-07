@@ -5,7 +5,7 @@ const { compute } = require('../lib/engine');
 const { viewSheet } = require('../lib/xlsx-ops');
 
 (async () => {
-  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
+  const fixture = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'tests', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
   const template = path.join(__dirname, '..', 'template', 'Template Kertas Kerja BOSP.xlsx');
   const master = (await viewSheet('DAFTAR SEKOLAH', 1200, null, template)).rows;
   const serverSource = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');

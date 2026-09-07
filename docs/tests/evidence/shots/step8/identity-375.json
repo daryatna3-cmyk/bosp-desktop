@@ -1,0 +1,155 @@
+{
+  "doc": {
+    "bodyScrollWidth": 375,
+    "clientHeight": 812,
+    "clientWidth": 375,
+    "hasHOverflow": false,
+    "scrollHeight": 1571,
+    "scrollWidth": 375
+  },
+  "imgs": [
+    {
+      "alt": "Kabupaten / Kota",
+      "complete": true,
+      "display": "block",
+      "file": "Kabupaten.png",
+      "loadedOk": true,
+      "naturalHeight": 1254,
+      "naturalWidth": 1254,
+      "rect": {
+        "h": 38,
+        "w": 38,
+        "x": 31,
+        "y": 311
+      },
+      "src": "http://localhost:3000/ref-assets/Icon%20Card/Kabupaten.png"
+    },
+    {
+      "alt": "Triwulan",
+      "complete": true,
+      "display": "block",
+      "file": "Triwulan.png",
+      "loadedOk": true,
+      "naturalHeight": 1254,
+      "naturalWidth": 1254,
+      "rect": {
+        "h": 38,
+        "w": 38,
+        "x": 31,
+        "y": 363
+      },
+      "src": "http://localhost:3000/ref-assets/Icon%20Card/Triwulan.png"
+    }
+  ],
+  "panelEditorClass": "panel active",
+  "regionalCompactCount": 0,
+  "roleText": "ADMIN KABUPATEN",
+  "schoolInfo": {
+    "display": "grid",
+    "found": true,
+    "gap": "14px",
+    "gridTemplateColumns": "313px",
+    "gridTemplateRows": "85.2969px 83.5px 38px 38px",
+    "parentTopRow": {
+      "cls": "top-row",
+      "display": "flex",
+      "flexWrap": "wrap",
+      "rect": {
+        "h": 507,
+        "w": 351,
+        "x": 12,
+        "y": 95
+      }
+    },
+    "rect": {
+      "h": 325,
+      "w": 351,
+      "x": 12,
+      "y": 95
+    },
+    "visible": true
+  },
+  "textInfo": {
+    "kabupaten": {
+      "display": "block",
+      "fontFamily": "Inter",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "found": true,
+      "lineHeight": "17.5px",
+      "rect": {
+        "h": 18,
+        "w": 101,
+        "x": 81,
+        "y": 329
+      },
+      "text": "Subang"
+    },
+    "kecamatan": {
+      "display": "block",
+      "fontFamily": "Inter",
+      "fontSize": "12px",
+      "fontWeight": "600",
+      "found": true,
+      "lineHeight": "15px",
+      "rect": {
+        "h": 15,
+        "w": 313,
+        "x": 31,
+        "y": 234
+      },
+      "text": "-"
+    },
+    "nama": {
+      "display": "block",
+      "fontFamily": "Inter",
+      "fontSize": "17px",
+      "fontWeight": "700",
+      "found": true,
+      "lineHeight": "20.06px",
+      "rect": {
+        "h": 20,
+        "w": 313,
+        "x": 31,
+        "y": 134
+      },
+      "text": "-"
+    },
+    "npsn": {
+      "display": "block",
+      "fontFamily": "Inter",
+      "fontSize": "13px",
+      "fontWeight": "700",
+      "found": true,
+      "lineHeight": "16.25px",
+      "rect": {
+        "h": 16,
+        "w": 313,
+        "x": 31,
+        "y": 183
+      },
+      "text": "-"
+    },
+    "sumber": {
+      "display": "block",
+      "fontFamily": "Inter",
+      "fontSize": "14px",
+      "fontWeight": "700",
+      "found": true,
+      "lineHeight": "17.5px",
+      "rect": {
+        "h": 18,
+        "w": 84,
+        "x": 81,
+        "y": 381
+      },
+      "text": "I, II, III dan IV"
+    }
+  },
+  "url": "http://localhost:3000/",
+  "viewport": {
+    "dpr": 1,
+    "innerHeight": 812,
+    "innerWidth": 375
+  }
+}

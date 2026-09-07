@@ -11,8 +11,8 @@ const assert = require('assert');
 const { compute } = require('../lib/engine');
 
 const ROOT = path.join(__dirname, '..');
-const FIXTURE_DIR = path.join(ROOT, 'golden', 'fixtures');
-const EXPECTED_DIR = path.join(ROOT, 'golden', 'expected');
+const FIXTURE_DIR = path.join(ROOT, 'docs', 'tests', 'golden', 'fixtures');
+const EXPECTED_DIR = path.join(ROOT, 'docs', 'tests', 'golden', 'expected');
 const FIXTURES = ['bosp-2026-sample'];
 
 function readJson(file) {

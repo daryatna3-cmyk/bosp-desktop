@@ -1,0 +1,233 @@
+{
+  "labelsProcessed": [
+    "ARKAS",
+    "BKU"
+  ],
+  "results": [
+    {
+      "activeMenu": "REKAP SEMESTER",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 1224,
+      "overlays": [
+        {
+          "cls": "account-menu",
+          "text": "SD NEGERI KORANJI sdn_koranji@gmail.com Upgrade to Pro Pengaturan Akun Tema Keluar"
+        }
+      ],
+      "phase": "popup:menu-akun",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 549,
+      "tab": "REKAP SEMESTER",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Upgrade to Pro",
+        "Pengaturan Akun",
+        "Tema",
+        "Keluar"
+      ]
+    },
+    {
+      "activeMenu": "REKAP SEMESTER",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 1224,
+      "overlays": [
+        {
+          "cls": "account-menu",
+          "text": "SD NEGERI KORANJI sdn_koranji@gmail.com Upgrade to Pro Pengaturan Akun Tema Terang Gelap Sistem Keluar"
+        },
+        {
+          "cls": "theme-menu",
+          "text": "Terang Gelap Sistem"
+        }
+      ],
+      "phase": "popup:submenu-tema",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 549,
+      "tab": "REKAP SEMESTER",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Upgrade to Pro",
+        "Pengaturan Akun",
+        "Tema",
+        "Terang",
+        "Gelap",
+        "Sistem",
+        "Keluar"
+      ]
+    },
+    {
+      "activeMenu": "REKAP SEMESTER",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 1224,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "Memuat riwayat..."
+        }
+      ],
+      "phase": "popup:riwayat",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 549,
+      "tab": "REKAP SEMESTER",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 36441,
+      "overlays": [],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 5,
+      "tab": "ARKAS",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Ganti PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "21"
+      ]
+    },
+    {
+      "activeMenu": "BKU",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 77107,
+      "overlays": [],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 549,
+      "tab": "BKU",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "Hapus"
+      ]
+    }
+  ],
+  "themeAtEnd": "DARK"
+}

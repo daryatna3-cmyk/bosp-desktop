@@ -1,0 +1,77 @@
+{
+  "labelsProcessed": [
+    "BA REKON",
+    "LAM BA REKON"
+  ],
+  "results": [
+    {
+      "activeMenu": "BA REKON",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BA REKON",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 1330,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 0,
+      "tab": "BA REKON",
+      "tableCount": 0,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    },
+    {
+      "activeMenu": "LAM BA REKON",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "LAM BA REKON",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 21117,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 0,
+      "tab": "LAM BA REKON",
+      "tableCount": 1,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    }
+  ],
+  "themeAtEnd": "DARK"
+}

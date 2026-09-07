@@ -1,6 +1,6 @@
 /* ============================================================
    KERTAS KERJA BOSP 2026 — UI 3D (mengikuti referensi tab BKU)
-   Design tokens mengikuti spek sample/ref/ui-design-spec.md
+   Design tokens mengikuti spek docs/analysis/reference/ui-design-spec.md
    ============================================================ */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body, *, *::before, *::after {

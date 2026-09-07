@@ -1,0 +1,98 @@
+{
+  "bg": "rgb(238, 241, 246)",
+  "labels": [
+    "UNDUH",
+    "RESET EMAIL",
+    "PENGATURAN"
+  ],
+  "results": [
+    {
+      "active": "UNDUH",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna",
+        "Unduh Excel",
+        "Unduh PDF",
+        "Unduh Template Lengkap"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "UNDUH"
+      ],
+      "label": "UNDUH",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 0,
+      "tables": 0,
+      "textLen": 277,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "RESET EMAIL",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna",
+        "Muat ulang"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "PENGAJUAN RESET EMAIL"
+      ],
+      "label": "RESET EMAIL",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 0,
+      "tables": 1,
+      "textLen": 228,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "PENGATURAN",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna",
+        "KODE REKENING",
+        "DAFTAR SEKOLAH",
+        "Tambah Kode",
+        "Simpan Perubahan",
+        "Hapus"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "PENGATURAN"
+      ],
+      "label": "PENGATURAN",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 93,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 1,
+      "tables": 1,
+      "textLen": 26305,
+      "url": "http://localhost:3000/"
+    }
+  ],
+  "theme": "light"
+}

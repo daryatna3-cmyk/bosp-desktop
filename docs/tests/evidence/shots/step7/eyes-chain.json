@@ -1,0 +1,329 @@
+{
+  "eyes": [
+    {
+      "chain": [
+        {
+          "cls": "password-icon-asset",
+          "h": 0,
+          "tag": "IMG",
+          "txt": "",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "pass-toggle",
+          "h": 0,
+          "tag": "BUTTON",
+          "txt": "",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "input-with-icon",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "form-group",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "Password",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "login-form",
+          "h": 0,
+          "tag": "FORM",
+          "txt": "Username\n              \n                \n                \n  ",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "login-card",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "Selamat Datang\n            Silakan masuk untuk melanjutkan k",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "login-card-container",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "Selamat Datang\n            Silakan masuk untuk melanjutkan k",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "login-landing",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "SISTEM ADMINISTRASI\n            KEUANGAN SEKOLAH\n           ",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "login-screen hidden",
+          "h": 0,
+          "tag": "DIV",
+          "txt": "SISTEM ADMINISTRASI\n            KEUANGAN SEKOLAH\n           ",
+          "vis": false,
+          "w": 0
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "BODY",
+          "txt": "PDF\n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n ",
+          "vis": true,
+          "w": 1920
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "HTML",
+          "txt": "KERTAS KERJA BOSP 2026\n  \n  \n\n\n  \n  \n    \n    \n    \n    \n   ",
+          "vis": true,
+          "w": 1920
+        }
+      ],
+      "src": "/ref-assets/Penggantian%20Icon/6.png",
+      "vis": false
+    },
+    {
+      "chain": [
+        {
+          "cls": "password-icon-asset",
+          "h": 18,
+          "tag": "IMG",
+          "txt": "",
+          "vis": true,
+          "w": 18
+        },
+        {
+          "cls": "account-password-toggle",
+          "h": 30,
+          "tag": "BUTTON",
+          "txt": "",
+          "vis": true,
+          "w": 30
+        },
+        {
+          "cls": "account-password-wrap",
+          "h": 45,
+          "tag": "DIV",
+          "txt": "",
+          "vis": true,
+          "w": 808
+        },
+        {
+          "cls": "account-field",
+          "h": 68,
+          "tag": "DIV",
+          "txt": "Password saat ini",
+          "vis": true,
+          "w": 808
+        },
+        {
+          "cls": "account-settings-section",
+          "h": 322,
+          "tag": "DIV",
+          "txt": "Ganti PasswordPastikan password baru Anda kuat dan mudah dii",
+          "vis": true,
+          "w": 850
+        },
+        {
+          "cls": "account-settings-card",
+          "h": 679,
+          "tag": "DIV",
+          "txt": "PENGATURAN AKUNKelola keamanan password dan tautkan akun Goo",
+          "vis": true,
+          "w": 920
+        },
+        {
+          "cls": "panel active",
+          "h": 679,
+          "tag": "SECTION",
+          "txt": "PENGATURAN AKUNKelola keamanan password dan tautkan akun Goo",
+          "vis": true,
+          "w": 1584
+        },
+        {
+          "cls": "content",
+          "h": 787,
+          "tag": "MAIN",
+          "txt": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)\n              ",
+          "vis": true,
+          "w": 1640
+        },
+        {
+          "cls": "main-col",
+          "h": 855,
+          "tag": "DIV",
+          "txt": "Kertas Kerja 2026 Semester I\n          SD NEGERI KORANJI\n   ",
+          "vis": true,
+          "w": 1640
+        },
+        {
+          "cls": "app-shell",
+          "h": 855,
+          "tag": "DIV",
+          "txt": "KERTAS KERJA BOSP 2026\n          SD NEGERI KORANJI\n        \n",
+          "vis": true,
+          "w": 1920
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "BODY",
+          "txt": "PDF\n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n ",
+          "vis": true,
+          "w": 1920
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "HTML",
+          "txt": "KERTAS KERJA BOSP 2026\n  \n  \n\n\n  \n  \n    \n    \n    \n    \n   ",
+          "vis": true,
+          "w": 1920
+        }
+      ],
+      "src": "/ref-assets/Penggantian%20Icon/6.png",
+      "vis": true
+    },
+    {
+      "chain": [
+        {
+          "cls": "password-icon-asset",
+          "h": 18,
+          "tag": "IMG",
+          "txt": "",
+          "vis": true,
+          "w": 18
+        },
+        {
+          "cls": "account-password-toggle",
+          "h": 30,
+          "tag": "BUTTON",
+          "txt": "",
+          "vis": true,
+          "w": 30
+        },
+        {
+          "cls": "account-password-wrap",
+          "h": 45,
+          "tag": "DIV",
+          "txt": "",
+          "vis": true,
+          "w": 808
+        },
+        {
+          "cls": "account-field",
+          "h": 68,
+          "tag": "DIV",
+          "txt": "Password baru",
+          "vis": true,
+          "w": 808
+        },
+        {
+          "cls": "account-settings-section",
+          "h": 322,
+          "tag": "DIV",
+          "txt": "Ganti PasswordPastikan password baru Anda kuat dan mudah dii",
+          "vis": true,
+          "w": 850
+        },
+        {
+          "cls": "account-settings-card",
+          "h": 679,
+          "tag": "DIV",
+          "txt": "PENGATURAN AKUNKelola keamanan password dan tautkan akun Goo",
+          "vis": true,
+          "w": 920
+        },
+        {
+          "cls": "panel active",
+          "h": 679,
+          "tag": "SECTION",
+          "txt": "PENGATURAN AKUNKelola keamanan password dan tautkan akun Goo",
+          "vis": true,
+          "w": 1584
+        },
+        {
+          "cls": "content",
+          "h": 787,
+          "tag": "MAIN",
+          "txt": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)\n              ",
+          "vis": true,
+          "w": 1640
+        },
+        {
+          "cls": "main-col",
+          "h": 855,
+          "tag": "DIV",
+          "txt": "Kertas Kerja 2026 Semester I\n          SD NEGERI KORANJI\n   ",
+          "vis": true,
+          "w": 1640
+        },
+        {
+          "cls": "app-shell",
+          "h": 855,
+          "tag": "DIV",
+          "txt": "KERTAS KERJA BOSP 2026\n          SD NEGERI KORANJI\n        \n",
+          "vis": true,
+          "w": 1920
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "BODY",
+          "txt": "PDF\n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n    \n ",
+          "vis": true,
+          "w": 1920
+        },
+        {
+          "cls": "",
+          "h": 855,
+          "tag": "HTML",
+          "txt": "KERTAS KERJA BOSP 2026\n  \n  \n\n\n  \n  \n    \n    \n    \n    \n   ",
+          "vis": true,
+          "w": 1920
+        }
+      ],
+      "src": "/ref-assets/Penggantian%20Icon/6.png",
+      "vis": true
+    }
+  ],
+  "modals": [],
+  "pws": [
+    {
+      "id": "login-password",
+      "ph": "Masukkan password",
+      "vis": false,
+      "w": 0,
+      "x": 0,
+      "y": 0
+    },
+    {
+      "id": "admin-current-password",
+      "ph": "",
+      "vis": true,
+      "w": 808,
+      "x": 696,
+      "y": 338
+    },
+    {
+      "id": "admin-new-password",
+      "ph": "Minimal 8 karakter",
+      "vis": true,
+      "w": 808,
+      "x": 696,
+      "y": 422
+    }
+  ]
+}

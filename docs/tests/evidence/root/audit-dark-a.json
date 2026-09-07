@@ -1,0 +1,343 @@
+{
+  "labelsProcessed": [
+    "ARKAS",
+    "BKU",
+    "PAJAK",
+    "REKAP SEMESTER"
+  ],
+  "results": [
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 36441,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "Memuat riwayat..."
+        }
+      ],
+      "phase": "popup:riwayat",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 4,
+      "tab": "ARKAS",
+      "tableCount": 4,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Ganti PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "21"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 36441,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus Semester I 2026 BHP + BKU SYNCED Update: 3/9/2026, "
+        }
+      ],
+      "phase": "popup:notifikasi",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 4,
+      "tab": "ARKAS",
+      "tableCount": 4,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Ganti PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "21"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 36441,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus Semester I 2026 BHP + BKU SYNCED Update: 3/9/2026, "
+        }
+      ],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 4,
+      "tab": "ARKAS",
+      "tableCount": 4,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Ganti PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "21"
+      ]
+    },
+    {
+      "activeMenu": "BKU",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": "Belum ada data",
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 474,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus Semester I 2026 BHP + BKU SYNCED Update: 3/9/2026, "
+        }
+      ],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 5,
+      "tab": "BKU",
+      "tableCount": 4,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Pilih PDF",
+        "Tambah Baris",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1"
+      ]
+    },
+    {
+      "activeMenu": "PAJAK",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 409,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus Semester I 2026 BHP + BKU SYNCED Update: 3/9/2026, "
+        }
+      ],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 5,
+      "tab": "PAJAK",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    },
+    {
+      "activeMenu": "REKAP SEMESTER",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "mainTextLen": 960,
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus"
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "ARKAS 2026 SD NEGERI KORANJI ARKAS SYNCED Update: 3/9/2026, 12.13.15 Dapat dihapus Hapus Semester I 2026 BHP + BKU SYNCED Update: 3/9/2026, "
+        }
+      ],
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 6,
+      "tab": "REKAP SEMESTER",
+      "tableCount": 5,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    }
+  ],
+  "themeAtEnd": "DARK"
+}

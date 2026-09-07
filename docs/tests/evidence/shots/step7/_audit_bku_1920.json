@@ -1,0 +1,115 @@
+{
+  "ambientRadials": [
+    {
+      "bg": "radial-gradient(rgb(203, 213, 225) 2px, rgba(0, 0, 0, 0) 2px)",
+      "cls": "decor-dots dot-tl"
+    },
+    {
+      "bg": "radial-gradient(rgb(203, 213, 225) 2px, rgba(0, 0, 0, 0) 2px)",
+      "cls": "decor-dots dot-br"
+    },
+    {
+      "bg": "radial-gradient(circle at 100% 50%, rgba(59, 130, 246, 0.04) 0%, rgba(0, 0, 0, 0) 70%)",
+      "cls": "decor-wave wave-bl"
+    },
+    {
+      "bg": "radial-gradient(circle at 76% 0%, rgba(52, 103, 206, 0.16), rgba(0, 0, 0, 0) 32%), linear-gradient(rgb(8, 15, 31) 0%, rgb(11, 20, 39) 48%, rgb(7, 18, 37) 100%)",
+      "cls": "app-shell"
+    },
+    {
+      "bg": "radial-gradient(circle at 76% 0%, rgba(52, 103, 206, 0.16), rgba(0, 0, 0, 0) 32%), linear-gradient(rgb(8, 15, 31) 0%, rgb(11, 20, 39) 48%, rgb(7, 18, 37) 100%)",
+      "cls": "main-col"
+    },
+    {
+      "bg": "radial-gradient(at 78% 0%, rgba(32, 87, 190, 0.2), rgba(0, 0, 0, 0) 34%), linear-gradient(rgb(7, 14, 30) 0%, rgb(8, 19, 39) 56%, rgb(5, 13, 27) 100%)",
+      "cls": "content"
+    }
+  ],
+  "glass": {
+    "count": 0,
+    "samples": []
+  },
+  "lightLeaks": [],
+  "nav": [
+    {
+      "href": "",
+      "t": "ARKAS"
+    },
+    {
+      "href": "",
+      "t": "BKU"
+    },
+    {
+      "href": "",
+      "t": "PAJAK"
+    },
+    {
+      "href": "",
+      "t": "REKAP SEMESTER"
+    },
+    {
+      "href": "",
+      "t": "RO"
+    },
+    {
+      "href": "",
+      "t": "REKAP BELANJA"
+    },
+    {
+      "href": "",
+      "t": "BA REKON"
+    },
+    {
+      "href": "",
+      "t": "LAM BA REKON"
+    },
+    {
+      "href": "",
+      "t": "SPTJM"
+    },
+    {
+      "href": "",
+      "t": "BHP"
+    },
+    {
+      "href": "",
+      "t": "UNDUH"
+    },
+    {
+      "href": "",
+      "t": "RESET EMAIL"
+    },
+    {
+      "href": "",
+      "t": "PENGATURAN"
+    }
+  ],
+  "overflow": {
+    "docClientW": 1920,
+    "docScrollW": 1920,
+    "hasHScroll": false
+  },
+  "page": {
+    "href": "http://localhost:3000/?_cb=step7verify",
+    "title": "KERTAS KERJA BOSP 2026",
+    "vh": 1080,
+    "vw": 1920
+  },
+  "theme": {
+    "bodyBg": "rgb(8, 15, 31)",
+    "bodyBgImage": "none",
+    "htmlBg": "rgba(0, 0, 0, 0)",
+    "mediaDark": true,
+    "scheme": "normal"
+  },
+  "topbar": {
+    "backdrop": "none",
+    "bg": "rgba(0, 0, 0, 0)",
+    "bgImage": "linear-gradient(rgb(12, 28, 59) 0%, rgb(6, 19, 43) 100%)",
+    "cls": "topbar",
+    "h": 68,
+    "shadow": "rgba(0, 0, 0, 0.42) 0px 5px 18px 0px, rgba(87, 157, 255, 0.28) 0px -1px 0px 0px ",
+    "tag": "HEADER"
+  },
+  "wideEls": []
+}

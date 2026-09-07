@@ -1,0 +1,247 @@
+{
+  "backdropBlur": {
+    "count": 46,
+    "samples": [
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verification-container hidden",
+        "p": ""
+      },
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verif-card verif-identity-card",
+        "p": ""
+      },
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verif-card",
+        "p": ""
+      },
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verif-card",
+        "p": ""
+      },
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verif-card",
+        "p": ""
+      },
+      {
+        "bf": "blur(18px) saturate(1.35)",
+        "cls": "verif-card",
+        "p": ""
+      }
+    ]
+  },
+  "gradientPalette": [
+    {
+      "color": "rgba(82, 139, 255, 0.94)",
+      "n": 58,
+      "owner": "TH"
+    },
+    {
+      "color": "rgba(5, 48, 172, 0.96)",
+      "n": 58,
+      "owner": "TH"
+    },
+    {
+      "color": "rgba(31, 62, 111, 0.56)",
+      "n": 32,
+      "owner": "validation-menu hidden"
+    },
+    {
+      "color": "rgba(7, 24, 57, 0.58)",
+      "n": 32,
+      "owner": "validation-menu hidden"
+    },
+    {
+      "color": "rgba(78, 163, 255, 0.42)",
+      "n": 10,
+      "owner": "school-metric-card::before"
+    },
+    {
+      "color": "rgba(78, 163, 255, 0.04)",
+      "n": 10,
+      "owner": "school-metric-card::before"
+    },
+    {
+      "color": "rgb(57, 136, 244)",
+      "n": 9,
+      "owner": "login-submit"
+    },
+    {
+      "color": "rgb(18, 91, 211)",
+      "n": 9,
+      "owner": "login-submit"
+    },
+    {
+      "color": "rgba(255, 255, 255, 0.72)",
+      "n": 7,
+      "owner": "login-card::before"
+    },
+    {
+      "color": "rgb(49, 130, 206)",
+      "n": 7,
+      "owner": "sum-card::before"
+    },
+    {
+      "color": "rgb(66, 153, 225)",
+      "n": 7,
+      "owner": "sum-card::before"
+    },
+    {
+      "color": "rgba(66, 153, 225, 0.08)",
+      "n": 7,
+      "owner": "sum-card::before"
+    },
+    {
+      "color": "rgb(17, 136, 79)",
+      "n": 7,
+      "owner": "btn-review-pdf"
+    },
+    {
+      "color": "rgba(30, 55, 98, 0.7)",
+      "n": 6,
+      "owner": "verification-container hidden"
+    },
+    {
+      "color": "rgba(8, 23, 52, 0.78)",
+      "n": 6,
+      "owner": "verification-container hidden"
+    },
+    {
+      "color": "rgb(49, 199, 121)",
+      "n": 6,
+      "owner": "btn-green"
+    },
+    {
+      "color": "rgba(28, 56, 104, 0.72)",
+      "n": 5,
+      "owner": "table-toolbar"
+    },
+    {
+      "color": "rgba(8, 25, 57, 0.76)",
+      "n": 5,
+      "owner": "table-toolbar"
+    },
+    {
+      "color": "rgb(255, 255, 255)",
+      "n": 4,
+      "owner": "benefit-card"
+    },
+    {
+      "color": "rgb(244, 248, 255)",
+      "n": 3,
+      "owner": "benefit-card"
+    },
+    {
+      "color": "rgba(255, 255, 255, 0.65)",
+      "n": 3,
+      "owner": "benefit-card::before"
+    },
+    {
+      "color": "rgb(49, 134, 242)",
+      "n": 3,
+      "owner": "benefit-ico-wrap chip-blue"
+    },
+    {
+      "color": "rgb(13, 88, 207)",
+      "n": 3,
+      "owner": "benefit-ico-wrap chip-blue"
+    },
+    {
+      "color": "rgb(203, 213, 225)",
+      "n": 2,
+      "owner": "decor-dots dot-tl"
+    },
+    {
+      "color": "rgba(44, 121, 255, 0.2)",
+      "n": 2,
+      "owner": "main-col"
+    },
+    {
+      "color": "rgba(124, 45, 193, 0.18)",
+      "n": 2,
+      "owner": "main-col"
+    },
+    {
+      "color": "rgba(17, 132, 103, 0.14)",
+      "n": 2,
+      "owner": "main-col"
+    },
+    {
+      "color": "rgba(6, 16, 39, 0.78)",
+      "n": 2,
+      "owner": "main-col"
+    },
+    {
+      "color": "rgba(2, 10, 26, 0.84)",
+      "n": 2,
+      "owner": "main-col"
+    },
+    {
+      "color": "rgb(248, 251, 255)",
+      "n": 2,
+      "owner": "IMG"
+    }
+  ],
+  "hueHits": [],
+  "page": {
+    "href": "http://localhost:3000/?_cb=step7verify",
+    "vh": 1080,
+    "vw": 1920
+  },
+  "shells": [
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgb(5, 13, 32)",
+      "bi": "radial-gradient(at 8% 18%, rgba(53, 123, 255, 0.2) 0%, rgba(0, 0, 0, 0) 32%), radial-gradient(at 92% 22%, rgba(112, 46, 196, 0.18) 0%, rgba(0, 0, 0, 0) 28%), radial-gradient(at 58% 92%, rgba(18, 126, 96, 0.15) 0%, rgba(0, 0, 0, 0) 30%), radial-gradient(at 74% ",
+      "sel": "body"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgb(5, 13, 32)",
+      "bi": "radial-gradient(at 6% 34%, rgba(38, 111, 255, 0.28) 0%, rgba(0, 0, 0, 0) 28%), radial-gradient(at 96% 32%, rgba(142, 55, 207, 0.24) 0%, rgba(0, 0, 0, 0) 25%), radial-gradient(at 42% 96%, rgba(16, 143, 112, 0.2) 0%, rgba(0, 0, 0, 0) 27%), radial-gradient(at 70%",
+      "sel": ".app-shell"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bi": "radial-gradient(at 14% 20%, rgba(44, 121, 255, 0.2) 0%, rgba(0, 0, 0, 0) 26%), radial-gradient(at 86% 12%, rgba(124, 45, 193, 0.18) 0%, rgba(0, 0, 0, 0) 22%), radial-gradient(at 58% 88%, rgba(17, 132, 103, 0.14) 0%, rgba(0, 0, 0, 0) 24%), linear-gradient(rgba(",
+      "sel": ".main-col"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bi": "radial-gradient(at 14% 20%, rgba(44, 121, 255, 0.2) 0%, rgba(0, 0, 0, 0) 26%), radial-gradient(at 86% 12%, rgba(124, 45, 193, 0.18) 0%, rgba(0, 0, 0, 0) 22%), radial-gradient(at 58% 88%, rgba(17, 132, 103, 0.14) 0%, rgba(0, 0, 0, 0) 24%), linear-gradient(rgba(",
+      "sel": ".content"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bi": "linear-gradient(rgba(25, 48, 91, 0.78), rgba(7, 20, 47, 0.72))",
+      "sel": ".topbar"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bi": "linear-gradient(rgba(19, 48, 91, 0.82), rgba(4, 20, 50, 0.88))",
+      "sel": ".sidebar"
+    },
+    {
+      "after": "none",
+      "before": "none",
+      "bg": "rgba(0, 0, 0, 0)",
+      "bi": "linear-gradient(rgba(19, 48, 91, 0.82), rgba(4, 20, 50, 0.88))",
+      "sel": "aside"
+    }
+  ],
+  "translucentPanels": []
+}

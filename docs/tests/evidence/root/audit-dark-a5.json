@@ -1,0 +1,84 @@
+{
+  "labelsProcessed": [
+    "SPTJM",
+    "BHP"
+  ],
+  "results": [
+    {
+      "activeMenu": "SPTJM",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "SPTJM",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 1582,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 0,
+      "tab": "SPTJM",
+      "tableCount": 0,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron"
+      ]
+    },
+    {
+      "activeMenu": "BHP",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "BARANG HABIS PAKAI (BHP)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 30085,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 2,
+      "tab": "BHP",
+      "tableCount": 1,
+      "theme": "DARK",
+      "themeBodyBg": "rgb(5, 13, 32)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Sinkron",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "14"
+      ]
+    }
+  ],
+  "themeAtEnd": "DARK"
+}

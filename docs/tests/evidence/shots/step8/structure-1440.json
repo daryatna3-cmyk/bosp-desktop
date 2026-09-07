@@ -1,0 +1,250 @@
+{
+  "addressRow": {
+    "cls": "si-address-block",
+    "tag": "DIV",
+    "text": "Kec. Purwadadi\nKab. Subang, Prov. Jawa Barat",
+    "x": 631.3,
+    "y": 272.3
+  },
+  "docDownloadButtons": [
+    {
+      "cls": "nav-item",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "UNDUH"
+    },
+    {
+      "cls": "btn-green",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "Unduh Excel"
+    },
+    {
+      "cls": "btn-blue",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "Unduh PDF"
+    },
+    {
+      "cls": "btn-green",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "Unduh Excel"
+    },
+    {
+      "cls": "btn-blue",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "Unduh PDF"
+    },
+    {
+      "cls": "btn-green",
+      "href": null,
+      "tag": "BUTTON",
+      "text": "Unduh Template Lengkap"
+    }
+  ],
+  "exists": true,
+  "identityRow": {
+    "cls": "si-npsn-inline",
+    "tag": "SPAN",
+    "text": "NPSN: 20233250",
+    "x": 600.8,
+    "y": 243.9
+  },
+  "imgAncestors": [
+    {
+      "cls": "school-info",
+      "tag": "DIV"
+    },
+    {
+      "cls": "top-row",
+      "tag": "DIV"
+    },
+    {
+      "cls": "panel active",
+      "tag": "SECTION"
+    },
+    {
+      "cls": "content",
+      "tag": "MAIN"
+    },
+    {
+      "cls": "main-col",
+      "tag": "DIV"
+    },
+    {
+      "cls": "app-shell",
+      "tag": "DIV"
+    }
+  ],
+  "leftAligned": false,
+  "rows": [
+    {
+      "cls": "si-npsn-inline",
+      "tag": "SPAN",
+      "text": "NPSN: 20233250",
+      "x": 600.8,
+      "y": 243.9
+    },
+    {
+      "cls": "si-address-block",
+      "tag": "DIV",
+      "text": "Kec. Purwadadi\nKab. Subang, Prov. Jawa Barat",
+      "x": 631.3,
+      "y": 272.3
+    },
+    {
+      "cls": "si-meta-label",
+      "tag": "SPAN",
+      "text": "KABUPATEN / KOTA",
+      "x": 865,
+      "y": 227.3
+    },
+    {
+      "cls": "si-meta-label",
+      "tag": "SPAN",
+      "text": "TRIWULAN",
+      "x": 865,
+      "y": 272.3
+    }
+  ],
+  "siRect": {
+    "bottom": 349,
+    "h": 170,
+    "left": 308,
+    "right": 1004,
+    "top": 179,
+    "w": 696,
+    "x": 308,
+    "y": 179
+  },
+  "structure": [
+    {
+      "cls": "school-info",
+      "d": 0,
+      "tag": "DIV",
+      "txt": "SD NEGERI SIDAMEKAR NPSN: 20233250 Kec. Purwadadi Kab. Suban"
+    },
+    {
+      "cls": "si-school-image",
+      "d": 1,
+      "tag": "IMG",
+      "txt": ""
+    },
+    {
+      "cls": "si-content-block",
+      "d": 1,
+      "tag": "DIV",
+      "txt": "SD NEGERI SIDAMEKAR NPSN: 20233250 Kec. Purwadadi Kab. Suban"
+    },
+    {
+      "cls": "si-identity-block",
+      "d": 2,
+      "tag": "DIV",
+      "txt": "SD NEGERI SIDAMEKAR NPSN: 20233250"
+    },
+    {
+      "cls": "",
+      "d": 3,
+      "tag": "B",
+      "txt": "SD NEGERI SIDAMEKAR"
+    },
+    {
+      "cls": "si-npsn-inline",
+      "d": 3,
+      "tag": "SPAN",
+      "txt": "NPSN: 20233250"
+    },
+    {
+      "cls": "",
+      "d": 4,
+      "tag": "B",
+      "txt": "20233250"
+    },
+    {
+      "cls": "si-address-block",
+      "d": 2,
+      "tag": "DIV",
+      "txt": "Kec. Purwadadi Kab. Subang, Prov. Jawa Barat"
+    },
+    {
+      "cls": "",
+      "d": 3,
+      "tag": "B",
+      "txt": "Kec. Purwadadi"
+    },
+    {
+      "cls": "",
+      "d": 3,
+      "tag": "B",
+      "txt": "Kab. Subang, Prov. Jawa Barat"
+    },
+    {
+      "cls": "si-meta-block",
+      "d": 1,
+      "tag": "DIV",
+      "txt": "KABUPATEN / KOTA Subang TRIWULAN I, II, III dan IV"
+    },
+    {
+      "cls": "si-meta-row",
+      "d": 2,
+      "tag": "DIV",
+      "txt": "KABUPATEN / KOTA Subang"
+    },
+    {
+      "cls": "si-meta-icon",
+      "d": 3,
+      "tag": "IMG",
+      "txt": ""
+    },
+    {
+      "cls": "si-meta-copy",
+      "d": 3,
+      "tag": "DIV",
+      "txt": "KABUPATEN / KOTA Subang"
+    },
+    {
+      "cls": "si-meta-label",
+      "d": 4,
+      "tag": "SPAN",
+      "txt": "KABUPATEN / KOTA"
+    },
+    {
+      "cls": "",
+      "d": 4,
+      "tag": "B",
+      "txt": "Subang"
+    },
+    {
+      "cls": "si-meta-row",
+      "d": 2,
+      "tag": "DIV",
+      "txt": "TRIWULAN I, II, III dan IV"
+    },
+    {
+      "cls": "si-meta-icon",
+      "d": 3,
+      "tag": "IMG",
+      "txt": ""
+    },
+    {
+      "cls": "si-meta-copy",
+      "d": 3,
+      "tag": "DIV",
+      "txt": "TRIWULAN I, II, III dan IV"
+    },
+    {
+      "cls": "si-meta-label",
+      "d": 4,
+      "tag": "SPAN",
+      "txt": "TRIWULAN"
+    },
+    {
+      "cls": "",
+      "d": 4,
+      "tag": "B",
+      "txt": "I, II, III dan IV"
+    }
+  ]
+}

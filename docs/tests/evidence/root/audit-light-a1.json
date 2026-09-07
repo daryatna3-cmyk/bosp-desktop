@@ -1,0 +1,664 @@
+{
+  "labelsProcessed": [
+    "ARKAS",
+    "BKU"
+  ],
+  "results": [
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-review-pdf",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Review PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-green",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh Excel"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-blue",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NO"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE REKENING"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE PROGRAM"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "URAIAN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "VOLUME"
+        },
+        {
+          "bg": "rgb(238, 241, 246)",
+          "cls": "period",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 13,
+          "r": 3.55,
+          "s": "Periode Januari s/d Desember 2026"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "import-hint",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 11.5,
+          "r": 4.02,
+          "s": "Unggah file PDF ARKAS"
+        }
+      ],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [
+        {
+          "cls": "account-menu",
+          "text": "ADMIN KECAMATAN kec.purwadadi@domain.com · Purwadadi Upgrade to Pro Pengaturan Akun Tema Keluar"
+        }
+      ],
+      "panelTextLen": 68160,
+      "phase": "popup:menu-akun",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 2,
+      "tab": "ARKAS",
+      "tableCount": 1,
+      "theme": "LIGHT",
+      "themeBodyBg": "rgb(238, 241, 246)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Semester I 2026",
+        "Sinkron",
+        "Upgrade to Pro",
+        "Pengaturan Akun",
+        "Tema",
+        "Keluar",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "40"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-review-pdf",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Review PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-green",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh Excel"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-blue",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NO"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE REKENING"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE PROGRAM"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "URAIAN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "VOLUME"
+        },
+        {
+          "bg": "rgb(238, 241, 246)",
+          "cls": "period",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 13,
+          "r": 3.55,
+          "s": "Periode Januari s/d Desember 2026"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "import-hint",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 11.5,
+          "r": 4.02,
+          "s": "Unggah file PDF ARKAS"
+        }
+      ],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [
+        {
+          "cls": "account-menu",
+          "text": "ADMIN KECAMATAN kec.purwadadi@domain.com · Purwadadi Upgrade to Pro Pengaturan Akun Tema Terang Gelap Sistem Keluar"
+        },
+        {
+          "cls": "theme-menu",
+          "text": "Terang Gelap Sistem"
+        }
+      ],
+      "panelTextLen": 68160,
+      "phase": "popup:submenu-tema",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 2,
+      "tab": "ARKAS",
+      "tableCount": 1,
+      "theme": "LIGHT",
+      "themeBodyBg": "rgb(238, 241, 246)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Semester I 2026",
+        "Sinkron",
+        "Upgrade to Pro",
+        "Pengaturan Akun",
+        "Tema",
+        "Terang",
+        "Gelap",
+        "Sistem",
+        "Keluar",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "40"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-review-pdf",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Review PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-green",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh Excel"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-blue",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NO"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE REKENING"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE PROGRAM"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "URAIAN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "VOLUME"
+        },
+        {
+          "bg": "rgb(238, 241, 246)",
+          "cls": "period",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 13,
+          "r": 3.55,
+          "s": "Periode Januari s/d Desember 2026"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "import-hint",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 11.5,
+          "r": 4.02,
+          "s": "Unggah file PDF ARKAS"
+        }
+      ],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [
+        {
+          "cls": "history-modal",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-card",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode × Memuat riwayat..."
+        },
+        {
+          "cls": "history-modal-head",
+          "text": "Folder Riwayat Data Dataset tersimpan per periode ×"
+        },
+        {
+          "cls": "history-modal-body",
+          "text": "Memuat riwayat..."
+        }
+      ],
+      "panelTextLen": 68160,
+      "phase": "popup:riwayat",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 2,
+      "tab": "ARKAS",
+      "tableCount": 1,
+      "theme": "LIGHT",
+      "themeBodyBg": "rgb(238, 241, 246)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Semester I 2026",
+        "Sinkron",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "40"
+      ]
+    },
+    {
+      "activeMenu": "ARKAS",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-review-pdf",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Review PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-green",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh Excel"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-blue",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NO"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE REKENING"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE PROGRAM"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "URAIAN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "VOLUME"
+        },
+        {
+          "bg": "rgb(238, 241, 246)",
+          "cls": "period",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 13,
+          "r": 3.55,
+          "s": "Periode Januari s/d Desember 2026"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "import-hint",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 11.5,
+          "r": 4.02,
+          "s": "Unggah file PDF ARKAS"
+        }
+      ],
+      "docOverflowXpx": 0,
+      "emptyState": null,
+      "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 68160,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 2,
+      "tab": "ARKAS",
+      "tableCount": 1,
+      "theme": "LIGHT",
+      "themeBodyBg": "rgb(238, 241, 246)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Semester I 2026",
+        "Sinkron",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1",
+        "2",
+        "40"
+      ]
+    },
+    {
+      "activeMenu": "BKU",
+      "bigSurfaces": [],
+      "blankLikely": false,
+      "bodyScrollW": 1920,
+      "canvasCount": 0,
+      "contrastIssues": [
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-green",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh Excel"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "btn-blue",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 12.5,
+          "r": 1,
+          "s": "Unduh PDF"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NO"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NPSN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "TANGGAL"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE KEGIATAN"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "KODE REKENING"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "TH",
+          "fg": "rgb(255, 255, 255)",
+          "fs": 11.5,
+          "r": 1,
+          "s": "NOMOR BUKTI"
+        },
+        {
+          "bg": "rgb(238, 241, 246)",
+          "cls": "period",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 13,
+          "r": 3.55,
+          "s": "Periode Januari s/d Juni 2026"
+        },
+        {
+          "bg": "rgb(255, 255, 255)",
+          "cls": "import-hint",
+          "fg": "rgb(113, 128, 150)",
+          "fs": 11.5,
+          "r": 4.02,
+          "s": "0 baris PDF telah diimpor ke tabel"
+        }
+      ],
+      "docOverflowXpx": 0,
+      "emptyState": "Belum ada data",
+      "heading": "BUKU KAS UMUM (BKU)",
+      "htmlBg": "rgba(0, 0, 0, 0)",
+      "overlays": [],
+      "panelTextLen": 357,
+      "phase": "tab",
+      "spinnerVisible": false,
+      "straddleCount": 0,
+      "straddlers": [],
+      "svgCount": 3,
+      "tab": "BKU",
+      "tableCount": 1,
+      "theme": "LIGHT",
+      "themeBodyBg": "rgb(238, 241, 246)",
+      "title": "KERTAS KERJA BOSP 2026",
+      "url": "http://localhost:3000/",
+      "viewport": [
+        1920,
+        889
+      ],
+      "visibleButtons": [
+        "3",
+        "Riwayat data",
+        "Semester I 2026",
+        "Sinkron",
+        "Ganti PDF",
+        "Tambah Baris",
+        "Unduh Excel",
+        "Unduh PDF",
+        "1"
+      ]
+    }
+  ],
+  "themeAtEnd": "LIGHT"
+}

@@ -1,0 +1,155 @@
+{
+  "bg": "rgb(238, 241, 246)",
+  "labels": [
+    "ARKAS",
+    "BKU",
+    "PAJAK",
+    "REKAP SEMESTER",
+    "RO"
+  ],
+  "results": [
+    {
+      "active": "ARKAS",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna",
+        "Pilih PDF",
+        "Tambah Baris",
+        "Unduh PDF",
+        "1"
+      ],
+      "canvases": 0,
+      "empty": "Belum ada file",
+      "head": [
+        "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)"
+      ],
+      "label": "ARKAS",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 3,
+      "tables": 1,
+      "textLen": 531,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "BKU",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna",
+        "Pilih PDF",
+        "Review PDF",
+        "Unduh Excel BOSP",
+        "Unduh PDF",
+        "Hapus",
+        "1",
+        "2",
+        "62"
+      ],
+      "canvases": 0,
+      "empty": "Belum ada file",
+      "head": [
+        "BUKU KAS UMUM (BKU)"
+      ],
+      "label": "BKU",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 982,
+      "tables": 1,
+      "textLen": 139942,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "PAJAK",
+      "bg": "rgb(238, 241, 246)",
+      "blank": true,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "PAJAK"
+      ],
+      "label": "PAJAK",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 0,
+      "tables": 0,
+      "textLen": 47,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "REKAP SEMESTER",
+      "bg": "rgb(238, 241, 246)",
+      "blank": false,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "REKAP SEMESTER"
+      ],
+      "label": "REKAP SEMESTER",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 0,
+      "tables": 1,
+      "textLen": 263,
+      "url": "http://localhost:3000/"
+    },
+    {
+      "active": "RO",
+      "bg": "rgb(238, 241, 246)",
+      "blank": true,
+      "btns": [
+        "Notifikasi",
+        "Riwayat data",
+        "Sinkron",
+        "Akun pengguna"
+      ],
+      "canvases": 0,
+      "empty": null,
+      "head": [
+        "RO"
+      ],
+      "label": "RO",
+      "ls": "light",
+      "overflowX": 0,
+      "overflowY": 0,
+      "spinner": false,
+      "straddle": 0,
+      "svgs": 0,
+      "tables": 0,
+      "textLen": 47,
+      "url": "http://localhost:3000/"
+    }
+  ],
+  "theme": "light"
+}

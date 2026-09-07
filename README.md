@@ -21,7 +21,7 @@ Yang sudah tersedia dan terbukti pada pilot:
 
 - Persistence BKU/BHP dan model periode/dataset terhubung ke Supabase.
 - Gate periode aktif dan workflow `SYNCED → FORWARDED → VERIFIED/LOCKED` tersedia; schema/data workflow sudah terdeteksi di Supabase live.
-- Authorization role/scope dan regression test regional lulus (status resmi dan bukti terbaru lihat `BOSP-PROJECT-CANONICAL-PLAN.md`); Golden Test baseline 2026 (Opsi B) PASS.
+- Authorization role/scope dan regression test regional lulus (status resmi dan bukti terbaru lihat `BOSP-PROJECT-CANONICAL-PLAN.md`); Golden Test baseline 2026 tersedia di `docs/tests/golden/`, dengan satu mismatch kapitalisasi LAM BA REKON yang masih tercatat sebagai backlog test.
 
 Yang belum final untuk production:
 
@@ -127,7 +127,7 @@ Daftar Sekolah + Kode Rekening
   → BHP
 ```
 
-Workbook memakai banyak formula `SUMIFS`, `VLOOKUP`, referensi antar-sheet, subtotal, dan formula sisa pajak/saldo. Laporan perbandingan dengan aplikasi ada di `AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md`.
+Workbook memakai banyak formula `SUMIFS`, `VLOOKUP`, referensi antar-sheet, subtotal, dan formula sisa pajak/saldo. Laporan perbandingan dengan aplikasi ada di `docs/audit/AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md`.
 
 ## Rencana pengembangan
 
@@ -153,7 +153,7 @@ Scope harus ditentukan server dari session/database, bukan dipercaya dari query/
 
 ## Referensi style ARKAS
 
-Sumber: `ANALISIS-STYLE-REFERENSI-ARKAS.md`.
+Sumber: `docs/analysis/ANALISIS-STYLE-REFERENSI-ARKAS.md`.
 
 Style target yang direncanakan, tetapi belum menjadi pekerjaan aktif:
 
