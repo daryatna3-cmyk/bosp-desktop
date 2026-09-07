@@ -467,6 +467,11 @@
       state.arkas = normalizeArkasRows(saved.arkas);
       state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
       state.arkasFile = saved.arkasFile || null;
+      state.files = saved.files && typeof saved.files === 'object'
+        ? { bku: saved.files.bku || null, bhp: saved.files.bhp || null, arkas: saved.files.arkas || state.arkasFile }
+        : { bku: null, bhp: null, arkas: state.arkasFile };
+      state.uploadStatus.bku = state.files.bku ? 'success' : 'idle';
+      state.uploadStatus.bhp = state.files.bhp ? 'success' : 'idle';
       state.files.arkas = state.arkasFile;
       state.uploadStatus.arkas = 'success';
       return state.arkas.length > 0;
@@ -500,11 +505,19 @@
       state.meta = { ...(data.meta || {}), ...(state.meta || {}), npsn: data.npsn || state.meta.npsn, sumberDana: data.meta?.sumberDana || data.metadata?.sumber_dana || data.metadata?.sumberDana || state.meta.sumberDana || null };
       const datasetMetadata = data.datasets && data.datasets.find(d => d.metadata && d.metadata.document_edits)?.metadata;
       if (datasetMetadata && datasetMetadata.document_edits && typeof datasetMetadata.document_edits === 'object') state.documentEdits = { ...datasetMetadata.document_edits, ...state.documentEdits };
-      const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
-      if (files.length) {
-        if (!state.files.bku) state.files.bku = files[0];
-        if (!state.files.bhp) state.files.bhp = files[0];
-      }
+      const datasets = Array.isArray(data.datasets) ? data.datasets : [];
+      const sourceByType = type => {
+        const item = datasets.find(d => String(d.datasetType || d.dataset_type || '').toUpperCase() === type && (d.source_filename || d.sourceFilename));
+        return item ? (item.source_filename || item.sourceFilename) : null;
+      };
+      const bkuSource = sourceByType('BKU');
+      const bhpSource = sourceByType('BHP');
+      const arkasSource = sourceByType('ARKAS') || data.arkasFile || null;
+      const fallbackSource = datasets.map(d => d.source_filename || d.sourceFilename).find(Boolean) || null;
+      if (!state.files.bku) state.files.bku = bkuSource || fallbackSource;
+      if (!state.files.bhp) state.files.bhp = bhpSource || fallbackSource;
+      if (!state.files.arkas && arkasSource) state.files.arkas = arkasSource;
+      if (!state.arkasFile && arkasSource) state.arkasFile = arkasSource;
       if (state.bku.length) state.uploadStatus.bku = 'success';
       if (state.bhp.length) state.uploadStatus.bhp = 'success';
       if (hadEmptyState && (dbBku.length || dbBhp.length || dbArkas.length)) {
@@ -653,46 +666,42 @@
     try { localStorage.setItem(notificationScopeKey(), JSON.stringify(state.notifications || [])); } catch (_) { /* storage optional */ }
     renderNotifications();
   }
-  function closePdfReview() {
-    const modal = $('#pdf-review-modal');
-    modal?.classList.add('hidden');
-    const frame = $('#pdf-review-frame');
-    if (frame) frame.removeAttribute('src');
-    if (pdfObjectUrl) { URL.revokeObjectURL(pdfObjectUrl); pdfObjectUrl = null; }
-  }
-  async function openPdfReview() {
-    const filename = state.pdfReviewFilename || state.files[state.current] || state.files.bku || state.files.bhp || state.arkasFile;
+  function openPdfReview() {
+    const currentFile = state.files[state.current] || (state.current === 'arkas' ? state.arkasFile : null);
+    const filename = currentFile || state.pdfReviewFilename || state.files.bku || state.files.bhp || state.arkasFile;
     if (!filename) return toast('Belum ada PDF yang dapat direview.', true);
     const cleanFilename = String(filename).split(',')[0].trim();
-    let url = state.pdfReviewUrl;
-    if (!url) url = '/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString();
-    const frame = $('#pdf-review-frame');
-    const source = $('#pdf-review-source');
-    if (!frame) return toast('Viewer PDF belum tersedia.', true);
-    try {
-      const probe = await fetch(url, { method: 'GET', credentials: 'same-origin' });
-      const type = probe.headers.get('content-type') || '';
-      if (!probe.ok || !type.includes('application/pdf')) {
-        let detail = 'File PDF tidak dapat dibuka.';
-        try { const body = await probe.json(); detail = body.error || detail; } catch (_) { /* non-JSON response */ }
-        addNotification('Review PDF gagal dibuka', detail, 'warning');
-        return toast(detail, true);
-      }
-      const pdfBlob = await probe.blob();
-      if (pdfObjectUrl) URL.revokeObjectURL(pdfObjectUrl);
-      pdfObjectUrl = URL.createObjectURL(pdfBlob);
-      frame.removeAttribute('src');
-      frame.src = pdfObjectUrl;
-      if (source) source.textContent = 'Sumber: ' + cleanFilename;
-      $('#pdf-review-modal')?.classList.remove('hidden');
-    } catch (_) {
-      const detail = 'Server Review PDF tidak dapat dihubungi. Jalankan ulang server aplikasi.';
-      addNotification('Review PDF gagal dibuka', detail, 'warning');
-      toast(detail, true);
+    const url = state.pdfReviewUrl || ('/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString());
+    // Buka endpoint PDF langsung di tab baru agar viewer browser memenuhi seluruh tab.
+    // Tidak lagi memakai Blob + iframe + modal tengah.
+    const reviewTab = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!reviewTab) {
+      toast('Tab Review PDF diblokir browser. Izinkan pop-up untuk localhost.', true);
+      return;
     }
+    try { reviewTab.opener = null; } catch (_) { /* browser may reject opener assignment */ }
   }
-  $('#pdf-review-close')?.addEventListener('click', closePdfReview);
-  $('#pdf-review-modal')?.addEventListener('click', event => { if (event.target.id === 'pdf-review-modal') closePdfReview(); });
+  function openDocumentPrintTab() {
+    const sheet = document.querySelector('#view-wrap .doc-sheet');
+    const printButton = $('#btn-print-document');
+    if (!sheet) return toast('Dokumen belum selesai dimuat.', true);
+    // Jangan memakai fitur noopener di sini: beberapa browser mengembalikan null
+    // walaupun tab sudah terbuka, sehingga document.write tidak pernah dijalankan.
+    const printTab = window.open('', '_blank');
+    if (!printTab) {
+      toast('Tab tampilan cetak diblokir browser. Izinkan pop-up untuk localhost.', true);
+      return;
+    }
+    const title = $('#view-title')?.textContent || 'Dokumen BOSP';
+    const moduleName = document.body.dataset.module || '';
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(link => '<link rel="stylesheet" href="' + link.href + '">').join('');
+    printTab.document.open();
+    printTab.document.write('<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — Tampilan Cetak</title>' + styles + '<style>html,body{min-width:0;max-width:100%;overflow-x:hidden}body{display:block!important;margin:0;padding:24px;background:#e5e7eb;color:#111827;font-family:Arial,sans-serif}.print-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 auto 18px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.12)}.print-toolbar h1{margin:0;font-size:14px}.print-toolbar button{border:0;border-radius:7px;padding:8px 14px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}.print-page{box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:24px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.14)}@media (max-width:900px){body{padding:10px}.print-page{width:100%;max-width:none;overflow-x:auto;padding:12px}.print-page .doc-sheet{width:794px;max-width:none;margin:0}}@media print{html,body{overflow:visible}body{padding:0;background:#fff}.print-toolbar{display:none!important}.print-page{width:100%;max-width:none;overflow:visible;margin:0;padding:0;box-shadow:none}.print-page .doc-sheet{width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none}}</style></head><body data-module="' + escAttr(moduleName) + '"><div class="print-toolbar"><h1>' + esc(title) + ' — Tampilan Cetak</h1><button type="button" onclick="window.print()">Cetak</button></div><main class="print-page">' + sheet.outerHTML + '</main></body></html>');
+    printTab.document.close();
+    printTab.focus();
+    if (printButton) printButton.blur();
+  }
+  $('#btn-print-document')?.addEventListener('click', openDocumentPrintTab);
   const notificationToggle = $('#notification-toggle');
   const notificationPanel = $('#notification-panel');
   notificationToggle?.addEventListener('click', event => { event.stopPropagation(); const open = notificationPanel?.classList.toggle('hidden') === false; notificationToggle.setAttribute('aria-expanded', String(open)); if (open) markNotificationsRead(); });
@@ -2236,6 +2245,8 @@
     const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
     wrap.classList.toggle('lam-compact-view', (schoolViewer || regionalViewer) && sheetName === 'LAM BA REKON');
     const schoolCompactRekap = schoolViewer && sheetName === 'REKAP TRIWULAN';
+    const printDocumentButton = $('#btn-print-document');
+    if (printDocumentButton) printDocumentButton.classList.toggle('hidden', !DOC_SHEETS.has(sheetName));
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
     // REKAP TRIWULAN: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
     // REKAP BELANJA: K, L (spasi antar grup SALDO dan PENDAPATAN)

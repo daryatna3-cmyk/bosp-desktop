@@ -37,8 +37,8 @@ Saat audit, `git status` menunjukkan perubahan yang **bukan** berasal dari sesi 
 
 | Kelompok | Isi | Commit |
 |---|---|---|
-| Panel Notifikasi | Markup `#notification-panel` + toggle/badge di `index.html`; state `notifications`, `addNotification`, `renderNotifications`, localStorage `bosp-notifications-v1` di `app.js`; CSS panel (light+dark+mobile) di `style.css`. Menjawab blocker audit lama ("panel Notifikasi tidak muncul", PARTIAL di `AUDIT-WEB-STEP7-8-2026-09-06.md` dkk.). | `96a03ba` |
-| Review PDF | Modal `#pdf-review-modal` + `openPdfReview()` (blob) di `app.js`; `pdfReviewStore` + `GET /api/review-pdf` + `findProjectPdf()` (fallback `Contoh File Pdf/` & `sample/`) di `server.js`; CSS modal. Menjawab blocker audit lama ("Review PDF tidak terverifikasi/BLOCKED"). | `96a03ba` |
+| Panel Notifikasi | Markup `#notification-panel` + toggle/badge di `index.html`; state `notifications`, `addNotification`, `renderNotifications`, localStorage `bosp-notifications-v1` di `app.js`; CSS panel (light+dark+mobile). Menjawab blocker audit lama ("panel Notifikasi tidak muncul", PARTIAL di `AUDIT-WEB-STEP7-8-2026-09-06.md` dkk.). | `96a03ba` |
+| Review PDF + Tampilan Cetak | Review PDF kini tab native penuh via `window.open()` ke `GET /api/review-pdf`; modal Blob/iframe lama dihapus. Tombol `Tampilan Cetak` pada BA REKON/LAM BA REKON/SPTJM membuka tab penuh dengan `.print-page` + tombol `Cetak`; restore filename BKU/BHP/ARKAS diperbaiki; mobile 390px sudah bisa scroll dokumen F4. | Perubahan UI 2026-09-07; audit PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` |
 | Logo/identitas | `public/icons/logo.png` & `sample/ref/LOGO.png` diganti ke file sama (1.092.230 byte). | `96a03ba` |
 | Perilaku boot/restore | `bootApplication()`: komentar & kondisi hydration diubah — akun sekolah kini memulihkan dataset tersinkron dari server saat boot (sebelumnya non-sekolah yang di-hydrate). Ikut ter-commit sebagai bagian pekerjaan lama; perlu diperhatikan pada regression berikutnya. | `96a03ba` |
 | Favicon (isi chat) | Dua `<link media="(prefers-color-scheme)">` v10; `updateThemeIcons()` kosong; login selalu light; `app.js?v=56 → v59`. | `96a03ba` |

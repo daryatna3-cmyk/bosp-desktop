@@ -143,10 +143,14 @@ Perbaikan/validasi berikutnya yang paling tepat:
 
 ---
 
-## ADDENDUM 2026-09-07 — Blocker Notifikasi & Review PDF ditindaklanjuti
+## ADDENDUM 2026-09-07 — Blocker Notifikasi, Review PDF, dan Tampilan Cetak ditindaklanjuti
 
-- Commit `96a03ba` (2026-09-07) mengimplementasikan:
-  - **Panel Notifikasi** — toggle topbar membuka panel `#notification-panel`, badge unread tersembunyi saat 0, riwayat per scope akun di `localStorage` (`bosp-notifications-v1`), dan notifikasi otomatis pada sinkronisasi/validasi/pemulihan dataset/upload PDF.
-  - **Review PDF** — modal viewer `#pdf-review-modal` (blob) + endpoint `GET /api/review-pdf` di `server.js`; PDF upload sesi disimpan di `pdfReviewStore` dan ada fallback pencarian file project (`Contoh File Pdf/`, `sample/`) via `findProjectPdf()`.
-- Kedua status PARTIAL/BLOCKED pada dokumen ini merujuk kondisi **sebelum** implementasi tersebut. Butuh **re-audit runtime** (login read-only per role, klik panel & review PDF dengan file tersedia) untuk menutup sisa PARTIAL — belum dilakukan pada addendum ini.
-- STEP 7 dan STEP 8 **tetap belum DONE** sampai user visual verification (aturan anti-klaim blueprint). Rujukan sinkronisasi: `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`.
+- Commit `96a03ba` mengimplementasikan panel Notifikasi dan endpoint Review PDF.
+- Perubahan lanjutan 2026-09-07 mengubah Review PDF dari modal Blob/iframe menjadi tab native penuh, menambahkan tombol `Tampilan Cetak` untuk BA REKON/LAM BA REKON/SPTJM, memperbaiki restore filename BKU/BHP/ARKAS, dan memperbaiki scroll dokumen F4 pada tab cetak mobile.
+- Audit runtime final dicatat di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`:
+  - Review PDF: **PASS** (BKU dan ARKAS; `application/pdf`, tab penuh, tanpa modal/iframe).
+  - Tampilan Cetak desktop: **PASS** untuk BA REKON, LAM BA REKON, SPTJM.
+  - Tampilan Cetak mobile 390 px: **PASS** (scroll internal aktif, toolbar tidak overlap).
+  - Console/network: **PASS**, 0 error/exception dan request audit sukses 200.
+- Status lama PARTIAL/BLOCKED di bagian utama dokumen ini adalah snapshot sebelum implementasi; jangan dibaca sebagai hasil final setelah addendum.
+- STEP 7/8 tetap tidak dinaikkan otomatis menjadi `DONE 100%` seluruhnya: slice Review PDF/cetak sudah PASS, tetapi user acceptance visual dan full matrix release tetap merupakan gate terpisah.

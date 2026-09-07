@@ -18,6 +18,6 @@
 audit-dark-a1..a6.json (valid role SEKOLAH, DARK) • audit-light-a1.json (INVALID — konteks admin kecamatan) • audit-walk.js, probe-walk.js, goto.js, extra.js • _progress.md ini.
 
 ### Update 2026-09-07 — tindak lanjut blocker audit lama
-- Blocker baris di atas ("Review PDF" tidak bisa diverifikasi; notifikasi tak ada popup) sudah ditindaklanjuti implementasi pada commit `96a03ba`: **panel Notifikasi** (topbar, badge unread, localStorage per scope) dan **Review PDF** (modal viewer + `GET /api/review-pdf` + penyimpanan PDF upload sesi/fallback file project) kini tersedia di kode. Re-audit runtime read-only menyusul (lihat addendum `AUDIT-WEB-STEP7-8-2026-09-06.md`).
+- Blocker baris di atas ("Review PDF" tidak bisa diverifikasi; notifikasi tak ada popup) sudah ditindaklanjuti: **panel Notifikasi** (topbar, badge unread, localStorage per scope) dan **Review PDF tab penuh** (`GET /api/review-pdf`, tanpa modal/iframe) kini tersedia. Tombol `Tampilan Cetak` untuk BA REKON/LAM BA REKON/SPTJM juga sudah tab penuh; audit final PASS ada di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`.
 - Kesimpulan sweep DARK role SEKOLAH (11 tab bersih) tetap valid. LIGHT serta viewport tablet/mobile untuk role SEKOLAH masih perlu diulang pada konteks sekolah yang benar (bukan Admin Kecamatan) — status tetap PAUSED untuk bagian itu.
 - Commit sinkronisasi dokumen terkini: `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`.
