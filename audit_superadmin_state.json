@@ -1,0 +1,56 @@
+{
+  "asideText": "KERTAS KERJA BOSP 2026 Wilayah kecamatan MENU UTAMA ARKAS BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+  "bannerText": "SUPER ADMIN Wilayah kecamatan 3 SUPER ADMIN nextsstudio2026@gmail.com · Wilayah kecamatan Upgrade to Pro Pengaturan Akun Tema Keluar",
+  "bodyBg": "rgb(238, 241, 246)",
+  "bodyClass": "",
+  "h1s": [
+    "Selamat Datang",
+    "Verifikasi Daftar Sekolah",
+    "Atur Periode",
+    "Folder Riwayat Data",
+    "BUKU KAS UMUM (BKU)",
+    "Sheet",
+    "PENGAJUAN RESET EMAIL",
+    "PENGATURAN AKUN",
+    "Ganti Password",
+    "Hubungkan Akun Google"
+  ],
+  "htmlClass": "",
+  "htmlTheme": null,
+  "ls": {
+    "bosp-theme": "light"
+  },
+  "navItems": [
+    "ARKAS",
+    "BKU",
+    "PAJAK",
+    "REKAP SEMESTER",
+    "RO",
+    "REKAP BELANJA",
+    "BA REKON",
+    "LAM BA REKON",
+    "SPTJM",
+    "BHP",
+    "UNDUH",
+    "RESET EMAIL",
+    "PENGATURAN",
+    "Verified",
+    "Locked",
+    "Upgrade to Pro",
+    "Pengaturan Akun",
+    "Tema",
+    "Terang",
+    "Gelap",
+    "Sistem",
+    "Keluar"
+  ],
+  "rootScheme": "normal",
+  "ss": {},
+  "title": "KERTAS KERJA BOSP 2026",
+  "url": "http://localhost:3000/",
+  "vp": {
+    "dpr": 1,
+    "h": 889,
+    "w": 1920
+  }
+}

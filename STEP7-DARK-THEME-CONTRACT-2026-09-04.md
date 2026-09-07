@@ -1,7 +1,8 @@
 # STEP 7 — DARK THEME CONTRACT
 
 Tanggal audit: 2026-09-04  
-Status: **AUDIT SELESAI — IMPLEMENTASI BELUM DIMULAI**  
+Status: **AUDIT SELESAI — IMPLEMENTASI TELAH DITERAPKAN (2026-09-05/06) — MENUNGGU VERIFIKASI VISUAL FINAL USER**  
+_Update 2026-09-07: implementasi selesai pada commit `658a2d7`/`00a979d`; hasil audit `AUDIT-DARK-THEME-VS-REFERENCE-2026-09-05.md` dan `AUDIT-WEB-STEP7-8-2026-09-06.md` (+ addendum). Dokumen banding terkini: `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`. Kontrak ini tetap menjadi acuan scope, non-goals, dan gap material (glass/ambient) yang belum tuntas._  
 Scope: perubahan warna/UI saja; tidak mengubah logic, data, layout, mapping angka, role scope, atau struktur navigasi.
 
 ## 1. Reference yang dipakai

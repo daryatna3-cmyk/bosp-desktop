@@ -182,6 +182,13 @@ Skin global direncanakan CSS-only dan tidak boleh mengubah data, API, parser, st
 | POST | `/api/export-excel` | Export Excel |
 | POST | `/api/export-pdf` | Export PDF |
 | POST | `/api/export-full` | Export template lengkap |
+| GET | `/api/review-pdf` | Pratinjau PDF sumber (upload sesi atau file project) — dipakai tombol Review PDF |
+
+## Catatan antarmuka (2026-09-07)
+
+- **Favicon web** mengikuti tema browser/OS (`prefers-color-scheme`), bukan tema aplikasi `bosp-theme`: mode terang → `sample/ref/Web/Icon Web Mode Terang.png`, gelap → `Icon Web Mode Gelap.png` (deklarasi `<link media=...>` di `public/index.html`).
+- **Panel Notifikasi** di topbar: badge unread + riwayat per scope akun (`bosp-notifications-v1`); notifikasi otomatis saat sinkron/validasi/pemulihan/upload.
+- **Review PDF**: tombol Review PDF membuka viewer PDF sumber dari upload sesi atau file project.
 
 ## Test dasar
 
