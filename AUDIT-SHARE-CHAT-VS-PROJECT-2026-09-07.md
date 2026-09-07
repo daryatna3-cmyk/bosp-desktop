@@ -8,8 +8,8 @@ Metode: ekstraksi isi share-chat via browser (38 pesan: 7 user, 31 AI) + verifik
 
 - Isi chat yang dishare adalah **sesi debugging favicon/icon web** (bukan teks alamat — judul share "Perbaiki Tumpukan Teks Alamat di Mode Terang" tidak cocok dengan isi; seluruh sesi membahas icon tab aplikasi "KERTAS KERJA BOSP 2026" di `http://localhost:3000`).
 - Permintaan final user (instruksi #7): favicon harus mengikuti **tema tampilan browser/OS**, bukan menu tema aplikasi. Solusi akhir di chat: `<link rel="icon">` dengan `media="(prefers-color-scheme: …)"` mengarah ke `Icon Web Mode Terang.png` / `Icon Web Mode Gelap.png`, tanpa wrapper SVG, tanpa Blob URL, tanpa `Icon Web 3.png`.
-- **Status implementasi: MATCH** — verifikasi pada 2026-09-07 terhadap working tree (sebelum commit) dan commit `96a03ba` menunjukkan solusi tersebut sudah terpasang persis. Semua 7 instruksi user tertuntaskan di akhir sesi.
-- Selain chat, working tree saat audit berisi **pekerjaan lama yang belum di-commit** (bukan dari sesi chat ini): panel Notifikasi, Review PDF, penggantian logo, dan perubahan perilaku restore data sekolah. Seluruhnya di-commit pada `96a03ba` setelah verifikasi syntax.
+- **Status implementasi favicon: MATCH** — verifikasi pada 2026-09-07 terhadap working tree dan commit `96a03ba` menunjukkan solusi tersebut sudah terpasang persis. Semua 7 instruksi user di chat favicon tertuntaskan.
+- Perubahan lanjutan Review PDF/cetak, restore filename, dan dokumentasi STEP 8 kemudian diselesaikan pada `c72ed12` setelah audit browser final PASS.
 
 ## 1. Daftar instruksi user vs verifikasi di project
 
@@ -54,9 +54,9 @@ Dokumen yang diperbarui agar sesuai kondisi project sekarang:
 
 | Dokumen | Perubahan |
 |---|---|
-| `BOSP-PROJECT-CANONICAL-PLAN.md` | Kontrol blueprint: HEAD → `96a03ba`, previous milestone `00a979d`, last update 2026-09-07; dashboard progres (STEP 6 → PENDING VERIFICATION, STEP 7 → PENDING VERIFICATION, STEP 8 → IN PROGRESS); fase aktif pindah ke STEP 7/8; daftar commit & evidence register & changelog ditambah. |
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | Kontrol blueprint: HEAD → `c72ed12`, previous milestone `96a03ba`, last update 2026-09-07; STEP 6/7 diberi label scope audit PASS namun tetap PENDING VERIFICATION untuk gate user/reference; STEP 8 IN PROGRESS dengan slice Review PDF/cetak PASS. |
 | `STEP7-DARK-THEME-CONTRACT-2026-09-04.md` | Header status: "IMPLEMENTASI BELUM DIMULAI" → "IMPLEMENTASI TELAH DITERAPKAN … MENUNGGU VERIFIKASI VISUAL FINAL USER" + pointer audit. |
-| `AUDIT-WEB-STEP7-8-2026-09-06.md` | Addendum 2026-09-07: blocker Notifikasi & Review PDF ditindaklanjuti oleh `96a03ba`; STEP 7/8 tetap belum DONE. |
+| `AUDIT-WEB-STEP7-8-2026-09-06.md` | Addendum memperbarui blocker lama; hasil final Review PDF/cetak setelah `c72ed12` ada di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`. |
 | `_progress.md` | Addendum 2026-09-07: tindak lanjut blocker; status tetap PAUSED untuk LIGHT/tablet/mobile sekolah. |
 | `README.md` | Baris API `GET /api/review-pdf` + catatan antarmuka (favicon browser/OS, panel Notifikasi, Review PDF). |
 | `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md` | Dokumen ini (laporan banding). |
@@ -64,9 +64,10 @@ Dokumen yang diperbarui agar sesuai kondisi project sekarang:
 ## 4. Kesimpulan & sisa pekerjaan
 
 1. Seluruh permintaan sesi chat share `4zmNMAuU62Xg` **terimplementasi**; tidak ada instruksi yang terlewat atau kontradiktif dengan kode.
-2. Pekerjaan lama yang belum di-commit sudah di-commit logis (`96a03ba` = kode/aset; commit berikutnya = sinkronisasi dokumen + artefak audit).
+2. Pekerjaan lama yang belum di-commit sudah di-commit logis (`96a03ba` = kode/aset awal; `cb2ab87` = sinkronisasi dokumen/artefak audit; `c72ed12` = Review PDF/cetak full-tab + status final).
 3. Sisa yang masih **belum bisa ditutup otomatis**:
    - Verifikasi visual tab icon oleh user (strip tab browser, mode terang & gelap).
-   - Re-audit runtime read-only panel Notifikasi & Review PDF untuk menutup PARTIAL di `AUDIT-WEB-STEP7-8-2026-09-06.md`.
+   - Full matrix STEP 8 lintas role/periode/empty-state/chart/responsive masih terbuka; slice Review PDF/cetak sudah PASS.
    - User acceptance visual STEP 6 (grafik) & STEP 7 (tema gelap) sebelum blueprint boleh menulis `DONE 100%` (aturan anti-klaim).
-   - Perubahan perilaku boot/restore akun sekolah (di `96a03ba`) perlu diikutkan dalam regression STEP 8.
+   - Dua baseline assertion (`test-golden`, `verify-regional-empty`) perlu dipisahkan/diselesaikan; tidak terkait patch UI.
+   - Perubahan restore filename sekolah sudah diuji PASS pada audit final.

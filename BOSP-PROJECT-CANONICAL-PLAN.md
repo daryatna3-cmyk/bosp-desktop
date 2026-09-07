@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `96a03ba Add browser-theme favicons, notification panel, and PDF review` (milestone yang dicerminkan dokumen ini) |
-| Previous milestone | `00a979d Update school identity card layout and assets` |
+| Latest committed HEAD | `c72ed12 Open PDF review and print views in full tabs` (milestone yang dicerminkan dokumen ini) |
+| Previous milestone | `96a03ba Add browser-theme favicons, notification panel, and PDF review` |
 | Last update | 2026-09-07 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 
@@ -414,6 +414,7 @@ Tidak ada blocker aktif untuk patch Review PDF/cetak. STEP 3 role matrix tetap D
 - `658a2d7 Implement initial dark navy 3D theme skin`
 - `00a979d Update school identity card layout and assets`
 - `96a03ba Add browser-theme favicons, notification panel, and PDF review`
+- `c72ed12 Open PDF review and print views in full tabs`
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
@@ -492,3 +493,4 @@ Next phase
 | `72019fd` / 2026-09-03 | Implementasi awal dashboard grafik akun sekolah (STEP 6): 5 metric cards, donut Rincian Belanja, Perbandingan Dana, Trend Penyaluran & Belanja | LOCKED COMMIT (implementasi awal) |
 | 2026-09-03 | Audit blueprint vs project (`AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md`): kontrol blueprint tertinggal 8 commit; kontradiksi internal STEP 6; klaim DONE STEP 6 dicabut karena tanpa user verification; kebijakan satu dokumen sah (`BOSP-PROJECT-CANONICAL-PLAN.md`) menggantikan PROJECT-STATUS/HANDOVER/STATUS-COMPARE yang sudah dipindah ke tong sampah | ACTIVE — IN PROGRESS (STEP 6 rework) |
 | 2026-09-07 | Sinkronisasi blueprint vs project setelah audit web STEP 7/8 dan riwayat chat share (`AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`): STEP 6/7 dicatat sebagai **scope audit PASS** tetapi tetap PENDING VERIFICATION untuk gate user/reference; Review PDF + Tampilan Cetak desktop/mobile PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`; dua baseline assertion gagal tidak terkait patch UI | ACTIVE — STEP 8 IN PROGRESS; STEP 6/7 PENDING VERIFICATION |
+| `c72ed12` / 2026-09-07 | Review PDF dipindahkan dari modal Blob/iframe ke tab native penuh; Tampilan Cetak BA REKON/LAM BA REKON/SPTJM dibuka di tab penuh dengan scroll F4 mobile; restore filename BKU/BHP/ARKAS diperbaiki; audit runtime final PASS | ACTIVE — STEP 8 slice PASS |
