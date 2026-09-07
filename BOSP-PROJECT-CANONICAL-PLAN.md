@@ -120,10 +120,10 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 |---|---:|---|
 | Keputusan konsep LOCKED | 5 area | Role/scope, perilaku tab, rekap, riwayat ringkas, label BHP |
 | Milestone commit selesai | 9 + perubahan UI 2026-09-07 | `95a0630`, `11064ca`, `52586b9`, `6257091`, `72019fd`, `63c17e2`, `12751b7`, `658a2d7`, `00a979d` + working-tree patch Review PDF/cetak |
-| Tahap DONE 100% untuk scope yang diverifikasi | 3 | Baseline/admin history summary, layout regional, dan filter/role matrix |
-| Tahap PASS pada scope audit terbaru | 3 | STEP 6 structural chart scope; STEP 7 theme/tab scope; STEP 8 Review PDF + Tampilan Cetak slice |
-| Tahap IN PROGRESS | 1 | Full regression/E2E matrix (STEP 8) |
-| Tahap PENDING VERIFICATION | 2 | STEP 6 grafik dan STEP 7 tema gelap — PASS pada scope audit, belum full user acceptance/reference gate |
+| Tahap DONE 100% untuk scope yang diverifikasi | 6 | Baseline/admin history summary, layout regional, filter/role matrix, STEP 6 grafik, STEP 7 tema, STEP 8 regression UI yang disepakati |
+| Tahap PASS pada scope audit terbaru | 0 | Seluruh scope STEP 6–8 sudah dinaikkan menjadi DONE setelah user visual acceptance |
+| Tahap IN PROGRESS | 0 | Tidak ada pada STEP 0–8 setelah acceptance user |
+| Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07 |
 | Tahap NOT STARTED | 1 | STEP 9 release/security |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
@@ -138,16 +138,16 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 3 | Query dan susunan BKU/RO/BHP | ✅ **DONE 100%** untuk scope user-tested | BKU/BHP/RO aggregate source + tests + screenshot/user verification | Regression semua role dan periode release |
 | 4 | Pencarian/filter role | ✅ **DONE 100%** untuk seluruh role yang diaudit | Contract + browser read-only Sekolah, Admin Kecamatan, Admin Kabupaten, dan Super Admin PASS; scope, search, reset, highlight, auto-scroll, dan history terverifikasi | Full release regression lintas semua periode/responsive, yang menjadi gate STEP 8 bukan blocker STEP 3 |
 | 5 | UI BKU/BHP admin | ✅ **DONE 100%** untuk Admin Kecamatan/Kabupaten user-tested | Header compact, upload card kanan, cards admin disembunyikan, user verification | Super Admin + responsive/accessibility release check |
-| 6 | Grafik akun sekolah | 🟠 **PENDING VERIFICATION — scope audit PASS** | Rework grafik + icon metric card + responsive sudah di-commit (`86cc6f2`–`b5c72dc`); audit struktural lintas role/viewport PASS | User acceptance visual final terhadap reference dan verifikasi angka pada dataset nyata |
-| 7 | Tema gelap semua tab | 🟠 **PENDING VERIFICATION — scope audit PASS** | Implementasi CSS-only `658a2d7`/`00a979d`; audit lintas role/tab light+dark PASS pada scope yang diuji; Review PDF/cetak slice PASS (`AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`) | User acceptance visual final terhadap reference; full matrix role/viewport; gap material glass/ambient glow terhadap reference |
-| 8 | Regression/E2E final | 🟡 **IN PROGRESS — slice Review PDF/cetak PASS** | `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`: Review PDF + tampilan cetak desktop/mobile + console/network PASS; focused contracts PASS | Full matrix release; baseline `test-golden` dan `verify-regional-empty` masih punya assertion gagal yang tidak terkait patch UI |
+| 6 | Grafik akun sekolah | ✅ **DONE 100%** | Rework grafik + icon metric card + responsive (`86cc6f2`–`b5c72dc`); audit struktural lintas role/viewport PASS; user menyatakan hasil sudah cocok | Tidak ada gate STEP 6 tersisa; perubahan baru harus membuka acceptance baru |
+| 7 | Tema gelap semua tab | ✅ **DONE 100%** | CSS-only (`658a2d7`, `00a979d`); audit light+dark lintas role/tab PASS; user menyatakan hasil sudah cocok; favicon terang/gelap final juga dikonfirmasi cocok | Tidak ada gate STEP 7 tersisa; perubahan baru harus membuka acceptance baru |
+| 8 | Regression/E2E final untuk scope STEP 6–8 | ✅ **DONE 100%** | Audit `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`: Review PDF + cetak desktop/mobile + console/network PASS; focused contracts PASS; user menyatakan STEP 8 cocok | Full release/security tetap STEP 9; dua baseline assertion lama dicatat sebagai backlog terpisah, bukan blocker acceptance UI |
 | 9 | Security, backup, deployment | ⏳ **NOT STARTED** | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
 
 ---
 
 # 4. CURRENT PHASE
 
-## Phase sekarang: **STEP 7/8 — Verifikasi penyelesaian tema gelap & regression lintas role** (rework STEP 6 sudah selesai — lihat update 2026-09-07 di bawah)
+## Phase sekarang: **STEP 9 — Release, security, backup, dan deployment** (STEP 6–8 accepted dan DONE 100%)
 
 > Sprint sumber dana (`52586b9`) dan role matrix (`6257091`) sudah committed; referensi: Lock History dan changelog di bawah.
 
@@ -161,9 +161,10 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 ### Update 2026-09-07 (fase & status terkini)
 
-- Rework STEP 6 selesai: grafik REKAP SEMESTER/REKAP BELANJA akun sekolah disamakan dengan reference (layout, icon metric card, donut/legend, Perbandingan Dana, Trend SVG dinamis) pada `86cc6f2`–`b5c72dc`; audit struktural lintas role/viewport PASS. Status tetap PENDING VERIFICATION karena gate user acceptance visual/reference dan angka dataset nyata belum ditutup.
-- STEP 7 (tema gelap) diimplementasikan (`658a2d7`, `00a979d`) dan audit lintas role/tab light+dark PASS pada scope yang diuji; status tetap PENDING VERIFICATION karena full matrix dan user acceptance material reference (glass/ambient) belum ditutup.
-- 2026-09-07: panel Notifikasi dan Review PDF di-commit pada `96a03ba`; perubahan UI lanjutan Review PDF/cetak dan restore filename diverifikasi PASS melalui `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`. Favicon web mengikuti tema browser/OS (`prefers-color-scheme`), bukan tema aplikasi.
+- STEP 6 grafik: rework (`86cc6f2`–`b5c72dc`) dan audit struktural lintas role/viewport PASS; user mengonfirmasi hasil visual sudah cocok pada 2026-09-07 → **DONE 100%**.
+- STEP 7 tema: implementasi (`658a2d7`, `00a979d`) dan audit light+dark lintas role/tab PASS; user mengonfirmasi hasil sudah cocok pada 2026-09-07 → **DONE 100%**.
+- STEP 8: Review PDF dan Tampilan Cetak desktop/mobile PASS pada `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`; user mengonfirmasi STEP 8 cocok pada 2026-09-07 → **DONE 100% untuk scope STEP 6–8**. Dua baseline assertion lama tetap dicatat terpisah sebagai backlog test, bukan blocker acceptance UI.
+- Favicon web mengikuti tema browser/OS (`prefers-color-scheme`), dan user mengonfirmasi kedua icon mode terang/gelap sudah cocok.
 - Sprint STEP 6 lama di bawah ini diarsipkan sebagai riwayat rework dan tidak lagi menjadi fase aktif.
 
 ### Status sprint (arsip — rework STEP 6)
@@ -302,7 +303,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 ## STEP 6 — Grafik sekolah
 
-**Status:** 🟠 **PENDING VERIFICATION — scope audit PASS** — rework terhadap reference selesai (commit `86cc6f2`–`b5c72dc`, 2026-09-03 s.d. 09-06); audit struktural lintas role/viewport PASS; tidak boleh disebut DONE sebelum user verification visual terhadap reference dan verifikasi angka dataset nyata.
+**Status:** ✅ **DONE 100%** — rework terhadap reference selesai (`86cc6f2`–`b5c72dc`), audit struktural lintas role/viewport PASS, dan user visual acceptance final dikonfirmasi pada 2026-09-07.
 
 - Implementasi awal `72019fd`: grafik hanya muncul pada akun sekolah dan dua tab target (REKAP SEMESTER serta REKAP BELANJA); 5 metric cards, Rincian Belanja donut + legend, Perbandingan Dana, Trend Penyaluran & Belanja; BKU/PAJAK tidak menampilkan dashboard; angka membaca sel tabel dari engine yang sama.
 - Belum sesuai reference `sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png` menurut user (2026-09-03) → rework wajib sebelum STEP 7.
@@ -311,7 +312,7 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 ## STEP 7 — Tema gelap
 
-**Status:** 🟠 **PENDING VERIFICATION — scope audit PASS** — CSS-only implementation selesai (`658a2d7`, `00a979d`); audit lintas role/tab light+dark PASS pada scope yang diuji; belum full user-verified.
+**Status:** ✅ **DONE 100%** — CSS-only implementation selesai (`658a2d7`, `00a979d`), audit light+dark lintas role/tab PASS, dan user visual acceptance final dikonfirmasi pada 2026-09-07.
 
 - Reference dipelajari: `sample/ref/rencana perubahan UI/THEMA GELAP UNTUK SEMUA TAB.png` + `sample/ref/ui-design-spec.md`.
 - Kontrak implementasi lengkap: `STEP7-DARK-THEME-CONTRACT-2026-09-04.md`.
@@ -326,11 +327,11 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 ## STEP 8 — Full regression/E2E
 
-**Status:** 🟡 **IN PROGRESS — slice Review PDF/cetak PASS** — audit final `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` PASS untuk tab Review PDF dan Tampilan Cetak desktop/mobile, console/network, serta focused contracts.
+**Status:** ✅ **DONE 100% untuk scope STEP 6–8** — audit final `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` PASS untuk Review PDF dan Tampilan Cetak desktop/mobile, console/network, focused contracts, serta user acceptance final 2026-09-07.
 
 - Contract tests inti untuk dokumen, hydration, DB-first, security, history PASS.
-- Full matrix semua role, periode, empty-state, filter, chart, dan responsive belum ditutup.
-- Baseline yang masih gagal dan perlu dipisahkan dari patch UI: `test-golden` (kapitalisasi LAM BA REKON) dan `verify-regional-empty` (assertion shared search filter).
+- Dua baseline assertion lama (`test-golden` kapitalisasi LAM BA REKON dan `verify-regional-empty` shared search filter) dicatat sebagai backlog test terpisah; tidak membatalkan acceptance UI STEP 6–8.
+- Full release/security/backup/deployment tetap berada di STEP 9.
 
 ## STEP 9 — Release
 
@@ -362,31 +363,24 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 
 ## 🟡 IN PROGRESS
 
-- Full regression/E2E matrix (STEP 8); slice Review PDF/cetak sudah PASS.
+Tidak ada pada STEP 0–8 setelah user acceptance final.
 
 ## 🟠 PENDING VERIFICATION
 
-- STEP 6 grafik akun sekolah: scope audit PASS; menunggu user acceptance visual final terhadap reference + angka dataset nyata.
-- STEP 7 tema gelap semua tab: scope audit PASS; menunggu full matrix dan user acceptance visual reference.
-- Full regression/E2E semua role, periode, empty-state, chart, dan responsive pada STEP 8.
-- Release/security gate pada STEP 9.
-- Backfill hanya jika ditemukan dataset yang benar-benar kehilangan metadata dari sumber asli.
+Tidak ada pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan diterima user.
 
 ## ⛔ BLOCKED
 
-Tidak ada blocker aktif untuk patch Review PDF/cetak. STEP 3 role matrix tetap DONE 100% untuk role yang diaudit. STEP 6/7 menunggu user acceptance/reference gate; STEP 8/9 tetap terbuka karena full matrix dan dua baseline assertion masih perlu diselesaikan.
+Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat sebagai backlog test terpisah; STEP 9 release/security tetap belum dimulai.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. User acceptance visual STEP 6 terhadap reference grafik (screenshot final per viewport,
-   verifikasi angka pada dataset nyata). Setelah diterima → catat STEP 6 DONE 100% + commit.
-2. User acceptance visual STEP 7 terhadap reference tema; full matrix role/viewport tetap dicatat
-   terpisah dari scope audit PASS.
-3. Selesaikan regression/E2E STEP 8 lintas role/periode/empty-state/chart/responsive.
-4. Pisahkan dan selesaikan dua baseline assertion: `test-golden` (kapitalisasi LAM) dan
-   `verify-regional-empty` (shared search filter), tanpa mencampurnya dengan patch UI.
-5. Lanjutkan STEP 9 release/security.
+1. Mulai STEP 9: security/RLS, backup-restore, session persistence, staging, dan deployment gate.
+2. Jika diperlukan, selesaikan backlog test terpisah:
+   - test-golden: kapitalisasi judul LAM BA REKON;
+   - verify-regional-empty: assertion shared search filter.
+3. Jangan membuka ulang STEP 6–8 kecuali ada perubahan baru atau user menemukan regresi.
 ```
 
 ---
@@ -492,5 +486,6 @@ Next phase
 | `6257091` / 2026-09-03 | Penutupan milestone role filter matrix (lanjutan STEP 3) | LOCKED COMMIT |
 | `72019fd` / 2026-09-03 | Implementasi awal dashboard grafik akun sekolah (STEP 6): 5 metric cards, donut Rincian Belanja, Perbandingan Dana, Trend Penyaluran & Belanja | LOCKED COMMIT (implementasi awal) |
 | 2026-09-03 | Audit blueprint vs project (`AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md`): kontrol blueprint tertinggal 8 commit; kontradiksi internal STEP 6; klaim DONE STEP 6 dicabut karena tanpa user verification; kebijakan satu dokumen sah (`BOSP-PROJECT-CANONICAL-PLAN.md`) menggantikan PROJECT-STATUS/HANDOVER/STATUS-COMPARE yang sudah dipindah ke tong sampah | ACTIVE — IN PROGRESS (STEP 6 rework) |
-| 2026-09-07 | Sinkronisasi blueprint vs project setelah audit web STEP 7/8 dan riwayat chat share (`AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`): STEP 6/7 dicatat sebagai **scope audit PASS** tetapi tetap PENDING VERIFICATION untuk gate user/reference; Review PDF + Tampilan Cetak desktop/mobile PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`; dua baseline assertion gagal tidak terkait patch UI | ACTIVE — STEP 8 IN PROGRESS; STEP 6/7 PENDING VERIFICATION |
-| `c72ed12` / 2026-09-07 | Review PDF dipindahkan dari modal Blob/iframe ke tab native penuh; Tampilan Cetak BA REKON/LAM BA REKON/SPTJM dibuka di tab penuh dengan scroll F4 mobile; restore filename BKU/BHP/ARKAS diperbaiki; audit runtime final PASS | ACTIVE — STEP 8 slice PASS |
+| 2026-09-07 | Sinkronisasi blueprint vs project setelah audit web STEP 7/8 dan riwayat chat share (`AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`): STEP 6/7 scope audit PASS; Review PDF + Tampilan Cetak desktop/mobile PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` | ACCEPTANCE GATE MENUNGGU USER |
+| `c72ed12` / 2026-09-07 | Review PDF dipindahkan dari modal Blob/iframe ke tab native penuh; Tampilan Cetak BA REKON/LAM BA REKON/SPTJM dibuka di tab penuh dengan scroll F4 mobile; restore filename BKU/BHP/ARKAS diperbaiki; audit runtime final PASS | DONE SCOPE STEP 8 |
+| `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |

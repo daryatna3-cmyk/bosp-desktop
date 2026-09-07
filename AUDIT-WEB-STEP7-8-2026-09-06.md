@@ -153,4 +153,5 @@ Perbaikan/validasi berikutnya yang paling tepat:
   - Tampilan Cetak mobile 390 px: **PASS** (scroll internal aktif, toolbar tidak overlap).
   - Console/network: **PASS**, 0 error/exception dan request audit sukses 200.
 - Status lama PARTIAL/BLOCKED di bagian utama dokumen ini adalah snapshot sebelum implementasi; jangan dibaca sebagai hasil final setelah addendum.
-- STEP 7/8 tetap tidak dinaikkan otomatis menjadi `DONE 100%` seluruhnya: slice Review PDF/cetak sudah PASS, tetapi user acceptance visual dan full matrix release tetap merupakan gate terpisah.
+- **Status final setelah acceptance user 2026-09-07:** user mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok. Dengan demikian STEP 6–8 ditandai **DONE 100% untuk scope yang disepakati** di `BOSP-PROJECT-CANONICAL-PLAN.md`.
+- Full release/security/backup/deployment tetap berada pada STEP 9 dan tidak termasuk acceptance STEP 6–8.

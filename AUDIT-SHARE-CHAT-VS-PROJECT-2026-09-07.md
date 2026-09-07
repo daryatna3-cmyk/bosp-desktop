@@ -46,7 +46,7 @@ Saat audit, `git status` menunjukkan perubahan yang **bukan** berasal dari sesi 
 
 Dokumen lama yang ikut di-commit pada commit sinkronisasi dokumen (lihat §3): `AUDIT-WEB-STEP7-8-2026-09-06.md`, `_progress.md`, `_sa_rolling.md`, `audit_kec_notes.md`, `audit_rolling_findings.md`, `audit_superadmin_notes.md`, `findings-role-switch-audit.md`, `audit_superadmin_state.json`, serta script probe `audit-walk.js`, `probe-walk.js`, `goto.js`, `extra.js`, `sa_sweep.js` (mengikuti konvensi repo: dokumen audit & helper probe di-commit sebagai bukti).
 
-Tidak ikut di-commit (sengaja): `public/favicon-dark.svg` (269 byte, artefak pendekatan wrapper SVG yang sudah ditinggalkan, tidak dirujuk kode mana pun — tetap di disk), file sementara ekstraksi chat (`msgs.json`, `extract_msgs.js`, `served_app.js` — sudah dipindah ke Recycle Bin).
+Tidak ikut di-commit (sengaja): `public/favicon-dark.svg` (269 byte, artefak pendekatan wrapper SVG dengan background hitam yang sudah ditinggalkan, tidak dirujuk kode mana pun — sudah dipindahkan ke Recycle Bin), file sementara ekstraksi chat (`msgs.json`, `extract_msgs.js`, `served_app.js` — juga sudah dipindah ke Recycle Bin).
 
 ## 3. Sinkronisasi dokumen dengan project (2026-09-07)
 
@@ -66,8 +66,8 @@ Dokumen yang diperbarui agar sesuai kondisi project sekarang:
 1. Seluruh permintaan sesi chat share `4zmNMAuU62Xg` **terimplementasi**; tidak ada instruksi yang terlewat atau kontradiktif dengan kode.
 2. Pekerjaan lama yang belum di-commit sudah di-commit logis (`96a03ba` = kode/aset awal; `cb2ab87` = sinkronisasi dokumen/artefak audit; `c72ed12` = Review PDF/cetak full-tab + status final).
 3. Sisa yang masih **belum bisa ditutup otomatis**:
-   - Verifikasi visual tab icon oleh user (strip tab browser, mode terang & gelap).
-   - Full matrix STEP 8 lintas role/periode/empty-state/chart/responsive masih terbuka; slice Review PDF/cetak sudah PASS.
-   - User acceptance visual STEP 6 (grafik) & STEP 7 (tema gelap) sebelum blueprint boleh menulis `DONE 100%` (aturan anti-klaim).
+   - Full release/security/backup/deployment tetap berada di STEP 9.
    - Dua baseline assertion (`test-golden`, `verify-regional-empty`) perlu dipisahkan/diselesaikan; tidak terkait patch UI.
    - Perubahan restore filename sekolah sudah diuji PASS pada audit final.
+4. User mengonfirmasi acceptance visual final STEP 6, STEP 7, dan STEP 8; status blueprint sudah dinaikkan menjadi DONE 100% untuk scope tersebut.
+5. Logo manual `public/icons/logo.png` disetujui user sebagai aset identitas resmi dan dicatat pada commit acceptance terbaru.

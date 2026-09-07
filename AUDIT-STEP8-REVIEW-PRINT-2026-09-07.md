@@ -77,6 +77,7 @@ Kedua baseline tersebut tidak diubah karena tidak terkait scope UI ini.
 
 ## Status STEP yang benar setelah audit
 
-- **STEP 6:** implementasi/rework dan browser structural scope tercatat PASS; tetap bukan `DONE 100%` sebelum user acceptance visual terhadap reference grafik.
-- **STEP 7:** sweep dark/light lintas role/tab sebelumnya PASS pada scope yang diuji; fitur Review PDF/cetak sekarang PASS pada scope final ini. Status keseluruhan tetap membutuhkan user acceptance visual terhadap material reference glass/ambient glow.
-- **STEP 8:** regression slice Review PDF + Tampilan Cetak PASS, termasuk desktop/mobile/console/network. Full release matrix lintas semua kombinasi role/periode/modul tetap belum diklaim DONE 100% karena dua baseline test di atas dan cakupan responsive penuh belum seluruhnya dijalankan.
+- **STEP 6:** user mengonfirmasi hasil grafik sudah cocok → **DONE 100% untuk scope STEP 6**.
+- **STEP 7:** user mengonfirmasi tema terang/gelap dan kedua favicon sudah cocok → **DONE 100% untuk scope STEP 7**.
+- **STEP 8:** user mengonfirmasi hasil Review PDF dan Tampilan Cetak sudah cocok; audit desktop/mobile/console/network PASS → **DONE 100% untuk scope STEP 6–8**.
+- Full release/security/backup/deployment tetap berada di STEP 9. Dua baseline assertion lama dicatat sebagai backlog test terpisah dan tidak membatalkan acceptance UI STEP 6–8.

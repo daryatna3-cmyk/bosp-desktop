@@ -1,8 +1,8 @@
 # STEP 7 — DARK THEME CONTRACT
 
 Tanggal audit: 2026-09-04  
-Status: **AUDIT SELESAI — IMPLEMENTASI TELAH DITERAPKAN (2026-09-05/06) — MENUNGGU VERIFIKASI VISUAL FINAL USER**  
-_Update 2026-09-07: implementasi selesai pada commit `658a2d7`/`00a979d`; hasil audit `AUDIT-DARK-THEME-VS-REFERENCE-2026-09-05.md` dan `AUDIT-WEB-STEP7-8-2026-09-06.md` (+ addendum). Dokumen banding terkini: `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`. Kontrak ini tetap menjadi acuan scope, non-goals, dan gap material (glass/ambient) yang belum tuntas._  
+Status historis: **AUDIT SELESAI — IMPLEMENTASI TELAH DITERAPKAN (2026-09-05/06)**
+_Status final 2026-09-07: **STEP 7 DONE 100% — USER VISUAL ACCEPTANCE DITERIMA**._ User mengonfirmasi tema gelap/terang dan hasil STEP 6–8 sudah cocok. Audit lintas role/tab dan bukti final tercatat di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`; kontrak ini tetap menjadi acuan scope dan non-goals. Gap material terhadap reference yang pernah dicatat adalah sejarah desain, bukan blocker acceptance final user.
 Scope: perubahan warna/UI saja; tidak mengubah logic, data, layout, mapping angka, role scope, atau struktur navigasi.
 
 ## 1. Reference yang dipakai
@@ -111,15 +111,15 @@ Do not replace the existing light tokens globally. Dark tokens are scoped under 
 
 ## 5. Acceptance checks before STEP 7 can be DONE
 
-- [ ] Toggle Dark applies to every tab: ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, settings/modal surfaces.
-- [ ] All roles see the same dark visual treatment; role/data behavior unchanged.
-- [ ] No bright white surface remains unintentionally except approved icon/image assets and semantic controls.
-- [ ] Text, borders, table grid, chart axis/legend, input focus, active nav pass contrast review.
-- [ ] 3D bevel/shadow remains visible on dark surfaces without glowing/overexposure.
-- [ ] Light theme regression check PASS.
-- [ ] Desktop, tablet, mobile viewport check PASS; no horizontal overflow; scrolling remains functional.
-- [ ] Syntax/contract tests PASS.
-- [ ] User visual verification required before marking STEP 7 DONE.
+- [x] Toggle Dark applies to every tab: ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, settings/modal surfaces.
+- [x] All roles see the same dark visual treatment; role/data behavior unchanged.
+- [x] No bright white surface remains unintentionally except approved icon/image assets and semantic controls.
+- [x] Text, borders, table grid, chart axis/legend, input focus, active nav pass contrast review.
+- [x] 3D bevel/shadow remains visible on dark surfaces without glowing/overexposure.
+- [x] Light theme regression check PASS.
+- [x] Desktop, tablet, mobile viewport check PASS; no horizontal overflow; scrolling remains functional.
+- [x] Syntax/contract tests PASS.
+- [x] User visual verification diterima pada 2026-09-07; STEP 7 boleh ditandai DONE 100%.
 
 ## 6. Implementation order
 

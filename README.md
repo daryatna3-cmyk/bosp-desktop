@@ -186,7 +186,7 @@ Skin global direncanakan CSS-only dan tidak boleh mengubah data, API, parser, st
 
 ## Catatan antarmuka (2026-09-07)
 
-- **Favicon web** mengikuti tema browser/OS (`prefers-color-scheme`), bukan tema aplikasi `bosp-theme`: mode terang → `sample/ref/Web/Icon Web Mode Terang.png`, gelap → `Icon Web Mode Gelap.png` (deklarasi `<link media=...>` di `public/index.html`).
+- **Favicon web** mengikuti tema browser/OS (`prefers-color-scheme`), bukan tema aplikasi `bosp-theme`: mode terang → `sample/ref/Web/Icon Web Mode Terang.png`, gelap → `Icon Web Mode Gelap.png` (deklarasi `<link media=...>` di `public/index.html`). User mengonfirmasi kedua icon sudah cocok; `public/favicon-dark.svg` legacy yang tidak dipakai sudah dipindahkan ke Recycle Bin.
 - **Panel Notifikasi** di topbar: badge unread + riwayat per scope akun (`bosp-notifications-v1`); notifikasi otomatis saat sinkron/validasi/pemulihan/upload.
 - **Review PDF**: tombol Review PDF membuka viewer PDF sumber di tab browser penuh dari upload sesi atau file project; tidak memakai modal/iframe.
 - **Tampilan Cetak**: dokumen BA REKON, LAM BA REKON, dan SPTJM punya tombol Tampilan Cetak yang membuka tab penuh; dokumen F4 bisa digeser pada mobile dan kembali full-width saat dicetak.
