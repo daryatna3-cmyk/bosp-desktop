@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `cb7ba67 Accept STEP 6-8 and record approved logo asset` (milestone yang dicerminkan dokumen ini) |
-| Previous milestone | `c72ed12 Open PDF review and print views in full tabs` |
+| Latest committed HEAD | `d04ceab Ignore and remove generated Node compile cache` (milestone yang dicerminkan dokumen ini) |
+| Previous milestone | `6737a91 Organize project documentation and audit evidence` |
 | Last update | 2026-09-07 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 
@@ -490,3 +490,5 @@ Next phase
 | 2026-09-07 | Sinkronisasi blueprint vs project setelah audit web STEP 7/8 dan riwayat chat share (`docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`): STEP 6/7 scope audit PASS; Review PDF + Tampilan Cetak desktop/mobile PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` | ACCEPTANCE GATE MENUNGGU USER |
 | `c72ed12` / 2026-09-07 | Review PDF dipindahkan dari modal Blob/iframe ke tab native penuh; Tampilan Cetak BA REKON/LAM BA REKON/SPTJM dibuka di tab penuh dengan scroll F4 mobile; restore filename BKU/BHP/ARKAS diperbaiki; audit runtime final PASS | DONE SCOPE STEP 8 |
 | `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok; logo manual disetujui sebagai aset identitas resmi | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |
+| `6737a91` / 2026-09-07 | Dokumen root dirapikan: laporan → `docs/audit`, analisa/kontrak → `docs/analysis`, bukti/fixture/tools → `docs/tests`; root hanya menyisakan blueprint dan README | LOCKED DOCUMENT ORGANIZATION |
+| `d04ceab` / 2026-09-07 | Artefak generated Node compile cache dihapus dan ditambahkan ke `.gitignore`; workspace cleanup selesai | CLEAN WORKSPACE |
