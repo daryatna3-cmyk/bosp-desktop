@@ -16,9 +16,9 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `d04ceab Ignore and remove generated Node compile cache` (milestone yang dicerminkan dokumen ini) |
-| Previous milestone | `6737a91 Organize project documentation and audit evidence` |
-| Last update | 2026-09-07 |
+| Latest committed HEAD | Working-tree implementation pending commit: admin download modes and scope-safe export routes |
+| Previous milestone | `d04ceab Ignore and remove generated Node compile cache` |
+| Last update | 2026-09-08 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 
 ### Status legend
@@ -351,6 +351,25 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 ## ✅ DONE / LOCKED
 
 - Single source of truth blueprint.
+- Admin download design is locked: every role keeps the three download cards; school export behavior remains unchanged; Admin Kecamatan exposes Per Sekolah/1 Kecamatan; Admin Kabupaten exposes 1 Kecamatan/1 Kabupaten; Super Admin exposes all three modes; ARKAS remains a separate editor path.
+- Admin download implementation is now browser-verified for Admin Kecamatan, Admin Kabupaten, and akun sekolah. Super Admin live UI verification remains pending because no usable credential was available during the audit.
+
+## 🟡 IN PROGRESS — ADMIN DOWNLOAD
+
+- Separate admin export routes and mode picker are implemented in the working tree.
+- Admin full export uses `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` as the 11-sheet structural template.
+- Focused syntax, contract, scope, authorization, and school-download regression checks pass.
+- Final browser verification with live admin accounts and final commit remain pending.
+
+Acceptance criteria:
+
+1. Admin mode picker appears before download and offers only the role-allowed scopes.
+2. Excel, PDF, and Template Lengkap all use the selected admin scope.
+3. Admin full workbook retains the 11-sheet reference structure and includes selected school rows.
+4. School `/api/export-excel`, `/api/export-pdf`, `/api/export-full`, and ARKAS behavior are not changed.
+5. BKU/BHP editor download buttons are hidden for admins; ARKAS editor download remains available.
+
+
 - Role dan server-side scope dasar.
 - Agregasi BKU/BHP/RO regional untuk scope user-tested.
 - Header compact BKU/BHP admin.
@@ -492,3 +511,4 @@ Next phase
 | `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok; logo manual disetujui sebagai aset identitas resmi | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |
 | `6737a91` / 2026-09-07 | Dokumen root dirapikan: laporan → `docs/audit`, analisa/kontrak → `docs/analysis`, bukti/fixture/tools → `docs/tests`; root hanya menyisakan blueprint dan README | LOCKED DOCUMENT ORGANIZATION |
 | `d04ceab` / 2026-09-07 | Artefak generated Node compile cache dihapus dan ditambahkan ke `.gitignore`; workspace cleanup selesai | CLEAN WORKSPACE |
+| `2026-09-08` / working tree | Admin download mode picker + route terpisah: sekolah tidak disentuh; Admin Kecamatan `SCHOOL/KECAMATAN`, Admin Kabupaten `KECAMATAN/KABUPATEN`, Super Admin semua mode; full exporter memakai workbook referensi 11 sheet; selected school list is passed into full export | IN PROGRESS — implementation/focused tests PASS; live Super Admin UI verification pending |

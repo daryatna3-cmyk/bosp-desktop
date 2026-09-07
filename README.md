@@ -178,10 +178,18 @@ Skin global direncanakan CSS-only dan tidak boleh mengubah data, API, parser, st
 | GET | `/api/sheet/:name` | Viewer sheet scoped |
 | GET | `/api/admin/region/schools` | Master sekolah sesuai scope admin |
 | GET | `/api/admin/region/summary` | Ringkasan wilayah |
+| GET | `/api/admin/export-options` | Pilihan mode/cakupan download admin |
+| POST | `/api/admin/export-excel` | Export Excel admin berscope |
+| POST | `/api/admin/export-pdf` | Export PDF admin berscope |
+| POST | `/api/admin/export-full` | Export template lengkap admin berbasis workbook referensi 11 sheet |
 | POST | `/api/sheet/:name/save` | Simpan master terbatas Super Admin |
 | POST | `/api/export-excel` | Export Excel |
 | POST | `/api/export-pdf` | Export PDF |
-| POST | `/api/export-full` | Export template lengkap |
+| POST | `/api/export-full` | Export template lengkap akun sekolah/Super Admin (jalur lama) |
+| GET | `/api/admin/export-options` | Pilihan mode/cakupan download admin |
+| POST | `/api/admin/export-excel` | Export Excel admin berscope |
+| POST | `/api/admin/export-pdf` | Export PDF admin berscope |
+| POST | `/api/admin/export-full` | Export template lengkap admin berbasis workbook referensi 11 sheet |
 | GET | `/api/review-pdf` | Pratinjau PDF sumber (upload sesi atau file project) — dipakai tombol Review PDF |
 
 ## Catatan antarmuka (2026-09-07)

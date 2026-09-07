@@ -1660,6 +1660,9 @@
     $('#table-title').textContent = mod.tableTitle;
     $('#row-count').textContent = dataRows.length + ' baris';
     $('#btn-excel').title = state.current === 'arkas' ? 'Unduh hasil mapping RKAS (file terpisah)' : 'Unduh Excel BOSP';
+    const hideEditorDownloads = admin && (state.current === 'bku' || state.current === 'bhp');
+    $('#btn-excel').classList.toggle('hidden', hideEditorDownloads);
+    $('#btn-pdf').classList.toggle('hidden', hideEditorDownloads);
 
     $('#si-npsn').textContent = state.meta.npsn || '-';
     $('#si-nama').textContent = state.meta.namaSekolah || '-';
@@ -2002,10 +2005,94 @@
     } catch (e) { toast(e.message, true); }
     btn.disabled = false;
   });
-  bindDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
+  function bindTopDownload(sel, url, filename) {
+    $(sel).addEventListener('click', async () => {
+      if (isAdminScopedExportUser()) return openAdminExportModal();
+      const btn = $(sel);
+      btn.disabled = true;
+      try { await download(url, filename); }
+      catch (e) { toast(e.message, true); }
+      btn.disabled = false;
+    });
+  }
+  bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
   bindDownload('#btn-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
-  bindDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
-  bindDownload('#dl-full', '/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull);
+  bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
+  let adminExportOptions = null;
+  let adminExportMode = null;
+  function isAdminScopedExportUser() {
+    return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role));
+  }
+  function closeAdminExportModal() {
+    $('#admin-export-modal')?.classList.add('hidden');
+    adminExportMode = null;
+  }
+  function fillAdminExportSelect(select, items, placeholder, valueFn, labelFn) {
+    if (!select) return;
+    select.innerHTML = items.length ? items.map(item => '<option value="' + escAttr(valueFn(item)) + '">' + esc(labelFn(item)) + '</option>').join('') : '<option value="">' + esc(placeholder) + '</option>';
+  }
+  async function openAdminExportModal() {
+    const modal = $('#admin-export-modal');
+    if (!modal) return;
+    try {
+      const res = await fetch('/api/admin/export-options');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pilihan export admin gagal dimuat');
+      adminExportOptions = data;
+      adminExportMode = null;
+      $('#admin-export-actions')?.classList.add('hidden');
+      ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.add('hidden'));
+      const modes = $('#admin-export-modes');
+      modes.innerHTML = (data.modes || []).map(mode => '<button type="button" class="btn-green admin-export-mode" data-admin-export-mode="' + escAttr(mode) + '">' + esc(adminExportModeLabel(mode)) + '</button>').join('');
+      fillAdminExportSelect($('#admin-export-school-select'), data.schools || [], 'Tidak ada sekolah', item => item.npsn, item => item.nama + ' (' + item.npsn + ')');
+      fillAdminExportSelect($('#admin-export-kecamatan-select'), data.kecamatan || [], 'Tidak ada kecamatan', item => item.id, item => item.nama);
+      fillAdminExportSelect($('#admin-export-kabupaten-select'), data.kabupaten || [], 'Tidak ada kabupaten', item => item.id, item => item.nama);
+      fillAdminExportSelect($('#admin-export-period-select'), data.periods || [], 'Pilih periode', item => item.id, item => item.nama_periode || ('Semester ' + item.semester + ' ' + item.tahun_anggaran));
+      $('#admin-export-period-field')?.classList.toggle('hidden', state.currentUser.role !== 'SUPER_ADMIN');
+      $('#admin-export-status').textContent = 'Pilih mode download. Workbook akan mengikuti format template referensi kecamatan.';
+      modal.classList.remove('hidden');
+    } catch (e) { toast(e.message, true); }
+  }
+  function adminExportModeLabel(mode) { return mode === 'SCHOOL' ? 'Unduh Per Sekolah' : mode === 'KECAMATAN' ? 'Unduh 1 Kecamatan' : 'Unduh 1 Kabupaten'; }
+  function selectAdminExportMode(mode) {
+    adminExportMode = mode;
+    ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.toggle('hidden', (mode === 'SCHOOL' ? kind !== 'school' : mode === 'KECAMATAN' ? kind !== 'kecamatan' : kind !== 'kabupaten')));
+    document.querySelectorAll('.admin-export-mode').forEach(btn => btn.classList.toggle('active', btn.dataset.adminExportMode === mode));
+    $('#admin-export-actions')?.classList.remove('hidden');
+    $('#admin-export-status').textContent = 'Cakupan ' + adminExportModeLabel(mode) + ' dipilih. Periksa pilihan lalu pilih jenis file yang akan diunduh.';
+  }
+  async function runAdminExport(mode, kind) {
+    const btn = kind === 'full' ? $('#admin-export-run') : kind === 'excel' ? $('#admin-export-excel') : $('#admin-export-pdf');
+    if (btn) btn.disabled = true;
+    const status = $('#admin-export-status');
+    try {
+      const body = { mode };
+      if (mode === 'SCHOOL') body.npsn = $('#admin-export-school-select')?.value || '';
+      if (mode === 'KECAMATAN') body.kecamatanId = $('#admin-export-kecamatan-select')?.value || '';
+      if (mode === 'KABUPATEN') body.kabupatenId = $('#admin-export-kabupaten-select')?.value || '';
+      if (state.currentUser.role === 'SUPER_ADMIN') body.periodeId = $('#admin-export-period-select')?.value || '';
+      status.textContent = 'Menyiapkan workbook...';
+      const endpoint = kind === 'full' ? '/api/admin/export-full' : kind === 'excel' ? '/api/admin/export-excel' : '/api/admin/export-pdf';
+      const extension = kind === 'pdf' ? '.pdf' : '.xlsx';
+      await download(endpoint, 'Admin ' + adminExportModeLabel(mode) + extension, () => JSON.stringify(body));
+      status.textContent = 'Download selesai.';
+      toast('Workbook admin berhasil diunduh.');
+    } catch (e) { status.textContent = e.message; toast(e.message, true); }
+    finally { if (btn) btn.disabled = false; }
+  }
+  $('#admin-export-close')?.addEventListener('click', closeAdminExportModal);
+  $('#admin-export-modes')?.addEventListener('click', event => { const btn = event.target.closest('[data-admin-export-mode]'); if (btn) selectAdminExportMode(btn.dataset.adminExportMode); });
+  $('#admin-export-excel')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'excel'); });
+  $('#admin-export-pdf')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pdf'); });
+  $('#admin-export-run')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'full'); });
+  $('#dl-full').addEventListener('click', async () => {
+    if (isAdminScopedExportUser()) return openAdminExportModal();
+    const btn = $('#dl-full');
+    btn.disabled = true;
+    try { await download('/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull); }
+    catch (e) { toast(e.message, true); }
+    btn.disabled = false;
+  });
 
   /* ========== VIEWER SHEET ========== */
   // Satu filter bersama dipakai oleh REKAP SEMESTER dan REKAP BELANJA.

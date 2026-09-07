@@ -9,7 +9,7 @@ const { fullExport, viewSheet } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
 const baseFile = path.join(ROOT, 'template', 'current.xlsx');
-const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
+const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'tests', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
 const payload = {
   meta: {
     ...fixture.payload.meta,

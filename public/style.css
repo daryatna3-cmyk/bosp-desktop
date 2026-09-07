@@ -172,7 +172,15 @@ body {
 .notification-item small { color: #94a3b8; font-size: 10px; }
 .notification-empty { padding: 22px 10px; color: #64748b; font-size: 12px; text-align: center; }
 .document-print-button { white-space: nowrap; }
-@media (max-width: 760px) { .notification-panel { top: 58px; right: 10px; } .document-print-button { width: 100%; } }
+.admin-export-card { width: min(560px, calc(100vw - 32px)); }
+.admin-export-body { display: grid; gap: 14px; padding: 20px; }
+.admin-export-field { display: grid; gap: 6px; color: #334155; font-weight: 700; font-size: 13px; }
+.admin-export-field select { min-height: 40px; border: 1px solid #cbd5e1; border-radius: 9px; padding: 8px 10px; background: #fff; color: #0f172a; }
+.admin-export-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.admin-export-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.admin-export-mode.active { outline: 3px solid rgba(37,99,235,.25); transform: translateY(-1px); }
+.admin-export-status { min-height: 20px; margin: 0; color: #475569; font-size: 12px; }
+@media (max-width: 760px) { .notification-panel { top: 58px; right: 10px; } .document-print-button { width: 100%; } .admin-export-modes, .admin-export-actions { grid-template-columns: 1fr; } }
 .admin-period-button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #334155; font-size: 12px; font-weight: 800; cursor: pointer; padding: 5px 7px; border-radius: 8px; }
 .admin-period-button img { width: 30px; height: 30px; object-fit: contain; }
 .admin-period-button:hover { background: #eff6ff; color: #1d4ed8; }

@@ -20,6 +20,7 @@ const { parsePdf, parseArkasPdf } = require('./lib/parser');
 const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
+const { exportAdminWorkbook } = require('./lib/admin-exporter');
 const { compute: computeEngine, periodeInfo, periodeResolver } = require('./lib/engine');
 const {
   configured: supabaseConfigured,
@@ -1037,6 +1038,126 @@ async function resolveSchoolExportPayload(req, body = {}) {
   const npsn = String(user.npsn || body.npsn || body.meta && body.meta.npsn || '').trim();
   const periodId = user.role === 'SUPER_ADMIN' ? (body.periodeId || null) : null;
   return loadSchoolDbPayload(npsn, { periodId });
+}
+
+function adminExportModesForRole(role) {
+  if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];
+  if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];
+  if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];
+  return [];
+}
+
+function adminExportModeLabel(mode) {
+  return mode === 'SCHOOL' ? 'PER SEKOLAH' : mode === 'KECAMATAN' ? '1 KECAMATAN' : '1 KABUPATEN';
+}
+
+async function adminExportCatalog(user) {
+  const scope = regionScopeFor(user);
+  const schools = await listSchoolsInScope({ ...scope, regionalRole: user.role });
+  const kecamatanMap = new Map();
+  for (const school of schools) {
+    const kec = school.kecamatan;
+    if (!kec || !kec.id) continue;
+    kecamatanMap.set(String(kec.id), {
+      id: String(kec.id),
+      nama: kec.nama,
+      kabupatenId: kec.kabupaten_id ? String(kec.kabupaten_id) : null,
+      kabupaten: user.kabupaten || 'Subang'
+    });
+  }
+  let periods = [];
+  if (user.role === 'SUPER_ADMIN') periods = (await listPeriods()) || [];
+  periods = periods.slice().sort((a, b) => Number(b.tahun_anggaran || 0) - Number(a.tahun_anggaran || 0) || Number(b.semester || 0) - Number(a.semester || 0));
+  const kabupaten = [...new Map([...kecamatanMap.values()].map(item => [item.kabupatenId || item.kabupaten, {
+    id: item.kabupatenId || user.kabupatenId || item.kabupaten,
+    nama: item.kabupaten || user.kabupaten || 'Subang'
+  }])).values()];
+  return {
+    role: user.role,
+    modes: adminExportModesForRole(user.role),
+    schools: schools.map(s => ({ id: String(s.id), npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama, kecamatanId: s.kecamatan_id ? String(s.kecamatan_id) : null, kabupaten: user.kabupaten || 'Subang' })),
+    kecamatan: [...kecamatanMap.values()].sort((a, b) => String(a.nama).localeCompare(String(b.nama), 'id-ID')),
+    kabupaten,
+    periods,
+    activePeriod: user.role === 'SUPER_ADMIN' ? (periods[0] || null) : await activePeriodForAdmin(user)
+  };
+}
+
+async function resolveAdminExportPayload(req, body = {}) {
+  const user = req.currentUser || {};
+  if (!isAdminRole(user)) { const error = new Error('Role admin diperlukan.'); error.status = 403; error.code = 'ROLE_FORBIDDEN'; throw error; }
+  const mode = String(body.mode || '').trim().toUpperCase();
+  const allowedModes = adminExportModesForRole(user.role);
+  if (!allowedModes.includes(mode)) { const error = new Error('Mode download tidak tersedia untuk role ini.'); error.status = 403; error.code = 'ADMIN_EXPORT_MODE_FORBIDDEN'; throw error; }
+  const catalog = await adminExportCatalog(user);
+  let periodId = user.role === 'SUPER_ADMIN' ? String(body.periodeId || catalog.activePeriod && catalog.activePeriod.id || '').trim() : String((await activePeriodForAdmin(user))?.id || '').trim();
+  if (!periodId) { const error = new Error('Periode aktif admin belum ditentukan.'); error.status = 428; error.code = 'ACTIVE_PERIOD_NOT_CONFIGURED'; throw error; }
+  const selectedNpsn = String(body.npsn || '').trim();
+  const selectedKecamatanId = String(body.kecamatanId || '').trim();
+  const selectedKabupatenId = String(body.kabupatenId || '').trim();
+  const schoolMap = new Map(catalog.schools.map(s => [s.npsn, s]));
+  const kecamatanMap = new Map(catalog.kecamatan.map(k => [k.id, k]));
+  let selectedSchools = catalog.schools;
+  let scopeLabel = user.role === 'SUPER_ADMIN' ? 'Seluruh wilayah' : adminDisplayScopeForExport(user);
+  if (mode === 'SCHOOL') {
+    const school = schoolMap.get(selectedNpsn);
+    if (!school) { const error = new Error('Sekolah tidak berada dalam scope akun admin.'); error.status = 403; error.code = 'REGIONAL_SCOPE_FORBIDDEN'; throw error; }
+    selectedSchools = [school];
+    scopeLabel = school.nama;
+  } else if (mode === 'KECAMATAN') {
+    const kecamatan = kecamatanMap.get(selectedKecamatanId);
+    if (!kecamatan) { const error = new Error('Kecamatan tidak berada dalam scope akun admin.'); error.status = 403; error.code = 'REGIONAL_SCOPE_FORBIDDEN'; throw error; }
+    selectedSchools = catalog.schools.filter(s => String(s.kecamatanId) === String(kecamatan.id));
+    scopeLabel = kecamatan.nama;
+  } else if (mode === 'KABUPATEN') {
+    const validKabupaten = catalog.kabupaten.find(k => String(k.id) === selectedKabupatenId || String(k.nama).toLowerCase() === selectedKabupatenId.toLowerCase()) || catalog.kabupaten[0];
+    if (!validKabupaten) { const error = new Error('Kabupaten tidak berada dalam scope akun admin.'); error.status = 403; error.code = 'REGIONAL_SCOPE_FORBIDDEN'; throw error; }
+    selectedSchools = catalog.schools;
+    scopeLabel = validKabupaten.nama;
+  }
+  if (!selectedSchools.length) { const error = new Error('Tidak ada sekolah dalam scope download.'); error.status = 404; error.code = 'ADMIN_EXPORT_EMPTY_SCOPE'; throw error; }
+  const payloads = await listRegionalTransactionPayloads({ schoolIds: selectedSchools.map(s => s.id), periodeId, regionalRole: user.role });
+  const schoolById = new Map(selectedSchools.map(s => [String(s.id), s]));
+  const entries = payloads.map(payload => ({ payload, school: schoolById.get(String(payload.schoolId)) })).filter(item => item.school);
+  if (!entries.length) { const error = new Error('Belum ada dataset BKU/BHP siap diunduh pada scope dan periode ini.'); error.status = 404; error.code = 'ADMIN_EXPORT_NO_DATA'; throw error; }
+  const bku = [], bhp = [], datasets = [];
+  for (const { payload, school } of entries) {
+    const npsn = String(school.npsn || '').trim();
+    bku.push(...(payload.bku || []).map(row => ({ ...row, npsn })));
+    bhp.push(...(payload.bhp || []).map(row => ({ ...row, npsn })));
+    datasets.push(...(payload.datasets || []));
+  }
+  const oneSchool = mode === 'SCHOOL' && selectedSchools[0];
+  return {
+    npsn: oneSchool ? oneSchool.npsn : '',
+    meta: {
+      npsn: oneSchool ? oneSchool.npsn : '',
+      namaSekolah: oneSchool ? oneSchool.nama : `${adminExportModeLabel(mode)} — ${scopeLabel}`,
+      kecamatan: mode === 'KECAMATAN' ? scopeLabel : (oneSchool && oneSchool.kecamatan) || user.kecamatan || '',
+      kabupaten: user.kabupaten || scopeLabel || 'Subang',
+      provinsi: 'Jawa Barat',
+      adminScope: mode,
+      adminScopeLabel: scopeLabel
+    },
+    periode: entries[0].payload.year ? `${entries[0].payload.year}-S${entries[0].payload.semester || 1}` : null,
+    adminPeriod: catalog.activePeriod || null,
+    schools: selectedSchools.map(school => ({
+      npsn: String(school.npsn || '').trim(),
+      nama: school.nama,
+      alamat: school.alamat || '',
+      kecamatan: school.kecamatan || '',
+      kecamatanId: school.kecamatanId || null,
+      kabupaten: school.kabupaten || user.kabupaten || ''
+    })),
+    bku, bhp, datasets,
+    metadata: { admin_export: true, admin_role: user.role, admin_mode: mode, admin_scope_label: scopeLabel, school_count: selectedSchools.length }
+  };
+}
+
+function adminDisplayScopeForExport(user) {
+  if (user.role === 'ADMIN_KABUPATEN') return user.kabupaten || 'Kabupaten Subang';
+  if (user.role === 'ADMIN_KECAMATAN') return user.kecamatan || 'Wilayah kecamatan';
+  return 'Seluruh wilayah';
 }
 
 /* Payload editor akun sekolah setelah restart: sumber utama Supabase, bukan localStorage. */
@@ -2643,7 +2764,52 @@ app.get('/healthz', (req, res) => {
   res.json({ ok: true, service: 'bosp-pdf-mapper', dbConfigured: supabaseConfigured(), uptime_s: Math.floor(process.uptime()) });
 });
 
-/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) */
+app.get('/api/admin/export-options', requireRegionalRead, async (req, res) => {
+  try {
+    res.json(await adminExportCatalog(req.currentUser));
+  } catch (e) {
+    console.error('[admin/export-options]', e.message);
+    res.status(e.status || 502).json({ error: e.message || 'Pilihan export admin tidak dapat dimuat.', code: e.code || 'ADMIN_EXPORT_OPTIONS_FAILED' });
+  }
+});
+
+async function sendAdminExport(req, res, kind) {
+  let tmpOut = null;
+  try {
+    const payload = await resolveAdminExportPayload(req, req.body || {});
+    await consumeActionQuota(req, 'DOWNLOAD');
+    const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());
+    if (kind === 'full') {
+      tmpOut = path.join(os.tmpdir(), 'bosp-admin-full-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
+      const result = await exportAdminWorkbook(payload, tmpOut);
+      const buf = fs.readFileSync(tmpOut);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="Template Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
+      res.setHeader('X-Admin-Export-Schools', String(result.schoolCount));
+      return res.send(buf);
+    }
+    if (kind === 'excel') {
+      const buf = await exportExcel(payload);
+      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
+      return res.send(Buffer.from(buf));
+    }
+    const buf = await exportPdf(payload);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="BKU_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.pdf"');
+    return res.send(Buffer.from(buf));
+  } catch (e) {
+    console.error('[admin/export-' + kind + ']', e.message);
+    return res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor admin.', code: e.code || 'ADMIN_EXPORT_FAILED' });
+  } finally {
+    if (tmpOut) { try { fs.unlinkSync(tmpOut); } catch (_) {} }
+  }
+}
+app.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));
+app.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));
+app.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));
+
+/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */
 app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const body = req.body || {};

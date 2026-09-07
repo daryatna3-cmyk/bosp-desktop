@@ -1,0 +1,32 @@
+'use strict';
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
+const exporter = fs.readFileSync(path.join(root, 'lib', 'admin-exporter.js'), 'utf8');
+
+assert.ok(server.includes("app.get('/api/admin/export-options', requireRegionalRead"), 'admin export options route missing');
+assert.ok(server.includes("app.post('/api/admin/export-excel', requireRegionalRead"), 'admin Excel route missing');
+assert.ok(server.includes("app.post('/api/admin/export-pdf', requireRegionalRead"), 'admin PDF route missing');
+assert.ok(server.includes("app.post('/api/admin/export-full', requireRegionalRead"), 'admin full route missing');
+assert.ok(server.includes("if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];"), 'Admin Kecamatan mode matrix missing');
+assert.ok(server.includes("if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];"), 'Admin Kabupaten mode matrix missing');
+assert.ok(server.includes("if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];"), 'Super Admin mode matrix missing');
+assert.ok(server.includes('schools: selectedSchools.map(school => ({'), 'selected schools must be passed to admin exporter');
+assert.ok(server.includes("app.post('/api/export-excel', requireSchoolPayloadSelf"), 'school Excel route changed');
+assert.ok(server.includes("app.post('/api/export-pdf', requireSchoolPayloadSelf"), 'school PDF route changed');
+assert.ok(server.includes("app.post('/api/export-full', requireSchoolPayloadSelf"), 'school full route changed');
+assert.ok(app.includes("'/api/admin/export-excel'"), 'admin Excel client route missing');
+assert.ok(app.includes("'/api/admin/export-pdf'"), 'admin PDF client route missing');
+assert.ok(app.includes("'/api/admin/export-full'"), 'admin full client route missing');
+assert.ok(app.includes("if (isAdminScopedExportUser()) return openAdminExportModal();"), 'admin mode picker not wired');
+assert.ok(html.includes('id="admin-export-modal"'), 'admin mode picker markup missing');
+assert.ok(exporter.includes('ADMIN_TEMPLATE_PATH'), 'reference template path missing');
+assert.ok(exporter.includes('exportAdminWorkbook'), 'admin exporter missing');
+
+console.log('Admin export contract tests: PASS');
