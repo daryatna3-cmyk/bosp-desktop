@@ -16,7 +16,7 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | Working-tree implementation pending commit: admin download modes and scope-safe export routes |
+| Latest committed HEAD | `f356b29 Add scoped admin download modes` |
 | Previous milestone | `d04ceab Ignore and remove generated Node compile cache` |
 | Last update | 2026-09-08 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
@@ -511,4 +511,4 @@ Next phase
 | `2026-09-07` / user acceptance | User mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok; kedua favicon mode terang/gelap juga dikonfirmasi cocok; logo manual disetujui sebagai aset identitas resmi | LOCKED USER ACCEPTANCE — STEP 6–8 DONE 100% |
 | `6737a91` / 2026-09-07 | Dokumen root dirapikan: laporan → `docs/audit`, analisa/kontrak → `docs/analysis`, bukti/fixture/tools → `docs/tests`; root hanya menyisakan blueprint dan README | LOCKED DOCUMENT ORGANIZATION |
 | `d04ceab` / 2026-09-07 | Artefak generated Node compile cache dihapus dan ditambahkan ke `.gitignore`; workspace cleanup selesai | CLEAN WORKSPACE |
-| `2026-09-08` / working tree | Admin download mode picker + route terpisah: sekolah tidak disentuh; Admin Kecamatan `SCHOOL/KECAMATAN`, Admin Kabupaten `KECAMATAN/KABUPATEN`, Super Admin semua mode; full exporter memakai workbook referensi 11 sheet; selected school list is passed into full export | IN PROGRESS — implementation/focused tests PASS; live Super Admin UI verification pending |
+| `f356b29` / 2026-09-08 | Admin download mode picker + route terpisah: sekolah tidak disentuh; Admin Kecamatan `SCHOOL/KECAMATAN`, Admin Kabupaten `KECAMATAN/KABUPATEN`, Super Admin semua mode; full exporter memakai workbook referensi 11 sheet; selected school list is passed into full export; browser PASS untuk Admin Kecamatan, Admin Kabupaten, dan akun sekolah | COMMITTED — live Super Admin UI verification pending |
