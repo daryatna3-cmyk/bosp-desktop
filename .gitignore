@@ -45,3 +45,4 @@ supabase/seed-*.sql
 /temp/
 /shots/
 /pip-*/
+/node-compile-cache/
