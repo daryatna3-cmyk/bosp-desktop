@@ -337,6 +337,10 @@
         const stageData = await stageRes.json().catch(() => ({}));
         if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
       }
+      // Dataset riwayat menggantikan hasil viewer/editor sebelumnya. Hapus cache
+      // sheet agar PAJAK/RO tidak menampilkan snapshot kosong sebelum refresh.
+      state.viewCache = null;
+      sheetRequestSerial++;
       persistWorkbook();
       historyModal?.classList.add('hidden');
       switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
@@ -513,9 +517,11 @@
       const bkuSource = sourceByType('BKU');
       const bhpSource = sourceByType('BHP');
       const arkasSource = sourceByType('ARKAS') || data.arkasFile || null;
-      const fallbackSource = datasets.map(d => d.source_filename || d.sourceFilename).find(Boolean) || null;
-      if (!state.files.bku) state.files.bku = bkuSource || fallbackSource;
-      if (!state.files.bhp) state.files.bhp = bhpSource || fallbackSource;
+      // Sumber PDF harus tetap terisolasi per tab. Jangan memakai source
+      // BKU sebagai fallback BHP (atau sebaliknya), karena itu membuat tombol
+      // Review PDF membuka file dari tab lain.
+      if (!state.files.bku) state.files.bku = bkuSource || null;
+      if (!state.files.bhp) state.files.bhp = bhpSource || null;
       if (!state.files.arkas && arkasSource) state.files.arkas = arkasSource;
       if (!state.arkasFile && arkasSource) state.arkasFile = arkasSource;
       if (state.bku.length) state.uploadStatus.bku = 'success';
@@ -667,11 +673,11 @@
     renderNotifications();
   }
   function openPdfReview() {
-    const currentFile = state.files[state.current] || (state.current === 'arkas' ? state.arkasFile : null);
-    const filename = currentFile || state.pdfReviewFilename || state.files.bku || state.files.bhp || state.arkasFile;
-    if (!filename) return toast('Belum ada PDF yang dapat direview.', true);
+    // Review hanya boleh memakai PDF milik tab yang sedang aktif.
+    const filename = state.current === 'arkas' ? state.arkasFile : state.files[state.current];
+    if (!filename) return toast('Belum ada PDF pada tab ' + state.current.toUpperCase() + '.', true);
     const cleanFilename = String(filename).split(',')[0].trim();
-    const url = state.pdfReviewUrl || ('/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString());
+    const url = '/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString();
     // Buka endpoint PDF langsung di tab baru agar viewer browser memenuhi seluruh tab.
     // Tidak lagi memakai Blob + iframe + modal tengah.
     const reviewTab = window.open(url, '_blank', 'noopener,noreferrer');
@@ -720,7 +726,7 @@
   /* ---------- autentikasi ---------- */
   // Favicon mengikuti tema browser/OS, bukan tema aplikasi (bosp-theme).
   function updateThemeIcons() {}
-  function applyTheme(theme) {
+  function applyTheme(theme, persist = true) {
     const selected = ['light', 'dark', 'system'].includes(theme) ? theme : 'system';
     const resolved = selected === 'system'
       ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
@@ -729,7 +735,7 @@
     document.documentElement.dataset.themeChoice = selected;
     updateThemeIcons(resolved);
     $$('.theme-menu-item').forEach(btn => btn.classList.toggle('active', btn.dataset.themeChoice === selected));
-    localStorage.setItem(THEME_KEY, selected);
+    if (persist) localStorage.setItem(THEME_KEY, selected);
     if (themeMediaQuery && themeMediaQuery.removeEventListener) themeMediaQuery.removeEventListener('change', onSystemThemeChange);
     if (window.matchMedia) {
       themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -792,7 +798,13 @@
     state.meta.kabupaten = 'Subang';
     state.meta.provinsi = 'Jawa Barat';
   }
+  function updateSidebarYear() {
+    const year = new Date().getFullYear();
+    const el = $('#sidebar-year');
+    if (el) el.textContent = 'TAHUN ANGGARAN ' + year;
+  }
   function showLoggedIn(user) {
+    updateSidebarYear();
     state.currentUser = user || null;
     state.viewSearch = null;
     state.viewCache = null;
@@ -854,7 +866,7 @@
   }
   function showLoggedOut() {
     // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
-    applyTheme('light');
+    applyTheme('light', false);
     $('#app-shell').classList.add('hidden');
     $('#login-screen').classList.remove('hidden');
     $('#login-message').textContent = '';
@@ -1317,10 +1329,9 @@
     $('#theme-menu')?.classList.add('hidden');
     $('#account-theme-toggle')?.setAttribute('aria-expanded', 'false');
   }));
-  const initialTheme = document.querySelector('#app-shell')?.classList.contains('hidden')
-    ? 'light'
-    : (localStorage.getItem(THEME_KEY) || 'system');
-  applyTheme(initialTheme);
+  updateSidebarYear();
+  const initialTheme = localStorage.getItem(THEME_KEY) || 'system';
+  applyTheme(initialTheme, false);
 
   /* ---------- sidebar ---------- */
   document.querySelectorAll('.nav-item[data-module]').forEach(btn => {
@@ -1341,11 +1352,14 @@
 
     if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
       $('#panel-editor').classList.add('active');
-      if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp')) {
-        const select = $('#editor-regional-school-select');
-        if (select) select.classList.remove('hidden');
-        loadRegionalEditorDataset(mod);
-      } else {
+        if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp')) {
+          const select = $('#editor-regional-school-select');
+          if (select) select.classList.remove('hidden');
+          // Riwayat yang baru dipilih sudah berisi payload lengkap BKU/BHP.
+          // Render langsung agar tidak tertimpa request periode aktif yang berbeda.
+          if (state.historyGroupId && state.historyGroupPayload) renderEditor();
+          else loadRegionalEditorDataset(mod);
+        } else {
         const select = $('#editor-regional-school-select');
         if (select) select.classList.add('hidden');
         renderEditor();
@@ -1418,9 +1432,13 @@
       state.bku = Array.isArray(data.bku) ? data.bku : [];
       state.bhp = Array.isArray(data.bhp) ? data.bhp : [];
       if (Array.isArray(data.schools) && data.schools.length) state.regionalSyncedSchools = data.schools;
-      const files = (data.datasets || []).map(d => d.source_filename).filter(Boolean);
-      state.files.bku = files[0] || null;
-      state.files.bhp = files[0] || null;
+      const sourceFor = type => {
+        const item = (data.datasets || []).find(d => String(d.datasetType || d.dataset_type || '').toUpperCase() === type && d.source_filename);
+        return item ? item.source_filename : null;
+      };
+      // File review tetap dipisahkan per tab; jangan menyalin filename BKU ke BHP.
+      state.files.bku = sourceFor('BKU');
+      state.files.bhp = sourceFor('BHP');
       state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
       state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
       renderEditor();
@@ -1467,8 +1485,10 @@
         state.meta = { npsn: first.npsn, namaSekolah: first.school, periode: `${first.year}-S${first.semester}`, kecamatan: state.currentUser.kecamatan, kabupaten: 'Subang', provinsi: 'Jawa Barat' };
         state.bku = first.bku || [];
         state.bhp = first.bhp || [];
-        state.files.bku = files.map(x => x.name).join(', ');
-        state.files.bhp = state.files.bku;
+        // Batch regional menyimpan daftar file sebagai sumber bersama hanya bila
+        // masing-masing tab memang menerima hasil PDF tersebut.
+        state.files.bku = files.filter(x => /bku/i.test(x.name)).map(x => x.name).join(', ') || null;
+        state.files.bhp = files.filter(x => /bhp/i.test(x.name)).map(x => x.name).join(', ') || null;
         state.uploadStatus.bku = 'success';
         state.uploadStatus.bhp = 'success';
       }
@@ -1524,8 +1544,10 @@
 
         state.bku = data.bku || [];
         state.bhp = data.bhp || [];
-        state.files.bku = data.filename || file.name;
-        state.files.bhp = data.filename || file.name;
+        // PDF koreksi hanya mengaktifkan tab yang benar-benar mendapat data.
+        // Jangan membuat Review PDF palsu di tab lain.
+        if (state.bku.length) state.files.bku = data.filename || file.name;
+        if (state.bhp.length) state.files.bhp = data.filename || file.name;
         state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
         state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
         persistWorkbook();
@@ -1540,7 +1562,9 @@
        applyAccountRegionMeta();
 
       if (data.bku && data.bku.length) { state.bku = data.bku; state.files.bku = data.filename || file.name; }
+      else state.files.bku = null;
       if (data.bhp && data.bhp.length) { state.bhp = data.bhp; state.files.bhp = data.filename || file.name; }
+      else state.files.bhp = null;
       state.viewEdits.PAJAK = {};
       autoFillBKU(state.bku);
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
@@ -1660,7 +1684,9 @@
     $('#table-title').textContent = mod.tableTitle;
     $('#row-count').textContent = dataRows.length + ' baris';
     $('#btn-excel').title = state.current === 'arkas' ? 'Unduh hasil mapping RKAS (file terpisah)' : 'Unduh Excel BOSP';
-    const hideEditorDownloads = admin && (state.current === 'bku' || state.current === 'bhp');
+    // Semua unduhan dipusatkan di tab UNDUH. Tombol toolbar BKU/BHP
+    // disembunyikan untuk sekolah maupun seluruh role admin.
+    const hideEditorDownloads = state.current === 'bku' || state.current === 'bhp';
     $('#btn-excel').classList.toggle('hidden', hideEditorDownloads);
     $('#btn-pdf').classList.toggle('hidden', hideEditorDownloads);
 
@@ -1672,7 +1698,9 @@
     $('#si-kecamatan').textContent = state.meta.alamat || (schoolKecamatan ? `Kec. ${schoolKecamatan}` : '-');
     $('#si-kabupaten').textContent = schoolKabupaten;
     $('#si-provinsi').textContent = `Kab. ${schoolKabupaten}, Prov. ${schoolProvinsi}`;
-    $('#si-sumber').textContent = state.current === 'arkas' ? (state.meta.triwulan || 'I, II, III dan IV') : (state.meta.sumberDana || '-');
+    const showSourceFund = state.current === 'bku' || state.current === 'bhp';
+    $('#si-sumber-label').textContent = showSourceFund ? 'SUMBER DANA' : 'TRIWULAN';
+    $('#si-sumber').textContent = showSourceFund ? (state.meta.sumberDana || '-') : (state.meta.triwulan || 'I, II, III dan IV');
     const addressBlock = $('#school-info .si-address-block');
     if (addressBlock) addressBlock.setAttribute('aria-label', 'Alamat sekolah');
 
@@ -1681,10 +1709,11 @@
     $('#sum-1-value').textContent = mod.sum1.calc(dataRows);
     $('#sum-2-value').textContent = mod.sum2.calc(dataRows);
 
-    const fname = state.files[state.current];
+    const fname = state.current === 'arkas' ? state.arkasFile : state.files[state.current];
     const uploadStatus = state.uploadStatus[state.current] || 'idle';
+    const hasCurrentTabPdf = Boolean(fname && uploadStatus !== 'failed');
     const addButton = $('#btn-add-row');
-    if (uploadStatus === 'success') {
+    if (hasCurrentTabPdf) {
       addButton.className = 'btn-review-pdf';
       addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/6.png" alt="Review PDF" />Review PDF';
       addButton.dataset.action = 'review-pdf';
@@ -1796,8 +1825,9 @@
             td.contentEditable = !(state.current === 'bhp' && f[0] === 'npsn');
             const cls = [];
            // NPSN BHP hanya diisi pada tampilan dari sekolah aktif; state/download tetap utuh.
-           const rawValue = row[f[0]] || (f[0] === 'npsn' && (state.current === 'bku' || state.current === 'bhp') ? (state.meta.npsn || '') : '');
-           if (f[2]) cls.push('num');
+            const derivedKdjns = f[0] === 'kdjns' && !row.kdjns ? String(row.idBarang || '').trim().slice(0, 11) : '';
+            const rawValue = row[f[0]] || derivedKdjns || (f[0] === 'npsn' && (state.current === 'bku' || state.current === 'bhp') ? (state.meta.npsn || '') : '');
+            if (f[2]) cls.push('num');
            if (NOWRAP_FIELDS.has(f[0])) cls.push('nowrap');
            td.className = cls.join(' ');
            td.textContent = f[2] && rawValue !== '' ? fmtNum(parseMoney(rawValue)) : rawValue;
@@ -1974,16 +2004,54 @@
     return JSON.stringify(p);
   }
   async function download(url, filename, bodyFactory) {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });
+    updateDownloadProgress(0, 0);
+    const stagedDuration = String(url || '').includes('export-full') ? 60000 : 0;
+    const stagedStartedAt = Date.now();
+    let stagedProgress = 0;
+    const stagedSteps = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+    const stagedTimer = setInterval(() => {
+      if (stagedProgress >= 95) return;
+      stagedProgress = stagedSteps.find(step => step > stagedProgress) || 95;
+      updateDownloadProgress(stagedProgress, 100);
+    }, stagedDuration ? 6000 : 1000);
+    let res;
+    try {
+      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });
+    } catch (error) {
+      clearInterval(stagedTimer);
+      updateDownloadProgress(0, 0, true);
+      throw error;
+    }
     if (!res.ok) {
+      clearInterval(stagedTimer);
       let msg = 'Ekspor gagal';
       try { msg = (await res.json()).error || msg; } catch (e) { /* ignore */ }
       throw new Error(msg);
     }
-    const blob = await res.blob();
-    const a = document.createElement('a');
+      let blob;
+      const total = Number(res.headers.get('Content-Length') || 0);
+      const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+      if (reader) {
+        const chunks = [];
+        let loaded = 0;
+        let next;
+        while (!(next = await reader.read()).done) {
+          chunks.push(next.value); loaded += next.value.byteLength;
+          if (typeof window.updateDownloadProgress === 'function') window.updateDownloadProgress(loaded, total);
+        }
+        blob = new Blob(chunks, { type: res.headers.get('Content-Type') || 'application/octet-stream' });
+      } else blob = await res.blob();
+      const remainingStage = stagedDuration - (Date.now() - stagedStartedAt);
+      if (remainingStage > 0) await new Promise(resolve => setTimeout(resolve, remainingStage));
+      clearInterval(stagedTimer);
+      updateDownloadProgress(1, 1);
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const utf8Name = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+      const plainName = /filename="?([^";]+)"?/i.exec(disposition);
+      const serverFilename = utf8Name ? decodeURIComponent(utf8Name[1]) : plainName ? plainName[1].trim() : '';
+      const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = filename;
+    a.download = serverFilename || filename;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
@@ -1998,6 +2066,8 @@
     });
   }
   $('#btn-excel').addEventListener('click', async () => {
+    // Tombol ini tetap dipakai untuk RKAS; BKU/BHP diarahkan ke tab UNDUH.
+    if (state.current === 'bku' || state.current === 'bhp') return;
     const btn = $('#btn-excel'); btn.disabled = true;
     try {
       if (state.current === 'arkas') await download('/api/export-arkas', 'RKAS_Hasil_Mapping.xlsx', payloadArkas);
@@ -2007,6 +2077,7 @@
   });
   function bindTopDownload(sel, url, filename) {
     $(sel).addEventListener('click', async () => {
+      adminExportKind = adminExportKindFromUrl(url);
       if (isAdminScopedExportUser()) return openAdminExportModal();
       const btn = $(sel);
       btn.disabled = true;
@@ -2016,16 +2087,42 @@
     });
   }
   bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
-  bindDownload('#btn-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
+  // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.
   bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
+  bindDownload('#btn-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
   let adminExportOptions = null;
   let adminExportMode = null;
+  let adminExportKind = 'full';
   function isAdminScopedExportUser() {
     return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role));
   }
   function closeAdminExportModal() {
     $('#admin-export-modal')?.classList.add('hidden');
     adminExportMode = null;
+    updateDownloadProgress(0, 0, true);
+  }
+  function updateDownloadProgress(loaded, total, reset = false) {
+    const targets = [
+      ['#admin-download-progress', '#admin-download-progress-bar', '#admin-download-progress-label'],
+      ['#download-progress', '#download-progress-bar', '#download-progress-label']
+    ].map(([wrapSel, barSel, labelSel]) => ({ wrap: $(wrapSel), bar: $(barSel), label: $(labelSel) })).filter(item => item.wrap && item.bar && item.label);
+    if (!targets.length) return;
+    const percent = total > 0 ? Math.min(100, Math.round((loaded / total) * 100)) : 0;
+    for (const { wrap, bar, label } of targets) {
+      if (reset) {
+        wrap.classList.add('hidden'); wrap.classList.remove('is-active'); bar.style.width = '0%'; label.textContent = '';
+        continue;
+      }
+      wrap.classList.remove('hidden');
+      wrap.classList.toggle('is-active', total <= 0);
+      bar.style.width = total > 0 ? percent + '%' : '42%';
+      // Persentase selalu berada tepat sebelum teks "Mengunduh".
+      label.textContent = (total > 0 ? percent : 0) + '% Mengunduh…';
+    }
+  }
+  window.updateDownloadProgress = updateDownloadProgress;
+  function adminExportKindFromUrl(url) {
+    return String(url || '').includes('export-pdf') ? 'pdf' : String(url || '').includes('export-full') ? 'full' : 'excel';
   }
   function fillAdminExportSelect(select, items, placeholder, valueFn, labelFn) {
     if (!select) return;
@@ -2049,7 +2146,10 @@
       fillAdminExportSelect($('#admin-export-kabupaten-select'), data.kabupaten || [], 'Tidak ada kabupaten', item => item.id, item => item.nama);
       fillAdminExportSelect($('#admin-export-period-select'), data.periods || [], 'Pilih periode', item => item.id, item => item.nama_periode || ('Semester ' + item.semester + ' ' + item.tahun_anggaran));
       $('#admin-export-period-field')?.classList.toggle('hidden', state.currentUser.role !== 'SUPER_ADMIN');
-      $('#admin-export-status').textContent = 'Pilih mode download. Workbook akan mengikuti format template referensi kecamatan.';
+      $('#admin-export-status').textContent = 'Pilih cakupan untuk ' + (adminExportKind === 'pdf' ? 'Unduh PDF' : adminExportKind === 'excel' ? 'Unduh Excel' : 'Unduh Template Lengkap') + '. Periode diambil otomatis dari data tersimpan.';
+      $('#admin-export-excel')?.classList.toggle('hidden', adminExportKind !== 'excel');
+      $('#admin-export-pdf')?.classList.toggle('hidden', adminExportKind !== 'pdf');
+      $('#admin-export-run')?.classList.toggle('hidden', adminExportKind !== 'full');
       modal.classList.remove('hidden');
     } catch (e) { toast(e.message, true); }
   }
@@ -2059,7 +2159,7 @@
     ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.toggle('hidden', (mode === 'SCHOOL' ? kind !== 'school' : mode === 'KECAMATAN' ? kind !== 'kecamatan' : kind !== 'kabupaten')));
     document.querySelectorAll('.admin-export-mode').forEach(btn => btn.classList.toggle('active', btn.dataset.adminExportMode === mode));
     $('#admin-export-actions')?.classList.remove('hidden');
-    $('#admin-export-status').textContent = 'Cakupan ' + adminExportModeLabel(mode) + ' dipilih. Periksa pilihan lalu pilih jenis file yang akan diunduh.';
+    $('#admin-export-status').textContent = 'Cakupan ' + adminExportModeLabel(mode) + ' dipilih. Klik tombol unduh untuk melanjutkan.';
   }
   async function runAdminExport(mode, kind) {
     const btn = kind === 'full' ? $('#admin-export-run') : kind === 'excel' ? $('#admin-export-excel') : $('#admin-export-pdf');
@@ -2071,13 +2171,16 @@
       if (mode === 'KECAMATAN') body.kecamatanId = $('#admin-export-kecamatan-select')?.value || '';
       if (mode === 'KABUPATEN') body.kabupatenId = $('#admin-export-kabupaten-select')?.value || '';
       if (state.currentUser.role === 'SUPER_ADMIN') body.periodeId = $('#admin-export-period-select')?.value || '';
-      status.textContent = 'Menyiapkan workbook...';
+      status.textContent = 'Menyiapkan file…';
+      updateDownloadProgress(0, 0);
       const endpoint = kind === 'full' ? '/api/admin/export-full' : kind === 'excel' ? '/api/admin/export-excel' : '/api/admin/export-pdf';
       const extension = kind === 'pdf' ? '.pdf' : '.xlsx';
       await download(endpoint, 'Admin ' + adminExportModeLabel(mode) + extension, () => JSON.stringify(body));
-      status.textContent = 'Download selesai.';
-      toast('Workbook admin berhasil diunduh.');
-    } catch (e) { status.textContent = e.message; toast(e.message, true); }
+      updateDownloadProgress(1, 1);
+      status.textContent = 'Selesai diunduh.';
+      toast('File admin berhasil diunduh.');
+      setTimeout(() => updateDownloadProgress(0, 0, true), 1200);
+    } catch (e) { updateDownloadProgress(0, 0, true); status.textContent = e.message; toast(e.message, true); }
     finally { if (btn) btn.disabled = false; }
   }
   $('#admin-export-close')?.addEventListener('click', closeAdminExportModal);
@@ -2086,7 +2189,10 @@
   $('#admin-export-pdf')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pdf'); });
   $('#admin-export-run')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'full'); });
   $('#dl-full').addEventListener('click', async () => {
-    if (isAdminScopedExportUser()) return openAdminExportModal();
+    if (isAdminScopedExportUser()) {
+      adminExportKind = 'full';
+      return openAdminExportModal();
+    }
     const btn = $('#dl-full');
     btn.disabled = true;
     try { await download('/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull); }
@@ -2224,9 +2330,12 @@
       // Admin regional melihat agregat/payload semua sekolah dalam scope; jangan kirim NPSN dari state lokal.
       // Akun sekolah wajib mengirim NPSN session, termasuk pada sheet rekap.
       if (npsn && !regionalViewer && (schoolViewer || !REKAP_SHEETS.has(mod.sheet))) url += '&npsn=' + encodeURIComponent(npsn);
-      if (regionalViewer && state.historyGroupId && !String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
-      if (regionalViewer && state.historyGroupId && String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
-      const transactionContextNpsn = regionalViewer && state.selectedHistoryNpsn && TRANSACTION_CONTEXT_SHEETS.has(mod.sheet) ? state.selectedHistoryNpsn : null;
+      const ignoreHistoryForLiveRo = regionalViewer && state.currentUser?.role === 'ADMIN_KECAMATAN' && mod.sheet === 'RO';
+      if (regionalViewer && state.historyGroupId && !ignoreHistoryForLiveRo && !String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
+      if (regionalViewer && state.historyGroupId && !ignoreHistoryForLiveRo && String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
+      const adminHistorySummary = regionalViewer && state.currentUser?.role === 'ADMIN_KECAMATAN' && String(state.historyGroupId || '').startsWith('SUMMARY|');
+      const liveAdminRo = regionalViewer && state.currentUser?.role === 'ADMIN_KECAMATAN' && mod.sheet === 'RO';
+      const transactionContextNpsn = regionalViewer && !liveAdminRo && !adminHistorySummary && state.selectedHistoryNpsn && TRANSACTION_CONTEXT_SHEETS.has(mod.sheet) ? state.selectedHistoryNpsn : null;
       const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : transactionContextNpsn;
       if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
       const controller = new AbortController();
@@ -2973,19 +3082,33 @@
         const cx = padL + slot * i + slot / 2;
         const h = Math.max(6, (d.value / max) * innerH);
         const y = H - padB - h;
-        const rect = document.createElementNS(SVGNS, 'rect');
-        rect.setAttribute('x', cx - barW / 2);
-        rect.setAttribute('y', y);
-        rect.setAttribute('width', barW);
-        rect.setAttribute('height', h);
-        rect.setAttribute('rx', '8');
-        rect.setAttribute('fill', '#ffffff');
-        rect.setAttribute('stroke', d.color);
-        rect.setAttribute('stroke-width', '3');
-        svg.appendChild(rect);
+        const x = cx - barW / 2;
+        const depth = Math.min(8, barW * .1);
+        // Batang 3D yang tetap berada di dalam batas kolom agar sudutnya bersih.
+        const front = document.createElementNS(SVGNS, 'rect');
+        front.setAttribute('x', x); front.setAttribute('y', y);
+        front.setAttribute('width', barW); front.setAttribute('height', h);
+        front.setAttribute('rx', '6');
+        front.setAttribute('fill', d.color);
+        front.setAttribute('stroke', d.color);
+        front.setAttribute('stroke-width', '2');
+        // Bevel saja; tanpa bayangan eksternal agar sudut grafik tetap bersih.
+        front.removeAttribute('style');
+        svg.appendChild(front);
+        const top = document.createElementNS(SVGNS, 'polygon');
+        top.setAttribute('points', `${x + depth},${y - depth} ${x + barW - depth},${y - depth} ${x + barW},${y} ${x},${y}`);
+        // Highlight bevel tipis; jangan buat strip abu terpisah di bawah nominal.
+        top.setAttribute('fill', 'rgba(255,255,255,.14)');
+        top.setAttribute('stroke', 'none');
+        svg.appendChild(top);
+        const side = document.createElementNS(SVGNS, 'polygon');
+        side.setAttribute('points', `${x + barW - depth},${y - depth} ${x + barW},${y} ${x + barW},${H - padB} ${x + barW - depth},${H - padB - depth}`);
+        side.setAttribute('fill', 'rgba(0,0,0,.12)');
+        side.setAttribute('stroke', 'none');
+        svg.appendChild(side);
         // nilai di atas batang
         const val = document.createElementNS(SVGNS, 'text');
-        val.setAttribute('x', cx); val.setAttribute('y', y - 12);
+        val.setAttribute('x', cx + depth / 2); val.setAttribute('y', y - depth - 12);
         val.setAttribute('text-anchor', 'middle');
         val.setAttribute('font-size', '15'); val.setAttribute('font-weight', '700');
         val.setAttribute('fill', '#0f172a');

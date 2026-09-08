@@ -6,7 +6,7 @@
   <title>KERTAS KERJA BOSP 2026</title>
   <link id="browser-favicon-light" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Terang.png?browser=light-v10" media="(prefers-color-scheme: light)" />
   <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
-  <link rel="stylesheet" href="style.css?v=58" />
+  <link rel="stylesheet" href="style.css?v=60" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
 <body>
@@ -300,8 +300,8 @@
       <div class="side-logo">
         <img src="icons/logo.png?v=1" class="logo-img" alt="Logo" />
         <div class="side-logo-text">
-          <div class="side-logo-title">KERTAS KERJA BOSP 2026</div>
-          <div class="side-logo-sub" data-school>-</div>
+          <div class="side-logo-title">APLIKASI KERTAS KERJA</div>
+          <div class="side-logo-sub" id="sidebar-year">TAHUN ANGGARAN</div>
         </div>
       </div>
       <div class="sidebar-label">MENU UTAMA</div>
@@ -450,7 +450,8 @@
             <label class="admin-export-field hidden" id="admin-export-kabupaten-field">Kabupaten<select id="admin-export-kabupaten-select"></select></label>
             <label class="admin-export-field hidden" id="admin-export-period-field">Periode<select id="admin-export-period-select"></select></label>
             <div id="admin-export-modes" class="admin-export-modes"></div>
-            <div id="admin-export-actions" class="admin-export-actions hidden"><button id="admin-export-excel" type="button" class="btn-green">Download Excel</button><button id="admin-export-pdf" type="button" class="btn-blue">Download PDF</button><button id="admin-export-run" type="button" class="btn-green">Download Template Lengkap</button></div>
+            <div id="admin-export-actions" class="admin-export-actions hidden"><button id="admin-export-excel" type="button" class="btn-green hidden">Excel</button><button id="admin-export-pdf" type="button" class="btn-blue hidden">PDF</button><button id="admin-export-run" type="button" class="btn-green hidden">Lengkap</button></div>
+            <div id="admin-download-progress" class="admin-download-progress hidden" role="status" aria-live="polite"><div class="admin-download-progress-head"><span>Progres unduh</span><strong id="admin-download-progress-label"></strong></div><div class="admin-download-progress-track"><div id="admin-download-progress-bar" class="admin-download-progress-bar"></div></div></div>
             <p id="admin-export-status" class="admin-export-status" role="status"></p>
           </div>
         </div>
@@ -486,7 +487,7 @@
             </div>
             <div class="si-meta-block">
               <div class="si-meta-row"><img class="si-meta-icon" src="/ref-assets/Icon%20Card/Kabupaten.png" alt="Kabupaten / Kota" /><div class="si-meta-copy"><span class="si-meta-label">KABUPATEN / KOTA</span><b id="si-kabupaten">-</b></div></div>
-              <div class="si-meta-row"><img class="si-meta-icon" src="/ref-assets/Icon%20Card/Triwulan.png" alt="Triwulan" /><div class="si-meta-copy"><span class="si-meta-label">TRIWULAN</span><b id="si-sumber">-</b></div></div>
+              <div class="si-meta-row"><img class="si-meta-icon" src="/ref-assets/Icon%20Card/Triwulan.png" alt="Sumber Dana" /><div class="si-meta-copy"><span class="si-meta-label" id="si-sumber-label">SUMBER DANA</span><b id="si-sumber">-</b></div></div>
             </div>
           </div>
 
@@ -526,8 +527,8 @@
             </div>
             <div class="toolbar-right">
               <button class="btn-outline" id="btn-add-row"><svg class="ico"><use href="#i-plus"/></svg>Tambah Baris</button>
-              <button class="btn-green" id="btn-excel"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" />Unduh Excel</button>
-              <button class="btn-blue" id="btn-pdf"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/5%20dan%208.png" alt="Unduh PDF" />Unduh PDF</button>
+              <button class="btn-green hidden" id="btn-excel"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" />Unduh Excel</button>
+              <button class="btn-blue hidden" id="btn-pdf"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/5%20dan%208.png" alt="Unduh PDF" />Unduh PDF</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -657,6 +658,7 @@
           <h2>UNDUH</h2>
           <p class="period">Ekspor hasil kerja</p>
         </div>
+        <div id="download-progress" class="admin-download-progress hidden" role="status" aria-live="polite"><div class="admin-download-progress-head"><span>Progres unduh</span><strong id="download-progress-label"></strong></div><div class="admin-download-progress-track"><div id="download-progress-bar" class="admin-download-progress-bar"></div></div></div>
         <div class="download-grid">
           <div class="sum-card dl-card">
             <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" /></div>
@@ -685,7 +687,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=62"></script>
+  <script src="app.js?v=68"></script>
 </body>
 </html>
 

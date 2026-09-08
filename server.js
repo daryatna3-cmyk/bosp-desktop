@@ -1040,6 +1040,23 @@ async function resolveSchoolExportPayload(req, body = {}) {
   return loadSchoolDbPayload(npsn, { periodId });
 }
 
+function schoolFullExportFilename(payload = {}) {
+  const info = periodeResolver.resolve({ bku: payload.bku || [], bhp: payload.bhp || [] });
+  let semester = '';
+  let year = '';
+  if (info.valid && info.tahun) {
+    year = String(info.tahun);
+    semester = info.semester && info.semester.length === 1 ? String(info.semester[0]) : '';
+  } else {
+    const match = String(payload.periode || '').match(/^(\d{4})-S([12])/i);
+    if (match) { year = match[1]; semester = match[2] === '1' ? 'I' : 'II'; }
+  }
+  const periodLabel = semester && year ? `Semester ${semester} ${year}` : year ? `Semester ${year}` : 'Semester';
+  const schoolName = String(payload.meta && payload.meta.namaSekolah || payload.meta && payload.meta.nama_sekolah || 'Sekolah').trim();
+  const safeName = schoolName.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'Sekolah';
+  return `Kertas Kerja ${periodLabel} ${safeName}.xlsx`;
+}
+
 function adminExportModesForRole(role) {
   if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];
   if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];
@@ -1090,8 +1107,9 @@ async function resolveAdminExportPayload(req, body = {}) {
   const allowedModes = adminExportModesForRole(user.role);
   if (!allowedModes.includes(mode)) { const error = new Error('Mode download tidak tersedia untuk role ini.'); error.status = 403; error.code = 'ADMIN_EXPORT_MODE_FORBIDDEN'; throw error; }
   const catalog = await adminExportCatalog(user);
-  let periodId = user.role === 'SUPER_ADMIN' ? String(body.periodeId || catalog.activePeriod && catalog.activePeriod.id || '').trim() : String((await activePeriodForAdmin(user))?.id || '').trim();
-  if (!periodId) { const error = new Error('Periode aktif admin belum ditentukan.'); error.status = 428; error.code = 'ACTIVE_PERIOD_NOT_CONFIGURED'; throw error; }
+  const activePeriod = user.role === 'SUPER_ADMIN' ? catalog.activePeriod : await activePeriodForAdmin(user);
+  const requestedPeriodId = user.role === 'SUPER_ADMIN' ? String(body.periodeId || '').trim() : '';
+  let periodId = requestedPeriodId || String(activePeriod && activePeriod.id || '').trim();
   const selectedNpsn = String(body.npsn || '').trim();
   const selectedKecamatanId = String(body.kecamatanId || '').trim();
   const selectedKabupatenId = String(body.kabupatenId || '').trim();
@@ -1102,9 +1120,31 @@ async function resolveAdminExportPayload(req, body = {}) {
   if (mode === 'SCHOOL') {
     const school = schoolMap.get(selectedNpsn);
     if (!school) { const error = new Error('Sekolah tidak berada dalam scope akun admin.'); error.status = 403; error.code = 'REGIONAL_SCOPE_FORBIDDEN'; throw error; }
-    selectedSchools = [school];
-    scopeLabel = school.nama;
-  } else if (mode === 'KECAMATAN') {
+    // Bila admin belum mengatur periode, ambil periode dataset terakhir sekolah.
+    // Tidak perlu upload ulang: dataset BKU/BHP sudah menyimpan periode_id.
+    if (!periodId) {
+      const stored = await listRegionalTransactionPayloads({ schoolIds: [school.id], regionalRole: user.role });
+      periodId = String(stored[0] && stored[0].periodeId || '').trim();
+    }
+    if (!periodId) { const error = new Error('Periode BKU/BHP sekolah belum ditemukan.'); error.status = 428; error.code = 'SCHOOL_DATA_PERIOD_NOT_FOUND'; throw error; }
+    // Mode per sekolah memakai payload dan mapping yang sama dengan akun sekolah.
+    // Jalur /api/export-* akun sekolah tidak diubah.
+    const payload = await loadSchoolDbPayload(school.npsn, { periodId });
+    const schoolName = school.nama || school.nama_sekolah || payload.meta?.namaSekolah || '';
+    const schoolKecamatan = school.kecamatan?.nama || school.kecamatan || payload.meta?.kecamatan || '';
+    payload.adminExport = { mode, role: user.role, scopeLabel: schoolName };
+    payload.adminSchools = [{ npsn: String(school.npsn || '').trim(), nama: schoolName, kecamatan: schoolKecamatan }];
+    // Mode per sekolah juga harus melalui jalur dependent-sheet yang sama
+    // dengan mode agregat agar PAJAK dan RO tidak tertinggal kosong.
+    payload.adminEntries = [{
+      npsn: String(school.npsn || '').trim(),
+      school: { nama: schoolName, kecamatan: schoolKecamatan },
+      payload
+    }];
+    payload.metadata = { ...(payload.metadata || {}), admin_export: true, admin_role: user.role, admin_mode: mode, admin_scope_label: schoolName, school_count: 1 };
+    return payload;
+  }
+  if (mode === 'KECAMATAN') {
     const kecamatan = kecamatanMap.get(selectedKecamatanId);
     if (!kecamatan) { const error = new Error('Kecamatan tidak berada dalam scope akun admin.'); error.status = 403; error.code = 'REGIONAL_SCOPE_FORBIDDEN'; throw error; }
     selectedSchools = catalog.schools.filter(s => String(s.kecamatanId) === String(kecamatan.id));
@@ -1116,7 +1156,10 @@ async function resolveAdminExportPayload(req, body = {}) {
     scopeLabel = validKabupaten.nama;
   }
   if (!selectedSchools.length) { const error = new Error('Tidak ada sekolah dalam scope download.'); error.status = 404; error.code = 'ADMIN_EXPORT_EMPTY_SCOPE'; throw error; }
-  const payloads = await listRegionalTransactionPayloads({ schoolIds: selectedSchools.map(s => s.id), periodeId, regionalRole: user.role });
+  // Periode admin bersifat opsional untuk unduhan: jika belum diatur,
+  // gunakan periode terbaru yang sudah tersimpan pada dataset dalam scope.
+  const payloads = await listRegionalTransactionPayloads({ schoolIds: selectedSchools.map(s => s.id), periodeId: periodId || null, regionalRole: user.role });
+  if (!periodId && payloads.length) periodId = String(payloads[0].periodeId || '').trim();
   const schoolById = new Map(selectedSchools.map(s => [String(s.id), s]));
   const entries = payloads.map(payload => ({ payload, school: schoolById.get(String(payload.schoolId)) })).filter(item => item.school);
   if (!entries.length) { const error = new Error('Belum ada dataset BKU/BHP siap diunduh pada scope dan periode ini.'); error.status = 404; error.code = 'ADMIN_EXPORT_NO_DATA'; throw error; }
@@ -1127,20 +1170,20 @@ async function resolveAdminExportPayload(req, body = {}) {
     bhp.push(...(payload.bhp || []).map(row => ({ ...row, npsn })));
     datasets.push(...(payload.datasets || []));
   }
-  const oneSchool = mode === 'SCHOOL' && selectedSchools[0];
   return {
-    npsn: oneSchool ? oneSchool.npsn : '',
+    npsn: '',
     meta: {
-      npsn: oneSchool ? oneSchool.npsn : '',
-      namaSekolah: oneSchool ? oneSchool.nama : `${adminExportModeLabel(mode)} — ${scopeLabel}`,
-      kecamatan: mode === 'KECAMATAN' ? scopeLabel : (oneSchool && oneSchool.kecamatan) || user.kecamatan || '',
+      npsn: '',
+      namaSekolah: `${adminExportModeLabel(mode)} — ${scopeLabel}`,
+      kecamatan: mode === 'KECAMATAN' ? scopeLabel : user.kecamatan || '',
       kabupaten: user.kabupaten || scopeLabel || 'Subang',
       provinsi: 'Jawa Barat',
       adminScope: mode,
       adminScopeLabel: scopeLabel
     },
     periode: entries[0].payload.year ? `${entries[0].payload.year}-S${entries[0].payload.semester || 1}` : null,
-    adminPeriod: catalog.activePeriod || null,
+    periodeId: periodId || null,
+    adminPeriod: activePeriod || null,
     schools: selectedSchools.map(school => ({
       npsn: String(school.npsn || '').trim(),
       nama: school.nama,
@@ -1150,6 +1193,14 @@ async function resolveAdminExportPayload(req, body = {}) {
       kabupaten: school.kabupaten || user.kabupaten || ''
     })),
     bku, bhp, datasets,
+    // Simpan payload per sekolah untuk engine PAJAK/RO saat workbook lengkap
+    // dibuat; agregasi BKU/BHP tetap dipakai untuk sheet transaksi utama.
+    adminEntries: entries.map(({ payload, school }) => ({
+      npsn: String(school.npsn || '').trim(),
+      school: { nama: school.nama || school.nama_sekolah || payload.meta?.namaSekolah || '', kecamatan: school.kecamatan?.nama || school.kecamatan || payload.meta?.kecamatan || '' },
+      payload
+    })),
+    adminSchools: selectedSchools.map(school => ({ npsn: String(school.npsn || '').trim(), nama: school.nama || school.nama_sekolah || '', kecamatan: school.kecamatan?.nama || school.kecamatan || '' })),
     metadata: { admin_export: true, admin_role: user.role, admin_mode: mode, admin_scope_label: scopeLabel, school_count: selectedSchools.length }
   };
 }
@@ -1336,9 +1387,12 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
     });
     const detail = { ...group, bku: [], bhp: [], arkas: [], datasets: selected, metadata: group.metadata || {} };
     for (const item of selected) {
-      if (item.datasetType === 'ARKAS') detail.arkas.push(...(item.rows || []));
-      else if (item.datasetType === 'BKU') detail.bku.push(...(item.rows || []));
-      else if (item.datasetType === 'BHP') detail.bhp.push(...(item.rows || []));
+      const sourceSchool = scope.schools.find(s => String(s.id) === String(item.schoolId));
+      const sourceNpsn = String(sourceSchool && sourceSchool.npsn || item.metadata && item.metadata.npsn || '').trim();
+      const rowsWithNpsn = (item.rows || []).map(row => ({ ...row, npsn: row.npsn || sourceNpsn }));
+      if (item.datasetType === 'ARKAS') detail.arkas.push(...rowsWithNpsn);
+      else if (item.datasetType === 'BKU') detail.bku.push(...rowsWithNpsn);
+      else if (item.datasetType === 'BHP') detail.bhp.push(...rowsWithNpsn);
     }
     res.json(detail);
   } catch (error) {
@@ -1454,7 +1508,8 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     const historyGroupId = String(req.query.historyGroupId || '').trim();
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+    let payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+    if (req.currentUser.role === 'ADMIN_KECAMATAN' && !payloads.length) payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: null, regionalRole: req.currentUser.role });
     const schoolById = new Map(schools.map(s => [String(s.id), s]));
     const payloadByNpsn = new Map();
     for (const payload of payloads) {
@@ -1477,8 +1532,9 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
         if (!key) continue;
         if (!payloadByNpsn.has(key)) payloadByNpsn.set(key, { payload: { schoolId: school.id, periodeId: item.periodId, bku: [], bhp: [], datasets: [] }, school });
         const entry = payloadByNpsn.get(key).payload;
-        if (item.datasetType === 'BKU') entry.bku.push(...(item.rows || []));
-        if (item.datasetType === 'BHP') entry.bhp.push(...(item.rows || []));
+        const sourceNpsn = String(school.npsn || item.metadata && item.metadata.npsn || '').trim();
+        if (item.datasetType === 'BKU') entry.bku.push(...(item.rows || []).map(row => ({ ...row, npsn: row.npsn || sourceNpsn })));
+        if (item.datasetType === 'BHP') entry.bhp.push(...(item.rows || []).map(row => ({ ...row, npsn: row.npsn || sourceNpsn })));
         entry.datasets.push({ source_filename: item.sourceFilename, datasetType: item.datasetType, metadata: item.metadata || {} });
       }
     }
@@ -2158,7 +2214,13 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       if (supabaseConfigured()) {
         const activePeriod = await activePeriodForAdmin(req.currentUser);
         regionalActivePeriod = activePeriod;
-        const storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+        let storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+        // Admin Kecamatan tetap dapat melihat hasil sinkron yang sudah ada jika
+        // periode aktif belum disetel atau berbeda dari periode dataset terbaru.
+        // Fallback ini hanya untuk viewer regional dan tidak mengubah jalur akun sekolah.
+        if (req.currentUser.role === 'ADMIN_KECAMATAN' && !storedPayloads.length) {
+          storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: null, regionalRole: req.currentUser.role });
+        }
         regionalPayloads = storedPayloads;
         for (const stored of storedPayloads) {
           const school = schools.find(s => String(s.id) === String(stored.schoolId));
@@ -2189,7 +2251,11 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // Jika folder admin memilih satu grouped history, gunakan hanya dataset yang
     // termasuk group tersebut. Ini mencegah viewer kembali ke periode aktif umum.
     const historyGroupId = String(req.query.historyGroupId || '').trim();
-    if (regionalViewer && historyGroupId && ['BKU', 'BHP', 'PAJAK', 'RO'].includes(sheetUpper)) {
+    // Setelah admin memilih folder riwayat, RO harus memakai dataset riwayat
+    // yang sama seperti BKU/PAJAK/BHP. Tanpa historyGroupId, RO tetap meminta
+    // pencarian manual dan tidak menampilkan data otomatis.
+    const ignoreHistoryForLiveRo = regionalViewer && req.currentUser.role === 'ADMIN_KECAMATAN' && sheetUpper === 'RO' && !historyGroupId;
+    if (regionalViewer && historyGroupId && !ignoreHistoryForLiveRo && ['BKU', 'BHP', 'PAJAK', 'RO'].includes(sheetUpper)) {
       const historyScope = await resolveHistoryScope(req);
       const historyItems = await loadHistoryItems(historyScope);
       const historyGroups = groupHistoryItems(historyItems, historyScope);
@@ -2239,8 +2305,8 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       npsn = String(regionalSearchMatch.npsn || '').trim() || null;
     }
     const effectiveRegionalNpsn = npsn || null;
-    if (regionalViewer && ((sheetUpper === 'RO' && !effectiveRegionalNpsn) || (sheetUpper === 'PAJAK' && regionalSearch && !effectiveRegionalNpsn))) {
-      return res.json({ rows: [], cols: [], totalRows: 0, emptyState: true, keepSearch: true, emptyMessage: sheetUpper === 'RO' ? 'Cari dan pilih sekolah untuk menampilkan RO.' : 'Sekolah tidak ditemukan dalam scope akun.', regionalSchools: regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })), regionalSyncedSchools: regionalSchools.filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim())).map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })) });
+    if (regionalViewer && sheetUpper === 'PAJAK' && regionalSearch && !effectiveRegionalNpsn) {
+      return res.json({ rows: [], cols: [], totalRows: 0, emptyState: true, keepSearch: true, emptyMessage: 'Sekolah tidak ditemukan dalam scope akun.', regionalSchools: regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })), regionalSyncedSchools: regionalSchools.filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim())).map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama })) });
     }
     if (regionalViewer && isRegionalSingleSchoolSheet && !npsn) {
       // Dokumen regional harus memilih satu sekolah; RO memakai agregat semua sekolah.
@@ -2443,8 +2509,12 @@ function applyRegionalDatasetRows(out, sheetName, entries) {
         setRowCell(row, 'D', src.kodeRekening); setRowCell(row, 'E', src.nomorBukti); setRowCell(row, 'F', src.uraian);
         setRowCell(row, 'G', src.penerimaan); setRowCell(row, 'H', src.pengeluaran); setRowCell(row, 'I', src.saldo);
       } else {
-        setRowCell(row, 'A', entry.npsn); setRowCell(row, 'B', src.kdjns); setRowCell(row, 'C', src.tanggal); setRowCell(row, 'D', src.kodeKegiatan);
-        setRowCell(row, 'E', src.kodeRekening); setRowCell(row, 'F', src.nomorBukti); setRowCell(row, 'G', src.idBarang); setRowCell(row, 'H', src.uraian);
+        // Workbook referensi memakai formula B = LEFT(G, 11). Dataset lama
+        // dapat menyimpan kdjns kosong, jadi turunkan dari ID Barang saat view.
+        const idBarang = String(src.idBarang || '').trim();
+        const kdjns = String(src.kdjns || '').trim() || idBarang.slice(0, 11);
+        setRowCell(row, 'A', entry.npsn); setRowCell(row, 'B', kdjns); setRowCell(row, 'C', src.tanggal); setRowCell(row, 'D', src.kodeKegiatan);
+        setRowCell(row, 'E', src.kodeRekening); setRowCell(row, 'F', src.nomorBukti); setRowCell(row, 'G', idBarang); setRowCell(row, 'H', src.uraian);
         setRowCell(row, 'I', src.jumlah); setRowCell(row, 'J', src.hargaSatuan); setRowCell(row, 'K', src.realisasi);
       }
       rows.push(row);
@@ -2459,11 +2529,22 @@ function applyRegionalPajakRows(out, entries) {
   for (const entry of entries) {
     const overrides = entry.computed && entry.computed.overrides && entry.computed.overrides.PAJAK || {};
     const sourceRows = Object.keys(overrides).map(k => /^(\d+):A$/.exec(k)).filter(Boolean).map(m => Number(m[1])).sort((a, b) => a - b);
-    for (const sourceRow of sourceRows) {
+    const sourceBku = (entry.payload && entry.payload.bku || []).filter(item => {
+      const text = String(item.uraian || '').trim();
+      return /^Terima\b/i.test(text) && !/^Terima\s+Dana\b/i.test(text);
+    });
+    for (let index = 0; index < sourceRows.length; index++) {
+      const sourceRow = sourceRows[index];
+      const source = sourceBku[index] || {};
       const row = { r: 4 + rows.length, cells: (templateRow && templateRow.cells || []).map(c => ({ ...c, f: null })) };
+      const fallback = {
+        A: entry.npsn, B: entry.school && (entry.school.nama_sekolah || entry.school.nama), C: source.tanggal,
+        D: source.kodeKegiatan, E: source.kodeRekening, F: source.nomorBukti, G: source.uraian
+      };
       for (const col of ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','AA','AB']) {
         const key = sourceRow + ':' + col;
-        if (Object.prototype.hasOwnProperty.call(overrides, key)) setRowCell(row, col, overrides[key]);
+        const value = Object.prototype.hasOwnProperty.call(overrides, key) ? overrides[key] : fallback[col];
+        if (value !== undefined && value !== null && value !== '') setRowCell(row, col, value);
       }
       rows.push(row);
     }
@@ -2781,11 +2862,24 @@ async function sendAdminExport(req, res, kind) {
     const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());
     if (kind === 'full') {
       tmpOut = path.join(os.tmpdir(), 'bosp-admin-full-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
-      const result = await exportAdminWorkbook(payload, tmpOut);
+      const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+      const adminPajak = [];
+      const adminRo = [];
+      let pajakOffset = 0;
+      for (const entry of payload.adminEntries || []) {
+        const computed = await computeEngine({ ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan }, metadata: entry.payload.metadata || {} }, ds.rows || []);
+        const pajak = computed.overrides && computed.overrides.PAJAK || {};
+        const ro = computed.overrides && computed.overrides.RO || {};
+        adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });
+        adminRo.push({ overrides: ro });
+        const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
+        pajakOffset += Math.max(1, maxPajakRow - 3 + 1);
+      }
+      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, CURRENT_XLSX, {}, { pajakBySchool: adminPajak, roBySchool: adminRo });
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="Template Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
-      res.setHeader('X-Admin-Export-Schools', String(result.schoolCount));
+      res.setHeader('Content-Disposition', 'attachment; filename="Template Kertas Kerja BOSP ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
+      res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));
       return res.send(buf);
     }
     if (kind === 'excel') {
@@ -2817,12 +2911,13 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
     const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
     const computed = await computeEngine(payload, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
-    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {});
+    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'REKAP TRIWULAN': computed.overrides && computed.overrides['REKAP TRIWULAN'] || {} });
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     await consumeActionQuota(req, 'DOWNLOAD');
-    res.setHeader('Content-Disposition', 'attachment; filename="Template Kertas Kerja BOSP Lengkap.xlsx"');
+    const downloadName = schoolFullExportFilename(payload);
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName.replace(/"/g, '')}"`);
     res.send(buf);
   } catch (e) {
     console.error('[export-full]', e.message);
