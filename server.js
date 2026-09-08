@@ -72,8 +72,8 @@ const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOS
 const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : path.join(__dirname, 'template', 'current.xlsx');
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
-const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'REKAP TRIWULAN', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
-const REGIONAL_RECAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
+const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'Rekap_Semester I', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
+const REGIONAL_RECAP_SHEETS = new Set(['REKAP_SEMESTER I', 'REKAP BELANJA']);
 const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
 const activeSessions = new Map(); // account key → current session token
@@ -2291,7 +2291,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       regionalPayloadByNpsn.clear();
       for (const [npsnKey, payload] of groupedBySchool) regionalPayloadByNpsn.set(npsnKey, payload);
     }
-    const isRegionalTableSheet = ['REKAP TRIWULAN', 'REKAP BELANJA'].includes(sheetUpper);
+    const isRegionalTableSheet = ['REKAP_SEMESTER I', 'REKAP BELANJA'].includes(sheetUpper);
     const isRegionalSchoolSheet = ['RO', 'PAJAK', 'BKU', 'BHP', 'BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
     const isRegionalSingleSchoolSheet = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
     // Tabel regional rekap memakai allowlist master agar Binong/SMP tidak bocor ke kecamatan.
@@ -2403,7 +2403,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           const computedEntries = [];
           for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
           applyRegionalRoRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);
-        } else if (sheetUpper === 'REKAP TRIWULAN') {
+        } else if (sheetUpper === 'REKAP_SEMESTER I') {
           const computedEntries = [];
           for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
           applyRegionalRekapTriwulanRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);
@@ -2634,7 +2634,7 @@ function resetRegionalEmptySheet(out, name, allNpsns = [], publishedNpsns = []) 
     if (isKnownSchool && !isPublished && String(name).toUpperCase() === 'REKAP BELANJA') {
       for (const cell of row.cells || []) if (moneyCols.has(cell.c)) cell.v = '0';
     }
-    if (isKnownSchool && !isPublished && String(name).toUpperCase() === 'REKAP TRIWULAN') {
+    if (isKnownSchool && !isPublished && String(name).toUpperCase() === 'REKAP_SEMESTER I') {
       for (const cell of row.cells || []) if (['G', 'H', 'I', 'J', 'K', 'L', 'M', 'O', 'P', 'Q', 'R'].includes(cell.c)) cell.v = '0';
     }
     if (!isKnownSchool || !isPublished) {
@@ -2708,7 +2708,7 @@ function resetSchoolViewerSheet(out, name, user) {
       }
       return;
     }
-    if (name === 'REKAP TRIWULAN') {
+    if (String(name).toUpperCase() === 'REKAP_SEMESTER I') {
       const dataRows = (out.rows || []).filter(row => row.r > 7);
       const row = dataRows.find(item => item.cells.some(c => String(c.v || '').trim() === npsn)) || dataRows[0];
       out.rows = (out.rows || []).filter(item => item.r <= 7 || item === row);
@@ -2911,7 +2911,7 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
     const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
     const computed = await computeEngine(payload, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
-    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'REKAP TRIWULAN': computed.overrides && computed.overrides['REKAP TRIWULAN'] || {} });
+    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

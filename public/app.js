@@ -330,10 +330,10 @@
       const persistedSourceFund = data.meta?.sumberDana || data.metadata?.sumber_dana || data.metadata?.sumberDana || null;
       state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode, sumberDana: persistedSourceFund || state.meta.sumberDana || null };
       if (data.metadata && data.metadata.document_edits && typeof data.metadata.document_edits === 'object') state.documentEdits = { ...data.metadata.document_edits, ...state.documentEdits };
-      state.viewEdits.REKAP_TRIWULAN = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits.REKAP_TRIWULAN || {}) };
+      state.viewEdits['Rekap_Semester I'] = { ...((data.metadata && data.metadata.rekap_edits) || {}), ...(state.viewEdits['Rekap_Semester I'] || {}) };
       const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
       if (schoolViewer) {
-        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp,         metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN, document_edits: state.documentEdits } }) });
+        const stageRes = await fetch('/api/stage-payload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: data.periodId || data.period?.id || data.period?.nama_periode, bku: state.bku, bhp: state.bhp,         metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'], document_edits: state.documentEdits } }) });
         const stageData = await stageRes.json().catch(() => ({}));
         if (!stageRes.ok) throw new Error(stageData.error || 'Payload periode gagal dipasang ke engine');
       }
@@ -396,7 +396,7 @@
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits.REKAP_TRIWULAN || {}, documentEdits: state.documentEdits || {} };
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits['Rekap_Semester I'] || {}, documentEdits: state.documentEdits || {} };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
@@ -581,7 +581,7 @@
     bku: { sheet: 'BKU', title: 'BUKU KAS UMUM (BKU)' },
     bhp: { sheet: 'BHP', title: 'BARANG HABIS PAKAI (BHP)' },
     pajak: { sheet: 'PAJAK', title: 'PAJAK' },
-    rekap: { sheet: 'REKAP TRIWULAN', title: 'REKAP SEMESTER' },
+    rekap: { sheet: 'Rekap_Semester I', title: 'REKAP SEMESTER' },
     ro: { sheet: 'RO', title: 'RO' },
     belanja: { sheet: 'REKAP BELANJA', title: 'REKAP BELANJA' },
     barekon: { sheet: 'BA REKON', title: 'BA REKON' },
@@ -1570,7 +1570,7 @@
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
       await fetch('/api/stage-payload', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, adminPeriod: state.activeAdminPeriod || null, metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits } })
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, adminPeriod: state.activeAdminPeriod || null, metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits } })
       });
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
@@ -2251,9 +2251,9 @@
     }, 250);
   });
 
-  const REKAP_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA']);
+  const REKAP_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA']);
   // Filter regional ditampilkan pada rekap, RO, dan PAJAK; BKU/BHP memakai selector editor.
-  const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO', 'PAJAK']);
+  const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA', 'RO', 'PAJAK']);
   const TRANSACTION_CONTEXT_SHEETS = new Set(['PAJAK', 'RO']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
@@ -2431,8 +2431,8 @@
       wrap.innerHTML = '';
       wrap.className = prevClass;
       wrap.classList.toggle('pajak-view', sheetName === 'PAJAK');
-    // REKAP TRIWULAN: lebar kolom & gaya judul mengikuti template Excel (warna header tetap)
-    wrap.classList.toggle('rekap-tpl', sheetName === 'REKAP TRIWULAN');
+    // Rekap_Semester I: lebar kolom & gaya judul mengikuti template Excel (warna header tetap)
+    wrap.classList.toggle('rekap-tpl', sheetName === 'Rekap_Semester I');
     // RO: header mengikuti gaya tabel BKU; lebar kolom agar tabel muat tanpa scroll
     wrap.classList.toggle('ro-tpl', sheetName === 'RO');
     // REKAP BELANJA: lebar mengikuti isi & tabel muat penuh (hanya tampilan)
@@ -2440,14 +2440,14 @@
     const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
     const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
     wrap.classList.toggle('lam-compact-view', (schoolViewer || regionalViewer) && sheetName === 'LAM BA REKON');
-    const schoolCompactRekap = schoolViewer && sheetName === 'REKAP TRIWULAN';
+    const schoolCompactRekap = schoolViewer && sheetName === 'Rekap_Semester I';
     const printDocumentButton = $('#btn-print-document');
     if (printDocumentButton) printDocumentButton.classList.toggle('hidden', !DOC_SHEETS.has(sheetName));
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
-    // REKAP TRIWULAN: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
+    // Rekap_Semester I: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
     // REKAP BELANJA: K, L (spasi antar grup SALDO dan PENDAPATAN)
     const rekapSkipCols = new Set();
-    if (sheetName === 'REKAP TRIWULAN') {
+    if (sheetName === 'Rekap_Semester I') {
       rekapSkipCols.add(colNum('D'));
       rekapSkipCols.add(colNum('E'));
       rekapSkipCols.add(colNum('N'));
@@ -2457,8 +2457,8 @@
     }
     const editablePajak = sheetName === 'PAJAK';
     const pajakEdits = state.viewEdits.PAJAK || {};
-    const rekapSchoolEdit = schoolViewer && sheetName === 'REKAP TRIWULAN';
-    const rekapSchoolEdits = state.viewEdits.REKAP_TRIWULAN || {};
+    const rekapSchoolEdit = schoolViewer && sheetName === 'Rekap_Semester I';
+    const rekapSchoolEdits = state.viewEdits['Rekap_Semester I'] || {};
     const rekapSelectedNpsn = regionalViewer && REKAP_SHEETS.has(sheetName) ? String(state.selectedHistoryNpsn || '').trim() : '';
 
     if (DOC_SHEETS.has(sheetName)) {
@@ -2547,15 +2547,15 @@
     const colWidths = {};
     for (const cw of (data.cols || [])) {
       for (let i = cw.min; i <= cw.max; i++) {
-        // REKAP TRIWULAN, RO & REKAP BELANJA: tanpa batas minimum 60px agar
+        // Rekap_Semester I, RO & REKAP BELANJA: tanpa batas minimum 60px agar
         // proporsinya persis template Excel
         const wpx = cw.width ? Math.round(cw.width * 7 + 8) : 100;
-        colWidths[i] = (sheetName === 'REKAP TRIWULAN' || sheetName === 'RO' || sheetName === 'REKAP BELANJA') ? wpx : Math.max(60, wpx);
+        colWidths[i] = (sheetName === 'Rekap_Semester I' || sheetName === 'RO' || sheetName === 'REKAP BELANJA') ? wpx : Math.max(60, wpx);
       }
     }
     // Penyesuaian lebar tampilan (hanya aplikasi, bukan download):
     // NOMOR dipadatkan (maks 3 digit), NPSN dilebarkan agar 8 digit penuh
-    if (sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA') {
+    if (sheetName === 'Rekap_Semester I' || sheetName === 'REKAP BELANJA') {
       colWidths[1] = 42; // NOMOR
       colWidths[2] = 95; // NPSN
     }
@@ -2633,11 +2633,11 @@
         const colKey = numCol(c);
         const status = rekapStatus(rowObj);
         td.style.minWidth = (pajakCompactCols.has(colKey) ? 64 : (colWidths[c] || 100)) + 'px';
-        // REKAP TRIWULAN: lebar kolom eksplisit mengikuti template Excel;
+        // Rekap_Semester I: lebar kolom eksplisit mengikuti template Excel;
         // maxWidth (non-merge) mencegah isi teks memaksa kolom melebar
-        // REKAP TRIWULAN & REKAP BELANJA: lebar kolom eksplisit mengikuti template;
+        // Rekap_Semester I & REKAP BELANJA: lebar kolom eksplisit mengikuti template;
         // maxWidth (non-merge) mencegah isi teks memaksa kolom melebar
-        if (sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA') {
+        if (sheetName === 'Rekap_Semester I' || sheetName === 'REKAP BELANJA') {
           td.style.width = (colWidths[c] || 100) + 'px';
           if (!mg && !(schoolViewer && sheetName === 'REKAP BELANJA' && belanjaNominalCols.has(colKey))) td.style.maxWidth = (colWidths[c] || 100) + 'px';
         }
@@ -2662,7 +2662,7 @@
         }
         if (mg && mg.r0 === r && mg.c0 === c) {
           // colSpan hanya menghitung kolom yang benar-benar dirender (kolom yang
-          // disembunyikan seperti N di REKAP TRIWULAN tidak ikut dihitung)
+          // disembunyikan seperti N di Rekap_Semester I tidak ikut dihitung)
           let visibleSpan = 0;
           for (let cc = mg.c0; cc <= mg.c1; cc++) if (!rekapSkipCols.has(cc)) visibleSpan++;
           td.colSpan = Math.max(1, visibleSpan);
@@ -2682,8 +2682,8 @@
         if (rekapSchoolEdit && !isHdrRow && colKey === 'S' && status) text = status.valid ? 'VALID' : 'INVALID';
         if (isHdrRow) {
           text = fixHeaderText(String(text).trim());
-          // REKAP TRIWULAN & REKAP BELANJA: header "NOMOR" disingkat menjadi "NO"
-          if ((sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA') && /^NOMOR$/i.test(text)) text = 'NO';
+          // Rekap_Semester I & REKAP BELANJA: header "NOMOR" disingkat menjadi "NO"
+          if ((sheetName === 'Rekap_Semester I' || sheetName === 'REKAP BELANJA') && /^NOMOR$/i.test(text)) text = 'NO';
           // angka bulat nyasar di zona header (artefak template) tidak ditampilkan
           if (/^-?\d+$/.test(text)) text = '';
         } else if (text !== '') {
@@ -2718,8 +2718,8 @@
           td.addEventListener('input', () => {
             const rowKey = key.split(':')[0];
             if (rekapEditable) {
-              state.viewEdits.REKAP_TRIWULAN = state.viewEdits.REKAP_TRIWULAN || {};
-              state.viewEdits.REKAP_TRIWULAN[key] = td.textContent;
+              state.viewEdits['Rekap_Semester I'] = state.viewEdits['Rekap_Semester I'] || {};
+              state.viewEdits['Rekap_Semester I'][key] = td.textContent;
               const getCell = col => document.querySelector('#view-wrap td[data-cell="' + rowKey + ':' + col + '"]');
               const num = col => parseMoney(getCell(col)?.textContent || '0');
               const tunai = num('O'), bank = num('P');
@@ -2745,7 +2745,7 @@
                   body: JSON.stringify({
                     npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
                     bku: state.bku, bhp: state.bhp,
-                    metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits }
+                    metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits }
                   })
                 }).catch(() => {});
               }
@@ -2832,7 +2832,7 @@
   function renderSchoolRekapChart(data, sheetName) {
     const container = $('#view-chart');
     const schoolViewer = Boolean(state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role));
-    const isTarget = sheetName === 'REKAP TRIWULAN' || sheetName === 'REKAP BELANJA';
+    const isTarget = sheetName === 'Rekap_Semester I' || sheetName === 'REKAP BELANJA';
     if (!container) return;
     container.innerHTML = '';
     container.classList.remove('school-dashboard-visible');
@@ -2854,7 +2854,7 @@
       const raw = String(cell(col)?.textContent || '').trim().replace(/[^\d-]/g, '');
       return raw ? parseInt(raw, 10) : 0;
     };
-    const semester = sheetName === 'REKAP TRIWULAN';
+    const semester = sheetName === 'Rekap_Semester I';
     const salur = number(semester ? 'H' : 'E');
     const barjas = number(semester ? 'I' : 'G');
     const bmm = number(semester ? 'J' : 'H');
@@ -3201,7 +3201,7 @@
           body: JSON.stringify({
             npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
             bku: state.bku, bhp: state.bhp,
-            metadata: { rekap_edits: state.viewEdits.REKAP_TRIWULAN || {}, document_edits: state.documentEdits }
+            metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits }
           })
         }).catch(() => {});
       });
