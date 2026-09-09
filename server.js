@@ -139,10 +139,64 @@ function getLatestPayloadEntry(npsn, owner, publishedOnly = false) {
   }
   return latest;
 }
-function setPayloadEntry(npsn, payload, { published = false, owner, localOnly = false } = {}) {
+function payloadFingerprint(payload = {}) {
+  const raw = payload.metadata || {};
+  const metadata = {
+    rekap_edits: raw.rekap_edits || {},
+    document_edits: raw.document_edits || {},
+    sumber_dana: raw.sumber_dana || raw.sumberDana || null
+  };
+  return crypto.createHash('sha256').update(JSON.stringify({
+    meta: payload.meta || {}, periode: payload.periode || null, adminPeriod: payload.adminPeriod || null,
+    bku: payload.bku || [], bhp: payload.bhp || [], metadata
+  })).digest('hex');
+}
+function attachDerivedSnapshot(payload, snapshot) {
+  const next = { ...(payload || {}), metadata: { ...((payload && payload.metadata) || {}) } };
+  if (snapshot) {
+    next.derivedSnapshot = snapshot;
+    next.metadata.derived_snapshot = snapshot;
+  }
+  return next;
+}
+async function computeDerivedSnapshot(payload, existingEntry = null) {
+  const fingerprint = payloadFingerprint(payload);
+  const existing = existingEntry && (existingEntry.derivedSnapshot || existingEntry.payload && existingEntry.payload.derivedSnapshot);
+  const supplied = payload.derivedSnapshot;
+  if (existing && existing.fingerprint === fingerprint && existing.computed) return { snapshot: existing, payload: attachDerivedSnapshot(payload, existing) };
+  if (supplied && supplied.fingerprint === fingerprint && supplied.computed) return { snapshot: supplied, payload: attachDerivedSnapshot(payload, supplied) };
+  const persisted = payload.metadata && payload.metadata.derived_snapshot;
+  if (persisted && persisted.fingerprint === fingerprint && persisted.computed) return { snapshot: persisted, payload: attachDerivedSnapshot(payload, persisted) };
+  const computed = await computeEngine(payload, await getSchoolRows());
+  const snapshot = { version: 'derived-v1', fingerprint, computed };
+  return { snapshot, payload: attachDerivedSnapshot(payload, snapshot) };
+}
+async function computedForEntry(entry, daftarSekolahRows = null) {
+  if (entry && entry.engineCache) return entry.engineCache;
+  if (entry && entry.enginePromise) return entry.enginePromise;
+  const snapshot = entry && (entry.derivedSnapshot || entry.payload && entry.payload.derivedSnapshot || entry.payload && entry.payload.metadata && entry.payload.metadata.derived_snapshot);
+  if (snapshot && snapshot.computed) {
+    if (entry) entry.engineCache = snapshot.computed;
+    return snapshot.computed;
+  }
+  // Dataset lama yang belum menyimpan snapshot dihitung sekali dan dipakai ulang
+  // selama entry hidup; promise lock mencegah dua tab yang dibuka bersamaan
+  // menjalankan computeEngine dua kali.
+  const work = (async () => {
+    const computed = await computeEngine(entry.payload, daftarSekolahRows || await getSchoolRows());
+    entry.engineCache = computed;
+    entry.derivedSnapshot = { version: 'derived-v1', fingerprint: payloadFingerprint(entry.payload), computed };
+    return computed;
+  })();
+  if (entry) entry.enginePromise = work;
+  try { return await work; } finally { if (entry && entry.enginePromise === work) entry.enginePromise = null; }
+}
+function setPayloadEntry(npsn, payload, { published = false, owner, localOnly = false, derivedSnapshot = null, engineCache = null } = {}) {
   const key = payloadKeyFor(npsn, payload, owner);
   if (!key) return false;
-  payloadStore.set(key, { payload, engineCache: null, published: Boolean(published), localOnly: Boolean(localOnly), owner: cleanAuthValue(owner), updatedAt: Date.now() });
+  const snapshot = derivedSnapshot || payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot || null;
+  const storedPayload = attachDerivedSnapshot(payload, snapshot);
+  payloadStore.set(key, { payload: storedPayload, engineCache: engineCache || snapshot && snapshot.computed || null, derivedSnapshot: snapshot, published: Boolean(published), localOnly: Boolean(localOnly), owner: cleanAuthValue(owner), updatedAt: Date.now() });
   sweepPayloadStore();
   return true;
 }
@@ -177,6 +231,15 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
   const persisted = [];
   for (const group of groupList) {
     const period = activePeriod || await getOrCreatePeriod({ tahunAnggaran: group.year, semester: group.semester, namaPeriode: `Semester ${group.semester === 1 ? 'I' : 'II'} ${group.year}` });
+    const groupPayload = {
+      ...payload,
+      periode: `${group.year}-S${group.semester}`,
+      periodeId: period.id,
+      bku: group.bku || [],
+      bhp: group.bhp || [],
+      meta: { ...(payload.meta || {}), npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama }
+    };
+    const derived = await computeDerivedSnapshot(groupPayload);
     for (const type of ['BKU', 'BHP']) {
       const rows = group[type.toLowerCase()];
       if (!rows.length) continue;
@@ -196,13 +259,14 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
           source_files: files,
           rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
           document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {},
-          sumber_dana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
+          sumber_dana: canonicalSourceFund(payload.meta || {}, payload.metadata || {}),
+          derived_snapshot: derived.snapshot
         }
       });
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }
   }
-  return { persisted: true, school, datasets: persisted };
+  return { persisted: true, school, datasets: persisted, derivedSnapshot: [...new Map(persisted.map(item => [item.periodId, item.dataset && item.dataset.metadata && item.dataset.metadata.derived_snapshot]).filter(([, snapshot]) => snapshot)).values()][0] || null };
 }
 
 // file kerja admin (persisten): inisialisasi dari template asli jika belum ada
@@ -1018,6 +1082,7 @@ async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = 
   }
   const payload = await getSchoolTransactionPayload({ school, periode: period });
   payload.adminPeriod = period;
+  payload.derivedSnapshot = payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot || null;
   const scopedAdminPeriod = await activePeriodForSchool(school);
   if (scopedAdminPeriod && scopedAdminPeriod.tanggal_mulai && scopedAdminPeriod.tanggal_akhir) payload.adminPeriod = scopedAdminPeriod;
   payload.metadata = payload.datasets && payload.datasets[0] && payload.datasets[0].metadata || {};
@@ -1261,6 +1326,7 @@ app.get('/api/school/editor-dataset', requireSchoolSelf, async (req, res) => {
       bku: payload.bku || [],
       bhp: payload.bhp || [],
       datasets: payload.datasets || [],
+      derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot || null,
       arkas: arkas ? arkas.rows : [],
       arkasMeta: arkas ? arkas.meta : {},
       arkasFile: arkas && arkas.filename,
@@ -2007,8 +2073,9 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
     const owner = payloadOwnerKey(req);
     if (!pdfReviewStore.has(owner)) pdfReviewStore.set(owner, new Map());
     pdfReviewStore.get(owner).set(name, { buffer: Buffer.from(req.file.buffer), uploadedAt: Date.now() });
-    const payload = { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] };
-    payload.periode = payloadPeriod(payload);
+    const payload = { meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [], periode: payloadPeriod({ meta: result.meta || {}, bku: result.bku || [], bhp: result.bhp || [] }) };
+    // Upload hanya parse/normalisasi awal. Perhitungan resmi dilakukan sekali
+    // pada /api/stage-payload setelah frontend menyelesaikan normalisasi data.
     setPayloadEntry(user.npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) });
     res.json({ ...result, staged: true });
   } catch (e) {
@@ -2096,7 +2163,7 @@ app.get('/api/review-pdf', requireAuth, (req, res) => {
 });
 
 /* Simpan payload staging ke runtime saja; tidak menyentuh Supabase dan tidak memakai quota. */
-app.post('/api/stage-payload', requireSchoolPayloadSelf, (req, res) => {
+app.post('/api/stage-payload', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const body = req.body || {};
     const bodyNpsn = String(body.npsn || (body.meta && body.meta.npsn) || '').trim();
@@ -2105,12 +2172,14 @@ app.post('/api/stage-payload', requireSchoolPayloadSelf, (req, res) => {
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
     const rawMetadata = body.metadata && typeof body.metadata === 'object' ? body.metadata : {};
     const documentEdits = rawMetadata.document_edits && typeof rawMetadata.document_edits === 'object' ? rawMetadata.document_edits : {};
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...rawMetadata, document_edits: documentEdits } };
+    let payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, adminPeriod: body.adminPeriod || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...rawMetadata, document_edits: documentEdits } };
     payload.periode = payloadPeriod(payload);
-    if (!setPayloadEntry(npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req) })) {
+    const derived = await computeDerivedSnapshot(payload, getLatestPayloadEntry(npsn, payloadOwnerKey(req), false));
+    payload = derived.payload;
+    if (!setPayloadEntry(npsn, payload, { published: false, localOnly: true, owner: payloadOwnerKey(req), derivedSnapshot: derived.snapshot })) {
       return res.status(422).json({ error: 'Payload staging tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
     }
-    res.json({ ok: true, staged: true });
+    res.json({ ok: true, staged: true, derived: { version: derived.snapshot.version, fingerprint: derived.snapshot.fingerprint } });
   } catch (e) {
     console.error('[stage-payload]', e);
     res.status(e.status || 500).json({ error: e.message || 'Staging payload gagal.', code: e.code || 'STAGE_FAILED' });
@@ -2127,8 +2196,11 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     if (bodyNpsn !== npsn) return res.status(403).json({ error: 'Payload hanya boleh berisi NPSN sekolah sendiri.', code: 'SCHOOL_SCOPE_FORBIDDEN' });
     const rawRekapEdits = body.rekapEdits && typeof body.rekapEdits === 'object' ? body.rekapEdits : {};
     const documentEdits = body.documentEdits && typeof body.documentEdits === 'object' ? body.documentEdits : {};
-    const payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], metadata: { ...(body.metadata || {}), rekap_edits: rawRekapEdits, document_edits: documentEdits, sumber_dana: canonicalSourceFund(body.meta || {}, body.metadata || {}) } };
+    let payload = { meta: { ...(body.meta || {}), npsn }, periode: body.periode || (body.meta && body.meta.periode) || null, bku: body.bku || [], bhp: body.bhp || [], derivedSnapshot: body.derivedSnapshot || null, metadata: { ...(body.metadata || {}), rekap_edits: rawRekapEdits, document_edits: documentEdits, sumber_dana: canonicalSourceFund(body.meta || {}, body.metadata || {}) } };
     payload.periode = payloadPeriod(payload);
+    const previousEntry = getLatestPayloadEntry(npsn, payloadOwnerKey(req), false);
+    const derived = await computeDerivedSnapshot(payload, previousEntry);
+    payload = derived.payload;
     const school = await getSchoolByNpsn(npsn);
     const activePeriod = await activePeriodForSchool(school);
     const groups = [];
@@ -2146,10 +2218,10 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
     const persistence = process.env.BOSP_TEST_MODE === 'true'
       ? { persisted: false, reason: 'TEST_MODE', datasets: [] }
       : await persistPayloadDatasets(req, payload, { npsn, sourceFiles: body.sourceFiles || [], parserVersion: 'school-sync-v1', activePeriod });
-    if (!setPayloadEntry(npsn, payload, { published: true, owner: payloadOwnerKey(req) })) {
+    if (!setPayloadEntry(npsn, payload, { published: true, owner: payloadOwnerKey(req), derivedSnapshot: derived.snapshot })) {
       return res.status(422).json({ error: 'Periode payload tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
     }
-    res.json({ ok: true, persistence });
+    res.json({ ok: true, persistence, derived: derived.snapshot });
   } catch (e) {
     console.error('[sync-payload]', e);
     res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });
@@ -2266,8 +2338,8 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
             metadata: stored.metadata || {},
             adminPeriod: activePeriod || null,
             periode: `${stored.year}-S${stored.semester}`,
-            bku: stored.bku || [], bhp: stored.bhp || []
-          }, { published: true, owner: payloadOwnerKey(req) });
+            bku: stored.bku || [], bhp: stored.bhp || [], derivedSnapshot: stored.derivedSnapshot || null
+          }, { published: true, owner: payloadOwnerKey(req), derivedSnapshot: stored.derivedSnapshot || null });
         }
       }
       allowedNpsns = schools.map(s => String(s.npsn || '').trim()).filter(Boolean);
@@ -2395,11 +2467,11 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         if (isRegionalSchoolSheet && npsn && regionalPayloadByNpsn.has(String(npsn))) {
           const stored = regionalPayloadByNpsn.get(String(npsn));
           const school = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
+          const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, derivedSnapshot: stored.derivedSnapshot || stored.metadata && stored.metadata.derived_snapshot || null, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
           if (sheetUpper === 'BKU' || sheetUpper === 'BHP') applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school, payload: selectedPayload }]);
-          else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computeEngine(selectedPayload, ds.rows || []) }]);
+          else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computedForEntry({ payload: selectedPayload, derivedSnapshot: selectedPayload.derivedSnapshot }, ds.rows || []) }]);
           else if (sheetUpper === 'RO') {
-            const computed = await computeEngine(selectedPayload, ds.rows || []);
+            const computed = await computedForEntry({ payload: selectedPayload, derivedSnapshot: selectedPayload.derivedSnapshot }, ds.rows || []);
             applyOverrides(out, computed.overrides.RO);
           }
         } else if (isRegionalSchoolSheet && npsn) {
@@ -2410,10 +2482,10 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           const selectedStored = regionalPayloadByNpsn.get(String(npsn));
           if (selectedStored) {
             const selectedSchool = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
-            const selectedEntry = { npsn: String(npsn), school: selectedSchool, payload: { meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, selectedStored.metadata || {}) }, metadata: selectedStored.metadata || {}, bku: selectedStored.bku || [], bhp: selectedStored.bhp || [], periode: `${selectedStored.year}-S${selectedStored.semester}` } };
+            const selectedEntry = { npsn: String(npsn), school: selectedSchool, payload: { meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, selectedStored.metadata || {}) }, metadata: selectedStored.metadata || {}, derivedSnapshot: selectedStored.derivedSnapshot || selectedStored.metadata && selectedStored.metadata.derived_snapshot || null, bku: selectedStored.bku || [], bhp: selectedStored.bhp || [], periode: `${selectedStored.year}-S${selectedStored.semester}` } };
 
             if (sheetUpper === 'RO') {
-              selectedEntry.computed = await computeEngine(selectedEntry.payload, ds.rows || []);
+              selectedEntry.computed = await computedForEntry({ payload: selectedEntry.payload, derivedSnapshot: selectedEntry.payload.derivedSnapshot }, ds.rows || []);
               applyRegionalRoRows(out, [selectedEntry], [selectedSchool], new Map([[String(npsn), selectedStored]]));
             }
           }
@@ -2425,7 +2497,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           return {
             npsn: schoolNpsn,
             school,
-            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
+            payload: { meta: { npsn: schoolNpsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, derivedSnapshot: stored.derivedSnapshot || stored.metadata && stored.metadata.derived_snapshot || null, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` }
           };
         });
         entries.sort((a, b) => String(a.school && a.school.nama_sekolah || '').localeCompare(String(b.school && b.school.nama_sekolah || ''), 'id-ID'));
@@ -2433,19 +2505,19 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           applyRegionalDatasetRows(out, sheetUpper, entries);
         } else if (sheetUpper === 'PAJAK') {
           const computedEntries = [];
-          for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
+          for (const entry of entries) computedEntries.push({ ...entry, computed: await computedForEntry({ payload: entry.payload, derivedSnapshot: entry.payload.derivedSnapshot }, ds.rows || []) });
           applyRegionalPajakRows(out, computedEntries);
         } else if (sheetUpper === 'RO') {
           const computedEntries = [];
-          for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
+          for (const entry of entries) computedEntries.push({ ...entry, computed: await computedForEntry({ payload: entry.payload, derivedSnapshot: entry.payload.derivedSnapshot }, ds.rows || []) });
           applyRegionalRoRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);
         } else if (sheetUpper === 'REKAP_SEMESTER I') {
           const computedEntries = [];
-          for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
+          for (const entry of entries) computedEntries.push({ ...entry, computed: await computedForEntry({ payload: entry.payload, derivedSnapshot: entry.payload.derivedSnapshot }, ds.rows || []) });
           applyRegionalRekapTriwulanRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);
         } else if (sheetUpper === 'REKAP BELANJA') {
           const computedEntries = [];
-          for (const entry of entries) computedEntries.push({ ...entry, computed: await computeEngine(entry.payload, ds.rows || []) });
+          for (const entry of entries) computedEntries.push({ ...entry, computed: await computedForEntry({ payload: entry.payload, derivedSnapshot: entry.payload.derivedSnapshot }, ds.rows || []) });
           applyRegionalRekapBelanjaRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);
         }
       }
@@ -2463,23 +2535,22 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           adminPeriod: regionalActivePeriod || null,
           bku: regionalStored.bku || [],
           bhp: regionalStored.bhp || [],
+          derivedSnapshot: regionalStored.derivedSnapshot || regionalStored.metadata && regionalStored.metadata.derived_snapshot || null,
           periode: `${regionalStored.year}-S${regionalStored.semester}`
         };
         const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
-        const regionalEngine = await computeEngine(regionalPayload, ds.rows || []);
+        const regionalEngine = await computedForEntry({ payload: regionalPayload, derivedSnapshot: regionalPayload.derivedSnapshot }, ds.rows || []);
         applyOverrides(out, regionalEngine.overrides[sheetUpper]);
       }
     }
     // Sheet dependen sekolah dihitung dari payload aktif milik sesi sekolah.
     if (DEPENDENT_SHEETS.has(name) && npsn && hasSchoolPayload) {
       const entry = activeEntry;
-      if (!entry.engineCache) {
-        const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
-        entry.engineCache = await computeEngine(entry.payload, ds.rows || []);
-      }
-      applyOverrides(out, entry.engineCache.overrides[name]);
-      if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, entry.engineCache.info);
-      if (schoolViewer && entry.engineCache.info) out.schoolBank = Number(entry.engineCache.info.bank || 0);
+      const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+      const computed = await computedForEntry(entry, ds.rows || []);
+      applyOverrides(out, computed.overrides[name]);
+      if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, computed.info);
+      if (schoolViewer && computed.info) out.schoolBank = Number(computed.info.bank || 0);
     }
     if (regionalViewer) {
       out.regionalSchools = regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama }));
@@ -2905,8 +2976,9 @@ async function sendAdminExport(req, res, kind) {
       // PAJAK dan Rekap Semester admin memakai perhitungan yang sama dengan akun sekolah.
       for (const entry of payload.adminEntries || []) {
         const entryPayload = { ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan } };
-        const pajak = await computePajakOnly(entryPayload);
-        const computed = await computeEngine(entryPayload, adminMaster.rows || []);
+        const entrySnapshot = entryPayload.derivedSnapshot || entryPayload.metadata && entryPayload.metadata.derived_snapshot || null;
+        const computed = await computedForEntry({ payload: entryPayload, derivedSnapshot: entrySnapshot }, adminMaster.rows || []);
+        const pajak = computed.overrides && computed.overrides.PAJAK || {};
         adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });
         adminRecap.push({ npsn: entry.npsn, overrides: computed.overrides && computed.overrides['Rekap_Semester I'] || {} });
         const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
@@ -2957,7 +3029,8 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
     const body = req.body || {};
     const payload = await resolveSchoolExportPayload(req, body);
     const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
-    const computed = await computeEngine(payload, ds.rows || []);
+    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);
+    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
     await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });
     const buf = fs.readFileSync(tmpOut);

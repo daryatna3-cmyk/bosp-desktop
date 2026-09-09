@@ -16,6 +16,7 @@
     arkas: [],
     arkasMeta: {},
     arkasFile: null,
+    derivedSnapshot: null,
     files: { bku: null, bhp: null, arkas: null },
     uploadStatus: { bku: 'idle', bhp: 'idle', arkas: 'idle' },
     current: 'bku',
@@ -396,11 +397,13 @@
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, rekapEdits: state.viewEdits['Rekap_Semester I'] || {}, documentEdits: state.documentEdits || {} };
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), adminPeriod: state.activeAdminPeriod || null, bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot, rekapEdits: state.viewEdits['Rekap_Semester I'] || {}, documentEdits: state.documentEdits || {} };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Sinkronisasi gagal');
+      if (data.derived && data.derived.computed) state.derivedSnapshot = data.derived;
+      else if (data.persistence && data.persistence.derivedSnapshot) state.derivedSnapshot = data.persistence.derivedSnapshot;
       state.regionalStaged = [];
       persistWorkbook();
       addNotification(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan', state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Dataset regional sudah berstatus tervalidasi.' : 'Data terbaru sudah dikirim ke server.', 'success');
@@ -425,6 +428,7 @@
          arkas: state.arkas,
         arkasMeta: state.arkasMeta,
         arkasFile: state.arkasFile,
+        derivedSnapshot: state.derivedSnapshot,
         current: state.current,
          viewEdits: state.viewEdits,
          documentEdits: state.documentEdits,
@@ -450,6 +454,7 @@
       state.arkas = normalizeArkasRows(saved.arkas);
       state.arkasMeta = saved.arkasMeta && typeof saved.arkasMeta === 'object' ? saved.arkasMeta : {};
       state.arkasFile = saved.arkasFile || null;
+      state.derivedSnapshot = saved.derivedSnapshot && typeof saved.derivedSnapshot === 'object' ? saved.derivedSnapshot : null;
       state.viewEdits = saved.viewEdits && typeof saved.viewEdits === 'object' ? saved.viewEdits : {};
       state.documentEdits = saved.documentEdits && typeof saved.documentEdits === 'object' ? saved.documentEdits : {};
       state.regionalStaged = Array.isArray(saved.regionalStaged) ? saved.regionalStaged : [];
@@ -495,6 +500,7 @@
       // data tidak ditimpa; hanya slot kosong yang dihydrate dari dataset tersinkron.
       const dbBku = Array.isArray(data.bku) ? data.bku : [];
       const dbBhp = Array.isArray(data.bhp) ? data.bhp : [];
+      if (!state.derivedSnapshot && data.derivedSnapshot && typeof data.derivedSnapshot === 'object') state.derivedSnapshot = data.derivedSnapshot;
       const dbArkas = Array.isArray(data.arkas) ? data.arkas : [];
       const hadEmptyState = state.bku.length === 0 && state.bhp.length === 0 && state.arkas.length === 0;
       if (!state.bku.length && dbBku.length) state.bku = dbBku;
@@ -1568,10 +1574,12 @@
       state.viewEdits.PAJAK = {};
       autoFillBKU(state.bku);
       // Auto-fill nomor bukti harus ikut masuk ke staging runtime agar engine PAJAK membacanya.
-      await fetch('/api/stage-payload', {
+      const stageRes = await fetch('/api/stage-payload', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, adminPeriod: state.activeAdminPeriod || null, metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits } })
+        body: JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot, adminPeriod: state.activeAdminPeriod || null, metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits } })
       });
+      const stageData = await stageRes.json().catch(() => ({}));
+      if (stageRes.ok && stageData.derived) state.derivedSnapshot = stageData.derived;
       state.current = (data.bku && data.bku.length) ? 'bku' : (data.bhp && data.bhp.length ? 'bhp' : state.current);
       if (data.bku && data.bku.length) state.uploadStatus.bku = 'success';
       if (data.bhp && data.bhp.length) state.uploadStatus.bhp = 'success';
@@ -2766,7 +2774,7 @@
                   headers: { 'Content-Type': 'application/json' },
                   body: JSON.stringify({
                     npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
-                    bku: state.bku, bhp: state.bhp,
+                    bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot,
                     metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits }
                   })
                 }).catch(() => {});
@@ -3222,7 +3230,7 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku),
-            bku: state.bku, bhp: state.bhp,
+            bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot,
             metadata: { rekap_edits: state.viewEdits['Rekap_Semester I'] || {}, document_edits: state.documentEdits }
           })
         }).catch(() => {});
