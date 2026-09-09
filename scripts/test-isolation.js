@@ -186,11 +186,11 @@ async function waitForServer(timeoutMs = 15000) {
     check(syncA1.status === 200, 'Sync-payload User A diterima setelah upload');
 
     // 10. Sheet dependen harus membaca payload milik sekolah masing-masing:
-    //     RO (nama sekolah) dan REKAP TRIWULAN (angka khas payload).
+    //     RO (nama sekolah) dan Rekap_Semester I (angka khas payload).
     const roA1 = await apiA('/api/sheet/RO?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
     const roB1 = await apiB('/api/sheet/RO?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
-    const rtA1 = await apiA('/api/sheet/REKAP%20TRIWULAN?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
-    const rtB1 = await apiB('/api/sheet/REKAP%20TRIWULAN?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
+    const rtA1 = await apiA('/api/sheet/Rekap_Semester%20I?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
+    const rtB1 = await apiB('/api/sheet/Rekap_Semester%20I?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
     const txtA1 = roA1.status === 200 ? rowText(await roA1.json()) : '';
     const txtB1 = roB1.status === 200 ? rowText(await roB1.json()) : '';
     const rtTxtA1 = rtA1.status === 200 ? rowText(await rtA1.json()) : '';
@@ -199,7 +199,7 @@ async function waitForServer(timeoutMs = 15000) {
     check(roA1.status === 200 && !txtA1.includes(schoolB.nama), 'RO User A TIDAK menampilkan sekolah B');
     check(roB1.status === 200 && txtB1.includes(schoolB.nama), 'RO User B menampilkan sekolah B (' + schoolB.nama + ')');
     check(roB1.status === 200 && !txtB1.includes(schoolA.nama), 'RO User B TIDAK menampilkan sekolah A');
-    check(rtB1.status === 200 && rtTxtB1.includes('9999999'), 'REKAP TRIWULAN User B memuat angka khas payload B (salur 9.999.999)');
+    check(rtB1.status === 200 && rtTxtB1.includes('9999999'), 'Rekap_Semester I User B memuat angka khas payload B (salur 9.999.999)');
 
     // 10. User A sinkronisasi ulang (payload baru berangka khas) — tidak boleh
     //     mengubah tampilan User B, dan payload A yang baru harus tampil untuk A.
@@ -218,16 +218,16 @@ async function waitForServer(timeoutMs = 15000) {
 
     const roA2 = await apiA('/api/sheet/RO?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
     const roB2 = await apiB('/api/sheet/RO?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
-    const rtA2 = await apiA('/api/sheet/REKAP%20TRIWULAN?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
-    const rtB2 = await apiB('/api/sheet/REKAP%20TRIWULAN?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
+    const rtA2 = await apiA('/api/sheet/Rekap_Semester%20I?npsn=' + encodeURIComponent(schoolA.npsn) + '&max=500');
+    const rtB2 = await apiB('/api/sheet/Rekap_Semester%20I?npsn=' + encodeURIComponent(schoolB.npsn) + '&max=500');
     const txtA2 = roA2.status === 200 ? rowText(await roA2.json()) : '';
     const txtB2 = roB2.status === 200 ? rowText(await roB2.json()) : '';
     const rtTxtA2 = rtA2.status === 200 ? rowText(await rtA2.json()) : '';
     const rtTxtB2 = rtB2.status === 200 ? rowText(await rtB2.json()) : '';
-    check(rtA2.status === 200 && rtTxtA2.includes('2222222'), 'REKAP TRIWULAN User A mencerminkan payload A terbaru (belanja 2.222.222)');
-    check(rtA2.status === 200 && !rtTxtA2.includes('9999999'), 'REKAP TRIWULAN User A TIDAK memuat angka khas payload B');
-    check(rtB2.status === 200 && rtTxtB2.includes('9999999'), 'REKAP TRIWULAN User B tetap memuat angka khas payload B');
-    check(rtB2.status === 200 && !rtTxtB2.includes('2222222'), 'REKAP TRIWULAN User B TIDAK terpengaruh sync ulang User A');
+    check(rtA2.status === 200 && rtTxtA2.includes('2222222'), 'Rekap_Semester I User A mencerminkan payload A terbaru (belanja 2.222.222)');
+    check(rtA2.status === 200 && !rtTxtA2.includes('9999999'), 'Rekap_Semester I User A TIDAK memuat angka khas payload B');
+    check(rtB2.status === 200 && rtTxtB2.includes('9999999'), 'Rekap_Semester I User B tetap memuat angka khas payload B');
+    check(rtB2.status === 200 && !rtTxtB2.includes('2222222'), 'Rekap_Semester I User B TIDAK terpengaruh sync ulang User A');
     check(roB2.status === 200 && txtB2.includes(schoolB.nama), 'RO User B tetap menampilkan sekolah B');
 
     // 11. Scope wajib: tanpa NPSN, akun sekolah ditolak

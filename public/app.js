@@ -2093,12 +2093,14 @@
   let adminExportOptions = null;
   let adminExportMode = null;
   let adminExportKind = 'full';
+  let adminExportSchoolReady = false;
   function isAdminScopedExportUser() {
     return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role));
   }
   function closeAdminExportModal() {
     $('#admin-export-modal')?.classList.add('hidden');
     adminExportMode = null;
+    adminExportSchoolReady = false;
     updateDownloadProgress(0, 0, true);
   }
   function updateDownloadProgress(loaded, total, reset = false) {
@@ -2137,6 +2139,7 @@
       if (!res.ok) throw new Error(data.error || 'Pilihan export admin gagal dimuat');
       adminExportOptions = data;
       adminExportMode = null;
+      adminExportSchoolReady = false;
       $('#admin-export-actions')?.classList.add('hidden');
       ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.add('hidden'));
       const modes = $('#admin-export-modes');
@@ -2149,20 +2152,29 @@
       $('#admin-export-status').textContent = 'Pilih cakupan untuk ' + (adminExportKind === 'pdf' ? 'Unduh PDF' : adminExportKind === 'excel' ? 'Unduh Excel' : 'Unduh Template Lengkap') + '. Periode diambil otomatis dari data tersimpan.';
       $('#admin-export-excel')?.classList.toggle('hidden', adminExportKind !== 'excel');
       $('#admin-export-pdf')?.classList.toggle('hidden', adminExportKind !== 'pdf');
-      $('#admin-export-run')?.classList.toggle('hidden', adminExportKind !== 'full');
       modal.classList.remove('hidden');
     } catch (e) { toast(e.message, true); }
   }
   function adminExportModeLabel(mode) { return mode === 'SCHOOL' ? 'Unduh Per Sekolah' : mode === 'KECAMATAN' ? 'Unduh 1 Kecamatan' : 'Unduh 1 Kabupaten'; }
   function selectAdminExportMode(mode) {
+    if (mode === 'KECAMATAN') {
+      adminExportMode = mode;
+      runAdminExport(mode, adminExportKind);
+      return;
+    }
     adminExportMode = mode;
-    ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.toggle('hidden', (mode === 'SCHOOL' ? kind !== 'school' : mode === 'KECAMATAN' ? kind !== 'kecamatan' : kind !== 'kabupaten')));
-    document.querySelectorAll('.admin-export-mode').forEach(btn => btn.classList.toggle('active', btn.dataset.adminExportMode === mode));
-    $('#admin-export-actions')?.classList.remove('hidden');
-    $('#admin-export-status').textContent = 'Cakupan ' + adminExportModeLabel(mode) + ' dipilih. Klik tombol unduh untuk melanjutkan.';
+    adminExportSchoolReady = mode === 'SCHOOL';
+    ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.toggle('hidden', kind !== 'school'));
+    document.querySelectorAll('.admin-export-mode').forEach(btn => {
+      const active = btn.dataset.adminExportMode === mode;
+      btn.classList.toggle('active', active);
+      if (active && mode === 'SCHOOL') btn.textContent = 'Unduh Sekarang';
+    });
+    $('#admin-export-actions')?.classList.add('hidden');
+    $('#admin-export-status').textContent = 'Pilih sekolah, lalu klik Unduh Sekarang.';
   }
   async function runAdminExport(mode, kind) {
-    const btn = kind === 'full' ? $('#admin-export-run') : kind === 'excel' ? $('#admin-export-excel') : $('#admin-export-pdf');
+    const btn = document.querySelector('[data-admin-export-mode="' + mode + '"]');
     if (btn) btn.disabled = true;
     const status = $('#admin-export-status');
     try {
@@ -2172,22 +2184,32 @@
       if (mode === 'KABUPATEN') body.kabupatenId = $('#admin-export-kabupaten-select')?.value || '';
       if (state.currentUser.role === 'SUPER_ADMIN') body.periodeId = $('#admin-export-period-select')?.value || '';
       status.textContent = 'Menyiapkan file…';
+      // Tutup modal sebelum request supaya progres terlihat di tab UNDUH.
+      $('#admin-export-modal')?.classList.add('hidden');
+      adminExportMode = null;
+      adminExportSchoolReady = false;
       updateDownloadProgress(0, 0);
       const endpoint = kind === 'full' ? '/api/admin/export-full' : kind === 'excel' ? '/api/admin/export-excel' : '/api/admin/export-pdf';
       const extension = kind === 'pdf' ? '.pdf' : '.xlsx';
       await download(endpoint, 'Admin ' + adminExportModeLabel(mode) + extension, () => JSON.stringify(body));
       updateDownloadProgress(1, 1);
-      status.textContent = 'Selesai diunduh.';
       toast('File admin berhasil diunduh.');
       setTimeout(() => updateDownloadProgress(0, 0, true), 1200);
-    } catch (e) { updateDownloadProgress(0, 0, true); status.textContent = e.message; toast(e.message, true); }
+    } catch (e) { updateDownloadProgress(0, 0, true); toast(e.message, true); }
     finally { if (btn) btn.disabled = false; }
   }
   $('#admin-export-close')?.addEventListener('click', closeAdminExportModal);
-  $('#admin-export-modes')?.addEventListener('click', event => { const btn = event.target.closest('[data-admin-export-mode]'); if (btn) selectAdminExportMode(btn.dataset.adminExportMode); });
+  $('#admin-export-modes')?.addEventListener('click', event => {
+    const btn = event.target.closest('[data-admin-export-mode]');
+    if (!btn) return;
+    if (btn.dataset.adminExportMode === 'SCHOOL' && adminExportSchoolReady) {
+      runAdminExport('SCHOOL', adminExportKind);
+      return;
+    }
+    selectAdminExportMode(btn.dataset.adminExportMode);
+  });
   $('#admin-export-excel')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'excel'); });
   $('#admin-export-pdf')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pdf'); });
-  $('#admin-export-run')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'full'); });
   $('#dl-full').addEventListener('click', async () => {
     if (isAdminScopedExportUser()) {
       adminExportKind = 'full';

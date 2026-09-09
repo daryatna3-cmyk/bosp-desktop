@@ -21,29 +21,29 @@
       "3:H": "Purwadadi",
       "7:F": 1500000
     },
-    "REKAP TRIWULAN": {
-      "623:B": "20233250",
-      "623:C": "SD NEGERI SIDAMEKAR",
-      "623:F": "Purwadadi",
-      "623:G": 1000000,
-      "623:H": 9000000,
-      "623:I": 1500000,
-      "623:L": 1500000,
-      "623:M": 8500000,
-      "623:R": 8500000
+    "Rekap_Semester I": {
+      "608:B": "20233250",
+      "608:C": "SD NEGERI SIDAMEKAR",
+      "608:F": "Purwadadi",
+      "608:G": 1000000,
+      "608:H": 9000000,
+      "608:I": 1500000,
+      "608:L": 1500000,
+      "608:M": 8500000,
+      "608:R": 8500000
     },
     "REKAP BELANJA": {
-      "622:A": "616",
-      "622:B": "20233250",
-      "622:C": "Purwadadi",
-      "622:D": "SD NEGERI SIDAMEKAR",
-      "622:E": 9000000,
-      "622:G": 1500000,
-      "622:J": 7500000,
-      "622:N": 1500000,
-      "622:P": 1500000,
-      "622:Q": 1500000,
-      "622:R": 1000000
+      "607:A": "601",
+      "607:B": "20233250",
+      "607:C": "Purwadadi",
+      "607:D": "SD NEGERI SIDAMEKAR",
+      "607:E": 9000000,
+      "607:G": 1500000,
+      "607:J": 7500000,
+      "607:N": 1500000,
+      "607:P": 1500000,
+      "607:Q": 1500000,
+      "607:R": 1000000
     },
     "BA REKON": {
       "2:A": "REALISASI BOS REGULER TRIWULAN I TAHUN 2026",
@@ -58,7 +58,7 @@
       "22:I": 8500000
     },
     "LAM BA REKON": {
-      "2:A": "REKAPITULASI REALISASI BOS REGULER Triwulan I Tahun 2026",
+      "2:A": "REKAPITULASI REALISASI BOS REGULER TRIWULAN I TAHUN 2026",
       "4:E": "20233250",
       "5:C": "SD NEGERI SIDAMEKAR",
       "6:C": "20233250",
@@ -70,7 +70,7 @@
     "SPTJM": {
       "4:E": "SD NEGERI SIDAMEKAR",
       "5:E": "20233250",
-      "7:E": "1.01.02.2.02.42 Pengelolaan Dana BOS Sekolah Dasar",
+      "7:E": "1.01.02.2.02.29 Pengelolaan Dana BOS Sekolah Dasar",
       "10:I": 1000000,
       "14:I": 9000000,
       "19:I": 1500000,

@@ -21,7 +21,7 @@ const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
 const { exportAdminWorkbook } = require('./lib/admin-exporter');
-const { compute: computeEngine, periodeInfo, periodeResolver } = require('./lib/engine');
+const { compute: computeEngine, computePajakOnly, periodeInfo, periodeResolver } = require('./lib/engine');
 const {
   configured: supabaseConfigured,
   host: supabaseHost,
@@ -70,6 +70,7 @@ const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOS
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
 const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : path.join(__dirname, 'template', 'current.xlsx');
+const ADMIN_TEMPLATE_XLSX = process.env.BOSP_ADMIN_XLSX ? path.resolve(process.env.BOSP_ADMIN_XLSX) : path.join(__dirname, 'template', 'Template Kertas Kerja BOSP Admin Lengkap.xlsx');
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'Rekap_Semester I', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
@@ -1170,6 +1171,14 @@ async function resolveAdminExportPayload(req, body = {}) {
     bhp.push(...(payload.bhp || []).map(row => ({ ...row, npsn })));
     datasets.push(...(payload.datasets || []));
   }
+  // RO admin mengikuti urutan sekolah yang benar-benar sinkron, bukan seluruh
+  // katalog kecamatan/kabupaten. Ini menjadi sumber mapping kolom A RO.
+  const syncedSchools = entries
+    .map(({ school }) => school)
+    .filter(Boolean)
+    .sort(compareRegionalSchoolMasterOrder);
+  const syncedNpsn = new Set(syncedSchools.map(school => String(school.npsn || '').trim()));
+
   return {
     npsn: '',
     meta: {
@@ -1200,8 +1209,9 @@ async function resolveAdminExportPayload(req, body = {}) {
       school: { nama: school.nama || school.nama_sekolah || payload.meta?.namaSekolah || '', kecamatan: school.kecamatan?.nama || school.kecamatan || payload.meta?.kecamatan || '' },
       payload
     })),
-    adminSchools: selectedSchools.map(school => ({ npsn: String(school.npsn || '').trim(), nama: school.nama || school.nama_sekolah || '', kecamatan: school.kecamatan?.nama || school.kecamatan || '' })),
-    metadata: { admin_export: true, admin_role: user.role, admin_mode: mode, admin_scope_label: scopeLabel, school_count: selectedSchools.length }
+    // Hanya sekolah yang punya dataset sinkron yang dipetakan ke RO.
+    adminSchools: syncedSchools.map(school => ({ npsn: String(school.npsn || '').trim(), nama: school.nama || school.nama_sekolah || '', kecamatan: school.kecamatan?.nama || school.kecamatan || '' })),
+    metadata: { admin_export: true, admin_role: user.role, admin_mode: mode, admin_scope_label: scopeLabel, school_count: syncedSchools.length, catalog_school_count: selectedSchools.length, synced_npsn: [...syncedNpsn] }
   };
 }
 
@@ -2862,20 +2872,18 @@ async function sendAdminExport(req, res, kind) {
     const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());
     if (kind === 'full') {
       tmpOut = path.join(os.tmpdir(), 'bosp-admin-full-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
-      const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
       const adminPajak = [];
-      const adminRo = [];
       let pajakOffset = 0;
+      // Admin hanya membutuhkan mapping PAJAK. Jangan menjalankan engine penuh
+      // karena RO/Rekap/BA/LAM/SPTJM tidak dipakai pada workbook admin.
       for (const entry of payload.adminEntries || []) {
-        const computed = await computeEngine({ ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan }, metadata: entry.payload.metadata || {} }, ds.rows || []);
-        const pajak = computed.overrides && computed.overrides.PAJAK || {};
-        const ro = computed.overrides && computed.overrides.RO || {};
+        const entryPayload = { ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan } };
+        const pajak = await computePajakOnly(entryPayload);
         adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });
-        adminRo.push({ overrides: ro });
         const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
         pajakOffset += Math.max(1, maxPajakRow - 3 + 1);
       }
-      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, CURRENT_XLSX, {}, { pajakBySchool: adminPajak, roBySchool: adminRo });
+      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, ADMIN_TEMPLATE_XLSX, {}, { pajakBySchool: adminPajak });
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', 'attachment; filename="Template Kertas Kerja BOSP ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
