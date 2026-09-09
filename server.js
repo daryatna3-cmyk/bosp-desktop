@@ -1070,11 +1070,29 @@ function adminExportModeLabel(mode) {
   return mode === 'SCHOOL' ? 'PER SEKOLAH' : mode === 'KECAMATAN' ? '1 KECAMATAN' : '1 KABUPATEN';
 }
 
-function adminFullExportFilename(user = {}) {
+function adminSemesterLabel(payload = {}) {
+  const adminRows = payload.adminPeriod && payload.adminPeriod.tanggal_mulai && payload.adminPeriod.tanggal_akhir
+    ? [{ tanggal: String(payload.adminPeriod.tanggal_mulai).slice(0, 10).split('-').reverse().join('-') }, { tanggal: String(payload.adminPeriod.tanggal_akhir).slice(0, 10).split('-').reverse().join('-') }]
+    : null;
+  const info = periodeResolver.resolve({ bku: adminRows || payload.bku || [], bhp: adminRows ? [] : payload.bhp || [] });
+  if (info.valid && info.semester && info.semester.length === 1 && info.tahun) return `Semester ${info.semester[0]} ${info.tahun}`;
+  const match = String(payload.periode || '').match(/^(\d{4})-S([12])/i);
+  return match ? `Semester ${match[2] === '1' ? 'I' : 'II'} ${match[1]}` : `Semester ${new Date().getFullYear()}`;
+}
+
+function adminFullExportFilename(payload = {}) {
+  const kecamatan = String(payload.meta && payload.meta.adminScopeLabel || payload.meta && payload.meta.kecamatan || 'Wilayah').trim()
+    .replace(/^Kecamatan\s+/i, '').replace(/^Kec\.\s*/i, '')
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'Wilayah';
+  const semester = adminSemesterLabel(payload);
+  const year = String(semester.match(/(\d{4})$/)?.[1] || new Date().getFullYear());
+  return `1. Rekap Kertas Kerja ${semester} Kec ${kecamatan} Tahun ${year}.xlsx`;
+}
+
+function adminKabupatenFilename(user = {}) {
   const account = String(user.username || user.email || user.googleEmail || 'ADMIN').trim()
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'ADMIN';
-  const year = new Date().getFullYear();
-  return `1. Rekap Kertas Kerja Kec ${account} Tahun ${year}.xlsx`;
+  return `1. Rekap Kertas Kerja Kec ${account} Tahun ${new Date().getFullYear()}.xlsx`;
 }
 
 async function adminExportCatalog(user) {
@@ -2881,25 +2899,33 @@ async function sendAdminExport(req, res, kind) {
     if (kind === 'full') {
       tmpOut = path.join(os.tmpdir(), 'bosp-admin-full-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
       const adminPajak = [];
+      const adminRecap = [];
       let pajakOffset = 0;
-      // Admin hanya membutuhkan mapping PAJAK. Jangan menjalankan engine penuh
-      // karena RO/Rekap/BA/LAM/SPTJM tidak dipakai pada workbook admin.
+      const adminMaster = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+      // PAJAK dan Rekap Semester admin memakai perhitungan yang sama dengan akun sekolah.
       for (const entry of payload.adminEntries || []) {
         const entryPayload = { ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan } };
         const pajak = await computePajakOnly(entryPayload);
+        const computed = await computeEngine(entryPayload, adminMaster.rows || []);
         adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });
+        adminRecap.push({ npsn: entry.npsn, overrides: computed.overrides && computed.overrides['Rekap_Semester I'] || {} });
         const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
         pajakOffset += Math.max(1, maxPajakRow - 3 + 1);
       }
       const exportTemplate = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
         ? ADMIN_SCHOOL_TEMPLATE_XLSX
         : ADMIN_TEMPLATE_XLSX;
-      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, { pajakBySchool: adminPajak });
+      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, {
+        pajakBySchool: adminPajak,
+        recapBySchool: adminRecap
+      });
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      const downloadName = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
+          const downloadName = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
         ? schoolFullExportFilename(payload)
-        : adminFullExportFilename(req.currentUser);
+        : String(req.body && req.body.mode || '').toUpperCase() === 'KECAMATAN'
+          ? adminFullExportFilename(payload)
+          : adminKabupatenFilename(req.currentUser);
       res.setHeader('Content-Disposition', `attachment; filename="${downloadName.replace(/"/g, '')}"`);
       res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));
       return res.send(buf);

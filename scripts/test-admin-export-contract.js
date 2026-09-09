@@ -9,6 +9,7 @@ const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 const app = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'public', 'index.html'), 'utf8');
 const exporter = fs.readFileSync(path.join(root, 'lib', 'admin-exporter.js'), 'utf8');
+const xlsxOps = fs.readFileSync(path.join(root, 'lib', 'xlsx-ops.js'), 'utf8');
 
 assert.ok(server.includes("app.get('/api/admin/export-options', requireRegionalRead"), 'admin export options route missing');
 assert.ok(server.includes("app.post('/api/admin/export-excel', requireRegionalRead"), 'admin Excel route missing');
@@ -17,9 +18,12 @@ assert.ok(server.includes("app.post('/api/admin/export-full', requireRegionalRea
 assert.ok(server.includes('ADMIN_SCHOOL_TEMPLATE_XLSX'), 'admin school template path missing');
 assert.ok(/\?\s+ADMIN_SCHOOL_TEMPLATE_XLSX\s*:\s*ADMIN_TEMPLATE_XLSX/.test(server), 'admin full export template split missing');
 assert.ok(server.includes('schoolFullExportFilename(payload)'), 'admin school filename must reuse school export rename function');
-assert.ok(server.includes('adminFullExportFilename(req.currentUser)'), 'admin regional filename helper missing');
-assert.ok(server.includes('1. Rekap Kertas Kerja Kec ${account} Tahun ${year}.xlsx'), 'admin regional filename format missing');
-assert.ok(server.includes('new Date().getFullYear()'), 'admin regional filename must use device year');
+assert.ok(server.includes('adminFullExportFilename(payload)'), 'admin regional filename helper missing');
+assert.ok(server.includes('1. Rekap Kertas Kerja ${semester} Kec ${kecamatan} Tahun ${year}.xlsx'), 'admin regional filename format missing');
+assert.ok(server.includes('adminSemesterLabel(payload)'), 'admin semester label helper missing');
+assert.ok(xlsxOps.includes('exportPeriodLabel(payload)'), 'export period formatter missing');
+assert.ok(xlsxOps.includes("['I', 'J', 'K', 'O', 'P']"), 'admin recap mapping must be limited to I/J/K/O/P');
+assert.ok(server.includes('recapBySchool'), 'admin recap mapping payload missing');
 assert.ok(server.includes("if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];"), 'Admin Kecamatan mode matrix missing');
 assert.ok(server.includes("if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];"), 'Admin Kabupaten mode matrix missing');
 assert.ok(server.includes("if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];"), 'Super Admin mode matrix missing');
