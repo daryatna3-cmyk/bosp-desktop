@@ -1289,7 +1289,9 @@
     const npsn = resolveRegionalSchoolSearch(value);
     state.selectedHistoryNpsn = npsn;
     state.selectedHistorySchoolName = npsn ? (state.regionalSyncedSchools.find(s => String(s.npsn) === String(npsn))?.nama || value) : value;
-    state.regionalSelectedNpsn = npsn;
+      state.regionalSelectedNpsn = npsn;
+      const schools = regionalSchoolList();
+      state.regionalSchoolIndex = Math.max(0, schools.findIndex(s => String(s.npsn) === String(npsn)));
     if (target === 'editor' && (state.current === 'bku' || state.current === 'bhp')) loadRegionalEditorDataset(state.current);
     else loadSheetView();
   }
@@ -1347,6 +1349,7 @@
   function switchModule(mod) {
     state.current = mod;
     state.page = 1;
+    if (REGIONAL_SCHOOL_TABS.has(mod) || REGIONAL_VIEWER_SCHOOL_TABS.has(mod)) state.regionalSchoolIndex = 0;
     document.body.dataset.module = mod;
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.module === mod));
     $$('.panel').forEach(p => p.classList.remove('active'));
@@ -1417,6 +1420,11 @@
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
     state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
+    if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) {
+      state.regionalSelectedNpsn = String(state.regionalSyncedSchools[0].npsn);
+      state.selectedHistoryNpsn = state.regionalSelectedNpsn;
+      state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
+    }
     renderRegionalSchoolSelectors();
     return state.regionalSyncedSchools;
   }
@@ -1438,6 +1446,11 @@
       state.bku = Array.isArray(data.bku) ? data.bku : [];
       state.bhp = Array.isArray(data.bhp) ? data.bhp : [];
       if (Array.isArray(data.schools) && data.schools.length) state.regionalSyncedSchools = data.schools;
+      if (state.regionalSelectedNpsn) {
+        const index = regionalSchoolList().findIndex(s => String(s.npsn) === String(state.regionalSelectedNpsn));
+        if (index >= 0) state.regionalSchoolIndex = index;
+      }
+      renderRegionalSchoolPager();
       const sourceFor = type => {
         const item = (data.datasets || []).find(d => String(d.datasetType || d.dataset_type || '').toUpperCase() === type && d.source_filename);
         return item ? item.source_filename : null;
@@ -1872,9 +1885,69 @@
     $('#row-count').textContent = totalRowsCount + ' baris';
     $('#sum-1-value').textContent = mod.sum1.calc(totalRows);
     $('#sum-2-value').textContent = mod.sum2.calc(totalRows);
-    renderPager(totalRowsCount, totalPages);
+    if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
+    else renderPager(totalRowsCount, totalPages);
   }
 
+  const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp']);
+  const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro']);
+  function isRegionalSchoolNavigation() {
+    return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)
+      && (REGIONAL_SCHOOL_TABS.has(state.current) || REGIONAL_VIEWER_SCHOOL_TABS.has(state.current)));
+  }
+  function regionalSchoolList() {
+    const source = Array.isArray(state.regionalSyncedSchools) ? state.regionalSyncedSchools : [];
+    return source.filter(s => s && s.npsn).slice().sort((a, b) => String(a.nama || '').localeCompare(String(b.nama || ''), 'id-ID'));
+  }
+  function selectRegionalSchool(index) {
+    const schools = regionalSchoolList();
+    if (!schools.length) return;
+    const safeIndex = Math.max(0, Math.min(schools.length - 1, index));
+    const selected = schools[safeIndex];
+    state.regionalSchoolIndex = safeIndex;
+    state.regionalSelectedNpsn = String(selected.npsn);
+    state.selectedHistoryNpsn = String(selected.npsn);
+    state.selectedHistorySchoolName = selected.nama || selected.npsn;
+    if (REGIONAL_SCHOOL_TABS.has(state.current)) loadRegionalEditorDataset(state.current);
+    else loadSheetView();
+  }
+  function renderRegionalSchoolPager() {
+    const editorMode = REGIONAL_SCHOOL_TABS.has(state.current);
+    const footer = editorMode ? $('#table-footer') : $('#view-table-footer');
+    const info = editorMode ? $('#page-info') : $('#view-page-info');
+    const pager = editorMode ? $('#pager') : $('#view-pager');
+    if (!footer || !info || !pager) return;
+    const enabled = isRegionalSchoolNavigation();
+    footer.classList.toggle('hidden', !enabled);
+    if (!enabled) return;
+    const schools = regionalSchoolList();
+    const total = schools.length;
+    if (!total) { info.textContent = 'Menampilkan 0 dari 0 sekolah'; pager.innerHTML = ''; return; }
+    const currentNpsn = String(state.regionalSelectedNpsn || state.selectedHistoryNpsn || '');
+    let index = schools.findIndex(s => String(s.npsn) === currentNpsn);
+    if (index < 0) index = 0;
+    state.regionalSchoolIndex = index;
+    info.textContent = 'Menampilkan ' + (index + 1) + ' dari ' + total + ' sekolah';
+    pager.innerHTML = '';
+    const make = (label, target, disabled, icon) => {
+      const button = document.createElement('button');
+      button.className = 'page-btn' + (target === index ? ' active' : '');
+      button.disabled = disabled;
+      if (icon) button.innerHTML = '<svg class="ico"><use href="#i-' + icon + '"/></svg>';
+      else button.textContent = label;
+      if (!disabled && target !== index) button.addEventListener('click', () => selectRegionalSchool(target));
+      pager.appendChild(button);
+    };
+    make('', index - 1, index <= 0, 'chev-l');
+    const pages = [];
+    for (let p = 0; p < total; p++) if (total <= 7 || p === 0 || p === total - 1 || Math.abs(p - index) <= 1) pages.push(p);
+    let previous = -1;
+    for (const p of pages) {
+      if (p - previous > 1) { const ellipsis = document.createElement('span'); ellipsis.className = 'page-ellipsis'; ellipsis.textContent = '…'; pager.appendChild(ellipsis); }
+      make(String(p + 1), p, false, null); previous = p;
+    }
+    make('', index + 1, index >= total - 1, 'chev-r');
+  }
   function renderPager(total, totalPages) {
     const info = $('#page-info');
     if (total === 0) {
@@ -2365,8 +2438,9 @@
       if (regionalViewer && state.historyGroupId && !ignoreHistoryForLiveRo && String(state.historyGroupId).startsWith('SUMMARY|')) url += '&historyGroupId=' + encodeURIComponent(state.historyGroupId);
       const adminHistorySummary = regionalViewer && state.currentUser?.role === 'ADMIN_KECAMATAN' && String(state.historyGroupId || '').startsWith('SUMMARY|');
       const liveAdminRo = regionalViewer && state.currentUser?.role === 'ADMIN_KECAMATAN' && mod.sheet === 'RO';
+      const schoolNavigationNpsn = regionalViewer && REGIONAL_VIEWER_SCHOOL_TABS.has(state.current) ? state.regionalSelectedNpsn : null;
       const transactionContextNpsn = regionalViewer && !liveAdminRo && !adminHistorySummary && state.selectedHistoryNpsn && TRANSACTION_CONTEXT_SHEETS.has(mod.sheet) ? state.selectedHistoryNpsn : null;
-      const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : transactionContextNpsn;
+      const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : (schoolNavigationNpsn || transactionContextNpsn);
       if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
       const controller = new AbortController();
       const requestTimeout = setTimeout(() => controller.abort(), 45000);
@@ -2383,8 +2457,13 @@
         state.regionalSchools = data.regionalSchools;
         state.regionalSyncedSchools = Array.isArray(data.regionalSyncedSchools) ? data.regionalSyncedSchools : [];
         const selectedBefore = state.regionalSelectedNpsn;
-        if (DOC_SHEETS.has(mod.sheet) && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
-        if (DOC_SHEETS.has(mod.sheet) && !selectedBefore && state.regionalSelectedNpsn) {
+        const needsRegionalSchoolSelection = ['PAJAK', 'RO'].includes(mod.sheet) || DOC_SHEETS.has(mod.sheet);
+        if (needsRegionalSchoolSelection && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) {
+          state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+          state.selectedHistoryNpsn = state.regionalSelectedNpsn;
+          state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
+        }
+        if (needsRegionalSchoolSelection && !selectedBefore && state.regionalSelectedNpsn) {
           loadSheetView();
           return;
         }
@@ -2392,7 +2471,7 @@
         if (sel) {
           sel.innerHTML = '<option value="">Pilih sekolah yang sudah sinkron...</option>' + state.regionalSyncedSchools.map(s => '<option value="' + escAttr(s.npsn) + '">' + esc(s.nama) + ' (' + esc(s.npsn) + ')</option>').join('');
           sel.value = state.regionalSelectedNpsn || '';
-          sel.classList.toggle('hidden', !DOC_SHEETS.has(mod.sheet));
+           sel.classList.toggle('hidden', !needsRegionalSchoolSelection);
         }
       }
       state.viewCache = { sheet: mod.sheet, data };
@@ -2435,6 +2514,7 @@
 
       renderSheetView(data, mod.sheet);
       renderSchoolRekapChart(data, mod.sheet);
+      if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
     } catch (e) {
       if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
       if (viewWrap && previousViewHTML) {

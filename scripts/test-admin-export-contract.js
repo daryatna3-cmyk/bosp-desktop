@@ -22,6 +22,10 @@ assert.ok(server.includes('derived_snapshot: derived.snapshot'), 'sync dataset m
 assert.ok(server.includes('computedForEntry('), 'viewer/export must consume cached derived result');
 assert.ok(appJs.includes('derivedSnapshot: state.derivedSnapshot'), 'frontend sync must carry derived snapshot');
 assert.ok(appJs.includes('state.derivedSnapshot = saved.derivedSnapshot'), 'frontend must restore derived snapshot locally');
+assert.ok(appJs.includes('Menampilkan \' + (index + 1) + \' dari \' + total + \' sekolah'), 'regional pager must show school position');
+assert.ok(appJs.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp'])"), 'regional editor tabs must use school navigation');
+assert.ok(appJs.includes("const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro'])"), 'PAJAK and RO must use school navigation');
+assert.ok(appJs.includes('if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();'), 'regional pager render hook missing');
 assert.ok(/\?\s+ADMIN_SCHOOL_TEMPLATE_XLSX\s*:\s*ADMIN_TEMPLATE_XLSX/.test(server), 'admin full export template split missing');
 assert.ok(server.includes('schoolFullExportFilename(payload)'), 'admin school filename must reuse school export rename function');
 assert.ok(server.includes('adminFullExportFilename(payload)'), 'admin regional filename helper missing');
