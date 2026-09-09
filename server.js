@@ -1487,14 +1487,30 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
       const key = item.datasetType === 'ARKAS' ? `ARKAS|${item.schoolId}|${item.period && item.period.tahun_anggaran || item.periodId}` : (scope.user.role === 'ADMIN_KABUPATEN' ? `COUNTY|${school && school.kecamatan_id || 'unknown'}|${item.periodId}` : (scope.user.role === 'SEKOLAH' || scope.user.role === 'USER' ? `PERIOD|${item.periodId}` : `SCHOOL|${item.schoolId}|${item.periodId}`));
       return key === group.groupId;
     });
-    const detail = { ...group, bku: [], bhp: [], arkas: [], datasets: selected, metadata: group.metadata || {} };
+    const historySchoolIds = new Set(Array.isArray(group.schoolIds) ? group.schoolIds.map(String) : []);
+    const regionalSchools = group.summaryKind
+      ? scope.schools.filter(s => historySchoolIds.has(String(s.id))).map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama, kabupaten: 'Subang' }))
+      : [];
+    const detail = { ...group, bku: [], bhp: [], arkas: [], datasets: selected, metadata: group.metadata || {}, regionalSchools };
     for (const item of selected) {
       const sourceSchool = scope.schools.find(s => String(s.id) === String(item.schoolId));
       const sourceNpsn = String(sourceSchool && sourceSchool.npsn || item.metadata && item.metadata.npsn || '').trim();
-      const rowsWithNpsn = (item.rows || []).map(row => ({ ...row, npsn: row.npsn || sourceNpsn }));
+      const rowsWithNpsn = (item.rows || []).map(row => ({ ...row, npsn: row.npsn || row.NPSN || sourceNpsn }));
       if (item.datasetType === 'ARKAS') detail.arkas.push(...rowsWithNpsn);
-      else if (item.datasetType === 'BKU') detail.bku.push(...rowsWithNpsn);
-      else if (item.datasetType === 'BHP') detail.bhp.push(...rowsWithNpsn);
+      else if (item.datasetType === 'BKU') detail.bku.push(...rowsWithNpsn.map(row => ({
+        ...row,
+        kode_kegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '',
+        kode_rekening: row.kode_rekening ?? row.kodeRekening ?? '',
+        nomor_bukti: row.nomor_bukti ?? row.nomorBukti ?? ''
+      })));
+      else if (item.datasetType === 'BHP') detail.bhp.push(...rowsWithNpsn.map(row => ({
+        ...row,
+        kdjns: row.kdjns ?? row.KDJNS ?? '',
+        kode_kegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '',
+        kode_rekening: row.kode_rekening ?? row.kodeRekening ?? '',
+        nomor_bukti: row.nomor_bukti ?? row.nomorBukti ?? '',
+        id_barang: row.id_barang ?? row.idBarang ?? ''
+      })));
     }
     res.json(detail);
   } catch (error) {
@@ -1610,8 +1626,9 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     const historyGroupId = String(req.query.historyGroupId || '').trim();
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    let payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
-    if (req.currentUser.role === 'ADMIN_KECAMATAN' && !payloads.length) payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: null, regionalRole: req.currentUser.role });
+    const historyPeriodId = historyGroupId && !historyGroupId.startsWith('SUMMARY|') ? String(historyGroupId.split('|').pop() || '').trim() : null;
+    let payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: historyPeriodId || activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+    if (req.currentUser.role === 'ADMIN_KECAMATAN' && !payloads.length) payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
     const schoolById = new Map(schools.map(s => [String(s.id), s]));
     const payloadByNpsn = new Map();
     for (const payload of payloads) {

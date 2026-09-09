@@ -319,15 +319,28 @@
       const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(groupId));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
-      if (Array.isArray(data.bku)) { state.bku = data.bku.map((row, index) => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo, sourceRow: Number(row.source_row) || index + 1 })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
-      if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map((row, index) => ({ npsn: row.npsn || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns, kodeKegiatan: row.kode_kegiatan, kodeRekening: row.kode_rekening, nomorBukti: row.nomor_bukti, idBarang: row.id_barang, uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan, realisasi: row.realisasi, sourceRow: Number(row.source_row) || index + 1 })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.bku)) { state.bku = data.bku.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
+      if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns ?? row.KDJNS ?? '', kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', idBarang: row.id_barang ?? row.idBarang ?? '', uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan ?? row.hargaSatuan, realisasi: row.realisasi, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
       if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
       if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
       state.historyGroupId = groupId;
       state.historyGroupPayload = data;
+      if (Array.isArray(data.regionalSyncedSchools) && data.regionalSyncedSchools.length) {
+        state.regionalSyncedSchools = data.regionalSyncedSchools;
+      } else if (Array.isArray(data.regionalSchools) && data.regionalSchools.length) {
+        state.regionalSyncedSchools = data.regionalSchools;
+      }
       state.selectedHistoryNpsn = data.schoolNpsn || data.npsn || data.school?.npsn || null;
       state.selectedHistorySchoolName = data.schoolName || data.school?.nama || null;
       if (isRegionalEditorUser() && state.selectedHistoryNpsn) state.regionalSelectedNpsn = state.selectedHistoryNpsn;
+      if (isRegionalEditorUser() && state.regionalSyncedSchools.length) {
+        const selectedExists = state.regionalSyncedSchools.some(s => String(s.npsn) === String(state.regionalSelectedNpsn || ''));
+        if (!selectedExists) {
+          state.regionalSelectedNpsn = String(state.regionalSyncedSchools[0].npsn);
+          state.selectedHistoryNpsn = state.regionalSelectedNpsn;
+          state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
+        }
+      }
       const persistedSourceFund = data.meta?.sumberDana || data.metadata?.sumber_dana || data.metadata?.sumberDana || null;
       state.meta = { ...(state.meta || {}), ...(data.meta || {}), npsn: data.npsn || data.schoolNpsn || state.meta.npsn, namaSekolah: data.schoolName || state.meta.namaSekolah, kecamatan: data.kecamatanName || state.meta.kecamatan, periode: data.periodId || data.period?.id || state.meta.periode, sumberDana: persistedSourceFund || state.meta.sumberDana || null };
       if (data.metadata && data.metadata.document_edits && typeof data.metadata.document_edits === 'object') state.documentEdits = { ...data.metadata.document_edits, ...state.documentEdits };
@@ -342,6 +355,10 @@
       // sheet agar PAJAK/RO tidak menampilkan snapshot kosong sebelum refresh.
       state.viewCache = null;
       sheetRequestSerial++;
+      const editorWrap = document.querySelector('#panel-editor .table-wrap');
+      if (editorWrap) { editorWrap.scrollTop = 0; editorWrap.scrollLeft = 0; }
+      const viewerWrap = document.querySelector('#view-wrap');
+      if (viewerWrap) { viewerWrap.scrollTop = 0; viewerWrap.scrollLeft = 0; }
       persistWorkbook();
       historyModal?.classList.add('hidden');
       switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
@@ -1366,7 +1383,7 @@
           if (select) select.classList.remove('hidden');
           // Riwayat yang baru dipilih sudah berisi payload lengkap BKU/BHP.
           // Render langsung agar tidak tertimpa request periode aktif yang berbeda.
-          if (state.historyGroupId && state.historyGroupPayload) renderEditor();
+          if (state.historyGroupId && state.historyGroupPayload) loadRegionalEditorDataset(mod);
           else loadRegionalEditorDataset(mod);
         } else {
         const select = $('#editor-regional-school-select');
@@ -1436,7 +1453,7 @@
       else renderRegionalSchoolSelectors();
       const npsn = state.regionalSelectedNpsn;
       const baseUrl = npsn ? '/api/admin/region/editor-dataset?npsn=' + encodeURIComponent(npsn) : '/api/admin/region/editor-dataset';
-      const url = state.historyGroupId && String(state.historyGroupId).startsWith('SUMMARY|') ? baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'historyGroupId=' + encodeURIComponent(state.historyGroupId) : baseUrl;
+      const url = state.historyGroupId ? baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'historyGroupId=' + encodeURIComponent(state.historyGroupId) : baseUrl;
       const res = await fetch(url);
       const data = await res.json();
       if (serial !== regionalEditorRequest || state.current !== module) return;
