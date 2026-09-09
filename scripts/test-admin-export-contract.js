@@ -14,6 +14,12 @@ assert.ok(server.includes("app.get('/api/admin/export-options', requireRegionalR
 assert.ok(server.includes("app.post('/api/admin/export-excel', requireRegionalRead"), 'admin Excel route missing');
 assert.ok(server.includes("app.post('/api/admin/export-pdf', requireRegionalRead"), 'admin PDF route missing');
 assert.ok(server.includes("app.post('/api/admin/export-full', requireRegionalRead"), 'admin full route missing');
+assert.ok(server.includes('ADMIN_SCHOOL_TEMPLATE_XLSX'), 'admin school template path missing');
+assert.ok(/\?\s+ADMIN_SCHOOL_TEMPLATE_XLSX\s*:\s*ADMIN_TEMPLATE_XLSX/.test(server), 'admin full export template split missing');
+assert.ok(server.includes('schoolFullExportFilename(payload)'), 'admin school filename must reuse school export rename function');
+assert.ok(server.includes('adminFullExportFilename(req.currentUser)'), 'admin regional filename helper missing');
+assert.ok(server.includes('1. Rekap Kertas Kerja Kec ${account} Tahun ${year}.xlsx'), 'admin regional filename format missing');
+assert.ok(server.includes('new Date().getFullYear()'), 'admin regional filename must use device year');
 assert.ok(server.includes("if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];"), 'Admin Kecamatan mode matrix missing');
 assert.ok(server.includes("if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];"), 'Admin Kabupaten mode matrix missing');
 assert.ok(server.includes("if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];"), 'Super Admin mode matrix missing');

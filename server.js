@@ -71,6 +71,7 @@ const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOS
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
 const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : path.join(__dirname, 'template', 'current.xlsx');
 const ADMIN_TEMPLATE_XLSX = process.env.BOSP_ADMIN_XLSX ? path.resolve(process.env.BOSP_ADMIN_XLSX) : path.join(__dirname, 'template', 'Template Kertas Kerja BOSP Admin Lengkap.xlsx');
+const ADMIN_SCHOOL_TEMPLATE_XLSX = process.env.BOSP_ADMIN_SCHOOL_XLSX ? path.resolve(process.env.BOSP_ADMIN_SCHOOL_XLSX) : path.join(__dirname, 'template', 'Template Kertas Kerja BOSP Admin Persekolah.xlsx');
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'Rekap_Semester I', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
@@ -1067,6 +1068,13 @@ function adminExportModesForRole(role) {
 
 function adminExportModeLabel(mode) {
   return mode === 'SCHOOL' ? 'PER SEKOLAH' : mode === 'KECAMATAN' ? '1 KECAMATAN' : '1 KABUPATEN';
+}
+
+function adminFullExportFilename(user = {}) {
+  const account = String(user.username || user.email || user.googleEmail || 'ADMIN').trim()
+    .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'ADMIN';
+  const year = new Date().getFullYear();
+  return `1. Rekap Kertas Kerja Kec ${account} Tahun ${year}.xlsx`;
 }
 
 async function adminExportCatalog(user) {
@@ -2883,10 +2891,16 @@ async function sendAdminExport(req, res, kind) {
         const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
         pajakOffset += Math.max(1, maxPajakRow - 3 + 1);
       }
-      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, ADMIN_TEMPLATE_XLSX, {}, { pajakBySchool: adminPajak });
+      const exportTemplate = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
+        ? ADMIN_SCHOOL_TEMPLATE_XLSX
+        : ADMIN_TEMPLATE_XLSX;
+      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, { pajakBySchool: adminPajak });
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      res.setHeader('Content-Disposition', 'attachment; filename="Template Kertas Kerja BOSP ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx"');
+      const downloadName = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
+        ? schoolFullExportFilename(payload)
+        : adminFullExportFilename(req.currentUser);
+      res.setHeader('Content-Disposition', `attachment; filename="${downloadName.replace(/"/g, '')}"`);
       res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));
       return res.send(buf);
     }
