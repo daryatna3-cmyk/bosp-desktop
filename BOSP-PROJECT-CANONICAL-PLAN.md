@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `6b3902b` |
-| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) |
+| Latest committed HEAD | `a092ec8` |
+| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) |
 | Previous milestone | `f356b29 Add scoped admin download modes` |
 | Last update | 2026-09-10 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
@@ -637,7 +637,7 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
-| 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |
+| `361a090` / 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |
 | 2026-09-10 | **Diagnosa performa perpindahan tab**: pengukuran read-only per tab (BKU 9.053 ms · BHP 9.041 ms · BA REKON 8.047 ms · RO 4.760 ms · REKAP SEMESTER 241 ms). Terbukti hambatan ada di **server**, bukan render. Rencana eksekusi 5 tahap disusun | ⏳ NOT STARTED pada kode — diagnosa DONE |
 | 2026-09-10 | **Aturan batas role & zona beku dikunci**: R1 (performa) berlaku semua role, R2 (UI/filter) hanya admin; zona beku 19 file + 5 region kritis. Diperiksa mekanis lewat `frozen-zone.js --role-audit` dan `--check` | LOCKED |
 | 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |
