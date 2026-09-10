@@ -2585,7 +2585,15 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           }
           out.regionalSelectedNpsn = String(npsn);
         }
-        if (sheetUpper === 'RO' && npsn) return res.json(out);
+        if (sheetUpper === 'RO' && npsn) {
+          // Jalur RO keluar lebih awal dari pengisian daftar sekolah regional di
+          // bawah, sehingga respons RO tidak membawa regionalSchools /
+          // regionalSyncedSchools. Akibatnya pemilih sekolah di client tidak ikut
+          // tersinkron (dropdown tertinggal di sekolah sebelumnya) padahal judul
+          // dan request sudah pindah. Lengkapi dulu sebelum keluar.
+          if (regionalViewer) attachRegionalSchools(out, regionalSchools, regionalPayloadByNpsn);
+          return res.json(out);
+        }
         const entries = [...regionalPayloadByNpsn.entries()].map(([schoolNpsn, stored]) => {
           const school = regionalSchools.find(s => String(s.npsn).trim() === schoolNpsn);
           return {
@@ -2646,12 +2654,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, computed.info);
       if (schoolViewer && computed.info) out.schoolBank = Number(computed.info.bank || 0);
     }
-    if (regionalViewer) {
-      out.regionalSchools = regionalSchools.map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama }));
-      out.regionalSyncedSchools = regionalSchools
-        .filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim()))
-        .map(s => ({ npsn: String(s.npsn || '').trim(), nama: s.nama_sekolah, kecamatan: s.kecamatan && s.kecamatan.nama }));
-    }
+    if (regionalViewer) attachRegionalSchools(out, regionalSchools, regionalPayloadByNpsn);
     res.json(out);
   } catch (e) {
     console.error('[sheet]', e.message);
@@ -2696,6 +2699,24 @@ function compareRegionalSchoolMasterOrder(a, b) {
   if (aHasRow !== bHasRow) return aHasRow ? -1 : 1;
   return String(a && a.nama_sekolah || '').localeCompare(String(b && b.nama_sekolah || ''), 'id-ID');
 }
+// Lengkapi respons viewer regional dengan daftar sekolah dalam scope dan daftar
+// sekolah yang sudah tersinkron. Dipakai respons normal DAN jalur RO yang keluar
+// lebih awal — sebelumnya jalur RO melewatkan bagian ini sehingga pemilih sekolah
+// di client tertinggal di sekolah sebelumnya.
+function attachRegionalSchools(out, regionalSchools, regionalPayloadByNpsn) {
+  const schools = Array.isArray(regionalSchools) ? regionalSchools : [];
+  const toEntry = s => ({
+    npsn: String(s.npsn || '').trim(),
+    nama: s.nama_sekolah,
+    kecamatan: s.kecamatan && s.kecamatan.nama
+  });
+  out.regionalSchools = schools.map(toEntry);
+  out.regionalSyncedSchools = schools
+    .filter(s => regionalPayloadByNpsn.has(String(s.npsn || '').trim()))
+    .map(toEntry);
+  return out;
+}
+
 function applyRegionalDatasetRows(out, sheetName, entries) {
   const headerRow = (out.rows || []).find(row => row.r === 11) || (out.rows || []).find(row => row.r === 12);
   const templateRow = (out.rows || []).find(row => row.r === 12) || headerRow;

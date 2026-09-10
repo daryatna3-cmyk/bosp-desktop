@@ -1437,12 +1437,58 @@
   function isRegionalUploadUser() { return Boolean(state.currentUser && state.currentUser.role === 'ADMIN_KECAMATAN'); }
   function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
   let regionalEditorRequest = 0;
+  /**
+   * Nama sekolah aktif (sekolah yang sedang dipilih / diikuti tombol pager).
+   * Hanya untuk role admin regional — akun sekolah tidak punya pilihan sekolah.
+   * Mengembalikan string kosong bila namanya belum diketahui.
+   */
+  function activeRegionalSchoolName() {
+    const regional = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
+    if (!regional) return '';
+    const npsn = String(state.regionalSelectedNpsn || state.selectedHistoryNpsn || '').trim();
+    if (!npsn) return '';
+    const found = (state.regionalSyncedSchools || []).find(school => String(school.npsn || '').trim() === npsn);
+    const fromList = found && found.nama ? found.nama : '';
+    const fromHistory = String(state.selectedHistoryNpsn || '').trim() === npsn ? (state.selectedHistorySchoolName || '') : '';
+    return String(fromList || fromHistory || '').trim();
+  }
+
+  /**
+   * Menempelkan nama sekolah aktif di sebelah judul tabel.
+   * Elemen dibuat dari JS dan disisipkan sebagai anak judul, BUKAN ditambahkan ke
+   * index.html atau style.css, supaya markup dan CSS yang sudah ada tidak diubah
+   * dan tata letak baris judul tetap sama.
+   */
+  function renderTitleScope(hostSelector, elementId) {
+    const host = document.querySelector(hostSelector);
+    if (!host) return;
+    let scope = document.getElementById(elementId);
+    if (!scope) {
+      scope = document.createElement('span');
+      scope.id = elementId;
+      const base = window.getComputedStyle(host);
+      scope.style.fontSize = base.fontSize;
+      scope.style.fontWeight = base.fontWeight;
+      scope.style.color = base.color;
+      scope.style.whiteSpace = 'nowrap';
+      host.appendChild(scope);
+    }
+    const name = activeRegionalSchoolName();
+    scope.textContent = name ? '\u00a0' + name : '';
+  }
+
   function renderRegionalSchoolSelectors() {
-    const selected = state.selectedHistorySchoolName || '';
-    const editorInput = $('#editor-regional-school-select');
-    if (editorInput) editorInput.value = selected || state.regionalSelectedNpsn || '';
-    const viewInput = $('#regional-school-select');
-    if (viewInput) viewInput.value = selected || state.regionalSelectedNpsn || '';
+    // Kolom pencarian TIDAK lagi diisi otomatis dengan nama sekolah.
+    // Sebelumnya nama sekolah ditulis paksa ke kolom pencarian sehingga terlihat
+    // seperti filter yang aktif, padahal itu jejak navigasi — dan satu-satunya cara
+    // berpindah sekolah jadi terasa seperti harus mengetik manual. Sekarang nama
+    // sekolah aktif tampil di sebelah judul tabel (renderTitleScope), dan kolom
+    // pencarian dibiarkan kosong untuk dipakai user mencari sekolah tertentu.
+    // Dropdown sekolah tetap disinkronkan dengan NPSN yang sedang aktif.
+    const viewSelect = $('#regional-school-select');
+    if (viewSelect) viewSelect.value = String(state.regionalSelectedNpsn || '');
+    renderTitleScope('#table-title', 'table-title-scope');
+    renderTitleScope('#view-title', 'view-title-scope');
   }
   function normalizeSchoolSearch(value) { return String(value || '').trim().toLowerCase(); }
   function resolveRegionalSchoolSearch(value) {
@@ -1739,6 +1785,9 @@
     $('#brand-school').textContent = displayScope;
     $('#avatar').textContent = (admin ? displayName : (state.meta.namaSekolah || 'SD')).slice(0, 2).toUpperCase();
     $('#table-title').textContent = mod.tableTitle;
+    // Nama sekolah aktif tampil di sebelah judul tabel. Berjalan untuk seluruh
+    // tab editor: ARKAS, BKU, dan BHP.
+    renderTitleScope('#table-title', 'table-title-scope');
     $('#row-count').textContent = dataRows.length + ' baris';
     $('#btn-excel').title = state.current === 'arkas' ? 'Unduh hasil mapping RKAS (file terpisah)' : 'Unduh Excel BOSP';
     // Semua unduhan dipusatkan di tab UNDUH. Tombol toolbar BKU/BHP
@@ -2448,6 +2497,8 @@ const viewLoading = new Set();
     // Deklarasikan sebelum try dan sebelum seluruh request logic agar tidak ada TDZ.
     const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
     $('#view-title').textContent = mod.title;
+    // Nama sekolah aktif tampil di sebelah judul tabel viewer (PAJAK, RO, dst).
+    renderTitleScope('#view-title', 'view-title-scope');
     try {
       const isRekap = REKAP_SHEETS.has(mod.sheet);
       const isDoc = DOC_SHEETS.has(mod.sheet);
@@ -2523,6 +2574,9 @@ const viewLoading = new Set();
       if (regionalViewer && Array.isArray(data.regionalSchools)) {
         state.regionalSchools = data.regionalSchools;
         state.regionalSyncedSchools = Array.isArray(data.regionalSyncedSchools) ? data.regionalSyncedSchools : [];
+        // Daftar sekolah baru diketahui setelah respons pertama, jadi judul
+        // disegarkan lagi di sini supaya nama sekolah langsung muncul.
+        renderTitleScope('#view-title', 'view-title-scope');
         const selectedBefore = state.regionalSelectedNpsn;
         const needsRegionalSchoolSelection = ['PAJAK', 'RO'].includes(mod.sheet) || DOC_SHEETS.has(mod.sheet);
         if (needsRegionalSchoolSelection && !state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) {
