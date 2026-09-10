@@ -5,6 +5,8 @@
 Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi setiap audit dimuat **apa adanya** (tidak diringkas) agar tidak ada temuan yang hilang; hanya judulnya diturunkan satu tingkat supaya hierarki tetap rapi.
 
 > Sumber tunggal untuk riwayat audit. Audit baru ditambahkan sebagai bagian baru di dokumen ini, bukan sebagai file terpisah. Status terbaru per temuan ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+>
+> **Catatan pembacaan:** rujukan antar-berkas di dalam teks (misalnya `docs/audit/AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
 ---
 

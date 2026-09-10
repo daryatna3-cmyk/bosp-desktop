@@ -201,8 +201,17 @@ const UI_REGION_MARKERS = [
 // (di Windows, execSync lewat cmd.exe bisa gagal EPERM secara acak sehingga
 // audit sempat melaporkan "lulus" padahal diff-nya belum terbaca).
 function readGitHunks(file, contextLines = 10) {
-  const res = spawnSync('git', ['diff', '-U' + contextLines, '--', file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
-  if (res.error || res.status !== 0) return null;
+  // spawnSync bisa gagal sesaat (EPERM) di lingkungan tertentu, jadi dicoba
+  // beberapa kali sebelum menyerah. Kalau tetap gagal, kembalikan null supaya
+  // pemanggil melaporkan "tidak dapat disimpulkan" — bukan "bersih".
+  let res = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    res = spawnSync('git', ['diff', '-U' + contextLines, '--', file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+    if (!res.error && res.status === 0) break;
+    const until = Date.now() + 150;
+    while (Date.now() < until) { /* jeda singkat sebelum percobaan berikutnya */ }
+  }
+  if (!res || res.error || res.status !== 0) return null;
   const diff = res.stdout || '';
   if (!diff.trim()) return [];
   const lines = diff.split('\n');

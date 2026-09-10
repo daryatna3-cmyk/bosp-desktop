@@ -5,6 +5,8 @@
 Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
 
 > Ini satu-satunya dokumen scope. Scope baru ditambahkan sebagai bagian baru di sini, bukan sebagai file terpisah.
+>
+> **Catatan pembacaan:** dokumen ini menggabungkan beberapa berkas scope. Rujukan antar-berkas di dalam teks (misalnya `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
 ---
 
@@ -1478,7 +1480,7 @@ Scope kerja teknis terbaru (2026-09-10).
 |---|---|
 | Status dokumen | **DRAFT — menunggu persetujuan. Belum ada baris kode yang diubah.** |
 | Tanggal | 2026-09-10 |
-| Basis bukti | `docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-10.md` + `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
+| Basis bukti | `docs/audit/AUDIT-GABUNGAN.md` (bagian audit 2026-09-10) + `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
 | Baseline HEAD | `2b185ce` (+ working tree: 3 file modified, 124 untracked) |
 | Lingkup role | ADMIN_KECAMATAN (diuji), ADMIN_KABUPATEN & SUPER_ADMIN (jalur kode sama, wajib diuji terpisah) |
 | Sifat | Perbaikan bug — **bukan** refactor arsitektur |
