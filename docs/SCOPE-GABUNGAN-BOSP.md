@@ -14,15 +14,30 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 
 | Item scope | Status | Catatan |
 |---|---|---|
-| Bug A — kolom kode jalur riwayat | **SELESAI** | Commit `ecf5888`; terverifikasi browser |
-| Bug B — pager sekolah (Fase 3–6) | **SEBAGIAN (Fase 3, 4 DONE; Fase 6 sengaja dibiarkan)** | Cakupan pager: **semua tab data kecuali REKAP SEMESTER, REKAP BELANJA, dan UNDUH**. ARKAS belum bisa — endpoint data regional per sekolah belum melayani ARKAS. Teks sisa `index.html` yang nongol di dua tab rekap sudah diperbaiki. Fase 6 (isolasi state antar tab) **sengaja tidak dikerjakan** atas permintaan user: pilihan sekolah dibiarkan mengikuti saat pindah tab. **Fase 3 & 4 DONE.** Riwayat:  Desain pager baru: 1 penanda nomor urut (tidak bisa diklik) + 2 tombol panah sebagai satu-satunya alat pindah sekolah. **Fase 3 DONE** (pager tidak lagi kolaps; panah berjalan 1→6). **Fase 4 DONE** (pager sekolah punya elemen sendiri, tidak lagi menimpa pager baris). **Fase 6 belum.** Riwayat: Desain **Opsi B** dipilih user. Kolom pencarian berhenti terisi otomatis + nama sekolah tampil di sebelah judul tabel (ARKAS/BKU/BHP/PAJAK/RO) + jalur RO diperbaiki → **DONE** (`01a04ef`). **Fase 3** (tombol pager masih kolaps "1 dari 1") dan **Fase 4** (pisah `#page-info`/`#pager`) **belum** |
-| Bug C-b — konteks riwayat setelah refresh | **NOT STARTED** | — |
+| Bug A — kolom kode jalur riwayat | **SELESAI** | `ecf5888`; terverifikasi browser |
+| Bug B Fase 3 — daftar sekolah tidak menyusut | **SELESAI** | `editor-dataset` mode single mengembalikan seluruh daftar; panah berjalan 1→6 |
+| Bug B Fase 4 — pisah pager baris dari pager sekolah | **SELESAI** | Pager sekolah punya elemen sendiri + `hideSchoolPager()` |
+| Bug B Fase 5 — kolom pencarian tidak terisi otomatis | **SELESAI** | `01a04ef`; nama sekolah aktif dipindah ke sebelah judul tabel |
+| Bug B Fase 6 — isolasi state antar tab | **SENGAJA TIDAK DIKERJAKAN** | Permintaan user: pilihan sekolah dibiarkan mengikuti saat pindah tab |
+| Bug B — cakupan pager sekolah | **SELESAI** | Semua tab data kecuali REKAP SEMESTER, REKAP BELANJA, UNDUH. **ARKAS belum** — endpoint data regional per sekolah belum melayani ARKAS |
+| Bug C-b — konteks riwayat setelah refresh | **NOT STARTED** | Belum pernah dibahas lanjut |
 | Performa **Tahap A** — cache server | **TERPASANG** | `lib/regional-cache.js` + 12 titik invalidasi |
 | Performa **Tahap B** — cache & guard client | **TERPASANG** | Request per pindah tab 2 → 1 |
 | Performa **Tahap C.2** — cache hasil engine | **TERPASANG** | Kunci: sekolah + periode + versi file template |
-| Performa **Tahap C.1** — cache pembacaan template | **DIREKOMENDASIKAN DIBATALKAN** | Sudah diukur (`docs/tests/tools/bench-template.js`): parse template hanya 36–188 ms sedangkan salin hasil parse 0,2–37 ms → hemat cuma puluhan milidetik, sementara risikonya menyentuh pembacaan template yang dipakai jalur download. Tidak sepadan. |
-| Performa **Tahap D** — Bug B | **BELUM** | Menunggu keputusan |
-| Performa **Tahap E** — Tier 3 render | **BELUM** | Menunggu keputusan |
+| Performa **Tahap C.1** — cache pembacaan template | **DIBATALKAN (sudah diukur)** | Parse template cuma 36–188 ms vs salin 0,2–37 ms → hemat puluhan ms, tidak sepadan dengan risikonya |
+| Performa **Tahap D** — Bug B | **SELESAI** | Fase 3–5 beres; Fase 6 sengaja dibiarkan |
+| Performa **Tahap E** — Tier 3 (render tabel besar) | **BELUM** | Menunggu keputusan user; akan menyentuh cara tabel dibangun |
+| Penanda memuat saat pindah tab | **SELESAI** | Tabel tab sebelumnya tidak lagi terlihat seolah siap |
+| TTL cache regional 30 dtk → 5 menit | **SELESAI** | Kesegaran dijaga invalidasi di 12 route, bukan TTL |
+| Tahapan progres unduhan 1%–100% | **SELESAI** | `cf35a3f`; jeda `stagedDuration/100`; hasil unduhan byte-identik |
+| Cabang mati `switchModule` | **SELESAI** | `cf35a3f` |
+| Zona beku dipersempit ke 3 region presisi | **SELESAI** | Blok tahapan progres sengaja tidak dibekukan; zona beku kini 7 region |
+| **ARKAS: jalur data per sekolah** | **BELUM — perlu keputusan** | Tanpa ini pager di ARKAS akan jadi tombol mati |
+| **PAJAK lepas dari ketergantungan template** | **BELUM DIPUTUSKAN** | Usulan user; sudah dianalisa dan dikoreksi (PAJAK nol formula antar-sheet). Perlu keputusan lanjut |
+| **RO diperlakukan sama seperti PAJAK** | **BELUM DIPUTUSKAN** | RO beda: 566 SUMIFS baca BKU + 566 VLOOKUP ke DAFTAR SEKOLAH di dalam file |
+| Bersih-bersih `docs/tests/tools/` | **BELUM** | ~15 script sekali pakai dari sesi lama, bukan bagian alat penjaga |
+| `test-stage1-ro-aggregate-contract` | **BACKLOG (sengaja gagal)** | Menuntut perilaku lama; memperbaikinya = keputusan produk |
+| STEP 9 release/security (blueprint) | **NOT STARTED** | Di luar pengerjaan sesi ini |
 
 Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya role admin. Yang sudah terpasang seluruhnya kategori R1.
 
