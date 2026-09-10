@@ -8,6 +8,24 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 >
 > **Catatan pembacaan:** dokumen ini menggabungkan beberapa berkas scope. Rujukan antar-berkas di dalam teks (misalnya `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
+## Status eksekusi per 2026-09-10
+
+Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLAN.md`. Ringkasannya:
+
+| Item scope | Status | Catatan |
+|---|---|---|
+| Bug A — kolom kode jalur riwayat | **SELESAI** | Commit `ecf5888`; terverifikasi browser |
+| Bug B — pager sekolah (Fase 3–6) | **NOT STARTED** | Menunggu keputusan desain pager; kategori R2 (UI) → hanya role admin |
+| Bug C-b — konteks riwayat setelah refresh | **NOT STARTED** | — |
+| Performa **Tahap A** — cache server | **TERPASANG** | `lib/regional-cache.js` + 12 titik invalidasi |
+| Performa **Tahap B** — cache & guard client | **TERPASANG** | Request per pindah tab 2 → 1 |
+| Performa **Tahap C.2** — cache hasil engine | **TERPASANG** | Kunci: sekolah + periode + versi file template |
+| Performa **Tahap C.1** — cache pembacaan template | **BELUM** | Sisa biaya terbesar; menyentuh zona beku → menunggu keputusan |
+| Performa **Tahap D** — Bug B | **BELUM** | Menunggu keputusan |
+| Performa **Tahap E** — Tier 3 render | **BELUM** | Menunggu keputusan |
+
+Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya role admin. Yang sudah terpasang seluruhnya kategori R1.
+
 ---
 
 ## Daftar isi

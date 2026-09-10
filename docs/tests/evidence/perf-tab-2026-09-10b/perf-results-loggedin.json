@@ -1,0 +1,272 @@
+{
+  "passes": [
+    {
+      "items": [
+        {
+          "bytes": 0,
+          "firstMs": 63,
+          "kb": 0,
+          "m": "arkas",
+          "panel": "panel-editor",
+          "reqs": 0,
+          "settleMs": 358,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "bku",
+          "panel": "panel-editor",
+          "reqs": 0,
+          "settleMs": 326,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "pajak",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 338,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "rekap",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 328,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "ro",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 333,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 3,
+          "kb": 0,
+          "m": "belanja",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 303,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "barekon",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 336,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 4,
+          "kb": 0,
+          "m": "lam",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 338,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 3,
+          "kb": 0,
+          "m": "sptjm",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 301,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 3,
+          "kb": 0,
+          "m": "bhp",
+          "panel": "panel-editor",
+          "reqs": 0,
+          "settleMs": 336,
+          "urls": []
+        }
+      ],
+      "pass": "warmup"
+    },
+    {
+      "items": [
+        {
+          "bytes": 0,
+          "firstMs": 6,
+          "kb": 0,
+          "m": "arkas",
+          "panel": "panel-editor",
+          "reqs": 0,
+          "settleMs": 300,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 4,
+          "kb": 0,
+          "m": "bku",
+          "panel": "panel-editor",
+          "reqs": 0,
+          "settleMs": 300,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 1,
+          "kb": 0,
+          "m": "pajak",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 339,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 1,
+          "kb": 0,
+          "m": "rekap",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 335,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "ro",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 335,
+          "urls": []
+        },
+        {
+          "bytes": 0,
+          "firstMs": 2,
+          "kb": 0,
+          "m": "belanja",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 336,
+          "urls": []
+        },
+        {
+          "bytes": 300,
+          "firstMs": 1,
+          "kb": 0.3,
+          "m": "barekon",
+          "panel": "panel-view",
+          "reqs": 1,
+          "settleMs": 417,
+          "urls": [
+            "/api/sheet/PAJAK?max=200&npsn=20232668"
+          ]
+        },
+        {
+          "bytes": 300,
+          "firstMs": 6,
+          "kb": 0.3,
+          "m": "lam",
+          "panel": "panel-view",
+          "reqs": 1,
+          "settleMs": 494,
+          "urls": [
+            "/api/sheet/LAM%20BA%20REKON?max=400&npsn=20232668"
+          ]
+        },
+        {
+          "bytes": 0,
+          "firstMs": 1,
+          "kb": 0,
+          "m": "sptjm",
+          "panel": "panel-view",
+          "reqs": 0,
+          "settleMs": 352,
+          "urls": []
+        },
+        {
+          "bytes": 300,
+          "firstMs": 1,
+          "kb": 0.3,
+          "m": "bhp",
+          "panel": "panel-editor",
+          "reqs": 1,
+          "settleMs": 377,
+          "urls": [
+            "/api/admin/region/editor-dataset?npsn=20232668"
+          ]
+        }
+      ],
+      "pass": "measured"
+    }
+  ],
+  "resourceCount": 8,
+  "resources": [
+    {
+      "dur": 6920,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/PAJAK"
+    },
+    {
+      "dur": 5246,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/LAM%20BA%20REKON"
+    },
+    {
+      "dur": 8989,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/admin/region/editor-dataset"
+    },
+    {
+      "dur": 8066,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/RO"
+    },
+    {
+      "dur": 8662,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/Rekap_Semester%20I"
+    },
+    {
+      "dur": 6602,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/SPTJM"
+    },
+    {
+      "dur": 8091,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/REKAP%20BELANJA"
+    },
+    {
+      "dur": 8229,
+      "kb": 0.3,
+      "transfer": 300,
+      "u": "/api/sheet/BA%20REKON"
+    }
+  ],
+  "startedAt": "2026-09-10T11:18:41.476Z"
+}

@@ -1,0 +1,65 @@
+{
+  "task": "Re-measure tab-switch performance after cache fix (server cache + client cache + request dedupe) — READ-ONLY",
+  "app": "http://localhost:3000 — KERTAS KERJA BOSP 2026",
+  "measuredAt": {
+    "localDate": "2026-09-10",
+    "utcStart_v2": "2026-09-10T11:19:14Z",
+    "utcStart_v3": "2026-09-10T11:19:46Z"
+  },
+  "auth": {
+    "user": "kec.purwadadi@domain.com",
+    "role": "ADMIN_KECAMATAN",
+    "note": "Server restart had wiped the session (GET /api/auth/me -> 401 {\"authenticated\":false}). Re-logged in: username typed manually, password supplied by Chrome password-manager autofill."
+  },
+  "metricA_uiSwitchLatency_warm": {
+    "unit": "ms",
+    "description": "click nav tab -> first DOM mutation of panel (firstPaint) and -> DOM quiet (settle, 120ms quiet window)",
+    "samples": 20,
+    "firstPaintMs": { "min": 0, "median": 2, "max": 6 },
+    "settleMs": { "min": 121, "median": 124, "max": 278 },
+    "perModule_firstPaint_v2": { "arkas": [63, 6], "bku": [2, 4], "pajak": [2, 1], "rekap": [2, 1], "ro": [2, 2], "belanja": [3, 2], "barekon": [2, 1], "lam": [4, 6], "sptjm": [3, 1], "bhp": [3, 1] }
+  },
+  "metricB_clickToDataVisible": {
+    "unit": "ms",
+    "description": "click tab -> module rows rendered in active panel",
+    "runs": [
+      { "rep": 1, "pajak": { "firstPaint": 179, "timeToData": 5341, "settled": 5806, "rows": 345 },
+        "ro": { "firstPaint": 334, "timeToData": "data already present", "settled": 1557, "rows": 285 },
+        "bku": { "firstPaint": 830, "timeToData": 830, "settled": 4139, "rows": 383 },
+        "rekap": { "firstPaint": 408, "timeToData": "data already present", "settled": 1079, "rows": 38 } },
+      { "rep": 2, "pajak": { "firstPaint": 120, "timeToData": 2480, "settled": 2959, "rows": 345 },
+        "ro": { "firstPaint": 444, "timeToData": "data already present", "settled": 1841, "rows": 285 },
+        "bku": { "firstPaint": 930, "timeToData": 930, "settled": 5670, "rows": 383 },
+        "rekap": { "firstPaint": 482, "timeToData": "data already present", "settled": 1049, "rows": 38 } }
+    ]
+  },
+  "metricC_backendFetchPerSwitch": {
+    "unit": "ms",
+    "http": 200,
+    "description": "durations of the API call triggered by the switch",
+    "observations": [
+      { "rep": 1, "endpoint": "/api/sheet/PAJAK", "dur": 4356 },
+      { "rep": 1, "endpoint": "/api/sheet/RO", "dur": 449 },
+      { "rep": 1, "endpoint": "/api/admin/region/editor-dataset (BKU)", "dur": 3299 },
+      { "rep": 1, "endpoint": "/api/sheet/Rekap_Semester I", "dur": 459 },
+      { "rep": 2, "endpoint": "/api/sheet/PAJAK", "dur": 939 },
+      { "rep": 2, "endpoint": "/api/sheet/RO", "dur": 565 },
+      { "rep": 2, "endpoint": "/api/admin/region/editor-dataset (BKU)", "dur": 4898 },
+      { "rep": 2, "endpoint": "/api/sheet/Rekap_Semester I", "dur": 470 }
+    ],
+    "slowestFirstTouch_v2": { "min": 1942, "max": 9016, "note": "first-touch (uncached) requests observed in the preceding pass, e.g. /api/admin/region/editor-dataset 9016ms, /api/sheet/LAM BA REKON 5246ms, /api/sheet/RO 8066ms" }
+  },
+  "cacheEvidence": {
+    "repeatVsFirstTouch": [
+      { "endpoint": "/api/sheet/PAJAK", "first": 4356, "repeat": 939, "deltaPct": -78 },
+      { "endpoint": "/api/sheet/RO", "first": 449, "repeat": 565, "deltaPct": 26 },
+      { "endpoint": "/api/sheet/Rekap_Semester I", "first": 459, "repeat": 470, "deltaPct": 2 },
+      { "endpoint": "/api/admin/region/editor-dataset (BKU)", "first": 3299, "repeat": 4898, "deltaPct": 48 }
+    ],
+    "dedupe": "Cancelled/aborted (no HTTP status) duplicate calls to /api/admin/region/editor-dataset were observed per switch, consistent with in-flight request dedupe."
+  },
+  "baselineComparison": {
+    "status": "NOT AVAILABLE TO THIS SUB-AGENT",
+    "detail": "Workspace D:\\tes\\docs\\tests\\evidence\\perf-tab-2026-09-10b was empty on arrival and the task brief was truncated, so no baseline figures were provided. Raw per-module numbers above are ready for the primary agent to diff against baseline."
+  }
+}

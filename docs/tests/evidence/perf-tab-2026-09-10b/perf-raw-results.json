@@ -1,0 +1,187 @@
+{
+  "done": true,
+  "passes": [
+    {
+      "items": [
+        {
+          "first": 299,
+          "kb": 0,
+          "m": "arkas",
+          "panel": "panel-editor",
+          "req": 0,
+          "settle": 816
+        },
+        {
+          "first": 4,
+          "kb": 0,
+          "m": "bku",
+          "panel": "panel-editor",
+          "req": 0,
+          "settle": 472
+        },
+        {
+          "first": 24,
+          "kb": 0,
+          "m": "pajak",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 340
+        },
+        {
+          "first": 12,
+          "kb": 0,
+          "m": "rekap",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 332
+        },
+        {
+          "first": 14,
+          "kb": 0,
+          "m": "ro",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 341
+        },
+        {
+          "first": 11,
+          "kb": 0,
+          "m": "belanja",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 331
+        },
+        {
+          "first": 10,
+          "kb": 0,
+          "m": "barekon",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 324
+        },
+        {
+          "first": 10,
+          "kb": 0,
+          "m": "lam",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 333
+        },
+        {
+          "first": 10,
+          "kb": 0,
+          "m": "sptjm",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 333
+        },
+        {
+          "first": 17,
+          "kb": 0,
+          "m": "bhp",
+          "panel": "panel-editor",
+          "req": 1,
+          "settle": 337
+        }
+      ],
+      "pass": "warmup"
+    },
+    {
+      "items": [
+        {
+          "first": 235,
+          "kb": 0,
+          "m": "arkas",
+          "panel": "panel-editor",
+          "req": 0,
+          "settle": 948
+        },
+        {
+          "first": 2,
+          "kb": 0,
+          "m": "bku",
+          "panel": "panel-editor",
+          "req": 0,
+          "settle": 621
+        },
+        {
+          "first": 10,
+          "kb": 0,
+          "m": "pajak",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 333
+        },
+        {
+          "first": 12,
+          "kb": 0,
+          "m": "rekap",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 324
+        },
+        {
+          "first": 7,
+          "kb": 0,
+          "m": "ro",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 332
+        },
+        {
+          "first": 11,
+          "kb": 0,
+          "m": "belanja",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 326
+        },
+        {
+          "first": 12,
+          "kb": 0,
+          "m": "barekon",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 328
+        },
+        {
+          "first": 10,
+          "kb": 0,
+          "m": "lam",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 334
+        },
+        {
+          "first": 12,
+          "kb": 0,
+          "m": "sptjm",
+          "panel": "panel-view",
+          "req": 1,
+          "settle": 437
+        },
+        {
+          "first": 12,
+          "kb": 0,
+          "m": "bhp",
+          "panel": "panel-editor",
+          "req": 1,
+          "settle": 336
+        }
+      ],
+      "pass": "measured"
+    }
+  ],
+  "startedAt": "2026-09-10T11:16:48.462Z",
+  "totalResources": 19,
+  "uniqueUrls": [
+    "/api/admin/region/editor-dataset?npsn=20232762&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba",
+    "/api/sheet/PAJAK?max=200&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba&npsn=20232762",
+    "/api/sheet/Rekap_Semester%20I?max=3000&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba",
+    "/api/sheet/RO?max=5000&npsn=20232762",
+    "/api/sheet/REKAP%20BELANJA?max=3000&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba",
+    "/api/sheet/BA%20REKON?max=400&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba&npsn=20232762",
+    "/api/sheet/LAM%20BA%20REKON?max=400&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba&npsn=20232762",
+    "/api/sheet/SPTJM?max=400&historyGroupId=SUMMARY%7CKERTAS_KERJA%7CSD%7C8bdef28b-13cc-48d2-8a69-895db94bf9ba&npsn=20232762"
+  ]
+}

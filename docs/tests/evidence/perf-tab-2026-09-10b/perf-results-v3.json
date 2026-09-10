@@ -1,0 +1,141 @@
+{
+  "calls": [
+    {
+      "dur": 4356,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/PAJAK",
+      "status": 200
+    },
+    {
+      "dur": 449,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/RO",
+      "status": 200
+    },
+    {
+      "dur": 3299,
+      "inflightAtStart": 0,
+      "p": "/api/admin/region/editor-dataset",
+      "status": 200
+    },
+    {
+      "dur": 459,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/Rekap_Semester%20I",
+      "status": 200
+    },
+    {
+      "dur": 939,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/PAJAK",
+      "status": 200
+    },
+    {
+      "dur": 565,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/RO",
+      "status": 200
+    },
+    {
+      "dur": 4898,
+      "inflightAtStart": 0,
+      "p": "/api/admin/region/editor-dataset",
+      "status": 200
+    },
+    {
+      "dur": 470,
+      "inflightAtStart": 0,
+      "p": "/api/sheet/Rekap_Semester%20I",
+      "status": 200
+    },
+    {
+      "inflightAtStart": 0,
+      "p": "/api/admin/region/editor-dataset"
+    }
+  ],
+  "runs": [
+    {
+      "items": [
+        {
+          "firstPaintMs": 179,
+          "module": "pajak",
+          "panel": "panel-view",
+          "rowsAfter": 345,
+          "textLenAfter": 78776,
+          "timeToDataMs": 5341,
+          "timeToSettledMs": 5806
+        },
+        {
+          "firstPaintMs": 334,
+          "module": "ro",
+          "panel": "panel-view",
+          "rowsAfter": 285,
+          "textLenAfter": 36343,
+          "timeToDataMs": null,
+          "timeToSettledMs": 1557
+        },
+        {
+          "firstPaintMs": 830,
+          "module": "bku",
+          "panel": "panel-editor",
+          "rowsAfter": 383,
+          "textLenAfter": 53406,
+          "timeToDataMs": 830,
+          "timeToSettledMs": 4139
+        },
+        {
+          "firstPaintMs": 408,
+          "module": "rekap",
+          "panel": "panel-view",
+          "rowsAfter": 38,
+          "textLenAfter": 3469,
+          "timeToDataMs": null,
+          "timeToSettledMs": 1079
+        }
+      ],
+      "rep": 1
+    },
+    {
+      "items": [
+        {
+          "firstPaintMs": 120,
+          "module": "pajak",
+          "panel": "panel-view",
+          "rowsAfter": 345,
+          "textLenAfter": 78776,
+          "timeToDataMs": 2480,
+          "timeToSettledMs": 2959
+        },
+        {
+          "firstPaintMs": 444,
+          "module": "ro",
+          "panel": "panel-view",
+          "rowsAfter": 285,
+          "textLenAfter": 36343,
+          "timeToDataMs": null,
+          "timeToSettledMs": 1841
+        },
+        {
+          "firstPaintMs": 930,
+          "module": "bku",
+          "panel": "panel-editor",
+          "rowsAfter": 383,
+          "textLenAfter": 53406,
+          "timeToDataMs": 930,
+          "timeToSettledMs": 5670
+        },
+        {
+          "firstPaintMs": 482,
+          "module": "rekap",
+          "panel": "panel-view",
+          "rowsAfter": 38,
+          "textLenAfter": 3469,
+          "timeToDataMs": null,
+          "timeToSettledMs": 1049
+        }
+      ],
+      "rep": 2
+    }
+  ],
+  "startedAt": "2026-09-10T11:19:46.123Z"
+}

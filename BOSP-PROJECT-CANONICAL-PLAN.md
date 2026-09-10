@@ -130,7 +130,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07 |
 | Tahap NOT STARTED | 1 | STEP 9 release/security |
 | Perbaikan bug jalur riwayat (2026-09-10) | 1 bug SELESAI · 2 bug BELUM | Bug A kolom kode kosong sudah perbaikan + verifikasi browser + commit `ecf5888`; Bug B pager & Bug C-b konteks riwayat belum dikerjakan |
-| Perbaikan performa pindah tab (2026-09-10) | Diagnosa DONE · eksekusi BELUM | 5 tahap (A–E) sudah disusun; belum ada kode performa yang ditulis |
+| Perbaikan performa pindah tab (2026-09-10) | Tahap A, B, C.2 TERPASANG · C.1, D, E BELUM | Cache server + cache client + cache engine sudah jalan (request per tab 2→1; editor-dataset hangat −88% s/d −99%). Sisa biaya ada di pembacaan template (C.1) dan pager (D) — keduanya menunggu keputusan |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -446,11 +446,14 @@ Tidak ada pada STEP 0–8 setelah user acceptance final.
 
 - Bagian "tabel kosong setelah refresh" sudah hilang dengan sendirinya (terverifikasi browser 2026-09-10). Sisa masalahnya konteks riwayat kembali ke mode live setelah refresh.
 
-**Performa pindah tab: ⏳ NOT STARTED**
+**Performa pindah tab: 🟠 SEBAGIAN SELESAI (Tahap A, B, C.2 terpasang; menunggu verifikasi angka final)**
 
-- Diagnosa selesai dan terukur. Rencana 5 tahap (A–E) tersedia di `docs/SCOPE-GABUNGAN-BOSP.md` bagian B4.
-- Tahap A, B, dan C.2 tidak menunggu keputusan apa pun.
-- Batas role §4-C wajib dipatuhi: R1 untuk semua role, R2 hanya admin.
+- **Tahap A — cache server. TERPASANG.** Modul baru `lib/regional-cache.js` (TTL 30 detik + invalidasi eksplisit). Hasil pembacaan yang mahal kini di-cache: daftar sekolah, periode aktif, payload transaksi regional, seluruh dataset riwayat, sheet master DAFTAR SEKOLAH (kunci memakai mtime file), dan hasil engine. **12 titik invalidasi** dipasang di setiap route yang mengubah data. Yang di-cache hanya hasil baca; penulisan runtime payload store tetap dijalankan tiap request.
+- **Tahap B — cache & guard client. TERPASANG.** Hasil viewer disimpan per URL dan dipakai ulang saat pindah tab; klik berulang tidak lagi mengirim request identik yang bertumpuk; tab PAJAK/RO/dokumen tidak lagi menembak server dua kali untuk memilih sekolah. Cache dibuang otomatis oleh pembungkus `fetch` setiap ada request yang mengubah data.
+- **Tahap C.2 — hasil engine. TERPASANG.** `computedForEntry` kini dipanggil lewat cache per sekolah + periode + versi file template.
+- **BUKTI PENGUKURAN (2026-09-10, Admin Kecamatan Purwadadi):** request per pindah tab **2 → 1**; `editor-dataset` (jalur BKU/BHP) dingin **3.299 → 1.428 ms (−57%)**, hangat **4.898 → 18–574 ms (−88% s/d −99%)**; tab RO hangat **505–726 ms**; console error 0.
+- **MASIH LAMBAT — `/api/sheet/PAJAK`** tetap 718–3.124 ms (median jauh di atas target). Sisa biaya terbesar adalah pembacaan + parsing file template (`viewSheet`) yang **belum** di-cache — itu item **C.1**, sengaja ditahan karena menyentuh zona beku dan menunggu keputusan user.
+- Batas role §4-C dipatuhi: seluruh perubahan ini kategori **R1** (performa) sehingga boleh berlaku untuk semua role; tidak ada perubahan UI/filter.
 
 ## 🟠 PENDING VERIFICATION
 
@@ -526,11 +529,11 @@ Tambahan backlog test (terverifikasi 2026-09-10, **sudah gagal sebelum** pekerja
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
-Hasil lengkap `scripts/test-*.js` pada 2026-09-10: **35 dari 36 PASS**.
+Hasil lengkap `scripts/test-*.js` pada 2026-09-10 (setelah Tahap A/B/C.2): **36 dari 37 PASS**.
 
 ```text
-TOTAL script test : 36
-PASS              : 35
+TOTAL script test : 37
+PASS              : 36
 FAIL              : 1  ->  test-stage1-ro-aggregate-contract
 ```
 
@@ -545,8 +548,9 @@ Test tambahan khusus pekerjaan 2026-09-10:
 
 ```text
 test-transaction-rows                  PASS  (28/28 assertion)
+test-regional-cache                    PASS  (9/9 pemeriksaan)
 frozen-zone.js --check                 ZONA BEKU UTUH
-frozen-zone.js --role-audit            LULUS (0 hunk UI tanpa gate admin)
+frozen-zone.js --role-audit            LULUS (19 hunk: 4 UI ter-gate, 0 UI tanpa gate)
 ```
 
 ## Referensi yang dipertahankan
@@ -555,7 +559,7 @@ frozen-zone.js --role-audit            LULUS (0 hunk UI tanpa gate admin)
 - `sample/ref/rencana perubahan UI/`
 - `docs/audit/AUDIT-GABUNGAN.md` — seluruh riwayat audit (termasuk audit sinkronisasi blueprint vs project 2026-09-03 dan audit 2026-09-10) dalam satu dokumen
 - `docs/SCOPE-GABUNGAN-BOSP.md` — seluruh dokumen scope (konsep/arsitektur + perbaikan/performa) dalam satu dokumen
-- `docs/tests/evidence/` — bukti browser read-only: riwayat (verifikasi Bug A) dan performa per tab
+- `docs/tests/evidence/` — bukti browser read-only: riwayat (verifikasi Bug A) dan performa per tab pada tiga titik waktu: baseline (`perf-tab-2026-09-10`), setelah cache jalur sheet (`perf-tab-2026-09-10b`), setelah cache jalur editor (`perf-tab-2026-09-10c`)
 - `docs/tests/tools/frozen-zone.js` + `frozen-zone-baseline.json` — penjaga zona beku & batas role
 - audit, golden fixture, sample PDF, dan hasil browser read-only.
 
@@ -633,6 +637,7 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |
 | 2026-09-10 | **Diagnosa performa perpindahan tab**: pengukuran read-only per tab (BKU 9.053 ms · BHP 9.041 ms · BA REKON 8.047 ms · RO 4.760 ms · REKAP SEMESTER 241 ms). Terbukti hambatan ada di **server**, bukan render. Rencana eksekusi 5 tahap disusun | ⏳ NOT STARTED pada kode — diagnosa DONE |
 | 2026-09-10 | **Aturan batas role & zona beku dikunci**: R1 (performa) berlaku semua role, R2 (UI/filter) hanya admin; zona beku 19 file + 5 region kritis. Diperiksa mekanis lewat `frozen-zone.js --role-audit` dan `--check` | LOCKED |
 | 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |
