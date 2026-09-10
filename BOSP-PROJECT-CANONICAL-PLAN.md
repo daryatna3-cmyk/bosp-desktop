@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `a092ec8` |
-| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) |
+| Latest committed HEAD | `01a04ef` |
+| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) |
 | Previous milestone | `f356b29 Add scoped admin download modes` |
 | Last update | 2026-09-10 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
@@ -455,12 +455,17 @@ Tidak ada pada STEP 0–8 setelah user acceptance final.
 - Verifikasi browser PASS: kolom kode jalur riwayat kini identik dengan kontrol jalur live.
 - `public/app.js` tidak diubah sama sekali; zona beku utuh.
 
-**Bug B — pager sekolah: ⏳ NOT STARTED (menunggu keputusan user)**
+**Bug B — pager sekolah: 🟠 SEBAGIAN SELESAI (desain Opsi B sudah dipilih user)**
 
-- Akar: server mode `single` hanya mengembalikan satu sekolah sehingga daftar sekolah di client menyusut, tombol pager kolaps jadi 1, dan satu-satunya cara berpindah sekolah tinggal mengetik nama di kolom pencarian.
-- Akar tambahan: `#page-info` dan `#pager` dipakai bersama oleh pager baris dan pager sekolah.
-- Termasuk kategori **R2 (UI/filter)** → wajib gate role admin.
-- Keputusan yang ditunggu: desain pager (A / B / C).
+Keputusan user 2026-09-10: **Opsi B**, dengan penyempurnaan — nama sekolah aktif dipindahkan ke sebelah judul tabel, dan kolom pencarian dibiarkan kosong. Mencakup tab **ARKAS, BKU, BHP, PAJAK, RO**.
+
+| Bagian | Status | Catatan |
+|---|---|---|
+| Kolom pencarian tidak lagi terisi otomatis | **DONE** (`01a04ef`) | Fungsi `renderRegionalSchoolSelectors()` tidak lagi menulis nama sekolah ke kolom pencarian; dropdown sekolah tetap disinkronkan ke NPSN aktif |
+| Nama sekolah aktif di sebelah judul tabel | **DONE** (`01a04ef`) | Contoh: `Data BKU SD NEGERI CIDANGDEUR  383 baris`, `PAJAK SD NEGERI CIDANGDEUR`. Elemen dibuat dari JS di dalam elemen judul, jadi `index.html` dan `style.css` tidak diubah dan tata letak baris judul tetap |
+| Bonus: `/api/sheet/RO` tidak lagi melewatkan daftar sekolah | **DONE** (`01a04ef`) | Jalur RO keluar lebih awal sehingga `regionalSchools`/`regionalSyncedSchools` tidak ikut terkirim; dropdown sekolah jadi tertinggal di sekolah sebelumnya. Diekstrak jadi `attachRegionalSchools()` |
+| **Fase 3** — daftar sekolah tidak menyusut (tombol pager kembali penuh) | **BELUM** | Verifikasi browser 2026-09-10 masih membaca pager BKU/BHP sebagai "1 dari 1 sekolah", jadi tombol pindah sekolah **masih kolaps**. Ini bagian inti Opsi B yang belum dikerjakan |
+| **Fase 4** — pisahkan `#page-info` dan `#pager` | **BELUM — menunggu konfirmasi** | Dua elemen ini masih dipakai bersama oleh pager baris dan pager sekolah. Perlu dipisah sebelum Tier 3, dan mengubah tampilan footer |
 
 **Bug C-b — konteks riwayat tidak bertahan setelah refresh: ⏳ NOT STARTED**
 
@@ -666,6 +671,7 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| `01a04ef` / 2026-09-10 | **Bug B sebagian (Opsi B dipilih user)**: kolom pencarian berhenti terisi otomatis; nama sekolah aktif tampil di sebelah judul tabel (`Data BKU SD NEGERI CIDANGDEUR 383 baris`) untuk ARKAS/BKU/BHP/PAJAK/RO; jalur `/api/sheet/RO` diperbaiki agar tidak melewatkan daftar sekolah (dropdown sebelumnya tertinggal). Terverifikasi browser, 0 console error, tabel/kolom/toolbar/kartu tidak berubah | 🟠 **SEBAGIAN** — Fase 3 dan Fase 4 belum |
 | `361a090` / 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |
 | 2026-09-10 | **Diagnosa performa perpindahan tab**: pengukuran read-only per tab (BKU 9.053 ms · BHP 9.041 ms · BA REKON 8.047 ms · RO 4.760 ms · REKAP SEMESTER 241 ms). Terbukti hambatan ada di **server**, bukan render. Rencana eksekusi 5 tahap disusun | ⏳ NOT STARTED pada kode — diagnosa DONE |
 | 2026-09-10 | **Aturan batas role & zona beku dikunci**: R1 (performa) berlaku semua role, R2 (UI/filter) hanya admin; zona beku 19 file + 5 region kritis. Diperiksa mekanis lewat `frozen-zone.js --role-audit` dan `--check` | LOCKED |

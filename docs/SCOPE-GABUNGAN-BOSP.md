@@ -15,7 +15,7 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | Item scope | Status | Catatan |
 |---|---|---|
 | Bug A — kolom kode jalur riwayat | **SELESAI** | Commit `ecf5888`; terverifikasi browser |
-| Bug B — pager sekolah (Fase 3–6) | **NOT STARTED** | Menunggu keputusan desain pager; kategori R2 (UI) → hanya role admin |
+| Bug B — pager sekolah (Fase 3–6) | **SEBAGIAN** | Desain **Opsi B** dipilih user. Kolom pencarian berhenti terisi otomatis + nama sekolah tampil di sebelah judul tabel (ARKAS/BKU/BHP/PAJAK/RO) + jalur RO diperbaiki → **DONE** (`01a04ef`). **Fase 3** (tombol pager masih kolaps "1 dari 1") dan **Fase 4** (pisah `#page-info`/`#pager`) **belum** |
 | Bug C-b — konteks riwayat setelah refresh | **NOT STARTED** | — |
 | Performa **Tahap A** — cache server | **TERPASANG** | `lib/regional-cache.js` + 12 titik invalidasi |
 | Performa **Tahap B** — cache & guard client | **TERPASANG** | Request per pindah tab 2 → 1 |
