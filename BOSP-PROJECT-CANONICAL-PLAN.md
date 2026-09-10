@@ -16,10 +16,10 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `2c49cf8` |
-| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) · `2b79946` (status Bug B) · `e20edb9` (pager sederhana + Fase 3/4) · `cb8f1ec` (pager semua tab + anti-flash + TTL) · `b9ae8e3` (bersih file sementara) · `cf35a3f` (progres 1% + cabang mati) · `12d860d` (tabel status scope) · `26e97a8` (hapus tombol PDF + keputusan scope) · `ef5b209` (hash) · `e566511` (kunci aturan RO, suite 37/37) · `6f4ea56` (template PAJAK user) · `c22a6f1` (buang skrip sementara) · `a487157` (hash) · `eee81a7` (unduhan Excel PAJAK — arah salah, dikoreksi) · `c6a0ffa` (buang skrip) · `2c49cf8` (unduhan Excel jadi BKU+PAJAK+BHP) |
+| Latest committed HEAD | `fe2fd3c` |
+| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) · `2b79946` (status Bug B) · `e20edb9` (pager sederhana + Fase 3/4) · `cb8f1ec` (pager semua tab + anti-flash + TTL) · `b9ae8e3` (bersih file sementara) · `cf35a3f` (progres 1% + cabang mati) · `12d860d` (tabel status scope) · `26e97a8` (hapus tombol PDF + keputusan scope) · `ef5b209` (hash) · `e566511` (kunci aturan RO, suite 37/37) · `6f4ea56` (template PAJAK user) · `c22a6f1` (buang skrip sementara) · `a487157` (hash) · `eee81a7` (unduhan Excel PAJAK — arah salah, dikoreksi) · `c6a0ffa` (buang skrip) · `2c49cf8` (unduhan Excel jadi BKU+PAJAK+BHP) · `fe2fd3c` (diagnosa “PAJAK ga kebawa”: kode benar, server perlu restart) |
 | Previous milestone | `f356b29 Add scoped admin download modes` |
-| Last update | 2026-09-10 |
+| Last update | 2026-09-11 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 | Dokumen audit (gabungan) | `docs/audit/AUDIT-GABUNGAN.md` |
 | Dokumen scope (gabungan) | `docs/SCOPE-GABUNGAN-BOSP.md` |
