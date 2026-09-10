@@ -527,6 +527,33 @@ Kind `'pajak'` tidak ada di peta itu, jadi **jatuh ke `else` terakhir = rute PDF
 
 **Verifikasi offline tanpa memakai kuota unduhan:** `scripts/test-pajak-export.js` **5/5 PASS** — berkas hasil berisi BKU+PAJAK+BHP; nilai override mendarat di sel yang tepat; kolom formula template (X..AB) **tidak** tertimpa; dan offset baris mode admin bekerja (sekolah 1 di baris asli, sekolah 2 tergeser ke baris 512). Suite penuh **38/38 PASS**.
 
+**Uji ulang dengan DATA DB ASLI (2026-09-11) — kode di disk TERBUKTI benar.**
+
+Tiga pengujian offline dijalankan dengan data Supabase sungguhan (tanpa kuota unduhan). Bukti lengkap: `docs/tests/evidence/pajak-unduh-2026-09-11/FINDINGS.md`.
+
+| Uji | Hasil |
+|---|---|
+| `engine.compute` dengan payload DB asli (SD NEGERI CIDANGDEUR, periode 2026-S1) | 383 baris BKU · 55 baris memenuhi aturan sumber PAJAK · **`overrides.PAJAK` = 880 sel** |
+| Tulis berkas template **sekolah** lalu baca ulang sel PAJAK | sheet hasil **BKU, PAJAK, BHP**; `A4=20232668` `B4=SD NEGERI CIDANGDEUR` `G4=Terima Pembelian Bahan Habis Pakai…` `H4=512500` |
+| Tulis berkas template **admin** lalu baca ulang sel PAJAK | hasil identik; sheet **BKU, PAJAK, BHP** |
+| Simulasi loop `sendAdminExport('excel')` mode KECAMATAN, 6 sekolah tersinkron | tiap sekolah mendarat di blok barisnya (blok ke-2 mulai baris **54** = 4 + offset 50); sheet hasil **BKU, PAJAK, BHP** |
+
+Snapshot PAJAK yang tersimpan di DB juga berisi jumlah sel yang sama (880), jadi tidak ada jalur cache basi yang mengosongkan PAJAK.
+
+**🐞 AKAR MASALAH KELUHAN "PAJAK nya ga kebawa": SERVER YANG JALAN LEBIH TUA DARI PERBAIKANNYA — bukan kodenya.**
+
+| Bukti | Nilai |
+|---|---|
+| `GET /healthz` port 3000 | `uptime_s = 15545` (≈ 4 jam 19 menit) |
+| → proses server mulai | **2026-09-10 21:13:24** (PID 20816) |
+| `server.js` terakhir ditulis | **2026-09-11 01:13:28** — ± 4 jam sesudah proses mulai |
+| `lib/pajak-export.js` dibuat | **2026-09-11 00:55:19** — sesudah proses mulai |
+| Commit unduhan PAJAK | `6f4ea56` 00:27 · `eee81a7` 01:01 · `2c49cf8` 01:16 — semuanya sesudah proses mulai |
+
+Node memuat berkas modul **sekali saat start**. Proses yang melayani user dijalankan sebelum `server.js` memuat `require('./lib/pajak-export')` dan sebelum template gabungan ada, sehingga **tidak ada logika PAJAK sama sekali** di proses itu — unduhan yang diuji user memang hanya BKU/BHP. Konsisten dengan gejala lain: berkas statis (`public/index.html`, `public/app.js`) selalu dibaca segar dari disk, jadi user sudah melihat kartu berlabel "Excel BKU, PAJAK & BHP" dan pager model baru, padahal server di belakangnya masih versi lama. **Tampilan depan sudah baru, mesinnya belum.**
+
+**Tindakan: restart server** (tutup jendela `start.bat` lalu jalankan lagi). Kode di disk sudah diperiksa boot bersih di port terpisah (`/healthz` OK, route `export-excel` menjawab `AUTH_REQUIRED`, bukan 404). Karena `sessions` disimpan di memori, setelah restart user perlu **login ulang sekali**; data transaksi tidak terpengaruh (sumbernya Supabase).
+
 **Temuan: PDF asli yang diupload TIDAK tersimpan permanen — unduhan PDF "utuh" masih TERHALANG.**
 
 Permintaan user: kartu PDF tetap ada, tetapi isinya harus **berkas PDF asli yang diupload akun sekolah**, bukan hasil render ulang. Setelah ditelusuri:
@@ -803,3 +830,4 @@ Next phase
 | 2026-09-10 | **Aturan izin perubahan dikunci** (§4-E): performa, kolom filter, dan tombol (ubah/tambah/hapus/terkait scope) → boleh langsung; ubah tabel, posisi card, icon, dan mapping data ke tampilan → wajib konfirmasi dulu | LOCKED |
 | 2026-09-10 | **Item C.1 (cache pembacaan template) diukur lalu direkomendasikan DIBATALKAN.** Benchmark `docs/tests/tools/bench-template.js`: parse PAJAK 85,7 ms · BA REKON 35,6 ms · RO 187,5 ms; salin hasil parse 0,2–37,2 ms. Dugaan lama di blueprint ("sisa biaya terbesar = parsing template") **terbukti salah** dan sudah dikoreksi. Penyebab sisa lambat PAJAK belum diketahui | KOREKSI — C.1 dibatalkan |
 | 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |
+| 2026-09-11 | **Keluhan "PAJAK nya ga kebawa" ditelusuri sampai akar — kodenya BENAR, servernya yang belum di-restart.** Tiga pengujian offline dengan **data DB asli** (tanpa kuota unduhan): `engine.compute` menghasilkan **880 sel PAJAK** untuk SD NEGERI CIDANGDEUR (383 baris BKU, 55 baris sumber); tulis-ulang ke template **sekolah** dan **admin** sama-sama menghasilkan sheet **BKU, PAJAK, BHP** dengan `A4/B4/G4/H4` terisi; simulasi loop `sendAdminExport('excel')` mode KECAMATAN (6 sekolah tersinkron) menaruh tiap sekolah di blok barisnya (blok ke-2 mulai baris 54). Snapshot PAJAK di DB juga berisi 880 sel — tidak ada cache basi. **Akar keluhan:** proses di port 3000 (`uptime_s=15545`) mulai **2026-09-10 21:13:24**, sedangkan `server.js` terakhir ditulis **2026-09-11 01:13:28** dan `lib/pajak-export.js` dibuat 00:55 — Node memuat modul hanya saat start, jadi proses itu tidak punya logika PAJAK sama sekali. Berkas statis dibaca segar dari disk, sehingga kartu sudah berlabel baru padahal mesinnya lama. Bukti: `docs/tests/evidence/pajak-unduh-2026-09-11/FINDINGS.md` | ✅ **DIAGNOSA DONE** — kode sudah diverifikasi; butuh **restart server** (login ulang sekali karena sesi disimpan di memori) |
