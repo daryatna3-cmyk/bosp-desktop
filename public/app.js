@@ -1427,8 +1427,9 @@
           if (select) select.classList.remove('hidden');
           // Riwayat yang baru dipilih sudah berisi payload lengkap BKU/BHP.
           // Render langsung agar tidak tertimpa request periode aktif yang berbeda.
-          if (state.historyGroupId && state.historyGroupPayload) loadRegionalEditorDataset(mod);
-          else loadRegionalEditorDataset(mod);
+        // Dulu ada cabang if/else yang dua-duanya memanggil hal yang sama — sudah
+        // dirapikan supaya tidak menyesatkan.
+        loadRegionalEditorDataset(mod);
         } else {
         const select = $('#editor-regional-school-select');
         if (select) select.classList.add('hidden');
@@ -2287,12 +2288,19 @@
     const stagedDuration = String(url || '').includes('export-full') ? 60000 : 0;
     const stagedStartedAt = Date.now();
     let stagedProgress = 0;
-    const stagedSteps = [5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95];
+    // Tahapan progres: 1% demi 1% (1, 2, 3, ... 100). Sebelumnya melompat
+    // 5, 10, 20, 30, ... 95 sehingga angka persentase tidak seimbang dengan panjang
+    // bar. Lebar bar diisi `percent + '%'`, jadi satu langkah kini tepat 1% lebar.
+    const stagedSteps = Array.from({ length: 100 }, (_, index) => index + 1);
+    // Jeda per langkah dihitung dari durasi yang diharapkan supaya 100 langkah pas
+    // dengan durasinya (ekspor penuh 60 detik -> 600 ms per langkah).
+    const stagedStepMs = stagedDuration ? Math.round(stagedDuration / 100) : 1000;
     const stagedTimer = setInterval(() => {
-      if (stagedProgress >= 95) return;
-      stagedProgress = stagedSteps.find(step => step > stagedProgress) || 95;
+      // 100% hanya muncul saat unduhan benar-benar selesai, bukan dari timer ini.
+      if (stagedProgress >= 99) return;
+      stagedProgress = stagedSteps.find(step => step > stagedProgress) || 99;
       updateDownloadProgress(stagedProgress, 100);
-    }, stagedDuration ? 6000 : 1000);
+    }, stagedStepMs);
     let res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });

@@ -53,7 +53,13 @@ const FROZEN_FILES = [
 const FROZEN_REGIONS = [
   { path: 'public/app.js', from: 564, to: 616, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)' },
   { path: 'public/app.js', from: 1859, to: 1880, label: 'render sel tabel (cell renderer)' },
-  { path: 'public/app.js', from: 2104, to: 2321, label: 'jalur download/export sisi client' },
+  // Jalur download/export sisi client dipecah menjadi tiga wilayah supaya blok
+  // TAHAPAN PROGRES (indikator UI yang boleh disetel) tidak ikut beku, sementara
+  // bagian yang menentukan HASIL unduhan tetap terkunci.
+  // Blok tahapan progres sengaja TIDAK dibekukan: rentang 2291-2303 pada app.js.
+  { path: 'public/app.js', from: 2259, to: 2290, label: 'payload export + header download (isi yang dikirim)' },
+  { path: 'public/app.js', from: 2304, to: 2345, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)' },
+  { path: 'public/app.js', from: 2393, to: 2413, label: 'updateDownloadProgress: persentase ke lebar bar' },
   { path: 'server.js', from: 2249, to: 2295, label: 'export routes akun sekolah' },
   { path: 'server.js', from: 2972, to: 3064, label: 'export routes admin + /api/export-full' }
 ];
