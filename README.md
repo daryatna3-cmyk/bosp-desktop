@@ -31,7 +31,38 @@ Yang belum final untuk production:
 - Backup otomatis dan restore test.
 - Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
 
+### Update terakhir (2026-09-10)
+
+- **Bug kolom kode jalur riwayat: diperbaiki & terverifikasi browser.** Sebelumnya kolom `KODE KEGIATAN`, `KODE REKENING`, `NOMOR BUKTI`, `ID BARANG`, `HARGA SATUAN`, dan `KdJns` tampil kosong pada jalur riwayat walau API-nya terisi. Kini nilainya identik dengan jalur live (BHP 243/243; BKU 303/306/304 dari 383). Perbaikannya murni di server melalui normalizer tunggal `lib/transaction-rows.js` — **`public/app.js` tidak diubah sama sekali.**
+- **Pager sekolah (Bug B) belum diperbaiki.** Tombol perpindahan sekolah kolaps jadi 1 dan kolom pencarian terisi otomatis, sehingga berpindah sekolah terasa harus mengetik manual. Termasuk kategori **R2 (UI)** → hanya role admin, menunggu keputusan desain.
+- **Performa perpindahan tab: sudah didiagnosa, belum dikerjakan.** Tab BKU/BHP saat ini ±9 detik. Hambatannya di **server**, bukan render. Rencana perbaikan 5 tahap ada di dokumen scope.
+
 Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana kerja tahap berikutnya.
+
+## Dokumen project
+
+Hanya ada **empat** tempat dokumen yang perlu dibuka. Jangan membuat dokumen audit atau scope baru yang terpisah.
+
+| Dokumen | Isi |
+|---|---|
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | **Single source of truth.** Roadmap, status per tahap, current phase, lock history, evidence register, aturan dokumentasi, changelog. |
+| `docs/SCOPE-GABUNGAN-BOSP.md` | Seluruh dokumen scope jadi satu: konsep & arsitektur + perbaikan/performa/pager. |
+| `docs/audit/AUDIT-GABUNGAN.md` | Seluruh riwayat audit jadi satu (kronologis, isi apa adanya). |
+| `docs/README.md` | Peta isi folder `docs/`. |
+
+### Aturan dokumentasi yang mengikat
+
+1. **Blueprint wajib diperbarui setiap ada perubahan yang sudah dikerjakan** — pada commit yang sama, bukan menyusul.
+2. **Status wajib eksplisit** dan hanya memakai nilai dari Status legend blueprint (§0): `LOCKED`, `DONE 100%`, `IN PROGRESS`, `PENDING VERIFICATION`, `NOT STARTED`, `BLOCKED`. Dilarang menulis status samar seperti "sudah diperbaiki".
+3. **Audit baru ditambahkan ke `docs/audit/AUDIT-GABUNGAN.md`**; scope baru ditambahkan ke `docs/SCOPE-GABUNGAN-BOSP.md`.
+4. Sebelum commit perubahan pada `server.js` atau `public/app.js`, jalankan `frozen-zone.js --check` dan `--role-audit`.
+
+### Batas role untuk perubahan (LOCKED 2026-09-10)
+
+| Kategori | Berlaku untuk | Cakupan |
+|---|---|---|
+| **R1 — Performa perpindahan tab** | **SEMUA role** (sekolah + admin) | Cache query server, cache hasil di client, hapus request ganda, guard klik, cache parse template, render bertahap |
+| **R2 — UI atau filter** | **HANYA role admin** | Pager sekolah, footer pager, kolom pencarian/pemilih sekolah, elemen kontrol sekolah |
 
 ## Cara menjalankan
 
@@ -127,7 +158,7 @@ Daftar Sekolah + Kode Rekening
   → BHP
 ```
 
-Workbook memakai banyak formula `SUMIFS`, `VLOOKUP`, referensi antar-sheet, subtotal, dan formula sisa pajak/saldo. Laporan perbandingan dengan aplikasi ada di `docs/audit/AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md`.
+Workbook memakai banyak formula `SUMIFS`, `VLOOKUP`, referensi antar-sheet, subtotal, dan formula sisa pajak/saldo. Laporan perbandingan dengan aplikasi ada di `docs/audit/AUDIT-GABUNGAN.md` (bagian `AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md`).
 
 ## Rencana pengembangan
 
@@ -186,10 +217,8 @@ Skin global direncanakan CSS-only dan tidak boleh mengubah data, API, parser, st
 | POST | `/api/export-excel` | Export Excel |
 | POST | `/api/export-pdf` | Export PDF |
 | POST | `/api/export-full` | Export template lengkap akun sekolah/Super Admin (jalur lama) |
-| GET | `/api/admin/export-options` | Pilihan mode/cakupan download admin |
-| POST | `/api/admin/export-excel` | Export Excel admin berscope |
-| POST | `/api/admin/export-pdf` | Export PDF admin berscope |
-| POST | `/api/admin/export-full` | Export template lengkap admin berbasis workbook referensi 11 sheet |
+| GET | `/api/dataset-history/group/:groupId` | Isi satu grup dataset riwayat (folder Riwayat Data admin) |
+| GET | `/api/admin/region/editor-dataset` | Dataset editor/viewer regional per sekolah atau agregat |
 | GET | `/api/review-pdf` | Pratinjau PDF sumber (upload sesi atau file project) — dipakai tombol Review PDF |
 
 ## Catatan antarmuka (2026-09-07)
@@ -201,15 +230,34 @@ Skin global direncanakan CSS-only dan tidak boleh mengubah data, API, parser, st
 
 ## Test dasar
 
+Syntax check:
+
 ```powershell
 node --check server.js
 node --check public/app.js
 node --check lib/supabase.js
-node scripts/verify-authorization.js
-node scripts/test-regional-scope.js
-node scripts/test-isolation.js
-node scripts/verify-pajak-original.js
+node --check lib/transaction-rows.js
 ```
+
+Seluruh suite (36 script di `scripts/test-*.js`) — status per 2026-09-10: **35 PASS, 1 FAIL**.
+
+```powershell
+Get-ChildItem scripts -Filter "test-*.js" | ForEach-Object { node $_.FullName }
+```
+
+Satu yang gagal, `test-stage1-ro-aggregate-contract`, sudah gagal **sebelum** pekerjaan 2026-09-10 dan dicatat sebagai backlog: test itu menuntut perilaku lama (RO wajib pilih sekolah) yang sudah tidak berlaku. Lihat blueprint §8.
+
+### Penjaga zona beku & batas role
+
+Wajib dijalankan sebelum commit perubahan pada `server.js` atau `public/app.js`:
+
+```powershell
+node docs/tests/tools/frozen-zone.js --check        # zona beku harus utuh
+node docs/tests/tools/frozen-zone.js --role-audit   # tidak ada UI/filter tanpa gate admin
+node docs/tests/tools/frozen-zone.js --school-guard # daftar hunk untuk review manual
+```
+
+Zona beku mencakup 19 file + 5 region kritis: definisi kolom tabel, fungsi render sel, dan seluruh jalur download/export. Baseline hash ada di `docs/tests/tools/frozen-zone-baseline.json`. Untuk merekam ulang baseline setelah perubahan yang disengaja: `--init`.
 
 E2E authenticated memerlukan credential uji melalui environment variable, bukan source code:
 

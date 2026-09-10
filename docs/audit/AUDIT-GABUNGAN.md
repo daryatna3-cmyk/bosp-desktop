@@ -1,0 +1,3752 @@
+# AUDIT GABUNGAN — BOSP PDF Mapper
+
+**Satu dokumen audit untuk seluruh riwayat pemeriksaan project.**
+
+Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi setiap audit dimuat **apa adanya** (tidak diringkas) agar tidak ada temuan yang hilang; hanya judulnya diturunkan satu tingkat supaya hierarki tetap rapi.
+
+> Sumber tunggal untuk riwayat audit. Audit baru ditambahkan sebagai bagian baru di dokumen ini, bukan sebagai file terpisah. Status terbaru per temuan ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+
+---
+
+## Daftar isi
+
+| Urutan | Audit | Fokus |
+|---|---|---|
+| 1 | `AUDIT-SINKRON-2026-09-01.md` | Sinkronisasi dokumen vs project |
+| 2 | `AUDIT-JALUR-PERIODE-ADMIN-2026-09-01.md` | Jalur periode admin |
+| 3 | `WEB-AUDIT-2026-09-01.md` | Audit web |
+| 4 | `WEB-AUDIT-SEKOLAH-2026-09-01.md` | Audit web akun sekolah |
+| 5 | `AUDIT-E2E-ROLE-HANDOVER-2026-09-02.md` | E2E & handover lintas role |
+| 6 | `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md` | Riwayat chat vs project |
+| 7 | `AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md` | Blueprint vs project |
+| 8 | `AUDIT-RIWAYAT-CHAT-VS-PROJECT-2026-09-04.md` | Riwayat chat vs project |
+| 9 | `AUDIT-DARK-THEME-VS-REFERENCE-2026-09-05.md` | Tema gelap vs referensi |
+| 10 | `AUDIT-WEB-STEP7-8-2026-09-06.md` | Web STEP 7–8 |
+| 11 | `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md` | Riwayat chat vs project |
+| 12 | `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` | Review PDF & cetak |
+| 13 | `AUDIT-ADMIN-DOWNLOAD-2026-09-08.md` | Admin download |
+| 14 | `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-10.md` | **Bug riwayat BHP/BKU + verifikasi browser** |
+| 15 | `AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md` | Workbook vs admin kecamatan |
+| 16 | `AUDIT-MULTI-FILE-PDF-SEBELUM-IMPLEMENTASI.md` | Multi-file PDF |
+| 17 | `LAPORAN-BANDING-BARIS-BKU-BHP-2026-08-26.md` | Banding baris BKU/BHP |
+| 18 | `findings-role-switch-audit.md` | Perpindahan role |
+| 19 | `audit_kec_notes.md` | Catatan admin kecamatan |
+| 20 | `audit_superadmin_notes.md` | Catatan super admin |
+| 21 | `audit_report.md` | Laporan audit |
+| 22 | `audit_rolling_findings.md` | Temuan bergulir |
+| 23 | `_progress.md` | Catatan progres |
+| 24 | `_sa_rolling.md` | Catatan bergulir super admin |
+| 25 | `_sub_darktheme_findings.md` | Temuan tema gelap |
+| 26 | `bug_repro_findings.md` (root) | Reproduksi bug riwayat |
+| 27 | `bosp-verifikasi-findings.md` (root) | Verifikasi kertas kerja BOSP |
+
+**Status temuan terbaru (2026-09-10) ada di bagian 14.**
+
+---
+
+# Bagian I — Seluruh riwayat audit
+
+Diurutkan kronologis.
+
+## docs/audit/AUDIT-SINKRON-2026-09-01.md
+
+> Sumber: `docs/audit/AUDIT-SINKRON-2026-09-01.md` · 9932 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Sinkronisasi Project — BOSP PDF Mapper
+
+Tanggal audit: 2026-09-01
+Workspace: `D:\tes`
+Mode: **read-only** — tidak ada perubahan source, database, deployment, atau data.
+
+---
+
+### 1. Ringkasan eksekutif
+
+**Kesimpulan: project sehat dan klaim dokumen status terverifikasi benar.** Semua test lokal yang diklaim PASS di `PROJECT-STATUS-AKTUAL.md` dan `STATUS-COMPARE-2026-09-01.md` **berhasil dijalankan ulang dan lulus semua** pada HEAD aktual. Supabase live terverifikasi (1.058 sekolah, sesuai klaim). Tidak ada modifikasi file tracked (working tree CLEAN).
+
+Yang ditemukan bukan kerusakan kode, melainkan **drift dokumentasi/versi** (HEAD dokumen tertinggal, dokumen audit terbaru belum di-commit, `.env.example` tidak lengkap) dan **beberapa temuan fungsional terbuka** yang sudah terdokumentasi di WEB-AUDIT namun belum diselesaikan (inkonsistensi REKAP SEMESTER antar-role, teks tahun BA REKON, nomor SPTJM kosong).
+
+---
+
+### 2. Verifikasi klaim dokumen vs kondisi nyata
+
+#### 2.1 Git
+
+| Item | Klaim dokumen | Kondisi aktual | Status |
+|---|---|---|---|
+| Branch | master | master | OK |
+| HEAD | `ecc45ff` (PROJECT-STATUS-AKTUAL, STATUS-COMPARE) | **`78e8082` docs: align project status with latest E2E gates** | DRIFT 1 commit |
+| Working tree tracked | CLEAN | CLEAN (tidak ada modified tracked) | OK |
+| `HANDOVER.md` | HEAD `e902746`, tgl 2026-08-30 | ketinggalan 3 commit | DRIFT (sudah dicatat historis di STATUS-COMPARE) |
+
+#### 2.2 Test lokal — semua dijalankan ulang pada audit ini
+
+| Test | Hasil |
+|---|---|
+| `node --check` server.js / lib/supabase.js / public/app.js / lib/engine.js / lib/parser.js | PASS |
+| `verify-authorization` | PASS (13 routes, 8 helpers, failures []) |
+| `test-regional-scope` | SEMUA PASS (8 kasus) |
+| `test-isolation` | SEMUA PASS (15 kasus) |
+| `test-sync-period-gate` | PASS |
+| `test-phase3a-model` | PASS |
+| `test-phase3b-sql-contract` | PASS |
+| `test-transaction-adapter` | PASS |
+| `test-regional-upload-contract` | PASS |
+| `verify-regional-empty-state` | SEMUA PASS (11 kasus) |
+| `verify-pajak-original` | SEMUA PASS (5 kasus) |
+| `verify-supabase` (live probe) | PASS — schoolCount **1058** |
+| `test-golden` | PASS — 52 cells + 12 info fields |
+| `test-db-first-loader` / `test-db-first-contract` | PASS |
+| `test-history-folder-contract` | PASS |
+| `test-school-hydration-contract` | PASS |
+| `test-audit-log-contract` | PASS |
+| `test-backup-restore-contract` | PASS |
+| `test-security-hardening-contract` | PASS |
+| `test-deployment-contract` | PASS |
+| `test-lifetime-quota` | PASS |
+| `test-period-resolver` | PASS |
+| `test-bank-recap-propagation` | PASS |
+
+**Kesimpulan: seluruh klaim "local PASS" di dokumen terverifikasi benar.**
+
+#### 2.3 File yang dirujuk dokumen
+
+Semua file yang disebut di `README.md`, `PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, dan `DEPLOYMENT-CHECKLIST.md` **ada**:
+
+- `lib/` — engine.js, parser.js, supabase.js, transaction-dataset-contract.js, lifetime-quota-contract.js, sync-period-gate.js, regional-upload-contract.js, exporter.js, xlsx-ops.js
+- `scripts/` — seluruh 46 script (termasuk test-phase3a-model, test-transaction-adapter, test-period-resolver, test-golden, backup-restore, deployment-check, dll.)
+- `supabase/` — phase3a-period-dataset.sql, phase3b-rpc-fix.sql, phase4-admin-active-period.sql, phase4-workflow-forwarded.sql, phase5-arkas-dataset.sql, lifetime-quota.sql, schema.sql, dll.
+- `public/` — app.js, periode-resolver.js, index.html
+- `docs/tests/golden/` — fixtures/bosp-2026-sample.json, expected/bosp-2026-sample.json
+- Route API di tabel README — semua ada di `server.js`
+
+#### 2.4 Status perbaikan bug blank-screen (`REPORT-CEK-BLANK-SCREEN.md`)
+
+| Cacat | Status di kode sekarang |
+|---|---|
+| A — viewCache tidak dikunci per sheet | **FIXED** — `state.viewCache = { sheet, data }` + cek `viewCache.sheet === mod.sheet` (app.js:1623, 1722) |
+| B — jalur pencarian tidak dilindungi try/catch | **FIXED** — render cache dibungkus try/catch (app.js:1624–1629) |
+| B (residual) — `row.cells.find` tanpa `|| []` | **MASIH ADA** di app.js:1909 (cabang REKAP BELANJA, school viewer); `renderSheetView` juga masih mengosongkan container di awal (1777). Saat ini termitigasi oleh try/catch caller → tidak blank permanen, tapi pola berisiko tetap ada |
+| C — dead code `requestedSheet` | **FIXED** — sudah dihapus |
+
+---
+
+### 3. Temuan sinkronisasi (drift & kebersihan)
+
+#### Dokumen & Git
+
+| # | Severity | Temuan |
+|---|---|---|
+| T1 | MEDIUM | **3 dokumen audit terbaru belum di-commit**: `STATUS-COMPARE-2026-09-01.md`, `WEB-AUDIT-2026-09-01.md`, `WEB-AUDIT-SEKOLAH-2026-09-01.md` (untracked). Ini dokumen status paling baru — rawan hilang. |
+| T2 | LOW | Header `HEAD` di `PROJECT-STATUS-AKTUAL.md` dan `STATUS-COMPARE` menulis `ecc45ff`, padahal HEAD aktual `78e8082` (commit docs itu sendiri tidak direferensikan). |
+| T3 | LOW | `HANDOVER.md` masih bertanggal 2026-08-30 dengan HEAD `e902746` — ketinggalan 3 commit. (Sudah ditandai historis di STATUS-COMPARE, belum diperbarui.) |
+| T4 | LOW | `start - Pintasan.lnk` (shortcut Windows) ter-track di git — seharusnya tidak masuk repo. |
+| T5 | LOW | File debug `_subagent_*.js/json` di root tidak di-commit dan tidak di-ignore — artefak kerja sementara. |
+| T6 | LOW | `backup/` (dump SQL 2026-08-23) untracked — putuskan commit atau ignore (periksa apakah dump mengandung secret). |
+
+#### Konfigurasi
+
+| # | Severity | Temuan |
+|---|---|---|
+| T7 | MEDIUM | **`.env.example` tidak lengkap** — tidak memuat `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` yang ada di `.env`. Fresh setup mengikuti contoh akan gagal connect Supabase. |
+
+#### Fungsional (sudah terdokumentasi di WEB-AUDIT, belum diselesaikan)
+
+| # | Severity | Temuan |
+|---|---|---|
+| T8 | HIGH (sebelum lanjut) | **REKAP SEMESTER inkonsisten antar-role**: group yang sama (SD NEGERI SIDAMEKAR, Semester I 2026) tampil `SELISIH`/Bank 0 di akun Admin Kecamatan, tapi `VALID`/Bank 6.903.636 di akun sekolah. Sumber perbedaan belum ditelusuri (jalur payload regional vs metadata `rekap_edits`). |
+| T9 | MEDIUM | BA REKON: teks menyebut "Tahun Anggaran 2025" pada dokumen header 2026; rincian `Kas Tunai 0 / Bank 0` padahal sisa 6.903.636. |
+| T10 | MEDIUM | SPTJM: nomor surat kosong. |
+| T11 | LOW | Pola berisiko `row.cells.find` tanpa `|| []` di app.js:1909 (residual laporan blank-screen). |
+
+---
+
+### 4. Tahapan berikutnya yang direkomendasikan
+
+Urutan berdasarkan dampak: bereskan sinkronisasi dokumen/konfigurasi → tutup temuan fungsional → lanjut gate produksi sesuai roadmap resmi.
+
+#### Tahap A — Sinkronkan dokumen & konfigurasi (cepat, aman)
+1. Commit 3 dokumen audit terbaru (STATUS-COMPARE, WEB-AUDIT ×2) + laporan audit ini.
+2. Perbarui header HEAD → `78e8082` di `PROJECT-STATUS-AKTUAL.md`.
+3. Perbarui `HANDOVER.md` ke HEAD dan tanggal terbaru.
+4. Lengkapi `.env.example` dengan 3 key `SUPABASE_*` (tanpa nilai asli).
+5. Bersihkan: hapus `start - Pintasan.lnk` dari git, putuskan nasib `_subagent_*` (hapus/ignore) dan `backup/` (commit/ignore).
+
+#### Tahap B — Tutup temuan fungsional (sebelum kerja fitur baru)
+6. **T8 — tidak diubah:** user mengonfirmasi perbandingan sebelumnya memakai data sinkron lama, sehingga perbedaan antar-role bukan bukti bug pada dataset terbaru. Formula regional tetap dipertahankan.
+7. **T9 — DITUTUP sebagian:** tahun/triwulan/semester BA REKON, LAM BA REKON, dan SPTJM sekarang mengikuti seluruh tanggal transaksi BKU+BHP; nama bulan BA/SPTJM juga diperbaiki. Mapping Kas Tunai/Bank tetap tidak diubah.
+8. **T10 — DISESUAIKAN:** akun sekolah mengedit langsung area kuning pada baris `SPTJM!A2`; nilai disimpan sebagai `metadata.document_edits` dan dipakai engine saat render/export. Tidak ada kotak input Nomor Surat terpisah.
+9. **T11 — DITUTUP:** semua akses target `row.cells.find(...)` diubah ke `(row.cells || []).find(...)`.
+
+#### Tahap C — Lanjutkan gate produksi (roadmap resmi PROJECT-STATUS-AKTUAL)
+10. Backup live + restore drill ke staging terpisah.
+11. RLS/policy Supabase + uji akses silang + brute-force/rate-limit.
+12. Session persistence lintas restart server.
+13. Verifikasi ARKAS persistence live (`supabase/phase5-arkas-dataset.sql`).
+14. Staging → soft launch → deployment production (per `DEPLOYMENT-CHECKLIST.md`).
+
+#### Yang TIDAK perlu dilakukan
+- Tidak perlu menjalankan ulang migration periode/workflow yang sudah live.
+- Tidak perlu membuat ulang authorization regional, history grouping, atau golden test.
+- Tidak perlu menyentuh folder `_private` dan data produksi.
+- Jangan menyamakan `local PASS` dengan `live E2E PASS` tanpa bukti baru.
+
+---
+
+### Update 2026-09-01 — Tahap A (Sinkronisasi cepat) DILAKSANAKAN
+
+Temuan berikut ditutup pada commit sinkronisasi dokumen ini (lihat `git log`):
+
+| Temuan | Aksi |
+|---|---|
+| T1 (dokumen audit belum di-commit) | DITUTUP — STATUS-COMPARE + WEB-AUDIT ×2 + laporan ini di-commit |
+| T2 (HEAD dokumen `ecc45ff`) | DITUTUP — PROJECT-STATUS-AKTUAL & STATUS-COMPARE update ke `78e8082` |
+| T3 (HANDOVER tertinggal) | DITUTUP — HANDOVER update tanggal, HEAD, dan baseline test |
+| T7 (`.env.example` kurang key Supabase) | DITUTUP — ditambah SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY (kosong) |
+| T4 (shortcut `.lnk`) | DITUTUP — untrack dari git + file dihapus via Recycle Bin |
+| T5 (`_subagent_*`) | DITUTUP — 7 file artefak dihapus via Recycle Bin; pola `/_subagent_*` ditambah ke `.gitignore` |
+| T6 (`backup/`) | DITUTUP — `/backup/` ditambah ke `.gitignore` (file backup tetap di disk) |
+
+Status setelah Tahap B: T8 dinyatakan aman/tidak diubah berdasarkan klarifikasi user; T9–T11 ditutup pada perubahan kode Tahap B. Sisa file untracked yang dibiarkan: workbook referensi, folder `Contoh File Pdf/`, dan PDF sample baru — artefak data, bukan source.
+
+---
+
+*Lampiran: seluruh hasil test batch tersimpan pada log audit percakapan 2026-09-01.*
+
+---
+
+## docs/audit/AUDIT-JALUR-PERIODE-ADMIN-2026-09-01.md
+
+> Sumber: `docs/audit/AUDIT-JALUR-PERIODE-ADMIN-2026-09-01.md` · 4921 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Jalur Periode Admin → Teks Merah Dokumen
+
+Tanggal: 2026-09-01
+Mode: read-only — tidak ada perubahan kode.
+
+### Kesimpulan
+
+**Bisa disambungkan, tetapi jalurnya saat ini baru lengkap untuk Semester/Tahun.**
+
+Jalur periode Admin Kecamatan/Kabupaten sudah tersedia dan dipakai untuk memilih dataset sekolah. Namun objek periode admin saat ini menyimpan:
+
+- `tahun_anggaran`
+- `semester`
+- `nama_periode`
+
+Belum ada field `triwulan` pada periode admin. Karena itu, satu periode admin `Semester I` dapat mencakup Triwulan I dan Triwulan II; sistem tidak bisa menentukan satu triwulan BA/LAM secara langsung hanya dari setting semester admin.
+
+### Jalur yang sudah ada
+
+1. Admin memilih periode melalui:
+   - `POST /api/admin/active-period`
+2. Setting disimpan di:
+   - `admin_period_settings`
+   - referensi ke `bosp_periods`
+3. Akun sekolah mengambil periode aktif melalui:
+   - `activePeriodForSchool(school)`
+   - prioritas Admin Kecamatan;
+   - fallback Admin Kabupaten.
+4. Payload sekolah dimuat berdasarkan `periode.id` melalui:
+   - `loadSchoolDbPayload()`
+   - `getSchoolTransactionPayload()`
+5. Renderer tiga dokumen memakai payload tersebut melalui:
+   - `/api/sheet/BA%20REKON`
+   - `/api/sheet/LAM%20BA%20REKON`
+   - `/api/sheet/SPTJM`
+   - `computeEngine()`
+
+### Batasan yang ditemukan
+
+#### 1. Semester/Tahun
+Bisa langsung dihubungkan ke setting admin karena `bosp_periods` sudah memiliki tahun dan semester.
+
+#### 2. Triwulan
+Belum bisa diambil secara langsung dari setting admin karena tidak ada field triwulan. Untuk BA REKON dan LAM BA REKON, triwulan harus tetap ditentukan dari tanggal BKU atau admin perlu memiliki pilihan triwulan tambahan.
+
+#### 3. Cache sesi sekolah
+Pada `/api/sheet/:name`, payload sesi sekolah yang sudah tersimpan diprioritaskan sebelum fallback ke database. Jadi setelah admin mengganti periode, sesi sekolah yang masih aktif dapat menampilkan payload periode sebelumnya sampai payload sesi dimuat ulang.
+
+### Scope perubahan yang diperlukan nanti
+
+Jika diteruskan, perubahan harus dibatasi hanya pada:
+
+- renderer teks merah BA REKON;
+- renderer teks merah LAM BA REKON;
+- renderer teks merah SPTJM;
+- pemilihan payload periode aktif untuk tiga tab tersebut.
+
+Tidak perlu mengubah:
+
+- nominal;
+- Tahap I/Tahap II;
+- BHP;
+- BKU;
+- PAJAK;
+- RO;
+- REKAP;
+- tab atau formula lain.
+
+### Rekomendasi teknis
+
+Ada dua pilihan yang valid:
+
+#### Pilihan A — tanpa perubahan database
+- Semester/Tahun dokumen mengikuti periode admin.
+- Triwulan BA/LAM tetap diambil dari tanggal BKU pada payload periode admin.
+- Saat admin mengganti periode, tiga dokumen memuat ulang payload periode aktif dan tidak memakai cache sesi lama.
+
+#### Pilihan B — periode admin ditambah Triwulan
+Tambahkan field/setting triwulan pada periode admin jika Admin Kecamatan/Kabupaten memang harus menentukan Triwulan secara eksplisit. Ini membutuhkan perubahan schema dan UI admin.
+
+### Implementasi setelah audit
+
+Implementasi dilakukan pada commit `83ac286`:
+
+- Kontrol select periode admin diganti icon `sample/ref/Icon Top Bar/PERIODE.png`.
+- Icon membuka popup kalender dengan tanggal mulai dan tanggal akhir.
+- Endpoint `/api/admin/active-period` menerima rentang tanggal dan membuat/menggunakan periode Tahun + Semester yang sesuai.
+- Rentang tanggal disimpan pada `admin_period_settings.tanggal_mulai` dan `tanggal_akhir`.
+- BA REKON, LAM BA REKON, dan SPTJM menerima `adminPeriod` terbaru.
+- Cache sesi lama tidak mengalahkan `adminPeriod` terbaru untuk tiga tab tersebut.
+- Fungsi periode admin lama tetap dipertahankan untuk pemilihan dataset BKU/BHP, sinkronisasi, validasi regional, riwayat, dan ARKAS.
+- Kalender baru hanya menambahkan penentuan rentang tanggal aktual.
+- Rentang admin hanya memengaruhi teks merah dokumen; nominal, Tahap I/II, BHP, dan tab lain tidak diubah.
+- Popup kalender disempurnakan menjadi layout 3D dua panel sesuai referensi visual: card form kiri, kalender mengambang kanan, tombol timbul, shadow berlapis, hari/rentang terpilih.
+
+#### Catatan kompatibilitas sebelum migration
+
+Pada uji live sebelum migration dijalankan, REST API mengembalikan error `42703` karena kolom `admin_period_settings.tanggal_mulai` belum ada. Ini menyebabkan semua tab admin gagal dimuat, bukan hanya kalender.
+
+Perbaikan emergency sudah dibuat pada commit `44e16a9`:
+
+- pembacaan periode aktif fallback ke schema lama jika kolom tanggal belum ada;
+- penyimpanan periode fallback ke schema lama jika kolom tanggal belum ada;
+- data periode lama tetap bisa dimuat;
+- setelah migration dijalankan, kolom tanggal akan dipakai penuh.
+
+Test lokal setelah perbaikan: PASS.
+
+#### Prasyarat deployment
+
+Jalankan migration `supabase/phase4-admin-active-period.sql` pada Supabase live/staging untuk mengaktifkan persistence rentang tanggal penuh. Sebelum migration, aplikasi tetap kompatibel tetapi rentang tanggal hanya hidup pada response/session saat ini dan belum persisten penuh di kolom tanggal.
+
+---
+
+## docs/audit/WEB-AUDIT-2026-09-01.md
+
+> Sumber: `docs/audit/WEB-AUDIT-2026-09-01.md` · 4877 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Web Audit — Akun Admin Kecamatan
+
+Tanggal audit: 2026-09-01  
+Mode: read-only melalui browser user  
+Tidak dilakukan: upload, sinkronisasi, delete, forward, validate, submit, ganti akun, atau perubahan setting.
+
+### Status eksekusi
+
+- Built-in browser Accio: BLOCKED karena dinonaktifkan di pengaturan.
+- Fallback browser user/Chrome: berhasil.
+- Tab yang tersedia: satu tab aplikasi lokal.
+- Akun yang berhasil diaudit: **ADMIN KECAMATAN — Purwadadi**.
+- Akun sekolah dan Admin Kabupaten/Super Admin: belum tersedia dalam tab/session ini.
+
+### Identitas dan koneksi
+
+| Pemeriksaan | Hasil | Status |
+|---|---|---|
+| URL | `http://localhost:3000/` | PASS |
+| Dokumen utama | HTTP 200 | PASS |
+| `/api/auth/me` | HTTP 200 | PASS |
+| `/api/admin/periods` | HTTP 200 | PASS |
+| `/api/dataset-history` | HTTP 200 | PASS |
+| Detail grouped history | HTTP 200 | PASS |
+| `/api/auth/google-status` | HTTP 200 | PASS |
+| `/api/admin/region/editor-schools` | HTTP 200 | PASS |
+| `/api/settings` | HTTP 403 karena guard role | CATATAN, bukan error halaman |
+| Console JS | Tidak ada error | PASS |
+| Request 400/500 | Tidak ditemukan | PASS |
+| Role | ADMIN KECAMATAN — Purwadadi, Subang, Jawa Barat | PASS |
+| Periode aktif | Semester I 2026 | PASS |
+
+### Folder grouped history
+
+Data yang terlihat:
+
+```text
+ARKAS 2026
+SD NEGERI SIDAMEKAR
+SYNCED
+Sinkron: 31/8/2026, 20.27.32
+Terkunci alur
+
+SD NEGERI SIDAMEKAR
+Semester I 2026
+BHP + BKU
+VERIFIED
+Sinkron: 27/8/2026, 15.27.34
+Terkunci alur
+```
+
+Klik group Semester I 2026 berhasil membuka data. Tidak muncul lagi notifikasi endpoint khusus sekolah.
+
+### Hasil modul read-only
+
+| Modul | Status | Bukti utama |
+|---|---|---|
+| BKU | PASS | 436 baris; saldo 6.903.636; penerimaan 69.825.000 |
+| BHP | PASS | 136 baris; realisasi total 23.408.000 |
+| PAJAK | PASS | Sekitar 227 baris render; kolom pajak dan NTPN/NTB tampil |
+| RO | PASS | Tabel rincian objek belanja tampil; pendapatan 69.825.000 |
+| REKAP SEMESTER | PASS dengan temuan | Salur 69.825.000; belanja 38.304.364 + 9.400.000 + 15.217.000; sisa 6.903.636; keterangan `SELISIH` |
+| REKAP BELANJA | PASS | Total belanja 62.921.364; saldo 6.903.636 |
+| BA REKON | PASS dengan temuan | Pendapatan 69.825.000; pengeluaran 62.921.364; sisa 6.903.636 |
+| LAM BA REKON | PASS | Pendapatan 69.825.000; rincian belanja tampil |
+| SPTJM | PASS dengan temuan | Penerimaan 69.825.000; pengeluaran 62.921.364; sisa 6.903.636 |
+
+### Temuan yang perlu dikonfirmasi sebelum perubahan
+
+1. **REKAP SEMESTER menunjukkan `SELISIH`**, walaupun angka saldo BKU dan sisa BA REKON/SPTJM sama-sama 6.903.636. Jangan langsung memperbaiki formula sebelum sumber kolom selisih diverifikasi.
+2. BA REKON dan SPTJM menampilkan rincian `Kas Tunai 0 / Bank 0`, padahal total sisa 6.903.636. Ini dapat menjadi field manual/template yang belum diisi atau mapping sumber kas-bank yang belum tersedia.
+3. BA REKON memiliki teks tujuan yang menyebut Tahun Anggaran 2025, sementara header memakai 2026.
+4. SPTJM memiliki nomor surat kosong.
+5. Banyak sekolah lain di Purwadadi masih berstatus `BELUM SINKRON`; pada sesi ini hanya SD NEGERI SIDAMEKAR yang memiliki payload transaksi.
+6. Menu yang terlihat menggunakan Semester I 2026; modul triwulan tidak terlihat sebagai menu terpisah dalam sesi audit.
+
+### Konsistensi angka
+
+```text
+Penerimaan : 69.825.000
+Pengeluaran: 62.921.364
+Sisa       : 6.903.636
+```
+
+Angka utama konsisten antara BKU, REKAP BELANJA, BA REKON, dan SPTJM pada sesi Admin Kecamatan ini.
+
+### Bukti screenshot
+
+- `audit_01_home.png`
+- `audit_02_pajak.png`
+- `audit_03_ro.png`
+- `audit_04_rekap_semester.png`
+- `audit_05_rekap_belanja.png`
+- `audit_06_ba_rekon.png`
+- `audit_07_lam_ba_rekon.png`
+- `audit_08_sptjm.png`
+
+### Status terhadap checklist user
+
+| Item | Status audit web |
+|---|---|
+| Excel desktop smoke test | Tidak diuji pada audit browser ini; user sebelumnya melaporkan OK |
+| E2E sekolah BKU/BHP | Tidak tersedia akun sekolah dalam session; BLOCKED |
+| E2E folder riwayat | PASS pada Admin Kecamatan |
+| Forward Kecamatan | Tidak dijalankan karena read-only; user sebelumnya melaporkan OK |
+| Lock/validasi Kabupaten | Tidak tersedia akun Kabupaten; BLOCKED pada audit ini; user sebelumnya melaporkan OK |
+| Backup staging | Belum diaudit; OPEN |
+| Restore staging terpisah | Belum diaudit; OPEN |
+| RLS dan akses silang | Belum diuji pada audit ini; OPEN |
+| Session persistence | Belum diuji pada audit ini; OPEN |
+| Deployment production | Belum diuji; OPEN |
+
+### Akun tambahan yang diperlukan
+
+Untuk melengkapi audit web lintas role, perlu login/akses tab:
+
+1. Akun sekolah — untuk audit folder sekolah, hydration semua tab, dan konsistensi saldo.
+2. Admin Kabupaten — untuk audit grouped history kecamatan dan detail group Kabupaten.
+3. Super Admin — opsional untuk audit seluruh scope dan kontrol global.
+
+Tidak ada perubahan data yang dilakukan selama audit ini.
+
+---
+
+## docs/audit/WEB-AUDIT-SEKOLAH-2026-09-01.md
+
+> Sumber: `docs/audit/WEB-AUDIT-SEKOLAH-2026-09-01.md` · 4526 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Web Audit — Akun Sekolah SD NEGERI SIDAMEKAR
+
+Tanggal audit: 2026-09-01  
+Mode: read-only melalui browser user  
+Tidak dilakukan: upload, sinkronisasi, delete, forward, validate, submit, ganti akun, atau perubahan setting.
+
+### Identitas dan koneksi
+
+| Pemeriksaan | Hasil | Status |
+|---|---|---|
+| URL | `http://localhost:3000/?login=google-ok` | PASS |
+| Dokumen utama | HTTP 200 | PASS |
+| `/api/auth/me` | HTTP 200, authenticated true | PASS |
+| Role | USER | PASS |
+| Sekolah | SD NEGERI SIDAMEKAR | PASS |
+| NPSN | 20233250 | PASS |
+| Wilayah | Purwadadi, Subang, Jawa Barat | PASS |
+| Periode | Kertas Kerja 2026 Semester I | PASS |
+| Sumber dana | BOSP Reguler | PASS |
+| Console JavaScript | 0 error | PASS |
+| Endpoint data utama | HTTP 200 | PASS |
+| `/api/settings` | HTTP 403 guard role | Catatan, bukan kegagalan halaman |
+
+Endpoint yang teramati HTTP 200: auth/google-status, auth/me, school/editor-dataset, dataset-history, dataset-history/group, stage-payload, sheet/PAJAK, sheet/RO, sheet/REKAP TRIWULAN, sheet/REKAP BELANJA.
+
+### Folder grouped history
+
+```text
+ARKAS 2026
+ARKAS
+SYNCED
+Sinkron: 31/8/2026, 20.27.32
+Dapat dihapus
+
+Semester I 2026
+BHP + BKU
+VERIFIED
+Sinkron: 27/8/2026, 15.27.34
+Terkunci alur
+```
+
+Klik `Semester I 2026` berhasil membuka group BHP/BKU.
+
+### Hasil modul read-only
+
+| Modul | Baris/isi | Angka kunci | Status |
+|---|---:|---|---|
+| BKU | 436 baris | Saldo 6.903.636; Penerimaan 69.825.000; PDF `SAMPEL BKU SIDA.pdf` | PASS |
+| BHP | 136 baris | Realisasi total 23.408.000; PDF `SAMPEL BHP SIDA.pdf` | PASS |
+| PAJAK | 87 tbody rows | Contoh belanja 1.675.000; PPN dipungut 165.993 dan disetor 165.993 | PASS |
+| RO | Tabel rincian objek | Pendapatan Dana BOS 69.825.000; Saldo Tahun Lalu 0; Bunga Bank 0 | PASS |
+| REKAP SEMESTER | 1 baris, NO 616 | Salur 69.825.000; Barjas 38.304.364; Modal Peralatan 9.400.000; Modal Aset Lain 15.217.000; Total Belanja 62.921.364; Sisa 6.903.636; Bank 6.903.636; Jumlah Saldo 6.903.636; Selisih 0; VALID | PASS |
+| REKAP BELANJA | 1 baris | Pendapatan 69.825.000; belanja 38.304.364 + 9.400.000 + 15.217.000; saldo 6.903.636 | PASS |
+| BA REKON | Dokumen Triwulan I 2026 | Penerimaan Tahap I 69.825.000; Pengeluaran 62.921.364; Sisa 6.903.636; Kas Tunai 0 / Bank 0 | PASS dengan temuan |
+| LAM BA REKON | Dokumen Triwulan I 2026 | Pendapatan BOS 69.825.000; Barjas 38.304.364; rincian objek tampil | PASS |
+| SPTJM | Dokumen | Penerimaan 69.825.000; Pengeluaran 62.921.364; Sisa 6.903.636; Kas Tunai 0 / Bank 0 | PASS dengan temuan |
+| ARKAS | 295 baris | Total rincian 139.650.000; Triwulan I–IV; PDF `RKAS SDN SIDAMEKAR.pdf` | PASS |
+
+### Konsistensi angka terverifikasi
+
+```text
+Penerimaan                  69.825.000
+Pengeluaran                 62.921.364
+Sisa                         6.903.636
+REKAP Bank                   6.903.636
+REKAP Jumlah Saldo           6.903.636
+REKAP Selisih                        0
+REKAP Keterangan                 VALID
+```
+
+Aritmetika:
+
+```text
+0 + 69.825.000 - 62.921.364 = 6.903.636
+```
+
+### Temuan penting dibanding audit Admin Kecamatan
+
+Pada akun sekolah, REKAP SEMESTER menampilkan:
+
+```text
+Bank          6.903.636
+Jumlah Saldo  6.903.636
+Selisih       0
+Keterangan    VALID
+```
+
+Pada audit Admin Kecamatan sebelumnya, group data yang sama terlihat:
+
+```text
+Bank          0
+Keterangan    SELISIH
+```
+
+Ini adalah inkonsistensi antar-role yang harus diverifikasi sebelum menyimpulkan formula salah. Kemungkinan sumber perbedaan harus ditelusuri pada jalur payload regional versus payload sekolah/metadata `rekap_edits`; laporan ini tidak mengubah formula atau data.
+
+BA REKON dan SPTJM pada akun sekolah juga menampilkan Kas Tunai 0 / Bank 0 meskipun total sisa 6.903.636. Selain itu, audit melihat teks BA yang menyebut Tahun Anggaran 2025 pada dokumen berheader 2026, dan nomor surat SPTJM kosong.
+
+### Bukti screenshot
+
+- `audit_s_00_bku.png`
+- `audit_s_01_bhp.png`
+- `audit_s_02_pajak.png`
+- `audit_s_03_ro.png`
+- `audit_s_04_rekap_semester.png`
+- `audit_s_05_rekap_belanja.png`
+- `audit_s_06_ba_rekon.png`
+- `audit_s_07_lam_ba_rekon.png`
+- `audit_s_08_sptjm.png`
+- `audit_s_09_arkas.png`
+
+### Kesimpulan
+
+- Audit akun sekolah: **PASS read-only** untuk identitas, folder, BKU, BHP, PAJAK, RO, rekap, dokumen turunan, dan ARKAS.
+- HTTP data endpoints: **200** pada endpoint yang digunakan; console error: **0**.
+- Temuan utama: hasil REKAP SEMESTER akun sekolah berbeda dari hasil Admin Kecamatan untuk group yang tampaknya sama.
+- Tidak ada mutasi source, database, atau workflow selama audit.
+
+---
+
+## docs/audit/AUDIT-E2E-ROLE-HANDOVER-2026-09-02.md
+
+> Sumber: `docs/audit/AUDIT-E2E-ROLE-HANDOVER-2026-09-02.md` · 6263 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit E2E Role dan Handover
+
+Tanggal: 2026-09-02  
+Workspace: `D:\tes`  
+Mode audit web: read-only; tidak melakukan upload, Sinkron, Forward, Validasi, Lock, Hapus, atau perubahan periode.
+
+### Aturan bisnis yang dikunci
+
+1. Setelah akun sekolah login, BKU sampai BHP dan data turunan tidak dipulihkan dari database atau riwayat.
+2. Header, tabel, dan teks template tetap ditampilkan.
+3. Data transaksi baru muncul setelah upload PDF atau pengguna memilih folder riwayat yang sudah tersinkron.
+4. ARKAS juga tidak perlu dipulihkan saat login Super Admin; Super Admin melihatnya melalui folder/riwayat.
+5. Sekolah normal diteruskan melalui Admin Kecamatan.
+6. Admin Kabupaten tidak menerima sekolah SD secara langsung dari jalur sekolah; pengecualian direct berlaku untuk sekolah SMP.
+7. Status template lama pada REKAP SEMESTER, BA REKON, LAM BA REKON, dan SPTJM dicatat sebagai **template bisnis yang belum dibenahi**, bukan error runtime.
+
+### Akun sekolah 1 — SD Negeri Sidamekar
+
+- Login dan dashboard berhasil.
+- Kondisi awal setelah login diuji tanpa memilih riwayat: BKU/BHP/ARKAS kosong; PAJAK kosong; RO/LAM berupa struktur template; BA REKON/SPTJM nominal kosong/0.
+- Setelah jalur riwayat dibuka, audit mencatat payload transaksi dan ARKAS tersedia pada folder.
+- Temuan template lama pada REKAP SEMESTER, BA REKON, LAM BA REKON, dan SPTJM tidak dimasukkan sebagai bug runtime.
+- Satu catatan runtime yang pernah terlihat: request `/api/settings` mendapat 403 pada sesi sekolah; perlu dibedakan dari guard role yang memang membatasi endpoint tersebut.
+- Status detail sebelum/sesudah memilih riwayat perlu diulang bila dibutuhkan dengan periode yang sudah tersedia, tanpa menyimpan periode baru.
+
+### Akun sekolah 2 — SD Negeri Koranji
+
+- Login dan dashboard berhasil.
+- Kondisi awal diuji tanpa upload dan tanpa memilih folder: BKU, BHP, ARKAS, PAJAK kosong; RO/LAM mempertahankan struktur template; BA REKON/SPTJM nominal kosong; REKAP BELANJA kosong.
+- Riwayat yang tersedia: BHP+BKU Semester I 2026 berstatus `FORWARDED`; ARKAS tidak terlihat pada hasil awal akun ini.
+- Catatan runtime: endpoint ARKAS pernah menghasilkan HTTP 500 ketika belum ada dataset aktif.
+- Catatan runtime: `/api/settings` pernah menghasilkan 403; perlakukan sebagai guard role/endpoint sampai dibuktikan sebaliknya.
+- Temuan template lama pada REKAP SEMESTER, BA REKON, LAM BA REKON, dan SPTJM bukan error runtime.
+
+### Admin Kecamatan
+
+- Login, role, scope Purwadadi, dan periode aktif Semester I 2026 sesuai.
+- Scope sekolah memuat SD Negeri Koranji dan SD Negeri Sidamekar.
+- Dataset BKU/BHP dan ARKAS sekolah terbaca pada history dengan status workflow `FORWARDED` pada sesi audit.
+- Tidak ada perubahan status dilakukan.
+- UI history pada sesi baru dapat membuka modal Atur Periode; ini perlu dibedakan antara gate pemilihan periode dan bug daftar history.
+- Console/JS pada sesi audit tidak menunjukkan error.
+
+### Admin Kabupaten — koreksi temuan penting
+
+Kesimpulan sebelumnya bahwa data Sidamekar tidak diterima Kabupaten **ditarik kembali**. Data ditemukan melalui kolom pencarian/filter sekolah.
+
+Bukti visual terbaru menunjukkan:
+
+- Dropdown sekolah Kabupaten menampilkan SD Negeri Koranji dan SD Negeri Sidamekar.
+- REKAP SEMESTER Kabupaten menampilkan baris Koranji dan Sidamekar ketika difilter `purwadadi`.
+- REKAP BELANJA Kabupaten juga menampilkan baris Koranji dan Sidamekar pada filter yang sama.
+- Karena pencarian/filter belum digunakan pada pemeriksaan awal, ketiadaan data pada tampilan awal tidak boleh dianggap sebagai kegagalan penerimaan.
+
+Status yang harus diverifikasi pada akun pengganti:
+
+1. Cari `SD NEGERI KORANJI` pada picker/kolom pencarian Kabupaten.
+2. Cari `SD NEGERI SIDAMEKAR` pada picker/kolom pencarian Kabupaten.
+3. Cocokkan status history dan status tabel untuk masing-masing sekolah.
+4. Pastikan jalur SD berasal dari Admin Kecamatan.
+5. Uji direct exception hanya jika tersedia sekolah SMP; pada dataset audit sekarang belum ada SMP sehingga pengecualian belum terbukti.
+6. Dropdown Validasi menampilkan `Verified` dan `Locked`; audit sebelumnya tidak mengeksekusi pilihan tersebut.
+
+### Temuan runtime yang masih terbuka
+
+- HTTP 500 pada endpoint ARKAS saat belum ada dataset aktif perlu ditutup dengan empty-state yang konsisten.
+- HTTP 403 `/api/settings` perlu dipastikan sebagai guard role yang disengaja atau endpoint yang salah dipanggil oleh role tertentu.
+- Modal Atur Periode saat membuka history pada sesi baru perlu dicocokkan dengan desain gate periode.
+- REKAP SEMESTER sempat membaca data otomatis sebelum folder dipilih; ini perlu diuji ulang pada akun pengganti dengan request/network log yang lengkap.
+- Single-session perlu diuji dua browser/device setelah akun pengganti tersedia; test lokal kontrak sudah ada, tetapi bukti E2E web belum ada.
+- OAuth Google sudah melewati callback dan dashboard sekolah berhasil tampil pada audit terakhir; uji lintas role tetap diperlukan.
+
+### Bukan bug runtime — template bisnis menunggu pembenahan
+
+Item berikut sengaja ditunda sampai seluruh akun uji dan workflow selesai:
+
+- Template REKAP SEMESTER.
+- Template BA REKON.
+- Template LAM BA REKON.
+- Template SPTJM.
+- Teks periode, jenjang, dan field dokumen yang masih memakai template lama.
+
+### Tahap berikutnya setelah ganti akun
+
+1. Login akun sekolah 1 dan 2 hanya untuk memastikan kondisi kosong awal; jangan mengubah data.
+2. Buka riwayat dengan periode yang sudah tersedia, lalu cocokkan sebelum/sesudah pada semua tab.
+3. Login Admin Kecamatan; gunakan scope dan pencarian sekolah; catat status dataset tanpa Forward.
+4. Login Admin Kabupaten; wajib gunakan kolom pencarian untuk Koranji dan Sidamekar; catat status tabel/history.
+5. Jika ada akun SMP uji, verifikasi direct exception Kabupaten.
+6. Uji dropdown Validasi tanpa mengeksekusi status, kecuali ada instruksi terpisah.
+7. Setelah seluruh temuan runtime dipisahkan dari template bisnis, lakukan perbaikan sekaligus dan buat regression test.
+8. Baru setelah itu benahi template dokumen dan jalankan audit ulang end-to-end.
+
+### Batasan audit
+
+Audit ini tidak membuktikan status `VERIFIED` atau `LOCKED` karena tidak ada aksi validasi yang dijalankan. Audit ini juga belum membuktikan direct SMP karena tidak ada sekolah SMP pada data yang diuji.
+
+---
+
+## docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md
+
+> Sumber: `docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md` · 11322 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Laporan Audit — Riwayat Chat Share vs Project `D:\tes`
+
+> Tanggal audit: 2026-09-02
+> Sumber chat: https://www.accio.com/work/share/XdfP9PbH0Awk
+> Mode: read-only + test lokal. Tidak ada perubahan source, database, atau deployment.
+> Acuan kondisi aktual: `git log/status` pada `D:\tes`, pembacaan kode (`lib/parser.js`, `lib/engine.js`, `server.js`, `public/app.js`), dan eksekusi parser terhadap `sample/BKU KORANJI.pdf` + baterai test lokal.
+
+---
+
+### 1. Ringkasan kondisi project aktual
+
+| Item | Kondisi |
+|---|---|
+| Branch / HEAD | `master` @ `7bceca3` (2026-09-02 11:40 +0700) — **2 commit dari chat sudah masuk** |
+| Commit chat yang ada di log | `13a1341` fix: sync BA and SPTJM balances with recap; `7bceca3` fix: lock BA period sentence to active period |
+| Working tree | **KOTOR — belum di-commit**: `lib/parser.js` (+12/−1, fix baris saldo) dan `public/app.js` (+1/−1, kirim `adminPeriod` saat stage-payload) |
+| Status docs (PROJECT-STATUS-AKTUAL, HANDOVER, STATUS-COMPARE, README) | Terakhir diperbarui 2026-09-01 12:38, menyebut HEAD `78e8082` → **belum memuat 2 commit hari ini + perubahan yang belum di-commit** |
+| Bukti audit chat tersimpan | `docs/tests/evidence/audit/01-folder-riwayat.png`, `docs/tests/evidence/audit/02-ba-rekon-after-refresh.png` (2026-09-02 12:11–12:16) |
+
+Kesimpulan awal: **riwayat chat itu nyata dan sinkron dengan repo ini.** Titik putus di chat (fix parser KORANJI + periode otomatis sebelum Sinkron "belum tuntas karena quota habis") persis terlihat di working tree: kedua perubahan ada di file tetapi **belum diverifikasi dan belum di-commit**.
+
+---
+
+### 2. Yang SUDAH BERES (terverifikasi)
+
+#### 2.1 Commit dari chat — terkonfirmasi di kode
+- `13a1341` — BA REKON & SPTJM ikut REKAP SEMESTER:
+  - `lib/engine.js`: `BA REKON` baris 24/25 kolom F = `rtO`/`rtP` (Sisa Kas Tunai / Sisa di Bank), baris 16 kolom I = `rtH`; `SPTJM` baris 22/23 kolom F = `rtO`/`rtP`. Terbaca di kode (sekitar baris 396–397 dan 516–517).
+- `7bceca3` — kalimat periode BA dikunci otomatis, prefix tetap bisa diedit:
+  - `lib/engine.js`: prefix diambil dari `documentEdits['BA REKON!A5']` dipotong di `Kabupaten Subang telah melakukan Rekonsiliasi`, lalu suffix `docPi.baNarrativePeriod` ditambahkan otomatis (baris ±402–410). Teks `Triwulan I Tahun 2025` lama tidak bisa ikut tersimpan lagi.
+- `a73c724` (sebelumnya) — engine periode juga dipakai dokumen regional Admin: payload dokumen admin memakai `adminPeriod: regionalActivePeriod` dari DB (`server.js` ±1955/1985/2020).
+
+#### 2.2 Test lokal yang saya jalankan hari ini
+Sebanyak **25 script PASS**, 1 script FAIL (lihat §4.1), syntax `server.js`, `public/app.js`, `lib/parser.js`, `lib/engine.js`, `lib/supabase.js` semua PASS. Test yang disebut PASS di chat juga PASS di sini:
+
+```text
+test-document-metadata  PASS
+test-phase3a-model      PASS
+test-period-resolver    PASS
+test-golden             PASS
+```
+
+#### 2.3 Akun sekolah pertama (audit di chat) — konsisten
+Folder riwayat BHP+BKU & ARKAS, semua modul terbuka, konsistensi tunai/bank (`Rp. 0` / `Rp. 6.903.636`), persistence setelah refresh — semua PASS sesuai catatan chat. Screenshot bukti tersimpan di `docs/tests/evidence/audit/`.
+
+#### 2.4 Bug KORANJI #1 — terbukti nyata, akar masalah sesuai klaim chat
+Saya parse `sample/BKU KORANJI.pdf` (544 baris, SD NEGERI KORANJI, NPSN 20232932) dengan parser **HEAD** vs **working-tree**:
+
+| Ukuran | HEAD (committed) | Working-tree (fix belum commit) |
+|---|---|---|
+| `Saldo Bank Bulan Januari 2026` | penerimaan **70.775.000** (salah) | penerimaan kosong, saldo 70.775.000 (benar) |
+| `Saldo Bank Bulan Februari s.d. Mei 2026` | penerimaan 70.775.000 / 67.186.000 / 43.965.800 / 38.542.800 (salah) | penerimaan kosong (benar) |
+| `totalPenerimaan` engine | **365.429.237** (terinflasi) | **74.184.637** (wajar) |
+| `jmlSalur` | 70.775.000 | 70.775.000 |
+
+→ Klaim chat benar: parser membaca baris `Saldo …` bulanan sebagai penerimaan dan menggandakan angka; fix di working tree sudah menghilangkan duplikasi itu.
+
+---
+
+### 3. Yang BELUM beres (titik putus chat masih terbuka)
+
+#### 3.1 Fix parser KORANJI — belum tuntas (belum commit/test/validasi)
+- Perubahan ada di `lib/parser.js` tapi **belum di-commit** dan **belum ada regression test baru** yang mengunci perilaku ini.
+- Temuan tambahan saat verifikasi: **pemilihan saldo awal engine belum robust**.
+  - Engine memakai baris saldo **pertama di file** sebagai saldo awal (`saldoFirst`). PDF KORANJI memuat baris `Saldo Bank/Tunai Bulan Desember 2025` (saldo 0, tanggal 01-01-2026) di awal, sehingga rekomputasi offline menghasilkan `saldoAwal = 0` — padahal angka UI di audit chat adalah `Saldo Awal 70.775.000` (dari payload yang baris saldo pembukanya Januari 2026).
+  - Artinya hasil engine **peka terhadap urutan/filter baris saldo**. Setelah fix di-commit, wajib ada test yang memastikan baris saldo di luar periode aktif (mis. "Bulan Desember 2025") tidak menimpa saldo awal periode aktif, dan hasil recompute == angka yang tampil di REKAP.
+
+#### 3.2 Teks periode otomatis SEBELUM Sinkron — fix tidak lengkap / inert
+- Perubahan `public/app.js` (belum commit) mengirim `adminPeriod` ke `/api/stage-payload` (`app.js` baris ±1350; variabel `state.activeAdminPeriod` valid ada di frontend).
+- **Tetapi handler `/api/stage-payload` di `server.js` (baris 1681–1695) tidak menyimpan `body.adminPeriod`** — payload staging yang dibangun di baris 16890 tidak memuat `adminPeriod`.
+- Jalur yang benar-benar menyuntik periode aktif untuk dokumen sekolah ada di `server.js` ±1934–1937, dan itu **hanya untuk sheet regional single-school saat Supabase terkonfigurasi** — bukan jaminan untuk semua jalur tampilan sebelum Sinkron.
+- Kesimpulan: perubahan app.js saja **tidak menyelesaikan** "teks periode otomatis langsung aktif setelah upload, sebelum klik Sinkron". Perlu backend ikut menyimpan `adminPeriod` pada stage/sync payload (dan/atau render selalu memakai `activePeriodForSchool` untuk dokumen sekolah), lalu test + commit.
+
+#### 3.3 LAM BA REKON tidak konsisten dengan REKAP/BA/SPTJM — belum ada keputusan
+- `LAM BA REKON` diisi dari agregat `byKode` (kode rekening pada baris BKU), sedangkan REKAP/BA REKON/SPTJM memakai belanja "koreksi akuntansi": `totalBelanja = max(terklasifikasi, saldoAwal + jmlSalur − saldoAkhir)`, dan selisihnya dibuang ke kolom Barjas.
+- Pada KORANJI: belanja terklasifikasi = BBJ 41.171.382 + BMM 3.660.000 + BMA 14.826.800 = 59.658.182 → ini yang muncul di LAM; REKAP/BA menampilkan 130.433.182 (111.946.382 BBJ). Selisih ~70.775.000 berasal dari baris tanpa/berbeda kode yang "dinaikkan" ke BBJ oleh engine.
+- Perlu keputusan: LAM ikut engine yang sama (agar satu sumber angka), atau status bisnis LAM memang berbeda dan didokumentasikan. Chat menandainya PARTIAL/BLOCKER — masih berlaku.
+
+#### 3.4 Item chat lain yang belum tuntas
+- Akun sekolah kedua (KORANJI) **belum dinyatakan 100% lulus**; validasi ulang di browser setelah fix di-commit belum dilakukan.
+- Audit Admin Kecamatan dan Admin Kabupaten (tahap lanjutan di chat) **belum dijalankan**.
+- Gate 5–7 (Staging / Soft Launch / Production) di chat memang belum disimpulkan — konsisten dengan dokumen status (masih OPEN), begitu juga backup/restore drill, RLS/akses silang, dan session persistence formal.
+
+---
+
+### 4. Kejanggalan / anomali yang ditemukan
+
+#### 4.1 Satu test di repo GAGAL: `test-bank-recap-propagation` (npm run test-bank-recap)
+- Error: `AssertionError: server must accept rekap edits from sync payload`.
+- Penyebab: **test statis yang mencocokkan string literal lama**. Test mengharuskan `server.js` memuat persis `rekap_edits: body.rekapEdits`, tetapi kode sudah di-refactor menjadi `rawRekapEdits` (`server.js` baris 1710: `const rawRekapEdits = body.rekapEdits && …`) dengan **semantik sama** (sync-payload tetap membaca `body.rekapEdits` → `metadata.rekap_edits`).
+- Dampak fungsional: tidak ada. Dampak repo: suite tidak hijau; test perlu diperbarui ke pola baru atau dihapus. Asersi lain di test yang sama (baris 19–20 terhadap `public/app.js`) sudah cocok dengan kode.
+
+#### 4.2 Dokumen status tidak sinkron dengan HEAD aktual
+- `PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-2026-09-01.md`, `README.md` (terakhir 2026-09-01) menyatakan HEAD `78e8082` dan "tracked clean". Aktual: HEAD `7bceca3` + working tree kotor (`lib/parser.js`, `public/app.js`).
+- Dokumen juga mencantumkan daftar test baseline PASS tanpa menyertakan `test-bank-recap` yang sekarang merah.
+
+#### 4.3 Dokumen audit lama sudah kedaluwarsa oleh commit hari ini
+- `AUDIT-JALUR-PERIODE-ADMIN-2026-09-01.md` (1 Sep 20:39) menyimpulkan jalur teks periode admin "belum tersambung untuk dokumen dan belum bisa Triwulan". Sebagian besar kesimpulan itu sudah diatasi oleh `a73c724` + `13a1341` + `7bceca3` (2 Sep). Dokumen bersejarah, belum diperbarui.
+- `WEB-AUDIT-*.md` (1 Sep) & screenshot `audit_*.png`/`audit_s_*.png` adalah bukti audit kemarin (SD SIDAMEKAR dkk) — tetap valid sebagai histori, bukan status hari ini.
+
+#### 4.4 Catatan kecil non-material
+- Zona waktu: label jam di chat share (mis. commit "00:40") berbeda dari jam commit git (`7bceca3` 11:40 +0700). Tidak memengaruhi isi — kemungkinan beda rendering zona waktu share.
+- Angka REKAP di UI (Saldo Awal 70.775.000, Bank 11.116.818) sebagian berasal dari metadata persisten `rekap_edits` (kolom O/P) — bukan murni hasil recompute engine dari baris BKU. Saat menguji ulang setelah commit, pastikan perbandingan dilakukan pada payload yang sama (DB dataset vs staging) supaya tidak salah menyimpulkan.
+
+---
+
+### 5. Rekomendasi prioritas
+
+1. **Tuntaskan & commit fix parser + app.js**:
+   - Terima & simpan `adminPeriod` di `/api/stage-payload` (dan sync-payload) di `server.js`, atau buat render dokumen sekolah selalu menyuntik `activePeriodForSchool`.
+   - Perbaiki pemilihan saldo awal engine: baris `Saldo … Bulan Desember 2025` (di luar periode aktif) tidak boleh menjadi `saldoAwal` periode aktif.
+   - Tambah regression test parser dengan fixture KORANJI (baris saldo → bukan penerimaan) + test saldo awal.
+2. **Perbarui test stale** `test-bank-recap-propagation.js` agar suite hijau.
+3. **Putuskan kebijakan LAM BA REKON** (satu engine dengan REKAP/BA/SPTJM atau didokumentasikan sebagai angka berbeda).
+4. **Sinkronkan dokumen status** (`PROJECT-STATUS-AKTUAL`, `HANDOVER`) ke HEAD baru + daftar gate tersisa + status 1 test merah.
+5. **Lanjutkan gate yang tersisa**: validasi ulang sekolah 2 → audit Admin Kecamatan → Admin Kabupaten → backup/restore drill → RLS/akses silang → session persistence → staging/soft launch/production (sesuai checklist chat tahap 1–7).
+
+---
+
+### 6. Lampiran — cara verifikasi ulang
+
+Script audit sekali pakai yang saya buat (tersisa di `temp/`, aman dihapus):
+- `temp/parser-head.js` — salinan `lib/parser.js` dari HEAD (`git show HEAD:lib/parser.js`).
+- `temp/audit-koranji.js` — mem-parse `sample/BKU KORANJI.pdf` dengan parser HEAD vs working-tree, lalu menjalankan `engine.compute`; output: `temp/audit-koranji-out.txt`.
+- `temp/test-results.txt` — hasil baterai test lokal.
+
+Perintah reproduksi:
+```powershell
+node temp/audit-koranji.js   # banding parser HEAD vs working-tree pada PDF KORANJI
+npm run test-bank-recap      # satu-satunya test merah (assert literal stale)
+```
+
+---
+
+## docs/audit/AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md
+
+> Sumber: `docs/audit/AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md` · 17150 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## AUDIT BLUEPRINT VS KONDISI PROJECT — 2026-09-03
+
+> Audit read-only: membandingkan `BOSP-PROJECT-CANONICAL-PLAN.md` dengan kondisi aktual project `D:\tes`, mengaudit seluruh file/dokumen, dan mencatat kejanggalan. **Tidak ada perubahan kode/file yang dilakukan selama audit ini.**
+
+| Field | Nilai |
+|---|---|
+| Tanggal audit | 2026-09-03 |
+| Mode | Read-only (tidak ada write/commit) |
+| HEAD aktual | `72019fd Build school rekap dashboard charts` (2026-09-03 19:33 +0700) |
+| Jumlah commit repo | 115 |
+| Branch | `master` |
+| Dokumen acuan | `BOSP-PROJECT-CANONICAL-PLAN.md` (450 baris) |
+| Auditee | Seluruh file & dokumen project (root, `public/`, `lib/`, `scripts/`, `sample/`, `step3/`, `shots/`, `audit/`, `verification-popup-period/`, `supabase/`, dll.) |
+
+---
+
+### 0. RINGKASAN EKSEKUTIF
+
+1. **Blueprint tertinggal 8 commit dari kondisi aktual** — kontrol dokumen menulis HEAD `52586b9`, padahal HEAD aktual `72019fd`.
+2. **Blueprint kontradiktif secara internal soal STEP 6** — Tabel 3.1/3.2 masih menulis Grafik `NOT STARTED`, sementara bagian Roadmap STEP 6 (baris 291-301), bagian BLOCKED (baris 357), dan NEXT ACTION (baris 361) menulis STEP 6 `DONE 100%` / lanjut STEP 7.
+3. **Klaim STEP 6 `DONE 100%` premature** — status itu ditulis sendiri pada commit `72019fd` (commit yang sama dengan kode chart-nya), **tanpa user verification tercatat** di Lock History, dan bertentangan dengan pernyataan user bahwa hasil STEP 6 **belum sesuai reference**.
+4. **Bukti tidak terversi** — screenshot bukti STEP 6 (`step3/s6d_*.png`) berada di folder untracked, tidak pernah di-commit.
+5. **Rantai dokumen status lama hilang dari disk** — `PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-2026-09-01.md` dirujuk banyak dokumen (termasuk README) tetapi **tidak ada** di workspace.
+6. **Banyak artefak eksplorasi di root tidak terdokumentasi** (js/json audit, screenshots, log) — sebagian di-ignore `.gitignore`, sebagian untracked.
+
+---
+
+### 1. TEMUAN A — Kontrol blueprint vs git aktual
+
+#### A1. HEAD dan milestone basi
+
+| Field di blueprint (baris) | Klaim blueprint | Kondisi aktual |
+|---|---|---|
+| Latest committed HEAD (L19) | `52586b9 Fix ARKAS year gate and preserve source fund` | `72019fd Build school rekap dashboard charts` |
+| Previous milestone (L20) | `11064ca Summarize regional history and manual search` | Milestone sebelum HEAD = `6257091 Close role filter matrix milestone` |
+| Last update (L21) | 2026-09-03 | tanggal benar, tapi isi kontrol tidak diperbarui |
+
+8 commit antara `52586b9` dan HEAD (urut tua → baru):
+
+```text
+e92e20f Verify role filters and align canonical blueprint
+e4fe57f Harden Super Admin regional filters
+2c3e5c2 Fix regional search reset state
+ebaa8ee Record Super Admin search reset verification
+489eb54 Fix rekap auto-scroll and reset UX
+c0d298b Record Admin Kabupaten audit results
+6257091 Close role filter matrix milestone
+72019fd Build school rekap dashboard charts
+```
+
+#### A2. Evidence register dan changelog tidak lengkap
+
+- Evidence register commits (L371-376) hanya memuat 4 commit: `a1bffca`, `95a0630`, `11064ca`, `52586b9`.
+- Changelog (L442-449) memuat `c0d298b` (STEP 3) tetapi **tidak memuat** `6257091` dan `72019fd`.
+- Akibatnya dua commit milestone terbaru (penutupan role matrix dan pembangunan grafik sekolah) **tidak tercatat sama sekali** di blueprint → melanggar Aturan Dokumentasi No. 1 & 2 (L429-430): setiap perubahan source/UI wajib memperbarui blueprint dan menyebut bukti.
+- `git log` file blueprint: bagian STEP 6 `DONE 100%` + bukti `step3/s6d_*.png` **baru ditambahkan pada commit `72019fd` itu sendiri** (`git log -S "s6d_semester_design"`), artinya blueprint diperbarui sebagian di commit yang sama, tetapi kontrol, tabel 3.2, dan changelog-nya dilewatkan.
+
+#### A3. Working tree
+
+- Tidak ada modifikasi file tracked (`git status` bersih untuk tracked).
+- Banyak file/folder untracked (lihat Temuan E).
+- Log `bosp-auth*.log` dan banyak artefak lain di-ignore `.gitignore` (lihat E3).
+
+---
+
+### 2. TEMUAN B — Kontradiksi internal blueprint soal STEP 6
+
+| Lokasi (baris) | Isi | Konflik dengan |
+|---|---|---|
+| L125 (Tabel 3.1) | "Tahap PENDING/NOT STARTED: 3+ — **Grafik**, tema gelap, release/security" | STEP 6 roadmap L293 `DONE 100%` |
+| L139 (Tabel 3.2 STEP 6) | "Grafik akun sekolah — ⏳ **NOT STARTED**" | STEP 6 roadmap L293 |
+| L194 (sisa sprint) | "Regression/E2E penuh ... chart ..." | tidak konflik, tetapi menyiratkan chart belum selesai diuji |
+| L195 (sisa sprint) | "STEP 3 role matrix sudah ditutup; **lanjutkan ke STEP 6** sesuai roadmap" | STEP 6 sudah ditulis `DONE 100%` |
+| L357 (BLOCKED) | "STEP 3 role matrix **dan STEP 6 grafik akun sekolah** sudah ditutup DONE 100%" | L139 `NOT STARTED` |
+| L359-365 (NEXT ACTION) | "1. **Lanjutkan STEP 7** tema gelap" | L139 `NOT STARTED` untuk STEP 6 (tidak mungkin lompat ke STEP 7 bila STEP 6 belum mulai); juga bertentangan dengan permintaan user untuk menyelesaikan STEP 6 dulu |
+
+Pola umum: **bagian Roadmap/aksi (L291-365) diperbarui, tetapi bagian Dashboard status (L115-141) dan changelog tidak** — kemungkinan besar akibat update blueprint parsial pada commit `72019fd` tanpa membaca ulang seluruh dokumen (melanggar aturan L438: baca Current Phase + Status per tahap + NEXT ACTION sebelum task baru).
+
+Catatan minor: label fase saat ini "PHASE 8 — Close metadata..." (L148) tidak selaras dengan penomoran STEP 0-9 (STEP 8 = regression, STEP 5 = metadata/sumber dana). Naming fase vs step perlu disinkronkan.
+
+---
+
+### 3. TEMUAN C — STEP 6 grafik sekolah: klaim vs realitas
+
+#### C1. Yang terverifikasi ADA di kode (konsisten dengan sebagian klaim)
+
+- Fungsi `renderSchoolRekapChart()` di `public/app.js` L2500-2596; dipanggil di L2078 setelah `renderSheetView`.
+- Gate tampil (L2502-2506): hanya role `USER`/`SEKOLAH` DAN sheet target `REKAP TRIWULAN` (label UI **REKAP SEMESTER**, lihat L559: `rekap: { sheet: 'REKAP TRIWULAN', title: 'REKAP SEMESTER' }`) atau `REKAP BELANJA`. → sesuai klaim "hanya akun sekolah & 2 tab".
+- Komponen: 5 metric cards (L2542-2548: JUMLAH SALUR, TOTAL BELANJA, SISA DANA, PERSENTASE SERAPAN, SISA DI BANK), panel `RINCIAN BELANJA` donut conic-gradient + legend (L2565-2579), `PERBANDINGAN DANA` bar (L2581-2586), `TREND PENYALURAN & BELANJA` (L2588-2593). → sesuai deskripsi L296.
+- CSS pendukung di `public/style.css` L824-854 (`.school-rekap-dashboard`, `.school-metric-grid`, `.school-donut-*`, `.school-compare-*`, `.school-trend-*`).
+- Nama sheet internal `REKAP TRIWULAN` memang dipakai engine/server (server.js L74-75, L2175-2182), sedangkan UI menampilkan label `REKAP SEMESTER` (index.html L310). Bukan kejanggalan fungsi, tetapi **harus dipastikan konsisten saat rework** karena reference menyebut "REKAP SEMESTER".
+
+#### C2. Yang TIDAK mendukung klaim `DONE 100%`
+
+1. **Tidak ada user verification** untuk grafik di Lock History (L199-210 hanya mencatat verifikasi user untuk ringkasan/pencarian admin dan sumber dana). Aturan anti-klaim L35: tanpa browser/live/user acceptance, status maksimal `PENDING VERIFICATION`.
+2. **User menyatakan (2026-09-03, setelah HEAD) hasil STEP 6 belum sama dengan reference** — ini membatalkan klaim "Desain mengikuti referensi" (L296).
+3. **Bukti screenshot tidak terversi**: `step3/` adalah folder untracked. Klaim bukti L301 (`step3/s6d_semester_design.png`, `step3/s6d_belanja_design.png`, `step3/s6d_mobile375.png`) hanya ada di disk.
+4. **Dua generasi screenshot grafik** ada di `step3/` tanpa penjelasan mana yang final:
+   - Generasi lama: `s6_header_school.png`, `s6b_semester_chart.png`, `s6b_mobile375.png`, `s6_mobile_375_belanja.png`, `s6_rekap_belanja_chart_zero.png`, `s6c_login_wall.png`.
+   - Generasi baru (diklaim): `s6d_semester_design.png`, `s6d_belanja_design.png`, `s6d_mobile375.png`.
+   - Tidak ada dokumen yang menjelaskan perbedaan/iterasi s6 → s6d.
+5. **Perbandingan piksel reference vs implementasi tidak dapat dilakukan otomatis di sesi ini** (image analysis untuk file lokal tidak tersedia). Reference `sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png` ADA di disk dan harus diverifikasi visual oleh user/browser saat rework.
+
+#### C3. Catatan teknis untuk dicek saat rework STEP 6
+
+- **Potensi nilai duplikat**: pada jalur REKAP BELANJA (`semester=false`), `totalBelanja` membaca kolom `J` (L2529) dan `sisa` juga membaca kolom `J` (L2530) → kartu SISA DANA bisa sama persis dengan TOTAL BELANJA. Untuk jalur semester, `sisa` = `M`, `totalBelanja` = `L` (tidak bermasalah). **Harus diverifikasi terhadap struktur tabel REKAP BELANJA aktual** sebelum dianggap benar.
+- Kolom lain jalur REKAP BELANJA: `bank` membaca `Q` (L2531) — perlu cek silang dengan struktur sheet.
+- Ikon kartu memakai karakter unicode geometri (`▣ ▰ ◔ ♜`) — perlu cek apakah sesuai gaya reference.
+- `pct` = totalBelanja/salur (L2534); pastikan definisi "persentase serapan" sesuai reference.
+
+**Rekomendasi status**: STEP 6 harus diturunkan menjadi 🟡 `IN PROGRESS` / 🟠 `PENDING VERIFICATION` dan dikerjakan ulang terhadap reference sampai user menyatakan cocok — bukan lanjut STEP 7.
+
+---
+
+### 4. TEMUAN D — Dokumen rujukan hilang / basi
+
+#### D1. File yang dirujuk tetapi TIDAK ADA di disk (diverifikasi glob)
+
+| File rujukan | Disorot di | Catatan |
+|---|---|---|
+| `PROJECT-STATUS-AKTUAL.md` | README.md:32; AUDIT-SINKRON-2026-09-01.md; AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md | Tidak ada |
+| `HANDOVER.md` | README.md:32; AUDIT-SINKRON; AUDIT-SHARE-CHAT | Tidak ada |
+| `STATUS-COMPARE-2026-09-01.md` | AUDIT-SINKRON:11,86-87,149; AUDIT-SHARE-CHAT | AUDIT-SINKRON:148 mengklaim sudah di-commit, tapi tidak ada di disk |
+| `Kondisi aplikasi sekarang.txt` | AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md:9 | Tidak ada |
+| `ANALISIS-RILIS-STATUS-TERKINI.md` | AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md:9 | Tidak ada |
+| Screenshot referensi lama `sample/ref/*.png` (mis. `1. REFERENCE BUAT TAB BKU.png`, `REKAP BELANJA.png`, `REKAP TRIWULAN.png`, `STPJM.png`, 7 screenshot di ui-design-spec) | sample/ref/ui-design-spec.md, ui-diff-report.md, audit-report.md | Tidak ada — hanya tersisa ikon/logo, `REFERENCE SUSUNAN CARD UNTUK VERIFIKASI.png`, dan `rencana perubahan UI/` |
+
+→ Banyak dokumen audit lama tidak dapat direproduksi penuh karena bahan bakunya hilang; yang tersisa hanya ringkasannya dalam .md.
+
+#### D2. README basi
+
+- README.md:22 merujuk HEAD `78e8082` (commit ada di history, tetapi sudah 37+ commit di belakang) dan L32 menyuruh membaca `PROJECT-STATUS-AKTUAL.md`/`HANDOVER.md` yang tidak ada.
+- README memakai kerangka "Fase 3A-6" sedangkan blueprint memakai "STEP 0-9" → dua bahasa perencanaan berbeda tanpa peta padanan.
+- README.md:26-30 menyatakan golden formal "belum final" sementara L22 menyebut "Golden Test formal juga PASS" — ketegangan internal (dijelaskan GOLDEN-TEST-BASELINE: Opsi B baseline 2026 PASS, bukan pasangan workbook 2025).
+
+#### D3. Ketidakrapian dokumen lain
+
+- `GOLDEN-TEST-BASELINE-2026-08-28.md`: nama file bertanggal 08-28, isi L3 "Tanggal baseline: 2026-08-30".
+- `sample/ref/ui-diff-report.md:121-125`: baseline REKAP BELANJA **tidak valid** (file referensi ternyata duplikat screenshot REKAP TRIWULAN) — belum ada baseline yang sah untuk tab ini.
+
+---
+
+### 5. TEMUAN E — Inventori file project
+
+#### E1. Struktur inti (tracked, sehat)
+
+`server.js`, `public/` (app.js ~3223 baris, index.html, style.css), `lib/` (parser, supabase adapter, kontrak), `scripts/` (test & utility), `supabase/` (migration SQL + README), `template/`, `package.json` (42 skrip npm test/verify), `start.bat`. Semua test yang diklaim blueprint (L382-391) memang terdaftar di package.json: `test-source-fund`, `test-history-summary`, `test-history-cross-tab`, `test-stage1-regional-editor`, `test-stage1-ro-aggregate`, `test-regional-scope`, `test-regional-upload`, `verify-regional-empty`, `server.js syntax`, `public/app.js syntax`.
+
+#### E2. Artefak eksplorasi di root (untracked / tidak terdokumentasi)
+
+- Skrip/jsone audit ad-hoc: `admin_extra.js/.json`, `audit_arkas_detail.js`, `audit_arkas_tabs.js`, `audit_school1_detail.json`, `audit_school1_tabs.json`, `audit_school2_detail.json`, `audit_school2_tabs.json`, `baseA_amounts.js/.json`, `kab_audit.js/.json`, `nonzero_scan.js`, `nonzero_school2.json`, `walk_no_history.js`, `walk_school2.json`, `walkA_school1.js/.json`.
+- Folder evidence/eksplorasi: `audit/`, `step3/`, `shots/` (sebagian), `verification-popup-period/`, `backup/` (ignored), `golden/`, `temp/`, `_private/` (ignored, berisi credential sementara), `Contoh File Pdf/` (98 PDF sampel).
+- Dokumen audit terbaru yang BELUM di-commit: `AUDIT-E2E-ROLE-HANDOVER-2026-09-02.md`, `AUDIT-JALUR-PERIODE-ADMIN-2026-09-01.md`, `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md`.
+- Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` dan `Akun Admin.xlsx` untracked/ignored.
+
+**Kesesuaian aturan blueprint L432**: artefak eksplorasi belum di-commit (aman), tetapi keberadaannya tidak dicatat di mana pun; dokumen audit terbaru (02 Sep) sebaiknya segera di-commit atau dipindah ke arsip agar tidak hilang.
+
+#### E3. Kebijakan `.gitignore` (relevan)
+
+Meng-ignore: `.env*`, `node_modules/`, `*.log`, `/template/current.xlsx`, `/backup/`, `/sample/*.xlsx`, `/supabase/.env`, `/_private/`, `/Akun Admin.xlsx`, `/*.png`, `/*.jpg`, `audit-*.json`, `*-result.json`, dll. → screenshot/artefak di root memang sengaja tidak terversi; folder `step3/` **tidak** di-ignore (tetap untracked karena belum pernah `git add`).
+
+---
+
+### 6. TEMUAN F — Konflik klaim antar dokumen audit lama
+
+| Isu | Dokumen A | Dokumen B | Keterangan |
+|---|---|---|---|
+| `test-bank-recap-propagation` | AUDIT-SINKRON-2026-09-01.md:54 → PASS | AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-02.md:88-90 → FAIL (assert literal `rekap_edits` vs kode `rawRekapEdits`) | Dua hasil beda tanggal; perlu cek kondisi saat ini |
+| REKAP SEMESTER (grup sama) | WEB-AUDIT-SEKOLAH-2026-09-01: Selisih 0 / VALID / Bank 6.903.636 | WEB-AUDIT-2026-09-01 (Kecamatan): keterangan `SELISIH`, Bank 0 | AUDIT-SINKRON menutup sebagai "bukan bug dataset terbaru"; commit `13a1341` kemudian mengubah engine BA/SPTJM mengikuti rekap |
+| Jejak HEAD dokumen status | AUDIT-SINKRON (01 Sep): `78e8082` clean | AUDIT-SHARE-CHAT (02 Sep): `7bceca3` + tree kotor; README basi | Rantai: `78e8082` → ... → `7bceca3` → ... → `72019fd` (HEAD) |
+| Golden test | README:22 "Golden formal PASS" | README:26 "belum final" | Dijelaskan GOLDEN-TEST-BASELINE (Opsi B, baseline 2026) |
+| Tanggal baseline golden | nama file 08-28 | isi 08-30 | minor |
+| Data Sidamekar → Kabupaten | audit lama: "tidak diterima" | AUDIT-E2E-ROLE-HANDOVER-2026-09-02:46-53 → **ditarik kembali** (ditemukan via filter `purwadadi`) | koreksi resmi sudah dicatat |
+| Referensi REKAP BELANJA | ui-diff-report:121-125 → baseline tidak valid (duplikat TRIWULAN) | — | belum ada pengganti |
+
+Tidak ditemukan kontradiksi antar dokumen soal STEP 6 grafik karena tidak ada dokumen audit grafik selain blueprint itu sendiri (tidak ada file audit terpisah untuk s6/s6d).
+
+---
+
+### 7. KESIMPULAN & REKOMENDASI (urutan kerja sebelum lanjut STEP 6)
+
+1. **Perbaiki blueprint dulu** (satu commit terpisah):
+   - Kontrol: HEAD → `72019fd`, previous milestone → `6257091`.
+   - Tabel 3.1/3.2: STEP 6 → 🟡 IN PROGRESS (bukan DONE, bukan NOT STARTED); sesuaikan NEXT ACTION → "Rework STEP 6 terhadap reference", hapus "lanjut STEP 7".
+   - Tambahkan changelog + evidence register untuk `6257091` dan `72019fd` serta keputusan audit ini.
+2. **Bandingkan visual reference** (`sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png`) dengan implementasi (perlu verifikasi mata user/browser — sesi ini tidak dapat memproses gambar).
+3. **Rework STEP 6** sampai cocok dengan reference, periksa juga: pemetaan kolom SISA vs TOTAL BELANJA (app.js L2529-2530), ikon kartu, konsistensi label REKAP SEMESTER vs sheet REKAP TRIWULAN.
+4. Setelah cocok: jalankan syntax + contract test terkait, **screenshot baru**, minta **user verification**, baru ubah status blueprint menjadi DONE + commit bukti.
+5. **Rapikan dokumentasi**: commit dokumen audit 02 Sep yang belum masuk git; buat ulang atau hapus referensi ke `PROJECT-STATUS-AKTUAL.md`/`HANDOVER.md`/`STATUS-COMPARE` yang tidak ada; perbarui README (HEAD, fase vs step).
+6. Setelah STEP 6 benar-benar terversi + tervalidasi, baru lanjut STEP 7 (tema gelap) sesuai reference `THEMA GELAP UNTUK SEMUA TAB.png`.
+
+---
+
+### 8. BUKTI UTAMA (lokasi)
+
+- Blueprint: `BOSP-PROJECT-CANONICAL-PLAN.md` L19-21, L115-141, L148-196, L199-210, L291-301, L357-365, L371-391, L442-449.
+- Kode chart: `public/app.js` L2500-2596 (render), L2078 (pemicu), L559-561 (label modul); CSS `public/style.css` L824-854.
+- Git: HEAD `72019fd`; `git log -S "s6d_semester_design"` → `72019fd`; 8 commit gap `52586b9..72019fd`; total 115 commit.
+- Reference visual STEP 6: `sample/ref/rencana perubahan UI/GRAFIK REKAP SEMESTER DAN REKAP BELANJA untuk akun sekolah.png` (ada).
+- Bukti screenshot: `step3/s6d_*.png` (diklaim), `step3/s6b_*.png` & `s6_*.png` (generasi lama) — semua untracked.
+
+---
+
+## docs/audit/AUDIT-RIWAYAT-CHAT-VS-PROJECT-2026-09-04.md
+
+> Sumber: `docs/audit/AUDIT-RIWAYAT-CHAT-VS-PROJECT-2026-09-04.md` · 7996 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Riwayat Chat vs Project
+
+**Tanggal:** 2026-09-04  
+**Sumber riwayat:** https://www.accio.com/work/share/12rVh6rjeQLO  
+**Workspace:** `D:\tes\`  
+**Metode:** pemeriksaan read-only terhadap riwayat share, struktur/file workspace, Git history/status, kontrak STEP 7, dan `public/style.css`.
+
+### Kesimpulan
+
+Project **tidak rusak total**, tetapi perubahan terakhir memang berhenti di kondisi **belum selesai dan belum aman untuk dianggap final**. Riwayat chat dan kondisi repo konsisten pada poin penting: STEP 7 dark theme sudah mulai diimplementasikan, tetapi sesi berhenti karena gangguan jaringan lalu kredit habis; verifikasi visual lintas tab/role/viewport belum dilakukan.
+
+Ada dua kejanggalan nyata:
+
+1. **Status dokumen kontrak tertinggal.** `STEP7-DARK-THEME-CONTRACT-2026-09-04.md` masih menyatakan implementasi belum dimulai dan berisi larangan memodifikasi kode, padahal commit `658a2d7` sudah mengubah CSS dan working tree masih memiliki perubahan CSS tambahan.
+2. **Implementasi CSS bertumpuk.** `public/style.css` memiliki blok STEP 7 awal yang committed dan blok `STEP 7 FINAL CASCADE` yang belum committed. Keduanya menarget selector yang sama, sehingga hasil akhir bergantung pada urutan cascade dan tidak sepenuhnya konsisten.
+
+**Verdict audit: PARTIAL / IN PROGRESS.** Tidak ada bukti conflict marker atau file UI utama lain yang ikut berubah, tetapi belum ada dasar untuk menyatakan STEP 7 selesai karena verifikasi visual dan finalisasi perubahan belum tuntas.
+
+### 1. Rekonstruksi riwayat chat
+
+Riwayat berisi implementasi **STEP 7 dark navy 3D theme** pada aplikasi dashboard sekolah bergaya ARKAS.
+
+File dan batasan yang disebut:
+
+- `ANALISIS-STYLE-REFERENSI-ARKAS.md`: referensi desain dark theme lama.
+- `STEP7-DARK-THEME-CONTRACT-2026-09-04.md`: kontrak STEP 7 beserta addendum.
+- `public/style.css`: satu-satunya file kode UI yang diubah.
+- `public/app.js`, `public/index.html`, `server.js`: dinyatakan tidak boleh diubah.
+- `BOSP-PROJECT-CANONICAL-PLAN.md`: rencana canonical dan status pekerjaan.
+
+Kronologi teknis yang tertangkap:
+
+1. Commit `12751b7` memperluas kontrak STEP 7 dari analisis dark theme lama.
+2. Commit `658a2d7` menerapkan skin awal dark navy 3D secara CSS-only dan mengubah status plan menjadi `IN PROGRESS`.
+3. Pada percobaan awal, blok STEP 7 berada sebelum blok dark legacy sehingga cascade lama menang dan tampilan tetap memakai tema lama.
+4. Override kemudian dipindah ke bagian paling bawah `style.css`, lalu diperluas ke frame utama, topbar/sidebar/content, card, tabel, dan surface tersisa.
+5. Dua percobaan edit gagal karena pola selector muncul di dua blok; riwayat menyatakan percobaan itu tidak mengubah file.
+6. Verifikasi visual browser lintas tab/role/viewport belum dilakukan.
+7. Sesi berakhir dengan beberapa gangguan jaringan, budget verifier habis, lalu pesan kredit tidak mencukupi `429` pada pesan terakhir.
+
+### 2. Kondisi Git dan file sekarang
+
+#### Commit
+
+- `HEAD = 658a2d7` — `Implement initial dark navy 3D theme skin`.
+- `12751b7` — `Expand STEP 7 contract from legacy dark theme analysis`.
+- Urutan commit relevan: `63c17e2 -> 12751b7 -> 658a2d7`.
+
+#### Working tree
+
+- `public/style.css` adalah satu-satunya file tracked yang termodifikasi dan belum di-commit.
+- Perubahan working tree pada `public/style.css` dilaporkan sekitar **+90 baris vs HEAD**.
+- Banyak file/folder untracked masih ada, antara lain `step3/`, `audit/`, `_verify/`, `verification-popup-period/`, beberapa `out-*.json`, dan script pengukuran.
+
+#### CSS
+
+- `public/style.css` berjumlah sekitar 2635 baris.
+- Blok STEP 7 awal berada sekitar baris 1871–1932 dan berasal dari commit `658a2d7`.
+- Blok terakhir `STEP 7 FINAL CASCADE — after all legacy dark-theme blocks` berada sekitar baris 2546–2635 dan merupakan perubahan uncommitted.
+- Blok final memakai banyak `!important` dan hardcoded hex navy, sementara blok awal memakai CSS custom properties. Ini bukan sekadar dokumentasi; ini adalah dua lapisan implementasi yang aktif bersamaan.
+
+### 3. Temuan yang terkonfirmasi
+
+| ID | Temuan | Dampak |
+|---|---|---|
+| K1 | Header/status kontrak masih `IMPLEMENTASI BELUM DIMULAI`, sedangkan plan dan kode sudah `IN PROGRESS`. | Dokumentasi SSOT tidak sinkron dengan keadaan kode. |
+| K2 | Blok STEP 7 awal dan `FINAL CASCADE` menarget selector yang tumpang tindih. | Risiko override tidak konsisten dan sulit dipelihara. |
+| K3 | Beberapa nilai visual berbeda antar blok, misalnya `.table-footer` memakai gradient pada blok awal tetapi flat color pada blok final; sebagian text-shadow juga hilang pada override final. | Tampilan aktual mungkin tidak sama dengan niat desain awal di semua komponen/state. |
+| K4 | Perubahan terakhir belum di-commit. | Jika sesi terputus atau workspace di-reset, cascade final dapat hilang. |
+| K5 | Verifikasi visual browser belum dilakukan. | Belum terbukti bahwa dark theme tampil benar pada semua tab, role, viewport, hover/focus/active, dan mode light/system. |
+| K6 | Ada artefak sementara/untracked dan snapshot test historis yang berisi beberapa `FAIL`. | Workspace sulit dibaca; status test lama tidak boleh dianggap sebagai hasil verifikasi terakhir. |
+| K7 | `_private/admin-temporary-credentials.txt` ada di disk. | Risiko keamanan operasional; jangan dibagikan atau di-commit, dan kredensial sementara perlu diganti/dicabut sesuai prosedur. |
+
+### 4. Hal yang tampak bersih
+
+- Tidak ditemukan conflict marker Git (`<<<<<<<`, `=======`, `>>>>>>>`) pada file yang diperiksa.
+- Tidak ditemukan literal `TODO/FIXME/HACK/XXX` pada area frontend/scripts yang diperiksa.
+- `package.json` dan `package-lock.json` dilaporkan konsisten pada deklarasi dependency utama.
+- Tidak ada indikasi bahwa `public/app.js`, `public/index.html`, atau `server.js` ikut diubah oleh implementasi STEP 7.
+- Warna utama yang digunakan CSS dilaporkan cocok dengan palet pada addendum kontrak; masalah utamanya adalah struktur/duplikasi cascade, bukan mismatch palet.
+
+### 5. Hal yang belum dapat dipastikan
+
+- Hasil render visual aktual di browser setelah blok final ditambahkan.
+- Apakah semua perubahan uncommitted memang dimaksudkan untuk dipertahankan atau sebagian merupakan eksperimen.
+- Apakah test historis yang gagal sudah diperbaiki sejak snapshot tersebut; output yang tersedia adalah artefak historis, bukan verifikasi baru.
+- Validitas runtime penuh karena `node_modules/express/package.json` tidak ditemukan saat inspeksi; dependency belum terpasang lengkap di workspace.
+- Verifikasi independen tambahan hanya menghasilkan `PARTIAL` karena budget verifier terbatas, jadi audit ini bertumpu pada evidence dari pemeriksaan riwayat, workspace, dan Git yang sudah dikumpulkan.
+
+### 6. Rekomendasi aman
+
+Urutan yang paling aman sebelum melanjutkan perubahan:
+
+1. **Jangan hapus atau reset apa pun dulu.** Simpan/commit checkpoint perubahan `public/style.css` setelah memastikan isi blok final memang diinginkan.
+2. Rapikan STEP 7 menjadi **satu sumber cascade final**: pilih strategi token/CSS variables atau hardcoded final, lalu hilangkan duplikasi selector yang saling menimpa.
+3. Sinkronkan status `STEP7-DARK-THEME-CONTRACT-2026-09-04.md` dengan kenyataan: implementasi sudah berjalan, tetapi belum selesai dan belum diverifikasi visual.
+4. Jalankan verifikasi browser pada viewport desktop dan mobile, seluruh tab/role yang relevan, serta state hover/focus/active/editable/pagination dan regression light/system.
+5. Setelah visual lolos, jalankan test yang relevan dan buat commit final terpisah dari artefak eksperimen.
+6. Bersihkan atau karantina artefak untracked hanya setelah dipastikan tidak diperlukan; jangan memasukkan kredensial sementara ke commit.
+
+### Ringkasan akhir
+
+Gangguan jaringan dan kredit habis **memang memutus pekerjaan di fase finalisasi**, bukan membuat project kembali ke kondisi awal. Kondisi sekarang paling tepat disebut: **implementasi dark theme sudah ada, cascade final masih uncommitted dan bertumpuk, dokumentasi kontrak tertinggal, dan verifikasi visual belum dilakukan**.
+
+---
+
+## docs/audit/AUDIT-DARK-THEME-VS-REFERENCE-2026-09-05.md
+
+> Sumber: `docs/audit/AUDIT-DARK-THEME-VS-REFERENCE-2026-09-05.md` · 11971 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Dark Theme vs Reference STEP 7
+
+**Tanggal:** 2026-09-05  
+**Mode:** read-only; tidak ada kode, data, layout, asset, atau logic yang diubah.  
+**Reference:** `sample/ref/rencana perubahan UI/THEMA GELAP UNTUK SEMUA TAB.png`  
+**Current render:** browser lokal `http://localhost:3000`, dark mode, view BKU, ARKAS, REKAP SEMESTER, UNDUH, account dropdown, dan PENGATURAN AKUN.
+
+### Kesimpulan utama
+
+Dark theme project saat ini **sudah konsisten dan berfungsi di seluruh view**, tetapi masih berbeda dari reference pada karakter visual utama:
+
+- Reference = **dark glass dashboard** dengan lapisan transparan, colored ambient glow, dan depth yang lebih terasa.
+- Current project = **opaque dark navy dashboard** dengan gradient solid, border, dan shadow yang sudah rapi tetapi lebih datar.
+
+Gap terbesar bukan layout atau struktur. Gap terbesar adalah **material treatment**: translucency, ambient background lighting, glass highlight, depth, dan beberapa state.
+
+### Prioritas gap
+
+| Prioritas | Area | Kondisi sekarang | Target reference |
+|---|---|---|---|
+| P0 | Glass/translucency | Card/panel opaque dengan gradient `#14213a → #101b30`; tidak ada `backdrop-filter` | Surface semi-transparan sehingga ambient background terlihat melalui layer |
+| P0 | Ambient background | Background hampir flat deep navy; glow hanya samar di kanan atas | Glow warna biru, violet, teal, dan gold/tan menyebar di canvas |
+| P1 | Card depth | Sudah ada border/shadow/inset, tetapi terasa seperti solid panel | Layered glass, highlight edge, shadow lebih dalam, dan perbedaan surface yang lebih kaya |
+| P1 | Autofill password | State autofill masih berpotensi memunculkan warna terang/teks hitam | Autofill harus tetap dark navy dengan teks pale |
+| P1 | Chart depth | Chart/dashboard terbaca, tetapi panel dan series masih flat | Panel glass, grid/axis muted, glow ringan pada series/metric |
+| P2 | Shadow/bevel consistency | Hanya sebagian elemen yang memiliki depth kuat | Semua surface utama mengikuti satu resep bevel/shadow yang konsisten |
+| P2 | Light-theme token leakage | Sebagian token legacy light masih ada di `:root`; komponen baru/khusus berisiko mengambilnya | Semua target dark component harus memakai token scoped dark |
+| P3 | Hover/focus | Fungsional dan kontras baik; glow masih terbatas | State aktif/hover lebih menyatu dengan glass skin tanpa membuat kotak berlebihan |
+
+### Temuan detail
+
+#### 1. Global frame dan background — P0
+
+**Current:**
+
+- `body[data-theme="dark"]` memakai deep navy `#080f1f`.
+- `.content` memiliki radial blue glow yang tipis dan gradient vertikal.
+- Sebagian besar canvas tetap menjadi bidang navy gelap yang relatif rata.
+
+**Reference:**
+
+- Background reference memiliki beberapa sumber cahaya warna:
+  - deep navy sebagai base;
+  - bright blue di area navigasi/active state;
+  - violet/purple di beberapa panel;
+  - teal/green pada area tertentu;
+  - gold/tan pada bagian atas dan accent card.
+- Warna ambient terasa menyebar di belakang panel, bukan hanya satu radial glow.
+
+**Kekurangan:**
+
+- Belum ada ambient glow multi-warna yang cukup terlihat.
+- Surface opaque menutup cahaya background, sehingga efek glass tidak muncul.
+- Perbedaan antara background, shell, content, dan card belum cukup kaya.
+
+**Yang bisa diperbaiki CSS-only:**
+
+- Menambah beberapa radial gradient ber-opacity rendah pada `body/app-shell/main-col/content`.
+- Menggunakan pseudo-element background-only bila elemen existing memang sudah memiliki pseudo-element; jangan menambah markup.
+- Menjaga glow tetap di belakang konten agar tidak mengganggu keterbacaan.
+
+#### 2. Card dan panel — P0/P1
+
+**Current:**
+
+- Surface utama memakai gradient solid `#14213a → #101b30`.
+- Border `#2a3d5e` konsisten.
+- Sudah ada outer shadow, inset top highlight, dan inset bottom shade.
+- Depth sudah terlihat, tetapi panel masih terasa seperti blok solid.
+
+**Reference:**
+
+- Card terlihat seperti dark glass: ada lapisan permukaan, highlight edge, inner light, dan background glow yang terasa melewati/menyentuh panel.
+- Surface tidak hanya berbeda warna; ada perbedaan material antara background, card, table, toolbar, dan modal.
+
+**Selector yang perlu diprioritaskan saat implementasi:**
+
+- `.school-info`
+- `.sum-card`
+- `.import-box`
+- `.table-card`
+- `.chart-card`
+- `.doc-sheet`
+- `.filter-card`
+- `.settings-meta .sum-card`
+- `.school-rekap-dashboard`
+- `.school-metric-card`
+- `.school-chart-panel`
+- `.dl-card`
+- `.account-settings-card`
+- `.account-settings-section`
+- `.account-menu`
+- `.theme-menu`
+- `.validation-menu`
+- `.history-modal-card`
+- `.period-calendar-card`
+- `.period-calendar-popover`
+
+**Kekurangan:**
+
+- Belum ada `backdrop-filter`/semi-transparency pada target surface.
+- Highlight panel masih terlalu seragam dan kurang mengikuti ambient color.
+- Shadow belum selalu membedakan panel yang bertumpuk.
+- Beberapa card khusus masih bisa mengambil style legacy light jika selector dark tidak menang.
+
+#### 3. Sidebar dan topbar — P1
+
+**Current:**
+
+- Sidebar dan topbar sudah deep navy dengan border dan shadow.
+- Active nav sudah royal-blue glowing pill.
+- Icon asset tetap terlihat dan posisi tidak berubah.
+- Topbar hover wrapper sudah diarahkan transparan.
+
+**Reference:**
+
+- Topbar lebih terasa sebagai glass strip dengan light edge dan ambient blue glow.
+- Sidebar memiliki depth/inner highlight yang lebih kuat, terutama area logo dan active item.
+- Active nav reference lebih luminous tetapi tetap memiliki dark lower shade.
+
+**Kekurangan:**
+
+- Topbar masih lebih solid daripada glass.
+- Sidebar background belum memiliki ambient glow lokal yang cukup.
+- Active nav sudah paling dekat dengan reference, tetapi highlight/bottom shade masih bisa dibuat lebih kaya.
+- Icon chip harus tetap transparan sesuai keputusan user; jangan mengembalikan kotak hover di wrapper icon.
+
+#### 4. Tabel dan viewer — P1
+
+**Current:**
+
+- Header sudah royal-blue gradient dengan teks putih.
+- Body sudah dark navy dengan zebra row.
+- Grid biru-muted dan hover/focus sudah ada.
+- Semantic ARKAS pink/hijau/kuning sudah dipertahankan.
+
+**Reference:**
+
+- Header lebih vivid dan menyatu dengan glow biru.
+- Body table tetap dark tetapi terasa lebih layered/glass.
+- Footer/pagination memiliki panel depth yang lebih jelas.
+- Category rows tetap semantic, dengan glow/edge yang lebih terkontrol.
+
+**Kekurangan:**
+
+- Table body masih opaque dan belum memiliki surface layering.
+- Table toolbar dan footer masih terlalu mirip panel biasa.
+- Shadow table card belum cukup memisahkan table dari background.
+- Hover/focus sudah benar secara fungsi tetapi bisa memakai highlight glass yang lebih lembut.
+
+**Catatan:** jumlah kolom, urutan, lebar, tinggi, scroll, pagination, data, dan struktur tidak boleh diubah.
+
+#### 5. Dashboard dan chart — P1
+
+**Current:**
+
+- `.school-rekap-dashboard`, `.school-metric-card`, dan `.school-chart-panel` sudah memakai dark base, border, shadow, dan text tokens.
+- Donut center sudah dark.
+- Legend, axis, grid, label, dan text sudah cukup terbaca.
+- Warna data tetap dipertahankan.
+
+**Reference:**
+
+- Metric card memakai accent yang lebih luminous.
+- Chart panel memiliki material glass dan separation lebih kuat.
+- Grid/axis lebih muted agar data series menjadi fokus.
+- Glow pada data/metric lebih terkontrol.
+
+**Kekurangan:**
+
+- Panel chart masih flat dibanding reference.
+- Series chart belum memiliki glow/edge yang cukup.
+- Metric card belum memiliki perbedaan depth/accent yang sekuat reference.
+- Donut/legend sudah terbaca, tetapi belum memiliki glass halo yang halus.
+
+#### 6. UNDUH dan PDF/import cards — P1
+
+**Current:**
+
+- Tiga card UNDUH sudah dark navy dengan border/shadow.
+- Tombol green/blue sudah glossy.
+- Asset icon bernomor sudah terpasang.
+- Container icon sudah dibuat transparan untuk menghindari kotak tambahan.
+
+**Reference:**
+
+- Download/PDF card memiliki accent warna dan glass depth yang lebih jelas.
+- Card terasa lebih menyatu dengan canvas bercahaya.
+- Tombol memiliki highlight top dan shadow pressed yang lebih nyata.
+
+**Kekurangan:**
+
+- Card masih opaque dan belum menangkap ambient glow.
+- Accent icon/card belum memiliki halo yang konsisten.
+- Deskripsi dan label masih sedikit terlalu redup pada beberapa kondisi.
+
+#### 7. Pengaturan Akun dan dropdown — P1/P2
+
+**Current:**
+
+- Account card, section password, section Google, dropdown, dan status sudah dark.
+- Input, placeholder, focus ring, button, dan status sudah ditangani.
+- Icon container sudah dibuat transparan.
+
+**Kekurangan:**
+
+- Account card masih solid, belum glass.
+- Section card belum memiliki perbedaan translucency yang cukup dari outer card.
+- Dropdown sudah dark tetapi belum memiliki ambient edge/glass highlight seperti reference.
+- Autofill password masih perlu regression khusus agar tidak bocor menjadi light/black text.
+
+#### 8. Modal, popup, history, period calendar, toast — P2
+
+**Current:**
+
+- Sebagian besar sudah dark gradient, border, shadow, dan muted text.
+- State menu/dropdown sudah konsisten.
+
+**Kekurangan:**
+
+- Belum memakai material glass yang sama dengan card utama.
+- Beberapa popup masih terlihat sebagai dark solid box.
+- Header/body/footer popup belum selalu memiliki layered separation.
+
+#### 9. Controls dan state — P2/P3
+
+**Sudah baik:**
+
+- Button blue/green/red mempertahankan semantic color.
+- Input dark dengan blue focus ring.
+- Active nav kuat.
+- Tooltip native tetap tersedia untuk memberi nama tombol.
+- Topbar wrapper hover sudah diarahkan transparan.
+
+**Kekurangan:**
+
+- Hover state beberapa control masih punya rule legacy yang menimpa visual reference pada komponen non-topbar.
+- Focus ring baik untuk aksesibilitas tetapi belum selalu memakai glow yang sama dengan reference.
+- Active/pressed state pagination dan toolbar bisa lebih konsisten dengan bevel card.
+
+### Audit lintas view
+
+| View | Status skin saat ini | Gap utama |
+|---|---|---|
+| BKU | Dark konsisten; tabel/document terbaca | Opaque surface, belum glass/ambient glow |
+| ARKAS | Paling mendekati karena active nav/table kuat | Card sekolah, toolbar, table depth, ambient glow |
+| REKAP SEMESTER | Dashboard/chart sudah dark dan readable | Chart panel/metric card flat, series glow kurang |
+| UNDUH | Card dan button konsisten | Download card opaque, accent/glass depth kurang |
+| Account dropdown | Dark surface dan text baik | Belum glass, hover edge masih perlu review |
+| PENGATURAN AKUN | Input/button readable | Outer/inner card solid, autofill perlu diuji lagi |
+| PAJAK/RO/REKAP BELANJA | Shared table skin tersedia | Perlu memastikan viewer/filter surface tidak mengambil light token |
+| BA REKON/LAM BA REKON/SPTJM | Document skin tersedia | Document sheet masih solid, highlight belum glass |
+| BHP | Dark table/header tersedia | Selector khusus BHP perlu konsistensi dengan shared token |
+
+### Yang tidak termasuk gap / tidak boleh diubah
+
+- Tidak perlu menambah hamburger atau search baru.
+- Tidak perlu menambah foto sekolah/card baru.
+- Tidak perlu mengubah susunan sidebar/topbar/card/table.
+- Tidak perlu mengubah ukuran atau posisi icon.
+- Tidak perlu mengganti data, role, API, logic, handler, pagination, parser, upload, export, atau formula.
+- Icon asset yang sudah disetujui tetap dipertahankan; hanya container/skin yang boleh disesuaikan.
+
+### Rekomendasi urutan implementasi jika disetujui
+
+1. **P0:** ambient background multi-layer dan token glass scoped di `body[data-theme="dark"]`.
+2. **P0:** reusable glass surface untuk seluruh selector card/panel/modal/dropdown.
+3. **P1:** table/toolbar/footer dan document surface.
+4. **P1:** dashboard metric/chart/donut/glow.
+5. **P1:** account settings/autofill regression.
+6. **P2:** hover/focus/active polish dan popup consistency.
+7. **Verification:** semua 11 tab, semua role yang tersedia, light-theme regression, desktop/mobile, no overflow, no console errors.
+
+### Status audit
+
+**Audit selesai.** Tidak ada file aplikasi yang diubah selama audit ini. Implementasi baru sebaiknya menunggu review user terhadap checklist di atas.
+
+---
+
+## docs/audit/AUDIT-WEB-STEP7-8-2026-09-06.md
+
+> Sumber: `docs/audit/AUDIT-WEB-STEP7-8-2026-09-06.md` · 8017 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Web STEP 7 dan STEP 8
+
+Tanggal: 2026-09-06  
+Metode: Chrome user melalui audit browser read-only.  
+Catatan bukti: hasil di bawah berdasarkan halaman yang terlihat dan laporan eksekusi sub-agent browser; bukan asumsi dari syntax/CSS saja.
+
+### Ringkasan status
+
+- **STEP 7 — Tema gelap semua tab:** **PARTIAL**, belum DONE.
+- **STEP 8 — Full regression/E2E:** **PARTIAL**, belum DONE.
+
+Alasan belum DONE: popup Notifikasi tidak menampilkan panel, Review PDF belum terverifikasi, beberapa popup tidak tersedia pada role tertentu, dan sebagian sweep responsive per modul masih terbatas. Built-in browser juga disabled sehingga audit dilakukan melalui Chrome user.
+
+### Role yang diaudit
+
+#### 1. Akun Sekolah — SD Negeri Koranji
+
+Bukti yang terlihat:
+
+- Akun: `sdn_koranji@gmail.com`
+- Sekolah: SD NEGERI KORANJI
+- NPSN: 20232932
+- Wilayah: Purwadadi, Subang, Jawa Barat
+- Tema terang dan gelap dibuka; tema dikembalikan ke tema awal.
+- Semua 11 tab dibuka pada tema terang dan gelap: ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH.
+- Desktop 1920x889, tablet 820x1180, mobile 390x844.
+- Console/exception: 0 pada laporan audit.
+- Overflow/blank: tidak ditemukan pada sweep yang dilakukan.
+
+Catatan:
+
+- BKU/BHP dalam state kosong menampilkan tombol Upload PDF dan Tambah Baris; tombol tidak diklik.
+- Review PDF tidak terverifikasi karena viewer tidak muncul tanpa seleksi PDF.
+- Popup Notifikasi tidak menampilkan panel.
+
+Status role: **PASS untuk sweep tema/tab dasar, dengan PARTIAL pada Review PDF dan Notifikasi**.
+
+#### 2. Admin Kabupaten — Kabupaten Subang
+
+Metode perpindahan:
+
+- Logout UI dari role sebelumnya.
+- Username dipilih/diisi melalui riwayat/autofill form login.
+- Login biasa, bukan Google.
+- Password tidak ditampilkan atau disalin.
+
+Bukti yang terlihat:
+
+- Akun: `kab.subang@domain.com`
+- Role: ADMIN KABUPATEN — Kabupaten Subang.
+- Semua 11 tab dibuka pada tema terang dan gelap; tema dikembalikan ke terang.
+- Popup/menu akun dan submenu Tema: PASS.
+- Dropdown Validasi: buka-tutup PASS.
+- Modal Atur Periode: buka-tutup PASS tanpa menekan Simpan.
+- Notifikasi tidak merender panel.
+- Viewport: desktop 1920x889, tablet 768x1024, mobile 390x844.
+- Console/exception: 0 pada laporan audit.
+- Overflow horizontal: tidak ditemukan pada viewport yang diperiksa.
+
+Status role: **PASS untuk sweep utama, dengan PARTIAL pada Notifikasi**.
+
+#### 3. Admin Kecamatan — Purwadadi
+
+Metode perpindahan:
+
+- Logout UI dari Admin Kabupaten.
+- Dropdown native riwayat tidak dapat dipilih melalui aksesibilitas browser.
+- Username `kec.purwadadi@domain.com` diketik dan password diisi oleh autofill Chrome.
+- Login biasa, bukan Google.
+- Password tidak ditampilkan atau disalin.
+
+Bukti yang terlihat:
+
+- Banner: ADMIN KECAMATAN — Purwadadi.
+- Tema Terang → Gelap → Sistem → Terang: PASS.
+- Tab yang terlihat dan dibuka: ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, RESET EMAIL, PENGATURAN.
+- Modal Atur Periode: PASS tanpa Simpan.
+- Popup Validasi: tidak terlihat pada role ini, N/A.
+- Notifikasi: PARTIAL karena panel tidak muncul.
+- Viewport: desktop 1920x889, tablet 768x1024, mobile 390x844; tidak ditemukan horizontal overflow pada sweep.
+- Console error: 0.
+
+Catatan: sweep mobile tidak dilakukan mendalam per setiap modul.
+
+Status role: **PASS untuk sweep utama, PARTIAL untuk Notifikasi dan kedalaman responsive per modul**.
+
+#### 4. Super Admin — Wilayah kecamatan
+
+Metode perpindahan:
+
+- Logout UI.
+- Username `nextsstudio2026@gmail.com` diisi melalui form login dan password diisi autofill Chrome.
+- Login biasa, bukan Google.
+- Password tidak ditampilkan atau disalin.
+
+Bukti yang terlihat:
+
+- Banner: SUPER ADMIN.
+- Menu akun: `nextsstudio2026@gmail.com · Wilayah kecamatan`.
+- Tema Terang → Gelap → Sistem → Terang: PASS.
+- Tab yang dibuka: ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, RESET EMAIL, PENGATURAN.
+- Semua tab non-blank pada desktop 1920x889.
+- Tablet 768x1024 dan mobile 390x844 diperiksa pada BKU/PENGATURAN; overflow horizontal dan overlap tidak ditemukan pada sweep tersebut.
+- Popup Validasi dan Atur Periode tidak terlihat/hidden pada role ini, N/A.
+- Notifikasi: PARTIAL karena ikon/badge ada tetapi panel tidak muncul.
+- Console error/exception: 0.
+
+Status role: **PASS untuk sweep utama, dengan PARTIAL pada Notifikasi dan N/A untuk popup yang memang hidden**.
+
+### Status per area
+
+| Area | Status | Bukti / catatan |
+|---|---|---|
+| Tema terang | PASS pada role yang diaudit | Toggle dan restore terlihat bekerja pada sekolah, Admin Kecamatan, Admin Kabupaten, Super Admin |
+| Tema gelap | PASS pada sweep role yang diaudit | Tidak blank; dark background terbaca; tidak ada overflow yang dilaporkan |
+| Semua tab utama | PASS pada sweep | Tab utama dibuka pada role yang diaudit; admin juga memiliki RESET EMAIL/PENGATURAN |
+| Menu akun/submenu Tema | PASS | Dibuka dan ditutup pada role yang diaudit |
+| Modal Atur Periode | PASS bila tersedia | Dibuka tanpa menekan Simpan; N/A pada Super Admin karena hidden |
+| Dropdown Validasi | PASS bila tersedia | PASS pada Admin Kabupaten; N/A pada Admin Kecamatan/Super Admin bila tidak terlihat |
+| Notifikasi | PARTIAL | Ikon/badge terlihat, tetapi panel tidak merender konten |
+| Review PDF | PARTIAL/BLOCKED | Viewer tidak muncul tanpa seleksi PDF; tidak dilakukan upload atau submit |
+| Responsive | PASS terbatas | Viewport desktop/tablet/mobile diperiksa; beberapa sweep mobile tidak mendalam per semua modul |
+| Console error | PASS pada laporan browser | 0 error/exception dilaporkan pada sesi-sesi audit |
+| Built-in browser | BLOCKED | Disabled di Accio Work; audit dilakukan melalui Chrome user |
+
+### Kesimpulan dan gate berikutnya
+
+STEP 7 dan STEP 8 **belum boleh ditulis DONE 100%** karena:
+
+1. Panel Notifikasi tidak muncul dan belum diketahui apakah memang kosong atau bug.
+2. Review PDF belum terverifikasi.
+3. Responsive belum diuji mendalam untuk setiap modul pada setiap role.
+4. Popup tertentu hidden pada role tertentu, sehingga hanya bisa diberi N/A, bukan PASS.
+5. Built-in browser disabled; bukti berasal dari Chrome user.
+6. Blueprint mensyaratkan user visual verification sebelum tahap dinyatakan DONE.
+
+Perbaikan/validasi berikutnya yang paling tepat:
+
+1. Investigasi panel Notifikasi.
+2. Verifikasi Review PDF menggunakan PDF yang sudah tersedia tanpa submit/upload baru.
+3. Ulangi responsive per modul hanya untuk area yang memiliki risiko layout tinggi.
+4. Setelah user menyatakan hasil visual sesuai, baru ubah status STEP 7/8 di blueprint dan commit dokumentasi.
+
+---
+
+### ADDENDUM 2026-09-07 — Blocker Notifikasi, Review PDF, dan Tampilan Cetak ditindaklanjuti
+
+- Commit `96a03ba` mengimplementasikan panel Notifikasi dan endpoint Review PDF.
+- Perubahan lanjutan 2026-09-07 mengubah Review PDF dari modal Blob/iframe menjadi tab native penuh, menambahkan tombol `Tampilan Cetak` untuk BA REKON/LAM BA REKON/SPTJM, memperbaiki restore filename BKU/BHP/ARKAS, dan memperbaiki scroll dokumen F4 pada tab cetak mobile.
+- Audit runtime final dicatat di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`:
+  - Review PDF: **PASS** (BKU dan ARKAS; `application/pdf`, tab penuh, tanpa modal/iframe).
+  - Tampilan Cetak desktop: **PASS** untuk BA REKON, LAM BA REKON, SPTJM.
+  - Tampilan Cetak mobile 390 px: **PASS** (scroll internal aktif, toolbar tidak overlap).
+  - Console/network: **PASS**, 0 error/exception dan request audit sukses 200.
+- Status lama PARTIAL/BLOCKED di bagian utama dokumen ini adalah snapshot sebelum implementasi; jangan dibaca sebagai hasil final setelah addendum.
+- **Status final setelah acceptance user 2026-09-07:** user mengonfirmasi STEP 6, STEP 7, dan STEP 8 sudah cocok. Dengan demikian STEP 6–8 ditandai **DONE 100% untuk scope yang disepakati** di `BOSP-PROJECT-CANONICAL-PLAN.md`.
+- Full release/security/backup/deployment tetap berada pada STEP 9 dan tidak termasuk acceptance STEP 6–8.
+
+---
+
+## docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md
+
+> Sumber: `docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md` · 8682 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Riwayat Chat Share vs Project — 2026-09-07
+
+Tanggal audit: 2026-09-07
+Sumber chat: https://www.accio.com/work/share/4zmNMAuU62Xg
+Metode: ekstraksi isi share-chat via browser (38 pesan: 7 user, 31 AI) + verifikasi langsung terhadap working tree/commit project (`git diff`, `git show`, isi file, `node --check`).
+
+### Ringkasan
+
+- Isi chat yang dishare adalah **sesi debugging favicon/icon web** (bukan teks alamat — judul share "Perbaiki Tumpukan Teks Alamat di Mode Terang" tidak cocok dengan isi; seluruh sesi membahas icon tab aplikasi "KERTAS KERJA BOSP 2026" di `http://localhost:3000`).
+- Permintaan final user (instruksi #7): favicon harus mengikuti **tema tampilan browser/OS**, bukan menu tema aplikasi. Solusi akhir di chat: `<link rel="icon">` dengan `media="(prefers-color-scheme: …)"` mengarah ke `Icon Web Mode Terang.png` / `Icon Web Mode Gelap.png`, tanpa wrapper SVG, tanpa Blob URL, tanpa `Icon Web 3.png`.
+- **Status implementasi favicon: MATCH** — verifikasi pada 2026-09-07 terhadap working tree dan commit `96a03ba` menunjukkan solusi tersebut sudah terpasang persis. Semua 7 instruksi user di chat favicon tertuntaskan.
+- Perubahan lanjutan Review PDF/cetak, restore filename, dan dokumentasi STEP 8 kemudian diselesaikan pada `c72ed12` setelah audit browser final PASS.
+
+### 1. Daftar instruksi user vs verifikasi di project
+
+| # | Instruksi user (ringkas) | Status akhir di chat | Verifikasi di project (2026-09-07) |
+|---|---|---|---|
+| 1 | Cek icon web langsung lewat web aktif | Selesai (verifikasi DOM) | Dua `<link rel="icon">` ada di `public/index.html` baris 7–8 sejak awal audit; konsisten. |
+| 2 | Kenapa masih 1 icon; sudah restart server/laptop | Sebagian — tersangka cache favicon Chrome; lalu ganti ke Blob URL per tema (v8) | Implementasi v8 sudah ditinggalkan; tidak ada sisa kode Blob favicon di `app.js`. |
+| 3 | Cara membuktikan icon kedua mode benar | Selesai (panduan DevTools Network + Console) | Mekanisme akhir dapat dibuktikan lewat Network (dua permintaan icon per tema). |
+| 4 | Masih 1 icon; file PNG tidak muncul (screenshot DevTools) | Selesai — diagnosis: user mengganti tema Chrome/Edge, bukan tema aplikasi | Terkait perilaku browser; bukan cacat kode. |
+| 5 | Icon tidak berubah di mode terang | Selesai — ganti mekanisme ke PNG langsung + query unik (`favicon=light-v9`/`dark-v9`) | Query versi final di kode: `?browser=light-v10` / `?browser=dark-v10` (lebih baru dari v9 yang disebut di chat; arah sama). |
+| 6 | Keduanya masih icon gelap saat refresh | Sebagian besar selesai — halaman login selalu terang → icon terang; dashboard ikut tema tersimpan; cache-bust `app.js?v=59` | Terverifikasi: `showLoggedOut()` memanggil `applyTheme('light')` dan tema awal boot memilih `'light'` saat login tampil (`public/app.js`); `index.html` memakai `app.js?v=59`. |
+| 7 | Minta ubah icon web berdasarkan mode tema **web**, bukan mode tema aplikasi | Selesai (klaim akhir 17:11) — favicon lepas dari `bosp-theme`, ikut `prefers-color-scheme` | **MATCH** — `index.html` baris 7–8 memakai `media="(prefers-color-scheme: light/dark)"`; `updateThemeIcons()` dikosongkan dengan komentar "Favicon mengikuti tema browser/OS, bukan tema aplikasi"; tidak ada referensi `Icon Web.png`/`Icon Web 3.png`/wrapper SVG/Blob favicon. |
+
+Detail verifikasi asset:
+
+- `sample/ref/Web/Icon Web Mode Terang.png` = 258.549 byte; `sample/ref/Web/Icon Web Mode Gelap.png` = 277.043 byte (angka sama persis dengan yang disebut di chat). Folder `sample/ref/Web/` **baru** (belum pernah di-commit) → di-commit pada `96a03ba`.
+- Endpoint statis `/ref-assets` → `sample/ref` (server.js) sudah ada; URL di `index.html` (`/ref-assets/Web/Icon%20Web%20Mode%20Terang.png`) valid.
+- Aset lama yang disebut "tidak dipakai" (`Icon Web.png`, `Icon Web 3.png`, wrapper SVG) tidak ditemukan di kode maupun folder `sample/ref/Web/`.
+
+Batasan verifikasi (jujur): tampilan piksel icon di strip tab **tidak dapat dibuktikan lewat screenshot halaman** — verifikasi visual tab tetap milik user (sesuai kesimpulan chat). `node --check public/app.js` dan `node --check server.js` PASS pada kondisi sebelum commit.
+
+### 2. Pekerjaan lama yang belum di-commit (di luar isi chat)
+
+Saat audit, `git status` menunjukkan perubahan yang **bukan** berasal dari sesi chat favicon (sesi chat hanya menyentuh favicon + cache-bust). Isi & keputusan commit:
+
+| Kelompok | Isi | Commit |
+|---|---|---|
+| Panel Notifikasi | Markup `#notification-panel` + toggle/badge di `index.html`; state `notifications`, `addNotification`, `renderNotifications`, localStorage `bosp-notifications-v1` di `app.js`; CSS panel (light+dark+mobile). Menjawab blocker audit lama ("panel Notifikasi tidak muncul", PARTIAL di `AUDIT-WEB-STEP7-8-2026-09-06.md` dkk.). | `96a03ba` |
+| Review PDF + Tampilan Cetak | Review PDF kini tab native penuh via `window.open()` ke `GET /api/review-pdf`; modal Blob/iframe lama dihapus. Tombol `Tampilan Cetak` pada BA REKON/LAM BA REKON/SPTJM membuka tab penuh dengan `.print-page` + tombol `Cetak`; restore filename BKU/BHP/ARKAS diperbaiki; mobile 390px sudah bisa scroll dokumen F4. | Perubahan UI 2026-09-07; audit PASS di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` |
+| Logo/identitas | `public/icons/logo.png` & `sample/ref/LOGO.png` diganti ke file sama (1.092.230 byte). | `96a03ba` |
+| Perilaku boot/restore | `bootApplication()`: komentar & kondisi hydration diubah — akun sekolah kini memulihkan dataset tersinkron dari server saat boot (sebelumnya non-sekolah yang di-hydrate). Ikut ter-commit sebagai bagian pekerjaan lama; perlu diperhatikan pada regression berikutnya. | `96a03ba` |
+| Favicon (isi chat) | Dua `<link media="(prefers-color-scheme)">` v10; `updateThemeIcons()` kosong; login selalu light; `app.js?v=56 → v59`. | `96a03ba` |
+| Aset favicon | `sample/ref/Web/` (2 PNG). | `96a03ba` |
+
+Dokumen lama yang ikut di-commit pada commit sinkronisasi dokumen (lihat §3): `AUDIT-WEB-STEP7-8-2026-09-06.md`, `_progress.md`, `_sa_rolling.md`, `audit_kec_notes.md`, `audit_rolling_findings.md`, `audit_superadmin_notes.md`, `findings-role-switch-audit.md`, `audit_superadmin_state.json`, serta script probe `audit-walk.js`, `probe-walk.js`, `goto.js`, `extra.js`, `sa_sweep.js` (mengikuti konvensi repo: dokumen audit & helper probe di-commit sebagai bukti).
+
+Tidak ikut di-commit (sengaja): `public/favicon-dark.svg` (269 byte, artefak pendekatan wrapper SVG dengan background hitam yang sudah ditinggalkan, tidak dirujuk kode mana pun — sudah dipindahkan ke Recycle Bin), file sementara ekstraksi chat (`msgs.json`, `extract_msgs.js`, `served_app.js` — juga sudah dipindah ke Recycle Bin).
+
+### 3. Sinkronisasi dokumen dengan project (2026-09-07)
+
+Dokumen yang diperbarui agar sesuai kondisi project sekarang:
+
+| Dokumen | Perubahan |
+|---|---|
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | Kontrol blueprint: HEAD acceptance terbaru, STEP 6–8 DONE 100% setelah user visual acceptance; detail audit/arsip sekarang dikelompokkan di `docs/audit`, `docs/tests`, dan `docs/analysis`. |
+| `STEP7-DARK-THEME-CONTRACT-2026-09-04.md` | Header status: "IMPLEMENTASI BELUM DIMULAI" → "IMPLEMENTASI TELAH DITERAPKAN … MENUNGGU VERIFIKASI VISUAL FINAL USER" + pointer audit. |
+| `AUDIT-WEB-STEP7-8-2026-09-06.md` | Addendum memperbarui blocker lama; hasil final Review PDF/cetak setelah `c72ed12` ada di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`. |
+| `_progress.md` | Addendum 2026-09-07: tindak lanjut blocker; status tetap PAUSED untuk LIGHT/tablet/mobile sekolah. |
+| `README.md` | Baris API `GET /api/review-pdf` + catatan antarmuka (favicon browser/OS, panel Notifikasi, Review PDF). |
+| `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md` | Dokumen ini (laporan banding). |
+
+### 4. Kesimpulan & sisa pekerjaan
+
+1. Seluruh permintaan sesi chat share `4zmNMAuU62Xg` **terimplementasi**; tidak ada instruksi yang terlewat atau kontradiktif dengan kode.
+2. Pekerjaan lama yang belum di-commit sudah di-commit logis (`96a03ba` = kode/aset awal; `cb2ab87` = sinkronisasi dokumen/artefak audit; `c72ed12` = Review PDF/cetak full-tab + status final).
+3. Sisa yang masih **belum bisa ditutup otomatis**:
+   - Full release/security/backup/deployment tetap berada di STEP 9.
+   - Dua baseline assertion (`test-golden`, `verify-regional-empty`) perlu dipisahkan/diselesaikan; tidak terkait patch UI.
+   - Perubahan restore filename sekolah sudah diuji PASS pada audit final.
+4. User mengonfirmasi acceptance visual final STEP 6, STEP 7, dan STEP 8; status blueprint sudah dinaikkan menjadi DONE 100% untuk scope tersebut.
+5. Logo manual `public/icons/logo.png` disetujui user sebagai aset identitas resmi dan dicatat pada commit acceptance terbaru.
+
+---
+
+## docs/audit/AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md
+
+> Sumber: `docs/audit/AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md` · 3585 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit STEP 8 — Review PDF & Tampilan Cetak
+
+Tanggal: 2026-09-07
+Metode: built-in browser pada `http://localhost:3000`, sesi akun sekolah SD NEGERI KORANJI (NPSN 20232932), read-only; tidak upload, submit, sync, delete, atau menekan tombol cetak native.
+
+### Kesimpulan
+
+- **Review PDF: PASS** — dibuka sebagai tab browser penuh melalui endpoint native `application/pdf`, tanpa modal dan tanpa iframe.
+- **Tampilan Cetak desktop: PASS** — BA REKON, LAM BA REKON, dan SPTJM membuka tab penuh berisi toolbar, tombol Cetak, dan dokumen.
+- **Tampilan Cetak mobile 390 px: PASS** — `.print-page` menjadi scroll container yang benar; dokumen F4 dapat digeser, toolbar tetap terlihat, halaman tidak overflow.
+- **Console/network: PASS** — 0 exception/error; endpoint sheet dan Review PDF sukses 200 pada audit.
+
+### Bukti Review PDF
+
+| Modul | Hasil |
+|---|---|
+| BKU setelah hard reload | `GET /api/review-pdf?filename=BKU+KORANJI.pdf` → native `application/pdf` |
+| ARKAS | `GET /api/review-pdf?filename=RKAS+SDN+KORANJI.pdf` → native `application/pdf` |
+| Modal/iframe lama | `#pdf-review-modal` tidak ada; iframe viewer tidak digunakan |
+
+Perubahan sumber:
+
+- `openPdfReview()` memakai `window.open(url, '_blank', 'noopener,noreferrer')` ke endpoint PDF langsung.
+- Fallback filename memakai `state.files[state.current]`, sehingga modul ARKAS tidak mengambil file BKU.
+- `restoreSchoolArkasOnly()` memulihkan `saved.files.bku/bhp/arkas` dari localStorage.
+- Cache-bust frontend dinaikkan ke `app.js?v=60`.
+
+### Bukti Tampilan Cetak
+
+Ketiga dokumen berikut PASS pada desktop 1280 px:
+
+- BA REKON
+- LAM BA REKON
+- SPTJM
+
+Masing-masing tab baru memiliki:
+
+- `.print-toolbar` dengan judul dan tombol `Cetak` (`window.print()`);
+- `.print-page`;
+- satu `.doc-sheet`;
+- tidak ada modal tengah.
+
+Pada mobile 390×844:
+
+- `.print-page.clientWidth = 370`;
+- `.print-page.scrollWidth = 818` karena dokumen F4 794 px;
+- `scrollLeft` berhasil bergerak sampai 448 px;
+- `documentElement.scrollWidth = innerWidth = 390`;
+- toolbar tetap terlihat dan tidak overlap.
+
+Perubahan CSS inline pada tab cetak:
+
+- `body` dipaksa `display:block`;
+- `.print-page` memakai `width:100%; overflow-x:auto` pada layar kecil;
+- saat `@media print`, dokumen kembali `width:100%` tanpa bayangan/padding aplikasi.
+
+### Test kode dan kontrak
+
+PASS:
+
+- `node --check public/app.js`
+- `node --check server.js`
+- `git diff --check`
+- `test-document-metadata`
+- `test-school-hydration-contract`
+- `test-db-first-contract`
+- `test-security-hardening-contract`
+- `test-history-summary`
+- `test-history-cross-tab`
+
+Kegagalan baseline yang tidak disebabkan perubahan Review PDF/cetak:
+
+1. `test-golden`: mismatch kapitalisasi `LAM BA REKON!A2` — expected `Triwulan I Tahun 2026`, actual `TRIWULAN I TAHUN 2026`.
+2. `verify-regional-empty`: satu assertion lama gagal pada `regional rekap dan RO share one search filter`; assertion lain PASS.
+
+Kedua baseline tersebut tidak diubah karena tidak terkait scope UI ini.
+
+### Status STEP yang benar setelah audit
+
+- **STEP 6:** user mengonfirmasi hasil grafik sudah cocok → **DONE 100% untuk scope STEP 6**.
+- **STEP 7:** user mengonfirmasi tema terang/gelap dan kedua favicon sudah cocok → **DONE 100% untuk scope STEP 7**.
+- **STEP 8:** user mengonfirmasi hasil Review PDF dan Tampilan Cetak sudah cocok; audit desktop/mobile/console/network PASS → **DONE 100% untuk scope STEP 6–8**.
+- Full release/security/backup/deployment tetap berada di STEP 9. Dua baseline assertion lama dicatat sebagai backlog test terpisah dan tidak membatalkan acceptance UI STEP 6–8.
+
+---
+
+## docs/audit/AUDIT-ADMIN-DOWNLOAD-2026-09-08.md
+
+> Sumber: `docs/audit/AUDIT-ADMIN-DOWNLOAD-2026-09-08.md` · 3207 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Admin Download — 2026-09-08
+
+### Scope
+
+Audit implementasi tiga tombol pada tab **UNDUH**, mode cakupan export admin, preservasi jalur akun sekolah, dan pemakaian workbook referensi untuk **Template Lengkap**.
+
+### Keputusan yang dikunci
+
+| Role | Mode yang tersedia |
+|---|---|
+| `ADMIN_KECAMATAN` | Per Sekolah, 1 Kecamatan |
+| `ADMIN_KABUPATEN` | 1 Kecamatan, 1 Kabupaten |
+| `SUPER_ADMIN` | Per Sekolah, 1 Kecamatan, 1 Kabupaten |
+| `SEKOLAH` / `USER` | Jalur sekolah lama, tanpa mode picker admin |
+
+Semua role tetap memiliki tiga tombol di tab UNDUH:
+
+1. Unduh Excel
+2. Unduh PDF
+3. Unduh Template Lengkap
+
+Untuk role admin, ketiga tombol membuka mode picker terlebih dahulu. Download baru dijalankan setelah mode dan cakupan dipilih.
+
+### Implementasi
+
+- Route admin baru:
+  - `GET /api/admin/export-options`
+  - `POST /api/admin/export-excel`
+  - `POST /api/admin/export-pdf`
+  - `POST /api/admin/export-full`
+- Scope diputuskan server-side dari role admin dan daftar sekolah regional.
+- `export-full` admin menggunakan workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` sebagai basis struktur 11 sheet.
+- Daftar sekolah terpilih ikut diteruskan ke exporter sehingga sheet rekap dan daftar sekolah tidak kosong pada export admin.
+- Tombol Excel/PDF di editor BKU/BHP disembunyikan untuk admin.
+- Jalur ARKAS tetap terpisah dan tombol download-nya tetap tersedia.
+
+### Preservasi akun sekolah
+
+Route lama tidak diubah:
+
+- `POST /api/export-excel` → `requireSchoolPayloadSelf`
+- `POST /api/export-pdf` → `requireSchoolPayloadSelf`
+- `POST /api/export-full` → `requireSchoolPayloadSelf`
+- `POST /api/export-arkas` → `requireSchoolPayloadSelf`
+
+Akun sekolah tidak membuka mode picker admin dan tetap mengunduh melalui jalur lama.
+
+### Bukti verifikasi
+
+#### Syntax dan contract
+
+PASS:
+
+- `server.js`
+- `public/app.js`
+- `lib/admin-exporter.js`
+- Admin export contract
+- Regional scope
+- Authorization
+- DB-first
+- Download metadata
+- Download XML
+- Formula safety
+- Download PAJAK
+- Document metadata
+- Security hardening
+- School hydration
+- History summary
+- History cross-tab
+
+#### Browser
+
+PASS pada instance code terbaru `http://localhost:3100` untuk:
+
+- Admin Kecamatan: tiga tombol, mode Per Sekolah + 1 Kecamatan, picker sebelum download.
+- Admin Kabupaten: tiga tombol, mode 1 Kecamatan + 1 Kabupaten, picker sebelum download.
+- Admin Kecamatan/Kabupaten: tombol Excel/PDF editor BKU/BHP tersembunyi.
+- Admin Kecamatan/Kabupaten: tombol download Excel ARKAS tetap tampil.
+- Akun sekolah: tiga tombol tetap tampil, tanpa picker admin; tombol editor BKU tetap tampil; ARKAS memakai route lama.
+
+#### Belum terverifikasi live
+
+- Super Admin belum dapat login pada sesi audit karena kredensial tidak tersedia. Matriks Super Admin sudah diverifikasi dari implementasi server dan contract test, tetapi belum melalui klik UI akun live.
+- File export aktual tidak diunduh saat audit browser untuk menghindari konsumsi kuota download; exporter admin sudah lulus smoke test sintetis dan menghasilkan workbook 11 sheet dengan baris BKU.
+
+### Status
+
+**COMMITTED pada `f356b29` — implementasi dan focused verification PASS; live Super Admin verification masih pending.**
+
+---
+
+## docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-10.md
+
+> Sumber: `docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-10.md` · 19360 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit — Riwayat Chat Terakhir vs Project Sekarang
+
+| Field | Nilai |
+|---|---|
+| Tanggal audit | 2026-09-10 |
+| Mode | **Read-only** (tidak ada source/data/konfigurasi yang diubah) |
+| Verifikasi browser | 2026-09-10 13:44–13:58 WIB, Chrome user, Admin Kecamatan Purwadadi — laporan: `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
+| Objek chat | `https://www.accio.com/work/share/gTot6IOKbaH3` — "Melanjutkan Project dari Riwayat Chat Terakhir" |
+| Workspace | `D:\tes` |
+| Branch | `master` |
+| HEAD aktual | `2b185ce fix: preserve history fields and school navigation` (2026-09-10 03:35 +0700) |
+| Source of truth dokumen | `BOSP-PROJECT-CANONICAL-PLAN.md` |
+
+---
+
+### 1. Metode audit
+
+1. Membaca isi chat share `gTot6IOKbaH3` secara langsung dari web.
+2. Membaca seluruh dokumen project: blueprint kanonik, `README.md`, `docs/README.md`, seluruh isi `docs/audit`, `docs/analysis`, `docs/tests`, serta dokumen root yang belum masuk git.
+3. Membandingkan klaim chat dengan kode aktual di HEAD: `git log`, `git show`, pembacaan `server.js`, `public/app.js`, `lib/supabase.js`.
+4. Menjalankan syntax check dan contract test terkait riwayat (read-only, tidak ada tulis data).
+5. Tidak melakukan login, upload, download, atau perubahan data.
+
+---
+
+### 2. Isi chat terakhir (ringkas)
+
+Chat tersebut adalah lanjutan pemeriksaan bug pada **jalur riwayat** (dataset "Kertas Kerja SD Semester I 2026", Admin Kecamatan Purwadadi). Klaim utamanya:
+
+#### 2.1 Bug A — kolom kode kosong di UI walau API terisi
+- BHP: API `kode_kegiatan`, `kode_rekening`, `nomor_bukti`, `id_barang`, `harga_satuan` terisi 347/347, tetapi UI menampilkan kolom `KDJNS`, `KODE KEGIATAN`, `KODE REKENING`, `NOMOR BUKTI`, `ID BARANG`, `HARGA SATUAN` kosong.
+- BKU: API terisi (Koranji 428/544 kode kegiatan), UI tetap kosong.
+- Diagnosa chat: dua jalur mapping berbeda — jalur live/refresh sudah camelCase, jalur folder riwayat masih snake_case, sedangkan `renderTable()` membaca camelCase.
+- Kesimpulan chat: **perbaikan sebelumnya belum berhasil**, karena `loadRegionalEditorDataset()` menimpa state dengan response mentah.
+
+#### 2.2 Bug B — pager/sekolah
+- Filter dikosongkan → footer "Menampilkan 1 dari 2 sekolah", tetapi tabel menampilkan gabungan dua sekolah.
+- Klik page 2 → data pindah ke sekolah 2, **search box terisi otomatis** nama sekolah 2, footer menyempit jadi "1 dari 1", pager kehilangan sekolah 1.
+
+#### 2.3 Bug C — setelah refresh
+- Konteks riwayat hilang, aplikasi kembali ke live, tetapi tabel BKU tampil 0 baris sampai ada interaksi.
+
+#### 2.4 Rencana perbaikan yang chat itu minta (6 poin)
+1. Satu normalizer BKU/BHP yang dipakai jalur upload, live editor, folder riwayat, dan pager sekolah.
+2. Response riwayat selalu dikonversi ke field tampilan: `kodeKegiatan`, `kodeRekening`, `nomorBukti`, `kdjns`, `idBarang`, `hargaSatuan`.
+3. Saat satu sekolah dipilih: tabel hanya sekolah aktif; daftar pager tetap seluruh sekolah; filter tidak menimpa daftar pager.
+4. Pisahkan konteks `historyGroupId` / `regionalSelectedNpsn` / `viewSearch`.
+5. Pindah sekolah: pertahankan `historyGroupId`, ganti `regionalSelectedNpsn`, pager tetap "2 dari 2".
+6. Pilih riwayat: scroll di-reset, tabel sekolah aktif tidak langsung terisi gabungan semua sekolah.
+
+---
+
+### 3. Kondisi project sekarang
+
+#### 3.1 Git
+
+- HEAD `2b185ce` (2026-09-10 03:35 +0700).
+- **10 commit setelah HEAD yang tercatat di blueprint** (`f356b29`):
+
+```text
+2b185ce fix: preserve history fields and school navigation
+41baee2 feat: navigate regional transaction tabs by school
+fb28f02 perf: persist derived results across tab views
+9badf77 fix: align admin download period and recap mapping
+6612e8c fix: split admin school download template
+7024ca2 fix: complete admin export and recap verification
+c4d73ad fix: rename semester recap and stabilize school downloads
+46245cd fix: isolate school export transaction rows
+a8efebf checkpoint: preserve current export and UI changes
+08cd869 Sync admin download audit pointer
+```
+
+- Working tree: **3 file modified**, **124 file untracked**.
+
+#### 3.2 Apa yang sebenarnya sudah diimplementasikan
+
+Commit `41baee2` + `2b185ce` mengimplementasikan tepat area yang dibahas chat:
+
+| Perubahan | Lokasi | Bukti |
+|---|---|---|
+| Response riwayat memancarkan alias snake_case **dan** camelCase | `server.js` `/api/dataset-history/group/:groupId` (`kode_kegiatan: row.kode_kegiatan ?? row.kodeKegiatan`) | `git show 2b185ce` |
+| Client riwayat menerima kedua format | `public/app.js` (handler history group) | `app.js:322-323` |
+| `regionalSyncedSchools` ikut dikirim di response riwayat dan disimpan di state | `server.js` + `app.js:328-343` | `git show 2b185ce` |
+| Scroll editor di-reset saat memilih riwayat | `app.js` (`editorWrap.scrollTop = 0`) | `git show 2b185ce` |
+| `historyGroupId` selalu dikirim ke `editor-dataset`, server resolve `historyPeriodId` | `app.js` + `server.js:1629-1631` | `git show 2b185ce` |
+| Pager sekolah dibatasi ke tab transaksi/regional | `app.js` `REGIONAL_SCHOOL_TABS = ['bku','bhp']`, `REGIONAL_VIEWER_SCHOOL_TABS = ['pajak','ro']` | `app.js:1909-1913` |
+| Contract test baru | `scripts/test-history-navigation-contract.js` | commit `2b185ce` |
+
+#### 3.3 Verifikasi yang gue jalankan sendiri
+
+```text
+PASS server.js syntax
+PASS app.js syntax
+PASS test-history-navigation-contract (8/8 check)
+PASS test-history-cross-tab-contract
+PASS test-history-summary-contract
+```
+
+Catatan penting: `test-history-navigation-contract.js` adalah **contract test berbasis substring source**, bukan uji perilaku browser. Test ini hanya membuktikan potongan kode ada di file, **bukan** membuktikan bug UI sudah hilang.
+
+#### 3.4 Konfirmasi akar masalah di kode
+
+Diagnosa chat terbukti benar secara struktural:
+
+- `lib/supabase.js` (`listRegionalTransactionPayloads`, baris ~415-421) sudah memetakan ke camelCase → jalur live benar.
+- Jalur riwayat mengambil `item.rows` mentah dari DB (snake_case) → inilah jalur rusak, dan sekarang ditambal alias di `server.js:1500-1512`.
+- `renderTable()` membaca camelCase (`app.js:564-583`) → konsisten dengan diagnosa.
+
+---
+
+### 4. Perbandingan per poin: chat vs realita
+
+| # | Yang diminta chat | Status di HEAD | Bukti | Gap |
+|---|---|---|---|---|
+| A | Kolom kode BHP/BKU terisi di jalur riwayat | **Diimplementasikan** | `server.js:1500-1512`, `app.js:322-323` | Belum ada verifikasi browser |
+| B | Pager sekolah tidak menyempit / tidak menimpa filter | **Sebagian** | `regionalSyncedSchools` dipertahankan, `REGIONAL_SCHOOL_TABS` | Perilaku klik page 2 (auto-fill filter → "1 dari 1") belum dibuktikan berubah |
+| C | Refresh tidak menghilangkan konteks + tabel 0 baris | **Tidak ditemukan perbaikan eksplisit** | — | Belum ada perubahan yang menyasar skenario ini |
+| 1 | Satu normalizer terpusat untuk semua jalur | **Sebagian** | Alias inline di 2 titik + mapper terpisah di `lib/supabase.js` | Belum jadi satu fungsi normalizer tunggal |
+| 2 | Response riwayat dikonversi ke field tampilan | **Ya** | `server.js:1500-1512` | — |
+| 3 | Tabel hanya sekolah aktif, pager tetap semua sekolah | **Sebagian** | `app.js:328-343` | Perlu uji runtime |
+| 4 | Pisahkan `historyGroupId` / `regionalSelectedNpsn` / `viewSearch` | **Sebagian** | State terpisah sudah ada | Belum ada jaminan tidak saling menimpa |
+| 5 | Pindah sekolah pertahankan `historyGroupId`, pager "2 dari 2" | **Diimplementasikan** | `41baee2`, `app.js:1926-1929` | Perlu uji runtime |
+| 6 | Pilih riwayat: scroll reset, tidak langsung gabungan | **Scroll ya** | `editorWrap.scrollTop = 0` | Perilaku "tidak langsung gabungan" belum dibuktikan |
+
+---
+
+### 5. Sinkronisasi dokumen
+
+| Dokumen | Isi vs realita | Status |
+|---|---|---|
+| `BOSP-PROJECT-CANONICAL-PLAN.md` (single source of truth) | Mencatat HEAD `f356b29` (2026-09-08); tidak mencatat 10 commit sesudahnya | ⛔ **TERTINGGAL** |
+| Blueprint — bagian bug riwayat BHP/BKU + pager | Tidak ada sama sekali | ⛔ **TIDAK ADA** |
+| `README.md` | Terakhir update 2026-09-08; tidak menyebut bug/fix riwayat | ⛔ TERTINGGAL |
+| `docs/README.md` | Aturan folder masih berlaku | ✅ OK |
+| `docs/audit/AUDIT-ADMIN-DOWNLOAD-2026-09-08.md` | Relevan, tapi berhenti di `f356b29` | 🟠 Perlu lanjutan |
+| Audit riwayat chat sebelumnya (`2026-09-02`, `2026-09-04`, `2026-09-07`) | Mencakup chat-chat SEBELUMNYA, bukan chat `gTot6IOKbaH3` | ⛔ **Belum ada audit untuk chat terakhir** |
+| `bug_repro_findings.md` (untracked) | Bukti repro bug riwayat; masih menggambarkan bug sebagai aktif | 🟠 Untracked, timestamp 03:56 (20 menit SETELAH commit 03:35) |
+| `bosp-verifikasi-findings.md` (untracked) | Temuan verifikasi admin download | 🟠 Untracked |
+| `SCOPE-MASTER-ARSITEKTUR-BOSP.md` (untracked) | Arah arsitektur baru | ⛔ **Tidak ada di blueprint** |
+| `SCOPE-GABUNGAN-FINAL-BOSP.md` (untracked) | Scope gabungan final | ⛔ **Tidak ada di blueprint** |
+| `SCOPE-PERUBAHAN-TEMPLATE-PERIODIK.md` (untracked) | Scope template versioning per periode | ⛔ **Tidak ada di blueprint** |
+
+---
+
+### 6. Konsep project (hasil pembacaan seluruh dokumen)
+
+#### 6.1 Inti
+Aplikasi web **Kertas Kerja BOSP** yang memetakan PDF `BKU` / `BHP` / `ARKAS` → dataset per **sekolah + periode** → engine menghitung sheet turunan → tampilan regional untuk Admin Kecamatan, Admin Kabupaten, Super Admin, plus export Excel/PDF.
+
+#### 6.2 Alur
+```text
+PDF BKU/BHP → parser → payload sekolah → engine
+→ PAJAK / RO / REKAP SEMESTER / REKAP BELANJA / BA REKON / LAM BA REKON / SPTJM
+→ browser atau export
+```
+
+#### 6.3 Role & scope (server-side, LOCKED)
+| Role | Scope |
+|---|---|
+| Akun Sekolah | Satu sekolah sendiri |
+| Admin Kecamatan | SD/SDN Negeri dalam kecamatan |
+| Admin Kabupaten | SD + SMP Negeri dalam kabupaten |
+| Super Admin | Lintas wilayah sesuai guard |
+
+#### 6.4 Workbook referensi
+`1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` — 11 sheet, hanya ditiru **struktur/susunan/daftar sekolah**, bukan sumber data live.
+
+#### 6.5 Workflow status dataset
+`SYNCED → FORWARDED → VERIFIED → LOCKED`
+
+#### 6.6 Roadmap blueprint (STEP 0–9)
+STEP 0–8 dinyatakan DONE 100% (dengan user acceptance 2026-09-07). **STEP 9 (security, backup, deployment) belum dimulai.**
+
+#### 6.7 Arah konsep BARU dari 3 dokumen SCOPE (belum di blueprint, belum diimplementasi)
+1. **Data resmi read-only** — ARKAS/BKU/BHP tidak boleh diedit lewat UI (tanpa tambah/hapus/contentEditable). Perbaikan hanya lewat upload ulang file resmi.
+2. **Template versioned per periode** — admin bisa upload template; template baru tidak menimpa lama; template di-binding ke jenis download + tahun + semester/triwulan; download periode lama memakai template lama (pagu, `G8`, `H8`, nama sheet rekap ikut versi lama).
+3. **Validasi upload template** — wajib `.xlsx` valid, minimal 11 sheet, sheet inti lengkap, tidak memaksa `template RKAS.xlsx` / `template-bku-bhp.xlsx` ikut validasi 11 sheet.
+4. **Konsep arsitektur jangka panjang (status: DISKUSI SAJA)** — satu normalizer, engine hitung sekali per sekolah+periode, cache hasil, core tidak bergantung alamat cell Excel, performa pindah tab.
+
+> Catatan: arah SCOPE ini **belum terkunci** — dokumennya sendiri masih mencantumkan 10 pertanyaan yang harus diputuskan lebih dulu sebelum coding.
+
+---
+
+### 7. Kesimpulan audit
+
+> **Kode: fix sudah di-commit, tetapi tidak menyentuh lapisan yang dirender. Bug A dan Bug B masih hidup. Dokumen juga belum sinkron.**
+
+> ⚠️ **Koreksi:** kesimpulan awal audit ini ("kode sudah selaras dengan chat") dinyatakan berdasarkan pembacaan kode + contract test saja. Verifikasi browser pada §9 **membatalkannya**: fix di `2b185ce` menambal jalur `dataset-history/group`, sedangkan render memakai jalur `editor-dataset` yang masih mengirim row mentah. Lihat §9.1.
+
+1. **Kode: fix ada tapi salah lapisan** — `41baee2` + `2b185ce` mengimplementasikan perbaikan, tetapi normalisasi dipasang di `GET /api/dataset-history/group/:groupId` dan handler client-nya, bukan di `GET /api/admin/region/editor-dataset` yang dijalankan `loadRegionalEditorDataset()`. Akibatnya state tetap terisi row snake_case mentah dan tabel riwayat tetap kosong.
+2. **Bukti runtime: Bug A & Bug B MASIH ADA** — BHP riwayat 0/243 di enam kolom kode sementara API 243/243 terisi; footer "1 dari 6 sekolah" padahal tabel memuat 825 baris / 6 NPSN; klik pager mengisi otomatis kolom pencarian dan mengolaps pager.
+3. **Bug C sebagian hilang** — tabel tidak lagi kosong setelah refresh; tetapi konteks riwayat tetap tidak bertahan.
+4. **Contract test menyesatkan** — `test-history-navigation-contract.js` lulus karena hanya mengecek keberadaan string di source. Test itu tidak mendeteksi bahwa lapisan yang dinormalisasi bukan lapisan yang dirender.
+5. **Tidak sinkron di level dokumen** — blueprint sebagai single source of truth masih di `f356b29`, tertinggal **10 commit**, dan **sama sekali tidak mencatat** bug riwayat BHP/BKU, fix-nya, maupun 3 dokumen SCOPE baru. Ini melanggar aturan dokumentasi blueprint sendiri.
+6. **Dokumentasi fix saat ini menyesatkan** — selama tidak ada audit browser lanjutan, commit `fix: preserve history fields and school navigation` mudah dibaca sebagai "sudah beres" padahal belum.
+4. **Risiko arah ganda** — 3 dokumen SCOPE (upload template versioning + data read-only + arsitektur baru) memiliki arah yang belum tercatat di blueprint dan sebagian bertentangan dengan catatan blueprint saat ini (blueprint menyebut STEP 9, sedangkan dokumen SCOPE berbicara yang lain).
+5. **Risiko kebersihan workspace** — 124 file untracked di root, termasuk script debug dan 5 dokumen `.md`. Ini melanggar aturan `docs/README.md` & blueprint bahwa artefak eksplorasi tidak boleh menumpuk di root tanpa keputusan.
+
+---
+
+### 8. Rekomendasi (BELUM dieksekusi — menunggu keputusan user)
+
+1. ~~**Verifikasi browser** untuk bug riwayat BHP/BKU + pager sekolah~~ → **SUDAH DIJALANKAN 2026-09-10 (§9)**; hasil: Bug A & Bug B masih ada, Bug C (tabel kosong) hilang. Langkah berikutnya: **perbaiki di lapisan yang benar** — normalisasi row di `GET /api/admin/region/editor-dataset` (atau di `loadRegionalEditorDataset()` sebelum masuk state), lalu ulangi verifikasi browser yang sama sebagai gate.
+2. **Perbaiki pager sekolah** — pertahankan daftar sekolah penuh saat satu sekolah dipilih, jangan biarkan pilihan pager menimpa kolom pencarian, dan pastikan state pager tidak bocor antar tab (PAJAK/RO ikut terpengaruh).
+3. **Jangan anggap contract test sebagai bukti** — tambahkan assertion perilaku (atau gate browser) untuk jalur riwayat, karena contract test saat ini lulus meski bug masih hidup.
+4. **Sinkronkan blueprint** — catat 10 commit tertinggal, tambahkan entri bug riwayat BHP/BKU + status fix yang belum tuntas, dan masukkan 3 dokumen SCOPE sebagai arah baru (status: draft/belum dikunci).
+5. **Jangan biarkan commit message menyesatkan** — `fix: preserve history fields and school navigation` perlu diberi koreksi tertulis bahwa fix belum menyentuh lapisan render.
+6. **Putuskan nasib 3 dokumen SCOPE** — kunci, revisi, atau arsipkan — karena selama masih untracked dan tidak di blueprint, arah project jadi ambigu.
+7. **Bersihkan root** — pindahkan/kirim ke Recycle Bin script debug & file sementara sesuai `docs/README.md`.
+8. **Jangan buka ulang STEP 6–8** kecuali ada regresi nyata.
+
+---
+
+### 9. Verifikasi browser (2026-09-10, 13:44–13:58 WIB)
+
+Verifikasi dijalankan langsung di aplikasi (Chrome user, `http://localhost:3000`, banner **ADMIN KECAMATAN / Purwadadi**, dataset "Kertas Kerja SD Semester I 2026" — **6/35 sekolah**, FORWARDED, Terkunci). 0 console error. Laporan penuh: `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md`.
+
+| Temuan | Hasil verifikasi | Bukti kunci |
+|---|---|---|
+| Bug A — kolom kode kosong padahal API terisi | 🔴 **MASIH ADA** | BHP riwayat: KDJNS / KODE KEGIATAN / KODE REKENING / NOMOR BUKTI / ID BARANG / HARGA SATUAN = **0/243 tiap kolom**. API riwayat: `kode_kegiatan` dsb. **243/243 nonEmpty** (snake_case), varian camelCase **0**. Kontrol LIVE sekolah+baris sama: **243/243 terisi**. BKU riwayat KODE KEGIATAN 0/383 vs API 303 dan live UI 303. |
+| Bug B (i) — footer "1 dari N" tapi tabel multi-sekolah | 🔴 **MASIH ADA** | BHP: footer "Menampilkan 1 dari 6 sekolah" + tabel 825 baris / **6 NPSN**. BKU: "1 dari 6" + 2169 baris / 6 NPSN. PAJAK: "2 dari 6" + tabel 6 NPSN. |
+| Bug B (ii) — pager mengisi otomatis kolom pencarian | 🔴 **MASIH ADA** | Klik halaman 2 → kolom pencarian auto-terisi `SD NEGERI EKABAKTI` (BHP & BKU). |
+| Bug B (iii) — daftar sekolah menyempit | 🔴 **MASIH ADA** | Pager 6 tombol → kolaps 1 tombol, footer "1 dari 1"; klik halaman 1 **tidak** kembali ke sekolah 1. |
+| Bug B tambahan — state pager bocor antar tab | 🔴 **MASIH ADA** | PAJAK & RO langsung membuka halaman **2** ("Menampilkan 2 dari 6 sekolah") tanpa interaksi. |
+| Bug C (a) — tabel kosong setelah refresh | 🟢 **HILANG** | Setelah F5: app kembali live, `editor-dataset?npsn=20232668` 200 tanpa historyGroupId, tabel BKU **"383 baris"** terisi tanpa interaksi. |
+| Bug C (b) — konteks riwayat bertahan setelah refresh | 🟠 **Masih tidak bertahan** | Dialog riwayat tertutup, tidak ada penanda riwayat, yang dimuat adalah data live. |
+| Poin 3/5 — pager tetap seluruh sekolah saat satu sekolah dipilih | 🔴 **Gagal** | Tabel memang hanya 1 NPSN, tetapi pager kolaps jadi "1 dari 1" (bukan "2 dari 2"). Pengecualian: PAJAK tetap memuat 6 NPSN. |
+
+#### 9.1 Akar masalah yang terkonfirmasi
+
+Fix di `2b185ce` menambal **lapisan yang salah**. Yang dinormalisasi adalah response `GET /api/dataset-history/group/:groupId` (dipakai dialog riwayat) dan handler client-nya. Namun render tabel memakai jalur lain:
+
+```text
+selectHistoryGroup()  → GET /api/admin/region/editor-dataset?npsn=…&historyGroupId=SUMMARY|…
+                      → server mengembalikan row mentah (snake_case) — server.js:1655-1656, 1671-1683
+                      → app.js:1463-1464 menugaskan langsung ke state.bku/state.bhp TANPA normalisasi
+                      → renderTable() membaca camelCase (app.js:564-583) → kolom kosong
+```
+
+Ini **persis** prediksi chat: perbaikan di `selectHistoryGroup()` tidak cukup karena `loadRegionalEditorDataset()` menjalankan request lagi dan menimpa state dengan response mentah.
+
+#### 9.2 Yang tidak dapat diverifikasi di sesi ini
+
+1. Skenario "1 dari 2 sekolah" — dataset pada build ini berisi 6 sekolah, bukan 2.
+2. Filter ketik bebas: mengetik `KORANJI` tidak memfilter (tetap 825 baris); input dilakukan programatik, bukan per-keystroke.
+3. Status HTTP dari log jaringan halaman (tool capture kosong; status diverifikasi dengan fetch ulang).
+4. Upload/sync/atur periode/hapus (read-only), serta tab ARKAS/REKAP/BA REKON/LAM/SPTJM/UNDUH tidak diuji.
+5. Asal kolom `KDJNS` — field `kdjns` tidak ada di payload API mana pun.
+
+---
+
+### 10. Batas audit
+
+- Audit ini **tidak mengubah** source, data, schema, konfigurasi, maupun dokumen project.
+- Verifikasi browser dijalankan read-only: tidak ada upload, sync, hapus, atau perubahan periode. Satu-satunya aksi tulis adalah menulis file laporan.
+- Status Bug A dan Bug B sekarang **berbasis bukti runtime**, bukan hanya kode.
+- `bug_repro_findings.md` dan `bosp-verifikasi-findings.md` dibaca sebagai klaim repro; sebagian klaimnya kini terkonfirmasi oleh verifikasi browser di atas.
+
+---
+
+## docs/audit/AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md
+
+> Sumber: `docs/audit/AUDIT-WORKBOOK-VS-ADMIN-KECAMATAN.md` · 26776 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Read-only Workbook Referensi vs Aplikasi Admin Kecamatan
+
+### 1. Ruang lingkup dan batasan
+
+Audit ini hanya membaca dan membandingkan:
+
+- Workbook referensi: `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx`
+- Source aplikasi: `server.js`, `public/index.html`, `public/app.js`, `lib/engine.js`, `lib/xlsx-ops.js`, `lib/supabase.js`
+- Dokumen konteks: `README.md`, `Kondisi aplikasi sekarang.txt`, `ANALISIS-RILIS-STATUS-TERKINI.md`
+
+Tidak dilakukan:
+
+- Perubahan workbook.
+- Perubahan kode aplikasi.
+- Upload, sinkronisasi, edit, penyimpanan, approval, reset, atau perubahan data produksi.
+- Perubahan Supabase atau `template/current.xlsx`.
+
+Catatan teknis audit: workbook cukup besar/kompleks untuk dimuat penuh dengan ExcelJS dalam satu proses; audit struktur dilakukan menggunakan pembacaan XML/XLSX read-only melalui parser `lib/xlsx-ops.js` dan inspeksi source.
+
+---
+
+### 2. Ringkasan eksekutif
+
+#### Kesimpulan utama
+
+Workbook referensi adalah **model kerja terintegrasi berbasis formula Excel**. Ia bukan sekadar kumpulan tabel. Alur bisnisnya adalah:
+
+```text
+Daftar Sekolah + Kode Rekening
+              │
+              ▼
+             BKU ───────► PAJAK
+              │
+              ▼
+              RO
+              │
+              ▼
+     Rekap Semester I
+              │
+              ▼
+        Rekap Belanja
+              │
+              ▼
+          BA Rekon
+              │
+              ▼
+       Lampiran BA Rekon
+              │
+              ▼
+            SPTJM
+              │
+              ▼
+             BHP
+```
+
+Aplikasi sekarang sudah meniru sebagian besar **nama tab, layout dasar, parser PDF, dan mesin komputasi sheet turunan**, tetapi viewer Admin Kecamatan belum setara dengan workbook dalam beberapa fungsi penting:
+
+1. **Workbook memiliki pemilih sekolah berbasis NPSN/formula VLOOKUP; aplikasi Admin Kecamatan belum memiliki pemilih sekolah yang jelas untuk dokumen BA/LAM/SPTJM.**
+2. **Workbook memiliki formula lintas sheet yang lengkap; aplikasi menghitung ulang melalui `lib/engine.js`, tetapi hanya dari payload runtime sekolah yang tersedia.**
+3. **Workbook memiliki data agregat seluruh sekolah dalam satu file; aplikasi Admin Kecamatan seharusnya memakai query scoped dari master/data transaksi, tetapi transaksi BKU/BHP masih in-memory dan belum menjadi sumber kebenaran Supabase.**
+4. **Workbook referensi berisi data tahun 2025 Semester I; aplikasi berjalan pada konteks 2026 Semester I. Periode, tahun, dan sumber data belum menjadi model periode persisten yang setara workbook.**
+5. **Workbook memuat BHP sebagai data transaksi besar; aplikasi memiliki tab BHP, tetapi data kerja masih berasal dari upload/payload sekolah, bukan repositori transaksi terpusat.**
+6. **Workbook mendukung kalkulasi formula dan referensi Excel; viewer web hanya menampilkan hasil yang sudah dibaca/di-override server dan tidak menjadi mesin spreadsheet penuh.**
+
+#### Status kesenjangan
+
+| Area | Penilaian |
+|---|---|
+| Daftar tab utama | Sebagian besar sudah ada |
+| Header/struktur visual dasar | Ada, tetapi tidak selalu sama dengan workbook referensi |
+| Parser/upload PDF | Ada untuk BKU/BHP |
+| Kalkulasi sheet turunan | Ada melalui `lib/engine.js` |
+| Viewer Admin Kecamatan | Ada, tetapi belum lengkap sebagai workflow multi-sekolah |
+| Pemilihan sekolah untuk dokumen | Belum memadai |
+| Persistence BKU/BHP | Belum selesai; masih runtime/local/browser |
+| Formula Excel penuh | Tidak sepenuhnya tersedia di viewer web |
+| Audit perubahan transaksi | Belum menyeluruh |
+| Export berdasarkan scope regional | Belum setara kebutuhan final |
+| Periode 2025 vs 2026 | Belum dimodelkan sebagai dataset/version yang tegas |
+
+---
+
+### 3. Inventaris workbook referensi
+
+Workbook memiliki **11 sheet**:
+
+| Sheet workbook | Ukuran/indikator audit | Fungsi bisnis |
+|---|---:|---|
+| `Daftar Sekolah` | 1.064 baris XML; 15 kolom; 18 formula | Master sekolah, NPSN, nama, status, kecamatan, pagu, salur, rekening, kepala sekolah, bendahara |
+| `Kode_Rekening` | 281 baris; 3 kolom; tanpa formula | Referensi kode rekening, uraian objek, blok belanja |
+| `BKU` | 51.971 baris XML; 13.675 baris data; 10 kolom | Sumber transaksi utama: tanggal, kode, uraian, penerimaan, pengeluaran, saldo |
+| `Pajak` | 129 baris; 22 kolom terdeteksi; 47 formula | Pajak dipungut, disetor, NTPN/NTB, dan sisa pajak |
+| `Rekap_Semester_I` | 927 baris; 12 kolom; 71 formula | Agregat per sekolah: salur, saldo awal, belanja, total belanja, sisa, selisih |
+| `RO` | 9.910 baris XML; 9.907 baris data; 6 kolom; 14.994 formula | Rincian objek belanja per NPSN dan kode rekening |
+| `Rekap Belanja` | 924 baris; 11 kolom; 13.708 formula | Rekap pendapatan/belanja/saldo dan perbandingan rekap |
+| `BA_Rekon` | 35 baris XML; 9 merge; 16 formula | Berita acara rekonsiliasi per sekolah |
+| `Lamp.BA_Rekon` | 305 baris XML; 8 kolom; 299 formula | Lampiran rincian KdJns, KdRO, NmRO, jumlah, dan selisih |
+| `SPTJM` | 34 baris XML; 11 kolom; 16 formula | Surat pernyataan tanggung jawab mutlak per sekolah |
+| `BHP` | 27.620 baris XML; 23.319 baris data; 13 kolom; 102 formula | Rincian barang habis pakai, bukti, jumlah, harga, realisasi |
+
+#### Detail struktur penting workbook
+
+##### `Daftar Sekolah`
+
+Header utama yang ditemukan:
+
+- `NO`
+- `NPSN`
+- `Nama Sekolah`
+- `Status`
+- `Alamat`
+- `Kecamatan`
+- `Pagu`
+- `Salur Tahap I`
+- `Nomor Rekening`
+- `Nama Rekening`
+- `Nama Kepala Sekolah`
+- `NIP Kepala Sekolah`
+- `Nama Bendahara`
+- `NIP Bendahara`
+
+Workbook referensi memuat sekolah lintas kecamatan dalam satu master. Contoh awal adalah `SD NEGERI BANTAR`, NPSN `20232589`, Kecamatan Binong. Ini menjelaskan mengapa penyajian langsung workbook tanpa filter scope akan membocorkan sekolah antar-kecamatan.
+
+##### `BKU`
+
+Struktur header transaksi yang terdeteksi mencakup:
+
+- NPSN
+- Tanggal
+- Kode Kegiatan
+- Kode Rekening
+- Nomor Bukti
+- Uraian
+- Penerimaan
+- Pengeluaran
+- Saldo
+
+BKU menjadi sumber formula untuk sheet turunan. Workbook memakai rentang formula besar sampai baris Excel maksimum, misalnya `BKU!$G$12:$G$1048576`.
+
+##### `Pajak`
+
+Struktur header bertingkat:
+
+- Identitas transaksi: NPSN, Nama Sekolah, Tanggal, Kode Kegiatan, Kode Rekening, Nomor Bukti, Uraian/Belanja, Jumlah Belanja.
+- Pajak dipungut: Nilai PPN, PPh 21, PPh 22, PPh 23, Pajak Daerah.
+- Pajak disetor: Nilai PPN, No. NTPN, PPh 21, No. NTPN, PPh 22, No. NTPN, PPh 23, No. NTPN, Pajak Daerah, No. NTB.
+- Sisa Pajak TA 2025: Nilai PPN, PPh 21, PPh 22, PPh 23, Pajak Daerah.
+
+Formula utama PAJAK adalah selisih pajak dipungut dan disetor, misalnya:
+
+```text
+X4  = I4 - N4
+Y4  = J4 - P4
+Z4  = K4 - R4
+AA4 = L4 - T4
+AB4 = M4 - V4
+```
+
+##### `RO`
+
+Header:
+
+- NPSN
+- KDJNS
+- KODE REKENING
+- RINCIAN OBJEK
+- BLOK BELANJA
+- JML
+- NMSKL
+- KECAMATAN
+
+Formula contoh menunjukkan RO dikelompokkan menurut **kode rekening dan NPSN**, bukan hanya total wilayah:
+
+```text
+SUMIFS(BKU!G, BKU!D, kode_rekening, BKU!A, NPSN)
+VLOOKUP(NPSN, Daftar Sekolah, nama sekolah)
+VLOOKUP(NPSN, Daftar Sekolah, kecamatan)
+```
+
+##### `Rekap_Semester_I` dan `Rekap Belanja`
+
+Keduanya menyajikan agregat per sekolah dengan identitas:
+
+- Nomor
+- NPSN
+- Nama Sekolah
+- Status
+- Alamat
+- Kecamatan
+- Saldo Awal
+- Jumlah Salur
+- Komponen Belanja
+- Total Belanja
+- Sisa
+- Rincian Sisa Dana
+- Selisih/Keterangan
+
+`Rekap Belanja` menggunakan formula `SUMIFS` terhadap RO berdasarkan kode rekening dan NPSN. Contoh formula workbook:
+
+```text
+SUMIFS(RO!F, RO!C, kode_rekening, RO!A, NPSN)
+Saldo = Pendapatan + Saldo Awal - Belanja
+```
+
+##### `BA_Rekon`, `Lamp.BA_Rekon`, `SPTJM`
+
+Ketiga sheet adalah dokumen per sekolah. Workbook memilih sekolah menggunakan sel NPSN/nomor urut, lalu mengisi data melalui VLOOKUP dan formula antar-sheet.
+
+Contoh referensi:
+
+```text
+BA_Rekon!L4 -> VLOOKUP ke Rekap_Semester_I
+BA_Rekon!E7 -> nama sekolah berdasarkan NPSN
+BA_Rekon!E9 -> kecamatan berdasarkan NPSN
+Lamp.BA_Rekon!E4 -> BA_Rekon!L4
+Lamp.BA_Rekon!C5:C7 -> BA_Rekon!E7:E9
+SPTJM!E4/E5/L5 -> BA_Rekon
+```
+
+Implikasinya: dokumen tidak dirancang sebagai daftar seluruh sekolah sekaligus. Dokumen dirancang sebagai **dokumen sekolah terpilih**.
+
+##### `BHP`
+
+BHP adalah data transaksi besar, bukan hanya kartu ringkasan. Workbook memuat sekitar 23 ribu baris data dengan kolom seperti:
+
+- NPSN
+- KdJns
+- Tanggal
+- Kode Kegiatan
+- Kode Rekening
+- Nomor Bukti
+- ID Barang
+- Uraian
+- Jumlah
+- Harga Satuan
+- Realisasi
+
+Ada formula seperti `LEFT(G16,11)` untuk menurunkan identitas/jenis dari uraian atau data sumber.
+
+---
+
+### 4. Inventaris aplikasi Admin Kecamatan sekarang
+
+#### Tab yang terlihat di UI
+
+Dari `public/index.html`, menu utama aplikasi memuat:
+
+1. ARKAS
+2. BKU
+3. PAJAK
+4. REKAP SEMESTER
+5. RO
+6. REKAP BELANJA
+7. BA REKON
+8. LAM BA REKON
+9. SPTJM
+10. BHP
+11. UNDUH
+
+Menu `PENGATURAN` dan `RESET EMAIL` ada pada layout, tetapi pengaturan master dibatasi Super Admin dan reset email mengikuti role admin.
+
+#### Pemetaan tab aplikasi vs workbook
+
+| Tab aplikasi | Sumber/implementasi sekarang | Status terhadap workbook |
+|---|---|---|
+| ARKAS | Editor/import PDF ARKAS; terkait `template RKAS.xlsx`/parser ARKAS | Tambahan aplikasi; bukan sheet utama workbook referensi |
+| BKU | Editor data hasil parser PDF; state browser + payload runtime | Ada fungsi dasar; belum persistence DB |
+| PAJAK | Viewer sheet template + override engine dari transaksi `Terima` di BKU | Struktur utama ada; belum semua aturan formula/metadata workbook dipastikan setara |
+| REKAP SEMESTER | Viewer `REKAP TRIWULAN` dengan label UI `REKAP SEMESTER` | Ada; engine mengisi satu baris sekolah dari payload |
+| RO | Viewer sheet RO; engine agregasi per kode rekening untuk payload aktif | Ada untuk payload; viewer regional memerlukan scope/payload yang benar |
+| REKAP BELANJA | Viewer rekap dengan allowlist master regional dan reset cache | Ada; formula regional belum menjadi query transaksi persisten |
+| BA REKON | Renderer dokumen HTML dari data sheet | Ada visual; pemilihan sekolah regional belum setara selector workbook |
+| LAM BA REKON | Renderer HTML; KDRO diberi fixed/nowrap | Ada visual; belum setara formula/detail workbook dalam seluruh kondisi |
+| SPTJM | Renderer HTML dari data sheet | Ada visual; belum setara workflow dokumen sekolah terpilih |
+| BHP | Editor data hasil parser PDF | Ada fungsi dasar; belum terpusat/persisten |
+| UNDUH | Export Excel/PDF/template lengkap | Ada, tetapi scope/export source perlu audit lanjutan sebelum public |
+
+#### Jalur otorisasi Admin Kecamatan
+
+Aplikasi sudah memiliki middleware:
+
+- `requireRegionalRead()` untuk endpoint regional master/summary.
+- `requireScopedSheetViewer()` untuk akses viewer sheet.
+- `listSchoolsInScope()` dari Supabase untuk scope kecamatan/kabupaten.
+- `schoolAllowedForRegionalRole()` untuk aturan jenjang/status.
+
+Aturan jenjang yang sudah tertulis:
+
+- Admin Kecamatan: Negeri + SD/SDN.
+- Admin Kabupaten: Negeri + SD/SDN/SMP.
+
+Namun viewer sheet dan dokumen masih berbeda sifatnya:
+
+- `RO`, `REKAP TRIWULAN`, `REKAP BELANJA` diberi allowlist sekolah master regional.
+- `BA REKON`, `LAM BA REKON`, `SPTJM` bukan daftar seluruh sekolah; dokumen membutuhkan sekolah terpilih/payload aktif.
+- Admin Kecamatan tidak memiliki selector sekolah yang setara sel pemilih NPSN di workbook.
+- Transaksi masih dicari dari `payloadStore` in-memory, bukan tabel `bku`/`bhp` Supabase.
+
+#### Mesin komputasi aplikasi
+
+`lib/engine.js` menghitung:
+
+1. PAJAK dari baris BKU dengan uraian `Terima`, kecuali `Terima Dana`.
+2. RO dari agregasi kode rekening dan penerimaan/pengeluaran BKU.
+3. Rekap semester dari saldo awal, salur, dan belanja.
+4. Rekap belanja dari komponen BBJ/BMM/BMA.
+5. BA Rekon dari hasil agregasi.
+6. LAM BA Rekon dari detail kode rekening dan subtotal.
+7. SPTJM dari hasil BA Rekon.
+
+Ini adalah pendekatan yang benar secara arah, tetapi berbeda dari workbook dalam hal persistence, selector, formula coverage, dan data lineage.
+
+---
+
+### 5. Gap fungsi dan struktur
+
+#### P0 — harus diperbaiki sebelum dianggap setara untuk operasional regional
+
+##### Gap P0.1 — Tidak ada model periode/dataset yang setara workbook
+
+**Bukti workbook:**
+
+- Workbook jelas berlabel `Semester I Tahun 2025`.
+- BKU, Rekap Semester, BA Rekon, Lampiran, dan SPTJM saling mengacu pada semester/tahun yang sama.
+- Formula dan teks dokumen mengambil periode dari dataset yang sama.
+
+**Aplikasi sekarang:**
+
+- UI menampilkan konteks 2026.
+- Payload memakai key `sekolah + periode + owner session`, tetapi masih berada di `Map` runtime.
+- Belum ada tabel transaksi persisten per `school_id + periode` sebagai sumber kebenaran.
+
+**Risiko:**
+
+- Data tahun/semester dapat tercampur.
+- Restart server menghilangkan payload runtime.
+- Dokumen dan rekap tidak memiliki versi dataset yang dapat diaudit.
+
+**Usulan:**
+
+- Tambahkan entitas periode resmi: `tahun_anggaran`, `semester`, `periode_id`.
+- Simpan setiap BKU/BHP dengan `school_id`, `periode_id`, `source_filename`, `source_hash`, `uploaded_by`, `uploaded_at`.
+- Semua sheet turunan harus menerima `periode_id` dari server, bukan menebak dari state browser.
+- Beri status dataset: `DRAFT`, `SYNCED`, `VERIFIED`, `LOCKED`.
+
+##### Gap P0.2 — Dokumen BA/LAM/SPTJM belum memiliki selector sekolah regional
+
+**Bukti workbook:**
+
+- `BA_Rekon!L4` adalah NPSN sekolah terpilih.
+- `Lamp.BA_Rekon` dan `SPTJM` mengambil identitas dari BA Rekon.
+- Dokumen workbook adalah dokumen satu sekolah.
+
+**Aplikasi sekarang:**
+
+- Admin Kecamatan dapat membuka tab dokumen, tetapi UI tidak menunjukkan mekanisme pemilihan NPSN sekolah yang setara workbook.
+- Server mengandalkan `npsn` query/payload atau membersihkan template lama.
+- Tanpa payload aktif, dokumen tidak memiliki dataset sekolah yang jelas.
+
+**Risiko:**
+
+- Dokumen bisa kosong, memakai template lama, atau tidak jelas sekolah mana yang sedang diproses.
+- User tidak dapat menghasilkan BA/LAM/SPTJM per sekolah secara terkontrol.
+
+**Usulan:**
+
+- Tambahkan selector `Sekolah` khusus untuk tab dokumen.
+- Selector hanya berisi sekolah sesuai scope role dan jenjang role.
+- Setelah sekolah dipilih, server membuat `document_context` dari `school_id + periode_id`.
+- Tampilkan identitas aktif: nama sekolah, NPSN, kecamatan, periode, status sinkronisasi.
+- Jika belum sinkron, tampilkan template lengkap dengan nilai dinamis kosong/nol—bukan menghapus layout dan bukan memakai baris pertama workbook.
+
+##### Gap P0.3 — Transaksi BKU/BHP belum persisten dan belum menjadi sumber kebenaran Admin Kecamatan
+
+**Bukti workbook:**
+
+- RO, Pajak, Rekap Semester, Rekap Belanja, BA, Lampiran, dan SPTJM diturunkan dari BKU/BHP.
+- Workbook memiliki satu hubungan formula yang jelas dari transaksi ke laporan.
+
+**Aplikasi sekarang:**
+
+- `payloadStore` adalah `Map` in-memory.
+- Browser juga menyimpan data kerja pada `localStorage`.
+- Schema Supabase sudah memiliki `bku` dan `bhp`, tetapi adapter CRUD transaksi belum menjadi jalur utama.
+
+**Risiko:**
+
+- Admin Kecamatan tidak benar-benar membaca seluruh transaksi sekolah dari DB.
+- Data hilang saat restart atau tidak konsisten antar browser.
+- Rekap tidak memiliki audit trail yang lengkap.
+
+**Usulan:**
+
+- Implementasikan CRUD/import transaksi Supabase.
+- Upload PDF menjadi proses ingest idempotent berdasarkan `source_hash`.
+- Simpan transaksi atomik per sekolah/periode.
+- Hitung rekap server-side dari transaksi tersimpan.
+- `localStorage` hanya menyimpan preferensi UI, bukan BKU/BHP.
+
+##### Gap P0.4 — Formula workbook belum seluruhnya dimodelkan sebagai formula teruji
+
+**Bukti workbook:**
+
+- RO sekitar 14.994 formula.
+- Rekap Belanja sekitar 13.708 formula.
+- Lampiran sekitar 299 formula.
+- Formula memakai `SUMIFS`, `VLOOKUP`, referensi antar-sheet, dan subtotal.
+
+**Aplikasi sekarang:**
+
+- `lib/engine.js` melakukan kalkulasi manual/override untuk pola utama.
+- Ada asumsi/pemetaan kode tertentu, misalnya klasifikasi BBJ/BMM/BMA dan deteksi uraian `Terima`.
+- Belum ada golden test yang membandingkan output engine dengan workbook referensi per sheet dan per contoh transaksi.
+
+**Risiko:**
+
+- Nilai terlihat benar pada sample sederhana, tetapi berbeda pada transaksi pajak, saldo, kode rekening, BHP, subtotal, atau sekolah lain.
+- Perubahan template dapat membuat engine diam-diam tidak setara.
+
+**Usulan:**
+
+- Buat corpus golden: payload BKU/BHP + expected cell output dari workbook.
+- Bandingkan nilai per sheet dan cell penting.
+- Uji kasus: saldo awal, penerimaan, pajak, BHP, BBJ, BMM, BMA, saldo akhir, semester, dan sekolah tanpa transaksi.
+- Versioning template dan engine bersama.
+
+---
+
+#### P1 — fungsi penting yang belum setara atau masih terbatas
+
+##### Gap P1.1 — PAJAK belum memiliki audit formula dan alur data selengkap workbook
+
+Workbook PAJAK memiliki kolom pajak dipungut, disetor, NTPN/NTB, dan sisa dengan formula selisih. Aplikasi sudah membuat override dari BKU, tetapi perlu dipastikan:
+
+- pemetaan jenis pajak terhadap kolom PPN/PPh/Pajak Daerah;
+- nomor NTPN/NTB berasal dari sumber transaksi yang benar;
+- koreksi manual tetap tersimpan per sekolah/periode;
+- formula sisa tidak tertimpa oleh nilai default;
+- data PAJAK lintas sekolah hanya tampil sesuai scope Admin Kecamatan.
+
+**Usulan:** buat modul pajak terstruktur dengan tabel/detail evidence, bukan hanya mendeteksi teks uraian.
+
+##### Gap P1.2 — BHP hanya tersedia sebagai editor/parser, belum sebagai rekap regional
+
+Workbook BHP berisi lebih dari 23 ribu baris data dan memiliki formula turunan. Aplikasi memiliki tab BHP, tetapi belum ada:
+
+- daftar BHP seluruh sekolah dalam scope kecamatan;
+- filter sekolah/periode/kode rekening;
+- agregasi jumlah dan realisasi per sekolah;
+- hubungan server-side yang persisten dengan BKU dan lampiran.
+
+**Usulan:** tambahkan viewer BHP regional setelah persistence transaksi selesai; jangan mengandalkan workbook gabungan sebagai database.
+
+##### Gap P1.3 — Rekap Semester dan Rekap Belanja belum menyediakan status rekonsiliasi yang eksplisit
+
+Workbook memiliki `Selisih` dan `Keterangan`, termasuk konsep validasi apakah saldo/rekap seimbang. Aplikasi menampilkan hasil tabel dan beberapa status, tetapi perlu model status formal:
+
+- `BELUM_SINKRON`
+- `SYNCED`
+- `VALID`
+- `SELISIH`
+- `PERLU_REVIEW`
+
+**Usulan:** status dihitung server-side dan ditampilkan per sekolah, bukan hanya diturunkan dari sel tampilan browser.
+
+##### Gap P1.4 — Master workbook dan master Supabase berpotensi berbeda
+
+Workbook `Daftar Sekolah` memuat 1.061 baris data dan data historis lintas kecamatan. Supabase adapter memiliki master sekolah dan filter role. Belum ada audit rekonsiliasi rutin:
+
+- NPSN di workbook vs Supabase.
+- Nama sekolah.
+- Status Negeri/Swasta.
+- Kecamatan.
+- Kepala sekolah/bendahara.
+- Pagu/salur.
+
+**Usulan:** buat laporan `master_diff` read-only dan proses approval sebelum perubahan master.
+
+##### Gap P1.5 — Export belum dibuktikan setara scope dan periodenya
+
+Workbook adalah output laporan yang saling terhubung. Aplikasi menyediakan export Excel/PDF/template lengkap, tetapi audit ini belum menemukan golden comparison antara:
+
+- export sekolah;
+- export Admin Kecamatan;
+- export Admin Kabupaten;
+- workbook referensi dengan periode yang sama.
+
+**Usulan:** export harus menerima `scope` dan `periode_id` yang berasal dari session/server; tambahkan watermark metadata sumber dan audit log export.
+
+---
+
+#### P2 — perbedaan UI/operasional dan kualitas data
+
+##### Gap P2.1 — Nama sheet workbook dan nama tab aplikasi tidak identik
+
+Contoh:
+
+- `Pajak` vs `PAJAK`.
+- `Rekap_Semester_I` vs `REKAP SEMESTER`/`REKAP TRIWULAN`.
+- `Rekap Belanja` vs `REKAP BELANJA`.
+- `BA_Rekon` vs `BA REKON`.
+- `Lamp.BA_Rekon` vs `LAM BA REKON`.
+- `Kode_Rekening` vs `KODE REKENING`.
+
+Perbedaan ini wajar untuk UI, tetapi perlu dictionary mapping resmi agar tidak menimbulkan kesalahan endpoint, export, dan audit.
+
+##### Gap P2.2 — Workbook memiliki formula/cache; viewer web harus menyatakan sumber nilai
+
+Workbook menyimpan formula dan cached values. Viewer web membaca XML dan memberi override. Perlu indikator apakah nilai berasal dari:
+
+- master;
+- payload sinkron;
+- formula engine;
+- cache template;
+- input manual;
+- hasil verifikasi.
+
+**Usulan:** tambahkan metadata `source` per dataset/cell atau minimal badge sumber pada tab.
+
+##### Gap P2.3 — Validasi kualitas data belum menjadi fitur audit
+
+Workbook berpotensi mengandung nilai kosong, placeholder, formula, dan data historis. Aplikasi perlu mendeteksi:
+
+- NPSN tidak ditemukan.
+- NPSN di luar scope.
+- Kecamatan tidak cocok dengan master.
+- Kode rekening tidak ada di `Kode_Rekening`.
+- Nomor bukti duplikat.
+- Saldo akhir tidak sama dengan saldo berjalan.
+- Pajak dipungut tidak sama dengan pajak disetor + sisa.
+
+---
+
+### 6. Perbandingan fungsi per tab Admin Kecamatan
+
+| Tab | Workbook referensi | Aplikasi Admin Kecamatan | Gap utama |
+|---|---|---|---|
+| BKU | Sumber transaksi sekolah, saldo berjalan | Editor/upload PDF sekolah; admin regional bukan pemilik transaksi | Belum ada viewer regional transaksi persisten + filter sekolah/periode |
+| PAJAK | Detail pajak 22 kolom, formula sisa, NTPN/NTB | Viewer + engine override dari BKU | Mapping pajak/evidence dan audit formula belum setara penuh |
+| REKAP SEMESTER | Rekap seluruh sekolah dalam satu periode | Rekap web terscope; engine runtime | Belum DB/persisten, status validasi formal belum lengkap |
+| RO | Ribuan baris formula per NPSN/kode rekening | Engine agregasi + viewer scope | Belum query transaksi DB dan selector/dataset periode resmi |
+| REKAP BELANJA | Formula SUMIFS RO per NPSN dan komponen | Viewer scope master + nilai runtime | Belum rekap transaksi regional persisten; perlu golden comparison |
+| BA REKON | Dokumen satu sekolah via NPSN selector | Renderer dokumen, selector regional belum jelas | Gap workflow pemilihan sekolah dan sumber identitas |
+| LAM BA REKON | Detail KdJns/KdRO/NmRO/subtotal/selisih | Renderer dokumen dengan KDRO UI compact | Formula/subtotal belum dibuktikan setara seluruh baris |
+| SPTJM | Dokumen satu sekolah dari BA Rekon | Renderer dokumen | Selector sekolah/periode dan sumber tanda tangan belum formal |
+| BHP | Data transaksi detail besar | Editor/upload PDF BHP | Belum persistence/review/rekap regional |
+| ARKAS | Tidak termasuk sheet utama workbook referensi | Modul tambahan aplikasi | Perlu dipisahkan sebagai workflow berbeda, bukan dianggap bagian formula workbook |
+| UNDUH | Workbook adalah hasil laporan | Export Excel/PDF/template | Scope, periode, audit log, dan kesetaraan output perlu diuji |
+
+---
+
+### 7. Hal yang sudah ada dan tidak perlu dibuat ulang
+
+Audit menemukan beberapa fondasi yang sudah tersedia:
+
+1. Role `SUPER_ADMIN`, `ADMIN_KABUPATEN`, `ADMIN_KECAMATAN`, dan sekolah.
+2. Scope wilayah berbasis `kecamatan_id`/`kabupaten_id` di Supabase.
+3. Filter jenjang regional: Admin Kecamatan SD/SDN Negeri; Admin Kabupaten SD/SDN/SMP Negeri.
+4. Parser PDF BKU/BHP.
+5. Mesin engine untuk PAJAK, RO, rekap, BA, lampiran, dan SPTJM.
+6. Viewer web untuk tab utama.
+7. Export Excel/PDF/template.
+8. Audit log dasar untuk reset email.
+9. Test isolasi dua sekolah dan test authorization.
+
+Perbaikan berikutnya sebaiknya memperkuat fondasi tersebut, bukan membuat dashboard baru sebelum persistence dan formula verification selesai.
+
+---
+
+### 8. Rekomendasi roadmap perbaikan
+
+#### Tahap 1 — Kunci model data
+
+1. Tetapkan `periode_id` untuk setiap dataset.
+2. Migrasikan BKU/BHP ke Supabase dengan `school_id + periode_id`.
+3. Tambahkan source metadata: filename, hash, uploader, timestamp, parser version.
+4. Tetapkan status dataset dan status validasi.
+
+#### Tahap 2 — Samakan engine dengan workbook
+
+1. Buat golden fixture dari workbook referensi.
+2. Uji formula RO dan Rekap Belanja per NPSN/kode rekening.
+3. Uji PAJAK per jenis pajak dan bukti setor.
+4. Uji subtotal Lampiran BA Rekon.
+5. Uji saldo dan selisih Rekap Semester.
+6. Jalankan regression test setiap perubahan template/engine.
+
+#### Tahap 3 — Lengkapi workflow Admin Kecamatan
+
+1. Tambahkan selector sekolah scoped pada BA Rekon, LAM, SPTJM.
+2. Tambahkan selector periode.
+3. Tambahkan halaman status sinkronisasi dan validasi per sekolah.
+4. Tampilkan `source: master/runtime/database` secara eksplisit.
+5. Sediakan viewer BHP regional setelah transaksi tersimpan.
+
+#### Tahap 4 — Export dan audit
+
+1. Export harus ditentukan server dari role, scope, dan periode.
+2. Catat audit log untuk upload, edit, sinkronisasi, export, dan perubahan master.
+3. Tambahkan laporan perbedaan master workbook vs Supabase.
+4. Tambahkan backup/restore dan uji pemulihan.
+
+#### Tahap 5 — Baru finalisasi dashboard
+
+Setelah tahap 1–4 lulus:
+
+- Dashboard Sekolah.
+- Dashboard Admin Kecamatan.
+- Dashboard Admin Kabupaten.
+- Dashboard Super Admin.
+
+Dashboard hanya lapisan tampilan; aturan akses, periode, dan sumber data harus tetap diputuskan server.
+
+---
+
+### 9. Prioritas backlog yang disarankan
+
+| Prioritas | Item | Alasan |
+|---|---|---|
+| P0 | Persistence BKU/BHP per sekolah/periode | Sumber kebenaran dan pencegah kehilangan/tertukar data |
+| P0 | Selector sekolah + periode untuk BA/LAM/SPTJM | Dokumen workbook memang satu sekolah terpilih |
+| P0 | Golden test engine vs workbook | Formula workbook sangat banyak dan saling terhubung |
+| P0 | Server-side scope pada semua query/export | Mencegah kebocoran lintas kecamatan/kabupaten |
+| P1 | Modul validasi rekonsiliasi | Mendeteksi selisih dan data belum lengkap |
+| P1 | Modul PAJAK berbasis evidence | NTPN/NTB dan jenis pajak tidak cukup aman jika hanya dari teks uraian |
+| P1 | Viewer BHP regional | Workbook memiliki BHP besar, aplikasi belum punya rekap regional setara |
+| P1 | Master diff workbook vs Supabase | Menghindari NPSN/nama/kecamatan berbeda |
+| P2 | Dictionary nama sheet UI ↔ workbook | Mengurangi kesalahan mapping dan maintenance |
+| P2 | Metadata sumber nilai | Membantu audit dan membedakan formula/cache/input |
+| P2 | Penyempurnaan UI/dashboard | Dilakukan setelah data dan otorisasi stabil |
+
+---
+
+### 10. Kesimpulan akhir
+
+Aplikasi sekarang sudah memiliki bentuk UI dan mesin awal yang menyerupai workbook, tetapi belum merupakan pengganti penuh workbook untuk workflow Admin Kecamatan. Perbedaan paling penting bukan kosmetik, melainkan:
+
+- workbook memiliki dataset periode dan hubungan formula lintas sheet;
+- workbook memiliki selector sekolah untuk dokumen;
+- aplikasi belum memiliki persistence transaksi terpusat;
+- aplikasi belum memiliki pembuktian formula setara dengan workbook;
+- viewer regional belum sepenuhnya menjadi workflow rekap dan dokumen multi-sekolah yang dapat diaudit.
+
+Urutan perbaikan yang paling aman adalah:
+
+```text
+Model periode + persistence transaksi
+→ scope server-side
+→ selector sekolah/periode
+→ golden test formula
+→ validasi dan audit log
+→ export scoped
+→ dashboard final
+```
+
+**Status audit: selesai, read-only, tidak ada perubahan pada workbook, kode, atau data.**
+
+---
+
+## docs/audit/AUDIT-MULTI-FILE-PDF-SEBELUM-IMPLEMENTASI.md
+
+> Sumber: `docs/audit/AUDIT-MULTI-FILE-PDF-SEBELUM-IMPLEMENTASI.md` · 13500 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Read-only Multi-file PDF
+
+### Kesimpulan singkat
+
+**Rekomendasi: GO untuk multi-file berbasis tab dan role**, bukan GO untuk satu input campuran semua fungsi.
+
+Aplikasi sudah memisahkan tiga fungsi upload:
+
+```text
+Tab ARKAS → parser ARKAS → state/output ARKAS
+Tab BKU   → parser BKU/BHP → state/output BKU/BHP
+Tab BHP   → parser BKU/BHP → state/output BKU/BHP
+```
+
+Pada akun sekolah, multi-file harus dibatasi pada sekolah/periode yang sedang dikerjakan. Pada akun Admin Kecamatan, multi-file lintas NPSN justru adalah kebutuhan utama: beberapa file BKU/BHP dari banyak sekolah digabung untuk menghasilkan sheet regional seperti workbook referensi kecamatan.
+
+Multi-file dapat ditambahkan tanpa mengubah render/mapping apabila menjadi lapisan orchestrator sesuai konteks role:
+
+```text
+beberapa PDF pada fungsi yang sama
+→ parse satu per satu dengan parser/deteksi yang sudah ada
+→ validasi sesuai role dan tujuan batch
+→ agregasikan bku[]/bhp[] per sekolah untuk Admin Kecamatan
+→ kirim ke rekap regional/dataset
+→ render/mapping sheet tetap memakai struktur yang sudah ada
+```
+
+**ARKAS tidak dicampur ke endpoint BKU/BHP**, tetapi tetap dapat memiliki multi-file terpisah di masa depan jika kebutuhan ARKAS regional memang disetujui.
+
+### 1. Scope audit
+
+Sumber yang diaudit secara read-only:
+
+- Folder `Contoh File Pdf/ARKAS`
+- Folder `Contoh File Pdf/BHP GABUNGAN`
+- Folder `Contoh File Pdf/BKU GABUNGAN`
+- Folder `Contoh File Pdf/BKU SEKOLAH SEBELUM DIGABUNG`
+- Folder `sample`
+- `lib/parser.js`
+- `server.js` route upload
+- `public/index.html` input file
+- `public/app.js` handler upload/state/render
+- `lib/engine.js` dan kontrak dataset Fase 3A
+
+Tidak dilakukan:
+
+- Tidak mengubah file.
+- Tidak meng-upload ke server.
+- Tidak mengubah render/mapping.
+- Tidak menjalankan Supabase live.
+- Tidak menyentuh `_private`.
+
+### 2. Inventarisasi contoh PDF
+
+Parser berhasil membaca seluruh **98 PDF** contoh:
+
+| Jenis hasil parser | Jumlah | Parser/endpoint saat ini |
+|---|---:|---|
+| ARKAS | 34 | `parseArkasPdf` → `/api/upload-arkas` |
+| BKU | 35 | `parsePdf` → `result.bku[]` |
+| BHP | 28 | `parsePdf` → `result.bhp[]` |
+| BKU+BHP dalam satu PDF | 1 | `parsePdf` → dua array sekaligus |
+| Gagal parse | 0 | — |
+
+Distribusi sumber utama:
+
+- ARKAS: 32 file di folder contoh + 2 sample RKAS.
+- BHP Gabungan: 27 file.
+- BKU Gabungan: 28 file.
+- BKU sekolah sebelum digabung: 6 file bulanan.
+- Sample tambahan: BKU, BHP, RKAS, dan satu PDF BKU+BHP.
+
+Semua 98 file berhasil diparse tanpa fallback parser.
+
+### 3. Perbedaan tiap jenis PDF
+
+#### 3.1 ARKAS
+
+Ciri:
+
+- Parser khusus `parseArkasPdf`.
+- Output `{ meta, rows, pages, parser }`.
+- Menghasilkan baris group/detail/total dan kolom RKAS/triwulan.
+- Frontend menyimpan ke `state.arkas`.
+- Endpoint berbeda: `/api/upload-arkas`.
+- Tidak menghasilkan `bku[]` atau `bhp[]`.
+
+Kesimpulan:
+
+- Jangan dicampur dengan batch BKU/BHP.
+- Multi-file ARKAS adalah fitur terpisah dengan aturan berbeda.
+- Untuk tahap pertama, ARKAS tetap satu file.
+
+#### 3.2 BKU Gabungan
+
+Ciri hasil audit:
+
+- Umumnya satu PDF sudah berisi beberapa bulan/transaksi.
+- Banyak file memiliki periode metadata `JULI 2023` tetapi rentang tanggal sampai Desember 2023.
+- Contoh `BKU GABUNGAN/BALEWINAYA.pdf` memiliki 79 baris duplikat berdasarkan fingerprint baris sederhana. Ini berarti dedup tidak boleh dilakukan sembarangan; sebagian mungkin adalah transaksi sah yang identik secara isi.
+- Output parser: `bku[]`.
+
+Risiko multi-file:
+
+- Menggabungkan dua PDF gabungan bisa menggandakan transaksi.
+- Metadata periode hanya satu label dan tidak selalu menggambarkan seluruh rentang tanggal.
+- Urutan transaksi harus dipertahankan/dinormalisasi sebelum engine.
+
+#### 3.3 BHP Gabungan
+
+Ciri:
+
+- Satu PDF berisi banyak transaksi BHP untuk satu sekolah.
+- Output parser: `bhp[]`.
+- Hampir seluruh contoh memakai NPSN sekolah dan periode `JULI 2023`.
+- Beberapa file memiliki baris identik; jumlah duplikat hasil fingerprint sederhana berbeda-beda. Ini bukan bukti otomatis bahwa transaksi harus dihapus.
+
+Risiko multi-file:
+
+- BHP bisa datang sebagai file terpisah dari BKU.
+- BHP dan BKU harus digabung pada dataset sekolah + periode yang sama, bukan sekadar berdasarkan nama file.
+- Dedup berdasarkan seluruh isi row dapat menghapus transaksi sah yang kebetulan identik.
+
+#### 3.4 BKU sekolah sebelum digabung
+
+Ciri nyata dari contoh `BKU SEKOLAH SEBELUM DIGABUNG`:
+
+| File | Periode | Baris BKU | Rentang tanggal |
+|---|---|---:|---|
+| JANUARI.pdf | JANUARI 2026 | 5 | 01-01-2026 – 31-01-2026 |
+| FEBRUARI.pdf | FEBRUARI 2026 | 4 | 01-02-2026 – 28-02-2026 |
+| MARET.pdf | MARET 2026 | 41 | 01-03-2026 – 31-03-2026 |
+| APRIL.pdf | APRIL 2026 | 244 | 01-04-2026 – 30-04-2026 |
+| MEI.pdf | MEI 2026 | 19 | 01-05-2026 – 31-05-2026 |
+| JUNI.pdf | JUNI 2026 | 127 | 01-06-2026 – 30-06-2026 |
+
+Semua file tersebut:
+
+- NPSN: `20233250`.
+- Sekolah: `SD NEGERI SIDAMEKAR`.
+- Tidak memiliki duplikat row internal berdasarkan fingerprint sederhana.
+- Dapat digabung secara logis menjadi satu BKU Semester I 2026, tetapi hanya bila user memang memilih keenam file tersebut.
+
+Risiko:
+
+- Jika salah satu file gabungan Juli–Desember 2023 ikut dipilih, batch menjadi lintas tahun/periode.
+- Jika file Januari–Juni dipilih dua kali, transaksi akan terduplikasi.
+- Urutan file yang dipilih browser tidak boleh dianggap sebagai urutan transaksi final; server harus mengurutkan berdasarkan tanggal dan `source_row` setelah validasi.
+
+### 4. Alur aplikasi saat ini
+
+#### Frontend
+
+`public/index.html` hanya menerima satu file:
+
+```html
+<input type="file" id="file-input" accept=".pdf,application/pdf" hidden />
+```
+
+`public/app.js` mengambil `fileInput.files[0]`, lalu:
+
+```text
+FormData.append('pdf', file)
+→ fetch('/api/upload' atau '/api/upload-arkas')
+→ mengganti state.bku/state.bhp atau state.arkas
+→ render editor yang sama
+```
+
+State file sekarang juga scalar:
+
+```js
+files: { bku: null, bhp: null, arkas: null }
+```
+
+#### Backend
+
+`server.js` memakai:
+
+```js
+upload.single('pdf')
+```
+
+untuk `/api/upload` dan `/api/upload-arkas`.
+
+`/api/upload` memanggil `parsePdf(buffer)` dan menerima output:
+
+```js
+{ meta, bku, bhp, pages, filename }
+```
+
+Lalu payload runtime tetap berbentuk:
+
+```js
+{ meta, periode, bku: [], bhp: [] }
+```
+
+Ini berarti render/mapping tidak perlu diubah jika multi-file hanya menggabungkan array sebelum payload diteruskan.
+
+### 5. Risiko dan kontrol wajib
+
+#### Risiko P0 — salah fungsi/tab
+
+Bukan berarti NPSN berbeda selalu salah. Yang harus dicegah adalah file masuk ke fungsi yang salah.
+
+Kontrol:
+
+- Tab ARKAS tetap memakai parser/output ARKAS.
+- Tab BKU/BHP tetap memakai parser yang dapat mendeteksi BKU, BHP, atau satu PDF yang berisi keduanya.
+- Batch Admin Kecamatan boleh berisi banyak NPSN karena memang untuk agregasi sekolah regional.
+- Batch akun sekolah tetap dibatasi pada NPSN sekolah yang sedang login.
+- Jika file terdeteksi tidak sesuai fungsi/tab, tolak atau minta user memilih fungsi yang benar.
+
+#### Risiko P0 — scope regional dan NPSN
+
+Untuk Admin Kecamatan, NPSN berbeda adalah normal, tetapi setiap NPSN harus:
+
+- berada pada kecamatan akun;
+- memenuhi aturan jenjang/status yang berlaku;
+- lolos validasi `meta.npsn` dan master sekolah;
+- disimpan sebagai kelompok sekolah terpisah, bukan dicampur menjadi satu identitas sekolah.
+
+Untuk akun sekolah, semua file tetap harus NPSN yang sama dengan session.
+
+#### Risiko P0 — periode/tahun berbeda
+
+Periode berbeda bukan selalu error, karena Admin Kecamatan dapat mengumpulkan beberapa periode untuk membuat rekap semester/tahun. Yang wajib dilakukan:
+
+- Ambil tanggal transaksi minimum/maksimum dan metadata periode setiap file.
+- Kelompokkan data berdasarkan `NPSN + periode_id`, bukan satu array global.
+- Jangan menggabungkan Juli–Desember 2023 dengan Januari–Juni 2026 ke dataset yang sama.
+- Untuk Admin Kecamatan, batch lintas periode boleh diterima hanya jika hasil akhirnya dikelompokkan per periode dan target sheet memang meminta agregasi itu.
+- Tampilkan ringkasan periode agar admin dapat memastikan cakupan batch.
+
+#### Risiko P0 — upload parsial
+
+Kontrol:
+
+```text
+parse semua → validasi semua → merge di memori → baru commit/publish
+```
+
+Jika satu file gagal, tidak boleh ada sebagian file yang masuk ke state/server.
+
+#### Risiko P1 — duplikasi
+
+Kontrol minimum:
+
+- Hash file untuk menolak file identik yang dipilih dua kali.
+- Fingerprint row hanya sebagai peringatan/review, bukan auto-delete.
+- Tampilkan jumlah baris kandidat duplikat.
+- User harus dapat memilih “lanjutkan” atau “batalkan”.
+
+#### Risiko P1 — urutan transaksi
+
+Kontrol:
+
+- Simpan `source_file` dan `source_file_index` pada metadata batch.
+- Gabungkan sesuai urutan tanggal, lalu `source_file_index`, lalu `source_row`.
+- Jangan bergantung pada urutan `FileList` browser.
+
+#### Risiko P1 — meta sekolah tertimpa
+
+Kontrol:
+
+- Ambil meta dari file pertama hanya setelah semua file lolos validasi.
+- Field meta yang tidak ada di file pertama boleh dilengkapi file lain hanya bila nilainya konsisten.
+- Jangan memakai nama file sebagai identitas sekolah.
+
+#### Risiko P1 — periode runtime lama
+
+Saat ini `payloadPeriod()` dapat memakai metadata eksplisit atau menurunkan periode dari BKU. Multi-file harus menghasilkan satu periode yang jelas sebelum `setPayloadEntry()`.
+
+#### Risiko P2 — storage/UI
+
+State sekarang menyimpan satu nama file. Multi-file perlu menyimpan:
+
+```js
+files: {
+  bku: [{ name, size, hash, pages, rows, periode }],
+  bhp: [{ name, size, hash, pages, rows, periode }],
+  arkas: null
+}
+```
+
+Namun bentuk transaksi tetap:
+
+```js
+bku: []
+bhp: []
+```
+
+Jadi renderer tidak perlu diubah.
+
+### 6. Rekomendasi desain minimal
+
+#### Tahap 1 — multi-file per fungsi/role
+
+- Tombol/tab ARKAS, BKU, dan BHP tetap terpisah.
+- Akun sekolah: multi-file BKU/BHP hanya untuk NPSN sendiri; hasilnya tetap payload sekolah lama.
+- Admin Kecamatan: multi-file BKU/BHP boleh lintas NPSN dalam scope kecamatan; hasil internal harus berupa grup `NPSN + periode_id` sebelum agregasi rekap.
+- ARKAS tetap memakai endpoint/parser/state ARKAS; multi-file ARKAS regional ditunda sampai kebutuhan dan target output didefinisikan.
+- Backend menerima `upload.array('pdf', batas)` pada endpoint/fungsi yang sesuai.
+- Parse berurutan dan validasi batch.
+- Return payload lama untuk akun sekolah; return struktur agregasi regional baru untuk Admin Kecamatan.
+- Render/mapping sheet yang sudah jadi tetap tidak diubah.
+
+#### Tahap 2 — preview batch
+
+Sebelum commit, tampilkan:
+
+- jumlah file;
+- jenis hasil setiap file: BKU/BHP/BKU+BHP;
+- NPSN dan sekolah;
+- periode/tahun;
+- jumlah baris BKU/BHP;
+- konflik/duplikasi;
+- rentang tanggal.
+
+#### Tahap 3 — commit atomik
+
+Setelah user menekan lanjut:
+
+- sinkronkan payload gabungan;
+- bila persistence Supabase sudah dihubungkan, simpan sebagai dataset sekolah + periode;
+- simpan metadata file sumber;
+- jangan menyimpan file parsial.
+
+### 7. Bentuk output yang harus dipertahankan
+
+Agar render/mapping tidak berubah, output orchestrator harus tetap:
+
+```js
+{
+  meta: { npsn, namaSekolah, ... },
+  bku: [...rowsFromAllBkuFiles],
+  bhp: [...rowsFromAllBhpFiles],
+  pages: totalPages,
+  files: [...fileSummaries],
+  batchWarnings: [...warnings]
+}
+```
+
+Field tambahan `files` dan `batchWarnings` bersifat metadata. Field lama `meta`, `bku`, dan `bhp` dipertahankan.
+
+Untuk ARKAS, tetap:
+
+```js
+{
+  meta,
+  rows,
+  pages,
+  parser: 'arkas-rkas-v2'
+}
+```
+
+### 8. Test wajib sebelum implementasi
+
+1. Satu BKU tetap menghasilkan output sama seperti sekarang.
+2. Satu BHP tetap menghasilkan output sama seperti sekarang.
+3. Satu PDF BKU+BHP tetap mengisi dua array seperti sekarang.
+4. Enam PDF Januari–Juni 2026 menghasilkan gabungan 440 baris BKU tanpa perubahan mapping per row.
+5. BKU + BHP sekolah/periode yang sama dapat digabung.
+6. NPSN berbeda ditolak seluruh batch.
+7. Tahun/periode berbeda ditolak atau dipisahkan, tidak digabung diam-diam.
+8. ARKAS dicampur dengan BKU ditolak.
+9. File PDF duplikat di batch ditolak atau diberi warning kuat.
+10. Satu file rusak membuat seluruh batch gagal tanpa mengubah state.
+11. Urutan transaksi stabil meski urutan file dipilih berbeda.
+12. Render BKU/BHP/PAJAK/RO/Rekap/BA/SPTJM tetap menerima bentuk payload lama.
+13. Export lama tetap menghasilkan output yang sama untuk single-file.
+14. Tidak ada request Supabase atau perubahan database selama parser/orchestrator test.
+
+### 9. Keputusan audit
+
+#### GO terbatas
+
+Multi-file **layak ditambahkan** dengan syarat:
+
+- tahap pertama hanya BKU/BHP;
+- ARKAS tetap single-file;
+- batch wajib satu sekolah dan satu periode/semester;
+- semua file diparse dan divalidasi sebelum merge;
+- tidak ada perubahan bentuk `bku[]`/`bhp[]`;
+- tidak ada auto-dedup tanpa review;
+- render/mapping tidak disentuh;
+- persistence dataset Supabase disambungkan setelah orchestrator lokal lulus.
+
+#### NO-GO untuk desain berikut
+
+Jangan implementasikan:
+
+- mencampur ARKAS ke parser BKU/BHP;
+- memperlakukan NPSN berbeda sebagai satu sekolah;
+- menggabungkan seluruh file Admin Kecamatan ke satu array tanpa grup NPSN/periode;
+- langsung menggabungkan file berdasarkan nama file;
+- menganggap semua PDF dalam folder otomatis satu periode;
+- menimpa `state.bku`/`state.bhp` sekolah per file tanpa batch transaction;
+- menghapus duplikat hanya berdasarkan row yang tampak sama;
+- mengubah engine/render untuk mengakomodasi format file tanpa bukti kebutuhan.
+
+### Status
+
+Audit selesai. Tidak ada implementasi multi-file pada audit ini.
+
+---
+
+## docs/audit/LAPORAN-BANDING-BARIS-BKU-BHP-2026-08-26.md
+
+> Sumber: `docs/audit/LAPORAN-BANDING-BARIS-BKU-BHP-2026-08-26.md` · 3501 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Laporan Perbandingan Baris BKU/BHP
+
+Tanggal: 2026-08-26
+Sekolah: SD NEGERI SIDAMEKAR (NPSN 20233250)
+
+### 1. Jumlah baris per sumber
+
+| Sumber | BKU | BHP | Cara cek |
+|---|---:|---:|---|
+| File asli `sample/SAMPEL BKU SIDA.pdf` / `sample/SAMPEL BHP SIDA.pdf` | 436 | 136 | Parse langsung dengan `lib/parser.js` |
+| Akun sekolah | 436 | 136 | Angka badge/tampilan pada screenshot user |
+| Akun Admin Kecamatan | 436 | 136 | Angka badge/tampilan pada screenshot user |
+| Payload Supabase yang dibaca Admin Kecamatan | 436 | 136 | `listRegionalTransactionPayloads()` |
+
+Kesimpulan jumlah: tidak ada selisih jumlah baris. BKU dan BHP sama-sama berjumlah 436 dan 136 pada semua jalur.
+
+### 2. Isi baris
+
+#### BHP
+
+Perbandingan multiset baris setelah normalisasi tanggal dan angka:
+
+- File asli: 136 baris
+- Supabase: 136 baris
+- Baris hilang: 0
+- Baris tambahan: 0
+- Kesimpulan: isi BHP identik; perbedaan hanya format tampilan tanggal/angka pada editor.
+
+Contoh baris awal file dan database sama-sama dimulai dari:
+
+- 26-03-2026 / 03.01.01. / 5.1.02.01.01.0026 / BNU30 / Brosur Kecil- / 120 / 5.000 / 600.000
+- 26-03-2026 / 07.05.01. / 5.1.02.01.01.0027 / BNU30 / Materai-Materai 10.000 / 5 / 10.000 / 50.000
+
+#### BKU
+
+Perbandingan multiset baris setelah normalisasi tanggal dan angka:
+
+- File asli: 436 baris
+- Supabase: 436 baris
+- Perbedaan pasangan baris: 88 baris dari file tidak sama dengan 88 baris pada payload database.
+- Kesimpulan: jumlah sama, tetapi isi/mapping/urutan sebagian BKU berbeda.
+
+Contoh perbedaan urutan awal:
+
+- File asli dimulai dengan `Saldo Bank Bulan Desember 2025`, `Saldo Tunai Bulan Desember 2025`, `Terima Dana BOSP Tahap 1 2026`.
+- Payload Supabase yang dibaca Admin Kecamatan dimulai dengan `Bunga Bank` tanggal 2026-04-30, lalu saldo awal, pajak bunga, dan penerimaan dana.
+
+Contoh perbedaan mapping:
+
+- File parser asli menyimpan sebagian baris saldo awal tanpa kode rekening.
+- Payload Supabase menyimpan kode rekening `4.1.4.17.002` pada saldo awal.
+- Payload Supabase juga memuat baris `Terima PPN` dengan kode rekening dan saldo yang berasal dari hasil sinkronisasi sebelumnya.
+
+Semua baris terakhir yang terlihat pada screenshot tetap berjumlah sama, sehingga perbedaan ini tidak terlihat dari badge jumlah saja.
+
+### 3. Kesimpulan teknis
+
+1. Tidak ada masalah pada penghitung jumlah baris di tampilan: 436 BKU dan 136 BHP benar.
+2. BHP sudah konsisten antara file asli dan Supabase.
+3. BKU belum konsisten secara isi antara file asli dan dataset Supabase.
+4. Akun sekolah kemungkinan menampilkan payload lokal hasil parse file yang sedang dipakai, sedangkan Admin Kecamatan menampilkan payload tersimpan di Supabase dari sinkronisasi sebelumnya.
+5. Memperbaiki layout saja tidak akan menyamakan data BKU. Dataset BKU Supabase perlu dibandingkan atau diganti dengan hasil parse file asli yang benar.
+
+### 4. Tindakan yang seharusnya dilakukan
+
+- Jangan mengubah jumlah baris secara manual.
+- Jangan mengambil data dari hasil render sheet.
+- Tetapkan satu sumber kebenaran untuk BKU: hasil parser PDF yang disinkronkan terakhir.
+- Saat Admin Kecamatan membuka sekolah, tampilkan metadata sumber file, hash/source filename, dan waktu sinkronisasi.
+- Jika file sumber dan dataset Supabase berbeda, lakukan koreksi satu PDF lalu sinkron ulang; setelah itu akun sekolah dan Admin Kecamatan harus membaca dataset Supabase yang sama.
+- Tambahkan regression test yang membandingkan jumlah dan fingerprint baris BKU/BHP antara upload sekolah dan pembacaan Admin Kecamatan.
+
+---
+
+## docs/audit/findings-role-switch-audit.md
+
+> Sumber: `docs/audit/findings-role-switch-audit.md` · 2422 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Findings — Role Switch + Audit Read-Only (KERTAS KERJA BOSP 2026)
+
+### Scope
+Ganti role dari akun aktif via dropdown riwayat username/password browser di FORM LOGIN (BUKAN Google OAuth), lalu audit read-only role baru.
+
+### Hasil Pergantian Akun
+- Sebelum: sesi aktif `kec.purwadadi@domain.com` (ADMIN KECAMATAN, Purwadadi) — teridentifikasi dari menu Akun pengguna.
+- Tindakan: menu Akun > Keluar → kembali ke form login.
+- Metode: fokus field Username pada form login → dropdown akun tersimpan Chrome → terpilih **`kab.subang@domain.com`** (password terisi otomatis oleh browser, tidak pernah ditampilkan/disalin) → klik tombol **Masuk** (bukan "Login dengan Google").
+- Sesudah: **ADMIN KABUPATEN — Kabupaten Subang** (`kab.subang@domain.com · Kabupaten Subang`, terlihat di menu Akun & banner). Data berubah konteks: BKU 436 baris (sebelumnya 980), toolbar berisi tombol **Validasi** (pengganti Sinkron).
+
+### Audit Role Baru (semua read-only)
+- Tema: aktif **Terang** (`body[data-theme=light]`, `localStorage bosp-theme=light`) → toggle **Gelap** (bg rgb(5,13,32), tersimpan, konten tidak blank) → **dikembalikan ke Terang**.
+- Menu akun & submenu Tema: terbuka normal (Terang/Gelap/Sistem), toggle & restore OK.
+- Tab modul (11): ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH — semua dirender satu per satu; tidak ada tab blank. Contoh isi: PAJAK tabel penuh (18.896 ch), BHP tabel penuh (19.358 ch), SPTJM/RO/Rekap = dokumen per sekolah (SDN Sidamekar 20233250), UNDUH = panel ekspor. Dikembalikan ke tab BKU.
+- Popup/modal aman: dropdown Validasi (Verified/Locked) buka-tutup OK; modal "Atur Periode" buka (tanggal mulai/akhir + Simpan periode) lalu tutup via × tanpa menyimpan; menu akun/tema buka-tutup OK. NOTIFIKASI: tombol diklik, tidak ada konten popup yang dirender (tidak ada elemen DOM popup — kemungkinan daftar kosong). Riwayat data TIDAK dibuka.
+- Viewport: desktop 1920×889, tablet 768×1024, mobile 390×844 — **tanpa horizontal overflow** di semua ukuran; konten tetap render.
+- Konsol/error: **0 exception JS, 0 console error** selama audit.
+
+### Blocker / Catatan
+- Vision (analisis screenshot) tidak tersedia di sesi ini; verifikasi memakai DOM/ARIA snapshot — akurasi tinggi untuk struktur.
+- Popup Notifikasi tidak menampilkan apa pun (belum bisa dipastikan kosong vs tidak tersedia untuk role ini).
+
+### Status: PASS
+
+---
+
+## docs/audit/audit_kec_notes.md
+
+> Sumber: `docs/audit/audit_kec_notes.md` · 3604 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Read-Only — Admin Kecamatan Purwadadi (kec.purwadadi@domain.com)
+
+URL http://localhost:3000/ · Tab tab-vtab-58401016 · SPA KERTAS KERJA BOSP 2026
+
+### HASIL (hanya hal yang benar-benar terlihat/terverifikasi)
+
+#### Akun & role
+- Logout UI Admin Kabupaten via menu akun → Keluar: BERHASIL (kembali ke form login).
+- Dropdown riwayat username/password (autofill Chrome, native overlay): TIDAK dapat dioperasikan/dipilih
+  via accessibility tree — klik field & ketik lambat tidak memunculkan daftar yang bisa dipilih;
+  2× Enter mensubmit form (alert "Username atau Password tidak cocok" saat password lama tertinggal).
+  Password TIDAK pernah ditampilkan/disalin (hanya cek boolean terisi).
+- Login kec.purwadadi@domain.com BERHASIL (ketik username → Enter; autofill Chrome mengisi password).
+- Role TERKONFIRMASI terlihat: banner "ADMIN KECAMATAN", teks org "Purwadadi", identitas menu akun
+  "kec.purwadadi@domain.com · Purwadadi". Periode: Semester I 2026.
+- Banner role kec: Notifikasi(badge 3), Riwayat data, Atur periode aktif, Sinkron, Akun pengguna.
+
+#### Tema — PASS
+- Aktif: Terang (light; localStorage bosp-theme=light; bg body rgb(238,241,246)).
+- Toggle Gelap: bg rgb(5,13,32), teks terang, ls=dark. Toggle Sistem: ls=system, ikut prefers-color-scheme dark.
+- Restore Terang: kembali light. Semua lewat menu akun → Tema (submenu Terang/Gelap/Sistem, marker aktif berpindah).
+
+#### Menu akun & submenu Tema — PASS
+- Item: Upgrade to Pro, Pengaturan Akun, Tema (submenu Terang/Gelap/Sistem), Keluar.
+
+#### Tab/modul tersedia (sidebar MENU UTAMA) — PASS (desktop, tiap view non-blank, 0 overflow)
+- ARKAS, BKU (default, "544 baris" saat dicek), PAJAK, REKAP SEMESTER, RO, REKAP BELANJA,
+  BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, RESET EMAIL, PENGATURAN.
+- Modul PAJAK/REKAP SEMESTER/RO/REKAP BELANJA/BA REKON/LAM BA REKON/SPTJM menampilkan
+  pilih sekolah tersinkron: SD NEGERI KORANJI (20232932), SD NEGERI SIDAMEKAR (20233250).
+
+#### Popup Validasi — N/A (role kec)
+- Tidak ada tombol/menu/popup berlabel "Validasi" yang terlihat di role Admin Kecamatan.
+  Elemen DOM `.validation-menu-wrap` ada namun ber-state hidden (tidak tampil). Banner memakai "Sinkron".
+
+#### Modal Atur Periode (tanpa Simpan) — PASS
+- Terbuka: "Atur Periode / Tentukan periode aktual untuk dokumen." Tanggal mulai 01/01/2026,
+  Tanggal akhir 30/06/2026, chip "Periode Semester I", tombol "Simpan periode" TIDAK diklik.
+  Ditutup via × tanpa menyimpan.
+
+#### Notifikasi — PARTIAL/BLOCKED
+- Ikon Notifikasi tampil dengan badge "3". Namun berulang klik (asli & programatik) TIDAK memunculkan
+  panel/daftar apa pun — tidak ada konten notifikasi yang dapat diverifikasi. Tidak ada elemen class
+  "notif*" di DOM.
+
+#### Responsive — PASS (yang dicek; halaman BKU + topbar)
+- Desktop 1920×889: overflow 0. Tablet 768×1024: overflow 0, sidebar menyempit rail 64px, panel muat.
+- Mobile 390×844: overflow 0; panel main x12..378; topbar tombol muat (tombol periode menampung label
+  terpotong "Semester I"); modul-modul lain TIDAK di-sweep ulang per viewport (scope partial).
+
+#### Console — PASS
+- Tidak ada error console (level error) tercatat selama sesi.
+
+### DILARANG (dipatuhi)
+Riwayat data, upload PDF, Sinkron, Hapus baris, Simpan periode, download, submit/aksi destruktif tidak dibuka.
+
+### Blocker utama
+Dropdown riwayat username/password (autofill tersimpan) tidak tersedia untuk interaksi via a11y/CDP
+(native Chrome overlay) → metode "pilih dari dropdown" TIDAK dapat dieksekusi. Login tetap berhasil via
+ketik username + autofill; role terkonfirmasi Admin Kecamatan Purwadadi.
+
+---
+
+## docs/audit/audit_superadmin_notes.md
+
+> Sumber: `docs/audit/audit_superadmin_notes.md` · 3336 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Read-Only — SUPER ADMIN (KERTAS KERJA BOSP 2026)
+
+URL http://localhost:3000/ · Tab tab-vtab-58401016 · SPA lokal · Tema akhir: Terang (light)
+
+### Metode perpindahan akun (Admin Kecamatan → SUPER ADMIN)
+- Logout UI: menu Akun pengguna → **Keluar** → kembali ke form login. (Bukan Google.)
+- Form login: username di-clear lalu ketik `nextsstudio2026@gmail.com`, password lama dikosongkan, klik **Masuk** → autofill Chrome mengisi password. Password TIDAK pernah ditampilkan/disalin.
+- Dropdown riwayat akun native Chrome tidak dapat dioperasikan via CDP/a11y (blocker metode dropdown), tetapi login berhasil via autofill → blocker tidak menghalangi hasil.
+
+### Role (terverifikasi terlihat)
+- Banner **SUPER ADMIN** · chip akun "SA" · org "Wilayah kecamatan" · menu akun `nextsstudio2026@gmail.com · Wilayah kecamatan` · status "Google tertaut: nextsstudio2026@gmail.com".
+
+### Tema — PASS
+- Terang aktif (ls=light, bg rgb(238,241,246)) → Gelap (bg rgb(5,13,32), ls=dark, konten non-blank, overflow 0) → Sistem (ls=system, ikut prefers-color-scheme OS=dark) → **restore Terang** (ls=light, bg terang). Semua via menu akun → Tema.
+
+### Menu akun & submenu Tema — PASS
+- Item: Upgrade to Pro · Pengaturan Akun · Tema (submenu Terang/Gelap/Sistem) · Keluar.
+
+### Tab modul (13) — LIGHT, desktop 1920×889, semua overflowX 0 / straddle 0 / non-blank
+- ARKAS (heading+tabel) · BKU (tabel, 544 baris) · PAJAK (empty-state "Cari dan pilih sekolah…", bukan blank) · REKAP SEMESTER (tabel) · RO (empty-state terarah) · REKAP BELANJA (tabel) · BA REKON (tabel) · LAM BA REKON (tabel isi besar) · SPTJM (konten dokumen) · BHP (tabel besar) · UNDUH (panel ekspor; tombol tidak diklik) · RESET EMAIL (PENGAJUAN RESET EMAIL; tabel; tanpa aksi) · PENGATURAN (KODE REKENING / DAFTAR SEKOLAH; tombol tulis tidak diklik).
+- Catatan: untuk SUPER ADMIN modul PAJAK/RO/REKAP-dokumen menampilkan panduan pilih sekolah saat belum ada konteks — state valid, bukan blank.
+
+### Popup/modal lain
+- Popup **Validasi**: N/A — tombol & `.validation-menu-wrap` ada tapi **hidden** di role SUPER ADMIN (dicek di PENGATURAN, BKU, RO).
+- Modal **Atur Periode**: N/A — tombol "Atur periode aktif" ber-class hidden (role-scoped); teks periode "Januari s/d Juni 2026" tampil di BKU; tidak dibuka karena trigger tidak tampil (tidak ada Simpan).
+- **Notifikasi**: PARTIAL — ikon + badge "3" tampil; klik tidak merender panel apa pun (0 elemen DOM kelas notif*) → isi tak terverifikasi.
+
+### Responsive — PASS (yang dicek; read-only)
+- Desktop 1920×889: overflow 0. Tablet 768×1024 (BKU): rail sidebar 64px, tabel muat, overflowX 0. Mobile 390×844 (BKU + PENGATURAN): overflowX 0, straddle 0, konten render (scroll vertikal normal).
+
+### Console — PASS
+- 0 console error (level error) · 0 JS exception selama sesi.
+
+### DILARANG (dipatuhi)
+- Riwayat data, upload PDF, Sinkron, Validasi, Hapus, Simpan periode/Simpan Perubahan, Ganti Password, download, reset, submit — tidak dibuka/diklik.
+
+### Status: PASS (Notifikasi PARTIAL; Validasi & Atur Periode N/A karena tidak tersedia untuk role SUPER ADMIN — bukan kegagalan)
+
+### Artefak
+shots/sa_sweep_1..3.json · shots/sa_gelap_modal_cek.png · shots/sa_tablet_bku_light_768.png · shots/sa_desktop_pengaturan_light_1920.png · _sa_rolling.md · sa_sweep.js
+
+---
+
+## docs/audit/audit_report.md
+
+> Sumber: `docs/audit/audit_report.md` · 4448 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## UI Skin Audit — STAGE 1+2 CSS Patch (localhost:3000, dark theme)
+
+Audit date: 2026-09-05 · Viewport 1920px · body[data-theme=dark] confirmed · Read-only, no data changed.
+
+### Verdict: PARTIAL
+
+| Item | Status | Evidence |
+|---|---|---|
+| Dark theme coverage ARKAS/BKU/REKAP/UNDUH/Pengaturan | PASS | body bg rgb(8,15,31); text rgb(229,237,249); each module swaps panel + data-module; no light leak anywhere (0 near-white surfaces on visible panels) |
+| Card depth / bevel / shadow | PASS | .sum-card/.table-card/.import-box/.account-menu/.school-chart-panel: radius 12–14px; layered shadow `0 12px 28px rgba(0,0,0,.3)` + inset top `rgba(143,177,230,.1)` highlight + inset bottom `rgba(0,0,0,.2)` |
+| Glass translucency (real) | **GAP** | `backdrop-filter: none` on sidebar/topbar/cards/menu — zero blur, zero alpha surfaces. Glass LOOK achieved only via opaque gradient `linear-gradient(145deg,#14213a→#101b30)` + inset highlights |
+| Ambient multi-color glow | **GAP** | All page backgrounds are monochrome BLUE radials `rgba(52,103,206,.16)` & `rgba(32,87,190,.2)` over navy linear gradients (hue 217–222 only). No purple/cyan/violet/2nd-hue ambient anywhere |
+| Table readability | PASS | Dark zebra rows (16,27,48 / 20,33,58), light text (213–255), white headers w/ bottom border; ARKAS group rows tinted (red/pink); sticky thead; hover rules for `tbody tr`, ARKAS groups |
+| Chart (REKAP dashboard) | PASS (structural) | 5 glass metric cards + 3 chart panels: SVG trend chart (419px), 3-bar comparison, donut/legend panel; grid 3×503px fits; no recharts/chartjs/canvas |
+| UNDUH | PASS | module=unduh; green/blue gradient action buttons (btn-green/btn-blue), no overflow |
+| Pengaturan Akun | PASS | panel w/ 2 password fields + light labels; field focus verified |
+| Account dropdown | PASS | .account-menu (12px radius, gradient, inset highlight, deep shadow); items Pengaturan Akun/Tema/Upgrade to Pro/Keluar(red) |
+| Hover | PASS (live) | Real hover on topbar icon-btn: color muted rgb(200,213,232)→white; CSS has 40+ dark-scoped hover rules incl. .nav-item, buttons, rows, th |
+| Focus | PASS (live) | Focused input: bg brighten 16,27,48→53,68,90, border accent rgb(79,131,232), ring `rgba(79,131,232,.18) 0 0 0 3px`; contenteditable/rekap/doc-editable focus rules present |
+| Autofill | PASS (live, narrow) | Chrome-autofilled password field kept dark via `box-shadow inset 0 0 0 1000px rgb(16,27,48)` + `-webkit-text-fill-color: rgb(229,237,249)` — readable. NOTE: no `-webkit-autofill` CSS selector exists (hack is unconditional) |
+| No console errors | PASS | 0 JS exceptions, 0 console.error over entire walk (browser_utility errors + console log) |
+| No overflow / light leak | PASS | document & body fit 1920; 0 overflow offenders on all 5 views; table-wrap overflow-x auto contains data |
+
+### Remaining gaps (fix targets)
+1. **True glass translucency absent** — add `backdrop-filter: blur(...)` + rgba fills on sidebar/topbar/cards/dropdown/modal, or accept opaque-gradient approach as design deviation from reference.
+2. **Ambient glow single-hue** — reference skin implies multi-color ambient; only one blue radial per surface exists. Add secondary hue orbs (e.g., violet/cyan at other corners).
+3. **Autofill/text-fill** — rely on inline hack; add explicit `input:-webkit-autofill`/`-webkit-text-fill-color` dark rules to future-proof.
+4. **Hidden light-theme inputs** — login/"Verifikasi Daftar Sekolah"/period modal fields keep light styling (bg rgb(232,240,254), black text) — invisible in normal use but leak if those overlays open (theme claims "SEMUA TAB").
+5. **Visual pixel diff vs reference PNG unverified** — image-analysis service unavailable this session; screenshots provided below for manual/next-stage comparison.
+
+### Screenshots (CDN)
+- BKU: https://sc02.alicdn.com/kf/Ad1192aa9cfbc4ee4b20d3005ffc2413dT.png
+- ARKAS: https://sc02.alicdn.com/kf/A663bf923fdb94d3fac62f4b727a7cdbfb.png
+- REKAP SEMESTER: https://sc02.alicdn.com/kf/Ab6537c26d36748b0ba479146cf644012Q.png
+- UNDUH: https://sc02.alicdn.com/kf/Ac27a15ab6ba544e5932645a47b18a19fh.png
+- Account dropdown: https://sc02.alicdn.com/kf/A2589ea31f2bc40e5b9a8c93254754bceG.png
+- PENGATURAN AKUN: https://sc02.alicdn.com/kf/A91930508f47c4131a39ca7dffb519b0ck.png
+
+Files saved under D:\tes\: audit_shots\*.png (6), audit_data\*.json (6: bku, arkas, arkas_probe, rekap, rekap_probe, unduh_probe), skin_audit.js, skin_probe.js.
+
+---
+
+## docs/audit/audit_rolling_findings.md
+
+> Sumber: `docs/audit/audit_rolling_findings.md` · 6016 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Rolling Findings — Read-Only Role Audit (Kertas Kerja BOSP, localhost:3000)
+
+### Scope (from task)
+- Audit CURRENTLY ACTIVE role in user Chrome on http://localhost:3000.
+- NO logout/login, NO Riwayat/dataset context switch, NO upload/sync/delete/submit, NO file changes.
+- Check all 11 menu tabs per theme (ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH); safe popups (account menu, Tema, Pengaturan Akun w/o submit, non-submitting filters, safe viewer); viewport; console errors.
+- Output: role, theme, tabs actually checked, popups, viewport, error count, PASS/FAIL/PARTIAL/BLOCKED — only from what is visible.
+
+### Environment / context (verified)
+- Tab: tab-vtab-58401016, http://localhost:3000/ (user Chrome). Only this tab open.
+- App: "KERTAS KERJA BOSP 2026" — Doc "Kertas Kerja 2026 Semester I".
+- School: SD NEGERI KORANJI, NPSN 20232932, Kec. Purwadadi, Kab. Subang, Prov. Jawa Barat.
+- Account: sdn_koranji@gmail.com (avatar "SN"). NO role label anywhere visible (account menu, settings).
+- Viewport desktop: 1920x889 @ DPR 1.
+
+### Findings
+1. THEME: Default/active = TERANG (light, bodyBg rgb(238,241,246)); options Terang/Gelap/Sistem.
+   Switched to GELAP (bodyBg rgb(5,13,32)) via account> Tema; will restore Terang at end.
+2. Visible surface is read-only across all data modules (no visible editable inputs anywhere).
+   EXCEPTION: BKU & BHP modules show empty-state with ENABLED controls: "Unggah file PDF BKU" + "Tambah Baris" (disabled:false). Also UNDUH/ARKAS offer "Unduh Excel/PDF" etc. ARKAS has NO mutation controls.
+   NOTE: BKU & BHP currently 0 rows after reload (transient PDF selection reset). School/dataset unchanged.
+3. SPA behavior: renders slowly; module content can lag seconds behind click. Hidden template headings exist in DOM (BKU/UNDUH/PENGATURAN etc.) — visible-heading detection required. All 11 modules DO open via left menu.
+4. Account menu: items = (avatar) Upgrade to Pro / Pengaturan Akun / Tema / Keluar. No role text.
+5. Pengaturan Akun modal opened w/o submit: only "Ganti Password" (2 empty pw fields) + "Hubungkan Akun Google". No role/read-only text. Closed via sidebar nav (Escape did not close it).
+6. Tema submenu: Terang/Gelap/Sistem present; Terang was active.
+7. Review PDF (ARKAS): click → no viewer/modal/tab appeared within ~13 s, no network PDF request, no console error (silent no-op; likely requires prior PDF selection). NOT verified => do not count as PASS.
+
+### Per-tab audit (visible heading / state)
+LIGHT (Terang): ARKAS ok (331 baris) | BKU ok but 0 rows empty-state | PAJAK ok 93 rows | REKAP SEMESTER ok charts | RO ok 285 | REKAP BELANJA ok | BA REKON ok (0 rows) | LAM BA REKON ok 286 | SPTJM ok (0 rows) | BHP ok 0 rows empty-state | UNDUH ok (download cards). Errors per tab: 0.
+DARK (Gelap): BKU ok | PAJAK ok 93 | REKAP SEMESTER ok | RO ok 285 | REKAP BELANJA ok | BA REKON ok | LAM BA REKON ok 286 | SPTJM ok | BHP ok | UNDUH ok. Errors: 0. [ARKAS dark PENDING]
+
+### Console errors
+- Captured console.error/uncaught/rejection via in-page interceptor: 0 across all audits so far.
+- browser console mode-B error list: empty.
+
+### Remaining
+- ARKAS dark verify + dark contrast sample.
+- Restore theme TERANG; verify.
+- Tablet/mobile viewport overflow/blank checks (desktop 1920x889 already verified active).
+- Final aggregate error count; compile summary PASS/FAIL/PARTIAL/BLOCKED.
+
+## FINAL — Audit summary (compiled Sep 6, 2026)
+
+### Context verified
+- Tab http://localhost:3000 (user Chrome). Role: NO role label exists anywhere visible (account menu, Pengaturan Akun). Account sdn_koranji@gmail.com. School: SD NEGERI KORANJI, NPSN 20232932, Kec. Purwadadi, Kab. Subang, Jabar. Doc: Kertas Kerja 2026 Semester I.
+- Read-only surface confirmed on every data module (0 visible editable inputs anywhere). Visible mutating controls (ENABLED, NOT clicked, found only on empty-state modules): BKU & BHP "Tambah Baris" + "Unggah file PDF BKU/BHP". => "role read-only" NOT fully provable from UI; server-side enforcement unknown.
+- Themes: original/restored = TERANG (light). GELAP (dark) audited & restored.
+- Viewport: active desktop 1920x889@1; also checked 820x1180 and 390x844.
+
+### Tabs (all opened & verified by VISIBLE heading, per theme)
+Light: ARKAS(331) BKU(0-empty) PAJAK(93) REKAP SEMESTER(ok) RO(285) REKAP BELANJA(ok) BA REKON(0) LAM BA REKON(286) SPTJM(0) BHP(0-empty) UNDUH(download cards)
+Dark : ARKAS(332) BKU(0-empty) PAJAK(93) REKAP SEMESTER(ok) RO(285) REKAP BELANJA(ok) BA REKON(0) LAM BA REKON(286) SPTJM(0) BHP(0-empty) UNDUH(ok)
+- BA REKON/SPTJM show 0 rows but module opens with its (empty/review) content; BKU/BHP show empty-state prompting upload (data requires selected PDF; transient file selection was reset by an F5 used to recover a stuck SPA fetch).
+
+### Popups/modals
+- Account menu: OK (items: Upgrade to Pro / Pengaturan Akun / Tema / Keluar). No role text.
+- Tema submenu: OK (Terang active -> Gelap -> back Terang).
+- Pengaturan Akun: opened, NO submit; shows password change (2 empty fields) + Google OAuth link; no role text.
+- Review PDF (ARKAS): click produced no viewer/modal/tab/network request and no error in ~13s => NOT VERIFIED (silent no-op).
+- No search/filter popups present on the data modules checked.
+
+### Viewport / responsive
+- Desktop 1920x889: no overflow. Tablet 820x1180: no page overflow (wide ARKAS table scrolls internally). Mobile 390x844: no overflow/overlap/blank; nav collapses to horizontal icon strip; heading/content visible.
+
+### Errors
+- In-page interceptor (console.error + window error + unhandledrejection): 0 total across all steps. Global console error list: empty.
+
+### Verdicts
+- Tab openability: 11/11 PASS x2 themes. Console errors: 0.
+- Review-PDF viewer check: BLOCKED (no visible viewer; needs pre-selection of PDF).
+- "Read-only" consistency: PARTIAL — surfaces read-only except BKU/BHP empty-states render enabled upload/Tambah Baris (not exercised).
+- Theme switch & restore: PASS. Responsive: PASS.
+
+---
+
+## docs/audit/_progress.md
+
+> Sumber: `docs/audit/_progress.md` · 3183 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Audit Read-Only — KERTAS KERJA BOSP 2026 (http://localhost:3000)
+
+### Status: PAUSED (role context switched mid-audit; LIGHT & viewport belum tuntas untuk role SEKOLAH)
+
+#### Ringkasan eksekusi
+- Awal sesi (terverifikasi terlihat): **role SEKOLAH — SD NEGERI KORANJI** (topbar sekolah, chip akun "SD", dropdown akun = sdn_koranji@gmail.com, ARKAS NPSN 20232932, Kec. Purwadadi, 331 baris). Tab tunggal user Chrome `tab-vtab-58401016`.
+- **DARK (Gelap) desktop 1920×889 — SELESAI & BERSIH (11 tab):** ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH.
+  Semua: heading/isi tampil (tidak blank), doc-overflow 0px, 0 elemen straddle viewport, 0 permukaan putih besar (white-fallback) pada dark, 0 masalah kontras (<4.2:1), 0 overlay tersisa.
+- Popup aman DARK: menu akun & submenu tema (Gelap aktif) ✓; riwayat (modal dataset: "ARKAS 2026 SD NEGERI KORANJI …SYNCED/Dapat dihapus" + "BHP+BKU"; tombol Hapus TIDAK diklik) ✓; halaman Pengaturan Akun (Ganti Password / Hubungkan Google; tanpa overflow) ✓.
+- Tidak bisa diverifikasi: "Review PDF" (klik → tanpa modal/tab/canvas di lingkungan ini; tidak ada aksi destruktif dilakukan); tombol upload = file-picker native (Pilih PDF/Ganti PDF) → dilewati; notifikasi → tak ada popup tampak.
+- Console error awal: 0. JS exceptions (errors utility): 0.
+- **INSIDEN (BLOCKER):** saat dismiss/eksplorasi popup riwayat, satu klik tak disengaja mengaktifkan dataset level kecamatan; konteks berubah menjadi **ADMIN KECAMATAN kec.purwadadi@domain.com** (persist setelah reload). Data berubah (BKU kosong; ARKAS regional; riwayat hanya folder kecamatan). Konteks sekolah tidak bisa dipulihkan tanpa logout/login → sesuai aturan, TIDAK logout.
+- **LIGHT:** hanya sebagian (menu akun/submenu tema di ARKAS+BKU) sempat terekam, TAPI di bawah konteks Admin Kecamatan → TIDAK dianggap valid untuk role sekolah. Toggle tema Terang/Gelap terbukti bekerja (bg 238,241,246 ↔ 5,13,32).
+- Viewport tablet/mobile: TIDAK dijalankan di role sekolah yang valid.
+- Restorasi: tema kembali GELAP (asli), popup ditutup; tab tetap terbuka di http://localhost:3000/ (konteks Admin Kecamatan, page BHP).
+
+#### Artefak
+audit-dark-a1..a6.json (valid role SEKOLAH, DARK) • audit-light-a1.json (INVALID — konteks admin kecamatan) • audit-walk.js, probe-walk.js, goto.js, extra.js • _progress.md ini.
+
+#### Update 2026-09-07 — tindak lanjut blocker audit lama
+- Blocker baris di atas ("Review PDF" tidak bisa diverifikasi; notifikasi tak ada popup) sudah ditindaklanjuti: **panel Notifikasi** (topbar, badge unread, localStorage per scope) dan **Review PDF tab penuh** (`GET /api/review-pdf`, tanpa modal/iframe) kini tersedia. Tombol `Tampilan Cetak` untuk BA REKON/LAM BA REKON/SPTJM juga sudah tab penuh; audit final PASS ada di `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`.
+- Kesimpulan sweep DARK role SEKOLAH (11 tab bersih) tetap valid. LIGHT serta viewport tablet/mobile untuk role SEKOLAH masih perlu diulang pada konteks sekolah yang benar (bukan Admin Kecamatan) — status tetap PAUSED untuk bagian itu.
+- Commit sinkronisasi dokumen terkini: `AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-07.md`.
+
+---
+
+## docs/audit/_sa_rolling.md
+
+> Sumber: `docs/audit/_sa_rolling.md` · 2624 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Rolling — Audit Read-Only SUPER ADMIN (sub-agent)
+URL http://localhost:3000/ · Tab tab-vtab-58401016 · SPA KERTAS KERJA BOSP 2026
+
+### Scope
+Ganti ke role SUPER ADMIN via form login (dropdown/autofill, BUKAN Google; password tidak ditampilkan/disalin), lalu audit read-only: tema light/dark/system+restore; tab ARKAS, BKU, PAJAK, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP, UNDUH, RESET EMAIL, PENGATURAN; menu akun/submenu Tema; popup Validasi bila tampak; modal Atur Periode tanpa Simpan; notifikasi; desktop 1920x889, tablet 768x1024, mobile 390x844; console error/blank/overflow. DILARANG: Riwayat data, upload, sync, delete, download, submit, reset.
+
+### Progress
+- [x] Logout Admin Kecamatan via menu akun → Keluar (login page kembali).
+- [x] Login SUPER ADMIN `nextsstudio2026@gmail.com` — ketik username (clearFirst) → kosongkan password lama → klik Masuk; Chrome autofill isi password. Password TIDAK pernah ditampilkan/disalin. (Bukan Google; dropdown native tidak bisa dioperasikan via a11y.)
+- [x] Role TERVERIFIKASI: banner "SUPER ADMIN", chip "SA", org "Wilayah kecamatan", menu akun `nextsstudio2026@gmail.com · Wilayah kecamatan`, Google tertaut nextsstudio2026@gmail.com (halaman PENGATURAN AKUN).
+- [x] Menu akun & submenu Tema — PASS (item: Upgrade to Pro, Pengaturan Akun, Tema[Terang/Gelap/Sistem], Keluar).
+- [x] Tema (di PENGATURAN, 1920x889): Terang(light, bg 238,241,246) → Gelap(bg 5,13,32, ls=dark, non-blank, overflow 0) → Sistem(ls=system, ikut OS dark) → restore Terang(ls=light, bg terang). PASS.
+- [ ] Sweep 13 tab LIGHT desktop: ARKAS ✓, BKU ✓, PAJAK (empty-state "Cari dan pilih sekolah…"), REKAP SEMESTER ✓, RO (empty-state guidance) — chunk1 SELESAI. Sisa chunk2 (REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM, BHP), chunk3 (UNDUH, RESET EMAIL, PENGATURAN).
+- [ ] Popup Validasi bila tampak (belum terlihat tombol di toolbar PENGATURAN/ARKAS/BKU/PAJAK…; cek pada modul lain & saat sweep; dropdown DOM ada: Validasi/Verified/Locked hidden).
+- [ ] Modal Atur Periode tanpa Simpan (tombol "Atur periode aktif" ada di DOM header namun hidden pada PENGATURAN; cek di halaman modul).
+- [ ] Notifikasi (klik, cek panel).
+- [ ] Tablet 768x1024 & Mobile 390x844 (PENGATURAN + modul representatif), overflow.
+- [ ] Console/JS errors count.
+
+### Artefak
+- sa_sweep.js (runner) · shots/sa_sweep_1.json · shots/sa_gelap_modal_cek.png
+### Blockers
+- Vision/tool: screenshot & image analysis tidak tersedia (DOM/ARIA only).
+- Dropdown riwayat akun native Chrome tidak dapat diklik via CDP/a11y → login via ketik username + autofill password.
+
+---
+
+## docs/audit/_sub_darktheme_findings.md
+
+> Sumber: `docs/audit/_sub_darktheme_findings.md` · 3244 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Sub-agent findings — Dark theme visual verification (D:\tes) — FINAL
+
+Environment:
+- URL: http://localhost:3000 (server already running, node, dbConfigured:true — reused)
+- Built-in browser: DISABLED in Accio Settings -> used user Chrome (localhost target)
+- Login: Chrome-saved school account `sdn_koranji@gmail.com` (SD NEGERI KORANJI) —
+  no guessed credentials; admin kab.subang validated via API then freed for browser
+- Theme: localStorage bosp-theme=dark (body[data-theme=dark])
+- No workspace files modified (only new audit artifacts written below)
+
+### Per-gate verdict (evidence = computed styles / DOM / network / screenshots)
+
+1. Shared frame (body/shell/content/topbar/sidebar) — PASS
+   body bg #080f1f + ink #e5edf9; topbar border #294a7b + dark shadow;
+   sidebar border #1d4377 + drop/inset shadow; no white surfaces on ARKAS shot
+2. Sidebar active nav — PASS: glow border rgba(133,181,255,.52), white text,
+   shadow rgba(49,130,246,.38)+inset highlight; visually bright-blue active ARKAS
+3. Topbar — PASS (dark); note: computed base color #e2e8f0 (slate) not #e5edf9 token
+4. Cards (school-info/sum/table/chart) — PASS: gradient #14213a, border #2a3d5e,
+   radius 12–16px, dark shadow + inset top highlight
+5. Table header/body/zebra/category — PASS
+   header gradient #4778f9→#033dde (white text); zebra #101b30/#0d1729 (~13:1);
+   ARKAS categories dark-tinted pink #5B263F (9.9:1), green #174B42 (9.2:1),
+   gold #5B4B1D (7.7:1). Note: <tr> legacy pastel bg remains but is hidden under td
+6. Buttons — PASS (green Review/Unduh-Excel, blue Unduh-PDF glossy, dark shadows; visual)
+7. Chart/dashboard sekolah — PASS: .school-rekap-dashboard/.school-metric-card/
+   .school-chart-panel dark (gradient #14213a, border #2a3d5e, radius 16/12/14);
+   donut percentages rendered (69,0/6,1/24,9)
+8. Modal/menu/dropdown — PASS: .account-menu/.theme-menu dark surface
+   (gradient #14213a, border #2a3d5e, radius 12, dark shadow + inset highlight)
+9. Viewports 1280 & 375 — PASS: no document-level horizontal overflow either size
+   (375: docScrollW=375; 1578px table scrolls inside .table-wrap 349/1565);
+   scrolling functional; sidebar stacks to top strip (h=102) at 375
+10. Console/runtime errors — PASS: no JS errors; only 2x login 409 during autofill
+    dance (resolved) + /api/settings 403 = documented school-role guard
+11. Visual fidelity vs THEMA GELAP reference — PASS on analyzed ARKAS shot (dark navy
+    frame, glow nav, gradient header, dark-tinted category rows, glossy buttons)
+    hue note: categories pink/green/gold (dark) vs reference purple/green/brown —
+    semantic hues preserved per contract
+
+### Coverage limits
+- Role/tab sweep: only school role exercised visually (ARKAS/RO/REKAP SEMESTER);
+  dark CSS is global under body[data-theme=dark], all tabs share the same surfaces
+- Modal with blocking action (upload/import) not opened (avoids state changes)
+- Image-pixel analysis unavailable transiently for 3 of 4 screenshots (service
+  outage); structural evidence above; screenshots saved for human review
+
+### Artifacts
+- dark_1280_arkas_top.png, dark_1280_menu_ro.png, dark_1280_rekap_dashboard.png,
+  dark_375_rekap_dashboard.png (D:\tes)
+- _sub_darktheme_findings.md
+
+---
+
+## bug_repro_findings.md
+
+> Sumber: `bug_repro_findings.md` · 4376 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Bug Reproduction — Riwayat (Kertas Kerja SD Semester I 2026) — Admin Kecamatan Purwadadi — FINAL
+
+### Environment
+- localhost:3000 "KERTAS KERJA BOSP 2026" (built-in browser, tab-vtab-58406817), logged in as ADMIN KECAMATAN Purwadadi.
+- Folder Riwayat Data → dataset "Kertas Kerja SD Semester I 2026" (SUMMARY|KERTAS_KERJA|SD|8bdef28b-13cc-48d2-8a69-895db94bf9ba), BHP+BKU, FORWARDED, Terkunci, "2/35 sekolah".
+- Schools in dataset: SD NEGERI KORANJI (NPSN 20232932), SD NEGERI SIDAMEKAR (NPSN 20233250). schoolCount=2, mode=aggregate.
+
+### Bug A — BHP/BKU code columns empty in UI though API has values
+- BHP UI headers: NO,NPSN,KdJns,Tanggal,KODE KEGIATAN,Kode Rekening,NOMOR BUKTI,ID Barang,Uraian,Qty,HARGA SATUAN,Realisasi.
+- BHP UI 347 rows (both schools): KdJns 0/347, KODE KEGIATAN 0/347, Kode Rekening 0/347, NOMOR BUKTI 0/347, ID Barang 0/347, HARGA SATUAN 0/347 filled.
+- BHP API: kode_kegiatan 347/347, kode_rekening 347/347, nomor_bukti 347/347, id_barang 347/347, harga_satuan 347/347 filled. No kdjns key in API row.
+  - sample API row: 2026-04-21 | kode_kegiatan 06.05.01. | kode_rekening 5.1.02.01.01.0026 | nomor_bukti BNU50 | id_barang 1.1.12.01.03.0003.035 22-1-510201010026 | "Jilid Biasa..." | 3 | 10000 | 30000 → DOM shows codes/harga satuan EMPTY.
+- BKU UI history: school1 KORANJI 544 rows → KODE KEGIATAN 0/544, KODE REKENING 0/544, NOMOR BUKTI 0/544 filled. school2 SIDAMEKAR 436 rows → same 0/436.
+- BKU API school1: kode_kegiatan 428/544, kode_rekening 431/544, nomor_bukti 429/544 filled. Row "Langganan Listrik" (2026-03-26) API = 06.07.01. / 5.1.02.02.01.0061 / BNU01 → DOM row 12 empty.
+- Live (non-history) BKU editor at session start displayed these codes (06.07.01., BNU01, etc.) — same row data rendered with codes in live view.
+
+### Bug B — school pager/footer in history view
+- Fresh open of dataset: BHP tab, filter box "20232932", footer "Menampilkan 1 dari 1 sekolah", pager single page 1.
+- Clear filter: footer "Menampilkan 1 dari 2 sekolah", pager pages [1 active][2], BUT page-1 table lists BOTH schools' rows merged (BHP 347 = 211+136; BKU 980 = 544+436) → "daftar menunjukkan lebih dari 1 sekolah" while footer says 1 dari 2.
+- Click pager page 2 (BHP and BKU): data switches to school 2 only (NPSN 20233250), search box AUTO-FILLED "SD NEGERI SIDAMEKAR", footer collapses to "Menampilkan 1 dari 1 sekolah", pager single page with prev/next disabled → cannot page back to school 1 via pager.
+- Click pager page 1 (active) → no change.
+- Filter (search box) works independently: type "KORANJI" → auto-complete "SD NEGERI KORANJI", table shows only NPSN 20232932 (BKU 544), footer 1 dari 1, pager single. Filter overrides pager; but on page 1 of the unfiltered 2-school view the row list is NOT segmented per school.
+
+### Network (all observed, no JS console errors at any step)
+- Every filter/pager/school action: GET /api/admin/region/editor-dataset?historyGroupId=SUMMARY|KERTAS_KERJA|SD|8bdef28b-... [&npsn=20232932|20233250] → 200. npsn param present exactly when a school is selected (pager page-2 click / filter autocomplete).
+- Toast text on load: "Semua data pada riwayat berhasil ditampilkan".
+
+### Refresh comparison (BEFORE vs AFTER)
+- BEFORE refresh: history view, BKU tab, school SD NEGERI SIDAMEKAR selected via pager page 2, filter "SD NEGERI SIDAMEKAR", footer "Menampilkan 1 dari 1 sekolah", 436 rows (NPSN 20233250).
+- AFTER refresh (full reload of http://localhost:3000/): history context LOST (no modal); app returns to LIVE BKU editor of default school SD NEGERI KORANJI (search "SD NEGERI KORANJI", subtitle "Periode Januari s/d Juni 2026"), but table EMPTY — "Data BKU 0 baris", footer "Menampilkan 1 - 0 dari 0 baris", no table headers/rows rendered. (Session-start live BKU had 544 rows.)
+- Post-refresh requests: /api/auth/me 200, /api/admin/periods 200, /api/admin/region/editor-schools 200, /api/admin/region/editor-dataset?npsn=20232932 (live, no historyGroupId) 200 → yet UI shows 0 baris. /api/settings returned 403 (network error, not ok). No console JS errors.
+- → History state (dataset/tab/school/filter/pager) is not preserved across refresh; live BKU table renders 0 rows after reload until interaction.
+
+### Artifacts
+- shots/riwayat_bhp_state1.png (BHP history view screenshot at state 1; vision analysis unavailable).
+- bug_repro_findings.md (this file).
+
+---
+
+## bosp-verifikasi-findings.md
+
+> Sumber: `bosp-verifikasi-findings.md` · 4023 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Findings — Verifikasi Kertas Kerja BOSP (Admin Kecamatan Purwadadi)
+
+Lingkup: built-in browser localhost:3000, sesi ADMIN KECAMATAN (Purwadadi), read-only. Tidak ada data diubah/diunggah/dihapus.
+Tab: tab-vtab-58403821 (http://localhost:3000/)
+
+### (1) Tab RO — data sekolah tanpa mengetik
+- DONE. Klik menu RO: hanya tampil searchbox "Cari nama sekolah..." + hint "Cari dan pilih sekolah untuk menampilkan RO." — **tanpa mengetik, TIDAK ada data sekolah tampil** (cek ulang setelah 3 dtk, tetap kosong). Klik/fokus pada searchbox juga tidak membuka daftar.
+- Network: GET /api/sheet/RO?max=5000&historyGroupId=SUMMARY|KERTAS_KERJA|SD|8bdef28b... → 200 OK (saat buka tab), tapi UI tetap placeholder kosong.
+- Console error: tidak ada.
+
+### (2) Tab BKU / PAJAK / BHP + pilih item riwayat
+- DONE. Tombol header "Riwayat data" → dialog "Folder Riwayat Data" berisi 2 item:
+  1) ARKAS SD PERIODE 2026 (2/35 sekolah, ARKAS, FORWARDED, Terkunci, Update 3/9/2026)
+  2) Kertas Kerja SD Semester I 2026 (BHP + BKU, 2/35, Terkunci, Update 3/9/2026 06.28)
+- Dipilih item "Kertas Kerja SD Semester I 2026". Setelah pemilihan, data **lengkap, tidak kosong**:
+  - BKU (BUKU KAS UMUM): "980 baris" tampil; baris awal NPSN 20232932, uraian & saldo terisi.
+  - PAJAK: tabel ~172 baris terlihat; baris pertama berisi NPSN 20233250 SD NEGERI SIDAMEKAR, uraian & nilai terisi.
+  - BHP (BARANG HABIS PAKAI): "347 baris" tampil; baris awal NPSN 20232932, uraian/qty/harga terisi.
+- Tidak teramati data "sementara kosong/tidak lengkap" setelah pemilihan item riwayat.
+
+### (3) Tab UNDUH — mode ringkas & progress bar
+- DONE (sebagian kesimpulan). Halaman UNDUH: 3 kartu EXCEL BKU & BHP (ringkas), PDF BKU & BHP, TEMPLATE LENGKAP (SEMUA SHEET).
+- Klik Unduh Excel/PDF/Template → dialog "Mode Download Admin":
+  - Scope admin: toggle "Unduh Per Sekolah" / "Unduh 1 Kecamatan"; scope per sekolah menampilkan combobox Sekolah (35 SD, default SD NEGERI BALEWINAYA 20232585); scope kecamatan menampilkan combobox Kecamatan (Purwadadi).
+  - **TEMUAN: tombol mode ringkas `Excel`, `PDF`, `Lengkap` TIDAK terlihat** di dalam dialog pada ketiga alur. Dialog hanya menampilkan SATU tombol sesuai entri: "Download Excel" (alur Excel), "Download PDF" (alur PDF), "Download Template Lengkap" (alur Template). Tidak ada elemen toggle/segmented Excel|PDF|Lengkap di DOM (diperiksa juga elemen tersembunyi: tidak ada).
+- Menjalankan download (scope 1 Kecamatan):
+  - Excel: POST /api/admin/export-excel → 200 OK. UI: status "Menyiapkan file..." → "Download selesai." (~1,7 dtk). **Tidak ada progress bar / persentase** (sampling 50ms tidak menangkap elemen progress).
+  - PDF: POST /api/admin/export-pdf (cek log) → 200 OK. Status sama, ~4 dtk. **Tidak ada progress bar/persen.**
+  - Template: (uji berjalan).
+- Console error: tidak ada sepanjang sesi.
+
+### Hasil akhir verifikasi 3 (tambahan)
+- Endpoint terkonfirmasi:
+  - GET /api/admin/export-options → 200 (saat dialog dibuka)
+  - POST /api/admin/export-excel → 200 OK (alur Excel; ~1,7 dtk)
+  - POST /api/admin/export-pdf → 200 OK (alur PDF; ~4 dtk)
+  - POST /api/admin/export-full → dipanggil saat "Unduh Template Lengkap" (1 Kecamatan); **belum selesai >3 menit** (tetap status "Menyiapkan file...", tanpa progress bar/persen; sampling tidak pernah menangkap elemen progress atau teks %).
+- Kesimpulan verifikasi 3:
+  - Tombol mode ringkas `Excel`, `PDF`, `Lengkap` **TIDAK terlihat** pada alur manapun (Excel/PDF/Template) di dialog "Mode Download Admin" — yang tampil hanya tombol tunggal sesuai alur (mis. "Download Excel"). Tidak ada kontrol mode/format switching di dialog.
+  - **Tidak ada progress bar dengan persentase** pada semua download (cepat maupun lambat); hanya status teks "Menyiapkan file..." → "Download selesai.". Tidak ditemukan elemen [role=progressbar]/indikator % di DOM.
+  - Console error: tidak ada. Semua request sebelumnya berstatus 200.
+- Catatan read-only: tidak ada data diubah; hanya menjalankan aksi export/download sesuai skenario verifikasi.
+
+---

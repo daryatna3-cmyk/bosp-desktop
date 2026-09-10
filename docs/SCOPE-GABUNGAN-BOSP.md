@@ -1,0 +1,2498 @@
+# SCOPE GABUNGAN — BOSP PDF Mapper
+
+**Satu dokumen scope untuk seluruh rencana project.**
+
+Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+
+> Ini satu-satunya dokumen scope. Scope baru ditambahkan sebagai bagian baru di sini, bukan sebagai file terpisah.
+
+---
+
+## Daftar isi
+
+**Bagian A — Konsep & Arsitektur**
+
+| # | Dokumen | Fokus |
+|---|---|---|
+| A1 | `SCOPE-MASTER-ARSITEKTUR-BOSP.md` | Arsitektur & arah besar project |
+| A2 | `SCOPE-GABUNGAN-FINAL-BOSP.md` | Gabungan final kebutuhan & aturan |
+| A3 | `SCOPE-PERUBAHAN-TEMPLATE-PERIODIK.md` | Perubahan model template periodik |
+
+**Bagian B — Perbaikan, Performa & Pager**
+
+| # | Dokumen | Fokus |
+|---|---|---|
+| B1 | `docs/analysis/SCOPE-PERBAIKAN-BUG-RIWAYAT-2026-09-10.md` | Scope perbaikan bug jalur riwayat (10 fase) |
+| B2 | `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md` | Diagnosa & rencana solusi performa pindah tab |
+| B3 | `docs/analysis/BUG-B-PAGER-DAN-TIER3-2026-09-10.md` | Bug B pager sekolah & diskusi Tier 3 |
+| B4 | `docs/analysis/SCOPE-EKSEKUSI-PERFORMA-DAN-PAGER-2026-09-10.md` | Rencana eksekusi bertahap (A–E) + batas role R1/R2 |
+
+**Status pengerjaan per item: lihat blueprint.**
+
+---
+
+# Bagian A — Konsep & Arsitektur
+
+Dokumen konsep/arsitektur project yang sebelumnya berada di root.
+
+## SCOPE-MASTER-ARSITEKTUR-BOSP.md
+
+> Sumber: `SCOPE-MASTER-ARSITEKTUR-BOSP.md` · 15343 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Scope Master Project Kertas Kerja BOSP
+
+Dokumen ini merangkum seluruh hasil diskusi dan menjadi acuan pembanding sebelum perubahan arsitektur berikutnya. Dokumen ini **bukan implementasi kode**. Tidak ada kode aplikasi yang diubah sebagai bagian dari penyusunan scope ini.
+
+### 1. Tujuan utama project
+
+Project harus berfungsi sebagai:
+
+> Tempat penyimpanan data resmi sekolah, mesin perhitungan hasil turunan yang dijalankan satu kali per dataset/periode, serta penyusun hasil ke template Excel saat download.
+
+Project tidak boleh bergantung pada pembacaan ulang template setiap kali user berpindah tab atau membuka data.
+
+Target alur umum:
+
+```text
+Data resmi masuk
+→ validasi
+→ simpan sebagai dataset read-only
+→ hitung hasil turunan satu kali
+→ simpan/cache hasil per sekolah + periode
+→ UI hanya membaca hasil yang sudah tersedia
+→ download menyusun hasil ke template yang terikat pada periode
+```
+
+### 2. Aturan bisnis yang sudah disepakati
+
+#### 2.1 Data resmi
+
+Sumber data resmi berasal dari file aplikasi ARKAS pemerintah, khususnya:
+
+- ARKAS
+- BKU
+- BHP
+
+Setelah file berhasil diparse dan divalidasi, data tersebut menjadi data resmi dan **read-only** di aplikasi.
+
+Aplikasi tidak boleh menyediakan pengubahan isi transaksi resmi melalui UI.
+
+Jika ada kesalahan data:
+
+```text
+Perbaiki pada aplikasi ARKAS pemerintah
+→ ekspor ulang
+→ upload ulang ke project
+```
+
+#### 2.2 Yang tidak boleh diedit di aplikasi
+
+Untuk modul berikut, UI dan backend harus read-only:
+
+- ARKAS
+- BKU
+- BHP
+
+Konsekuensinya:
+
+- Tombol `Tambah Baris` dihilangkan/nonaktif.
+- Tombol `Hapus` dihilangkan/nonaktif.
+- Cell transaksi tidak `contentEditable`.
+- Event input yang mengubah data resmi dihilangkan/nonaktif.
+- Endpoint/API mutasi transaksi harus menolak perubahan langsung.
+- Data hanya berubah melalui proses upload ulang file resmi.
+
+Kolom edit manual pada sheet turunan, misalnya Rekap Semester, harus tetap mengikuti aturan bisnis yang disepakati. Scope ini tidak otomatis menghapus edit manual pada sheet turunan yang memang masih diperlukan.
+
+### 3. Peran template yang benar
+
+Template Excel bukan database dan bukan sumber data runtime utama.
+
+Template mempunyai tiga fungsi:
+
+#### 3.1 Blueprint struktur
+
+Template menjadi acuan untuk:
+
+- Nama sheet.
+- Urutan sheet.
+- Posisi baris dan kolom.
+- Merge cell.
+- Border dan style.
+- Lebar kolom.
+- Header dan label.
+- Struktur blok RO.
+- Struktur PAJAK.
+- Struktur Rekap Semester dan Rekap Belanja.
+- Struktur BA Rekon, LAM BA Rekon, dan SPTJM.
+
+#### 3.2 Acuan perilaku/fungsi
+
+Template menjadi referensi untuk memvalidasi bahwa engine menghasilkan fungsi yang sama, misalnya:
+
+```text
+BKU/BHP
+→ PAJAK
+→ RO
+→ Rekap Semester
+→ Rekap Belanja
+→ BA RekON
+→ LAM BA REKON
+→ SPTJM
+```
+
+Engine aplikasi harus meniru hasil dan aturan template, tetapi tidak perlu membaca ulang formula/template setiap perpindahan tab.
+
+#### 3.3 Wadah hasil download
+
+Saat user melakukan download:
+
+```text
+Data resmi + hasil engine
+→ adapter template periode aktif
+→ isi cell sesuai profil template
+→ file Excel hasil download
+```
+
+Template tetap dipakai pada tahap export agar hasil Excel menyerupai format resmi.
+
+### 4. Arsitektur target
+
+#### 4.1 Data internal tidak boleh bergantung pada alamat cell Excel
+
+Core aplikasi menyimpan model data seperti:
+
+```text
+school
+period
+arkas_items
+bku_transactions
+bhp_transactions
+manual_recap_inputs
+calculation_results
+metadata
+```
+
+Core tidak boleh menjadikan alamat seperti `G608`, `I608`, atau `A286` sebagai sumber kebenaran utama.
+
+Alamat cell hanya boleh berada di lapisan adapter/export template.
+
+#### 4.2 Engine perhitungan
+
+Engine menerima data internal:
+
+```text
+BKU + BHP + ARKAS + master sekolah + periode + input manual yang diizinkan
+```
+
+Engine menghasilkan struktur standar, misalnya:
+
+```text
+{
+  pajak: [...],
+  ro: [...],
+  rekapSemester: [...],
+  rekapBelanja: [...],
+  baRekon: {...},
+  lamBaRekon: {...},
+  sptjm: {...}
+}
+```
+
+Hasil dihitung ulang hanya jika ada pemicu nyata:
+
+- Dataset baru di-upload.
+- Periode berubah.
+- Master sekolah/kode rekening berubah.
+- Input manual yang diizinkan berubah.
+- Versi aturan perhitungan berubah.
+- Template adapter untuk export berubah, tanpa mengubah hasil internal.
+
+#### 4.3 Penyimpanan hasil
+
+Hasil engine disimpan atau dicache dengan kunci minimal:
+
+```text
+sekolah + periode + versi aturan
+```
+
+Jika dibutuhkan untuk export, hasil juga harus dapat dikaitkan dengan:
+
+```text
+sekolah + periode + template version
+```
+
+Pindah tab tidak boleh menghitung ulang semua sheet dari awal jika data, periode, dan versi aturan belum berubah.
+
+### 5. Siklus hidup template tahunan
+
+#### 5.1 Upload template dari akun admin
+
+Akan dibuat fungsi upload template dari akun admin.
+
+Scope yang diinginkan:
+
+- Semua akun admin yang memiliki kewenangan upload template dapat mengunggah template.
+- Template baru tidak boleh menimpa template lama.
+- Template lama harus tetap tersimpan.
+- Template lama tetap digunakan untuk download periode lama.
+- Template baru hanya digunakan untuk periode/template binding yang ditetapkan kepadanya.
+
+Untuk keamanan dan kejelasan, setiap template harus menjadi versi immutable setelah dipakai oleh suatu periode.
+
+#### 5.2 Metadata template wajib
+
+Setiap upload template minimal memiliki metadata:
+
+- `template_id` unik.
+- Nama file asli.
+- Tahun anggaran.
+- Semester/periode yang didukung.
+- Tanggal mulai dan tanggal akhir periode bila tersedia.
+- Jenis template: sekolah, admin per sekolah, admin kecamatan, admin kabupaten, atau jenis lain yang diperlukan.
+- Pengunggah/admin yang mengunggah.
+- Waktu upload.
+- Hash/checksum file.
+- Status: draft, aktif, retired, atau archived.
+- Profil struktur/template adapter yang digunakan.
+- Catatan perubahan dari template sebelumnya.
+
+#### 5.3 Binding template ke periode
+
+Download tidak boleh memilih template hanya berdasarkan nama file terbaru.
+
+Aturan pemilihan:
+
+```text
+periode download
+→ cari template yang terikat pada periode tersebut
+→ gunakan template version yang sesuai
+```
+
+Contoh:
+
+```text
+Semester I 2026 → Template Version 2026-S1
+Semester II 2026 → Template Version 2026-S2
+Semester I 2027 → Template Version 2027-S1
+```
+
+Jika periode lama dibuka kembali, hasil download wajib menggunakan template yang terikat pada periode lama, bukan template terbaru.
+
+#### 5.4 Larangan overwrite
+
+Upload template baru tidak boleh:
+
+- Menimpa file template lama.
+- Mengganti isi template yang sudah dipakai oleh periode lama.
+- Mengubah hasil download historis secara diam-diam.
+- Mengubah template aktif tanpa pencatatan versi.
+
+Jika template lama sudah direferensikan oleh data/periode, file tersebut tidak boleh dihapus secara permanen melalui UI biasa.
+
+#### 5.5 Validasi upload template
+
+Sebelum template dapat diaktifkan, sistem harus memvalidasi:
+
+- File benar-benar XLSX.
+- Workbook dapat dibuka sebagai ZIP/XML.
+- Sheet wajib tersedia.
+- Nama sheet tidak duplikat.
+- Struktur minimal sheet sesuai jenis template.
+- Sheet BKU, BHP, PAJAK, RO, Rekap, dan dokumen wajib dapat dikenali.
+- Merge dan formula tidak menghasilkan XML rusak.
+- Template tidak memunculkan recovery error pada Excel.
+- Profil mapping dapat dibuat atau dikaitkan dengan template tersebut.
+
+Template yang gagal validasi harus berstatus gagal/draft dan tidak boleh dipakai untuk download.
+
+### 6. Adapter template
+
+Setiap template version harus memiliki adapter/profil yang memetakan hasil standar ke layout Excel tertentu.
+
+Adapter minimal mengetahui:
+
+- Nama sheet sumber/tujuan.
+- Baris header transaksi.
+- Baris mulai data.
+- Kolom BKU.
+- Kolom BHP.
+- Kolom PAJAK.
+- Blok RO dan jumlah baris per sekolah.
+- Baris/kolom Rekap Semester.
+- Kolom Rekap Semester yang boleh ditulis.
+- Posisi BA Rekon, LAM, dan SPTJM.
+- Cell metadata sekolah.
+- Cell periode.
+- Aturan formula yang harus dipertahankan atau dibiarkan kosong sesuai template.
+
+Jika template tahun berikutnya mengubah posisi baris atau nama sheet, yang berubah seharusnya hanya adapter/profil template dan validasi terkait—bukan seluruh core aplikasi.
+
+### 7. Alur upload data resmi
+
+```text
+User/admin upload ARKAS/BKU/BHP
+→ parser membaca file
+→ validasi struktur dan periode
+→ validasi NPSN/sekolah
+→ validasi konsistensi BKU dan BHP
+→ simpan dataset immutable/read-only
+→ kaitkan dengan sekolah dan periode
+→ jalankan engine satu kali
+→ simpan hasil PAJAK/RO/Rekap/dokumen
+→ tandai dataset siap ditampilkan dan di-download
+```
+
+Data tidak boleh dianggap siap jika validasi gagal.
+
+### 8. Alur tampilan aplikasi
+
+Saat tab dibuka:
+
+```text
+Klik tab
+→ ambil hasil dataset/engine dari storage atau cache
+→ render tampilan
+```
+
+Tidak boleh selalu:
+
+```text
+Klik tab
+→ buka template
+→ baca XML template
+→ hitung ulang semua sekolah
+→ gabungkan ulang seluruh sheet
+→ kirim JSON besar
+```
+
+Template boleh dibaca pada tahap persiapan/validasi/export, tetapi bukan sebagai sumber runtime berulang pada setiap perpindahan tab.
+
+### 9. Performa perpindahan tab
+
+Masalah yang sudah ditemukan:
+
+- Setiap pindah tab melakukan request baru.
+- Cache frontend hanya menyimpan sheet terakhir, bukan cache per sheet/periode/sekolah.
+- Backend menghitung ulang banyak sekolah pada request sheet admin.
+- Response sheet dapat berukuran besar.
+- Frontend membuat ribuan elemen DOM sekaligus.
+- RO dapat merender ribuan baris.
+- BKU/BHP masih merender semua baris sekaligus.
+- Panel hanya memakai `display: none/block` tanpa transisi/loading state.
+
+Target perbaikan performa:
+
+- Cache per sheet + sekolah/periode/template context.
+- Invalidasi cache hanya ketika data yang relevan berubah.
+- Abort request lama saat user cepat berpindah tab.
+- Loading state segera muncul tanpa membuat UI tampak hang.
+- Render bertahap atau virtualized/paginated untuk tabel besar.
+- Batasi data yang dikirim sesuai kebutuhan tampilan.
+- Hindari menghitung ulang engine untuk setiap tab.
+- Tambahkan transisi ringan setelah bottleneck data/render ditangani.
+
+Perubahan performa belum termasuk implementasi scope sebelumnya dan harus dikerjakan terpisah setelah desain arsitektur disepakati.
+
+### 10. Scope download yang sudah disepakati sebelumnya
+
+#### 10.1 Admin per sekolah
+
+- Menggunakan template project:
+  `template/Template Kertas Kerja BOSP Admin Persekolah.xlsx`.
+- Tidak menggunakan template Admin Lengkap.
+- Nama file mengikuti fungsi rename akun sekolah.
+- Jalur download akun sekolah tetap dipertahankan.
+
+#### 10.2 Admin 1 kecamatan
+
+- Menggunakan template project:
+  `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx`.
+- Nama file:
+
+```text
+1. Rekap Kertas Kerja Semester I Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+atau:
+
+```text
+1. Rekap Kertas Kerja Semester II Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+- Nama kecamatan diambil dari kecamatan yang dipilih.
+- Tidak memakai email atau username admin.
+- Semester dan tahun mengikuti periode yang relevan.
+
+#### 10.3 Periode BKU/BHP
+
+Format tampilan harus berupa rentang kalender, misalnya:
+
+```text
+Periode Januari s.d. Juni 2026
+```
+
+Bukan kode internal:
+
+```text
+Periode 2026-S1
+```
+
+#### 10.4 Rekap Semester admin
+
+Mapping hasil akun sekolah diterapkan ke admin hanya pada kolom:
+
+```text
+I, J, K, O, P
+```
+
+Mapping dilakukan per NPSN ke baris sekolah yang sesuai.
+
+Kolom lain tidak boleh ikut tertimpa oleh mapping ini.
+
+### 11. Perubahan yang sudah terimplementasi sebelum scope arsitektur baru
+
+Commit sebelumnya:
+
+```text
+6612e8c fix: split admin school download template
+```
+
+Mencakup:
+
+- Pemisahan template admin per sekolah dan admin regional.
+- Template Admin Persekolah untuk mode SCHOOL.
+- Rename admin per sekolah mengikuti fungsi akun sekolah.
+- Nama regional awal sebelum koreksi periode/nama kecamatan.
+
+Commit berikutnya:
+
+```text
+9badf77 fix: align admin download period and recap mapping
+```
+
+Mencakup:
+
+- Format periode download BKU/BHP.
+- Mapping Rekap Semester admin untuk I/J/K/O/P.
+- Nama file mode kecamatan memakai semester dan nama kecamatan.
+- Kontrak test dan validasi terkait.
+
+Perubahan template binary `Admin Lengkap.xlsx` yang sudah ada sebelumnya tidak dimasukkan ke commit tersebut.
+
+### 12. Yang tidak boleh ikut berubah tanpa scope baru
+
+- Formula atau isi template yang sudah sengaja dihapus oleh user.
+- Jalur upload data resmi selain perubahan read-only yang disepakati.
+- Isi data resmi ARKAS/BKU/BHP melalui edit manual.
+- Logika bisnis yang tidak berkaitan langsung dengan pemisahan template/runtime.
+- Nama dan isi periode historis.
+- Template yang sudah terikat ke periode lama.
+- Data sekolah lain di luar scope akun admin.
+- Mapping PAJAK, RO, BKU, BHP, Rekap, BA Rekon, LAM, dan SPTJM di luar adapter/engine yang telah disetujui.
+- Perubahan frontend performa sebelum diagnosis dan rancangan teknis disetujui.
+
+### 13. Kriteria penerimaan arsitektur target
+
+#### Data dan penyimpanan
+
+- Dataset ARKAS/BKU/BHP tersimpan per sekolah dan periode.
+- Dataset resmi tidak dapat diedit atau dihapus melalui jalur biasa.
+- Dataset lama tetap tersedia untuk download ulang.
+
+#### Perhitungan
+
+- Satu dataset + satu periode dihitung satu kali per versi aturan.
+- Hasil engine tersimpan atau tercache.
+- Pindah tab membaca hasil yang tersedia tanpa menghitung ulang seluruh data.
+- Hasil tetap sama dengan fungsi template yang menjadi acuan.
+
+#### Template
+
+- Admin dapat upload template baru sesuai kewenangan.
+- Template lama tidak tertimpa.
+- Template version memiliki metadata dan checksum.
+- Template terikat ke periode/jenis download.
+- Download periode lama memakai template lama.
+- Download periode baru memakai template baru.
+- Template gagal validasi tidak bisa diaktifkan.
+
+#### Download
+
+- Admin per sekolah memakai template Admin Persekolah versi periode terkait.
+- Admin kecamatan memakai template Admin Lengkap versi periode terkait.
+- Nama file mengikuti format yang telah disepakati.
+- Hasil download tidak menyebabkan Excel recovery error.
+- Mapping Rekap Semester hanya menulis I/J/K/O/P sesuai scope.
+
+#### UI
+
+- ARKAS, BKU, dan BHP tidak memiliki tambah/hapus/edit transaksi.
+- UI tetap menampilkan data resmi dengan benar.
+- Perpindahan tab tidak terasa hang karena perhitungan berat berulang.
+
+### 14. Hal yang masih perlu dikunci sebelum implementasi arsitektur baru
+
+Bagian berikut belum diputuskan secara eksplisit dan sebaiknya dikunci sebelum coding:
+
+1. Admin mana saja yang boleh upload template: Admin Kecamatan, Admin Kabupaten, Super Admin, atau seluruh role admin.
+2. Apakah template yang di-upload admin langsung aktif atau harus disetujui Super Admin.
+3. Apakah satu periode boleh memiliki lebih dari satu template berdasarkan jenis download.
+4. Apakah template dibinding ke semester, rentang tanggal, tahun anggaran, atau kombinasi ketiganya.
+5. Daftar sheet wajib per jenis template.
+6. Daftar kolom sheet turunan yang masih boleh diedit manual.
+7. Apakah hasil engine disimpan permanen di database atau cukup cache yang dapat dibangun ulang.
+8. Versi aturan perhitungan yang harus disimpan bersama hasil.
+9. Kebijakan jika template baru tidak kompatibel dengan struktur hasil standar.
+10. Apakah template lama boleh diarsipkan dari UI tanpa menghapus file fisik.
+
+### 15. Ringkasan satu kalimat
+
+```text
+Project harus menjadi penyimpanan data resmi read-only + engine perhitungan satu kali + cache hasil + adapter template versioned untuk download, bukan aplikasi yang membaca dan menghitung ulang template setiap kali tab dibuka.
+```
+
+---
+
+## SCOPE-GABUNGAN-FINAL-BOSP.md
+
+> Sumber: `SCOPE-GABUNGAN-FINAL-BOSP.md` · 18428 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Scope Gabungan Final Project Kertas Kerja BOSP
+
+Dokumen ini menyatukan hasil dua dokumen sebelumnya dan seluruh hasil diskusi. Tujuannya agar tidak ada pembahasan yang hilang, tetapi juga tidak ada pekerjaan yang sudah selesai dianggap harus dibuat ulang.
+
+Status setiap bagian dibedakan menjadi:
+
+- **BASELINE** — kondisi/kemampuan yang sudah ada dan dipertahankan.
+- **SELESAI** — perubahan yang sudah dikerjakan dan tidak boleh diulang.
+- **PERUBAHAN DIMINTA** — pekerjaan yang masih ingin dibuat.
+- **DISKUSI SAJA** — temuan atau arah desain yang belum menjadi pekerjaan pada perubahan template ini.
+- **DI LUAR SCOPE** — hal yang tidak boleh ikut dikerjakan tanpa persetujuan baru.
+
+Tidak ada kode aplikasi yang diubah saat dokumen ini dibuat.
+
+---
+
+### 1. Kondisi project saat ini
+
+#### 1.1 Template utama yang saat ini ada di project
+
+Folder `template/` memiliki empat workbook utama yang memakai struktur Kertas Kerja 11 sheet:
+
+- `current.xlsx`
+- `Template Kertas Kerja BOSP.xlsx`
+- `Template Kertas Kerja BOSP Admin Lengkap.xlsx`
+- `Template Kertas Kerja BOSP Admin Persekolah.xlsx`
+
+Keempat workbook tersebut saat ini memiliki 11 sheet berikut:
+
+1. `DAFTAR SEKOLAH`
+2. `KODE REKENING`
+3. `BKU`
+4. `PAJAK`
+5. `Rekap_Semester I`
+6. `RO`
+7. `REKAP BELANJA`
+8. `BA REKON`
+9. `LAM BA REKON`
+10. `SPTJM`
+11. `BHP`
+
+Folder tersebut juga memiliki dua template pendukung yang bukan template Kertas Kerja 11 sheet:
+
+- `template RKAS.xlsx` — sheet `AllPages`.
+- `template-bku-bhp.xlsx` — sheet `BKU` dan `BHP`.
+
+Validasi 11 sheet hanya berlaku untuk upload template Kertas Kerja utama. Template RKAS dan template BKU/BHP tetap diperlakukan sesuai fungsi pendukungnya dan tidak boleh salah dipaksa mengikuti validasi 11 sheet.
+
+#### 1.2 Kondisi pemilihan template saat ini
+
+Audit project menunjukkan jalur download masih mengarah ke nama file template tetap, antara lain:
+
+- Template akun sekolah.
+- `Template Kertas Kerja BOSP Admin Persekolah.xlsx`.
+- `Template Kertas Kerja BOSP Admin Lengkap.xlsx`.
+
+Belum ada mekanisme upload template admin yang menyimpan banyak versi dan memilih template berdasarkan periode historis. Inilah bagian yang menjadi perubahan utama.
+
+#### 1.3 Perubahan lokal yang bukan scope template baru
+
+Working tree memiliki perubahan binary pada dua template admin serta banyak file debug/untracked dari pekerjaan sebelumnya. Perubahan tersebut tidak otomatis menjadi bagian dari implementasi scope ini. Saat implementasi nanti, hanya file yang memang diperlukan untuk fitur versioning/template binding yang boleh dipilih.
+
+---
+
+### 2. Peran template yang sudah benar dan tidak perlu dibangun ulang
+
+#### Status: BASELINE / SELESAI
+
+Dari hasil diskusi, peran template yang diinginkan sudah jelas dan harus dipertahankan:
+
+```text
+Template = acuan struktur, format, dan fungsi workbook
+Data aplikasi = sumber data sekolah/periode
+Engine = menjalankan perhitungan yang sama dengan fungsi template
+Download = mengisi hasil ke template yang sesuai
+```
+
+Template dipakai sebagai:
+
+- Acuan nama dan susunan sheet.
+- Acuan baris, kolom, merge, border, style, dan layout.
+- Acuan struktur RO, PAJAK, Rekap, BA Rekon, LAM, dan SPTJM.
+- Wadah hasil akhir download.
+
+#### Penting: bukan pekerjaan dari nol
+
+Bagian ini **bukan permintaan untuk membangun ulang project**. Aplikasi, parser, engine, mapping, dan jalur download yang sudah ada tetap dipakai.
+
+Yang perlu ditambahkan hanya mekanisme agar ketika template dinas berubah, jalur download dapat memilih versi template yang tepat untuk periode yang tepat.
+
+Alamat cell seperti `G8` dan `H8` tetap merupakan bagian dari adapter/export template yang sudah ada. Scope ini tidak memindahkan seluruh core aplikasi ke arsitektur baru.
+
+---
+
+### 3. Data ARKAS, BKU, dan BHP
+
+#### Status: PERUBAHAN DIMINTA
+
+Data ARKAS, BKU, dan BHP berasal dari aplikasi ARKAS pemerintah dan sudah valid. Setelah upload dan validasi berhasil, data tersebut harus diperlakukan sebagai data read-only.
+
+Alur yang diinginkan:
+
+```text
+File resmi ARKAS/BKU/BHP
+→ upload
+→ parse dan validasi
+→ simpan sebagai data resmi
+→ tampilkan tanpa edit manual
+```
+
+Jika data salah:
+
+```text
+Perbaiki di aplikasi ARKAS pemerintah
+→ ekspor ulang
+→ upload ulang ke project
+```
+
+#### Perubahan UI/backend yang termasuk
+
+Untuk modul ARKAS, BKU, dan BHP:
+
+- Hilangkan atau nonaktifkan tombol `Tambah Baris`.
+- Hilangkan atau nonaktifkan tombol `Hapus`.
+- Nonaktifkan `contentEditable` pada cell data resmi.
+- Nonaktifkan event yang dapat mengubah transaksi resmi.
+- Endpoint mutasi langsung untuk data resmi harus ditolak atau tidak disediakan.
+- Data hanya dapat berubah melalui upload file resmi baru.
+
+Kolom manual pada sheet turunan tetap mengikuti aturan bisnis yang sudah ada. Read-only ini khusus data resmi ARKAS/BKU/BHP, bukan otomatis menghapus semua input manual di sheet turunan.
+
+---
+
+### 4. Template berubah beberapa kali dalam setahun
+
+#### Status: PERUBAHAN DIMINTA
+
+Template dari dinas dapat berubah:
+
+- Dua kali setahun: Semester I dan Semester II.
+- Empat kali setahun: Triwulan I, II, III, dan IV.
+- Lebih dari dua kali jika ada revisi atau permintaan data baru dari dinas.
+
+Perubahan yang sudah disebutkan dalam diskusi:
+
+1. Rename sheet rekap:
+   - `Rekap_Semester I` → `Rekap_Semester II`; atau
+   - `Rekap_Semester I/II` → `Triwulan I`, `Triwulan II`, `Triwulan III`, atau `Triwulan IV`.
+2. Perubahan nominal pagu anggaran.
+3. Perubahan saldo awal pada sheet Rekap:
+   - `G8` — Saldo Awal.
+   - `H8` — Jumlah Salur.
+4. Perubahan isi template lain sesuai permintaan dinas, selama workbook tetap lolos struktur Kertas Kerja 11 sheet.
+
+Dampak utama perubahan ini ada pada **hasil download**, khususnya kemungkinan selisih perhitungan jika template periode lama diganti secara global dengan template baru.
+
+Targetnya bukan membuat ulang aplikasi setiap kali template berubah. Targetnya adalah memilih template yang benar saat download.
+
+---
+
+### 5. Fungsi upload template dari akun admin
+
+#### Status: PERUBAHAN DIMINTA
+
+Disediakan fungsi upload template dari akun admin. Upload template dilakukan dari area admin dan bukan dari akun sekolah biasa.
+
+"Akun semua admin" dalam scope ini berarti akun admin yang memang dapat mengakses fungsi admin sesuai role/otorisasinya pada project.
+
+Jenis template yang harus dapat dibedakan:
+
+- Template untuk download akun sekolah.
+- Template Admin Persekolah.
+- Template Admin Lengkap untuk download kecamatan/lengkap.
+
+Satu file boleh digunakan untuk lebih dari satu jenis, tetapi jenis penggunaannya harus tersimpan sebagai metadata.
+
+---
+
+### 6. Aturan penyimpanan versi template
+
+#### Status: PERUBAHAN DIMINTA
+
+Setiap upload template harus menjadi file/record baru dengan identitas unik.
+
+Upload baru tidak boleh:
+
+- Menimpa template lama.
+- Mengganti isi template yang sudah dipakai periode lama.
+- Menghapus template lama otomatis.
+- Mengubah hasil download periode lama secara diam-diam.
+- Mengubah binding periode lama ke template baru tanpa tindakan eksplisit.
+
+Template lama harus tetap digunakan untuk data/periode lama agar:
+
+- Nama sheet rekap tetap sesuai.
+- Pagu tetap sesuai.
+- `G8` Saldo Awal tetap sesuai.
+- `H8` Jumlah Salur tetap sesuai.
+- Hasil download historis tidak mengalami selisih karena memakai template periode baru.
+
+Jika ada revisi template untuk periode yang sama, revisi tersebut tetap disimpan sebagai versi baru. File lama tidak diedit di tempat.
+
+#### Metadata minimum versi template
+
+Setiap template yang di-upload menyimpan minimal:
+
+- `template_id` unik.
+- Nama file asli.
+- Nomor/identifier versi upload.
+- Jenis template: sekolah, admin persekolah, atau admin lengkap.
+- Tahun anggaran.
+- Label periode: Semester I, Semester II, Triwulan I, II, III, atau IV.
+- Kode periode internal jika project memerlukannya.
+- Tanggal upload.
+- Admin pengunggah.
+- Hash/checksum file.
+- Status validasi.
+- Status penggunaan/arsip.
+- Catatan perubahan seperti pagu, saldo awal, jumlah salur, atau rename sheet.
+
+Template yang sudah terikat pada periode tidak boleh diedit isinya. Perubahan harus dilakukan dengan upload versi baru.
+
+---
+
+### 7. Validasi upload template
+
+#### Status: PERUBAHAN DIMINTA
+
+#### 7.1 Validasi file
+
+Upload ditolak jika:
+
+- File bukan `.xlsx`.
+- File tidak dapat dibuka.
+- ZIP/XML workbook rusak.
+- `xl/workbook.xml` tidak valid.
+- Ada nama sheet duplikat.
+
+#### 7.2 Validasi jumlah sheet
+
+Template Kertas Kerja wajib memiliki **minimal 11 sheet**.
+
+Jika jumlah sheet kurang dari 11:
+
+```text
+UPLOAD DITOLAK
+```
+
+Template tersebut tidak boleh menjadi template aktif dan tidak boleh dipakai untuk download.
+
+#### 7.3 Validasi sheet wajib
+
+Selain jumlah minimal 11, template harus memiliki sheet inti berikut:
+
+- `DAFTAR SEKOLAH`
+- `KODE REKENING`
+- `BKU`
+- `PAJAK`
+- `RO`
+- `REKAP BELANJA`
+- `BA REKON`
+- `LAM BA REKON`
+- `SPTJM`
+- `BHP`
+- Satu sheet rekap dengan salah satu nama berikut:
+  - `Rekap_Semester I`
+  - `Rekap_Semester II`
+  - `Triwulan I`
+  - `Triwulan II`
+  - `Triwulan III`
+  - `Triwulan IV`
+
+Jika jumlah sheet minimal terpenuhi tetapi sheet inti tidak lengkap, upload tetap ditolak.
+
+#### 7.4 Validasi isi minimal
+
+Template yang lolos nama/jumlah sheet tetap diperiksa agar:
+
+- BKU dapat dibaca.
+- BHP dapat dibaca.
+- PAJAK dapat dibaca.
+- RO dapat dibaca.
+- Sheet Rekap dapat dibaca.
+- REKAP BELANJA dapat dibaca.
+- Header/periode yang diperlukan dapat ditemukan.
+- Posisi `G8` dan `H8` pada sheet Rekap dapat ditemukan atau dipetakan.
+- Struktur XML tidak menyebabkan Excel recovery error.
+- Merge cell, border, dan style tidak rusak.
+
+Formula yang sengaja dihapus dari template oleh user/pembuat template **tidak boleh dikembalikan otomatis** oleh upload atau download.
+
+---
+
+### 8. Binding template ke periode dan jenis download
+
+#### Status: PERUBAHAN DIMINTA
+
+Download tidak boleh mengambil file template hanya karena file tersebut paling baru atau memiliki nama default.
+
+Alur pemilihan:
+
+```text
+User memilih sekolah/kecamatan dan periode
+→ sistem membaca jenis download
+→ sistem mencari template version yang terikat pada jenis + periode + tahun
+→ sistem memakai template version tersebut
+→ data/mapping yang sudah berjalan diisi
+→ file di-download
+```
+
+Contoh binding:
+
+```text
+Semester I 2026 + Admin Persekolah → Template Admin Persekolah v2026-S1
+Semester II 2026 + Admin Persekolah → Template Admin Persekolah v2026-S2
+Triwulan I 2026 + Admin Lengkap → Template Admin Lengkap v2026-T1
+Triwulan II 2026 + Admin Lengkap → Template Admin Lengkap v2026-T2
+```
+
+Jika ada empat versi dalam setahun, keempatnya harus dapat hidup berdampingan. Jika hanya ada dua versi, Semester I dan Semester II tetap tidak boleh saling menimpa.
+
+Jika periode lama dibuka kembali, sistem harus memilih template yang terikat pada periode lama.
+
+---
+
+### 9. Jalur download yang sudah selesai dan harus dipertahankan
+
+#### Status: SELESAI / BASELINE
+
+Perubahan berikut sudah selesai dan tidak boleh diulang atau dirusak oleh fitur versioning:
+
+#### 9.1 Admin per sekolah
+
+- Menggunakan template Admin Persekolah, bukan Admin Lengkap.
+- Nama file mengikuti fungsi rename akun sekolah.
+- Data RO tidak membawa blok penuh yang tidak sesuai kebutuhan per sekolah.
+
+#### 9.2 Admin 1 kecamatan/lengkap
+
+- Menggunakan template Admin Lengkap.
+- Nama file memakai nama kecamatan, bukan email/username admin.
+- Format nama file:
+
+```text
+1. Rekap Kertas Kerja Semester I Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+atau:
+
+```text
+1. Rekap Kertas Kerja Semester II Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+Jika periode menjadi triwulan, label mengikuti periode:
+
+```text
+1. Rekap Kertas Kerja Triwulan I Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+#### 9.3 Periode BKU/BHP
+
+Format tampilan periode sudah disepakati:
+
+```text
+Periode Januari s.d. Juni 2026
+```
+
+Bukan:
+
+```text
+Periode 2026-S1
+```
+
+Jika periode triwulan, format tampilan mengikuti rentang kalender periode tersebut.
+
+#### 9.4 Rekap Semester admin
+
+Mapping admin mengikuti hasil akun sekolah hanya untuk kolom:
+
+```text
+I, J, K, O, P
+```
+
+Mapping dilakukan per NPSN ke baris sekolah yang sesuai. Kolom lain tidak boleh ikut tertimpa.
+
+#### 9.5 Formula template
+
+Formula yang sengaja dihapus dari template agar tidak menyebabkan Excel recovery error tetap tidak boleh dikembalikan.
+
+---
+
+### 10. Apa yang sebenarnya berubah pada jalur download
+
+#### Status: PERUBAHAN DIMINTA
+
+Jalur download yang sudah ada tidak dirombak. Tambahan yang diperlukan hanya:
+
+1. Sebelum export, tentukan template version berdasarkan:
+   - Jenis download.
+   - Sekolah/kecamatan yang dipilih.
+   - Tahun.
+   - Semester atau triwulan.
+2. Gunakan file template version tersebut sebagai base export.
+3. Pertahankan mapping dan rename yang sudah selesai.
+4. Pertahankan isi khusus template periode lama, termasuk:
+   - Nama sheet Rekap.
+   - Pagu anggaran.
+   - `G8` Saldo Awal.
+   - `H8` Jumlah Salur.
+5. Jangan menyalin formula baru yang tidak ada pada template version tersebut.
+
+---
+
+### 11. Performa tab dan perhitungan berulang
+
+#### Status: DISKUSI SAJA / BUKAN BAGIAN IMPLEMENTASI TEMPLATE INI
+
+Dalam diskusi ditemukan bahwa perpindahan tab terasa delay/kaku karena saat ini dapat terjadi:
+
+```text
+Klik tab
+→ request sheet baru
+→ backend membaca/menyusun data
+→ engine dapat menghitung ulang
+→ JSON besar dikirim
+→ frontend membuat banyak elemen DOM
+```
+
+Temuan yang dibahas:
+
+- Request dapat dilakukan ulang saat tab dibuka.
+- Cache frontend belum menjadi cache semua sheet/context.
+- Sheet besar seperti RO, Rekap, dan PAJAK mengirim banyak baris.
+- Frontend membangun banyak cell DOM sekaligus.
+- Panel belum memiliki transisi/loading yang halus.
+
+Arah desain yang didiskusikan adalah data dan hasil untuk satu sekolah/periode dapat disiapkan sekali lalu dipakai kembali, tetapi **belum boleh diimplementasikan dalam scope template versioning ini**.
+
+Tidak boleh mengubah arsitektur runtime, engine, database, atau performa tab hanya karena scope upload template ini.
+
+---
+
+### 12. Arsitektur “penyimpanan sekali susun” sebagai arah desain, bukan pekerjaan sekarang
+
+#### Status: DISKUSI SAJA
+
+Dalam diskusi, arah ideal yang diinginkan adalah:
+
+```text
+Data resmi masuk
+→ validasi
+→ simpan
+→ susun hasil per sekolah/periode
+→ gunakan hasil untuk tab dan download
+```
+
+Bukan menghitung ulang dari template setiap kali tab dibuka.
+
+Namun bagian ini tidak berarti project harus dibangun dari nol sekarang. Aplikasi, parser, engine, mapping, dan download yang sudah ada tetap menjadi baseline.
+
+Untuk scope saat ini, yang diambil hanya prinsip yang langsung diperlukan:
+
+- Template lama harus tetap tersedia.
+- Template dipilih berdasarkan periode.
+- Hasil download historis tidak boleh berubah karena template baru.
+
+Pembangunan cache permanen, model data baru, atau pemisahan total template dari runtime hanya dapat menjadi proyek terpisah dengan scope dan persetujuan tersendiri.
+
+---
+
+### 13. Acceptance criteria perubahan template versioning
+
+Perubahan dianggap lulus jika:
+
+1. Akun admin yang berwenang dapat upload template Kertas Kerja.
+2. File non-XLSX ditolak.
+3. Workbook/XML rusak ditolak.
+4. Workbook dengan kurang dari 11 sheet ditolak.
+5. Workbook dengan minimal 11 sheet tetapi tanpa sheet inti wajib ditolak.
+6. Template dengan nama sheet Rekap Semester atau Triwulan yang didukung dapat divalidasi.
+7. Template yang lolos disimpan sebagai file/record versi baru.
+8. Upload baru tidak menimpa template lama.
+9. Template lama tetap dapat dipilih untuk periode lama.
+10. Template baru dapat dipilih untuk periode baru.
+11. Dua versi setahun dapat hidup berdampingan.
+12. Empat versi setahun dapat hidup berdampingan.
+13. Download memilih template berdasarkan jenis download + tahun + periode, bukan file terbaru.
+14. Download periode lama mempertahankan nama sheet Rekap lama.
+15. Download periode lama mempertahankan pagu, `G8`, dan `H8` template lama.
+16. Download periode baru memakai pagu, `G8`, dan `H8` template baru.
+17. Rename sheet Rekap Semester/Triwulan tidak menyebabkan jalur download menganggap hanya `Rekap_Semester I` yang ada.
+18. Formula yang sengaja dihapus tidak dikembalikan.
+19. Template admin per sekolah tetap memakai template Admin Persekolah versi periode yang tepat.
+20. Template admin kecamatan tetap memakai template Admin Lengkap versi periode yang tepat.
+21. Rename file admin per sekolah tetap mengikuti akun sekolah.
+22. Rename file admin kecamatan tetap memakai label Semester/Triwulan + nama kecamatan + tahun.
+23. Mapping Rekap Semester `I/J/K/O/P` tetap berjalan.
+24. Format periode BKU/BHP tetap berjalan.
+25. Data ARKAS/BKU/BHP tidak dapat diubah lewat tombol tambah/hapus/edit setelah scope read-only diterapkan.
+26. Template RKAS dan template BKU/BHP pendukung tidak salah dipaksa mengikuti validasi template Kertas Kerja 11 sheet.
+
+---
+
+### 14. Di luar scope perubahan ini
+
+Tanpa persetujuan baru, jangan melakukan:
+
+- Membangun ulang project dari nol.
+- Menghapus atau mengganti parser/engine yang sudah berjalan.
+- Memindahkan semua data ke database/cache baru.
+- Mengubah formula bisnis PAJAK, RO, BKU, BHP, Rekap, BA REKON, LAM, atau SPTJM.
+- Mengubah mapping `I/J/K/O/P` yang sudah selesai.
+- Mengubah format periode yang sudah selesai.
+- Mengubah pola rename download yang sudah selesai.
+- Mengembalikan formula template yang sengaja dihapus.
+- Menimpa atau menghapus template lama.
+- Memasukkan template RKAS atau template BKU/BHP ke validasi 11 sheet.
+- Mengoptimasi perpindahan tab atau menambahkan animasi sebelum scope performa disepakati.
+- Mengubah kolom manual pada sheet turunan tanpa aturan bisnis baru.
+
+---
+
+### 15. Ringkasan final
+
+```text
+Project sekarang tetap dipertahankan.
+
+Yang sudah jadi:
+- struktur/fungsi aplikasi dan engine;
+- download admin per sekolah dan kecamatan;
+- template Admin Persekolah/Admin Lengkap;
+- rename file;
+- format periode BKU/BHP;
+- mapping Rekap I/J/K/O/P;
+- formula template yang sengaja dihapus.
+
+Yang diminta untuk perubahan berikutnya:
+- upload template Kertas Kerja dari akun admin;
+- validasi minimal 11 sheet + sheet inti;
+- dukung rename Rekap Semester/Triwulan;
+- simpan template sebagai versi baru tanpa overwrite;
+- ikat template ke jenis download + tahun + periode;
+- gunakan template lama untuk periode lama;
+- gunakan template baru untuk periode baru;
+- pertahankan pagu, G8, H8, dan struktur sesuai versi template.
+
+Yang masih diskusi dan tidak dikerjakan sekarang:
+- optimasi perpindahan tab;
+- cache/perhitungan satu kali secara menyeluruh;
+- pemisahan arsitektur project dari nol.
+```
+
+---
+
+## SCOPE-PERUBAHAN-TEMPLATE-PERIODIK.md
+
+> Sumber: `SCOPE-PERUBAHAN-TEMPLATE-PERIODIK.md` · 12426 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Scope Perubahan Template Periodik BOSP
+
+Dokumen ini adalah scope **khusus perubahan yang belum dikerjakan** terkait template yang dapat berubah beberapa kali dalam setahun. Scope ini tidak mengulang pekerjaan aplikasi yang sudah selesai dan tidak meminta project dibangun dari nol.
+
+### 1. Kondisi project saat ini
+
+#### 1.1 Template utama yang aktif
+
+Empat workbook utama di `template/` saat ini memiliki 11 sheet wajib yang sama:
+
+1. `current.xlsx`
+2. `Template Kertas Kerja BOSP.xlsx`
+3. `Template Kertas Kerja BOSP Admin Lengkap.xlsx`
+4. `Template Kertas Kerja BOSP Admin Persekolah.xlsx`
+
+Daftar 11 sheet wajib:
+
+1. `DAFTAR SEKOLAH`
+2. `KODE REKENING`
+3. `BKU`
+4. `PAJAK`
+5. `Rekap_Semester I`
+6. `RO`
+7. `REKAP BELANJA`
+8. `BA REKON`
+9. `LAM BA REKON`
+10. `SPTJM`
+11. `BHP`
+
+#### 1.2 Template pendukung
+
+Dua file berikut bukan template Kertas Kerja 11-sheet dan tidak termasuk validasi template Kertas Kerja utama:
+
+- `template RKAS.xlsx` — hanya memiliki sheet `AllPages`.
+- `template-bku-bhp.xlsx` — memiliki sheet `BKU` dan `BHP`.
+
+Keduanya tetap diperlakukan sebagai template pendukung sesuai fungsi yang sudah berjalan. Scope upload template baru yang dibahas di dokumen ini berlaku untuk template Kertas Kerja utama yang wajib memiliki 11 sheet.
+
+### 2. Masalah yang ingin diselesaikan
+
+Template dari dinas dapat berubah beberapa kali dalam satu tahun. Perubahan dapat terjadi:
+
+- Dua kali setahun untuk kebutuhan Semester I dan Semester II.
+- Empat kali setahun untuk kebutuhan Triwulan I, II, III, dan IV.
+- Lebih dari dua kali jika ada permintaan atau revisi data dari dinas.
+
+Perubahan tersebut terutama berupa:
+
+1. Rename sheet rekap:
+   - `Rekap_Semester I` menjadi `Rekap_Semester II`; atau
+   - `Rekap_Semester I/II` menjadi `Triwulan I`, `Triwulan II`, `Triwulan III`, atau `Triwulan IV`.
+2. Perubahan nominal pagu anggaran.
+3. Perubahan saldo awal pada sheet Rekap, khususnya:
+   - `G8` — Saldo Awal.
+   - `H8` — Jumlah Salur.
+4. Perubahan isi/struktur lain yang mungkin diminta dinas, tetapi tetap harus berada dalam workbook Kertas Kerja 11-sheet.
+
+Risiko yang ingin dicegah:
+
+- Template baru menimpa template lama.
+- Download periode lama memakai template periode baru.
+- Hasil download periode lama mengalami selisih karena pagu atau saldo awal berubah.
+- Hasil download salah memilih nama sheet rekap.
+- Template kurang dari 11 sheet diterima dan baru menimbulkan error saat download.
+
+### 3. Tujuan perubahan
+
+Menambahkan mekanisme pengelolaan template berbasis versi/periode sehingga:
+
+```text
+Template baru di-upload
+→ disimpan sebagai versi baru
+→ template lama tetap utuh
+→ periode lama tetap menunjuk template lama
+→ periode baru menunjuk template baru
+→ download memakai template sesuai periode yang dipilih
+```
+
+Project yang sudah berjalan tidak di-reset. Core aplikasi, data sekolah, perhitungan, mapping, dan jalur tampilan tetap dipertahankan kecuali bagian pemilihan template saat download perlu dihubungkan ke versi template yang sesuai.
+
+### 4. Fungsi upload template dari akun admin
+
+#### 4.1 Pengunggah
+
+Disediakan fungsi upload template dari akun admin sesuai kewenangan akun admin yang berlaku di project.
+
+Upload dilakukan melalui area admin, bukan dari akun sekolah biasa.
+
+#### 4.2 Jenis template yang di-upload
+
+Untuk scope ini, upload template ditujukan kepada workbook Kertas Kerja utama dengan 11 sheet wajib.
+
+Jenis template minimal dibedakan berdasarkan kebutuhan download yang sudah ada:
+
+- Template Kertas Kerja akun sekolah.
+- Template Admin Persekolah.
+- Template Admin Lengkap untuk download kecamatan/lengkap.
+
+Jika satu file berlaku untuk lebih dari satu jenis, jenis penggunaannya harus dicatat pada metadata, bukan diasumsikan hanya dari nama file.
+
+#### 4.3 Template baru tidak boleh menimpa template lama
+
+Setiap upload harus disimpan sebagai file/record baru dengan identitas unik.
+
+Upload baru tidak boleh:
+
+- Menimpa file fisik template lama.
+- Mengganti isi template yang sudah digunakan periode lama.
+- Menghapus template lama secara otomatis.
+- Mengubah hasil download historis secara diam-diam.
+- Mengganti binding periode lama ke template baru tanpa tindakan eksplisit.
+
+Template lama tetap tersedia selama masih dipakai oleh periode lama.
+
+### 5. Metadata versi template
+
+Setiap upload minimal menyimpan:
+
+- `template_id` unik.
+- Nama file asli.
+- Nomor versi atau identifier upload.
+- Jenis template: sekolah, admin persekolah, atau admin lengkap.
+- Tahun anggaran.
+- Jenis periode: Semester I, Semester II, Triwulan I, II, III, atau IV.
+- Label periode yang tampil pada download.
+- Tanggal upload.
+- Admin pengunggah.
+- Checksum/hash file.
+- Status validasi.
+- Status penggunaan: aktif untuk periode tertentu atau arsip.
+- Catatan perubahan, khususnya perubahan pagu, saldo awal, atau nama sheet rekap.
+
+Template yang sudah terikat pada periode tidak boleh diedit isinya. Jika ada perubahan, harus di-upload sebagai versi baru.
+
+### 6. Validasi wajib upload template
+
+#### 6.1 Validasi dasar file
+
+Upload harus ditolak jika:
+
+- File bukan `.xlsx`.
+- File tidak dapat dibuka sebagai workbook Excel.
+- ZIP/XML workbook rusak.
+- Workbook tidak memiliki `xl/workbook.xml` yang valid.
+- Ada nama sheet duplikat.
+
+#### 6.2 Validasi jumlah sheet
+
+Workbook Kertas Kerja wajib memiliki **minimal 11 sheet**.
+
+Jika jumlah sheet kurang dari 11:
+
+```text
+UPLOAD DITOLAK
+```
+
+Tidak boleh diterima sebagai template aktif dan tidak boleh dipakai untuk download.
+
+#### 6.3 Validasi nama sheet wajib
+
+Selain jumlah minimal 11, sistem wajib memeriksa keberadaan sheet inti berikut:
+
+- `DAFTAR SEKOLAH`
+- `KODE REKENING`
+- `BKU`
+- `PAJAK`
+- Salah satu sheet rekap yang terdaftar pada profil periode:
+  - `Rekap_Semester I`
+  - `Rekap_Semester II`
+  - `Triwulan I`
+  - `Triwulan II`
+  - `Triwulan III`
+  - `Triwulan IV`
+- `RO`
+- `REKAP BELANJA`
+- `BA REKON`
+- `LAM BA REKON`
+- `SPTJM`
+- `BHP`
+
+Jika sheet inti yang diperlukan tidak ada, upload ditolak walaupun jumlah sheet sudah 11 atau lebih.
+
+#### 6.4 Validasi struktur minimal
+
+Template yang lolos jumlah/nama sheet tetap harus diperiksa pada bagian minimum:
+
+- Sheet BKU dapat dibaca.
+- Sheet BHP dapat dibaca.
+- Sheet PAJAK dapat dibaca.
+- Sheet RO dapat dibaca.
+- Sheet rekap dapat dibaca.
+- Sheet `REKAP BELANJA` dapat dibaca.
+- Cell periode/header yang diperlukan dapat ditemukan.
+- Cell `G8` dan `H8` pada sheet rekap dapat ditemukan atau dapat dipetakan secara eksplisit.
+- Struktur XML tidak menghasilkan recovery error saat dibuka.
+- Merge cell dan cell ber-style tidak rusak.
+
+Formula yang memang sengaja dihapus oleh pembuat template tidak boleh otomatis ditambahkan kembali oleh proses upload atau download.
+
+### 7. Pengaitan template ke periode
+
+Template dipilih berdasarkan periode, bukan berdasarkan nama file terbaru.
+
+Contoh binding:
+
+```text
+Semester I 2026 → Template versi 2026-S1
+Semester II 2026 → Template versi 2026-S2
+Triwulan I 2026 → Template versi 2026-T1
+Triwulan II 2026 → Template versi 2026-T2
+Triwulan III 2026 → Template versi 2026-T3
+Triwulan IV 2026 → Template versi 2026-T4
+```
+
+Jika dalam satu tahun ada empat upload template, keempat versi dapat hidup berdampingan.
+
+Jika dalam satu tahun hanya ada dua upload template, versi Semester I dan Semester II tetap hidup berdampingan.
+
+Jika ada revisi tambahan dari dinas, revisi tersebut menjadi versi baru dengan periode/binding yang jelas. Tidak boleh mengganti file lama secara diam-diam.
+
+### 8. Perubahan yang diizinkan pada template per periode
+
+#### 8.1 Rename sheet rekap
+
+Sistem harus mendukung rekap dengan nama:
+
+- `Rekap_Semester I`
+- `Rekap_Semester II`
+- `Triwulan I`
+- `Triwulan II`
+- `Triwulan III`
+- `Triwulan IV`
+
+Nama sheet rekap yang aktif dicatat pada metadata/profil template. Engine dan proses download tidak boleh menganggap hanya nama `Rekap_Semester I` yang selalu ada.
+
+#### 8.2 Pagu anggaran
+
+Nominal pagu anggaran boleh berbeda antarversi template.
+
+Pagu yang berlaku untuk hasil download harus mengikuti template/periode yang dipilih, bukan selalu mengambil nilai dari template terbaru.
+
+#### 8.3 Saldo awal dan jumlah salur
+
+Untuk sheet Rekap, perubahan periode dapat mengubah:
+
+- `G8` — Saldo Awal.
+- `H8` — Jumlah Salur.
+
+Nilai kedua cell tersebut harus dipertahankan sesuai template/periode yang terikat. Download periode lama tidak boleh mengambil `G8/H8` dari template periode baru.
+
+### 9. Alur download setelah perubahan
+
+```text
+User memilih sekolah/kecamatan dan periode
+→ sistem menemukan template version yang terikat pada periode tersebut
+→ sistem memilih jenis template sesuai jalur download
+→ sistem menggunakan template version tersebut
+→ data dan hasil mapping yang sudah berjalan diisi
+→ nama file mengikuti aturan download yang sudah ada
+→ file dikirim untuk di-download
+```
+
+Jalur download yang sudah selesai sebelumnya tidak dirombak. Perubahan hanya menambahkan resolusi template berdasarkan periode/version.
+
+#### 9.1 Admin per sekolah
+
+Tetap menggunakan jenis Template Admin Persekolah, tetapi file template dipilih berdasarkan periode yang terikat.
+
+#### 9.2 Admin satu kecamatan/lengkap
+
+Tetap menggunakan jenis Template Admin Lengkap, tetapi file template dipilih berdasarkan periode yang terikat.
+
+Format nama file yang sudah disepakati tetap berlaku:
+
+```text
+1. Rekap Kertas Kerja Semester I Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+atau:
+
+```text
+1. Rekap Kertas Kerja Semester II Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+Jika periode menggunakan triwulan, label periode pada nama file mengikuti periode yang dipilih:
+
+```text
+1. Rekap Kertas Kerja Triwulan I Kec [Nama Kecamatan] Tahun [Tahun].xlsx
+```
+
+### 10. Hal yang tidak termasuk scope perubahan ini
+
+Bagian berikut dianggap sudah menjadi aplikasi/project yang berjalan atau harus tetap dipertahankan. Tidak dikerjakan ulang dalam scope upload/versioning template ini:
+
+- Membangun ulang project dari nol.
+- Mengubah core aplikasi menjadi arsitektur baru.
+- Memindahkan seluruh aplikasi ke database/cache baru.
+- Mengubah cara kerja tab atau melakukan optimasi perpindahan tab.
+- Mengubah UI umum aplikasi.
+- Mengubah parser data ARKAS, BKU, dan BHP.
+- Mengubah perhitungan RO, PAJAK, BKU, BHP, Rekap, BA REKON, LAM BA REKON, atau SPTJM di luar kebutuhan pemilihan template periode.
+- Mengubah mapping Rekap Semester `I/J/K/O/P` yang sudah diselesaikan.
+- Mengubah format periode BKU/BHP yang sudah diselesaikan.
+- Mengubah rename admin per sekolah yang sudah diselesaikan.
+- Mengubah format nama file admin kecamatan yang sudah diselesaikan, selain menyesuaikan label periode jika periode menjadi triwulan.
+- Mengembalikan formula yang sengaja dihapus dari template.
+- Menghapus atau mengubah template lama yang sudah dipakai periode lama.
+- Menerapkan validasi 11 sheet pada `template RKAS.xlsx` atau `template-bku-bhp.xlsx`, karena keduanya bukan template Kertas Kerja utama.
+
+### 11. Kriteria penerimaan
+
+Perubahan dianggap lulus jika:
+
+1. Admin dapat meng-upload template Kertas Kerja baru.
+2. Template dengan kurang dari 11 sheet selalu ditolak.
+3. Template dengan 11 sheet atau lebih tetapi tanpa sheet inti wajib ditolak.
+4. Template dengan struktur XML rusak ditolak.
+5. Template yang lolos validasi tersimpan sebagai versi baru.
+6. Template lama tetap tersedia dan tidak tertimpa.
+7. Periode lama tetap menunjuk template lama.
+8. Periode baru dapat menunjuk template baru.
+9. Download periode lama memakai nama sheet rekap, pagu, `G8`, dan `H8` dari template lama.
+10. Download periode baru memakai template baru.
+11. Sistem mendukung dua versi per tahun untuk Semester I/II.
+12. Sistem mendukung empat versi per tahun untuk Triwulan I/II/III/IV.
+13. Template yang formulanya sengaja dihapus tidak diberi formula baru secara otomatis.
+14. Jalur download admin per sekolah dan admin kecamatan tetap berjalan dengan mapping yang sudah ada.
+15. Template RKAS dan template BKU/BHP pendukung tidak salah dipaksa mengikuti validasi 11 sheet Kertas Kerja.
+
+### 12. Ringkasan scope
+
+```text
+Fokus perubahan:
+
+Upload template Kertas Kerja dari akun admin
+→ validasi minimal 11 sheet wajib
+→ simpan sebagai versi baru tanpa overwrite
+→ ikat versi ke Semester/Triwulan dan tahun
+→ pertahankan template lama untuk download periode lama
+→ gunakan template baru hanya untuk periode baru
+→ dukung rename sheet Rekap dan perubahan pagu/G8/H8
+→ pertahankan semua fungsi aplikasi dan download yang sudah selesai
+```
+
+Tidak ada perubahan kode pada saat dokumen scope ini dibuat.
+
+---
+
+# Bagian B — Perbaikan, Performa & Pager
+
+Scope kerja teknis terbaru (2026-09-10).
+
+## docs/analysis/SCOPE-PERBAIKAN-BUG-RIWAYAT-2026-09-10.md
+
+> Sumber: `docs/analysis/SCOPE-PERBAIKAN-BUG-RIWAYAT-2026-09-10.md` · 17695 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Scope Perbaikan — Bug Jalur Riwayat (BKU/BHP + Pager Sekolah)
+
+| Field | Nilai |
+|---|---|
+| Status dokumen | **DRAFT — menunggu persetujuan. Belum ada baris kode yang diubah.** |
+| Tanggal | 2026-09-10 |
+| Basis bukti | `docs/audit/AUDIT-SHARE-CHAT-VS-PROJECT-2026-09-10.md` + `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
+| Baseline HEAD | `2b185ce` (+ working tree: 3 file modified, 124 untracked) |
+| Lingkup role | ADMIN_KECAMATAN (diuji), ADMIN_KABUPATEN & SUPER_ADMIN (jalur kode sama, wajib diuji terpisah) |
+| Sifat | Perbaikan bug — **bukan** refactor arsitektur |
+
+> Dokumen ini tidak mengulang arah SCOPE arsitektur/template. Scope ini hanya menutup bug yang terbukti secara runtime pada 2026-09-10.
+
+---
+
+### 1. Bukti masalah (ringkas, terverifikasi)
+
+Diuji di `http://localhost:3000`, Admin Kecamatan Purwadadi, dataset **"Kertas Kerja SD Semester I 2026" (6/35 sekolah, FORWARDED, Terkunci)**. 0 console error.
+
+| # | Gejala | Angka bukti |
+|---|---|---|
+| A | Kolom kode BHP kosong di UI riwayat, padahal API terisi | BHP `20232668`: KDJNS / KODE KEGIATAN / KODE REKENING / NOMOR BUKTI / ID BARANG / HARGA SATUAN = **0/243 tiap kolom**; API = **243/243** (snake_case). Kontrol live = **243/243** |
+| A | Kolom kode BKU kosong di UI riwayat | BKU `20232668`: 0/383, padahal API `kode_kegiatan` 303, `kode_rekening` 306, `nomor_bukti` 304 — dan live UI **persis** 303/306/304 |
+| B-i | Footer bilang 1 sekolah, tabel memuat banyak sekolah | BHP: footer "Menampilkan 1 dari **6** sekolah", tabel **825 baris / 6 NPSN**. BKU: "1 dari 6", **2169 baris / 6 NPSN** |
+| B-ii | Klik pager mengisi otomatis kolom pencarian | Klik halaman 2 → `#editor-regional-school-select` = `SD NEGERI EKABAKTI` |
+| B-iii | Daftar sekolah menyempit setelah pindah sekolah | Pager 6 tombol → kolaps jadi **1** tombol, footer "1 dari 1"; klik halaman 1 tidak balik ke sekolah 1 |
+| B-iv | State pager bocor antar tab | Tab PAJAK & RO langsung "Menampilkan **2** dari 6 sekolah" tanpa interaksi |
+| C-a | Tabel kosong setelah refresh | 🟢 **SUDAH HILANG** — BKU langsung 383 baris |
+| C-b | Konteks riwayat tidak bertahan setelah refresh | Masih: dialog tertutup, yang dimuat data live |
+
+---
+
+### 2. Akar masalah — lokasi kode persis
+
+#### AKAR-1 · Render membaca camelCase, data riwayat datang snake_case
+```text
+loadRegionalEditorDataset()            app.js:1448
+  → GET /api/admin/region/editor-dataset?npsn=…&historyGroupId=SUMMARY|…
+  → server mengembalikan row MENTAH   server.js:1655-1656 (cabang SUMMARY), 1671-1672, 1682-1683
+  → state.bku/bhp = data.bku/bhp      app.js:1463-1464   ← TANPA normalisasi
+  → renderTable() membaca camelCase   app.js:570-585
+```
+Jalur live aman karena `listRegionalTransactionPayloads` sudah memetakan ke camelCase (`lib/supabase.js:415-421`). Jalur riwayat tidak melewati mapper itu.
+
+**Catatan penting:** fix di `2b185ce` memasang normalisasi di `GET /api/dataset-history/group/:groupId` + handler client-nya (`app.js:322-323`) — jalur dialog. Tapi render menempuh jalur `editor-dataset` di atas, sehingga state tetap tertimpa row mentah. **Ini alasan kenapa contract test lulus tapi bug masih hidup.**
+
+#### AKAR-2 · Server mode `single` mengirim daftar sekolah yang menyusut
+`server.js:1674` mengembalikan `schools: [{ hanya sekolah terpilih }]`, lalu `app.js:1465` menimpa daftar penuh:
+```js
+if (Array.isArray(data.schools) && data.schools.length) state.regionalSyncedSchools = data.schools;
+```
+→ `regionalSchoolList()` tinggal 1 → pager kolaps (Bug B-iii).
+
+#### AKAR-3 · Footer pager dipakai untuk dua makna berbeda
+Saat tidak ada sekolah terpilih, server mengirim **aggregate semua sekolah** (`server.js:1678-1695`), tetapi `renderRegionalSchoolPager()` (`app.js:1931-1967`) menghitung indeks dari `regionalSelectedNpsn` yang null → jatuh ke indeks 0 → menampilkan "1 dari 6" seolah satu sekolah dipilih. Tabel aggregate + footer sekolah = kontradiksi (Bug B-i).
+
+#### AKAR-4 · Pager menulis balik ke kolom pencarian
+`selectRegionalSchool()` (`app.js:1919`) → `loadRegionalEditorDataset()` → `renderRegionalSchoolSelectors()` (`app.js:1421-1427`) menyalin `selectedHistorySchoolName` ke `#editor-regional-school-select`. Jadi memilih sekolah lewat pager ikut mengisi kolom pencarian (Bug B-ii).
+
+#### AKAR-5 · Konteks sekolah tidak diisolasi antar tab
+Indeks pager dihitung dari `regionalSelectedNpsn`/`selectedHistoryNpsn` yang persisten (`app.js:1943-1946`). `switchModule()` hanya mereset `regionalSchoolIndex` (`app.js:1369`), tidak mereset pilihan sekolah — sehingga pilihan dari tab BKU terbawa ke PAJAK/RO (Bug B-iv).
+
+#### Bonus temuan (mempengaruhi desain fix)
+`kdjns` **tidak ada** di payload API mana pun. Kolom KdJns terisi di live karena ada fallback di render: `derivedKdjns = idBarang.slice(0, 11)` (`app.js:1866`). Artinya setelah `idBarang` dinormalisasi, `kdjns` ikut terisi otomatis. **Jangan menambal `kdjns` secara terpisah.**
+
+---
+
+### 3. Ruang lingkup
+
+#### 3.1 In-scope
+1. Normalisasi row BKU/BHP **satu tempat** agar semua jalur menerima bentuk kanonik.
+2. Perbaikan daftar sekolah pada pager (tidak menyusut saat memilih sekolah).
+3. Pemisahan makna "tampilan agregat" vs "sekolah terpilih pada pager".
+4. Pager tidak lagi menulis ke kolom pencarian.
+5. Isolasi state pilihan sekolah antar tab.
+6. Test: normalizer unit test + assertion perilaku (bukan substring).
+7. Verifikasi browser ulang + pembaruan blueprint.
+
+#### 3.2 Out-of-scope (jangan disentuh tanpa scope baru)
+- Jalur export akun sekolah (`/api/export-excel`, `/api/export-pdf`, `/api/export-full`, `/api/export-arkas`).
+- Jalur export admin & mode picker (sudah diverifikasi 2026-09-08).
+- Parser PDF, engine turunan, mapping Rekap Semester `I/J/K/O/P`, format periode, pola rename file.
+- Formula/template yang sengaja dihapus; isi `template/*.xlsx`.
+- ARKAS (`normalizeArkasRows` tetap apa adanya).
+- Arah SCOPE template versioning / read-only / arsitektur cache — punya scope terpisah.
+- **Bug C-b (konteks riwayat bertahan setelah refresh)** — ini perubahan perilaku/fitur, bukan bug render. Diusulkan jadi keputusan terpisah (lihat §9 pertanyaan #3).
+
+---
+
+### 4. Urutan pengerjaan (dari mana dulu, dan kenapa)
+
+Urutan ini sengaja dari **lapisan data → lapisan state → lapisan tampilan**, supaya setiap fase bisa diverifikasi sendiri dan tidak saling menutupi.
+
+```text
+FASE 0  Bekukan baseline & bukti
+FASE 1  Satu normalizer row BKU/BHP (lapisan server)
+FASE 2  Pakai normalizer di jalur render  → Bug A hilang
+FASE 3  Jangan susutkan daftar sekolah     → Bug B-iii hilang
+FASE 4  Pisahkan agregat vs pager          → Bug B-i hilang
+FASE 5  Pager tidak menulis ke pencarian   → Bug B-ii hilang
+FASE 6  Isolasi state antar tab            → Bug B-iv hilang
+FASE 7  Test perilaku + ganti gate lama
+FASE 8  Verifikasi browser ulang (GATE)
+FASE 9  Commit + update blueprint
+```
+
+---
+
+### 5. Detail per fase
+
+#### FASE 0 — Bekukan baseline & bukti
+**Tujuan:** punya titik pembanding yang tidak bergeser.
+1. Catat HEAD, status working tree, dan daftar 3 file modified.
+2. Simpan angka baseline dari verifikasi 2026-09-10 (§1) sebagai expected-before.
+3. Pastikan server uji di-restart dari kode terbaru sebelum setiap verifikasi.
+4. Tidak ada perubahan kode.
+
+**Acceptance:** dokumen baseline + angka "before" tercatat.
+**Risiko:** 124 file untracked bisa mengaburkan diff. Mitigasi: hanya `git add` file yang relevan pada Fase 9.
+
+---
+
+#### FASE 1 — Satu normalizer row BKU/BHP (lapisan server)
+**Tujuan:** melunasi poin #1 & #2 rencana perbaikan di chat — satu normalizer yang dipakai semua jalur.
+
+Langkah:
+1. Buat modul kecil baru, mis. `lib/transaction-rows.js`, mengekspor:
+   - `normalizeBkuRow(row)` → `{ npsn, tanggal, kodeKegiatan, kodeRekening, nomorBukti, uraian, penerimaan, pengeluaran, saldo, sourceRow }`
+   - `normalizeBhpRow(row)` → `{ npsn, kdjns, tanggal, kodeKegiatan, kodeRekening, nomorBukti, idBarang, uraian, jumlah, hargaSatuan, realisasi, sourceRow }`
+   - Keduanya **idempoten**: menerima snake_case (`kode_kegiatan`) maupun camelCase (`kodeKegiatan`), memakai `??` sehingga nilai `0` tetap dipertahankan.
+   - `kdjns` **tidak** diisi di sini (biarkan fallback render yang menurunkan dari `idBarang`).
+2. Pakai normalizer itu di:
+   - `server.js` `GET /api/admin/region/editor-dataset` — cabang SUMMARY (`~1655`), mode `single` (`~1671`), mode `aggregate` (`~1682`).
+   - `server.js` `GET /api/dataset-history/group/:groupId` — agar konsisten (bukan lagi alias manual).
+3. Pertahankan jalur live (dari `listRegionalTransactionPayloads`) — normalizer harus no-op di sana.
+
+**Acceptance:** response kedua endpoint mengirim field kanonik camelCase; tidak ada perubahan angka/urutan baris.
+**Kenapa dipisah:** kalau normalizer salah, kegagalannya terdeteksi di Fase 1 tanpa mengubah tampilan.
+
+---
+
+#### FASE 2 — Pakai di jalur render (Bug A)
+**Tujuan:** tabel riwayat menampilkan kolom kode.
+1. `app.js:1463-1464` di `loadRegionalEditorDataset()` — lewatkan `data.bku`/`data.bhp` ke normalizer yang sama (bila masih perlu normalisasi client).
+2. Rapikan duplikasi: `app.js:322-323` memakai normalizer/aturan yang sama agar tidak ada dua definisi mapping.
+3. Pastikan `state.meta.npsn`, `state.files.bku/bhp`, dan `datasets` tidak ikut berubah bentuk.
+
+**Acceptance Fase 2 — inilah gate Bug A:**
+- BHP riwayat 6 kolom kode **terisi penuh** (baseline uji: **terisi/total = total/total**, bandingkan dengan angka §1 yang 0/243).
+- BKU riwayat memenuhi **303/383, 306/383, 304/383** — sama dengan kontrol live.
+- Kolom `KDJNS` ikut terisi (hasil fallback `idBarang.slice(0,11)`), **tanpa** menambah field baru ke API.
+- Angka baris dan urutan baris identik dengan sebelum perbaikan.
+
+---
+
+#### FASE 3 — Jangan susutkan daftar sekolah (Bug B-iii)
+1. `server.js` mode `single`: jangan kirim `schools: [satu sekolah]` sebagai daftar. Kirim daftar penuh (scope atau konteks riwayat) + penanda `selectedNpsn`. Bila ingin kompatibel, pertahankan `school` (objek sekolah aktif) dan tambahkan daftar penuh di field terpisah.
+2. `app.js:1465` — jangan menimpa `state.regionalSyncedSchools` dengan daftar yang lebih pendek dari konteks riwayat; hanya perbarui bila sumbernya daftar penuh.
+3. Pager harus tetap menyebut **"Menampilkan 2 dari 6 sekolah"** setelah berpindah sekolah.
+
+**Acceptance:** pindah ke sekolah ke-2 → pager tetap 6 tombol, tombol halaman 1 kembali berfungsi, tabel hanya NPSN sekolah terpilih.
+
+---
+
+#### FASE 4 — Pisahkan agregat vs pager (Bug B-i)
+1. Tegaskan kontrak state: `historyGroupId` = periode/riwayat · `regionalSelectedNpsn` = sekolah aktif (**null = tampilan agregat**) · `viewSearch` = filter tampilan.
+2. `renderRegionalSchoolPager()` (`app.js:1931`):
+   - bila `regionalSelectedNpsn` null → footer menyatakan keadaan agregat secara jujur (mis. "Menampilkan semua 6 sekolah tersinkron" atau paksa pilih sekolah lebih dulu), **bukan** "1 dari 6".
+   - jangan mengubah tabel menjadi gabungan saat sebuah sekolah dipilih.
+3. Pastikan perilaku tab REKAP SEMESTER/REKAP BELANJA (highlight, bukan filter baris) tidak ikut berubah — lihat aturan blueprint §2.2.
+
+**Acceptance:** tidak ada lagi kombinasi "footer 1 sekolah + tabel multi-sekolah".
+
+---
+
+#### FASE 5 — Pager tidak menulis ke kolom pencarian (Bug B-ii)
+1. Pisahkan sumber nilai: `renderRegionalSchoolSelectors()` (`app.js:1421-1427`) hanya boleh mencerminkan **pencarian pengguna**, bukan hasil pilih-pilih pager.
+2. Pilihan lewat pager memperbarui `regionalSelectedNpsn` + label status, bukan `value` input pencarian.
+3. Ketik bebas lalu reset tetap berfungsi seperti sebelumnya (pencarian mempersempit; lihat catatan §8 soal search-as-you-type).
+
+**Acceptance:** klik pager tidak mengubah isi kolom pencarian; mengetik lalu reset tetap memuat baseline.
+
+---
+
+#### FASE 6 — Isolasi state antar tab (Bug B-iv)
+1. Tentukan kebijakan: pilihan sekolah **per-tab** atau **satu konteks bersama** (rekomendasi: satu konteks bersama, tapi indeks pager di-derive ulang dari konteks saat tab dibuka, bukan diwarisi diam-diam).
+2. `switchModule()` (`app.js:1366-1369`) — reset/derive ulang state pager dengan cara yang konsisten untuk `REGIONAL_SCHOOL_TABS` dan `REGIONAL_VIEWER_SCHOOL_TABS`.
+3. Pastikan tab PAJAK/RO membuka halaman pager yang benar sesuai konteks, bukan sisa dari tab sebelumnya.
+
+**Acceptance:** buka BKU → pilih sekolah ke-2 → pindah ke PAJAK → footer/pager konsisten dengan konteks, bukan "2 dari 6" hasil warisan.
+
+---
+
+#### FASE 7 — Test
+1. **Unit test normalizer** (`scripts/test-transaction-rows.js`): snake_case, camelCase, campuran, nilai `0`, nilai kosong/undefined, `sourceRow` hilang, `kdjns` kosong.
+2. **Ganti gate lama**: `test-history-navigation-contract.js` saat ini cuma mencocokkan substring source dan **lulus walau bug hidup**. Tambahkan assertion yang memeriksa *bentuk output normalizer*, bukan keberadaan string.
+3. Tambah contract test untuk kontrak state pager (daftar sekolah tidak menyusut; agregat vs terpilih).
+4. Jalankan seluruh test riwayat yang sudah ada agar tidak ada regresi.
+
+**Acceptance:** test baru GAGAL pada kode sebelum fix dan LULUS setelah fix (bukti bahwa test benar-benar menjaga bug ini).
+
+---
+
+#### FASE 8 — Verifikasi browser ulang (GATE)
+Ulangi persis skenario verifikasi 2026-09-10 pada dataset yang sama, minimal untuk:
+1. BHP & BKU riwayat: hitung terisi/total 6 kolom kode.
+2. Pager: state baru dibuka, filter dikosongkan, klik halaman 2, kembali ke halaman 1.
+3. Pindah tab ke PAJAK & RO.
+4. Refresh penuh.
+5. Ulangi minimal untuk satu role admin lain (ADMIN_KABUPATEN) — jalur kode sama, tapi kontrak scope berbeda.
+
+**Aturan:** sesuai aturan anti-klaim blueprint, status **tidak boleh** ditulis DONE sebelum gate ini lulus. Contract test PASS saja tidak cukup.
+
+---
+
+#### FASE 9 — Commit & dokumentasi
+1. `git add` **hanya** file yang relevan (jangan ikutkan 124 artefak untracked).
+2. Commit dengan pesan jujur, mis. `fix: normalize history rows at render path and keep school pager scope` + body yang menyebut bahwa fix sebelumnya (`2b185ce`) menambal lapisan yang salah.
+3. Perbarui `BOSP-PROJECT-CANONICAL-PLAN.md`: catat 10 commit tertinggal, entri bug riwayat + status sebenarnya, dan arah SCOPE baru.
+4. Commit dokumen audit + evidence.
+
+---
+
+### 6. Definisi selesai (DoD)
+
+- [ ] Fase 1–6 selesai; setiap fase punya bukti sendiri.
+- [ ] Bug A hilang: kolom kode riwayat terisi sama dengan kontrol live (BHP & BKU).
+- [ ] Bug B-i/ii/iii/iv hilang sesuai acceptance masing-masing.
+- [ ] Test baru gagal-sebelum / lulus-sesudah.
+- [ ] Verifikasi browser Fase 8 lulus, termasuk minimal 2 role admin.
+- [ ] Export akun sekolah & export admin tidak berubah (regression PASS).
+- [ ] Blueprint diperbarui pada commit yang sama.
+- [ ] Tidak ada file template/`.env`/credential ikut ter-commit.
+
+---
+
+### 7. Risiko & mitigasi
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Normalizer mengubah bentuk data yang dipakai export | Export rusak | Normalizer hanya di jalur baca; jalur export tidak disentuh; regression export dijalankan tiap fase |
+| `??` vs `\|\|` salah pilih → nilai `0` hilang | Angka bisnis salah | Unit test khusus nilai `0` dan string kosong |
+| Mengubah `schools` di response `editor-dataset` memutus pemakaian lain | Tab lain rusak | Cari semua konsumen `data.schools` sebelum mengubah kontrak |
+| Pager PAJAK/RO punya kode terpisah (`REGIONAL_VIEWER_SCHOOL_TABS`) | Bug setengah jalan | Fase 6 menguji kedua himpunan tab |
+| Dataset uji berubah (sekarang 6 sekolah, bukan 2) | Bukti tidak bisa dibandingkan | Fase 0 membekukan angka baseline |
+| `kdjns` ditambal terpisah | Dua sumber kebenaran | Jangan tambal; andalkan fallback `idBarang` |
+
+---
+
+### 8. Yang eksplisit TIDAK diklaim scope ini
+
+- Tidak memperbaiki pencarian ketik-bebas: pada pengujian, mengetik `KORANJI` tidak menyaring tabel (tetap 825 baris). Input saat itu dilakukan programatik, jadi **perilaku search-as-you-type belum bisa dipastikan** — perlu diuji ulang manual sebelum diklaim bug.
+- Tidak memperbaiki Bug C-b (konteks riwayat bertahan setelah refresh).
+- Tidak menyentuh performa pindah tab / cache / arsitektur (itu scope terpisah).
+
+---
+
+### 9. Pertanyaan yang perlu dikunci sebelum eksekusi
+
+1. **Urutan disetujui?** Rekomendasi: Fase 1 → 2 dulu (Bug A), baru 3 → 6 (Bug B). Atau mau Bug A saja dulu lalu stop?
+2. **Normalizer ditaruh di mana** — modul baru `lib/transaction-rows.js` (rekomendasi) atau helper di dalam `server.js`?
+3. **Bug C-b** (konteks riwayat tidak bertahan setelah refresh) — masuk scope ini atau jadi task terpisah?
+4. **Kebijakan state pager antar tab** — satu konteks bersama (rekomendasi) atau pilihan sekolah per-tab?
+5. **Tampilan agregat** — saat tidak ada sekolah dipilih, mau dipertahankan (dengan footer jujur) atau dipaksa selalu memilih satu sekolah?
+6. **Super Admin** — boleh dipakai sebagai target verifikasi? Kredensial belum tersedia di `_private`.
+
+---
+
+### 10. Estimasi perubahan file
+
+| File | Perubahan |
+|---|---|
+| `lib/transaction-rows.js` | **baru** — normalizer |
+| `server.js` | pakai normalizer di `editor-dataset` (3 tempat) + `dataset-history/group` |
+| `public/app.js` | render path, pager sekolah, selector, `switchModule`, hapus duplikasi mapping |
+| `scripts/test-transaction-rows.js` | **baru** — unit test normalizer |
+| `scripts/test-history-navigation-contract.js` | ganti assertion substring → perilaku |
+| `package.json` | daftarkan test baru |
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | update status + lock history |
+| `docs/audit/*`, `docs/tests/evidence/*` | bukti verifikasi |
+
+Tidak ada perubahan pada: `template/*.xlsx`, `lib/engine.js`, parser PDF, `Contoh File Pdf/`, `.env`.
+
+---
+
+## docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md
+
+> Sumber: `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md` · 10064 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Performa Perpindahan Tab — Diagnosa & Rencana Solusi
+
+| Field | Nilai |
+|---|---|
+| Tanggal | 2026-09-10 |
+| Basis bukti | `docs/tests/evidence/perf-tab-2026-09-10/FINDINGS.md` (pengukuran read-only) |
+| Sesi uji | Admin Kecamatan Purwadadi, periode Semester I 2026, Chrome 152, 1920×889 |
+| Sifat | Diagnosa + rencana. **Belum ada perubahan kode untuk performa.** |
+| Target | Pindah tab terasa instan & mulus, sebagai fondasi sebelum animasi transisi dipasang |
+
+---
+
+## BAGIAN A — DIAGNOSA
+
+### A.1 Angka utama (klik → tabel siap)
+
+| Tab | klik→siap | Pemicu utama |
+|---|---:|---|
+| **BKU** | **9 053 ms** | `/api/admin/region/editor-dataset` 266 695 B, server 5 989 ms |
+| **BHP** | **9 041 ms** | endpoint sama; server 2 953–18 452 ms; butuh **3 klik** |
+| **BA REKON** | **8 047 ms** | `/api/sheet/BA REKON` **hanya 14 KB**, server **7 782 ms** |
+| **RO** | **4 760 ms** | `/api/sheet/RO` 207 035 B, server 4 106 ms |
+| **REKAP BELANJA** | **2 909 ms** | `/api/sheet/REKAP BELANJA` 40 530 B, server 2 598 ms |
+| ARKAS | 270 ms | tanpa request sama sekali |
+| UNDUH | 254 ms | halaman tanpa tabel |
+| REKAP SEMESTER | 241 ms | data sudah tersedia |
+
+### A.2 Kesimpulan utama: bottleneck ada di SERVER, bukan browser
+
+`duration ≈ (responseStart − requestStart)` di **seluruh 22 sampel** request; selisih jaringan+transfer **< 70 ms**.
+
+Artinya: menambah animasi, mengubah CSS, atau mengoptimasi render **tidak akan menyentuh penyebab utamanya**. Yang perlu diperbaiki adalah waktu respons server **2,6–18,5 detik** per perpindahan tab.
+
+Baris bukti paling telak: **`/api/sheet/BA REKON` hanya 14 096 B tapi diproses server 7 782 ms** (≈ 0,55 s per KB). Kalau masalahnya ukuran data, ini tidak mungkin. Jadi yang mahal adalah **kerja tetap (fixed cost) yang diulang setiap request**, bukan volume baris.
+
+### A.3 Volume data yang dipindahkan
+
+| Endpoint | Ukuran body |
+|---|---|
+| `/api/admin/region/editor-dataset` **tanpa `npsn`** | **1 156 833 B (1,16 MB)** |
+| `/api/admin/region/editor-dataset` dengan `npsn` | 266 695 B |
+| `/api/sheet/PAJAK` | 582 427 B |
+| `/api/sheet/RO` | 207 035 B |
+| `/api/sheet/REKAP SEMESTER` | 49 220 B |
+| `/api/sheet/BA REKON` | 14 096 B |
+
+### A.4 Penyebab di level kode (hasil pembacaan jalur)
+
+#### P1 · Setiap pindah tab mengulang seluruh pipeline regional dari nol
+Di `GET /api/sheet/:name` (regional) dan `GET /api/admin/region/editor-dataset`, tiap request menjalankan:
+1. `listSchoolsInScope(scope)` — query master sekolah seluruh scope.
+2. `activePeriodForAdmin()` — query periode aktif.
+3. `listRegionalTransactionPayloads({ schoolIds: SEMUA sekolah })` — **mengambil seluruh baris transaksi semua sekolah dalam scope**, setiap kali, untuk setiap tab.
+4. `setPayloadEntry(...)` per payload — menulis ulang runtime store.
+5. `viewSheet('DAFTAR SEKOLAH', 3000, ...)` — **membaca ulang sheet DAFTAR SEKOLAH di dalam request** (`server.js` ~2483).
+6. `viewSheet(nama sheet)` — parsing XML template.
+7. `computedForEntry(...)` — menjalankan engine (PAJAK/RO/Rekap) bila diperlukan.
+
+Tidak ada cache server yang di-key oleh (scope, periode, versi aturan). `derivedSnapshot` sudah ada dipakai sebagian, tapi alur tetap mengulang langkah 1–6.
+
+Bukti pendukung: BA REKON hanya 14 KB output tapi 7,8 detik → hampir seluruh waktunya habis di langkah tetap ini.
+
+#### P2 · Query ganda per perpindahan tab
+Terukur untuk satu perpindahan ke PAJAK: **2× `/api/admin/region/editor-dataset` (1,16 MB masing-masing) + 2× `/api/sheet/PAJAK` (582 KB masing-masing)** ≈ **3,5 MB** untuk satu tab.
+
+Penyebab yang **terverifikasi di kode**: `loadSheetView()` memanggil dirinya sendiri ketika otomatis memilih sekolah regional (`public/app.js` ~2483-2485: `if (needsRegionalSchoolSelection && !selectedBefore && state.regionalSelectedNpsn) { loadSheetView(); return; }`) → request sheet kedua.
+Penyebab request `editor-dataset` yang kedua **belum terkonfirmasi**; kandidat: request in-flight dari tab sebelumnya. Dicatat sebagai perlu ditelusuri, bukan diklaim.
+
+#### P3 · Cache client ada tapi tidak dipakai untuk pindah tab
+`state.viewCache` diisi setiap kali `loadSheetView()` selesai (`public/app.js` ~2494), tetapi **hanya dibaca di handler pencarian** (~2361). Fungsi `loadSheetView()` sendiri selalu melakukan `fetch`. Jadi berpindah tab **selalu** request ulang — tidak ada manfaat cache untuk navigasi.
+
+#### P4 · Tidak ada virtualisasi tabel
+| Baris | DOM node |
+|---:|---:|
+| 826 | 10 825 |
+| 384 | 5 839 |
+| 285 | 2 591 |
+| 38 | 661 |
+
+Rasio ≈ **13–15 node per baris**. Dampak terukur: dengan **0 request jaringan**, memuat 826 baris tetap butuh **1 032 ms (BKU)** / **1 111 ms (BHP)** — murni biaya render.
+
+#### P5 · Klik navigasi bisa "ditelan", dan request menumpuk
+Tab BHP baru berpindah setelah **3 klik**; 2 klik pertama tidak mengubah DOM. Tiap klik mengirim request baru: 2 956 / 6 475 / 8 609 ms berturut-turut. Tidak ada guard "abaikan klik selagi request modul itu masih berjalan".
+
+#### P6 · Indikasi main thread terblokir
+Dua kali perintah evaluasi console dari alat ukur **timeout 30 detik**. Ini terjadi saat pekerjaan berat berjalan. Dicatat sebagai indikasi, bukan angka final.
+
+#### P7 · Perlu konfirmasi: isi tabel tampak tidak ikut berpindah
+Saat tab BHP dibuka, heading berubah ke "BARANG HABIS PAKAI (BHP)" tetapi `thead` dan baris tabel masih identik dengan BKU (11 kolom khas BKU, 384 baris). Pengukurnya sendiri menandai ini **tidak dapat diverifikasi penuh** karena deteksi kesiapan terpicu heading. **Jangan diperlakukan sebagai bug pasti** sampai diuji ulang dengan metode yang mengunci body tabel.
+
+---
+
+## BAGIAN B — RENCANA SOLUSI
+
+Prinsip: **selesaikan latensi dulu, baru pasang animasi.** Menganimasikan transisi 9 detik hanya membuat aplikasi terasa lebih lambat.
+
+Semua item dipisah berdasarkan risikonya terhadap UI/rendering/download.
+
+### Tier 1 — Server-side, TIDAK menyentuh UI, render tabel, maupun download
+> Risiko rendah. Ini penyumbang terbesar.
+
+**1.1 Cache payload regional per (scope + periode)**
+Simpan hasil `listRegionalTransactionPayloads` + `listSchoolsInScope` + `activePeriodForAdmin` di memori server, dengan invalidasi eksplisit pada aksi yang mengubah data (upload, sync, forward, validate, atur periode). Efek: langkah 1–4 di P1 berhenti diulang tiap tab.
+*Perkiraan dampak:* menghapus mayoritas dari 2,6–7,8 s per request.
+
+**1.2 Berhenti membaca ulang `DAFTAR SEKOLAH` per request**
+Cache sheet master itu (jarang berubah), muat sekali per proses/periode.
+
+**1.3 Perkecil respons `editor-dataset`**
+Tanpa `npsn` responsnya 1,16 MB. Pilihan: wajibkan `npsn` untuk tab editor, atau kirim hanya kolom yang dirender. Ini menurunkan waktu server **dan** waktu transfer.
+
+**1.4 Pakai/perluas `derivedSnapshot`**
+Supaya PAJAK/RO/Rekap tidak menjalankan engine ulang tiap request bile data, periode, dan versi aturan belum berubah.
+
+### Tier 2 — Client-side, mengubah alur ambil data (BUKAN fungsi render tabel, BUKAN download)
+> Risiko sedang. Tidak menyentuh `renderTable()`, definisi kolom, maupun jalur export.
+
+**2.1 Pakai `state.viewCache` untuk pindah tab**
+Cache-nya sudah ada dan sudah diisi; tinggal dibaca saat modul dibuka (dengan invalidation yang sudah ada di tempat lain). Efek: kunjungan ulang ke tab yang sama menjadi instan.
+
+**2.2 Hilangkan request ganda di `loadSheetView()`**
+Perbaiki pemanggilan diri sendiri (~2483-2485) agar hanya satu request per perpindahan.
+
+**2.3 Guard klik berulang**
+Abaikan klik navigasi selagi request modul tersebut masih berjalan + tampilkan status. Menghilangkan gejala "3 klik" dan penumpukan request (P5).
+
+### Tier 3 — Render/UI — WAJIB PERSETUJUAN USER
+> Menyentuh jalur render tabel. Sesuai permintaan user, **jangan dikerjakan** tanpa izin eksplisit.
+
+**3.1 Pagination / virtualisasi tabel besar**
+826 baris → 10 825 node → ~1,0–1,1 s render murni. Ini satu-satunya cara menghapus biaya render, tetapi menyentuh cara tabel dibangun.
+
+**3.2 Loading state + transisi halus**
+Panel saat ini hanya `display` toggle tanpa umpan balik. Menambah state "memuat" membuat perpindahan terasa responsif walau server masih bekerja. Fondasi untuk animasi.
+
+### Tier 4 — Arsitektur (scope terpisah)
+Model "hitung sekali per sekolah + periode + versi aturan, simpan hasilnya" dari `SCOPE-MASTER-ARSITEKTUR-BOSP.md`. Jangan dicampur ke perbaikan ini.
+
+### B.1 Urutan yang diusulkan
+```text
+Langkah 1  Tier 1 (1.1 → 1.4)         → target: server < 1 s per tab
+Langkah 2  Ukur ulang dengan metode yang sama
+Langkah 3  Tier 2 (2.1 → 2.3)         → target: kunjungan ulang instan
+Langkah 4  Tier 3.2 loading state     → perpindahan terasa mulus
+Langkah 5  Baru pasang animasi transisi
+(Opsional) Tier 3.1 virtualisasi tabel — hanya bila masih terasa berat setelah Langkah 1-4
+```
+
+### B.2 Kenapa animasi ditunda sampai Langkah 4
+Animasi transisi hanya terasa enak bila perpindahan **cepat dan deterministik**. Selama masih ada tunggu 2,6–9 detik dan isi tabel yang belum tentu sudah berganti, animasi akan membuat ketidakpastian itu terlihat lebih jelas, bukan menyamarkannya.
+
+### B.3 Yang wajib dikonfirmasi user sebelum eksekusi
+1. Boleh mengubah alur ambil data di client (Tier 2)? Ini mengubah `loadSheetView()` — **bukan** fungsi render tabel, tapi tetap kode client.
+2. Tier 3.1 (virtualisasi/pagination) dikerjakan atau ditunda? Ini satu-satunya yang menyentuh render tabel.
+3. Kebijakan invalidasi cache server: cukup TTL pendek, atau invalidasi eksplisit per aksi? (Rekomendasi: eksplisit + TTL sebagai jaring aman.)
+4. Apakah `editor-dataset` boleh diwajibkan memakai `npsn` (perubahan kontrak endpoint)?
+5. Prioritas: performa dulu, atau lanjut menuntaskan Bug B (pager sekolah) dulu?
+
+### B.4 Cara mengukur ulang (agar tidak ada klaim tanpa bukti)
+Pakai metode yang sama seperti `docs/tests/evidence/perf-tab-2026-09-10/FINDINGS.md`: `performance.getEntriesByType('resource')` untuk durasi server + polling DOM untuk "klik → tabel siap", dan **wajib memverifikasi body tabel sudah berganti** (bukan hanya heading). Tanpa itu, angka tidak sah.
+
+---
+
+## docs/analysis/BUG-B-PAGER-DAN-TIER3-2026-09-10.md
+
+> Sumber: `docs/analysis/BUG-B-PAGER-DAN-TIER3-2026-09-10.md` · 12049 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Bug B (Pager Sekolah) & Diskusi Tier 3
+
+| Field | Nilai |
+|---|---|
+| Tanggal | 2026-09-10 |
+| Sifat | **Penjelasan + diskusi. Belum ada kode yang diubah.** |
+| Pertanyaan yang dijawab | (1) Kenapa kolom filter langsung aktif & keisi sendiri? (2) Kenapa harus ketik manual buat pindah sekolah? (3) Apa hubungannya dengan Bug B dan Fase 3–6? (4) Bahas Tier 3 |
+| Basis | Pembacaan kode + verifikasi browser `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
+
+---
+
+### 1. Jawaban singkat
+
+Keluhan lu valid, dan **iya, ini Bug B**. Ada dua akar berbeda yang kebetulan berujung di keluhan yang sama:
+
+| Gejala yang lu rasain | Akar | Fase |
+|---|---|---|
+| Kolom filter keisi sendiri / terasa "langsung aktif" | Auto-fill oleh `renderRegionalSchoolSelectors()` | **Fase 5** |
+| Harus ketik manual buat pindah sekolah | Pager tombol menyusut jadi 1 sekolah, jadi tombolnya mati | **Fase 3** |
+| Footer bilang "1 dari N" tapi tabel isinya gabungan | `#page-info` & `#pager` dipakai dua arti berbeda | **Fase 4** |
+| Pilihan sekolah dari BKU kebawa ke PAJAK/RO | State `regionalSelectedNpsn` persisten antar tab | **Fase 6** |
+
+Satu hal penting: **"kolom filter keisi sendiri" dan "fungsi kolom/tombol masih bergabung" itu dua masalah yang berbeda**, walau kelihatan satu. Fase 5 membereskan yang pertama, Fase 3 membereskan yang kedua.
+
+---
+
+### 2. Kenapa kolom filter keisi sendiri
+
+`renderRegionalSchoolSelectors()` (`public/app.js:1421-1427`) menulis **nama sekolah** ke dalam kolom:
+
+```js
+function renderRegionalSchoolSelectors() {
+  const selected = state.selectedHistorySchoolName || '';
+  const editorInput = $('#editor-regional-school-select');
+  if (editorInput) editorInput.value = selected || state.regionalSelectedNpsn || '';
+  const viewInput = $('#regional-school-select');
+  if (viewInput) viewInput.value = selected || state.regionalSelectedNpsn || '';
+}
+```
+
+Fungsi ini dipanggil tiap kali dataset sekolah dimuat:
+- dari `loadRegionalEditorSchools()` (`app.js:1445`)
+- dari `loadRegionalEditorDataset()` (`app.js:~1453`)
+
+Terukur di browser: klik pager halaman 2 → kolom pencarian langsung berisi `SD NEGERI EKABAKTI`.
+
+**Jadi kolom itu bukan "aktif sendiri" karena fokus/keyboard. Dia memang ditulis ulang setiap kali sekolah berganti.** Yang lu lihat sebagai "filter aktif" sebenarnya **jejak navigasi** — sisa teks dari pemilihan sekolah sebelumnya.
+
+---
+
+### 3. Kenapa harus ketik manual — tiga kontrol yang tumpang tindih
+
+Di aplikasi ini ada **tiga** kontrol yang tugasnya saling menyerobot:
+
+| # | Kontrol | Markup | Bentuk | Muncul di | Fungsinya sebenarnya |
+|---|---|---|---|---|---|
+| 1 | `#editor-regional-school-select` | `index.html:470` | **`<input type="search">`** | Tab BKU / BHP | Nyari sekolah — **harus DIA KETIK** |
+| 2 | `#regional-school-select` | `index.html:554` | `<select>` dropdown | Praktis **tidak pernah tampil** | Pilih sekolah |
+| 3 | `#pager` / `#view-pager` | `index.html:543`, `563` | Tombol prev/next + nomor | BKU/BHP, PAJAK, RO | **Tombol perpindahan** — ini yang seharusnya dipakai |
+
+#### 3.1 Dropdown-nya disembunyikan
+`loadSheetView()` menyembunyikan dropdown kecuali untuk sheet dokumen (`app.js:2491`):
+
+```js
+sel.classList.toggle('hidden', !DOC_SHEETS.has(mod.sheet));
+```
+
+`DOC_SHEETS` = BA REKON, LAM BA REKON, SPTJM. Jadi di PAJAK/RO dropdown ini nggak muncul. Sementara di BKU/BHP yang ada justru input teks.
+
+#### 3.2 Tombol perpindahannya ada, tapi jadi mati
+`renderRegionalSchoolPager()` (`app.js:1931-1967`) memang membuat tombol prev/next dan nomor halaman. Tapi isinya diambil dari `regionalSchoolList()` = `state.regionalSyncedSchools`.
+
+Masalahnya: di konteks **riwayat**, `state.regionalSyncedSchools` ditimpa jadi **satu sekolah**. Dua penyebabnya:
+1. `server.js` (~1674): mode `single` membalas `schools: [{ sekolah terpilih }]` saja.
+2. `app.js:~1465`: `state.regionalSyncedSchools = data.schools` — menimpa daftar penuh dengan daftar satu itu.
+
+Akibatnya pager 6 tombol kolaps jadi **1 tombol**, footer jadi "Menampilkan 1 dari 1 sekolah", dan **satu-satunya cara pindah sekolah adalah mengetik di kolom pencarian.**
+
+**Inilah jawaban langsung dari "masa harus ketik manual terus".** Bukan karena desainnya memang begitu, tapi karena tombolnya kehilangan daftar sekolahnya.
+
+#### 3.3 Satu input dipakai dua peran
+`handleRegionalSchoolSearchInput()` (`app.js:1304-1314`) menerjemahkan teks yang diketik jadi NPSN:
+
+```js
+const npsn = resolveRegionalSchoolSearch(value);
+state.selectedHistoryNpsn = npsn;
+state.regionalSelectedNpsn = npsn;
+```
+
+Jadi kolom yang sama merangkap:
+- **peran A:** filter/pencarian bebas
+- **peran B:** pemilih sekolah
+
+Ini yang bikin "fungsi kolom dan tombol perpindahan masih bergabung" — secara teknis, perpindahan sekolah **dilayani oleh kolom pencarian**, bukan oleh tombol.
+
+---
+
+### 4. Akar Bug B (yang sudah terverifikasi)
+
+| Akar | Lokasi | Gejala terukur |
+|---|---|---|
+| **B-i** Footer nggak jujur | `app.js:1968-1977` (`renderPager`) vs `app.js:1931-1947` (`renderRegionalSchoolPager`) — **menulis ke `#page-info` dan `#pager` yang SAMA** | Footer "Menampilkan 1 dari 6 sekolah" padahal tabel memuat 825 baris dari 6 NPSN |
+| **B-ii** Pager menulis ke kolom pencarian | `renderRegionalSchoolSelectors()` `app.js:1421-1427` | Klik halaman 2 → kolom jadi "SD NEGERI EKABAKTI" |
+| **B-iii** Daftar sekolah menyusut | `server.js:~1674` + `app.js:~1465` | 6 tombol → 1 tombol, footer "1 dari 1", tombol kembali ke sekolah 1 nggak berfungsi |
+| **B-iv** State bocor antar tab | `state.regionalSelectedNpsn` persisten; `switchModule()` (`app.js:1369`) hanya me-reset `regionalSchoolIndex` | Tab PAJAK & RO kebuka sudah di halaman 2 dari 6 tanpa disentuh |
+
+**Temuan tambahan yang penting:** `#page-info` dan `#pager` dipakai **dua fungsi berbeda untuk dua arti berbeda** — `renderPager()` menulis "Menampilkan 1 - 16 dari 826 **baris**", sementara `renderRegionalSchoolPager()` menulis "Menampilkan 1 dari 6 **sekolah**". Yang terakhir jalan, dia yang menang. Inilah kenapa footer terasa bohong — **satu elemen, dua makna.**
+
+---
+
+### 5. Fase 3–6: isinya apa & nyentuh fungsi apa
+
+| Fase | Yang diperbaiki | File & fungsi yang disentuh | Jenis |
+|---|---|---|---|
+| **3** | Daftar sekolah nggak lagi menyusut | `server.js` mode single pada `/api/admin/region/editor-dataset`; `public/app.js:1465` | server + 1 baris client |
+| **4** | Pisahkan makna footer: "agregat" vs "sekolah terpilih" | `renderRegionalSchoolPager()` (`app.js:1931-1967`), `renderPager()` (`app.js:1968+`), markup `index.html:541-543, 561-563` | **UI/render (pager)** |
+| **5** | Pager berhenti menulis ke kolom pencarian | `renderRegionalSchoolSelectors()` (`app.js:1421-1427`), `handleRegionalSchoolSearchInput()` (`app.js:1304-1314`) | **UI (kontrol input)** |
+| **6** | Isolasi pilihan sekolah antar tab | `switchModule()` (`app.js:1366-1412`) | **state/UI** |
+
+#### 5.1 Apakah ini "menyentuh fungsi pager/UI"? Ya — tapi bukan zona beku
+Perlu dibedakan dengan tegas:
+
+| | Termasuk zona beku? |
+|---|---|
+| `renderTable()` (`app.js:1784+`) — render sel tabel | **YA, beku** |
+| Definisi kolom `MODULES` (`app.js:564-616`) | **YA, beku** |
+| Seluruh jalur export/download (client `2104-2321`, server `2249-2295`, `2972-3064`) | **YA, beku** |
+| `renderRegionalSchoolPager()` / `renderRegionalSchoolSelectors()` | **TIDAK** — di luar zona beku |
+| `switchModule()` | **TIDAK** — di luar zona beku |
+
+Jadi: Fase 4–6 **menyentuh UI (pager & kontrol sekolah), tetapi TIDAK menyentuh render tabel, definisi kolom, atau jalur download.** Ini di luar garis yang lu pasang. Tapi karena lu bilang "hati-hati soal UI", gue nggak akan sentuh sampai lu bilang boleh.
+
+#### 5.2 Yang perlu lu putuskan soal pager
+Ada satu hal yang **bukan Bug B** tapi bikin keluhan lu nggak tuntas walau Bug B beres: **tidak ada tombol "sekolah berikutnya" yang jelas.** Pilihan desainnya:
+
+- **Opsi A — Pertahankan pager, benahi datanya.** Tombol prev/next + nomor tetap ada, cuma daftar sekolahnya jangan menyusut lagi. Kolom pencarian dikosongkan saat pindah lewat pager. *Paling kecil risikonya, dan langsung menghapus "harus ketik manual".*
+- **Opsi B — Pisah dua kontrol.** Pager khusus pindah sekolah, kolom pencarian khusus filter (dan jangan pernah ditulis ulang oleh pager). *Paling bersih secara UX, tapi mengubah dua kontrol sekaligus.*
+- **Opsi C — Tambah dropdown di semua tab.** Dropdown sekolah (`#regional-school-select`) ditampilkan juga di BKU/BHP/PAJAK/RO, pager tetap ada. *Paling gampang dipakai, tapi nambah satu kontrol lagi di antara yang sudah tumpang tindih — risikonya makin banyak kontrol.*
+
+---
+
+### 6. Tier 3 — bahasan
+
+#### 6.1 Kondisi sekarang (terukur)
+| Tab | Baris dirender | DOM node | Render murni (0 request) |
+|---|---:|---:|---:|
+| BKU | 826 | 10 825 | ~1 032 ms |
+| BHP | 826 | 10 825 | ~1 111 ms |
+| RO | 285 | 2 591 | — |
+| REKAP SEMESTER / BELANJA | 38 / 345 | 661 / 10 013 | ~537–687 ms |
+
+Di kode: `PAGE_SIZE = 16` ada (`app.js:1782`), **tetapi dilewati untuk tab editor.** `isEditorScroll` (`app.js:1827-1830`) bernilai true untuk `bku`, `bhp`, `arkas`, sehingga:
+
+```js
+const slice = isEditorScroll ? displayRows : rows.slice(start, start + PAGE_SIZE);
+```
+
+→ untuk ketiga tab itu **seluruh baris dirender sekaligus**. Jadi pagination 16 baris yang sudah ada di kode **tidak pernah dipakai di tab editor**.
+
+Viewer (`renderSheetView`, `app.js:2553`) juga merender semua baris yang dikirim server (RO 285, rekap 38). **Tidak ada virtualisasi di mana pun.**
+
+#### 6.2 Opsi
+
+| Opsi | Cara kerja | Risiko | Catatan |
+|---|---|---|---|
+| **A. Virtualisasi scroll** | Render hanya baris yang terlihat + buffer | **Tinggi** | Menyentuh cara `tbody` dibangun. Ada dua hal yang bisa rusak: sel `contentEditable` (edit inline) dan lompat-ke-baris lewat `#table-body tr:nth-child(...)` (`app.js:1990`) yang bergantung semua baris ada di DOM |
+| **B. Pagination asli untuk tab editor** | Pakai `PAGE_SIZE` yang sudah ada | **Sedang** | Mesin-nya sudah ada (`renderPager` + cabang `slice`), jadi ini yang paling murah. Tapi mengubah alur kerja: pengguna sekarang scroll daftar panjang. **Tambahan masalah:** `#page-info`/`#pager` sudah dipakai pager sekolah → harus dipisah dulu (Fase 4) |
+| **C. Render bertahap (chunked)** | Render 100 baris dulu, sisanya di `requestIdleCallback` | **Sedang-rendah** | Jumlah DOM node tetap sama, tapi main thread nggak keblokir → tab terasa langsung siap. **Tidak mengubah tata letak maupun alur kerja** |
+| **D. Tidak diapa-apakan** | Andalkan Tier 1+2 saja | Nol | Menyisakan ~1 detik render untuk 826 baris. Kalau animasi transisi mau dipasang, sisa 1 detik ini masih kerasa |
+
+#### 6.3 Rekomendasi gue
+1. **Kerjakan Tier 1 + 2 dulu, lalu ukur ulang.** Kalau setelah itu tab sudah terasa cepat, Tier 3 mungkin nggak diperlukan sama sekali.
+2. **Kalau render masih > 300 ms, ambil Opsi C (chunked)**, bukan A atau B. Alasannya: C tidak mengubah tata letak, tidak mengubah cara edit sel, dan tidak bentrok dengan lompat-ke-baris. A dan B dua-duanya menyentuh hal yang lu paling jaga.
+3. **Jangan pasang animasi transisi sebelum render tuntas**, karena animasi akan membuat sisa jeda itu justru lebih kelihatan.
+
+#### 6.4 Yang WAJIB dibereskan lebih dulu kalau Tier 3 diambil
+`#page-info` dan `#pager` harus **dipisah jadi dua elemen berbeda** (satu untuk baris, satu untuk sekolah). Tanpa itu, pagination baris dan pager sekolah akan saling menimpa seperti sekarang. Ini berarti **Fase 4 harus jalan sebelum Tier 3** — jadi Bug B dan Tier 3 memang bertemu di titik itu.
+
+---
+
+### 7. Keputusan yang gue butuh dari lu
+
+1. **Fase 4–6 diizinkan menyentuh pager & kontrol sekolah?** (di luar zona beku, tapi tetap UI)
+2. **Pilihan desain pager: Opsi A, B, atau C** (bagian 5.2)?
+3. **Tier 3: tunda sampai Tier 1+2 diukur, atau langsung ambil Opsi C?**
+4. **Urutan kerja:** Bug B (Fase 3–6) dulu, atau Tier 1/2 performa dulu?
+
+Catatan: keputusan (1) dan (2) **tidak menghambat Tier 1** — cache server sama sekali nggak menyentuh pager, jadi Tier 1 bisa jalan paralel.
+
+---
+
+## docs/analysis/SCOPE-EKSEKUSI-PERFORMA-DAN-PAGER-2026-09-10.md
+
+> Sumber: `docs/analysis/SCOPE-EKSEKUSI-PERFORMA-DAN-PAGER-2026-09-10.md` · 21676 byte · dimuat apa adanya (judul diturunkan satu tingkat).
+
+## Scope Eksekusi — Performa Pindah Tab & Pager Sekolah
+
+| Field | Nilai |
+|---|---|
+| Tanggal | 2026-09-10 |
+| Status | **DRAFT — siap eksekusi untuk Tahap A, B, C. Tahap D & E menunggu keputusan lu.** |
+| Basis | `PERFORMA-PINDAH-TAB-2026-09-10.md`, `BUG-B-PAGER-DAN-TIER3-2026-09-10.md`, pengukuran `docs/tests/evidence/perf-tab-2026-09-10/` |
+| Prinsip utama | Selesaikan latensi dulu → baru loading state → baru animasi |
+
+---
+
+### 0. Aturan yang berlaku di seluruh tahap
+
+#### 0.1 Zona beku (dikunci, hash sudah direkam)
+Diperiksa dengan `node docs/tests/tools/frozen-zone.js --check`. **Wajib lulus di akhir setiap tahap.**
+
+| Beku — tidak boleh berubah | Cara lain diperbolehkan |
+|---|---|
+| `renderTable()` (`app.js:1784+`) — render sel tabel | `renderRegionalSchoolPager()` |
+| Definisi kolom `MODULES` (`app.js:564-616`) | `renderRegionalSchoolSelectors()` |
+| Jalur download client (`app.js:2104-2321`) | `handleRegionalSchoolSearchInput()` |
+| Export route server (`server.js:2249-2295`, `2972-3064`) | `switchModule()` |
+| `lib/engine.js`, `lib/xlsx-ops.js`, `lib/exporter.js`, `lib/admin-exporter.js`, `lib/parser.js` | `server.js` (bagian di luar export) |
+| `public/index.html`, `public/style.css`, 6 file `template/*.xlsx` | `public/app.js` (di luar zona beku) |
+
+> **Catatan penting:** `lib/xlsx-ops.js` beku. Salah satu temuan biaya (bagian C.1) ada di dalam file itu. Artinya item itu **tidak bisa dikerjakan tanpa merevisi zona beku** — ini salah satu keputusan yang gue minta di bagian 6.
+
+#### 0.2 Batas role: performa untuk SEMUA role, UI/filter hanya ADMIN
+
+**Aturan:** perubahan untuk mempercepat perpindahan tab berlaku untuk **semua role** — akun sekolah ikut merasakan perbaikannya. Perubahan yang menyentuh **UI atau filter** hanya untuk **role admin**.
+
+**Batasnya ada dua kategori, bukan satu:**
+
+| Kategori | Berlaku untuk | Cakupan |
+|---|---|---|
+| **R1 — Performa perpindahan tab** | **SEMUA role** (sekolah + admin) | Cache query server, cache hasil di client, hapus request ganda, guard klik berulang, cache hasil parse template, render bertahap |
+| **R2 — UI atau filter** | **HANYA role admin** | Pager sekolah, footer pager, kolom pencarian/pemilih sekolah, elemen kontrol sekolah, teks & penanda terkait pilih sekolah |
+
+Artinya: perubahan performa **tidak perlu** di-gate role. Yang wajib di-gate role hanya yang menyentuh UI/filter.
+
+**Alat pemeriksa:** `node docs/tests/tools/frozen-zone.js --role-audit`
+Setiap hunk diff di `server.js` & `public/app.js` diklasifikasi:
+- hunk yang menyentuh wilayah UI/filter **wajib** mengandung penanda gate role admin → kalau tidak → **GAGAL**
+- hunk performa/umum dilaporkan sebagai "boleh semua role"
+
+**Hasil audit perubahan yang sudah ada** (normalizer Bug A):
+
+```text
+== server.js — 4 hunk ==
+OK   -14,20    +14,24    (4 baris)    [performa/umum — boleh SEMUA role]
+OK   -1490,34  +1494,22  (16 baris)   [performa/umum — boleh SEMUA role]
+OK   -1661,33  +1653,33  (8 baris)    [performa/umum — boleh SEMUA role]
+OK   -2403,22  +2395,22  (4 baris)    [performa/umum — boleh SEMUA role]
+OK   public/app.js — tidak ada perubahan.
+
+RINGKASAN: 4 hunk performa/umum, 0 hunk UI ter-gate, 0 hunk UI tanpa gate.
+AUDIT ROLE LULUS: tidak ada perubahan UI/filter yang terbuka untuk role sekolah.
+```
+
+**Jalur yang dipakai bersama** — `viewSheet()` dipanggil oleh semua role:
+
+| Baris | Pemakai |
+|---|---|
+| 2443 | **semua role** (jalur utama viewer) |
+| 553 | `getSchoolRows()` — dipakai upload / stage / sync akun sekolah |
+| 2475, 2550, 2558 | admin / regional saja |
+| 2932, 2944, 2984, 3040 | admin / super admin saja |
+
+Karena kategori R1 berlaku untuk semua role, ini **bukan penghalang** — tapi tetap wajib dijaga agar tidak mengubah *hasil* bagi akun sekolah.
+
+**Baseline test jalur sekolah** — semua PASS (2026-09-10, sebelum Tahap A):
+`test-school-hydration-contract`, `test-db-first-contract`, `test-db-first-loader`, `test-download-metadata`, `test-single-session-contract`, `test-transaction-adapter`, `test-period-resolver`, `test-sync-period-gate`, `test-lifetime-quota`, `test-api-flow` — ditambah `test-download-xml`, `test-download-formula-safety`, `test-download-pajak`, `test-admin-export-contract`.
+
+**Status tiap item scope setelah aturan R1/R2:**
+
+| Item | Kategori | Status |
+|---|---|---|
+| A.1–A.2, A.5 cache query | R1 | **Boleh semua role** (kode hanya tercapai admin karena di dalam `if (regionalViewer)`) |
+| A.3 cache `DAFTAR SEKOLAH` | R1 | **Boleh semua role** — hati-hati soal mutasi hasil oleh pemanggil |
+| A.4 perkecil respons | mengubah kontrak endpoint admin | Admin saja |
+| B.1 cache `viewCache` | R1 | **Boleh semua role — tidak perlu gate** |
+| B.2 hapus request ganda | R1 | Boleh semua role (efektif hanya di jalur regional) |
+| B.3 guard klik berulang | R1 | **Boleh semua role** |
+| C.1 cache parse template | R1 | **Boleh semua role**; sisa penghalang tinggal zona beku |
+| C.2 `engineCache` | R1 | Boleh semua role (jalur regional) |
+| D Fase 3–6 | **R2 UI/filter** | **WAJIB gate admin** (kebetulan sudah admin-only sejak awal) |
+| E render tabel bertahap | R1 | **Boleh semua role** — lihat E.4 |
+
+#### 0.3 Gate wajib di setiap akhir tahap
+```text
+1. node docs/tests/tools/frozen-zone.js --check        -> harus "ZONA BEKU UTUH"
+2. node docs/tests/tools/frozen-zone.js --role-audit   -> tidak ada hunk UI/filter tanpa gate admin
+3. node scripts/test-transaction-rows.js               -> PASS
+4. 15 test regresi (termasuk 4 test export/download)   -> tidak ada regresi baru
+5. 14 test jalur sekolah (baseline §0.2)               -> tidak ada regresi baru
+6. Ukur ulang dengan metode di bagian 5                -> catat angka sebelum/sesudah
+7. Baru boleh lanjut ke tahap berikutnya
+```
+
+#### 0.4 Aturan kejujuran hasil
+- Dilarang menandai tahap "beres" tanpa angka pengukuran ulang.
+- Klaim yang tidak terukur harus ditulis "belum terverifikasi".
+- Satu test yang sudah gagal dari sebelumnya: `test-stage1-ro-aggregate-contract` (string `sheetUpper === 'RO' && !effectiveRegionalNpsn` memang tidak ada di HEAD). Dicatat sebagai backlog, bukan regresi.
+
+---
+
+### 1. Peta tahap & ketergantungan
+
+| Tahap | Isi | Kategori role | Bisa jalan sekarang? | Menyentuh zona beku? |
+|---|---|---|---|---|
+| **A** | Tier 1 — cache server | **R1** semua role | **Ya** | Tidak |
+| **B** | Tier 2 — cache & guard client | **R1** semua role | **Ya** | Tidak |
+| **C** | Tier 4 — cache hasil berat yang tersisa | **R1** semua role | **Sebagian** | **Ya (C.1)** |
+| **D** | Bug B Fase 3–6 — pager sekolah | **R2 — admin saja** | **Menunggu keputusan** | Tidak |
+| **E** | Tier 3 — render tabel besar | **R1** semua role | **Menunggu keputusan** | **Ya** |
+
+Tahap A dan B **tidak tergantung keputusan apa pun** → bisa mulai langsung.
+Tahap D harus jalan **sebelum** E, karena `#page-info`/`#pager` harus dipisah dulu.
+
+---
+
+### 2. TAHAP A — Tier 1: cache server
+
+**Tujuan:** memotong biaya tetap yang diulang tiap pindah tab. Ini penyumbang terbesar (per pindah tab server 2,6–18,5 detik).
+
+#### A.1 Tambah modul cache server-side
+- **File baru:** `lib/regional-cache.js` (bukan zona beku).
+- **Isi:** penyimpanan in-memory sederhana + TTL + fungsi invalidasi.
+- **Bentuk API yang diusulkan:**
+```js
+getOrLoad(key, loader, ttlMs)   // ambil dari cache bila belum kedaluwarsa
+invalidateAll()                 // dipanggil tiap ada mutasi data
+```
+
+#### A.2 Bungkus tiga query mahal
+Di `server.js` (`GET /api/sheet/:name` dan `GET /api/admin/region/editor-dataset`), bungkus:
+
+| Query | Sekarang | Sesudah |
+|---|---|---|
+| `listSchoolsInScope(scope)` | tiap request | di-cache, key = `schools\|<role>\|<kecamatanId>\|<kabupatenId>` |
+| `activePeriodForAdmin(user)` | tiap request | di-cache, key = `period\|<scope>` |
+| `listRegionalTransactionPayloads({schoolIds, periodeId})` | tiap request | di-cache, key = `payloads\|<scope>\|<periodeId>` |
+
+**Aturan aman:** hasil yang di-cache **tidak boleh di-mutasi** oleh pemanggil. Karena `setPayloadEntry()` menulis ke `payloadStore` (bukan ke hasil query), pola ini aman — tapi wajib diverifikasi saat implementasi.
+
+#### A.3 Cache `DAFTAR SEKOLAH`
+`server.js` memanggil `viewSheet('DAFTAR SEKOLAH', 3000, ...)` **di dalam** setiap request regional. Sheet master ini jarang berubah.
+- Cache dengan key = `daftar-sekolah|<mtime file template>`, supaya otomatis kedaluwarsa bila file template berubah.
+- **WAJIB** kembalikan salinan (deep clone) bila pemanggil bisa memutasi hasilnya — verifikasi dulu di `applyRegionalDatasetRows` / `applyRegionalRoRows`.
+- Kalau ternyata pemanggil memutasi: pakai `structuredClone`, lalu ukur apakah cost clone masih lebih murah dari parse ulang.
+- **Batas role:** kategori R1 (performa) → cache ini **boleh** berlaku untuk semua role. Menambal `viewSheet()` global bukan lagi dilarang karena alasan role. Tetap **wajib**: hasil bagi akun sekolah tidak boleh berubah, dan `lib/xlsx-ops.js` masih masuk zona beku (lihat C.1).
+
+#### A.4 Perkecil respons `editor-dataset`
+Tanpa `npsn` responsnya **1 156 833 B (1,16 MB)**.
+- **Opsi A4-1:** wajibkan `npsn` untuk tab editor → hapus cabang aggregate 1,16 MB.
+- **Opsi A4-2:** kirim hanya kolom yang dirender (proyeksi field).
+- **Ini mengubah kontrak endpoint → butuh keputusan lu (bagian 6, no. 3).**
+
+#### A.5 Titik invalidasi cache
+Panggil `invalidateAll()` di akhir route yang mengubah data:
+
+| Baris | Route |
+|---|---|
+| 1513 | `DELETE /api/dataset-history/group/:groupId` |
+| 1555 | `POST /api/admin/active-period` |
+| 1967 | `POST /api/admin/region/upload-correction` |
+| 1984 | `POST /api/admin/region/upload-multi` |
+| 2013 | `POST /api/admin/region/forward` |
+| 2028 | `POST /api/admin/region/validate` |
+| 2050 | `POST /api/admin/region/sync-multi` |
+| 2069 | `POST /api/upload` |
+| 2097 | `POST /api/upload-arkas` |
+| 2175 | `POST /api/stage-payload` |
+| 2199 | `POST /api/sync-payload` |
+| 2915 | `POST /api/sheet/:name/save` |
+
+- Pakai **invalidasi menyeluruh (clear-all)**, bukan per-scope. Mutasi jarang, jadi lebih sederhana dan lebih aman daripada salah kunci.
+- TTL pendek (usul: 60 detik) sebagai jaring pengaman kalau ada titik invalidasi yang terlewat.
+
+#### A.6 Gate Tahap A
+Ukur ulang dengan metode bagian 5. Target: **waktu server per tab < 1 000 ms** (dari 2 600–18 500 ms).
+
+---
+
+### 3. TAHAP B — Tier 2: cache & guard di client
+
+**Tujuan:** kunjungan ulang instan, hilangkan request ganda, hilangkan klik yang "ditelan".
+**Tidak menyentuh** `renderTable()`, definisi kolom, atau jalur download.
+
+#### B.1 Pakai `state.viewCache` untuk pindah tab
+- **Masalah:** `state.viewCache` diisi di `app.js:~2494`, tapi hanya dibaca di handler pencarian (`app.js:~2361`). `loadSheetView()` sendiri selalu `fetch`.
+- **Perbaikan:** sebelum fetch, bandingkan kunci cache. Kunci = `sheet | npsn | q | historyGroupId | periode`.
+- **Wajib:** pakai mekanisme invalidasi yang **sudah ada** (`state.viewCache = null` di `app.js:356`, `833`, `2357`) — jangan tambah jalur invalidasi baru di luar itu, supaya tidak ada dua sistem invalidation.
+
+#### B.2 Hilangkan request ganda di `loadSheetView()`
+- **Lokasi:** `app.js:~2483-2485` — saat otomatis memilih sekolah regional, fungsi memanggil dirinya sendiri (`loadSheetView(); return;`) → request sheet kedua.
+- **Perbaikan:** lanjutkan pemrosesan respons yang sudah diterima, jangan ulangi request. (Terukur: satu pindah ke PAJAK = 2× `sheet/PAJAK` 582 KB.)
+- **Catatan:** request `editor-dataset` yang juga muncul dua kali **belum terkonfirmasi** penyebabnya. Telusuri dulu sebelum menambal; jangan tebak.
+
+#### B.3 Guard klik berulang
+- **Masalah:** tab BHP butuh **3 klik**; tiap klik mengirim request baru (2 956 / 6 475 / 8 609 ms menumpuk).
+- **Perbaikan:** catat modul yang sedang dimuat; abaikan klik navigasi ke modul yang sedang berjalan. Pastikan tetap bisa pindah ke modul **lain** (jangan blokir seluruh navigasi).
+- **Tidak menyentuh render tabel** — ini di `switchModule()`.
+
+#### B.4 Gate Tahap B
+- Pindah tab pertama: sesuai hasil Tahap A.
+- Pindah tab **kunjungan kedua**: target < 300 ms.
+- Klik ganda pada tab yang sama: hanya **1** request tercatat.
+
+---
+
+### 4. TAHAP C — Tier 4 (dikoreksi)
+
+#### ⚠️ Koreksi klaim gue sebelumnya
+Di `PERFORMA-PINDAH-TAB-2026-09-10.md` gue tulis Tier 4 = "pakai/perluas `derivedSnapshot` supaya engine tidak dihitung ulang". **Setelah membaca kode, itu sudah ada:**
+
+- `server.js:179-185` — `computedForEntry()` mengembalikan `entry.engineCache` atau `snapshot.computed` bila ada.
+- `server.js:166-176` — `computeDerivedSnapshot()` sudah memakai perbandingan `fingerprint`.
+
+Jadi **engine sudah punya cache snapshot**. Tier 4 versi lama itu sebagian besar sudah terwujud. Yang tersisa dua item di bawah.
+
+#### C.1 Cache hasil parse template — **menyentuh file beku**
+- **Temuan:** `lib/xlsx-ops.js:145-146` — setiap panggilan `viewSheet()` mengosongkan cache shared-strings (`sstCache = null`). Artinya file template dibaca ulang + di-unzip + XML di-parse **setiap request**, dan jalur regional memanggil `viewSheet` lebih dari sekali per request.
+- **Kenapa ini menjelaskan angka:** `/api/sheet/BA REKON` hanya 14 KB tapi server 7 782 ms. Biaya besar dengan output kecil = kerja tetap, bukan volume data.
+- **Hambatan:** `lib/xlsx-ops.js` **ada di zona beku**. Mengerjakannya berarti merevisi zona beku secara sadar.
+- **Pilihan:**
+  - **C.1-a:** bungkus `viewSheet` di sisi `server.js` — tidak menyentuh file beku; butuh deep-clone yang bisa mahal.
+  - **C.1-b:** perbaiki di dalam `lib/xlsx-ops.js` (cache template per mtime) — paling efektif, **tetapi keluar dari zona beku**. Bukan lagi dilarang karena alasan role (performa = R1, boleh semua role).
+  - **C.1-c:** tunda; andalkan Tahap A dulu, lalu ukur apakah masih perlu.
+- **Rekomendasi: C.1-c dulu, lalu C.1-a bila masih berat.** C.1-b hanya kalau A dan a tidak cukup — dan itu butuh izin revisi zona beku.
+
+#### C.2 Pakai `engineCache` di jalur viewer regional
+- **Temuan:** di `server.js:2481` dan `2483`, `computedForEntry()` dipanggil dengan **objek literal baru** (`{ payload, derivedSnapshot }`). Karena objeknya baru tiap request, pengecekan `entry.engineCache` (`server.js:179`) **tidak pernah kena** — cache-nya cuma dari snapshot, bukan dari `engineCache`.
+- **Perbaikan:** lewatkan entry yang tersimpan (dari `payloadStore`) agar `engineCache` ikut terpakai.
+- **Risiko rendah**, efek terukur bisa diverifikasi.
+
+#### C.3 Gate Tahap C
+Ukur ulang `BA REKON`, `RO`, `REKAP BELANJA`. Target: turun minimal 50% dari angka setelah Tahap A.
+
+---
+
+### 5. Cara mengukur ulang (wajib, tanpa ini tidak ada klaim)
+
+Pakai metode yang sama seperti pengukuran awal, supaya angkanya bisa dibandingkan:
+1. `performance.getEntriesByType('resource')` → `duration`, `responseStart - requestStart`, `encodedBodySize`.
+2. "Klik → tabel siap" dengan polling DOM 50 ms, **dan wajib memverifikasi body tabel sudah berganti** (bukan hanya heading) — kalau hanya heading, tandai angka **tidak valid**.
+3. Jumlah baris + jumlah DOM node per tab.
+4. Ulangi tiap tab **2–3 kali**; hanya pakai angka yang konsisten antar-iterasi — kalau berbeda jauh, tandai "tidak valid" dan sebutkan sebabnya.
+5. Catat console error.
+
+Baseline pembanding (2026-09-10, sebelum perubahan):
+
+| Tab | klik→siap | Waktu server | Body |
+|---|---:|---:|---:|
+| BKU | 9 053 ms | 5 989 ms | 266 695 B |
+| BHP | 9 041 ms | 2 953–18 452 ms | 266 695 B |
+| BA REKON | 8 047 ms | 7 782 ms | 14 096 B |
+| RO | 4 760 ms | 4 106 ms | 207 035 B |
+| REKAP BELANJA | 2 909 ms | 2 598 ms | 40 530 B |
+| editor-dataset tanpa npsn | — | 1 611–2 248 ms | **1 156 833 B** |
+| Render murni 826 baris | ~1 032–1 111 ms | — | 0 request |
+
+---
+
+### 6. TAHAP D — Bug B (Fase 3–6) · **menunggu keputusan**
+
+Tidak menyentuh zona beku, **tapi menyentuh UI pager & kontrol sekolah.** Sesuai permintaan lu, gue tidak mulai sebelum lu bilang boleh.
+
+#### D.1 Fase 3 — daftar sekolah tidak menyusut
+- `server.js` (~1674): mode `single` pada `editor-dataset` jangan balas `schools: [sekolah terpilih]` saja — sertakan daftar lengkap + penanda sekolah terpilih.
+- `app.js` (~1465): jangan menimpa `state.regionalSyncedSchools` dengan daftar yang menyusut.
+- **Hasil:** pager kembali punya semua tombol → berhenti "harus ketik manual".
+
+#### D.2 Fase 4 — pisahkan arti footer (**prasyarat Tahap E**)
+- `#page-info` + `#pager` (`index.html:542-543`) sekarang ditulis oleh **dua** fungsi: `renderPager()` (`app.js:1968`) untuk **baris**, dan `renderRegionalSchoolPager()` (`app.js:1931`) untuk **sekolah**.
+- **Perbaikan:** buat elemen terpisah — satu untuk pagination baris, satu untuk navigasi sekolah. Lalu `renderRegionalSchoolPager()` berhenti memakai elemen pagination baris.
+- **Hasil:** footer berhenti berbohong ("1 dari 6 sekolah" padahal tabel memuat 826 baris).
+
+#### D.3 Fase 5 — pager berhenti menulis ke kolom pencarian
+- `renderRegionalSchoolSelectors()` (`app.js:1421-1427`) berhenti menulis nama sekolah ke input; kolom pencarian dikosongkan saat pindah lewat pager.
+- **Hasil:** kolom filter berhenti "aktif sendiri".
+
+#### D.4 Fase 6 — isolasi state antar tab
+- `switchModule()` (`app.js:1366-1412`) me-reset pilihan sekolah antar tab (atau menyimpannya per-tab secara eksplisit).
+- **Hasil:** tab PAJAK/RO tidak lagi kebuka sudah di halaman 2.
+
+#### D.5 Keputusan desain pager (belum dipilih)
+| Opsi | Isi | Risiko |
+|---|---|---|
+| **A** | Pertahankan pager + benahi datanya; kosongkan kolom saat pindah | Terkecil |
+| **B** | Pisah tegas: pager khusus pindah sekolah, kolom khusus filter | Sedang |
+| **C** | Tampilkan dropdown sekolah di semua tab | Sedang — menambah kontrol yang sudah tumpang tindih |
+
+**Rekomendasi gue: Opsi A**, karena langsung menghapus keluhan utama (harus ketik manual) dengan perubahan paling kecil.
+
+#### D.6 Gate Tahap D
+- Pager menampilkan jumlah sekolah yang benar pada konteks riwayat.
+- Pindah sekolah tanpa mengetik apa pun.
+- Footer baris ≠ footer sekolah, dan keduanya benar.
+- Kolom pencarian kosong setelah pindah lewat pager.
+- Tab PAJAK/RO mulai dari sekolah pertama.
+
+---
+
+### 7. TAHAP E — Tier 3 (render tabel) · **menunggu keputusan**
+
+Menyentuh **cara tabel dibangun** → zona beku. Jangan dikerjakan tanpa izin eksplisit.
+
+#### E.1 Kondisi terukur
+- `PAGE_SIZE = 16` ada (`app.js:1782`), **tapi dilewati** untuk `bku`/`bhp`/`arkas` karena `isEditorScroll` (`app.js:1827-1830`) → seluruh baris dirender.
+- 826 baris → **10 825 DOM node** → **~1 032–1 111 ms render murni tanpa request**.
+- `renderSheetView()` (`app.js:2553`) juga merender semua baris yang dikirim server.
+
+#### E.2 Opsi
+| Opsi | Risiko | Catatan |
+|---|---|---|
+| **A. Virtualisasi scroll** | **Tinggi** | Menyentuh cara `tbody` dibangun. Merusak potensi: sel `contentEditable` (edit inline) dan lompat-ke-baris `#table-body tr:nth-child(...)` (`app.js:1990`) |
+| **B. Pagination asli tab editor** | Sedang | Mesin sudah ada, tapi **butuh Fase 4 selesai dulu**; mengubah alur kerja |
+| **C. Render bertahap (chunked)** | Sedang-rendah | DOM sama, tata letak sama, alur kerja sama. Main thread tidak keblokir |
+| **D. Tidak dikerjakan** | Nol | Menyisakan ~1 detik render |
+
+**Rekomendasi: tunda sampai Tahap A+B selesai dan diukur ulang. Kalau masih > 300 ms, ambil Opsi C.**
+
+#### E.3 Urutan
+```text
+Tahap A  ->  ukur  ->  Tahap B  ->  ukur
+                                  |
+      kalau tab sudah cepat  ->  STOP, Tahap E tidak perlu
+      kalau render masih > 300 ms -> Tahap E Opsi C
+      kalau tetap berat -> Opsi B (wajib setelah Tahap D.2)
+```
+
+#### E.4 Batas role
+Render bertahap masuk kategori **R1 (performa)** → **boleh berlaku untuk semua role**, tidak perlu gate role.
+
+Satu syarat tetap berlaku: hasil visual dan perilaku bagi akun sekolah tidak boleh berubah — jumlah baris, urutan, isi sel, kemampuan edit inline, dan lompat-ke-baris harus tetap sama. Kalau render bertahap mengubah salah satu dari itu, barulah item ini masuk kategori **R2 (UI)** dan wajib di-gate admin.
+
+---
+
+### 8. Rollback
+
+- Setiap tahap = **satu commit terpisah** dengan pesan jelas, supaya bisa dibatalkan satu-satu.
+- Sebelum mulai: pastikan working tree bersih untuk file yang akan disentuh (`server.js`, `public/app.js`, `package.json`).
+- `public/app.js` belum ada perubahan sama sekali dari sesi ini → titik balik yang aman.
+- Tidak ada migrasi database di seluruh scope ini.
+
+---
+
+### 9. Keputusan yang masih gue butuh
+
+| # | Keputusan | Menghambat |
+|---|---|---|
+| 1 | Fase 4–6 boleh menyentuh pager & kontrol sekolah? | Tahap D |
+| 2 | Desain pager: Opsi A / B / C? (rekomendasi: A) | Tahap D |
+| 3 | `editor-dataset` boleh diwajibkan pakai `npsn`? (A.4) | Tahap A langkah 4 |
+| 4 | Zona beku boleh direvisi untuk `lib/xlsx-ops.js`? (C.1) | Tahap C langkah 1 |
+| 5 | Tier 3: tunda sampai diukur, atau langsung Opsi C? | Tahap E |
+| 6 | Urutan: semua tahap A→B→C dulu, atau selipkan D? | Prioritas |
+| 7 | Tier 3 (render bertahap): jalankan untuk semua role sebagai R1, atau dibatalkan? | Tahap E |
+
+**Tahap A langkah 1–3, A.5, dan seluruh Tahap B tidak tergantung keputusan mana pun** — gue bisa mulai dari situ sekarang.
+
+---
+
+### 10. Yang tidak ada di scope ini
+- **Perubahan UI atau filter yang terbuka untuk role sekolah** — UI/filter wajib gate admin (R2). Perubahan performa (R1) justru berlaku untuk semua role.
+- Perubahan skema database / migrasi.
+- Ubah `PAGE_SIZE`, definisi kolom, atau rumus engine.
+- Perubahan jalur export/download (sekolah maupun admin).
+- Bug riwayat lain: Bug C-b (konteks riwayat tidak bertahan setelah refresh) — task terpisah.
+- Animasi transisi tab — baru dipasang setelah seluruh tahap selesai dan terukur.
+
+---

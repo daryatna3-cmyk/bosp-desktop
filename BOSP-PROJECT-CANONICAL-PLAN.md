@@ -16,10 +16,13 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `f356b29 Add scoped admin download modes` |
-| Previous milestone | `d04ceab Ignore and remove generated Node compile cache` |
-| Last update | 2026-09-08 |
+| Latest committed HEAD | `2b185ce` (kode) — commit sesi 2026-09-10 tercatat di **Changelog** bagian 10 |
+| Previous milestone | `f356b29 Add scoped admin download modes` |
+| Last update | 2026-09-10 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
+| Dokumen audit (gabungan) | `docs/audit/AUDIT-GABUNGAN.md` |
+| Dokumen scope (gabungan) | `docs/SCOPE-GABUNGAN-BOSP.md` |
+| Alat penjaga zona beku & role | `docs/tests/tools/frozen-zone.js` (`--check`, `--school-guard`, `--role-audit`) |
 
 ### Status legend
 
@@ -125,6 +128,8 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap IN PROGRESS | 0 | Tidak ada pada STEP 0–8 setelah acceptance user |
 | Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07 |
 | Tahap NOT STARTED | 1 | STEP 9 release/security |
+| Perbaikan bug jalur riwayat (2026-09-10) | 1 bug DONE (Bug A) · 2 bug BELUM | Bug A kolom kode kosong terverifikasi hilang; Bug B pager & Bug C-b konteks riwayat belum dikerjakan |
+| Perbaikan performa pindah tab (2026-09-10) | Diagnosa DONE · eksekusi BELUM | 5 tahap (A–E) sudah disusun; belum ada kode performa yang ditulis |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -166,6 +171,43 @@ Implementasi awal grafik sudah ada sejak `72019fd` (5 metric cards, donut Rincia
 - STEP 8: Review PDF dan Tampilan Cetak desktop/mobile PASS pada `AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`; user mengonfirmasi STEP 8 cocok pada 2026-09-07 → **DONE 100% untuk scope STEP 6–8**. Dua baseline assertion lama tetap dicatat terpisah sebagai backlog test, bukan blocker acceptance UI.
 - Favicon web mengikuti tema browser/OS (`prefers-color-scheme`), dan user mengonfirmasi kedua icon mode terang/gelap sudah cocok.
 - Sprint STEP 6 lama di bawah ini diarsipkan sebagai riwayat rework dan tidak lagi menjadi fase aktif.
+
+### Update 2026-09-10 — perbaikan bug riwayat + diagnosa performa
+
+Dua alur kerja paralel dibuka pada tanggal ini. Keduanya dicatat sebagai scope resmi di `docs/SCOPE-GABUNGAN-BOSP.md`.
+
+**A. Perbaikan bug jalur riwayat (BKU/BHP) — Bug A SELESAI**
+
+- Akar masalah: baris transaksi masuk dari dua sumber dengan nama field berbeda. Jalur live (`lib/supabase.js`) memakai camelCase; jalur dataset riwayat membawa nama kolom database (snake_case), sedangkan tabel di frontend membaca camelCase. Akibatnya kolom kode tampil kosong pada jalur riwayat.
+- Perbaikan sebelumnya (`2b185ce`) menambal jalur `GET /api/dataset-history/group/:groupId`, tetapi render tabel lewat `loadRegionalEditorDataset()` → `GET /api/admin/region/editor-dataset` yang masih mengirim baris mentah. Karena itu bug tetap hidup.
+- Perbaikan sekarang: normalizer tunggal `lib/transaction-rows.js` (idempoten, mempertahankan nilai `0`), dipakai di 4 titik masuk baris mentah pada `server.js`. **`public/app.js` tidak diubah sama sekali.**
+- Bukti: `scripts/test-transaction-rows.js` 28/28 PASS; verifikasi browser `docs/tests/evidence/riwayat-verify-2026-09-10b/FINDINGS.md` — BHP 243/243 pada keenam kolom kode, BKU 303/306/304 dari 383, **identik dengan kontrol jalur live** (sebelumnya 0/243 dan 0/383).
+- Status: **🟠 PENDING COMMIT** — implementasi + verifikasi browser sudah lulus, commit menyusul pada commit sesi ini.
+
+**B. Diagnosa performa perpindahan tab — diagnosa SELESAI, eksekusi BELUM**
+
+- Pengukuran read-only per tab (Admin Kecamatan Purwadadi): BKU 9.053 ms, BHP 9.041 ms, BA REKON 8.047 ms, RO 4.760 ms, REKAP BELANJA 2.909 ms; tercepat REKAP SEMESTER 241 ms.
+- Temuan utama: **hambatan ada di server**, bukan di render. `/api/sheet/BA REKON` hanya 14 KB tetapi diproses 7.782 ms. Di semua 22 sampel, durasi ≈ waktu server (selisih jaringan < 70 ms).
+- Penyebab teridentifikasi: setiap pindah tab mengulang seluruh pipeline regional (query semua sekolah, ambil seluruh baris transaksi semua sekolah, baca ulang sheet DAFTAR SEKOLAH, parsing template xlsx), plus request ganda, plus cache client yang ada tetapi tidak dipakai untuk pindah tab, plus tanpa virtualisasi (826 baris → 10.825 DOM node).
+- Rencana eksekusi 5 tahap (A–E) beserta gate dan target angka: `docs/SCOPE-GABUNGAN-BOSP.md` bagian B4.
+- Status: **⏳ NOT STARTED** — belum ada kode performa yang ditulis.
+
+**C. Aturan batas role (LOCKED 2026-09-10)**
+
+Dua kategori perubahan yang wajib dibedakan:
+
+| Kategori | Berlaku untuk | Cakupan |
+|---|---|---|
+| **R1 — Performa perpindahan tab** | **SEMUA role** (sekolah + admin) | Cache query server, cache hasil di client, hapus request ganda, guard klik, cache parse template, render bertahap |
+| **R2 — UI atau filter** | **HANYA role admin** | Pager sekolah, footer pager, kolom pencarian/pemilih sekolah, elemen kontrol sekolah |
+
+Diperiksa mekanis dengan `node docs/tests/tools/frozen-zone.js --role-audit`.
+
+**D. Dokumen dikonsolidasikan (LOCKED 2026-09-10)**
+
+- Seluruh dokumen audit (25 berkas di `docs/audit/` + 2 temuan di root) digabung menjadi `docs/audit/AUDIT-GABUNGAN.md` — isi dimuat apa adanya.
+- Dokumen scope lama (3 berkas di root) + dokumen scope/performa/pager terbaru (4 berkas) digabung menjadi `docs/SCOPE-GABUNGAN-BOSP.md`.
+- File debug dan artefak sekali pakai di root dibersihkan. Catatan: aturan dokumentasi §9.3 ("jangan menghapus audit yang masih menjadi bukti") tetap dihormati karena isi audit **tidak hilang** — hanya dipindahkan ke dokumen gabungan, dan berkas lamanya masih tersimpan di riwayat Git.
 
 ### Status sprint (arsip — rework STEP 6)
 
@@ -384,6 +426,31 @@ Acceptance criteria:
 
 Tidak ada pada STEP 0–8 setelah user acceptance final.
 
+## 🟡 IN PROGRESS — PERBAIKAN & PERFORMA (2026-09-10)
+
+**Bug A — kolom kode jalur riwayat kosong: 🟠 PENDING COMMIT (kode + verifikasi browser lulus)**
+
+- Normalizer tunggal `lib/transaction-rows.js` dipakai di 4 titik masuk baris mentah `server.js`.
+- Verifikasi browser PASS: kolom kode jalur riwayat kini identik dengan kontrol jalur live.
+- Sisa: commit + pembaruan blueprint pada commit yang sama (aturan §9.1).
+
+**Bug B — pager sekolah: ⏳ NOT STARTED (menunggu keputusan user)**
+
+- Akar: server mode `single` hanya mengembalikan satu sekolah sehingga daftar sekolah di client menyusut, tombol pager kolaps jadi 1, dan satu-satunya cara berpindah sekolah tinggal mengetik nama di kolom pencarian.
+- Akar tambahan: `#page-info` dan `#pager` dipakai bersama oleh pager baris dan pager sekolah.
+- Termasuk kategori **R2 (UI/filter)** → wajib gate role admin.
+- Keputusan yang ditunggu: desain pager (A / B / C).
+
+**Bug C-b — konteks riwayat tidak bertahan setelah refresh: ⏳ NOT STARTED**
+
+- Bagian "tabel kosong setelah refresh" sudah hilang dengan sendirinya (terverifikasi browser 2026-09-10). Sisa masalahnya konteks riwayat kembali ke mode live setelah refresh.
+
+**Performa pindah tab: ⏳ NOT STARTED**
+
+- Diagnosa selesai dan terukur. Rencana 5 tahap (A–E) tersedia di `docs/SCOPE-GABUNGAN-BOSP.md` bagian B4.
+- Tahap A, B, dan C.2 tidak menunggu keputusan apa pun.
+- Batas role §4-C wajib dipatuhi: R1 untuk semua role, R2 hanya admin.
+
 ## 🟠 PENDING VERIFICATION
 
 Tidak ada pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan diterima user.
@@ -392,14 +459,24 @@ Tidak ada pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan
 
 Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat sebagai backlog test terpisah; STEP 9 release/security tetap belum dimulai.
 
+Tambahan backlog test (terverifikasi 2026-09-10, **sudah gagal sebelum** pekerjaan sesi ini — bukan regresi):
+
+- `test-stage1-ro-aggregate-contract`: menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama dan perlu diselaraskan.
+
 ## NEXT ACTION — tepat setelah blueprint ini
 
 ```text
-1. Mulai STEP 9: security/RLS, backup-restore, session persistence, staging, dan deployment gate.
-2. Jika diperlukan, selesaikan backlog test terpisah:
-   - test-golden: kapitalisasi judul LAM BA REKON;
-   - verify-regional-empty: assertion shared search filter.
-3. Jangan membuka ulang STEP 6–8 kecuali ada perubahan baru atau user menemukan regresi.
+1. Commit pekerjaan sesi 2026-09-10 (normalizer Bug A + alat penjaga + konsolidasi dokumen).
+2. Tunggu keputusan user untuk Bug B (desain pager A/B/C) — kategori R2, wajib gate admin.
+3. Kerjakan Tahap A performa (cache query server) — tidak menunggu keputusan apa pun.
+   Lanjut Tahap B, lalu C.2. Ukur ulang setiap akhir tahap.
+4. Tier 3 / Tahap E (render bertahap) menunggu keputusan user.
+5. Setelah itu baru STEP 9: security/RLS, backup-restore, session persistence, staging, deployment gate.
+6. Setiap akhir tahap wajib jalankan:
+   - frozen-zone.js --check        (zona beku utuh)
+   - frozen-zone.js --role-audit   (tidak ada UI/filter tanpa gate admin)
+   - test-transaction-rows         (PASS)
+   - 15 test regresi + 14 test jalur sekolah (tidak ada regresi baru)
 ```
 
 ---
@@ -429,27 +506,56 @@ Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat seb
 - `96a03ba Add browser-theme favicons, notification panel, and PDF review`
 - `c72ed12 Open PDF review and print views in full tabs`
 - `cb7ba67 Accept STEP 6-8 and record approved logo asset`
+- `322841d Point blueprint to accepted STEP 6-8 milestone`
+- `6737a91 Organize project documentation and audit evidence`
+- `d04ceab Ignore and remove generated Node compile cache`
+- `186aea5 Update canonical plan after documentation cleanup`
+- `f356b29 Add scoped admin download modes`
+- `08cd869 Sync admin download audit pointer`
+- `a8efebf checkpoint: preserve current export and UI changes`
+- `46245cd fix: isolate school export transaction rows`
+- `c4d73ad fix: rename semester recap and stabilize school downloads`
+- `7024ca2 fix: complete admin export and recap verification`
+- `6612e8c fix: split admin school download template`
+- `9badf77 fix: align admin download period and recap mapping`
+- `fb28f02 perf: persist derived results across tab views`
+- `41baee2 feat: navigate regional transaction tabs by school`
+- `2b185ce fix: preserve history fields and school navigation`
+- Commit sesi 2026-09-10 (normalizer Bug A, alat penjaga, konsolidasi dokumen) — hash dicatat di Changelog.
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
+Hasil lengkap `scripts/test-*.js` pada 2026-09-10: **35 dari 36 PASS**.
+
 ```text
-test-source-fund
-test-history-summary
-test-history-cross-tab
-test-stage1-regional-editor
-test-stage1-ro-aggregate
-test-regional-scope
-test-regional-upload
-verify-regional-empty
-server.js syntax
-public/app.js syntax
+TOTAL script test : 36
+PASS              : 35
+FAIL              : 1  ->  test-stage1-ro-aggregate-contract
+```
+
+Catatan penting tentang 2 kegagalan yang ditemukan dan ditangani pada 2026-09-10:
+
+| Test | Sebab | Tindakan |
+|---|---|---|
+| `test-deployment-contract` | Membaca `DEPLOYMENT-CHECKLIST.md` dari **root**, padahal dokumen itu dipindah ke `docs/analysis/` pada `6737a91`. Gagal sejak reorganisasi dokumen 2026-09-07 — **bukan** akibat pekerjaan 2026-09-10. | **Diperbaiki**: path test diselaraskan → PASS. |
+| `test-stage1-ro-aggregate-contract` | Menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama. | **Dibiarkan gagal** dan dicatat sebagai backlog — memperbaikinya berarti mengubah perilaku RO (mewajibkan pilih sekolah), dan itu keputusan produk, bukan perbaikan test. |
+
+Test tambahan khusus pekerjaan 2026-09-10:
+
+```text
+test-transaction-rows                  PASS  (28/28 assertion)
+frozen-zone.js --check                 ZONA BEKU UTUH
+frozen-zone.js --role-audit            LULUS (0 hunk UI tanpa gate admin)
 ```
 
 ## Referensi yang dipertahankan
 
 - `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx`
 - `sample/ref/rencana perubahan UI/`
-- `docs/audit/AUDIT-BLUEPRINT-VS-PROJECT-2026-09-03.md` (audit sinkronisasi blueprint vs project)
+- `docs/audit/AUDIT-GABUNGAN.md` — seluruh riwayat audit (termasuk audit sinkronisasi blueprint vs project 2026-09-03 dan audit 2026-09-10) dalam satu dokumen
+- `docs/SCOPE-GABUNGAN-BOSP.md` — seluruh dokumen scope (konsep/arsitektur + perbaikan/performa) dalam satu dokumen
+- `docs/tests/evidence/` — bukti browser read-only: riwayat (verifikasi Bug A) dan performa per tab
+- `docs/tests/tools/frozen-zone.js` + `frozen-zone-baseline.json` — penjaga zona beku & batas role
 - audit, golden fixture, sample PDF, dan hasil browser read-only.
 
 Referensi bukan roadmap. Perubahan konsep hanya sah jika dicatat di blueprint ini.
@@ -492,6 +598,13 @@ Next phase
 8. Jika status berubah menjadi `LOCKED`, tulis keputusan dan sumber lock di Lock History.
 9. Jika test gagal, status harus `IN PROGRESS`, `PENDING VERIFICATION`, atau `BLOCKED`; tidak boleh ditulis DONE.
 10. Sebelum mulai task baru, baca bagian **Current Phase**, **Status per tahap**, dan **NEXT ACTION**.
+11. **Blueprint wajib diperbarui setiap ada perubahan yang sudah dikerjakan** — pada commit yang sama, bukan menyusul. Setiap perubahan wajib menambah satu baris di Changelog (bagian 10) dan memperbarui status di bagian 3, 4, dan 7.
+12. **Status wajib eksplisit.** Gunakan hanya nilai dari Status legend (§0). Dilarang menulis status samar seperti "hampir selesai" atau "sudah diperbaiki" tanpa salah satu status resmi + bukti.
+13. **Jangan membuat dokumen audit atau scope baru yang terpisah.** Audit baru ditambahkan ke `docs/audit/AUDIT-GABUNGAN.md`; scope baru ditambahkan ke `docs/SCOPE-GABUNGAN-BOSP.md`.
+14. **Sebelum commit perubahan pada `server.js` atau `public/app.js`, jalankan wajib:**
+    - `node docs/tests/tools/frozen-zone.js --check` → zona beku harus utuh;
+    - `node docs/tests/tools/frozen-zone.js --role-audit` → tidak boleh ada hunk UI/filter tanpa gate admin.
+    Batas role: perubahan **performa (R1)** berlaku semua role; perubahan **UI/filter (R2)** hanya role admin.
 
 ---
 
@@ -512,3 +625,11 @@ Next phase
 | `6737a91` / 2026-09-07 | Dokumen root dirapikan: laporan → `docs/audit`, analisa/kontrak → `docs/analysis`, bukti/fixture/tools → `docs/tests`; root hanya menyisakan blueprint dan README | LOCKED DOCUMENT ORGANIZATION |
 | `d04ceab` / 2026-09-07 | Artefak generated Node compile cache dihapus dan ditambahkan ke `.gitignore`; workspace cleanup selesai | CLEAN WORKSPACE |
 | `f356b29` / 2026-09-08 | Admin download mode picker + route terpisah: sekolah tidak disentuh; Admin Kecamatan `SCHOOL/KECAMATAN`, Admin Kabupaten `KECAMATAN/KABUPATEN`, Super Admin semua mode; full exporter memakai workbook referensi 11 sheet; selected school list is passed into full export; browser PASS untuk Admin Kecamatan, Admin Kabupaten, dan akun sekolah | COMMITTED — live Super Admin UI verification pending |
+| 2026-09-10 | **Audit riwayat chat `gTot6IOKbaH3` vs project**: ditemukan blueprint tertinggal 10 commit dan fix `2b185ce` menambal lapisan yang salah. Login browser sebagai Admin Kecamatan Purwadadi membuktikan Bug A & Bug B masih hidup dan Bug C bagian tabel kosong sudah hilang. Hasil di `docs/audit/AUDIT-GABUNGAN.md` bagian 14 | AUDIT DONE — belum diperbaiki saat itu |
+| 2026-09-10 | **Perbaikan Bug A (kolom kode jalur riwayat kosong)**: normalizer tunggal `lib/transaction-rows.js` dipakai di 4 titik masuk baris mentah `server.js`. **`public/app.js` tidak diubah sama sekali.** Verifikasi browser: BHP 243/243 keenam kolom kode, BKU 303/306/304 dari 383 — identik dengan kontrol jalur live (sebelumnya 0/243 dan 0/383). Zona beku utuh | 🟠 PENDING COMMIT (kode + verifikasi lulus) |
+| 2026-09-10 | **Diagnosa performa perpindahan tab**: pengukuran read-only per tab (BKU 9.053 ms · BHP 9.041 ms · BA REKON 8.047 ms · RO 4.760 ms · REKAP SEMESTER 241 ms). Terbukti hambatan ada di **server**, bukan render. Rencana eksekusi 5 tahap disusun | ⏳ NOT STARTED pada kode — diagnosa DONE |
+| 2026-09-10 | **Aturan batas role dikunci**: R1 (performa pindah tab) berlaku **semua role**; R2 (UI/filter) **hanya admin**. Diperiksa mekanis lewat `frozen-zone.js --role-audit` | LOCKED |
+| 2026-09-10 | **Zona beku dikunci**: 19 file + 5 region kritis (definisi kolom, render sel tabel, seluruh jalur download/export) dengan baseline hash SHA256 + alat pemeriksa | LOCKED |
+| 2026-09-10 | **Dokumen dikonsolidasikan**: seluruh audit → `docs/audit/AUDIT-GABUNGAN.md`; seluruh scope → `docs/SCOPE-GABUNGAN-BOSP.md`. Artefak debug & dokumen sekali pakai di root dibersihkan | DONE — isi audit/scope tidak hilang |
+| 2026-09-10 | **`test-deployment-contract` diperbaiki**: path `DEPLOYMENT-CHECKLIST.md` diselaraskan ke `docs/analysis/` (rusak sejak reorganisasi dokumen `6737a91`, bukan regresi baru) → PASS. Suite menjadi 35/36 PASS | DONE |
+| 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |
