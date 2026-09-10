@@ -25,6 +25,8 @@ const { exportAdminWorkbook } = require('./lib/admin-exporter');
 // supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
 // field yang sama. Lihat lib/transaction-rows.js.
 const { normalizeBkuRows, normalizeBhpRows } = require('./lib/transaction-rows');
+// Penulis workbook PAJAK (template gabungan BKU+PAJAK+BHP). Melihat lib/pajak-export.js.
+const { writePajakWorkbook, PAJAK_TEMPLATE_XLSX, PAJAK_ADMIN_TEMPLATE_XLSX } = require('./lib/pajak-export');
 // Cache TTL untuk jalur viewer admin regional (kategori R1 — performa).
 const regionalCache = require('./lib/regional-cache');
 const { compute: computeEngine, computePajakOnly, periodeInfo, periodeResolver } = require('./lib/engine');
@@ -3103,8 +3105,10 @@ async function sendAdminExport(req, res, kind) {
     const payload = await resolveAdminExportPayload(req, req.body || {});
     await consumeActionQuota(req, 'DOWNLOAD');
     const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());
-    if (kind === 'full') {
-      tmpOut = path.join(os.tmpdir(), 'bosp-admin-full-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
+    // 'pajak' memakai loop perhitungan yang sama dengan 'full' — bedanya hanya
+    // template yang dipakai dan nama berkasnya.
+    if (kind === 'full' || kind === 'pajak') {
+      tmpOut = path.join(os.tmpdir(), 'bosp-admin-' + kind + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');
       const adminPajak = [];
       const adminRecap = [];
       let pajakOffset = 0;
@@ -3120,16 +3124,22 @@ async function sendAdminExport(req, res, kind) {
         const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);
         pajakOffset += Math.max(1, maxPajakRow - 3 + 1);
       }
-      const exportTemplate = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
-        ? ADMIN_SCHOOL_TEMPLATE_XLSX
-        : ADMIN_TEMPLATE_XLSX;
+      // PAJAK memakai template gabungan BKU+PAJAK+BHP; sheet BKU wajib ada karena
+      // fullExport() membacanya lebih dulu sebelum bagian lain (yang opsional).
+      const exportTemplate = kind === 'pajak'
+        ? PAJAK_ADMIN_TEMPLATE_XLSX
+        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
+          ? ADMIN_SCHOOL_TEMPLATE_XLSX
+          : ADMIN_TEMPLATE_XLSX;
       await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, {
         pajakBySchool: adminPajak,
         recapBySchool: adminRecap
       });
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-          const downloadName = String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
+          const downloadName = kind === 'pajak'
+        ? 'PAJAK_Admin ' + mode + '.xlsx'
+        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
         ? schoolFullExportFilename(payload)
         : String(req.body && req.body.mode || '').toUpperCase() === 'KECAMATAN'
           ? adminFullExportFilename(payload)
@@ -3158,6 +3168,9 @@ async function sendAdminExport(req, res, kind) {
 app.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));
 app.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));
 app.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));
+// Unduhan PAJAK admin: memakai alur modal yang sama dengan export lain, tetapi
+// mengarah ke template gabungan BKU+PAJAK+BHP versi admin (sheet PAJAK 1..5000).
+app.post('/api/admin/export-pajak', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pajak'));
 
 /* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */
 app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
@@ -3179,6 +3192,31 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
   } catch (e) {
     console.error('[export-full]', e.message);
     res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor template lengkap.', code: e.code || 'EXPORT_FULL_FAILED' });
+  }
+});
+
+/* Unduhan PAJAK akun sekolah: satu sekolah, tanpa modal. */
+app.post('/api/export-pajak', requireSchoolPayloadSelf, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const payload = await resolveSchoolExportPayload(req, body);
+    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);
+    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);
+    const tmpOut = path.join(os.tmpdir(), 'bosp-pajak-' + Date.now() + '.xlsx');
+    await writePajakWorkbook({ payload, outPath: tmpOut, admin: false, pajakOverrides: computed.overrides && computed.overrides.PAJAK || {} });
+    const buf = fs.readFileSync(tmpOut);
+    fs.unlinkSync(tmpOut);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    await consumeActionQuota(req, 'DOWNLOAD');
+    const npsn = String(payload.meta && payload.meta.npsn || '').trim();
+    const periode = String(payload.periode || '').replace(/[^A-Za-z0-9-]/g, '');
+    const downloadName = 'PAJAK_' + (npsn || 'SEKOLAH') + (periode ? '_' + periode : '') + '.xlsx';
+    res.setHeader('Content-Disposition', `attachment; filename="${downloadName.replace(/"/g, '')}"`);
+    res.send(buf);
+  } catch (e) {
+    console.error('[export-pajak]', e.message);
+    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor PAJAK.', code: e.code || 'EXPORT_PAJAK_FAILED' });
   }
 });
 

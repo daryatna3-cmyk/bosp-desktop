@@ -496,6 +496,36 @@ Keputusan user 2026-09-10: **Opsi B**, dengan penyempurnaan — nama sekolah akt
 
 **Bukti hasil unduhan tidak berubah:** `git diff` untuk perubahan ini hanya memuat dua hunk — pembersihan cabang mati di `switchModule` (1420-an) dan blok tahapan progres (2289-2303). Blok payload export dan seluruh logika hasil unduhan **tidak muncul di diff**, artinya byte-identik. Pemeriksaan region juga lulus untuk kedua wilayah tersebut.
 
+**Unduhan Excel PAJAK — TERPASANG & TERVERIFIKASI (permintaan user 2026-09-11).**
+
+User menyiapkan dua template baru yang menggantikan template PAJAK-only sebelumnya:
+
+| Berkas | Untuk | Isi |
+|---|---|---|
+| `template/template-bku-pajak-bhp.xlsx` | Akun sekolah | **BKU + PAJAK + BHP**; PAJAK 1..1503 baris, 7.500 formula |
+| `template/template-bku-pajak-bhp-Admin.xlsx` | Akun admin | **BKU + PAJAK + BHP**; PAJAK 1..**5000** baris, 24.985 formula |
+
+Berisi sheet **BKU** itulah yang menyelesaikan masalah sebelumnya: `fullExport()` membacanya di baris pertama tanpa try/catch, jadi template PAJAK-only tidak bisa dipakai. Sheet BHP, PAJAK, Rekap_Semester I, dan RO semuanya opsional (masing-masing punya try/catch sendiri).
+
+Yang dipasang:
+
+- **Modul baru `lib/pajak-export.js`** — hanya **memanggil** `fullExport()`; `lib/xlsx-ops.js` **tidak diubah sama sekali**. Helper internal yang tadinya gue khawatirkan (dan sempat jadi pertanyaan izin) **tidak jadi dibutuhkan**.
+- **Rute `/api/export-pajak`** (akun sekolah) — klik langsung unduh, **tanpa modal**, sesuai permintaan.
+- **Rute `/api/admin/export-pajak`** + `kind = 'pajak'` di `sendAdminExport` — memakai **alur modal cakupan yang sudah ada** (SCHOOL/KECAMATAN/KABUPATEN) tetapi mengarah ke `PAJAK_ADMIN_TEMPLATE_XLSX`, dan memakai loop perhitungan PAJAK per sekolah dengan offset baris yang sama seperti mode `full`.
+- **Kartu ke-4 "Excel PAJAK"** di tab UNDUH. Ditambahkan **di akhir** grid supaya tiga kartu lama tidak bergeser. Ikonnya memakai ikon Excel yang sudah ada — **belum ada ikon khusus**, mudah diganti.
+
+**Verifikasi offline tanpa memakai kuota unduhan:** `scripts/test-pajak-export.js` **5/5 PASS** — berkas hasil berisi BKU+PAJAK+BHP; nilai override mendarat di sel yang tepat; kolom formula template (X..AB) **tidak** tertimpa; dan offset baris mode admin bekerja (sekolah 1 di baris asli, sekolah 2 tergeser ke baris 512). Suite penuh **38/38 PASS**.
+
+**Temuan: PDF asli yang diupload TIDAK tersimpan permanen — unduhan PDF "utuh" masih TERHALANG.**
+
+Permintaan user: kartu PDF tetap ada, tetapi isinya harus **berkas PDF asli yang diupload akun sekolah**, bukan hasil render ulang. Setelah ditelusuri:
+
+- Supabase hanya menyimpan **`source_filename` + `source_hash`** (`lib/supabase.js`), **bukan berkas PDF-nya**.
+- `pdfReviewStore` (`server.js:100`) adalah **Map di memori** — isinya hilang begitu server di-restart atau sesi berakhir.
+- Fallback `findProjectPdf()` hanya mencari di folder `Contoh File Pdf/` dan `sample/`.
+
+Jadi PDF asli hanya bisa disajikan selama unggahannya masih ada di memori sesi, atau berkasnya kebetulan ada di folder proyek. Untuk membuatnya andal, perlu **penyimpanan PDF permanen** (mis. bucket Supabase Storage) yang diisi saat sinkronisasi — itu scope baru, **belum dikerjakan**.
+
 **Aturan RO dikunci + `test-stage1-ro-aggregate-contract` diselaraskan (2026-09-11).** User mengonfirmasi: kunci aturan yang **berlaku sekarang**. Aturan itu ada di `server.js`:
 
 ```js
@@ -746,6 +776,8 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| 2026-09-11 | **Unduhan Excel PAJAK terpasang & terverifikasi.** Template baru dari user (`template-bku-pajak-bhp.xlsx` sekolah, `template-bku-pajak-bhp-Admin.xlsx` admin) berisi BKU+PAJAK+BHP — hadirnya sheet BKU menyelesaikan syarat `fullExport()`. Modul baru `lib/pajak-export.js` hanya memanggil `fullExport`; `lib/xlsx-ops.js` tidak diubah. Rute `/api/export-pajak` (sekolah, langsung tanpa modal) + `/api/admin/export-pajak` (admin, lewat modal cakupan yang ada). Kartu ke-4 "Excel PAJAK" ditambahkan di akhir grid UNDUH agar tiga kartu lama tidak bergeser. Verifikasi offline `scripts/test-pajak-export.js` 5/5 PASS tanpa memakai kuota | ✅ **DONE** — suite 38/38 |
+| 2026-09-11 | **PDF asli yang diupload TIDAK tersimpan permanen.** Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` (`server.js:100`) adalah Map di memori; fallback `findProjectPdf()` hanya folder `Contoh File Pdf/` + `sample/`. Permintaan "unduhan PDF = berkas asli sekolah" **terhalang** dan butuh penyimpanan PDF permanen (bucket) — scope baru | ⛔ **BLOCKED** |
 | 2026-09-11 | **Aturan RO dikunci sesuai permintaan user + 3 assertion basi di `test-stage1-ro-aggregate-contract` diselaraskan.** Test itu bertentangan dengan dirinya sendiri (3 assertion mengunci "RO agregat", 1 menuntut "RO wajib pilih sekolah"). Dua assertion basi lain terbuka setelahnya: nama sheet `'REKAP TRIWULAN'` (sudah di-rename `c4d73ad`) dan kondisi visibilitas dropdown sekolah. Hasil: **suite 37/37 PASS** | ✅ **DONE — seluruh suite hijau** |
 | 2026-09-11 | **Template PAJAK dari user diperiksa**: `template PAJAK.xlsx` (sekolah, 1 sheet, 1503 baris, identik dengan sheet PAJAK template utama) dan `template PAJAK Admin.xlsx` (admin, 1 sheet, 5000 baris). **Kendala:** `fullExport()` wajib punya sheet BKU, dan helper penulis sel tidak diekspor `lib/xlsx-ops.js` | 🟠 **BLOCKED — menunggu keputusan akses helper** |
 | 2026-09-10 | **Tombol "Unduh PDF" toolbar editor dihapus** (`#btn-pdf`): fungsinya tidak berhubungan dengan tab editor mana pun (di ARKAS pun mengunduh PDF BKU/BHP) dan seluruh unduhan sudah dipusatkan di tab UNDUH. Markup + `bindDownload` + toggle `hidden` dibuang. Rute `/api/export-pdf` tetap karena dikunci dua contract test. Zona beku di-baseline ulang (19 file, 7 region). Suite 36/37, role-audit LULUS | ✅ DONE |

@@ -48,6 +48,7 @@
     "test-source-fund": "node scripts/test-source-fund-contract.js",
     "test-transaction-rows": "node scripts/test-transaction-rows.js",
     "test-regional-cache": "node scripts/test-regional-cache.js",
+    "test-pajak-export": "node scripts/test-pajak-export.js",
     "test-arkas-year-period": "node scripts/test-arkas-year-period-contract.js"
   },
   "dependencies": {

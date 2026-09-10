@@ -2378,6 +2378,9 @@
   bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
   // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.
   bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
+  // Kartu Excel PAJAK: akun sekolah klik langsung mengunduh; akun admin masuk ke
+  // modal cakupan yang sama dengan kartu lain, tetapi jalurnya ke template PAJAK.
+  bindTopDownload('#dl-pajak', '/api/export-pajak', 'PAJAK.xlsx');
   let adminExportOptions = null;
   let adminExportMode = null;
   let adminExportKind = 'full';
@@ -2412,7 +2415,12 @@
   }
   window.updateDownloadProgress = updateDownloadProgress;
   function adminExportKindFromUrl(url) {
-    return String(url || '').includes('export-pdf') ? 'pdf' : String(url || '').includes('export-full') ? 'full' : 'excel';
+    // 'export-pajak' diperiksa lebih dulu; string itu tidak mengandung
+    // 'export-pdf' maupun 'export-full', jadi urutannya aman.
+    return String(url || '').includes('export-pajak') ? 'pajak'
+      : String(url || '').includes('export-pdf') ? 'pdf'
+      : String(url || '').includes('export-full') ? 'full'
+      : 'excel';
   }
   function fillAdminExportSelect(select, items, placeholder, valueFn, labelFn) {
     if (!select) return;
@@ -2437,9 +2445,10 @@
       fillAdminExportSelect($('#admin-export-kabupaten-select'), data.kabupaten || [], 'Tidak ada kabupaten', item => item.id, item => item.nama);
       fillAdminExportSelect($('#admin-export-period-select'), data.periods || [], 'Pilih periode', item => item.id, item => item.nama_periode || ('Semester ' + item.semester + ' ' + item.tahun_anggaran));
       $('#admin-export-period-field')?.classList.toggle('hidden', state.currentUser.role !== 'SUPER_ADMIN');
-      $('#admin-export-status').textContent = 'Pilih cakupan untuk ' + (adminExportKind === 'pdf' ? 'Unduh PDF' : adminExportKind === 'excel' ? 'Unduh Excel' : 'Unduh Template Lengkap') + '. Periode diambil otomatis dari data tersimpan.';
+      $('#admin-export-status').textContent = 'Pilih cakupan untuk ' + (adminExportKind === 'pdf' ? 'Unduh PDF' : adminExportKind === 'excel' ? 'Unduh Excel' : adminExportKind === 'pajak' ? 'Unduh Excel PAJAK' : 'Unduh Template Lengkap') + '. Periode diambil otomatis dari data tersimpan.';
       $('#admin-export-excel')?.classList.toggle('hidden', adminExportKind !== 'excel');
       $('#admin-export-pdf')?.classList.toggle('hidden', adminExportKind !== 'pdf');
+      $('#admin-export-pajak')?.classList.toggle('hidden', adminExportKind !== 'pajak');
       modal.classList.remove('hidden');
     } catch (e) { toast(e.message, true); }
   }
@@ -2498,6 +2507,7 @@
   });
   $('#admin-export-excel')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'excel'); });
   $('#admin-export-pdf')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pdf'); });
+  $('#admin-export-pajak')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pajak'); });
   $('#dl-full').addEventListener('click', async () => {
     if (isAdminScopedExportUser()) {
       adminExportKind = 'full';
