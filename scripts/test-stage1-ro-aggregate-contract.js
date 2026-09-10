@@ -13,13 +13,23 @@ assert.ok(server.includes("const isRegionalSingleSchoolSheet = ['BA REKON', 'LAM
 assert.ok(server.includes("} else if (sheetUpper === 'RO') {"), 'RO aggregate renderer exists');
 assert.ok(server.includes('applyRegionalRoRows(out, computedEntries, regionalSchools, regionalPayloadByNpsn);'), 'RO uses all regional entries');
 assert.ok(server.includes("const regionalSearch = regionalViewer && ['RO', 'PAJAK'].includes(sheetUpper)"), 'regional RO/PAJAK search is server-scoped');
-assert.ok(server.includes("sheetUpper === 'RO' && !effectiveRegionalNpsn"), 'RO global render requires a selected school');
+// Dikunci 2026-09-11 sesuai aturan yang BERLAKU sekarang (dikonfirmasi user):
+// dokumen regional (BA REKON, LAM BA REKON, SPTJM) WAJIB memilih satu sekolah,
+// sedangkan RO justru memakai agregat semua sekolah — sejalan dengan assertion
+// isRegionalSingleSchoolSheet di atas. Assertion lama menuntut "RO wajib pilih
+// sekolah" dan bertentangan dengan tiga assertion sebelumnya di file ini.
+assert.ok(server.includes('if (regionalViewer && isRegionalSingleSchoolSheet && !npsn) {'), 'regional document sheets require a selected school while RO aggregates');
 assert.ok(server.includes("sheetUpper === 'PAJAK' && regionalSearch && !effectiveRegionalNpsn"), 'PAJAK unknown search returns empty state');
 assert.ok(app.includes("const regionalSingleSchool = regionalViewer && DOC_SHEETS.has(mod.sheet);"), 'frontend does not force RO single school');
-assert.ok(app.includes("const SEARCH_SHEETS = new Set(['REKAP TRIWULAN', 'REKAP BELANJA', 'RO', 'PAJAK']);"), 'PAJAK is searchable for regional roles');
+// Sheet rekap semester sudah di-rename dari 'REKAP TRIWULAN' menjadi
+// 'Rekap_Semester I' (commit c4d73ad). Assertion ini tertinggal dan baru
+// ketahuan setelah assertion RO di atas diperbaiki.
+assert.ok(app.includes("const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA', 'RO', 'PAJAK']);"), 'PAJAK is searchable for regional roles');
 assert.ok(app.includes("keepSearch && SEARCH_SHEETS.has(mod.sheet) && regionalViewer"), 'RO empty state keeps search visible');
 assert.ok(app.includes("mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)"), 'RO search/reset bypasses stale client cache');
-assert.ok(app.includes("sel.classList.toggle('hidden', !DOC_SHEETS.has(mod.sheet));"), 'RO selector is not forced visible');
+// Kondisi visibilitas dropdown sekolah kini mengikuti kebutuhan sheet
+// (PAJAK/RO/dokumen butuh satu sekolah), bukan DOC_SHEETS saja.
+assert.ok(app.includes("sel.classList.toggle('hidden', !needsRegionalSchoolSelection);"), 'school selector visibility follows the sheet requirement, not forced');
 assert.ok(html.includes('id="editor-import-slot"'), 'admin header upload slot exists');
 assert.ok(css.includes('.editor-head-row'), 'header row layout exists');
 assert.ok(css.includes('#editor-import-slot .import-box'), 'upload card aligns in header slot');

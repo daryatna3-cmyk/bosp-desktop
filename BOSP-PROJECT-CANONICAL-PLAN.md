@@ -496,6 +496,34 @@ Keputusan user 2026-09-10: **Opsi B**, dengan penyempurnaan — nama sekolah akt
 
 **Bukti hasil unduhan tidak berubah:** `git diff` untuk perubahan ini hanya memuat dua hunk — pembersihan cabang mati di `switchModule` (1420-an) dan blok tahapan progres (2289-2303). Blok payload export dan seluruh logika hasil unduhan **tidak muncul di diff**, artinya byte-identik. Pemeriksaan region juga lulus untuk kedua wilayah tersebut.
 
+**Aturan RO dikunci + `test-stage1-ro-aggregate-contract` diselaraskan (2026-09-11).** User mengonfirmasi: kunci aturan yang **berlaku sekarang**. Aturan itu ada di `server.js`:
+
+```js
+const isRegionalSingleSchoolSheet = ['BA REKON', 'LAM BA REKON', 'SPTJM'].includes(sheetUpper);
+// Dokumen regional harus memilih satu sekolah; RO memakai agregat semua sekolah.
+if (regionalViewer && isRegionalSingleSchoolSheet && !npsn) { ... }
+```
+
+Jadi **BA REKON / LAM BA REKON / SPTJM wajib memilih satu sekolah, RO justru agregat** — kebalikan dari yang dituntut test lama. Test itu ternyata **bertentangan dengan dirinya sendiri**: tiga assertion di atasnya sudah mengunci "RO agregat", sementara satu assertion menuntut "RO wajib pilih sekolah".
+
+Setelah assertion itu diperbaiki, **dua assertion basi lain ikut terbuka** (sebelumnya ketutupan karena test berhenti di kegagalan pertama) — keduanya akibat perubahan kode yang sah, bukan regresi:
+
+| Assertion basi | Sebab |
+|---|---|
+| Menuntut `'REKAP TRIWULAN'` di `SEARCH_SHEETS` | Sheet di-rename menjadi `'Rekap_Semester I'` (commit `c4d73ad`) |
+| Menuntut dropdown sekolah disembunyikan berdasarkan `DOC_SHEETS` | Kondisinya kini `!needsRegionalSchoolSelection` (dropdown mengikuti kebutuhan sheet) |
+
+Hasil: **suite penuh 37 dari 37 PASS** — pertama kali seluruh test hijau.
+
+**Template PAJAK dari user ditemukan & diperiksa (2026-09-11).** Dua berkas baru di `template/`:
+
+| Berkas | Untuk | Isi |
+|---|---|---|
+| `template PAJAK.xlsx` (5.388.470 byte) | Akun sekolah | **Hanya sheet PAJAK**, baris 1..1503, 7.500 formula — **identik** dengan sheet PAJAK template utama, jadi alamat sel hasil mapping tetap cocok |
+| `template PAJAK Admin.xlsx` (5.725.319 byte) | Semua akun admin | **Hanya sheet PAJAK**, baris 1..**5000**, 24.985 formula — versi diperluas untuk banyak sekolah (offset baris) |
+
+**Kendala teknis yang menghambat unduhan PAJAK.** `fullExport()` di `lib/xlsx-ops.js` **wajib** memiliki sheet BKU — baris pertamanya `const bkuPath = await sheetPath(zip, 'BKU');`. Karena template PAJAK hanya berisi sheet PAJAK, jalur `fullExport` **tidak bisa** dipakai. Penulis PAJAK harus dibuat sendiri, dan helper yang dibutuhkan (`sheetPath`, `clearDataRows`, `replaceCellsBatch`, `openZip`, `getStrings`) **tidak diekspor** oleh `lib/xlsx-ops.js` (hanya `viewSheet`, `applyEdits`, `fullExport`, `exportArkas`, `sheets`). **Menunggu keputusan user** (lihat changelog).
+
 **Tombol "Unduh PDF" di toolbar editor DIHAPUS (permintaan user 2026-09-10).** Tombol `#btn-pdf` dihapus dari `index.html` beserta `bindDownload`-nya dan toggle `hidden`-nya. Alasannya: fungsinya tidak berhubungan dengan tab editor mana pun — di ARKAS pun ia mengunduh PDF BKU/BHP — dan seluruh unduhan sudah dipusatkan di tab UNDUH (komentar lama di `app.js:1822`). Rute `/api/export-pdf` **tetap ada** karena masih dikunci dua contract test dan dipakai jalur PDF admin.
 
 **Keputusan user 2026-09-10 atas sisa scope:**
@@ -718,6 +746,8 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| 2026-09-11 | **Aturan RO dikunci sesuai permintaan user + 3 assertion basi di `test-stage1-ro-aggregate-contract` diselaraskan.** Test itu bertentangan dengan dirinya sendiri (3 assertion mengunci "RO agregat", 1 menuntut "RO wajib pilih sekolah"). Dua assertion basi lain terbuka setelahnya: nama sheet `'REKAP TRIWULAN'` (sudah di-rename `c4d73ad`) dan kondisi visibilitas dropdown sekolah. Hasil: **suite 37/37 PASS** | ✅ **DONE — seluruh suite hijau** |
+| 2026-09-11 | **Template PAJAK dari user diperiksa**: `template PAJAK.xlsx` (sekolah, 1 sheet, 1503 baris, identik dengan sheet PAJAK template utama) dan `template PAJAK Admin.xlsx` (admin, 1 sheet, 5000 baris). **Kendala:** `fullExport()` wajib punya sheet BKU, dan helper penulis sel tidak diekspor `lib/xlsx-ops.js` | 🟠 **BLOCKED — menunggu keputusan akses helper** |
 | 2026-09-10 | **Tombol "Unduh PDF" toolbar editor dihapus** (`#btn-pdf`): fungsinya tidak berhubungan dengan tab editor mana pun (di ARKAS pun mengunduh PDF BKU/BHP) dan seluruh unduhan sudah dipusatkan di tab UNDUH. Markup + `bindDownload` + toggle `hidden` dibuang. Rute `/api/export-pdf` tetap karena dikunci dua contract test. Zona beku di-baseline ulang (19 file, 7 region). Suite 36/37, role-audit LULUS | ✅ DONE |
 | 2026-09-10 | **Keputusan user atas sisa scope**: ARKAS & bersih-bersih tools dikerjakan setelah unduhan Excel PAJAK; Tahap E dan Fase 6 pending; PAJAK-lepas-template dan RO **dibatalkan**; Bug C-b dinyatakan user selesai; STEP 9 paling akhir | LOCKED |
 | 2026-09-10 | **Tahapan progres unduhan 1%–100% + zona beku dipersempit + cabang mati dirapikan**: tahapan progres dari lompatan `5,10,20,…95` menjadi **1% demi 1%** dengan jeda `stagedDuration/100` (ekspor penuh 600 ms/langkah), cap 99% dan 100% hanya saat selesai. Region beku `app.js:2104-2321` dipecah jadi 3 wilayah presisi; blok tahapan progres sengaja tidak dibekukan. `git diff` membuktikan payload export dan logika hasil unduhan byte-identik. Cabang mati di `switchModule` dihapus | ✅ DONE — hasil unduhan tidak berubah |
