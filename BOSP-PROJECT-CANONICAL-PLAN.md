@@ -210,6 +210,26 @@ Diperiksa mekanis dengan `node docs/tests/tools/frozen-zone.js --role-audit`.
 - Dokumen scope lama (3 berkas di root) + dokumen scope/performa/pager terbaru (4 berkas) digabung menjadi `docs/SCOPE-GABUNGAN-BOSP.md`.
 - File debug dan artefak sekali pakai di root dibersihkan. Catatan: aturan dokumentasi §9.3 ("jangan menghapus audit yang masih menjadi bukti") tetap dihormati karena isi audit **tidak hilang** — hanya dipindahkan ke dokumen gabungan, dan berkas lamanya masih tersimpan di riwayat Git.
 
+**E. Aturan izin perubahan (LOCKED 2026-09-10)**
+
+| Jenis perubahan | Izin |
+|---|---|
+| Performa (kategori R1) — cache, dedupe request, guard klik | **Gas** — berlaku semua role |
+| Kolom filter / pencarian | **Gas** |
+| Tombol: ubah, tambah, hapus, dan tombol yang berhubungan dengan scope | **Gas** |
+| **Ubah tabel** (struktur, kolom, urutan) | **Konfirmasi dulu** |
+| **Ubah posisi card** | **Konfirmasi dulu** |
+| **Icon** | **Konfirmasi dulu** |
+| **Mapping data ke tampilan** (field mana tampil di kolom mana) | **Konfirmasi dulu** |
+| Apa pun yang lebih berisiko daripada daftar di atas | **Konfirmasi dulu** |
+
+Dua syarat mutlak yang berlaku untuk **semua** perubahan:
+
+1. **Hasil download tidak boleh berubah.**
+2. Perubahan yang berpotensi mengubah tampilan yang sudah beres wajib dikonfirmasi lebih dulu.
+
+Alasan aturan ini: menghindari pengerjaan ulang bagian yang sudah jadi dan beres. Diperiksa mekanis lewat `frozen-zone.js --check` (zona beku) dan `--role-audit` (batas role).
+
 ### Status sprint (arsip — rework STEP 6)
 
 🟡 **IN PROGRESS** — audit 2026-09-03 (`docs/audit/AUDIT-GABUNGAN.md`) menurunkan STEP 6 dari DONE menjadi IN PROGRESS.
@@ -452,7 +472,16 @@ Tidak ada pada STEP 0–8 setelah user acceptance final.
 - **Tahap B — cache & guard client. TERPASANG.** Hasil viewer disimpan per URL dan dipakai ulang saat pindah tab; klik berulang tidak lagi mengirim request identik yang bertumpuk; tab PAJAK/RO/dokumen tidak lagi menembak server dua kali untuk memilih sekolah. Cache dibuang otomatis oleh pembungkus `fetch` setiap ada request yang mengubah data.
 - **Tahap C.2 — hasil engine. TERPASANG.** `computedForEntry` kini dipanggil lewat cache per sekolah + periode + versi file template.
 - **BUKTI PENGUKURAN (2026-09-10, Admin Kecamatan Purwadadi):** request per pindah tab **2 → 1**; `editor-dataset` (jalur BKU/BHP) dingin **3.299 → 1.428 ms (−57%)**, hangat **4.898 → 18–574 ms (−88% s/d −99%)**; tab RO hangat **505–726 ms**; console error 0.
-- **MASIH LAMBAT — `/api/sheet/PAJAK`** tetap 718–3.124 ms (median jauh di atas target). Sisa biaya terbesar adalah pembacaan + parsing file template (`viewSheet`) yang **belum** di-cache — itu item **C.1**, sengaja ditahan karena menyentuh zona beku dan menunggu keputusan user.
+- **MASIH LAMBAT — `/api/sheet/PAJAK`** tetap 718–3.124 ms (median jauh di atas target).
+- **KOREKSI PENTING soal penyebabnya.** Dugaan sebelumnya di blueprint ini — "sisa biaya terbesar adalah pembacaan + parsing file template" — **terbukti salah** setelah diukur (`docs/tests/tools/bench-template.js`, 2026-09-10):
+
+  | Sheet | Parse ulang (median) | Salin/clone (median) | Hemat bila di-cache |
+  |---|---:|---:|---:|
+  | PAJAK (1.502 baris) | 85,7 ms | 37,2 ms | hanya ~48 ms (2,3x) |
+  | BA REKON (26 baris) | 35,6 ms | 0,2 ms | 178x |
+  | RO (285 baris) | 187,5 ms | 2,2 ms | 85x |
+
+  Artinya parsing template hanya **36–188 ms** — terlalu kecil untuk menjelaskan PAJAK yang 718–3.124 ms. Karena itu **item C.1 direkomendasikan DIBATALKAN**: hematnya cuma puluhan milidetik, sementara risikonya menyentuh pembacaan template yang dipakai jalur download. **Penyebab sisa lambat PAJAK belum diketahui dan perlu pengukuran baru** — jangan diklaim sebelum diukur.
 - Batas role §4-C dipatuhi: seluruh perubahan ini kategori **R1** (performa) sehingga boleh berlaku untuk semua role; tidak ada perubahan UI/filter.
 
 ## 🟠 PENDING VERIFICATION
@@ -640,4 +669,6 @@ Next phase
 | `361a090` / 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |
 | 2026-09-10 | **Diagnosa performa perpindahan tab**: pengukuran read-only per tab (BKU 9.053 ms · BHP 9.041 ms · BA REKON 8.047 ms · RO 4.760 ms · REKAP SEMESTER 241 ms). Terbukti hambatan ada di **server**, bukan render. Rencana eksekusi 5 tahap disusun | ⏳ NOT STARTED pada kode — diagnosa DONE |
 | 2026-09-10 | **Aturan batas role & zona beku dikunci**: R1 (performa) berlaku semua role, R2 (UI/filter) hanya admin; zona beku 19 file + 5 region kritis. Diperiksa mekanis lewat `frozen-zone.js --role-audit` dan `--check` | LOCKED |
+| 2026-09-10 | **Aturan izin perubahan dikunci** (§4-E): performa, kolom filter, dan tombol (ubah/tambah/hapus/terkait scope) → boleh langsung; ubah tabel, posisi card, icon, dan mapping data ke tampilan → wajib konfirmasi dulu | LOCKED |
+| 2026-09-10 | **Item C.1 (cache pembacaan template) diukur lalu direkomendasikan DIBATALKAN.** Benchmark `docs/tests/tools/bench-template.js`: parse PAJAK 85,7 ms · BA REKON 35,6 ms · RO 187,5 ms; salin hasil parse 0,2–37,2 ms. Dugaan lama di blueprint ("sisa biaya terbesar = parsing template") **terbukti salah** dan sudah dikoreksi. Penyebab sisa lambat PAJAK belum diketahui | KOREKSI — C.1 dibatalkan |
 | 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |

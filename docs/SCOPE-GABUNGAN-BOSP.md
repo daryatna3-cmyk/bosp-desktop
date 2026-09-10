@@ -20,7 +20,7 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | Performa **Tahap A** — cache server | **TERPASANG** | `lib/regional-cache.js` + 12 titik invalidasi |
 | Performa **Tahap B** — cache & guard client | **TERPASANG** | Request per pindah tab 2 → 1 |
 | Performa **Tahap C.2** — cache hasil engine | **TERPASANG** | Kunci: sekolah + periode + versi file template |
-| Performa **Tahap C.1** — cache pembacaan template | **BELUM** | Sisa biaya terbesar; menyentuh zona beku → menunggu keputusan |
+| Performa **Tahap C.1** — cache pembacaan template | **DIREKOMENDASIKAN DIBATALKAN** | Sudah diukur (`docs/tests/tools/bench-template.js`): parse template hanya 36–188 ms sedangkan salin hasil parse 0,2–37 ms → hemat cuma puluhan milidetik, sementara risikonya menyentuh pembacaan template yang dipakai jalur download. Tidak sepadan. |
 | Performa **Tahap D** — Bug B | **BELUM** | Menunggu keputusan |
 | Performa **Tahap E** — Tier 3 render | **BELUM** | Menunggu keputusan |
 
