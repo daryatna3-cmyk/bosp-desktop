@@ -1,0 +1,419 @@
+{
+  "navs": [
+    {
+      "cls": "forgot-link",
+      "h": 0,
+      "tag": "A",
+      "text": "Lupa email akun sekolah?",
+      "w": 0
+    },
+    {
+      "cls": "login-submit",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Masuk",
+      "w": 0
+    },
+    {
+      "cls": "btn-google",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Login dengan Google",
+      "w": 0
+    },
+    {
+      "cls": "link-btn",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Hubungi administrator",
+      "w": 0
+    },
+    {
+      "cls": "btn-blue-action",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Cek Data",
+      "w": 0
+    },
+    {
+      "cls": "btn-danger-action",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Batal",
+      "w": 0
+    },
+    {
+      "cls": "btn-save-action",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Simpan",
+      "w": 0
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "ARKAS",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "BKU",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "PAJAK",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "REKAP SEMESTER",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "RO",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "REKAP BELANJA",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "BA REKON",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "LAM BA REKON",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "SPTJM",
+      "w": 252
+    },
+    {
+      "cls": "nav-item active",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "BHP",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "UNDUH",
+      "w": 252
+    },
+    {
+      "cls": "nav-item",
+      "h": 39,
+      "tag": "BUTTON",
+      "text": "RESET EMAIL",
+      "w": 252
+    },
+    {
+      "cls": "nav-item hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "PENGATURAN",
+      "w": 0
+    },
+    {
+      "cls": "icon-btn",
+      "h": 44,
+      "tag": "BUTTON",
+      "text": "0",
+      "w": 44
+    },
+    {
+      "cls": "admin-period-button",
+      "h": 40,
+      "tag": "BUTTON",
+      "text": "Semester I 2026",
+      "w": 158
+    },
+    {
+      "cls": "validation-menu-item",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Verified",
+      "w": 0
+    },
+    {
+      "cls": "validation-menu-item",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Locked",
+      "w": 0
+    },
+    {
+      "cls": "avatar-wrap",
+      "h": 46,
+      "tag": "BUTTON",
+      "text": "AD",
+      "w": 61
+    },
+    {
+      "cls": "account-menu-item account-upgrade",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Upgrade to Pro",
+      "w": 0
+    },
+    {
+      "cls": "account-menu-item",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Pengaturan Akun",
+      "w": 0
+    },
+    {
+      "cls": "account-menu-item account-theme-toggle",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Tema",
+      "w": 0
+    },
+    {
+      "cls": "theme-menu-item active",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Terang",
+      "w": 0
+    },
+    {
+      "cls": "theme-menu-item",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Gelap",
+      "w": 0
+    },
+    {
+      "cls": "theme-menu-item",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Sistem",
+      "w": 0
+    },
+    {
+      "cls": "account-menu-item account-logout",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Keluar",
+      "w": 0
+    },
+    {
+      "cls": "notification-close",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "×",
+      "w": 0
+    },
+    {
+      "cls": "btn-primary period-save-button",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "▣ Simpan periode",
+      "w": 0
+    },
+    {
+      "cls": "period-calendar-picker",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "September 2026⌄",
+      "w": 0
+    },
+    {
+      "cls": "",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "↑",
+      "w": 0
+    },
+    {
+      "cls": "",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "↓",
+      "w": 0
+    },
+    {
+      "cls": "btn-green hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Excel",
+      "w": 0
+    },
+    {
+      "cls": "btn-blue hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "PDF",
+      "w": 0
+    },
+    {
+      "cls": "btn-ghost",
+      "h": 30,
+      "tag": "BUTTON",
+      "text": "Pilih PDF",
+      "w": 85
+    },
+    {
+      "cls": "btn-outline",
+      "h": 32,
+      "tag": "BUTTON",
+      "text": "Tambah Baris",
+      "w": 132
+    },
+    {
+      "cls": "btn-green hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Unduh Excel",
+      "w": 0
+    },
+    {
+      "cls": "btn-blue hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Unduh PDF",
+      "w": 0
+    },
+    {
+      "cls": "page-btn active",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "1",
+      "w": 28
+    },
+    {
+      "cls": "page-btn",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "2",
+      "w": 28
+    },
+    {
+      "cls": "page-btn",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "3",
+      "w": 28
+    },
+    {
+      "cls": "page-btn",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "4",
+      "w": 28
+    },
+    {
+      "cls": "page-btn",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "5",
+      "w": 28
+    },
+    {
+      "cls": "page-btn",
+      "h": 28,
+      "tag": "BUTTON",
+      "text": "6",
+      "w": 28
+    },
+    {
+      "cls": "btn-outline hidden",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Tampilan Cetak",
+      "w": 0
+    },
+    {
+      "cls": "btn-green",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Muat ulang",
+      "w": 0
+    },
+    {
+      "cls": "account-green-button",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Ganti Password",
+      "w": 0
+    },
+    {
+      "cls": "account-google-button",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "GHubungkan Google",
+      "w": 0
+    },
+    {
+      "cls": "tab active",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "KODE REKENING",
+      "w": 0
+    },
+    {
+      "cls": "tab",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "DAFTAR SEKOLAH",
+      "w": 0
+    },
+    {
+      "cls": "link-add",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Tambah Kode",
+      "w": 0
+    },
+    {
+      "cls": "btn-green",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Simpan Perubahan",
+      "w": 0
+    },
+    {
+      "cls": "btn-green",
+      "h": 0,
+      "tag": "BUTTON",
+      "text": "Unduh Template Lengkap",
+      "w": 0
+    }
+  ],
+  "navsCount": 58,
+  "now": "2026-09-10T07:38:26.161Z",
+  "tz": "Asia/Jakarta",
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/152.0.0.0 Safari/537.36",
+  "viewport": {
+    "dpr": 1,
+    "h": 889,
+    "w": 1920
+  }
+}

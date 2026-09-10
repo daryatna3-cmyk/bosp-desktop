@@ -1,0 +1,84 @@
+[
+  {
+    "clicks": 1,
+    "head": "BUKU KAS UMUM (BKU) Periode Januari s/d Juni 2026 Belum ada file PDF Unggah file PDF BKU Pilih PDF SD NEGERI CIDANGDEURNPSN: 20232668 Kec. PurwadadiKa",
+    "heading": "BUKU KAS UMUM (BKU)",
+    "ms": 6778.2,
+    "panel": "panel-editor",
+    "peNodes": 5839,
+    "res": [
+      "admin/region/editor-dataset [npsn=20232668] 6023.2ms srv5989.4 266695B"
+    ],
+    "rows": 384,
+    "tab": "BKU",
+    "thead": "NO|NPSN|TANGGAL|KODE KEGIATAN|KODE REKENING|NOMOR BUKTI|URAIAN|PENERIMAAN|PENGELUARAN|SALDO|AKSI",
+    "vwNodes": 630
+  },
+  {
+    "clicks": 2,
+    "head": "BUKU KAS UMUM (BKU) Periode Januari s/d Juni 2026 Belum ada file PDF Unggah file PDF BKU Pilih PDF SD NEGERI CIDANGDEURNPSN: 20232668 Kec. PurwadadiKa",
+    "heading": "BUKU KAS UMUM (BKU)",
+    "ms": null,
+    "panel": "panel-editor",
+    "peNodes": 5839,
+    "res": [
+      "admin/region/editor-dataset [npsn=20232668] 18459.1ms srv18452.3 266695B"
+    ],
+    "rows": 384,
+    "tab": "BHP",
+    "thead": "NO|NPSN|TANGGAL|KODE KEGIATAN|KODE REKENING|NOMOR BUKTI|URAIAN|PENERIMAAN|PENGELUARAN|SALDO|AKSI",
+    "vwNodes": 630
+  },
+  {
+    "clicks": 1,
+    "head": "PAJAK Pilih sekolah yang sudah sinkron...SD NEGERI CIDANGDEUR (20232668)SD NEGERI EKABAKTI (20232762)SD NEGERI KALIMEKAR (20232848)SD NEGERI KORANJI (",
+    "heading": "PAJAK",
+    "ms": 264.4,
+    "panel": "panel-view",
+    "peNodes": 5839,
+    "res": [],
+    "rows": 38,
+    "tab": "PAJAK",
+    "thead": "NO|NPSN|Kec|Nama Sekolah|PENDAPATAN|BELANJA|SALDO|PENDAPATAN|BELANJA|SALDO",
+    "vwNodes": 630
+  },
+  {
+    "clicks": 1,
+    "head": "REKAP SEMESTER Pilih sekolah yang sudah sinkron...SD NEGERI CIDANGDEUR (20232668)SD NEGERI EKABAKTI (20232762)SD NEGERI KALIMEKAR ",
+    "heading": "REKAP SEMESTER",
+    "ms": 428.1,
+    "panel": "panel-view",
+    "peNodes": 5839,
+    "res": [],
+    "rows": 345,
+    "tab": "REKAP SEMESTER",
+    "thead": "NPSN|NAMA SEKOLAH|TANGGAL|KODE KEGIATAN|KODE REKENING|NOMOR BUKTI|URAIAN/BELANJA|Jumlah Belanja|Pajak BOS yang s|Pajak BOS yang s|Sisa Pajak TA 20",
+    "vwNodes": 9982
+  },
+  {
+    "clicks": 1,
+    "head": "RO Pilih sekolah yang sudah sinkron...SD NEGERI CIDANGDEUR (20232668)SD NEGERI EKABAKTI (20232762)SD NEGERI KALIMEKAR (20232848)SD",
+    "heading": "RO",
+    "ms": 443.1,
+    "panel": "panel-view",
+    "peNodes": 5839,
+    "res": [],
+    "rows": 345,
+    "tab": "RO",
+    "thead": "NPSN|NAMA SEKOLAH|TANGGAL|KODE KEGIATAN|KODE REKENING|NOMOR BUKTI|URAIAN/BELANJA|Jumlah Belanja|Pajak BOS yang s|Pajak BOS yang s|Sisa Pajak TA 20",
+    "vwNodes": 9982
+  },
+  {
+    "clicks": 1,
+    "head": "REKAP BELANJA Pilih sekolah yang sudah sinkron...SD NEGERI CIDANGDEUR (20232668)SD NEGERI EKABAKTI (20232762)SD NEGERI KALIMEKAR (",
+    "heading": "REKAP BELANJA",
+    "ms": 493.4,
+    "panel": "panel-view",
+    "peNodes": 5839,
+    "res": [],
+    "rows": 345,
+    "tab": "REKAP BELANJA",
+    "thead": "NPSN|NAMA SEKOLAH|TANGGAL|KODE KEGIATAN|KODE REKENING|NOMOR BUKTI|URAIAN/BELANJA|Jumlah Belanja|Pajak BOS yang s|Pajak BOS yang s|Sisa Pajak TA 20",
+    "vwNodes": 9982
+  }
+]

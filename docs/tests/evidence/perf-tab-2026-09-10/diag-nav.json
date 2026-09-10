@@ -1,0 +1,57 @@
+{
+  "ARKAS": {
+    "activeNav": "ARKAS",
+    "heading": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)",
+    "peText": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS) Periode Januari s/d Desember 2026 ADMIN KECAMATAN NPSN: - Kec. Purwadadi K",
+    "peVisible": true,
+    "vwTables": [
+      285
+    ],
+    "vwText": null,
+    "vwVisible": false
+  },
+  "BHP": {
+    "activeNav": "BHP",
+    "heading": "BARANG HABIS PAKAI (BHP)",
+    "peText": "BARANG HABIS PAKAI (BHP) Kertas Kerja 2026 Semester I Belum ada file PDF Unggah file PDF BHP Pilih PDF Data BHP 243 bari",
+    "peVisible": true,
+    "vwTables": [
+      285
+    ],
+    "vwText": null,
+    "vwVisible": false
+  },
+  "REKAP BELANJA": {
+    "activeNav": "REKAP BELANJA",
+    "heading": "REKAP BELANJA",
+    "peText": null,
+    "peVisible": false,
+    "vwTables": [
+      38
+    ],
+    "vwText": "NO NPSN Kec Nama Sekolah PENDAPATAN BELANJA SALDO PENDAPATAN BELANJA SALDO SALUR Saldo Awal Bel. Barjas Belanja Modal Peralatan & Mesin Belanja Modal Aset Tetap",
+    "vwVisible": true
+  },
+  "RO": {
+    "activeNav": "RO",
+    "heading": "RO",
+    "peText": null,
+    "peVisible": false,
+    "vwTables": [
+      285
+    ],
+    "vwText": "RINCIAN OBJEK BELANJA (RO) NPSN KDJNS KODE REKENING RINCIAN OBJEK BLOK BELANJA JML NMSKL KECAMATAN 20232668 4.1.4 4.2.01.01.04.001 Pendapatan Dana BOS Tahun Ber",
+    "vwVisible": true
+  },
+  "_start": {
+    "activeNav": "REKAP BELANJA",
+    "heading": "REKAP BELANJA",
+    "peText": null,
+    "peVisible": false,
+    "vwTables": [
+      38
+    ],
+    "vwText": "NO NPSN Kec Nama Sekolah PENDAPATAN BELANJA SALDO PENDAPATAN BELANJA SALDO SALUR Saldo Awal Bel. Barjas Belanja Modal Peralatan & Mesin Belanja Modal Aset Tetap",
+    "vwVisible": true
+  }
+}

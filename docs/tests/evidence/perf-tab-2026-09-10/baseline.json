@@ -1,0 +1,32 @@
+{
+  "errs": [],
+  "nav": [
+    "ARKAS",
+    "BKU",
+    "PAJAK",
+    "REKAP SEMESTER",
+    "RO",
+    "REKAP BELANJA",
+    "BA REKON",
+    "LAM BA REKON",
+    "SPTJM",
+    "BHP",
+    "UNDUH",
+    "RESET EMAIL",
+    "PENGATURAN"
+  ],
+  "snap": {
+    "activeNav": null,
+    "badge": null,
+    "domNodes": 41,
+    "heading": "PENGATURAN AKUN",
+    "label": "base",
+    "modal": null,
+    "panelEditorNodes": 75,
+    "panelId": "panel-admin-account",
+    "rows": 0,
+    "selects": 0,
+    "sig": "none",
+    "viewWrapNodes": 0
+  }
+}

@@ -1,0 +1,113 @@
+[
+  {
+    "badge": "383 baris",
+    "contentChanged": true,
+    "domNodes": 5839,
+    "domNodesPanelEditor": 5839,
+    "domNodesViewWrap": 0,
+    "elapsedMs": 4252.4,
+    "firstContentChangeMs": 4053.1,
+    "heading": "BUKU KAS UMUM (BKU)",
+    "maxRows": 384,
+    "modal": null,
+    "panelId": "panel-editor",
+    "resources": [
+      {
+        "decoded": 266695,
+        "duration": 3353.6,
+        "encoded": 266695,
+        "initiator": "fetch",
+        "q": "npsn=20232668",
+        "server": 3346.8,
+        "start": 22094.7,
+        "transfer": 300,
+        "url": "http://localhost:3000/api/admin/region/editor-dataset"
+      }
+    ],
+    "rowsAtEnd": 384,
+    "selects": 0,
+    "sig": "384::1|20232668|2026-01-01::383|20232668",
+    "status": "ok",
+    "tab": "BKU"
+  },
+  {
+    "badge": "383 baris",
+    "contentChanged": false,
+    "domNodes": 5839,
+    "domNodesPanelEditor": 5839,
+    "domNodesViewWrap": 0,
+    "elapsedMs": 2066.8,
+    "firstContentChangeMs": null,
+    "heading": "BUKU KAS UMUM (BKU)",
+    "maxRows": 384,
+    "modal": null,
+    "panelId": "panel-editor",
+    "resources": [],
+    "rowsAtEnd": 384,
+    "selects": 0,
+    "sig": "384::1|20232668|2026-01-01::383|20232668",
+    "status": "ok",
+    "tab": "BHP"
+  },
+  {
+    "badge": null,
+    "contentChanged": true,
+    "domNodes": 10013,
+    "domNodesPanelEditor": 5839,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 6220,
+    "firstContentChangeMs": 6028.7,
+    "heading": "PAJAK",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [
+      {
+        "decoded": 266695,
+        "duration": 2774.8,
+        "encoded": 266695,
+        "initiator": "fetch",
+        "q": "npsn=20232668",
+        "server": 2771.9,
+        "start": 26350.5,
+        "transfer": 300,
+        "url": "http://localhost:3000/api/admin/region/editor-dataset"
+      },
+      {
+        "decoded": 582427,
+        "duration": 4829.8,
+        "encoded": 582427,
+        "initiator": "fetch",
+        "q": "max=200&npsn=20232668",
+        "server": 4821.1,
+        "start": 28420.3,
+        "transfer": 300,
+        "url": "http://localhost:3000/api/sheet/PAJAK"
+      }
+    ],
+    "rowsAtEnd": 345,
+    "selects": 1,
+    "sig": "345::Nilai PPN|Nilai PPh 21|Nilai PPh 22::20233250|SD NEGERI SIDAMEKA",
+    "status": "ok",
+    "tab": "PAJAK"
+  },
+  {
+    "badge": null,
+    "contentChanged": false,
+    "domNodes": 10013,
+    "domNodesPanelEditor": 5839,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 2046.5,
+    "firstContentChangeMs": null,
+    "heading": "REKAP SEMESTER",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [],
+    "rowsAtEnd": 345,
+    "selects": 1,
+    "sig": "345::Nilai PPN|Nilai PPh 21|Nilai PPh 22::20233250|SD NEGERI SIDAMEKA",
+    "status": "ok",
+    "tab": "REKAP SEMESTER"
+  }
+]

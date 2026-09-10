@@ -1,0 +1,186 @@
+[
+  {
+    "badge": "825 baris",
+    "domNodes": 10825,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 1600.5,
+    "fp": {
+      "cells": [
+        "1",
+        "20232668",
+        "1.1.12.01.0"
+      ],
+      "head": [
+        "NO",
+        "NPSN",
+        "KdJns",
+        "Tanggal"
+      ],
+      "rows": 826
+    },
+    "heading": "BARANG HABIS PAKAI (BHP)",
+    "maxRows": 826,
+    "modal": null,
+    "panelId": "panel-editor",
+    "resources": [],
+    "rowsAtEnd": 826,
+    "status": "ok",
+    "tab": "BKU",
+    "wasAlreadyActive": false
+  },
+  {
+    "badge": "825 baris",
+    "domNodes": 10825,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 1060.3,
+    "fp": {
+      "cells": [
+        "1",
+        "20232668",
+        "1.1.12.01.0"
+      ],
+      "head": [
+        "NO",
+        "NPSN",
+        "KdJns",
+        "Tanggal"
+      ],
+      "rows": 826
+    },
+    "heading": "BARANG HABIS PAKAI (BHP)",
+    "maxRows": 826,
+    "modal": null,
+    "panelId": "panel-editor",
+    "resources": [
+      {
+        "decoded": 266695,
+        "duration": 2311.7,
+        "encoded": 266695,
+        "initiator": "fetch",
+        "q": "npsn=20232668",
+        "server": 2303.1,
+        "start": 2613890.6,
+        "transfer": 300,
+        "url": "http://localhost:3000/api/admin/region/editor-dataset"
+      }
+    ],
+    "rowsAtEnd": 826,
+    "status": "ok",
+    "tab": "BHP",
+    "wasAlreadyActive": false
+  },
+  {
+    "badge": "825 baris",
+    "domNodes": 10013,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 1420.2,
+    "fp": {
+      "cells": [
+        "Nilai PPN",
+        "Nilai PPh 21",
+        "Nilai PPh 22"
+      ],
+      "head": [],
+      "rows": 345
+    },
+    "heading": "PAJAK",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [],
+    "rowsAtEnd": 345,
+    "status": "ok",
+    "tab": "PAJAK",
+    "wasAlreadyActive": false
+  },
+  {
+    "badge": "825 baris",
+    "domNodes": 10013,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 686.6,
+    "fp": {
+      "cells": [
+        "Nilai PPN",
+        "Nilai PPh 21",
+        "Nilai PPh 22"
+      ],
+      "head": [],
+      "rows": 345
+    },
+    "heading": "REKAP SEMESTER",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [
+      {
+        "decoded": 266695,
+        "duration": 2924.1,
+        "encoded": 266695,
+        "initiator": "fetch",
+        "q": "npsn=20232668",
+        "server": 2221.5,
+        "start": 2615499.9,
+        "transfer": 300,
+        "url": "http://localhost:3000/api/admin/region/editor-dataset"
+      }
+    ],
+    "rowsAtEnd": 345,
+    "status": "ok",
+    "tab": "REKAP SEMESTER",
+    "wasAlreadyActive": false
+  },
+  {
+    "badge": "825 baris",
+    "domNodes": 10013,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 669.4,
+    "fp": {
+      "cells": [
+        "Nilai PPN",
+        "Nilai PPh 21",
+        "Nilai PPh 22"
+      ],
+      "head": [],
+      "rows": 345
+    },
+    "heading": "RO",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [],
+    "rowsAtEnd": 345,
+    "status": "ok",
+    "tab": "RO",
+    "wasAlreadyActive": false
+  },
+  {
+    "badge": "825 baris",
+    "domNodes": 10013,
+    "domNodesPanelEditor": 10825,
+    "domNodesViewWrap": 9982,
+    "elapsedMs": 537.3,
+    "fp": {
+      "cells": [
+        "Nilai PPN",
+        "Nilai PPh 21",
+        "Nilai PPh 22"
+      ],
+      "head": [],
+      "rows": 345
+    },
+    "heading": "REKAP BELANJA",
+    "maxRows": 345,
+    "modal": null,
+    "panelId": "panel-view",
+    "resources": [],
+    "rowsAtEnd": 345,
+    "status": "ok",
+    "tab": "REKAP BELANJA",
+    "wasAlreadyActive": false
+  }
+]

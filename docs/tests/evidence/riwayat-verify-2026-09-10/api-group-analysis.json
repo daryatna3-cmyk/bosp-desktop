@@ -1,0 +1,1329 @@
+{
+  "datasets": [
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "kode_rekening": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        },
+        "uraian": {
+          "keyPresent": 90,
+          "nonEmpty": 90
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI KALIMEKAR",
+      "npsn": "20232848",
+      "rows": 90,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 294,
+          "nonEmpty": 220
+        },
+        "kode_rekening": {
+          "keyPresent": 294,
+          "nonEmpty": 223
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 294,
+          "nonEmpty": 221
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 294,
+          "nonEmpty": 294
+        },
+        "pengeluaran": {
+          "keyPresent": 294,
+          "nonEmpty": 294
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 294,
+          "nonEmpty": 294
+        },
+        "tanggal": {
+          "keyPresent": 294,
+          "nonEmpty": 294
+        },
+        "uraian": {
+          "keyPresent": 294,
+          "nonEmpty": 294
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI KALIMEKAR",
+      "npsn": "20232848",
+      "rows": 294,
+      "type": "BKU"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "kode_rekening": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        },
+        "uraian": {
+          "keyPresent": 70,
+          "nonEmpty": 70
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI EKABAKTI",
+      "npsn": "20232762",
+      "rows": 70,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 260,
+          "nonEmpty": 206
+        },
+        "kode_rekening": {
+          "keyPresent": 260,
+          "nonEmpty": 209
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 260,
+          "nonEmpty": 207
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 260,
+          "nonEmpty": 260
+        },
+        "pengeluaran": {
+          "keyPresent": 260,
+          "nonEmpty": 260
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 260,
+          "nonEmpty": 260
+        },
+        "tanggal": {
+          "keyPresent": 260,
+          "nonEmpty": 260
+        },
+        "uraian": {
+          "keyPresent": 260,
+          "nonEmpty": 260
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI EKABAKTI",
+      "npsn": "20232762",
+      "rows": 260,
+      "type": "BKU"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "kode_rekening": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        },
+        "uraian": {
+          "keyPresent": 243,
+          "nonEmpty": 243
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI CIDANGDEUR",
+      "npsn": "20232668",
+      "rows": 243,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 383,
+          "nonEmpty": 303
+        },
+        "kode_rekening": {
+          "keyPresent": 383,
+          "nonEmpty": 306
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 383,
+          "nonEmpty": 304
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 383,
+          "nonEmpty": 383
+        },
+        "pengeluaran": {
+          "keyPresent": 383,
+          "nonEmpty": 383
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 383,
+          "nonEmpty": 383
+        },
+        "tanggal": {
+          "keyPresent": 383,
+          "nonEmpty": 383
+        },
+        "uraian": {
+          "keyPresent": 383,
+          "nonEmpty": 383
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI CIDANGDEUR",
+      "npsn": "20232668",
+      "rows": 383,
+      "type": "BKU"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "kode_rekening": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        },
+        "uraian": {
+          "keyPresent": 75,
+          "nonEmpty": 75
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI PAGON",
+      "npsn": "20233069",
+      "rows": 75,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 252,
+          "nonEmpty": 193
+        },
+        "kode_rekening": {
+          "keyPresent": 252,
+          "nonEmpty": 196
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 252,
+          "nonEmpty": 194
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 252,
+          "nonEmpty": 252
+        },
+        "pengeluaran": {
+          "keyPresent": 252,
+          "nonEmpty": 252
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 252,
+          "nonEmpty": 252
+        },
+        "tanggal": {
+          "keyPresent": 252,
+          "nonEmpty": 252
+        },
+        "uraian": {
+          "keyPresent": 252,
+          "nonEmpty": 252
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI PAGON",
+      "npsn": "20233069",
+      "rows": 252,
+      "type": "BKU"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "kode_rekening": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        },
+        "uraian": {
+          "keyPresent": 211,
+          "nonEmpty": 211
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI KORANJI",
+      "npsn": "20232932",
+      "rows": 211,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 544,
+          "nonEmpty": 428
+        },
+        "kode_rekening": {
+          "keyPresent": 544,
+          "nonEmpty": 431
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 544,
+          "nonEmpty": 429
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 544,
+          "nonEmpty": 544
+        },
+        "pengeluaran": {
+          "keyPresent": 544,
+          "nonEmpty": 544
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 544,
+          "nonEmpty": 544
+        },
+        "tanggal": {
+          "keyPresent": 544,
+          "nonEmpty": 544
+        },
+        "uraian": {
+          "keyPresent": 544,
+          "nonEmpty": 544
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI KORANJI",
+      "npsn": "20232932",
+      "rows": 544,
+      "type": "BKU"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "kode_rekening": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "pengeluaran": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "saldo": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "tanggal": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        },
+        "uraian": {
+          "keyPresent": 136,
+          "nonEmpty": 136
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_kegiatan",
+        "kode_rekening",
+        "nomor_bukti",
+        "id_barang",
+        "uraian",
+        "jumlah",
+        "harga_satuan",
+        "realisasi",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id"
+      ],
+      "nama": "SD NEGERI SIDAMEKAR",
+      "npsn": "20233250",
+      "rows": 136,
+      "type": "BHP"
+    },
+    {
+      "filled": {
+        "hargaSatuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "harga_satuan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "idBarang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "id_barang": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kd_jns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kdjns": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeKegiatan": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kodeRekening": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "kode_kegiatan": {
+          "keyPresent": 436,
+          "nonEmpty": 330
+        },
+        "kode_rekening": {
+          "keyPresent": 436,
+          "nonEmpty": 333
+        },
+        "nomorBukti": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "nomor_bukti": {
+          "keyPresent": 436,
+          "nonEmpty": 331
+        },
+        "npsn": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "penerimaan": {
+          "keyPresent": 436,
+          "nonEmpty": 436
+        },
+        "pengeluaran": {
+          "keyPresent": 436,
+          "nonEmpty": 436
+        },
+        "qty": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "realisasi": {
+          "keyPresent": 0,
+          "nonEmpty": 0
+        },
+        "saldo": {
+          "keyPresent": 436,
+          "nonEmpty": 436
+        },
+        "tanggal": {
+          "keyPresent": 436,
+          "nonEmpty": 436
+        },
+        "uraian": {
+          "keyPresent": 436,
+          "nonEmpty": 436
+        }
+      },
+      "keysOfRow0": [
+        "id",
+        "school_id",
+        "periode",
+        "tanggal",
+        "kode_rekening",
+        "uraian",
+        "penerimaan",
+        "pengeluaran",
+        "saldo",
+        "source_filename",
+        "source_row",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at",
+        "periode_id",
+        "dataset_id",
+        "kode_kegiatan",
+        "nomor_bukti"
+      ],
+      "nama": "SD NEGERI SIDAMEKAR",
+      "npsn": "20233250",
+      "rows": 436,
+      "type": "BKU"
+    }
+  ],
+  "http": 200,
+  "totals": {
+    "bhpLen": 825,
+    "bhpType": "object",
+    "bkuLen": 2169,
+    "bkuType": "object",
+    "datasets": 12,
+    "schoolIds": 6,
+    "scopeSchoolCount": 35,
+    "syncedSchoolCount": 6
+  }
+}
