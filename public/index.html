@@ -450,7 +450,7 @@
             <label class="admin-export-field hidden" id="admin-export-kabupaten-field">Kabupaten<select id="admin-export-kabupaten-select"></select></label>
             <label class="admin-export-field hidden" id="admin-export-period-field">Periode<select id="admin-export-period-select"></select></label>
             <div id="admin-export-modes" class="admin-export-modes"></div>
-            <div id="admin-export-actions" class="admin-export-actions hidden"><button id="admin-export-excel" type="button" class="btn-green hidden">Excel</button><button id="admin-export-pdf" type="button" class="btn-blue hidden">PDF</button><button id="admin-export-pajak" type="button" class="btn-green hidden">Excel PAJAK</button></div>
+            <div id="admin-export-actions" class="admin-export-actions hidden"><button id="admin-export-excel" type="button" class="btn-green hidden">Excel</button><button id="admin-export-pdf" type="button" class="btn-blue hidden">PDF</button></div>
             <div id="admin-download-progress" class="admin-download-progress hidden" role="status" aria-live="polite"><div class="admin-download-progress-head"><span>Progres unduh</span><strong id="admin-download-progress-label"></strong></div><div class="admin-download-progress-track"><div id="admin-download-progress-bar" class="admin-download-progress-bar"></div></div></div>
             <p id="admin-export-status" class="admin-export-status" role="status"></p>
           </div>
@@ -668,8 +668,8 @@
         <div class="download-grid">
           <div class="sum-card dl-card">
             <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel" /></div>
-            <div class="sum-label">Excel BKU &amp; BHP</div>
-            <p class="dl-desc">Data BKU/BHP sesuai format template (ringkas, cepat)</p>
+            <div class="sum-label">Excel BKU, PAJAK &amp; BHP</div>
+            <p class="dl-desc">Data BKU, PAJAK, dan BHP sesuai format template (ringkas, cepat)</p>
             <button class="btn-green" id="dl-excel">Unduh Excel</button>
           </div>
           <div class="sum-card dl-card">
@@ -683,14 +683,6 @@
             <div class="sum-label">Template Lengkap (Semua Sheet)</div>
             <p class="dl-desc">Seluruh sheet + formula utuh, diisi data BKU/BHP &amp; pengaturan admin</p>
             <button class="btn-green" id="dl-full">Unduh Template Lengkap</button>
-          </div>
-          <!-- Kartu PAJAK ditambahkan di akhir agar tiga kartu lama tidak bergeser.
-               Ikonnya memakai ikon Excel yang sudah ada; ganti kalau mau ikon khusus. -->
-          <div class="sum-card dl-card">
-            <div class="dl-ico"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt="Unduh Excel PAJAK" /></div>
-            <div class="sum-label">Excel PAJAK</div>
-            <p class="dl-desc">Sheet PAJAK terisi hasil mapping, memakai template BKU+PAJAK+BHP</p>
-            <button class="btn-green" id="dl-pajak">Unduh Excel PAJAK</button>
           </div>
         </div>
       </section>

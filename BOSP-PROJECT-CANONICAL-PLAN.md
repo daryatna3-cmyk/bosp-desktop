@@ -510,9 +510,20 @@ Berisi sheet **BKU** itulah yang menyelesaikan masalah sebelumnya: `fullExport()
 Yang dipasang:
 
 - **Modul baru `lib/pajak-export.js`** — hanya **memanggil** `fullExport()`; `lib/xlsx-ops.js` **tidak diubah sama sekali**. Helper internal yang tadinya gue khawatirkan (dan sempat jadi pertanyaan izin) **tidak jadi dibutuhkan**.
-- **Rute `/api/export-pajak`** (akun sekolah) — klik langsung unduh, **tanpa modal**, sesuai permintaan.
-- **Rute `/api/admin/export-pajak`** + `kind = 'pajak'` di `sendAdminExport` — memakai **alur modal cakupan yang sudah ada** (SCHOOL/KECAMATAN/KABUPATEN) tetapi mengarah ke `PAJAK_ADMIN_TEMPLATE_XLSX`, dan memakai loop perhitungan PAJAK per sekolah dengan offset baris yang sama seperti mode `full`.
-- **Kartu ke-4 "Excel PAJAK"** di tab UNDUH. Ditambahkan **di akhir** grid supaya tiga kartu lama tidak bergeser. Ikonnya memakai ikon Excel yang sudah ada — **belum ada ikon khusus**, mudah diganti.
+- **Unduhan Excel yang SUDAH ADA** (`/api/export-excel` akun sekolah, `kind = 'excel'` untuk admin) kini menghasilkan **BKU + PAJAK + BHP**, menggantikan hasil BKU+BHP saja. **Bukan kartu baru** — kartu lama di tab UNDUH yang berubah isinya.
+  - Rute sekolah: `fullExport()` lewat `writePajakWorkbook` dengan template gabungan, nama berkas `BKU_PAJAK_BHP_BOSP.xlsx`.
+  - Jalur admin: `kind = 'excel'` digabung ke loop `sendAdminExport` yang sama dengan `full`, memakai `PAJAK_ADMIN_TEMPLATE_XLSX` + offset baris per sekolah, nama `BKU_PAJAK_BHP_Admin <mode>.xlsx`.
+  - Label kartu diperbarui: "Excel BKU, PAJAK & BHP".
+  - Akibat: `exportExcel()` dari `lib/exporter.js` **tidak lagi dipanggil** oleh `server.js`. Fungsinya tetap ada di file beku itu (tidak diubah), hanya tidak terpakai.
+  - ⚠️ **Awalnya salah arah.** Percobaan pertama menambah **kartu ke-4 terpisah** dan rute `/api/export-pajak` — padahal maksudnya **mengubah** unduhan BKU/BHP yang sudah ada. Kartu ke-4 dan rute tambahan itu **sudah dibuang**.
+
+**🐞 BUG YANG GUE BUAT & SUDAH DIPERBAIKI (2026-09-11).** Percobaan pertama sempat menghasilkan **PDF** untuk unduhan PAJAK, dan nama berkasnya `.xlsx` — jadi file-nya PDF yang dinamai Excel. Sebabnya di `runAdminExport` (`public/app.js`):
+
+```js
+const endpoint = kind === 'full' ? '/api/admin/export-full' : kind === 'excel' ? '/api/admin/export-excel' : '/api/admin/export-pdf';
+```
+
+Kind `'pajak'` tidak ada di peta itu, jadi **jatuh ke `else` terakhir = rute PDF**. Gue menambahkan kind baru di server dan tombolnya, tetapi **tidak menelusuri pemetaan URL di client** — dan karena `else`-nya PDF, kegagalannya tidak berbunyi, hanya menghasilkan berkas yang salah. Pelajaran: setiap cabang `else` yang dipakai sebagai fallback harus diperiksa saat menambah jenis baru. Rute PAJAK terpisah sekarang dibuang, jadi tidak ada lagi kind yang tidak terpetakan.
 
 **Verifikasi offline tanpa memakai kuota unduhan:** `scripts/test-pajak-export.js` **5/5 PASS** — berkas hasil berisi BKU+PAJAK+BHP; nilai override mendarat di sel yang tepat; kolom formula template (X..AB) **tidak** tertimpa; dan offset baris mode admin bekerja (sekolah 1 di baris asli, sekolah 2 tergeser ke baris 512). Suite penuh **38/38 PASS**.
 
