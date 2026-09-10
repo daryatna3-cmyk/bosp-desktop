@@ -1382,7 +1382,29 @@
     btn.addEventListener('click', () => switchModule(btn.dataset.module));
   });
 
+  /**
+   * Kategori R1: saat pindah tab, isi area konten langsung diganti penanda memuat.
+   * Tanpa ini, tabel tab SEBELUMNYA tetap terlihat seolah sudah siap selama request
+   * berjalan — itulah yang membuat terasa seperti "menampilkan tab lain dulu".
+   * Data di state tidak dihapus; hanya tampilannya, dan langsung digantikan hasil
+   * render berikutnya.
+   */
+  function showEditorLoading(moduleKey) {
+    const mod = MODULES[moduleKey];
+    const tbody = $('#table-body');
+    if (!tbody) return;
+    const colSpan = mod && Array.isArray(mod.fields) ? Math.max(mod.fields.length, 1) : 12;
+    tbody.innerHTML = '<tr><td colspan="' + colSpan + '" class="empty-note">Memuat ' + esc((mod && mod.tableTitle) || 'data') + '\u2026</td></tr>';
+  }
+
+  function showViewLoading(label) {
+    const host = $('#view-wrap');
+    if (!host) return;
+    host.innerHTML = '<div class="empty-note">Memuat ' + esc(label || 'data') + '\u2026</div>';
+  }
+
   function switchModule(mod) {
+    const previousModule = state.current;
     state.current = mod;
     state.page = 1;
     if (REGIONAL_SCHOOL_TABS.has(mod) || REGIONAL_VIEWER_SCHOOL_TABS.has(mod)) state.regionalSchoolIndex = 0;
@@ -1398,6 +1420,9 @@
     if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
       $('#panel-editor').classList.add('active');
         if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp')) {
+          // Hanya saat benar-benar BERGANTI tab, supaya muat ulang tab yang sama
+          // tidak berkedip penanda memuat.
+          if (previousModule !== mod) showEditorLoading(mod);
           const select = $('#editor-regional-school-select');
           if (select) select.classList.remove('hidden');
           // Riwayat yang baru dipilih sudah berisi payload lengkap BKU/BHP.
@@ -1413,6 +1438,9 @@
       $('#panel-view').classList.add('active');
       state.viewModule = mod;
       state.viewMax = 200;
+      // Hanya saat benar-benar BERGANTI tab, supaya muat ulang tab yang sama tidak
+      // berkedip penanda memuat.
+      if (previousModule !== mod) showViewLoading(SHEET_MODULES[mod].title);
       loadSheetView();
     } else if (mod === 'pengaturan') {
       $('#panel-settings').classList.remove('hidden');
@@ -1974,8 +2002,14 @@
     else { hideSchoolPager(); renderPager(totalRowsCount, totalPages); }
   }
 
+  // Tab editor yang punya navigasi antar sekolah. ARKAS belum termasuk: endpoint
+  // data regional per sekolah belum melayani ARKAS, jadi pager di sana akan jadi
+  // tombol mati (persis masalah yang baru diperbaiki).
   const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp']);
-  const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro']);
+  // Tab viewer yang punya navigasi antar sekolah. REKAP SEMESTER (rekap) dan
+  // REKAP BELANJA (belanja) sengaja TIDAK termasuk karena keduanya rekap agregat,
+  // bukan data per sekolah.
+  const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro', 'barekon', 'lam', 'sptjm']);
   function isRegionalSchoolNavigation() {
     return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)
       && (REGIONAL_SCHOOL_TABS.has(state.current) || REGIONAL_VIEWER_SCHOOL_TABS.has(state.current)));
@@ -1993,8 +2027,15 @@
     state.regionalSelectedNpsn = String(selected.npsn);
     state.selectedHistoryNpsn = String(selected.npsn);
     state.selectedHistorySchoolName = selected.nama || selected.npsn;
-    if (REGIONAL_SCHOOL_TABS.has(state.current)) loadRegionalEditorDataset(state.current);
-    else loadSheetView();
+    // Pindah sekolah juga mengganti isi tabel, jadi beri penanda memuat supaya
+    // data sekolah sebelumnya tidak terlihat seolah sudah siap.
+    if (REGIONAL_SCHOOL_TABS.has(state.current)) {
+      showEditorLoading(state.current);
+      loadRegionalEditorDataset(state.current);
+    } else {
+      showViewLoading(SHEET_MODULES[state.current] && SHEET_MODULES[state.current].title);
+      loadSheetView();
+    }
   }
   /**
    * Fase 4 Bug B: pager sekolah punya elemen SENDIRI, terpisah dari pager baris
@@ -2032,10 +2073,19 @@
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
     });
-    ['page-info', 'pager', 'view-page-info', 'view-pager'].forEach(id => {
+    ['page-info', 'pager'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
     });
+    // Footer viewer HANYA dipakai oleh pager sekolah — tidak ada pager baris yang
+    // mengisinya. Kalau tidak disembunyikan, teks bawaan index.html
+    // ("Menampilkan 0 dari 0 sekolah") ikut nongol karena tidak ada yang menimpanya.
+    const viewRowInfo = $('#view-page-info');
+    if (viewRowInfo) viewRowInfo.textContent = '';
+    const viewRowPager = $('#view-pager');
+    if (viewRowPager) viewRowPager.innerHTML = '';
+    const viewFooter = $('#view-table-footer');
+    if (viewFooter) viewFooter.classList.add('hidden');
   }
 
   function renderRegionalSchoolPager() {
@@ -2055,10 +2105,18 @@
     const schools = regionalSchoolList();
     const total = schools.length;
     if (!total) {
-      box.info.textContent = 'Menampilkan 0 dari 0 sekolah';
+      // Daftar sekolah belum diketahui (mis. baru login / baru pindah ke tab ini).
+      // Jangan tampilkan angka menyesatkan "0 dari 0 sekolah": sembunyikan saja
+      // seluruh footer sampai daftarnya benar-benar ada.
+      box.info.textContent = '';
       box.pager.innerHTML = '';
+      box.info.classList.add('hidden');
+      box.pager.classList.add('hidden');
+      box.footer.classList.add('hidden');
       return;
     }
+    box.info.classList.remove('hidden');
+    box.pager.classList.remove('hidden');
     const currentNpsn = String(state.regionalSelectedNpsn || state.selectedHistoryNpsn || '');
     let index = schools.findIndex(s => String(s.npsn) === currentNpsn);
     if (index < 0) index = 0;

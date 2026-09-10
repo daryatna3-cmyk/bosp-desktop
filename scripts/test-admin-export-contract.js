@@ -24,7 +24,13 @@ assert.ok(appJs.includes('derivedSnapshot: state.derivedSnapshot'), 'frontend sy
 assert.ok(appJs.includes('state.derivedSnapshot = saved.derivedSnapshot'), 'frontend must restore derived snapshot locally');
 assert.ok(appJs.includes('Menampilkan \' + (index + 1) + \' dari \' + total + \' sekolah'), 'regional pager must show school position');
 assert.ok(appJs.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp'])"), 'regional editor tabs must use school navigation');
-assert.ok(appJs.includes("const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro'])"), 'PAJAK and RO must use school navigation');
+// 2026-09-10: user meminta navigasi sekolah ada di SEMUA tab data KECUALI
+// REKAP SEMESTER, REKAP BELANJA, dan UNDUH. Daftar tab diperluas, dan ketiga tab
+// yang dikecualikan itu dikunci supaya tidak ikut suatu saat nanti.
+assert.ok(appJs.includes("const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro', 'barekon', 'lam', 'sptjm'])"), 'PAJAK, RO, dan sheet dokumen harus pakai navigasi sekolah');
+['rekap', 'belanja', 'unduh'].forEach(excluded => {
+  assert.ok(!new RegExp("REGIONAL_VIEWER_SCHOOL_TABS[^\\n]*'" + excluded + "'").test(appJs), 'tab ' + excluded + ' tidak boleh punya navigasi sekolah');
+});
 assert.ok(appJs.includes('row.kode_kegiatan ?? row.kodeKegiatan'), 'history BKU must accept both field naming styles');
 assert.ok(appJs.includes('row.id_barang ?? row.idBarang'), 'history BHP must accept both item-id field naming styles');
 assert.ok(appJs.includes('data.regionalSyncedSchools'), 'history selection must preserve synced school list');

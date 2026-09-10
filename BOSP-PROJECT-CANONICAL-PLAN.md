@@ -471,6 +471,25 @@ Keputusan user 2026-09-10: **Opsi B**, dengan penyempurnaan — nama sekolah akt
 
 **Temuan & perbaikan tambahan dari verifikasi:** pager sekolah sempat **tertinggal** di tab ARKAS (bukan tab navigasi sekolah) karena elemen barunya tidak ikut dibersihkan. Sudah diperbaiki dengan `hideSchoolPager()`. Terverifikasi: ARKAS kini hanya menampilkan info pager baris, tanpa panah sekolah yang mati.
 
+**Cakupan pager sekolah (permintaan user 2026-09-10):** navigasi sekolah ada di **semua tab data KECUALI REKAP SEMESTER, REKAP BELANJA, dan UNDUH**.
+
+| Tab | Pager sekolah |
+|---|---|
+| BKU, BHP (editor) | **Ada** |
+| PAJAK, RO | **Ada** |
+| BA REKON, LAM BA REKON, SPTJM | **Ada** — sebelumnya tidak punya, sekarang ditambahkan |
+| ARKAS | **Tidak ada** — lihat catatan di bawah |
+| REKAP SEMESTER, REKAP BELANJA | **Tidak ada** (rekap agregat, bukan data per sekolah) |
+| UNDUH | **Tidak ada** (bukan tab data) |
+
+> **ARKAS belum bisa dipasangi pager.** Endpoint data regional per sekolah (`/api/admin/region/editor-dataset`) **belum melayani ARKAS** — hanya BKU dan BHP (`loadRegionalEditorDataset()` bahkan menjaga `!['bku','bhp'].includes(module)`). Kalau pager dipasang di ARKAS tanpa jalur datanya, tombolnya akan mengubah pilihan sekolah tetapi tabel ARKAS tidak ikut berubah — persis bug tombol mati yang baru saja diperbaiki. Perlu jalur data ARKAS per sekolah dulu.
+
+**Teks sisa `Menampilkan 0 dari 0 sekolah` (temuan verifikasi, sudah diperbaiki):** teks itu ternyata **teks bawaan di `index.html`** (`<span id="view-page-info">`), bukan dibuat oleh perubahan pager. Sebelum Fase 4, pager sekolah menimpanya sehingga tidak pernah terlihat; setelah elemennya dipisah, tidak ada lagi yang menimpanya dan footer viewer juga tidak pernah disembunyikan kembali — akibatnya teks bawaan itu nongol di REKAP SEMESTER dan REKAP BELANJA. Diperbaiki: `hideSchoolPager()` kini mengosongkan `#view-page-info`/`#view-pager` **dan** menyembunyikan `#view-table-footer`. Terverifikasi: teks kosong, footer `hidden` berukuran 0×0, tidak ada footer mengambang.
+
+**Percepatan pindah tab (TTL cache):** TTL cache regional dinaikkan dari **30 detik → 5 menit** (`lib/regional-cache.js`). Kesegaran data **tidak** bergantung pada TTL melainkan pada `invalidateRegionalCache()` di 12 route mutasi; TTL hanya jaring pengaman. TTL 30 detik membuat pindah tab setelah jeda sebentar selalu jatuh ke jalur lambat. Terukur setelah perubahan: hangat BKU 598 ms · PAJAK 846 ms · RO 896 ms · BA REKON 441 ms · LAM 617 ms · SPTJM 347 ms (semua di bawah 1 detik; sebelumnya PAJAK 718–3.124 ms).
+
+**Perbaikan "tab lain muncul dulu" (temuan user, sudah diperbaiki):** saat pindah tab, isi area konten kini langsung diganti penanda `Memuat …` (`showEditorLoading()` / `showViewLoading()`), dipanggil hanya saat benar-benar berganti tab dan saat pindah sekolah. Terverifikasi: dari BKU ke PAJAK pada 0/0,5/1,5/3 detik hanya tampil "Memuat PAJAK…", tidak ada baris BKU yang tertinggal.
+
 **Bug C-b — konteks riwayat tidak bertahan setelah refresh: ⏳ NOT STARTED**
 
 - Bagian "tabel kosong setelah refresh" sudah hilang dengan sendirinya (terverifikasi browser 2026-09-10). Sisa masalahnya konteks riwayat kembali ke mode live setelah refresh.
@@ -675,6 +694,7 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| 2026-09-10 | **Pager di semua tab data + hilangkan tampilan tab lama + percepat pindah tab**: cakupan pager diperluas ke PAJAK, RO, BA REKON, LAM BA REKON, SPTJM (ARKAS belum — jalur data per sekolah belum ada; REKAP SEMESTER/BELANJA/UNDUH dikecualikan sesuai permintaan). Penanda `Memuat …` menggantikan isi konten saat pindah tab sehingga tabel tab sebelumnya tidak lagi terlihat seolah sudah siap. TTL cache regional 30 dtk → 5 menit. Teks bawaan `index.html` "Menampilkan 0 dari 0 sekolah" yang nongol di REKAP SEMESTER/BELANJA diperbaiki lewat `hideSchoolPager()`. Dua contract test diselaraskan ke aturan tab yang baru (sekaligus mengunci tiga tab yang dikecualikan) | ✅ **DONE** — terverifikasi browser, 0 console error |
 | 2026-09-10 | **Bug B Fase 3 + Fase 4 (desain pager baru dari user)**: Fase 3 — endpoint `editor-dataset` mode single mengembalikan seluruh daftar sekolah tersinkron sehingga pager tidak lagi kolaps; terverifikasi panah BKU berjalan 1→6. Fase 4 — pager sekolah dipisah ke elemen sendiri (`#school-pager` + `#school-page-info`, dibuat dari JS) sehingga tidak lagi menimpa `#page-info`/`#pager` milik pager baris. Desain pager disederhanakan sesuai permintaan user: **satu** penanda nomor urut (elemen `<span>`, tidak bisa diklik) + dua tombol panah; deretan tombol nomor dan elipsis dihapus. Perbaikan tambahan: pager sekolah sempat tertinggal di tab ARKAS (bukan tab navigasi) → dibersihkan lewat `hideSchoolPager()`. Terverifikasi browser, 0 console error, tabel/kolom/toolbar/kartu tidak berubah | ✅ **DONE** (Fase 6 belum) |
 | `01a04ef` / 2026-09-10 | **Bug B sebagian (Opsi B dipilih user)**: kolom pencarian berhenti terisi otomatis; nama sekolah aktif tampil di sebelah judul tabel (`Data BKU SD NEGERI CIDANGDEUR 383 baris`) untuk ARKAS/BKU/BHP/PAJAK/RO; jalur `/api/sheet/RO` diperbaiki agar tidak melewatkan daftar sekolah (dropdown sebelumnya tertinggal). Terverifikasi browser, 0 console error, tabel/kolom/toolbar/kartu tidak berubah | 🟠 **SEBAGIAN** — Fase 3 dan Fase 4 belum |
 | `361a090` / 2026-09-10 | **Performa Tahap A / B / C.2** (kategori R1 — berlaku semua role): modul cache baru `lib/regional-cache.js` + 12 titik invalidasi; cache hasil viewer per URL di client + dedupe request + hindari request ganda pemilihan sekolah; cache hasil engine per sekolah+periode+versi template. Verifikasi browser: request per pindah tab **2 → 1**; `editor-dataset` (BKU/BHP) hangat **−88% s/d −99%** (4.898 → 18–574 ms), dingin −57%; tab RO hangat 505–726 ms; console error 0. Masih lambat: `/api/sheet/PAJAK` (sisa biaya = pembacaan template, item C.1 yang ditahan) | 🟠 **SEBAGIAN SELESAI** — C.1, D, E belum |

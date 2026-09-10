@@ -11,7 +11,12 @@ const checks = [
   ['history selection resets editor scroll', app.includes('editorWrap.scrollTop = 0')],
   ['history period is passed to regional editor route', app.includes("+ 'historyGroupId=' + encodeURIComponent(state.historyGroupId)")],
   ['regional editor resolves history period', server.includes('const historyPeriodId = historyGroupId')],
-  ['school pager remains limited to regional transaction tabs', app.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp'])") && app.includes("const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro'])")]
+  // 2026-09-10: navigasi sekolah mencakup semua tab data KECUALI REKAP SEMESTER,
+  // REKAP BELANJA, dan UNDUH (tiga tab terakhir dikunci di bawah).
+  ['school navigation covers every data tab except the three excluded ones',
+    app.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp'])")
+    && app.includes("const REGIONAL_VIEWER_SCHOOL_TABS = new Set(['pajak', 'ro', 'barekon', 'lam', 'sptjm'])")
+    && ['rekap', 'belanja', 'unduh'].every(excluded => !new RegExp("REGIONAL_VIEWER_SCHOOL_TABS[^\\n]*'" + excluded + "'").test(app))]
 ];
 let failed = 0;
 for (const [label, ok] of checks) {
