@@ -50,6 +50,25 @@
     pdfReviewFilename: null
   };
 
+  /* ---------- Cache sesi viewer (kategori R1 — performa) ----------
+   * Hasil request viewer disimpan per URL supaya perpindahan tab tidak selalu
+   * menembak server. Supaya tidak pernah menyajikan data basi, setiap request
+   * yang MENGUBAH data (selain GET/HEAD) otomatis membuang cache ini.
+   * Pembungkus fetch dipasang sekali di sini agar SEMUA alur mutasi — upload,
+   * simpan sel, atur periode, sinkron, hapus riwayat — ikut terpakai tanpa perlu
+   * didaftarkan satu per satu di setiap pemanggil.
+   */
+  (function installViewCacheInvalidation() {
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function' || window.__bospViewCacheFetchWrapped) return;
+    const nativeFetch = window.fetch.bind(window);
+    window.fetch = function (input, init) {
+      const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+      if (method !== 'GET' && method !== 'HEAD') state.viewCache = null;
+      return nativeFetch(input, init);
+    };
+    window.__bospViewCacheFetchWrapped = true;
+  })();
+
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
   function storageKeyFor(user) {
     if (!user) return STORAGE_KEY;
@@ -2409,6 +2428,10 @@
   }
 
   let sheetRequestSerial = 0;
+// Kategori R1 (performa): daftar URL yang requestnya sedang berjalan. Dipakai
+// untuk mencegah klik berulang pada tab yang sama mengirim request identik
+// yang bertumpuk dan saling menunggu di server.
+const viewLoading = new Set();
   async function loadSheetView() {
     const mod = SHEET_MODULES[state.viewModule];
     if (!mod) return;
@@ -2444,6 +2467,17 @@
       }
       const isRegionalDataset = regionalViewer && (mod.sheet === 'BKU' || mod.sheet === 'BHP');
       const regionalSingleSchool = regionalViewer && DOC_SHEETS.has(mod.sheet);
+      // Kategori R1 (performa): tab PAJAK/RO/dokumen butuh satu sekolah terpilih.
+      // Kalau daftar sekolah tersinkron sudah kita pegang dari request sebelumnya,
+      // tentukan sekolahnya SEKARANG supaya tidak perlu dua kali bolak-balik ke
+      // server (request pertama hanya untuk mendapatkan daftar sekolah).
+      const needsSchoolForUrl = ['PAJAK', 'RO'].includes(mod.sheet) || DOC_SHEETS.has(mod.sheet);
+      if (regionalViewer && needsSchoolForUrl && !state.regionalSelectedNpsn
+        && Array.isArray(state.regionalSyncedSchools) && state.regionalSyncedSchools[0]) {
+        state.regionalSelectedNpsn = state.regionalSyncedSchools[0].npsn;
+        state.selectedHistoryNpsn = state.regionalSelectedNpsn;
+        state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
+      }
       const max = isRekap ? 3000 : (isDoc ? 400 : (mod.sheet === 'RO' ? 5000 : state.viewMax));
       let url = '/api/sheet/' + encodeURIComponent(mod.sheet) + '?max=' + max;
       if (regionalViewer && SEARCH_SHEETS.has(mod.sheet) && state.viewSearch) url += '&q=' + encodeURIComponent(state.viewSearch);
@@ -2459,15 +2493,31 @@
       const transactionContextNpsn = regionalViewer && !liveAdminRo && !adminHistorySummary && state.selectedHistoryNpsn && TRANSACTION_CONTEXT_SHEETS.has(mod.sheet) ? state.selectedHistoryNpsn : null;
       const selectedNpsn = regionalSingleSchool ? state.regionalSelectedNpsn : (schoolNavigationNpsn || transactionContextNpsn);
       if (selectedNpsn) url += '&npsn=' + encodeURIComponent(selectedNpsn);
-      const controller = new AbortController();
-      const requestTimeout = setTimeout(() => controller.abort(), 45000);
-      let response;
-      try {
-        response = await fetch(url, { signal: controller.signal });
-      } finally {
-        clearTimeout(requestTimeout);
+      // Kategori R1 (performa):
+      //  1) kalau request dengan URL identik sedang berjalan, jangan kirim lagi —
+      //     klik berulang pada tab yang sama sebelumnya membuat request bertumpuk
+      //     dan saling menunggu di server;
+      //  2) kalau hasil URL ini sudah ada di cache sesi, pakai langsung tanpa
+      //     menyentuh server. Cache dibuang otomatis oleh wrapper fetch setiap
+      //     ada request yang mengubah data.
+      if (viewLoading.has(url)) return;
+      const cachedView = state.viewCache && state.viewCache.url === url ? state.viewCache.data : null;
+      let data;
+      if (cachedView) {
+        data = cachedView;
+      } else {
+        viewLoading.add(url);
+        const controller = new AbortController();
+        const requestTimeout = setTimeout(() => controller.abort(), 45000);
+        let response;
+        try {
+          response = await fetch(url, { signal: controller.signal });
+        } finally {
+          clearTimeout(requestTimeout);
+          viewLoading.delete(url);
+        }
+        data = await response.json();
       }
-      const data = await response.json();
       if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
       if (data.error) throw new Error(data.error);
       if (regionalViewer && Array.isArray(data.regionalSchools)) {
@@ -2491,7 +2541,7 @@
            sel.classList.toggle('hidden', !needsRegionalSchoolSelection);
         }
       }
-      state.viewCache = { sheet: mod.sheet, data };
+      state.viewCache = { sheet: mod.sheet, url, data };
       if (data.emptyState) {
         $('#view-wrap').innerHTML = '<div class="empty-note regional-empty-note">' + esc(data.emptyMessage || 'Belum ada data sinkronisasi.') + '</div>';
         const emptySearch = $('#view-search');

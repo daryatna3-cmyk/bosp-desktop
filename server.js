@@ -25,6 +25,8 @@ const { exportAdminWorkbook } = require('./lib/admin-exporter');
 // supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
 // field yang sama. Lihat lib/transaction-rows.js.
 const { normalizeBkuRows, normalizeBhpRows } = require('./lib/transaction-rows');
+// Cache TTL untuk jalur viewer admin regional (kategori R1 — performa).
+const regionalCache = require('./lib/regional-cache');
 const { compute: computeEngine, computePajakOnly, periodeInfo, periodeResolver } = require('./lib/engine');
 const {
   configured: supabaseConfigured,
@@ -284,6 +286,14 @@ const viewFile = (name) => {
   }
   return TEMPLATE_SRC;
 };
+
+// Cache hasil baca sheet master yang dibaca dari file template (kategori R1).
+// TTL panjang karena kesegarannya sudah dikunci oleh mtime file: begitu file
+// template berubah, kunci cache ikut berubah sehingga tidak ada data basi.
+const TEMPLATE_SHEET_CACHE_TTL_MS = 30 * 60 * 1000;
+function templateMtimeMs(srcFile) {
+  try { return Math.round(fs.statSync(srcFile).mtimeMs); } catch (e) { return 0; }
+}
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -1511,6 +1521,7 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
 });
 
 app.delete('/api/dataset-history/group/:groupId', async (req, res, next) => {
+  regionalCache.invalidateRegionalCache('dataset-history-delete');
   const user = getCurrentUser(req);
   if (user && user.role === 'SUPER_ADMIN') return deleteHistoryGroup(req, res, true);
   return requireSchoolSelf(req, res, () => deleteHistoryGroup(req, res, false));
@@ -1553,6 +1564,7 @@ app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   }
 });
 app.post('/api/admin/active-period', requireRegionalRead, async (req, res) => {
+  regionalCache.invalidateRegionalCache('admin-active-period');
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     if (!['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN'].includes(req.currentUser.role)) return res.status(403).json({ error: 'Role tidak boleh mengatur periode.', code: 'ROLE_FORBIDDEN' });
@@ -1616,11 +1628,25 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const npsn = String(req.query.npsn || '').trim();
     const historyGroupId = String(req.query.historyGroupId || '').trim();
-    const activePeriod = await activePeriodForAdmin(req.currentUser);
-    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    // Kategori R1 (performa): jalur editor BKU/BHP memakai endpoint ini, dan
+    // pengukuran menunjukkan justru inilah tab paling berat (~9 detik). Tiga
+    // pembacaan mahal di bawah di-cache per scope akun; yang di-cache hanya hasil
+    // pembacaan, penyusunan payloadByNpsn tetap dijalankan setiap request.
+    const editorScopeKey = regionalCache.scopeKey([
+      'regional', req.currentUser.role, req.currentUser.kecamatanId || '', req.currentUser.kabupatenId || ''
+    ]);
+    const activePeriod = await regionalCache.wrap(editorScopeKey + ':active-period', () => activePeriodForAdmin(req.currentUser));
+    const schools = await regionalCache.wrap(editorScopeKey + ':schools', () => listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role }));
     const historyPeriodId = historyGroupId && !historyGroupId.startsWith('SUMMARY|') ? String(historyGroupId.split('|').pop() || '').trim() : null;
-    let payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: historyPeriodId || activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
-    if (req.currentUser.role === 'ADMIN_KECAMATAN' && !payloads.length) payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
+    const editorSchoolIds = schools.map(s => s.id);
+    const payloads = await regionalCache.wrap(
+      editorScopeKey + ':editor-payloads:' + regionalCache.scopeKey([historyPeriodId, activePeriod && activePeriod.id]),
+      async () => {
+        let rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: historyPeriodId || activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+        if (req.currentUser.role === 'ADMIN_KECAMATAN' && !rows.length) rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
+        return rows;
+      }
+    );
     const schoolById = new Map(schools.map(s => [String(s.id), s]));
     const payloadByNpsn = new Map();
     for (const payload of payloads) {
@@ -1629,8 +1655,15 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
       if (key) payloadByNpsn.set(key, { payload, school });
     }
     if (historyGroupId && historyGroupId.startsWith('SUMMARY|')) {
-      const historyScope = await resolveHistoryScope({ ...req, currentUser: req.currentUser });
-      const historyItems = await loadHistoryItems(historyScope);
+      // Kategori R1 (performa): memuat SELURUH dataset riwayat dalam scope lalu
+      // mengelompokkannya adalah bagian mahal. Hasilnya di-cache per scope akun
+      // (pemfilteran per grup tetap dilakukan setiap request).
+      const historyBundle = await regionalCache.wrap(editorScopeKey + ':history-items', async () => {
+        const scope = await resolveHistoryScope({ ...req, currentUser: req.currentUser });
+        return { scope, items: await loadHistoryItems(scope) };
+      });
+      const historyScope = historyBundle.scope;
+      const historyItems = historyBundle.items;
       const historyGroups = groupHistoryItems(historyItems, historyScope);
       const historyGroup = historyGroups.find(item => item.groupId === historyGroupId);
       if (!historyGroup) return res.status(404).json({ error: 'Ringkasan riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
@@ -1965,6 +1998,7 @@ async function persistRegionalGroups(req, groups) {
 
 /* Koreksi satu sekolah dari panel editor Admin Kecamatan: staging saja, belum Sinkron. */
 app.post('/api/admin/region/upload-correction', requireRegionalUpload, upload.single('pdf'), async (req, res) => {
+  regionalCache.invalidateRegionalCache('region-upload-correction');
   try {
     if (!req.file) return res.status(400).json({ error: 'File PDF tidak ditemukan.', code: 'FILE_REQUIRED' });
     const result = await parsePdf(req.file.buffer);
@@ -1982,6 +2016,7 @@ app.post('/api/admin/region/upload-correction', requireRegionalUpload, upload.si
 
 /* Upload multi-file Admin Kecamatan: parse/validasi saja; tidak menyimpan ke database. */
 app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUploadMiddleware.array('pdfs', regionalUpload.MAX_REGIONAL_FILES), async (req, res) => {
+  regionalCache.invalidateRegionalCache('region-upload-multi');
   try {
     const files = Array.isArray(req.files) ? req.files : [];
     const totalBytes = files.reduce((sum, file) => sum + Number(file.size || 0), 0);
@@ -2011,6 +2046,7 @@ app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUpload
 });
 
 app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) => {
+  regionalCache.invalidateRegionalCache('region-forward');
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const activePeriod = await activePeriodForAdmin(req.currentUser);
@@ -2026,6 +2062,7 @@ app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) =>
 });
 
 app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => {
+  regionalCache.invalidateRegionalCache('region-validate');
   try {
     if (req.currentUser.role !== 'ADMIN_KABUPATEN') return res.status(403).json({ error: 'Validasi dataset hanya tersedia untuk Admin Kabupaten.', code: 'ROLE_FORBIDDEN' });
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -2048,6 +2085,7 @@ app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => 
 });
 
 app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res) => {
+  regionalCache.invalidateRegionalCache('region-sync-multi');
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const groups = Array.isArray(req.body && req.body.groups) ? req.body.groups : [];
@@ -2067,6 +2105,7 @@ app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res)
 
 /* Upload PDF → mapping otomatis ke kolom BKU & BHP */
 app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, res) => {
+  regionalCache.invalidateRegionalCache('school-upload');
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'File PDF tidak ditemukan pada request.' });
@@ -2095,6 +2134,7 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
 
 /* Upload PDF ARKAS — parser terpisah dari BKU/BHP */
 app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (req, res) => {
+  regionalCache.invalidateRegionalCache('school-upload-arkas');
   try {
     if (!req.file) return res.status(400).json({ error: 'File PDF ARKAS tidak ditemukan.' });
     const name = req.file.originalname || 'file.pdf';
@@ -2173,6 +2213,7 @@ app.get('/api/review-pdf', requireAuth, (req, res) => {
 
 /* Simpan payload staging ke runtime saja; tidak menyentuh Supabase dan tidak memakai quota. */
 app.post('/api/stage-payload', requireSchoolPayloadSelf, async (req, res) => {
+  regionalCache.invalidateRegionalCache('school-stage-payload');
   try {
     const body = req.body || {};
     const bodyNpsn = String(body.npsn || (body.meta && body.meta.npsn) || '').trim();
@@ -2197,6 +2238,7 @@ app.post('/api/stage-payload', requireSchoolPayloadSelf, async (req, res) => {
 
 /* Sinkronkan BKU yang sudah dinormalisasi frontend ke engine sheet turunan. */
 app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
+  regionalCache.invalidateRegionalCache('school-sync-payload');
   try {
     const body = req.body || {};
     const bodyNpsn = String(body.npsn || (body.meta && body.meta.npsn) || '').trim();
@@ -2326,18 +2368,33 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         : req.currentUser.role === 'ADMIN_KABUPATEN'
           ? { kabupatenId: req.currentUser.kabupatenId, regionalRole: req.currentUser.role }
           : { regionalRole: req.currentUser.role };
-      const schools = await listSchoolsInScope(scope);
+      // Kategori R1 (performa): tiga pembacaan mahal di bawah ini di-cache per scope
+      // akun. Yang di-cache HANYA hasil pembacaan; penulisan ke runtime payload store
+      // (setPayloadEntry) di bawah tetap dijalankan setiap request supaya perilaku
+      // aplikasi tidak berubah. Cache dibersihkan setiap kali data berubah.
+      const regionalScopeKey = regionalCache.scopeKey([
+        'regional', req.currentUser.role, req.currentUser.kecamatanId || '', req.currentUser.kabupatenId || ''
+      ]);
+      const schools = await regionalCache.wrap(regionalScopeKey + ':schools', () => listSchoolsInScope(scope));
       regionalSchools = schools;
       if (supabaseConfigured()) {
-        const activePeriod = await activePeriodForAdmin(req.currentUser);
+        const activePeriod = await regionalCache.wrap(regionalScopeKey + ':active-period', () => activePeriodForAdmin(req.currentUser));
         regionalActivePeriod = activePeriod;
-        let storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
-        // Admin Kecamatan tetap dapat melihat hasil sinkron yang sudah ada jika
-        // periode aktif belum disetel atau berbeda dari periode dataset terbaru.
-        // Fallback ini hanya untuk viewer regional dan tidak mengubah jalur akun sekolah.
-        if (req.currentUser.role === 'ADMIN_KECAMATAN' && !storedPayloads.length) {
-          storedPayloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: null, regionalRole: req.currentUser.role });
-        }
+        const schoolIds = schools.map(s => s.id);
+        const periodeId = activePeriod && activePeriod.id;
+        const storedPayloads = await regionalCache.wrap(
+          regionalScopeKey + ':payloads:' + regionalCache.scopeKey([periodeId]),
+          async () => {
+            let rows = await listRegionalTransactionPayloads({ schoolIds, periodeId, regionalRole: req.currentUser.role });
+            // Admin Kecamatan tetap dapat melihat hasil sinkron yang sudah ada jika
+            // periode aktif belum disetel atau berbeda dari periode dataset terbaru.
+            // Fallback ini hanya untuk viewer regional dan tidak mengubah jalur akun sekolah.
+            if (req.currentUser.role === 'ADMIN_KECAMATAN' && !rows.length) {
+              rows = await listRegionalTransactionPayloads({ schoolIds, periodeId: null, regionalRole: req.currentUser.role });
+            }
+            return rows;
+          }
+        );
         regionalPayloads = storedPayloads;
         for (const stored of storedPayloads) {
           const school = schools.find(s => String(s.id) === String(stored.schoolId));
@@ -2373,8 +2430,18 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // pencarian manual dan tidak menampilkan data otomatis.
     const ignoreHistoryForLiveRo = regionalViewer && req.currentUser.role === 'ADMIN_KECAMATAN' && sheetUpper === 'RO' && !historyGroupId;
     if (regionalViewer && historyGroupId && !ignoreHistoryForLiveRo && ['BKU', 'BHP', 'PAJAK', 'RO'].includes(sheetUpper)) {
-      const historyScope = await resolveHistoryScope(req);
-      const historyItems = await loadHistoryItems(historyScope);
+      // Kategori R1 (performa): memuat seluruh dataset riwayat dalam scope lalu
+      // mengelompokkannya adalah bagian mahal. Sama seperti jalur editor, hasilnya
+      // di-cache per scope akun; pemfilteran per grup tetap dijalankan.
+      const sheetHistoryBundle = await regionalCache.wrap(
+        regionalCache.scopeKey(['regional', req.currentUser.role, req.currentUser.kecamatanId || '', req.currentUser.kabupatenId || '']) + ':history-items',
+        async () => {
+          const scope = await resolveHistoryScope(req);
+          return { scope, items: await loadHistoryItems(scope) };
+        }
+      );
+      const historyScope = sheetHistoryBundle.scope;
+      const historyItems = sheetHistoryBundle.items;
       const historyGroups = groupHistoryItems(historyItems, historyScope);
       const historyGroup = historyGroups.find(item => item.groupId === historyGroupId);
       if (!historyGroup) return res.status(404).json({ error: 'Riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
@@ -2472,15 +2539,33 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
       // Regional tidak boleh menampilkan nilai bawaan workbook sebagai data sinkron.
       resetRegionalEmptySheet(out, name, regionalAllNpsns, regionalPublishedNpsns);
       {
-        const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+        // Kategori R1 (performa): sheet master DAFTAR SEKOLAH sebelumnya dibaca ulang
+        // dari file template pada SETIAP request regional (unzip + parsing XML).
+        // Sekarang hasil bacanya di-cache dengan kunci berisi mtime file, sehingga
+        // otomatis tidak berlaku bila file template berubah.
+        const daftarSekolahSrc = viewFile('DAFTAR SEKOLAH');
+        const daftarSekolahMtime = templateMtimeMs(daftarSekolahSrc);
+        const ds = await regionalCache.wrap(
+          regionalCache.scopeKey(['daftar-sekolah', daftarSekolahSrc, daftarSekolahMtime]),
+          () => viewSheet('DAFTAR SEKOLAH', 3000, null, daftarSekolahSrc),
+          TEMPLATE_SHEET_CACHE_TTL_MS
+        );
+        // Hasil engine (computeEngine) bisa mahal dan dataset lama belum menyimpan
+        // snapshot, sehingga sebelumnya dihitung ulang tiap request. Sekarang
+        // di-cache per sekolah + periode + versi file template. Cache ini ikut
+        // dibersihkan setiap kali data berubah.
+        const computeForRegional = (keyNpsn, periode, payload) => regionalCache.wrap(
+          regionalCache.scopeKey(['engine', keyNpsn, periode, daftarSekolahMtime]),
+          () => computedForEntry({ payload, derivedSnapshot: payload.derivedSnapshot }, ds.rows || [])
+        );
         if (isRegionalSchoolSheet && npsn && regionalPayloadByNpsn.has(String(npsn))) {
           const stored = regionalPayloadByNpsn.get(String(npsn));
           const school = regionalSchools.find(s => String(s.npsn).trim() === String(npsn));
           const selectedPayload = { meta: { npsn, namaSekolah: school && school.nama_sekolah, kecamatan: school && school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, stored.metadata || {}) }, metadata: stored.metadata || {}, derivedSnapshot: stored.derivedSnapshot || stored.metadata && stored.metadata.derived_snapshot || null, adminPeriod: regionalActivePeriod || null, bku: stored.bku || [], bhp: stored.bhp || [], periode: `${stored.year}-S${stored.semester}` };
           if (sheetUpper === 'BKU' || sheetUpper === 'BHP') applyRegionalDatasetRows(out, sheetUpper, [{ npsn, school, payload: selectedPayload }]);
-          else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computedForEntry({ payload: selectedPayload, derivedSnapshot: selectedPayload.derivedSnapshot }, ds.rows || []) }]);
+          else if (sheetUpper === 'PAJAK') applyRegionalPajakRows(out, [{ npsn, school, payload: selectedPayload, computed: await computeForRegional(npsn, selectedPayload.periode, selectedPayload) }]);
           else if (sheetUpper === 'RO') {
-            const computed = await computedForEntry({ payload: selectedPayload, derivedSnapshot: selectedPayload.derivedSnapshot }, ds.rows || []);
+            const computed = await computeForRegional(npsn, selectedPayload.periode, selectedPayload);
             applyOverrides(out, computed.overrides.RO);
           }
         } else if (isRegionalSchoolSheet && npsn) {
@@ -2494,7 +2579,7 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
             const selectedEntry = { npsn: String(npsn), school: selectedSchool, payload: { meta: { npsn: String(npsn), namaSekolah: selectedSchool && selectedSchool.nama_sekolah, kecamatan: selectedSchool && selectedSchool.kecamatan && selectedSchool.kecamatan.nama, kabupaten: 'Subang', provinsi: 'Jawa Barat', sumberDana: canonicalSourceFund({}, selectedStored.metadata || {}) }, metadata: selectedStored.metadata || {}, derivedSnapshot: selectedStored.derivedSnapshot || selectedStored.metadata && selectedStored.metadata.derived_snapshot || null, bku: selectedStored.bku || [], bhp: selectedStored.bhp || [], periode: `${selectedStored.year}-S${selectedStored.semester}` } };
 
             if (sheetUpper === 'RO') {
-              selectedEntry.computed = await computedForEntry({ payload: selectedEntry.payload, derivedSnapshot: selectedEntry.payload.derivedSnapshot }, ds.rows || []);
+              selectedEntry.computed = await computeForRegional(String(npsn), selectedEntry.payload.periode, selectedEntry.payload);
               applyRegionalRoRows(out, [selectedEntry], [selectedSchool], new Map([[String(npsn), selectedStored]]));
             }
           }
@@ -2913,6 +2998,7 @@ function applyOverrides(out, overrides) {
 
 /* Simpan pengaturan admin (DAFTAR SEKOLAH & KODE REKENING) — persisten */
 app.post('/api/sheet/:name/save', requireSuperAdmin, async (req, res) => {
+  regionalCache.invalidateRegionalCache('sheet-save');
   const name = req.params.name;
   if (name !== 'DAFTAR SEKOLAH' && name !== 'KODE REKENING') {
     return res.status(403).json({ error: 'Sheet ini hanya untuk tampilan.' });
