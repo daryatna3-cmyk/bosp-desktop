@@ -1696,7 +1696,12 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
          bku: normalizeBkuRows(payload.bku, { npsn }),
          bhp: normalizeBhpRows(payload.bhp, { npsn }),
         datasets: payload.datasets || [],
-        schools: [{ npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }]
+        // Fase 3 Bug B: kembalikan SELURUH daftar sekolah tersinkron dalam scope,
+        // bukan hanya sekolah yang sedang dipilih. Sebelumnya daftar ini menyusut
+        // menjadi satu sekolah sehingga pager di client kolaps jadi satu tombol dan
+        // tombol pindah sekolah praktis hilang — user jadi terpaksa mengetik manual.
+        schools: regionalSchoolSummaries(payloadByNpsn),
+        selectedNpsn: npsn
       });
       return;
     }
@@ -1716,7 +1721,7 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
       bhp,
       datasets,
       schoolCount: entries.length,
-      schools: entries.map(({ school }) => ({ npsn: String(school.npsn || '').trim(), nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }))
+      schools: regionalSchoolSummaries(payloadByNpsn)
     });
   } catch (e) {
     console.error('[admin/region/editor-dataset]', e.message);
@@ -2699,6 +2704,21 @@ function compareRegionalSchoolMasterOrder(a, b) {
   if (aHasRow !== bHasRow) return aHasRow ? -1 : 1;
   return String(a && a.nama_sekolah || '').localeCompare(String(b && b.nama_sekolah || ''), 'id-ID');
 }
+// Ringkasan daftar sekolah yang sudah tersinkron, untuk respons editor-dataset.
+// Dipakai mode single DAN aggregate dengan urutan yang sama, supaya nomor urut di
+// pager client konsisten di kedua mode.
+function regionalSchoolSummaries(payloadByNpsn) {
+  return [...payloadByNpsn.values()]
+    .sort((a, b) => String(a.school && a.school.nama_sekolah || '').localeCompare(String(b.school && b.school.nama_sekolah || ''), 'id-ID'))
+    .map(({ school }) => ({
+      npsn: String(school && school.npsn || '').trim(),
+      nama: school && school.nama_sekolah,
+      kecamatan: school && school.kecamatan && school.kecamatan.nama,
+      kabupaten: 'Subang'
+    }))
+    .filter(item => item.npsn);
+}
+
 // Lengkapi respons viewer regional dengan daftar sekolah dalam scope dan daftar
 // sekolah yang sudah tersinkron. Dipakai respons normal DAN jalur RO yang keluar
 // lebih awal — sebelumnya jalur RO melewatkan bagian ini sehingga pemilih sekolah

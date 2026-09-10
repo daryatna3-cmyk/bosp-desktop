@@ -1971,7 +1971,7 @@
     $('#sum-1-value').textContent = mod.sum1.calc(totalRows);
     $('#sum-2-value').textContent = mod.sum2.calc(totalRows);
     if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
-    else renderPager(totalRowsCount, totalPages);
+    else { hideSchoolPager(); renderPager(totalRowsCount, totalPages); }
   }
 
   const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp']);
@@ -1996,43 +1996,98 @@
     if (REGIONAL_SCHOOL_TABS.has(state.current)) loadRegionalEditorDataset(state.current);
     else loadSheetView();
   }
+  /**
+   * Fase 4 Bug B: pager sekolah punya elemen SENDIRI, terpisah dari pager baris
+   * (#page-info / #pager). Sebelumnya keduanya menulis ke elemen yang sama sehingga
+   * saling menimpa. Elemen dibuat dari JS supaya index.html tidak perlu diubah.
+   */
+  function schoolPagerBox(editorMode) {
+    const footer = editorMode ? $('#table-footer') : $('#view-table-footer');
+    if (!footer) return null;
+    const infoId = editorMode ? 'school-page-info' : 'view-school-page-info';
+    const pagerId = editorMode ? 'school-pager' : 'view-school-pager';
+    let info = document.getElementById(infoId);
+    if (!info) {
+      info = document.createElement('span');
+      info.id = infoId;
+      footer.insertBefore(info, footer.firstChild);
+    }
+    let pager = document.getElementById(pagerId);
+    if (!pager) {
+      pager = document.createElement('div');
+      pager.id = pagerId;
+      pager.className = 'pager';
+      footer.appendChild(pager);
+    }
+    return { footer, info, pager };
+  }
+
+  /**
+   * Menyembunyikan pager sekolah buatan JS ketika yang dipakai adalah pager baris.
+   * Tanpa ini, tampilan pager sekolah dari tab sebelumnya tertinggal di footer dan
+   * terlihat seolah masih aktif padahal tombolnya tidak terhubung ke apa pun.
+   */
+  function hideSchoolPager() {
+    ['school-page-info', 'view-school-page-info', 'school-pager', 'view-school-pager'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    ['page-info', 'pager', 'view-page-info', 'view-pager'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+    });
+  }
+
   function renderRegionalSchoolPager() {
     const editorMode = REGIONAL_SCHOOL_TABS.has(state.current);
-    const footer = editorMode ? $('#table-footer') : $('#view-table-footer');
-    const info = editorMode ? $('#page-info') : $('#view-page-info');
-    const pager = editorMode ? $('#pager') : $('#view-pager');
-    if (!footer || !info || !pager) return;
+    const rowInfo = editorMode ? $('#page-info') : $('#view-page-info');
+    const rowPager = editorMode ? $('#pager') : $('#view-pager');
+    const box = schoolPagerBox(editorMode);
+    if (!box) return;
     const enabled = isRegionalSchoolNavigation();
-    footer.classList.toggle('hidden', !enabled);
+    // Pager baris dan pager sekolah saling MENGGANTIKAN, bukan saling menimpa.
+    if (rowInfo) rowInfo.classList.toggle('hidden', enabled);
+    if (rowPager) rowPager.classList.toggle('hidden', enabled);
+    box.info.classList.toggle('hidden', !enabled);
+    box.pager.classList.toggle('hidden', !enabled);
+    box.footer.classList.toggle('hidden', !enabled);
     if (!enabled) return;
     const schools = regionalSchoolList();
     const total = schools.length;
-    if (!total) { info.textContent = 'Menampilkan 0 dari 0 sekolah'; pager.innerHTML = ''; return; }
+    if (!total) {
+      box.info.textContent = 'Menampilkan 0 dari 0 sekolah';
+      box.pager.innerHTML = '';
+      return;
+    }
     const currentNpsn = String(state.regionalSelectedNpsn || state.selectedHistoryNpsn || '');
     let index = schools.findIndex(s => String(s.npsn) === currentNpsn);
     if (index < 0) index = 0;
     state.regionalSchoolIndex = index;
-    info.textContent = 'Menampilkan ' + (index + 1) + ' dari ' + total + ' sekolah';
-    pager.innerHTML = '';
-    const make = (label, target, disabled, icon) => {
+    box.info.textContent = 'Menampilkan ' + (index + 1) + ' dari ' + total + ' sekolah';
+    box.pager.innerHTML = '';
+    const makeArrow = (target, disabled, icon) => {
       const button = document.createElement('button');
-      button.className = 'page-btn' + (target === index ? ' active' : '');
+      button.className = 'page-btn';
       button.disabled = disabled;
-      if (icon) button.innerHTML = '<svg class="ico"><use href="#i-' + icon + '"/></svg>';
-      else button.textContent = label;
-      if (!disabled && target !== index) button.addEventListener('click', () => selectRegionalSchool(target));
-      pager.appendChild(button);
+      button.setAttribute('aria-label', icon === 'chev-l' ? 'Sekolah sebelumnya' : 'Sekolah berikutnya');
+      button.innerHTML = '<svg class="ico"><use href="#i-' + icon + '"/></svg>';
+      if (!disabled) button.addEventListener('click', () => selectRegionalSchool(target));
+      box.pager.appendChild(button);
     };
-    make('', index - 1, index <= 0, 'chev-l');
-    const pages = [];
-    for (let p = 0; p < total; p++) if (total <= 7 || p === 0 || p === total - 1 || Math.abs(p - index) <= 1) pages.push(p);
-    let previous = -1;
-    for (const p of pages) {
-      if (p - previous > 1) { const ellipsis = document.createElement('span'); ellipsis.className = 'page-ellipsis'; ellipsis.textContent = '…'; pager.appendChild(ellipsis); }
-      make(String(p + 1), p, false, null); previous = p;
-    }
-    make('', index + 1, index >= total - 1, 'chev-r');
+    makeArrow(index - 1, index <= 0, 'chev-l');
+    // Tombol nomor HANYA menampilkan nomor urut sekolah yang sedang aktif.
+    // Fungsi pindah sekolah sepenuhnya ada di tombol panah, jadi elemen ini
+    // sengaja memakai <span> — bukan <button> — sehingga tidak bisa diklik.
+    const indicator = document.createElement('span');
+    indicator.className = 'page-btn active';
+    indicator.setAttribute('aria-current', 'true');
+    indicator.title = 'Sekolah ' + (index + 1) + ' dari ' + total;
+    indicator.style.cursor = 'default';
+    indicator.textContent = String(index + 1);
+    box.pager.appendChild(indicator);
+    makeArrow(index + 1, index >= total - 1, 'chev-r');
   }
+
   function renderPager(total, totalPages) {
     const info = $('#page-info');
     if (total === 0) {
@@ -2636,6 +2691,7 @@ const viewLoading = new Set();
       renderSheetView(data, mod.sheet);
       renderSchoolRekapChart(data, mod.sheet);
       if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
+      else hideSchoolPager();
     } catch (e) {
       if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
       if (viewWrap && previousViewHTML) {
