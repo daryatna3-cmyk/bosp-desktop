@@ -496,6 +496,22 @@ Keputusan user 2026-09-10: **Opsi B**, dengan penyempurnaan — nama sekolah akt
 
 **Bukti hasil unduhan tidak berubah:** `git diff` untuk perubahan ini hanya memuat dua hunk — pembersihan cabang mati di `switchModule` (1420-an) dan blok tahapan progres (2289-2303). Blok payload export dan seluruh logika hasil unduhan **tidak muncul di diff**, artinya byte-identik. Pemeriksaan region juga lulus untuk kedua wilayah tersebut.
 
+**Tombol "Unduh PDF" di toolbar editor DIHAPUS (permintaan user 2026-09-10).** Tombol `#btn-pdf` dihapus dari `index.html` beserta `bindDownload`-nya dan toggle `hidden`-nya. Alasannya: fungsinya tidak berhubungan dengan tab editor mana pun — di ARKAS pun ia mengunduh PDF BKU/BHP — dan seluruh unduhan sudah dipusatkan di tab UNDUH (komentar lama di `app.js:1822`). Rute `/api/export-pdf` **tetap ada** karena masih dikunci dua contract test dan dipakai jalur PDF admin.
+
+**Keputusan user 2026-09-10 atas sisa scope:**
+
+| Item | Keputusan |
+|---|---|
+| ARKAS — jalur data per sekolah | **PENDING** — dikerjakan **setelah** unduhan Excel PAJAK selesai |
+| Tahap E (Tier 3 render tabel besar) | **PENDING** — user belum membaca scope-nya |
+| Bug C-b (konteks riwayat setelah refresh) | **User menyatakan sudah beres 100%.** Catatan lama gue masih menyebut bagian "konteks riwayat tidak bertahan" belum dikerjakan; **belum gue verifikasi ulang** — status ini berasal dari pernyataan user |
+| PAJAK lepas dari ketergantungan template | **DIBATALKAN** (cancel) |
+| RO diperlakukan sama seperti PAJAK | **DIBATALKAN** (cancel) — aplikasi sudah dirasa cukup ringan |
+| Bug B Fase 6 (isolasi state antar tab) | **PENDING** — user belum membaca scope-nya |
+| Bersih-bersih `docs/tests/tools/` | **Dikerjakan setelah** unduhan Excel PAJAK selesai |
+| `test-stage1-ro-aggregate-contract` | Dijelaskan ke user; status **BACKLOG** dipertahankan (menunggu keputusan apakah RO memang wajib pilih sekolah) |
+| STEP 9 release/security | **Dikerjakan paling akhir**, setelah tidak ada scope lain |
+
 **Cabang mati di `switchModule` dirapikan:** `if (state.historyGroupId && state.historyGroupPayload) loadRegionalEditorDataset(mod); else loadRegionalEditorDataset(mod);` — dua cabang memanggil hal yang sama. Sekarang satu pemanggilan saja.
 
 **Bug C-b — konteks riwayat tidak bertahan setelah refresh: ⏳ NOT STARTED**
@@ -702,6 +718,8 @@ Next phase
 | `7e7e99f` / 2026-09-10 | Alat penjaga `frozen-zone.js`: baseline SHA256 19 file + 5 region kritis, dan klasifikasi hunk per kategori role (R1 performa / R2 UI-filter) | LOCKED |
 | `d2f582a` / 2026-09-10 | Bukti browser direkam: verifikasi jalur riwayat sebelum & sesudah perbaikan, dan pengukuran performa per tab | EVIDENCE |
 | `6b3902b` / 2026-09-10 | **Konsolidasi dokumen + pembersihan workspace**: 25 audit + 2 temuan root → `docs/audit/AUDIT-GABUNGAN.md`; 3 scope root + 4 scope/analisa baru → `docs/SCOPE-GABUNGAN-BOSP.md`; 169 artefak debug dikirim ke Recycle Bin dengan catatan di `docs/arsip/PEMBERSIHAN-2026-09-10.md` | DONE — isi audit/scope tidak hilang |
+| 2026-09-10 | **Tombol "Unduh PDF" toolbar editor dihapus** (`#btn-pdf`): fungsinya tidak berhubungan dengan tab editor mana pun (di ARKAS pun mengunduh PDF BKU/BHP) dan seluruh unduhan sudah dipusatkan di tab UNDUH. Markup + `bindDownload` + toggle `hidden` dibuang. Rute `/api/export-pdf` tetap karena dikunci dua contract test. Zona beku di-baseline ulang (19 file, 7 region). Suite 36/37, role-audit LULUS | ✅ DONE |
+| 2026-09-10 | **Keputusan user atas sisa scope**: ARKAS & bersih-bersih tools dikerjakan setelah unduhan Excel PAJAK; Tahap E dan Fase 6 pending; PAJAK-lepas-template dan RO **dibatalkan**; Bug C-b dinyatakan user selesai; STEP 9 paling akhir | LOCKED |
 | 2026-09-10 | **Tahapan progres unduhan 1%–100% + zona beku dipersempit + cabang mati dirapikan**: tahapan progres dari lompatan `5,10,20,…95` menjadi **1% demi 1%** dengan jeda `stagedDuration/100` (ekspor penuh 600 ms/langkah), cap 99% dan 100% hanya saat selesai. Region beku `app.js:2104-2321` dipecah jadi 3 wilayah presisi; blok tahapan progres sengaja tidak dibekukan. `git diff` membuktikan payload export dan logika hasil unduhan byte-identik. Cabang mati di `switchModule` dihapus | ✅ DONE — hasil unduhan tidak berubah |
 | 2026-09-10 | **Pager di semua tab data + hilangkan tampilan tab lama + percepat pindah tab**: cakupan pager diperluas ke PAJAK, RO, BA REKON, LAM BA REKON, SPTJM (ARKAS belum — jalur data per sekolah belum ada; REKAP SEMESTER/BELANJA/UNDUH dikecualikan sesuai permintaan). Penanda `Memuat …` menggantikan isi konten saat pindah tab sehingga tabel tab sebelumnya tidak lagi terlihat seolah sudah siap. TTL cache regional 30 dtk → 5 menit. Teks bawaan `index.html` "Menampilkan 0 dari 0 sekolah" yang nongol di REKAP SEMESTER/BELANJA diperbaiki lewat `hideSchoolPager()`. Dua contract test diselaraskan ke aturan tab yang baru (sekaligus mengunci tiga tab yang dikecualikan) | ✅ **DONE** — terverifikasi browser, 0 console error |
 | 2026-09-10 | **Bug B Fase 3 + Fase 4 (desain pager baru dari user)**: Fase 3 — endpoint `editor-dataset` mode single mengembalikan seluruh daftar sekolah tersinkron sehingga pager tidak lagi kolaps; terverifikasi panah BKU berjalan 1→6. Fase 4 — pager sekolah dipisah ke elemen sendiri (`#school-pager` + `#school-page-info`, dibuat dari JS) sehingga tidak lagi menimpa `#page-info`/`#pager` milik pager baris. Desain pager disederhanakan sesuai permintaan user: **satu** penanda nomor urut (elemen `<span>`, tidak bisa diklik) + dua tombol panah; deretan tombol nomor dan elipsis dihapus. Perbaikan tambahan: pager sekolah sempat tertinggal di tab ARKAS (bukan tab navigasi) → dibersihkan lewat `hideSchoolPager()`. Terverifikasi browser, 0 console error, tabel/kolom/toolbar/kartu tidak berubah | ✅ **DONE** (Fase 6 belum) |

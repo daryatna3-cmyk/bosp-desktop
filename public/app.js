@@ -1823,7 +1823,9 @@
     // disembunyikan untuk sekolah maupun seluruh role admin.
     const hideEditorDownloads = state.current === 'bku' || state.current === 'bhp';
     $('#btn-excel').classList.toggle('hidden', hideEditorDownloads);
-    $('#btn-pdf').classList.toggle('hidden', hideEditorDownloads);
+    // Tombol "Unduh PDF" di toolbar editor sudah dihapus: fungsinya tidak
+    // berhubungan dengan tab editor mana pun (di ARKAS pun ia mengunduh PDF
+    // BKU/BHP), dan seluruh unduhan sudah dipusatkan di tab UNDUH.
 
     $('#si-npsn').textContent = state.meta.npsn || '-';
     $('#si-nama').textContent = state.meta.namaSekolah || '-';
@@ -2376,7 +2378,6 @@
   bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
   // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.
   bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
-  bindDownload('#btn-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');
   let adminExportOptions = null;
   let adminExportMode = null;
   let adminExportKind = 'full';
