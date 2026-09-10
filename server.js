@@ -21,6 +21,10 @@ const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
 const { exportAdminWorkbook } = require('./lib/admin-exporter');
+// Normalizer tunggal baris BKU/BHP: dipakai jalur live dan jalur dataset riwayat
+// supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
+// field yang sama. Lihat lib/transaction-rows.js.
+const { normalizeBkuRows, normalizeBhpRows } = require('./lib/transaction-rows');
 const { compute: computeEngine, computePajakOnly, periodeInfo, periodeResolver } = require('./lib/engine');
 const {
   configured: supabaseConfigured,
@@ -1497,20 +1501,8 @@ app.get('/api/dataset-history/group/:groupId', async (req, res) => {
       const sourceNpsn = String(sourceSchool && sourceSchool.npsn || item.metadata && item.metadata.npsn || '').trim();
       const rowsWithNpsn = (item.rows || []).map(row => ({ ...row, npsn: row.npsn || row.NPSN || sourceNpsn }));
       if (item.datasetType === 'ARKAS') detail.arkas.push(...rowsWithNpsn);
-      else if (item.datasetType === 'BKU') detail.bku.push(...rowsWithNpsn.map(row => ({
-        ...row,
-        kode_kegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '',
-        kode_rekening: row.kode_rekening ?? row.kodeRekening ?? '',
-        nomor_bukti: row.nomor_bukti ?? row.nomorBukti ?? ''
-      })));
-      else if (item.datasetType === 'BHP') detail.bhp.push(...rowsWithNpsn.map(row => ({
-        ...row,
-        kdjns: row.kdjns ?? row.KDJNS ?? '',
-        kode_kegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '',
-        kode_rekening: row.kode_rekening ?? row.kodeRekening ?? '',
-        nomor_bukti: row.nomor_bukti ?? row.nomorBukti ?? '',
-        id_barang: row.id_barang ?? row.idBarang ?? ''
-      })));
+      else if (item.datasetType === 'BKU') detail.bku.push(...normalizeBkuRows(item.rows, { npsn: sourceNpsn }));
+      else if (item.datasetType === 'BHP') detail.bhp.push(...normalizeBhpRows(item.rows, { npsn: sourceNpsn }));
     }
     res.json(detail);
   } catch (error) {
@@ -1668,8 +1660,8 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
         npsn,
         periode: payload.periodeId,
         school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' },
-        bku: (payload.bku || []).map(row => ({ ...row, npsn })),
-        bhp: (payload.bhp || []).map(row => ({ ...row, npsn })),
+         bku: normalizeBkuRows(payload.bku, { npsn }),
+         bhp: normalizeBhpRows(payload.bhp, { npsn }),
         datasets: payload.datasets || [],
         schools: [{ npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' }]
       });
@@ -1679,8 +1671,8 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     const bku = []; const bhp = []; const datasets = [];
     for (const { payload, school } of entries) {
       const schoolNpsn = String(school.npsn || '').trim();
-      bku.push(...(payload.bku || []).map(row => ({ ...row, npsn: schoolNpsn })));
-      bhp.push(...(payload.bhp || []).map(row => ({ ...row, npsn: schoolNpsn })));
+      bku.push(...normalizeBkuRows(payload.bku, { npsn: schoolNpsn }));
+      bhp.push(...normalizeBhpRows(payload.bhp, { npsn: schoolNpsn }));
       datasets.push(...(payload.datasets || []));
     }
     res.json({
@@ -2410,8 +2402,8 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         });
         const payload = groupedBySchool.get(npsnKey);
         payload.metadata = { ...payload.metadata, ...(item.metadata || {}) };
-        if (item.datasetType === 'BKU') payload.bku.push(...(item.rows || []));
-        if (item.datasetType === 'BHP') payload.bhp.push(...(item.rows || []));
+        if (item.datasetType === 'BKU') payload.bku.push(...normalizeBkuRows(item.rows));
+        if (item.datasetType === 'BHP') payload.bhp.push(...normalizeBhpRows(item.rows));
       }
       regionalPayloadByNpsn.clear();
       for (const [npsnKey, payload] of groupedBySchool) regionalPayloadByNpsn.set(npsnKey, payload);

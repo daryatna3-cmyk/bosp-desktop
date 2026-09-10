@@ -46,6 +46,7 @@
     "test-history-navigation-contract": "node scripts/test-history-navigation-contract.js",
     "test-history-summary": "node scripts/test-history-summary-contract.js",
     "test-source-fund": "node scripts/test-source-fund-contract.js",
+    "test-transaction-rows": "node scripts/test-transaction-rows.js",
     "test-arkas-year-period": "node scripts/test-arkas-year-period-contract.js"
   },
   "dependencies": {
