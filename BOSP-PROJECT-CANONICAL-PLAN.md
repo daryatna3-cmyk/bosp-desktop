@@ -16,8 +16,8 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `01a04ef` |
-| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) |
+| Latest committed HEAD | `e20edb9` |
+| Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) · `2b79946` (status Bug B) · `e20edb9` (pager sederhana + Fase 3/4) |
 | Previous milestone | `f356b29 Add scoped admin download modes` |
 | Last update | 2026-09-10 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
