@@ -1,0 +1,283 @@
+'use strict';
+/*
+ * Frozen-zone guard untuk perbaikan bug jalur riwayat.
+ *
+ * Tujuan: membuktikan secara mekanis bahwa file/fungsi kritis (render tabel,
+ * definisi kolom, dan seluruh jalur download/export) TIDAK tersentuh.
+ *
+ * Cara pakai:
+ *   node docs/tests/tools/frozen-zone.js --init     (rekam baseline)
+ *   node docs/tests/tools/frozen-zone.js --check    (verifikasi; exit 1 bila ada yang berubah)
+ *
+ * Zona beku:
+ *   - files   : hash SHA256 seluruh file. File-file ini tidak boleh berubah sama sekali.
+ *   - regions : potongan baris di dalam file yang MEMANG akan diedit (app.js/server.js).
+ *               Potongan ini disimpan utuh di baseline, dan saat --check harus
+ *               masih ditemukan byte-identik di dalam file saat ini.
+ *               Metode "cari potongan" dipakai supaya pergeseran nomor baris
+ *               akibat edit di tempat lain tidak menghasilkan alarm palsu.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.resolve(__dirname, '..', '..', '..');
+const BASELINE_PATH = path.join(__dirname, 'frozen-zone-baseline.json');
+
+// ---- File yang tidak boleh berubah sama sekali ----
+const FROZEN_FILES = [
+  'lib/engine.js',
+  'lib/xlsx-ops.js',
+  'lib/exporter.js',
+  'lib/admin-exporter.js',
+  'lib/parser.js',
+  'lib/sync-period-gate.js',
+  'lib/transaction-dataset-contract.js',
+  'lib/regional-upload-contract.js',
+  'lib/lifetime-quota-contract.js',
+  'public/index.html',
+  'public/style.css',
+  'public/account-settings.css',
+  'public/periode-resolver.js',
+  'template/current.xlsx',
+  'template/Template Kertas Kerja BOSP.xlsx',
+  'template/Template Kertas Kerja BOSP Admin Lengkap.xlsx',
+  'template/Template Kertas Kerja BOSP Admin Persekolah.xlsx',
+  'template/template RKAS.xlsx',
+  'template/template-bku-bhp.xlsx'
+];
+
+// ---- Potongan kritis di dalam file yang akan diedit ----
+const FROZEN_REGIONS = [
+  { path: 'public/app.js', from: 564, to: 616, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)' },
+  { path: 'public/app.js', from: 1859, to: 1880, label: 'render sel tabel (cell renderer)' },
+  { path: 'public/app.js', from: 2104, to: 2321, label: 'jalur download/export sisi client' },
+  { path: 'server.js', from: 2249, to: 2295, label: 'export routes akun sekolah' },
+  { path: 'server.js', from: 2972, to: 3064, label: 'export routes admin + /api/export-full' }
+];
+
+function sha256(text) {
+  return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+function readNorm(p) {
+  return fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
+}
+
+function sliceLines(text, from, to) {
+  return text.split('\n').slice(from - 1, to).join('\n');
+}
+
+function init() {
+  const files = FROZEN_FILES.map(rel => {
+    const abs = path.join(ROOT, rel);
+    if (!fs.existsSync(abs)) throw new Error('File zona beku tidak ditemukan: ' + rel);
+    return { path: rel, sha256: sha256(readNorm(abs)) };
+  });
+
+  const regions = FROZEN_REGIONS.map(r => {
+    const text = readNorm(path.join(ROOT, r.path));
+    const snippet = sliceLines(text, r.from, r.to);
+    if (!snippet.trim()) throw new Error('Region kosong: ' + r.path + ' ' + r.from + '-' + r.to);
+    return { path: r.path, from: r.from, to: r.to, label: r.label, sha256: sha256(snippet), snippet };
+  });
+
+  const baseline = {
+    createdAt: new Date().toISOString(),
+    root: ROOT,
+    files,
+    regions
+  };
+  fs.writeFileSync(BASELINE_PATH, JSON.stringify(baseline, null, 2), 'utf8');
+  console.log('Baseline zona beku direkam: ' + files.length + ' file, ' + regions.length + ' region.');
+  console.log('-> ' + BASELINE_PATH);
+  return 0;
+}
+
+function check() {
+  if (!fs.existsSync(BASELINE_PATH)) throw new Error('Baseline belum ada. Jalankan --init dulu.');
+  const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+  let failed = 0;
+
+  console.log('== ZONA BEKU: FILE (harus identik) ==');
+  for (const f of baseline.files) {
+    const abs = path.join(ROOT, f.path);
+    if (!fs.existsSync(abs)) { console.log('GAGAL  hilang      ' + f.path); failed++; continue; }
+    const ok = sha256(readNorm(abs)) === f.sha256;
+    console.log((ok ? 'OK     ' : 'GAGAL  ') + 'file       ' + f.path);
+    if (!ok) failed++;
+  }
+
+  console.log('');
+  console.log('== ZONA BEKU: REGION (potongan harus masih utuh) ==');
+  for (const r of baseline.regions) {
+    const current = readNorm(path.join(ROOT, r.path));
+    const occurrences = current.split(r.snippet).length - 1;
+    const ok = occurrences >= 1;
+    console.log((ok ? 'OK     ' : 'GAGAL  ') + 'region     ' + r.path + ':' + r.from + '-' + r.to + '  (' + r.label + ')');
+    if (!ok) failed++;
+  }
+
+  console.log('');
+  console.log(failed === 0
+    ? 'ZONA BEKU UTUH: tidak ada file/region kritis yang berubah.'
+    : 'PERINGATAN: ' + failed + ' item zona beku berubah. Periksa sebelum lanjut.');
+  return failed === 0 ? 0 : 1;
+}
+
+// --- Penjaga jalur role SEKOLAH ---
+// Perbaikan hanya boleh berlaku untuk role admin. Setiap hunk perubahan di
+// public/app.js / server.js harus berada di dalam blok yang di-gate oleh role
+// admin/regional. Hunk yang tidak mengandung penanda gate ditandai REVIEW.
+const SCHOOL_GUARD_FILES = ['server.js', 'public/app.js'];
+const GATE_TOKENS = [
+  'regionalViewer', 'isAdminRole', 'regionalRole', 'requireRegional',
+  'isRegionalEditorUser', 'isRegionalSchoolNavigation', 'isRegionalUser',
+  'ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN',
+  'regionalSchools', 'regionalSyncedSchools', 'regionalSelectedNpsn', 'regionalSchoolList',
+  'state.currentUser.role', 'currentUser.role', 'currentUser?.role'
+];
+
+function schoolGuard() {
+  let flagged = 0;
+  let total = 0;
+  let readErrors = 0;
+  for (const file of SCHOOL_GUARD_FILES) {
+    const hunks = readGitHunks(file, 8);
+    if (hunks === null) {
+      readErrors++;
+      console.log('GAGAL  ' + file + ' — git diff tidak dapat dibaca; hasil TIDAK dapat dipercaya.');
+      continue;
+    }
+    if (!hunks.length) { console.log('OK     ' + file + ' — tidak ada perubahan.'); continue; }
+
+    console.log('');
+    console.log('== ' + file + ' — ' + hunks.length + ' hunk ==');
+    for (const h of hunks) {
+      total++;
+      const text = h.body.join('\n');
+      const changed = h.body.filter(l => (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---'));
+      if (!changed.length) continue;
+      const gated = GATE_TOKENS.some(tok => text.includes(tok));
+      const info = h.header.replace(/^@@\s*/, '').replace(/\s*@@.*$/, '');
+      console.log((gated ? 'OK     ' : 'REVIEW ') + info + '  (' + changed.length + ' baris berubah)' + (gated ? '  [ter-gate role]' : '  [TIDAK ada penanda gate]'));
+      if (!gated) {
+        flagged++;
+        for (const c of changed.slice(0, 4)) console.log('         ' + c.trim().slice(0, 150));
+        if (changed.length > 4) console.log('         ... +' + (changed.length - 4) + ' baris lagi');
+      }
+    }
+  }
+  console.log('');
+  if (readErrors) {
+    console.log('PENJAGA ROLE TIDAK DAPAT DISIMPULKAN: ' + readErrors + ' file tidak dapat dibaca. Perbaiki dulu sebelum mengambil kesimpulan.');
+    return 1;
+  }
+  console.log(flagged === 0
+    ? 'PENJAGA ROLE: semua hunk (' + total + ') berada di dalam blok ter-gate role admin.'
+    : 'PENJAGA ROLE: ' + flagged + ' dari ' + total + ' hunk TIDAK punya penanda gate role — WAJIB direview manual sebelum dianggap aman untuk jalur sekolah.');
+  return flagged === 0 ? 0 : 1;
+}
+
+// --- Audit role: pisahkan perubahan PERFORMA (semua role) dari UI/FILTER (admin saja) ---
+// Aturan yang berlaku:
+//   R1. Perubahan untuk mempercepat perpindahan tab  -> berlaku SEMUA role.
+//   R2. Perubahan yang menyentuh UI atau filter      -> HANYA role admin.
+// Audit ini menandai hunk yang menyentuh wilayah UI/filter tetapi tidak
+// di-gate oleh role admin.
+const UI_REGION_MARKERS = [
+  'renderRegionalSchoolPager', 'renderRegionalSchoolSelectors', 'handleRegionalSchoolSearchInput',
+  'page-info', 'view-page-info', 'table-footer', 'view-table-footer',
+  'regionalSelectedNpsn', 'selectedHistorySchoolName', 'selectedHistoryNpsn',
+  'view-search', 'regional-school-select', 'editor-regional-school-select',
+  'page-btn', 'page-ellipsis', "'#pager'", "'#view-pager'"
+];
+
+// Membaca hunk diff. Mengembalikan null bila git TIDAK dapat dibaca.
+// PENTING: pemanggil WAJIB memperlakukan null sebagai KEGAGALAN, bukan "bersih".
+// Memakai spawnSync tanpa shell supaya tidak bergantung pada cmd.exe
+// (di Windows, execSync lewat cmd.exe bisa gagal EPERM secara acak sehingga
+// audit sempat melaporkan "lulus" padahal diff-nya belum terbaca).
+function readGitHunks(file, contextLines = 10) {
+  const res = spawnSync('git', ['diff', '-U' + contextLines, '--', file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28 });
+  if (res.error || res.status !== 0) return null;
+  const diff = res.stdout || '';
+  if (!diff.trim()) return [];
+  const lines = diff.split('\n');
+  const hunks = [];
+  let header = '';
+  let body = [];
+  for (const line of lines) {
+    if (line.startsWith('@@')) {
+      if (header) hunks.push({ header, body });
+      header = line;
+      body = [];
+    } else if (header) body.push(line);
+  }
+  if (header) hunks.push({ header, body });
+  return hunks;
+}
+
+function roleAudit() {
+  let perf = 0;
+  let uiGated = 0;
+  let uiUngated = 0;
+  let readErrors = 0;
+
+  for (const file of SCHOOL_GUARD_FILES) {
+    const hunks = readGitHunks(file, 10);
+    if (hunks === null) {
+      readErrors++;
+      console.log('GAGAL  ' + file + ' — git diff tidak dapat dibaca; hasil TIDAK dapat dipercaya.');
+      continue;
+    }
+    if (!hunks.length) { console.log('OK     ' + file + ' — tidak ada perubahan.'); continue; }
+    console.log('');
+    console.log('== ' + file + ' — ' + hunks.length + ' hunk ==');
+    for (const h of hunks) {
+      const text = h.body.join('\n');
+      const changed = h.body.filter(l => (l.startsWith('+') || l.startsWith('-')) && !l.startsWith('+++') && !l.startsWith('---'));
+      if (!changed.length) continue;
+      const info = h.header.replace(/^@@\s*/, '').replace(/\s*@@.*$/, '');
+      const isUi = UI_REGION_MARKERS.some(m => text.includes(m));
+      const gated = GATE_TOKENS.some(t => text.includes(t));
+      if (!isUi) {
+        perf++;
+        console.log('OK     ' + info + '  (' + changed.length + ' baris)  [performa/umum — boleh SEMUA role]');
+      } else if (gated) {
+        uiGated++;
+        console.log('OK     ' + info + '  (' + changed.length + ' baris)  [UI/FILTER — ter-gate admin]');
+      } else {
+        uiUngated++;
+        console.log('GAGAL  ' + info + '  (' + changed.length + ' baris)  [UI/FILTER TANPA gate admin]');
+        for (const c of changed.slice(0, 3)) console.log('         ' + c.trim().slice(0, 140));
+      }
+    }
+  }
+
+  console.log('');
+  console.log('RINGKASAN: ' + perf + ' hunk performa/umum, ' + uiGated + ' hunk UI ter-gate, ' + uiUngated + ' hunk UI tanpa gate.');
+  if (readErrors) {
+    console.log('AUDIT ROLE TIDAK DAPAT DISIMPULKAN: ' + readErrors + ' file tidak dapat dibaca. Ini BUKAN berarti bersih.');
+    return 1;
+  }
+  console.log(uiUngated === 0
+    ? 'AUDIT ROLE LULUS: tidak ada perubahan UI/filter yang terbuka untuk role sekolah.'
+    : 'AUDIT ROLE GAGAL: ' + uiUngated + ' hunk mengubah UI/filter tanpa gate role admin.');
+  return uiUngated === 0 ? 0 : 1;
+}
+
+// Catatan: JANGAN pakai process.exit() di sini. Bila stdout diarahkan ke pipe,
+// process.exit() dapat memotong output yang belum ter-flush sehingga hasilnya
+// menyesatkan. Gunakan process.exitCode agar Node menutup stream dengan rapi.
+const arg = process.argv[2];
+if (arg === '--init') process.exitCode = init();
+else if (arg === '--check') process.exitCode = check();
+else if (arg === '--school-guard') process.exitCode = schoolGuard();
+else if (arg === '--role-audit') process.exitCode = roleAudit();
+else {
+  console.log('Pakai: node docs/tests/tools/frozen-zone.js --init | --check | --school-guard | --role-audit');
+  process.exitCode = 2;
+}
