@@ -2357,12 +2357,27 @@
       if (!opts.disabled && !opts.active) {
         b.addEventListener('click', () => {
           state.page = page;
-          renderTable(MODULES[state.current], state[state.current]);
-           if (state.current === 'bku' || state.current === 'arkas' || state.current === 'bhp') {
-             const target = document.querySelector('#table-body tr:nth-child(' + ((page - 1) * PAGE_SIZE + 1) + ')');
-            const wrap = document.querySelector('#panel-editor .table-wrap');
-            if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' });
+          const modeGulir = state.current === 'bku' || state.current === 'arkas' || state.current === 'bhp';
+          if (!modeGulir) {
+            // Tab viewer benar-benar memotong data per halaman, jadi tabelnya
+            // memang harus dirender ulang.
+            renderTable(MODULES[state.current], state[state.current]);
+            return;
           }
+          // Tab editor sudah memuat SELURUH baris, jadi berpindah halaman cukup
+          // menggulir: yang dibangun ulang hanya tombol pagernya, bukan ratusan
+          // baris tabel. Sebelumnya satu klik membongkar dan membuat ulang seluruh
+          // tabel (mis. 405-544 baris) padahal datanya tidak berubah.
+          // Tombol pager tetap dibangun ulang supaya panah maju/mundur dan penanda
+          // halaman aktifnya ikut menyesuaikan nomor halaman yang baru.
+          // Berlaku untuk semua role yang memakai pager baris: akun sekolah sendiri
+          // (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+          // ADMIN_KECAMATAN). Hanya tampilan; data dan hasil unduhan tidak berubah.
+          renderPager(total, totalPages);
+          const target = document.querySelector('#table-body tr:nth-child(' + ((page - 1) * PAGE_SIZE + 1) + ')');
+          const wrap = document.querySelector('#panel-editor .table-wrap');
+          if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' });
+          jadwalkanLabelPager();
         });
       }
       return b;
