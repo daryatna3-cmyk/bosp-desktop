@@ -154,16 +154,213 @@ bank aslinya.
 Selama berpindah ke **11 tab**, daftar pesan console **kosong** dan tidak ada JS exception.
 Tidak ada error yang tertangkap.
 
-## 1.9 Temuan baru dari audit web (tidak ada di dokumen mana pun sebelumnya)
+## 1.9 Temuan audit — daftar ringkas
 
-| # | Temuan | Angka | Dampak |
+Kolom **Putusan** sudah memuat koreksi setelah ditelusuri ke kode. Dua temuan pertama
+(T1, T4) **dibatalkan**: bukan cacat. Satu temuan (T6) **berbalik menjadi cacat asli**.
+
+| # | Temuan | Angka terukur | Putusan akhir |
 |---|---|---|---|
-| T1 | Tab **PAJAK** masih perlu scroll kiri-kanan | 3913 vs 1582 (+2331) | Paling mengganggu; tabel 2,5× lebih lebar dari layar |
-| T2 | Tab **REKAP BELANJA** meluber tipis | 1592 vs 1582 (+10) | Kecil, tapi tetap memunculkan scrollbar |
-| T3 | Tab editor merender **seluruh** baris, bukan per halaman | BKU 544 baris, RKAS 332, BHP 211 di DOM sekaligus | Pager berfungsi sebagai penggeser posisi, bukan pemotong data. Beban render sisi browser besar — relevan dengan keluhan lambat |
-| T4 | Sel URAIAN pada **BHP** memakai `overflow:hidden; text-overflow:ellipsis; white-space:nowrap` | — | Teks uraian panjang terpotong dengan elipsis, bukan melipat. Perlu diketahui pengguna saat mencetak/membaca |
-| T5 | `#view-title` bawaan berbunyi "Sheet" | index.html:554 | Tidak tampil di layar, tetapi menyesatkan saat orang membaca DOM |
-| T6 | Teks "Belum ada file PDF" muncul di tab BKU | index.html:514 | Bukan bug: memang belum ada PDF BKU yang diunggah, datanya dari sinkronisasi |
+| T1 | Tab PAJAK perlu scroll kiri-kanan | 3913 vs 1582 (+2331) | **BUKAN cacat** — konsekuensi isi: 28 kolom |
+| T2 | Tab REKAP BELANJA meluber tipis | 1592 vs 1582 (+10) | **Cacat kecil** — DITERIMA, akan dipangkas |
+| T3 | Tab editor merender seluruh baris sekaligus | BKU 544, RKAS 332, BHP 211 baris | **Perlu keputusan** — penjelasan penuh di 1.10 |
+| T4 | Sel URAIAN BHP memakai elipsis | — | **SENGAJA** — agar tinggi baris rata |
+| T5 | Label "Menampilkan X - Y dari N baris" | 544 baris, 34 halaman | **Cacat** — label tidak mengikuti isi yang terlihat |
+| T6 | Teks "Belum ada file PDF" padahal 544 baris tampil | — | **CACAT ASLI** — nama berkas hilang saat Sinkron |
+
+## 1.10 Penjelasan rinci tiap temuan
+
+### T1 — Scroll kiri-kanan pada tab PAJAK: BUKAN cacat
+
+**Yang terukur:** `scrollWidth` 3913 vs `clientWidth` 1582 → lebih 2331 px.
+
+**Sebabnya, dari kode:**
+
+1. Tab PAJAK punya **28 kolom (A sampai AB)**: 7 kolom dasar, 1 kolom Jumlah Belanja,
+   5 kolom "Pajak dipungut", 10 kolom "Pajak disetor", dan 5 kolom "Sisa Pajak TA 2025".
+2. Tab PAJAK **tidak dirender oleh fungsi tabel yang sama dengan BKU**. BKU memakai
+   `renderTable` (`public/app.js:1971`), sedangkan PAJAK memakai `renderSheetView`
+   (`public/app.js:2931`) yang menyalin susunan kolom dari template Excel.
+3. Lebar kolom viewer dihitung di `public/app.js:3057–3058`, dengan **lantai minimum 60 px
+   per kolom**. Untuk 28 kolom, lantai itu saja sudah berarti **28 × 60 = 1680 px** —
+   **sudah melebihi lebar panel 1582 px sebelum satu pun kolom dilebarkan.**
+4. Kolom yang memang butuh lebar ikut memperbesar: URAIAN dipatok 280–420 px
+   (`public/style.css:989–993`), 15 kolom pajak dipatok 112 px dan 6 kolom NTPN/NTB 64 px
+   (`public/style.css:1017–1029`).
+
+**Kenapa BKU bisa penuh sedangkan PAJAK tidak:** BKU hanya **10 kolom** dan punya rutin
+anggaran lebar khusus (`public/app.js:2118–2164`) yang mengukur lebar isi tiap kolom,
+memangkas kolom teks sampai batas bawah, menyerahkan sisa ruang ke URAIAN, lalu mengunci
+tabel dengan `table-layout: fixed` selebar panel. PAJAK tidak punya rutin itu.
+
+**Putusan:** permintaan awal untuk "menghilangkan scroll kiri-kanan PAJAK seperti BKU"
+**dibatalkan**. Menerapkannya berarti memaksa 28 kolom masuk ke 1582 px, yaitu sekitar
+56 px per kolom — judul kolom berlipat dan angka nominal bertumpuk. Scroll kiri-kanan
+di tab PAJAK adalah konsekuensi wajar dari isinya, bukan cacat tampilan. **Tidak ada
+tindakan.**
+
+**Catatan soal perbedaan role (penting untuk audit berikutnya):** daftar dan urutan kolom
+PAJAK **sama** untuk akun sekolah dan akun admin — keduanya membaca satu template yang
+sama (`server.js:2590`) dan dirender satu fungsi yang sama. Yang **berbeda antar role**
+adalah: kolom yang boleh disunting, pemadatan kolom aktual Siplah
+(`public/app.js:3079–3092`, hanya untuk role non-sekolah), dan template berkas unduhan
+(`template-bku-pajak-bhp.xlsx` untuk sekolah vs `template-bku-pajak-bhp-Admin.xlsx`).
+Kesalahan audit sebelumnya bukan pada kolomnya, melainkan karena **menyamakan jenis tabel**
+editor 10 kolom dengan tabel viewer 28 kolom.
+
+### T2 — Meluber 10 px pada tab REKAP BELANJA: DITERIMA
+
+**Yang terukur:** 1592 vs 1582 → lebih 10 px. Kecil, tetapi memunculkan scroll kiri-kanan.
+
+**Sebabnya, dari kode:** kolom nominal tab ini (E, F, G, H, I, J, M, N, O, P, Q, R)
+dilebarkan dengan rumus `min(220, panjangTeks × 8 + 26)` untuk akun sekolah
+(`public/app.js:3068–3077`), dan khusus kolom nominal, `maxWidth` **sengaja tidak dipasang**
+(`public/app.js:3147`) sehingga kolom boleh membesar melebihi lebar template. Jumlah
+kelebihan itu menumpuk menjadi 10 px.
+
+**Letak kolom SALDO (dua-duanya):**
+
+| Kolom | Heading | Posisi |
+|---|---|---|
+| **J** | SALDO | penutup blok pertama (E–J) — **di tengah tabel** |
+| **R** | SALDO | kolom paling kanan (penutup blok SELISIH M–R) |
+
+Kolom K dan L adalah spasi antar blok dan disembunyikan (`public/app.js:2959–2961`).
+
+**Arahan pemilik:** pangkas **kolom SALDO yang di tengah**, yaitu kolom **J**.
+
+**Rencana:** turunkan lebar kolom J sekitar 5–6 px (bila masih meluber, susulkan R).
+Yang harus dijaga: angka SALDO tidak terpotong — sel viewer memakai
+`overflow: hidden; text-overflow: ellipsis`, jadi pemangkasan tidak boleh melewati lebar
+angka terpanjang (mis. `87.875.000`).
+
+### T3 — Seluruh baris dirender ke DOM sekaligus (penjelasan rinci)
+
+**Apa yang terjadi.** Setiap baris data diterjemahkan menjadi elemen HTML `<tr>`, dan tiap
+selnya menjadi `<td>` — masing-masing satu kotak tersendiri di dalam halaman. Pada tab
+editor (BKU, RKAS, BHP), aplikasi membuat elemen untuk **semua** baris sekaligus, lalu
+membiarkan pengguna menggulir daftar itu. Jadi untuk BKU ada **544 baris** di dalam halaman
+pada saat yang sama — bukan hanya yang terlihat di layar.
+
+**Angka dari kode.** Untuk BKU, satu baris = 1 `<tr>` + 10 `<td>` + teks di tiap sel.
+544 baris berarti sekitar **5.440 sel** ditambah 544 baris tabel, ditambah simpul teksnya —
+kurang lebih **11.000 elemen** dibuat dan ditempelkan ke halaman.
+
+**Kenapa itu membebani.** Tiga hal mahal terjadi pada setiap render:
+
+1. **Mengukur lebar tiap sel.** Rutin lebar tab BKU (`public/app.js:2118–2164`) membaca
+   `scrollWidth` untuk **setiap sel di setiap kolom** — 544 baris × 10 kolom ≈ **5.440 kali
+   pengukuran**. Setiap pembacaan memaksa browser menghitung ulang tata letak.
+2. **Menulis gaya per sel.** Setiap sel juga diberi `classList`, `dataset`, `contentEditable`,
+   dan tiga nilai lebar (`width`, `minWidth`, `maxWidth`) — `public/app.js:2153–2160`.
+3. **Membangun ulang seluruhnya saat tombol pager diklik.** Pager editor bukan pemotong data,
+   melainkan penggeser posisi: menekan tombol pager menjalankan `renderTable` lagi
+   (`public/app.js:2332`) — **seluruh 544 baris dibongkar dan dibuat ulang** — lalu baru
+   menggulir ke baris tujuan (`public/app.js:2334–2336`). Padahal datanya tidak berubah sama
+   sekali.
+
+**Bedanya dengan pemotongan sungguhan.** Pada tab viewer (PAJAK, RO, SEMA), potongan
+`rows.slice(start, start + PAGE_SIZE)` (`public/app.js:2018`) berarti hanya 16 baris yang
+benar-benar ada di halaman. Pada tab editor, `slice` berisi seluruh baris
+(`public/app.js:2016–2019`), sehingga pager hanya menggeser tampilan.
+
+**Apa yang akan dilakukan** (menunggu persetujuan, belum dikerjakan):
+
+| Pilihan | Isi | Untung | Rugi |
+|---|---|---|---|
+| **A. Pager hanya menggulir** | Tombol pager tidak lagi membangun ulang tabel; cukup `scrollTo` ke baris tujuan | Menghapus satu pembangunan ulang penuh per klik; perubahan paling kecil dan paling aman | Belum mengurangi biaya render pertama |
+| **B. Simpan hasil ukur lebar** | Ukur lebar kolom sekali per tab+versi data, pakai lagi selama data tidak berubah | Menghapus 5.440 pengukuran pada tiap pindah tab | Perlu penanda data berubah agar tidak memakai lebar basi |
+| **C. Render bertahap / virtualisasi** | Hanya render baris yang terlihat, sisanya menyusul saat digulir | Pengurangan paling besar | Perubahan paling berisiko; mengubah isi halaman sehingga pencarian, cetak, dan sorotan teks perlu diuji ulang |
+
+**Rekomendasi:** kerjakan **A lalu B**. Keduanya tidak mengubah susunan halaman — semua
+baris tetap ada sehingga pencarian, cetak, dan gulir bebas tetap seperti sekarang. Pilihan
+**C hanya dipertimbangkan** bila setelah A dan B masih terasa berat, karena berisiko
+mengubah perilaku yang sekarang sudah diandalkan.
+
+### T4 — Elipsis pada URAIAN di tab BHP: SENGAJA
+
+**Putusan pemilik:** disengaja supaya **tinggi kolom sama rata**, karena panjang teks tidak
+seragam. Bila satu sel uraian dibiarkan melipat ke bawah, baris itu jadi lebih tinggi dari
+baris lain dan tabel tampak bergerigi.
+
+**Tidak ada tindakan.** Catatan tambahan untuk kejelasan: teks yang lebih panjang dari kolom
+dipotong dengan tanda elipsis di tampilan, sedangkan isi datanya sendiri tetap utuh dan
+tidak berubah — pencarian dan unduhan tetap memakai teks penuh.
+
+### T5 — Label "Menampilkan X - Y dari N baris"
+
+**Objek temuan yang benar** adalah label besar halaman di kaki tabel, bukan nilai bawaan
+`#view-title` seperti yang tertulis di versi dokumen sebelumnya. Angka yang terlihat pemilik:
+"Menampilkan 33 - 48 dari 544 baris", berakhir di "Menampilkan 529 - 544 dari 544 baris".
+
+**Sebabnya, dari kode:**
+
+- Label dihitung di `renderPager` (`public/app.js:2312–2320`) **hanya dari nomor halaman**:
+  `mulai = (state.page − 1) × 16 + 1` dan `akhir = state.page × 16` dibatasi jumlah baris.
+  Ukuran halaman ditetapkan `PAGE_SIZE = 16` (`public/app.js:1969`).
+- Tetapi tab editor merender **semua** baris (`public/app.js:2016–2019`), jadi nomor halaman
+  tidak memotong apa pun — ia hanya menandai bagian yang terakhir dituju.
+- Tombol pager mengganti `state.page` lalu menggulir ke baris `(state.page − 1) × 16 + 1`
+  (`public/app.js:2330–2337`).
+
+**Akibatnya:** label melacak **tombol pager yang terakhir diklik**, bukan baris yang
+benar-benar terlihat. Karena itu ia tidak berubah saat tabel digulir, dan angka terakhir
+529–544 muncul pada halaman ke-34 (544 ÷ 16 = 34) — persis seperti yang diamati pemilik.
+Kata "Menampilkan" menjadi tidak jujur, sebab tidak ada baris yang disembunyikan.
+
+**Rencana perbaikan:** label — dan penanda halaman yang menyala — dihitung dari **baris
+pertama yang benar-benar terlihat** di area gulir, tetapi tetap memakai satuan 16 baris yang
+sama seperti pager. Dengan begitu angkanya tetap familiar (1-16, 33-48, 529-544) dan
+sekaligus berubah saat digulir, lalu selaras kembali setelah tombol pager ditekan.
+
+**Catatan pagar:** kode label berada di dalam wilayah beku `public/app.js:2304–2345` yang
+menyimpan hasil unduhan. Perbaikan akan ditambahkan sebagai fungsi baru di luar wilayah itu
+(pola yang sama seperti penggantian nama RKAS), sehingga wilayah beku tidak tersentuh.
+Perlu diketahui juga: penjaga `--role-audit` menandai setiap perubahan yang menyentuh
+`page-info`/pager sebagai "UI admin". Label ini dipakai **semua role termasuk akun sekolah**,
+jadi perbaikan ini perlu persetujuan sebagai pengecualian yang dicatat.
+
+### T6 — "Belum ada file PDF" padahal tabel berisi 544 baris: CACAT ASLI
+
+Kesimpulan pada versi dokumen sebelumnya ("bukan bug, memang belum ada PDF") **salah**.
+Setelah ditelusuri ke kode, ini cacat asli, dan dugaan pemilik benar: mekanisme pengisian dari
+berkas PDF ada, tetapi **nama berkasnya hilang saat Sinkron**.
+
+**Rantai kejadiannya:**
+
+1. Saat pengguna mengunggah PDF, nama berkas disimpan di memori saja lewat `POST /api/upload`
+   (`server.js:2215`), lalu `state.files.bku` diisi (`public/app.js:1747`). Pada tahap ini
+   label tampil benar.
+2. Saat **Sinkron**, data dikirim ke server (`public/app.js:436`). Isi kiriman itu adalah
+   `npsn, meta, periode, adminPeriod, bku, bhp, derivedSnapshot, rekapEdits, documentEdits` —
+   **`sourceFiles` dan `filename` tidak ikut dikirim.**
+3. Di server, `persistPayloadDatasets` mengambil nama berkas dari `sourceFiles`, dengan
+   cadangan `payload.filename` (`server.js:260`), lalu menyimpannya sebagai
+   `sourceFilename: files.join(', ')` (`server.js:266`). Karena keduanya kosong, yang
+   tersimpan ke basis data adalah **teks kosong**.
+4. Saat halaman dimuat ulang, `hydrateSchoolEditorFromDb` mencari nama berkas
+   (`public/app.js:555–558`). Nilai kosong dianggap tidak ada, sehingga `state.files.bku`
+   tetap `null` (`public/app.js:565`) — padahal baris datanya berhasil dipulihkan.
+5. `renderEditor` memutuskan tampilan hanya dari ada/tidaknya nama berkas
+   (`public/app.js:1933`), lalu masuk ke cabang `else` (`public/app.js:1958`) yang menulis
+   "Belum ada file PDF" dan "Unggah file PDF BKU".
+
+**Bukti bahwa ketiganya bisa muncul bersamaan:** jumlah baris diambil dari `state.bku`
+(`public/app.js:1904`), sedangkan label unggah diambil dari `state.files.bku`. Dua hal itu
+**terpisah total** — satu bisa berisi, satu bisa kosong. Sementara `state.uploadStatus.bku`
+justru di-set `'success'` (`public/app.js:569`), sehingga sistem tahu datanya sudah masuk
+meski nama berkasnya tidak tercatat. Jadi "544 baris + tabel terisi" dan "Belum ada file PDF"
+memang bisa tampil bersamaan.
+
+**Dampak nyata:** pengguna kehilangan jejak berkas mana yang menjadi sumber data, dan
+tombolnya berubah menjadi "Pilih PDF" seolah belum pernah mengunggah apa pun. Setelah
+dimuat ulang, riwayat PDF tidak bisa ditelusuri kembali dari tab editor.
+
+**Rencana perbaikan** (menunggu persetujuan): sertakan `sourceFiles`/`filename` pada isi
+kiriman Sinkron akun sekolah (`public/app.js:436`), dan tangani nilai kosong secara eksplisit
+di `public/app.js:555–565` supaya baris data yang sudah ada tidak dianggap belum pernah
+diunggah. Jalur unggah dan penyimpanan server (`server.js:260, 266`) sudah benar — yang
+kurang hanya pengirimannya dari sisi aplikasi.
 
 ---
 
@@ -649,3 +846,81 @@ Suite penuh: jalankan semua `scripts/test-*.js` dan `scripts/verify-*.js`.
 - Tidak ada login yang dilakukan dan tidak ada data yang diubah. Berkas cadangan
   `template/current.xlsx` yang sempat disiapkan **tidak terpakai** karena login tidak jadi
   dilakukan.
+
+---
+
+# BAGIAN 6 — RENCANA PERBAIKAN
+
+Belum ada satu pun yang dikerjakan. Urutannya disusun dari yang paling kecil risiko.
+
+| Urut | Item | Tindakan | Berkas yang akan disentuh | Risiko | Status |
+|---|---|---|---|---|---|
+| 1 | **T6** | Sertakan `sourceFiles`/`filename` saat Sinkron; tangani nilai kosong eksplisit saat memulihkan | `public/app.js:436` dan `public/app.js:555–565` | rendah — hanya menambah isi kiriman dan memperjelas percabangan | menunggu persetujuan |
+| 2 | **T2** | Pangkas lebar kolom SALDO tengah (kolom J) ±5–6 px pada tab REKAP BELANJA | `public/app.js:3068–3077` | rendah — hanya lebar tampilan; angka tidak boleh terpotong | menunggu persetujuan |
+| 3 | **T5** | Hitung label dan penanda halaman dari baris yang benar-benar terlihat, satuan tetap 16 baris | fungsi **baru** di luar wilayah beku `2304–2345` | sedang — perlu persetujuan pengecualian pagar role | menunggu persetujuan |
+| 4 | **T3-A** | Tombol pager tidak membangun ulang tabel; cukup menggulir ke baris tujuan | `public/app.js:2330–2337` | sedang — menyentuh wilayah beku `2304–2345` | menunggu keputusan |
+| 5 | **T3-B** | Simpan hasil ukur lebar kolom selama data tidak berubah | `public/app.js:2118–2164` | sedang — perlu penanda versi data | menunggu keputusan |
+
+## 6.1 Yang SENGAJA TIDAK dikerjakan
+
+| Item | Alasan |
+|---|---|
+| **T1** menghilangkan scroll PAJAK | 28 kolom tidak mungkin muat di 1582 px; hasilnya teks bertumpuk. Scroll memang konsekuensi isinya |
+| **T4** mengubah elipsis URAIAN BHP | Disengaja agar tinggi baris rata |
+| **T3-C** virtualisasi penuh | Baru dipertimbangkan bila T3-A dan T3-B masih terasa berat |
+
+## 6.2 Catatan teknis untuk pelaksanaan
+
+- Wilayah beku `public/app.js` yang harus dijaga: `564–616`, `1859–1880`, `2259–2290`,
+  **`2304–2345`** (di sini letak `renderPager` dan pendaftaran tombol pager), dan `2393–2413`.
+- Sebelum commit, jalankan berurutan: `--check` (wilayah beku utuh), `--school-guard`
+  (tiap hunk punya penanda role), `--role-audit` (tidak ada UI terbuka untuk role sekolah).
+- **T5 dan T3-A berada di dalam atau bersinggungan dengan `2304–2345`.** Keduanya perlu
+  dikerjakan dengan pola "fungsi baru di luar wilayah beku", bukan dengan menyunting
+  `renderPager` — seperti pola yang sudah dipakai untuk penggantian nama RKAS.
+- **Lubang pagar yang perlu diketahui:** kedua pekerjaan itu menyentuh penanda
+  `page-info`/`pager` yang oleh `--role-audit` digolongkan "UI admin". Karena label dan pager
+  ini dipakai **semua role termasuk akun sekolah**, perbaikan yang benar justru **tidak boleh
+  digate ke admin**. Artinya `--role-audit` akan menandainya, dan pengecualian itu perlu
+  diputuskan pemilik lalu dicatat di aturan izin perubahan (§4-E).
+
+---
+
+# BAGIAN 7 — PELAJARAN DARI AUDIT INI
+
+## 7.1 Kenapa audit bisa menghasilkan temuan palsu
+
+Empat dari enam temuan (T1, T3, T4, T5) bermasalah, dan penyebabnya bisa dilacak:
+
+| Sebab | Contoh | Perbaikannya |
+|---|---|---|
+| **Menyamakan dua jenis tabel yang berbeda** | T1: tab PAJAK (28 kolom, `renderSheetView`) diperlakukan seperti tab BKU (10 kolom, `renderTable`) — padahal keduanya tidak berbagi fungsi render maupun anggaran lebar | Sebelum menyimpulkan cacat, pastikan dulu **fungsi render mana** yang menggambar tabel itu, dan berapa kolomnya |
+| **Menyimpulkan cacat tanpa membuktikan sebabnya** | T1: dinyatakan "paling mengganggu" dan diusulkan diseragamkan, padahal lantai minimum kolomnya sendiri sudah melebihi lebar panel | Sebuah temuan hanya sah bila ada angka yang menjelaskan sebabnya, bukan hanya angka selisih |
+| **Menganggap perilaku sebagai cacat tanpa mencari maksudnya** | T4: elipsis dinyatakan memotong teks, padahal disengaja untuk kerataan tinggi baris | Cari dulu alasan perilaku itu ada sebelum melaporkannya |
+| **Salah menunjuk objek temuan** | T5: yang dilaporkan nilai bawaan `#view-title`, padahal yang dirasakan pengguna label besar halaman | Tuliskan objek temuan **persis seperti yang pengguna lihat**, lengkap dengan contoh teksnya |
+| **Menyimpulkan "bukan bug" dari gejala yang mirip** | T6: disimpulkan wajar karena dianggap belum ada PDF, padahal nama berkas memang hilang saat Sinkron | Telusuri rantai lengkap dari unggah sampai muat ulang sebelum memutuskan |
+
+## 7.2 Aturan yang dipakai mulai sekarang
+
+1. **Buktikan fungsi rendernya dulu.** Tabel editor dan tabel viewer punya perilaku berbeda;
+   temuan tidak boleh mencampur keduanya.
+2. **Sertakan angka sebab, bukan hanya angka gejalanya.** "Meluber 2331 px karena 28 kolom
+   dengan lantai 60 px" jauh lebih berguna daripada "meluber 2331 px".
+3. **Cek dulu apakah perilakunya disengaja.** Tanya atau cari komentar/keputusan yang
+   mendahuluinya.
+4. **Kutip teksnya apa adanya** saat melaporkan temuan yang dilihat pengguna.
+5. **Setiap temuan wajib menyebut berkas dan nomor baris** sebagai dasar.
+6. **Test harus menguji kemampuan yang diklaim**, bukan penanda di sekitarnya — pelajaran dari
+   C.3, yang dinyatakan read-only padahal selnya masih bisa disunting
+   (`test-bku-readonly-contract` hanya menguji tidak adanya kolom AKSI).
+
+## 7.3 Kesalahan yang diperbaiki di dokumen ini
+
+| Sebelumnya | Sekarang |
+|---|---|
+| T1 dianggap cacat, diusulkan disamakan dengan BKU | Bukan cacat; sebabnya dijelaskan dengan angka |
+| T2 dianggap cacat kecil tanpa sebab | Diterima; sebabnya dijelaskan, arahan pemilik dicatat (pangkas kolom J) |
+| T3 hanya satu baris tanpa penjelasan | Penjelasan rinci + 3 pilihan penanganan + rekomendasi |
+| T4 dianggap berpotensi masalah | Disengaja; alasannya dicatat |
+| T5 menunjuk `#view-title` | Menunjuk label besar halaman, lengkap dengan sebab dan rencana |
+| T6 disimpulkan "bukan bug" | **Cacat asli**; rantai penyebabnya dilacak sampai baris kode |
