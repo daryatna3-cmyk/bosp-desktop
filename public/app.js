@@ -2163,6 +2163,21 @@
         table.style.width = wrap.clientWidth + 'px';
       }
     }
+
+    // Label pager baris diselaraskan dengan baris yang benar-benar terlihat, dan
+    // pendengar gulirnya dipasang SEKALI untuk tabel editor ini (tabelnya satu
+    // elemen bersama ARKAS/BKU/BHP, jadi tidak boleh dipasang berulang).
+    // Cakupan role: SEMUA role yang memakai pager baris — akun sekolah sendiri
+    // (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+    // ADMIN_KECAMATAN). Sengaja TIDAK digate ke admin: yang paling terdampak
+    // justru akun sekolah, sedangkan pada editor regional label ini tersembunyi.
+    // Pengurangan/perbaikan tampilan saja; tidak menambah akses data apa pun.
+    const wrapGulir = document.querySelector('#panel-editor .table-wrap');
+    if (wrapGulir && !wrapGulir.dataset.pagerLabelBound) {
+      wrapGulir.dataset.pagerLabelBound = '1';
+      wrapGulir.addEventListener('scroll', () => jadwalkanLabelPager(), { passive: true });
+    }
+    syncLabelPagerBaris();
   }
 
   // Tab editor yang punya navigasi antar sekolah. ARKAS belum termasuk: endpoint
@@ -2333,6 +2348,12 @@
       if (opts.disabled) b.disabled = true;
       if (opts.icon) b.innerHTML = '<svg class="ico"><use href="#i-' + opts.icon + '"/></svg>';
       else b.textContent = label;
+      // Nomor halaman disimpan supaya penanda "halaman aktif" bisa diselaraskan
+      // dengan posisi gulir nyata (lihat syncLabelPagerBaris). Tidak mengubah
+      // perilaku tombolnya. Berlaku untuk semua role yang memakai pager baris:
+      // akun sekolah (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN,
+      // ADMIN_KABUPATEN, ADMIN_KECAMATAN); sengaja tidak digate ke admin.
+      if (!opts.icon) b.dataset.page = String(page);
       if (!opts.disabled && !opts.active) {
         b.addEventListener('click', () => {
           state.page = page;
@@ -2363,6 +2384,73 @@
       prev = p;
     }
     pager.appendChild(mk('', state.page + 1, { icon: 'chev-r', disabled: state.page >= totalPages }));
+  }
+
+  /* Label pager baris ("Menampilkan X - Y dari N baris") sebelumnya dihitung HANYA
+   * dari nomor halaman (state.page), padahal tab editor menampilkan SELURUH baris
+   * sekaligus dan dibaca dengan menggulir. Akibatnya label tidak berubah saat
+   * digulir — padahal tidak ada baris yang disembunyikan, sehingga kata
+   * "Menampilkan" jadi tidak jujur.
+   *
+   * Fungsi di bawah menghitung ulang label dari baris PERTAMA yang benar-benar
+   * terlihat di area gulir, tetapi tetap memakai satuan PAGE_SIZE supaya angkanya
+   * tetap sama dengan tombol pager (1-16, 33-48, ... 529-544 di ujung).
+   *
+   * Murni tampilan: state.page, isi data, dan hasil unduhan tidak diubah. Berlaku
+   * untuk semua role yang memakai pager baris — akun sekolah sendiri (USER /
+   * SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+   * ADMIN_KECAMATAN) — karena label ini memang dipakai mereka.
+   */
+  let jadwalLabelPager = 0;
+  function jadwalkanLabelPager() {
+    if (jadwalLabelPager) return;
+    jadwalLabelPager = requestAnimationFrame(() => {
+      jadwalLabelPager = 0;
+      syncLabelPagerBaris();
+    });
+  }
+
+  /* Indeks baris pertama yang terlihat, dicari dengan pembelahan (bukan menelusuri
+   * seluruh baris) supaya tetap ringan walau tabelnya ratusan baris. */
+  function barisPertamaTerlihat(wrap, baris) {
+    const atas = wrap.getBoundingClientRect().top + 1;
+    let bawah = 0;
+    let atasIdx = baris.length - 1;
+    let hasil = 0;
+    while (bawah <= atasIdx) {
+      const tengah = (bawah + atasIdx) >> 1;
+      if (baris[tengah].getBoundingClientRect().bottom > atas) { hasil = tengah; atasIdx = tengah - 1; }
+      else bawah = tengah + 1;
+    }
+    return hasil;
+  }
+
+  function syncLabelPagerBaris() {
+    // Hanya tab editor: di sanalah seluruh baris dirender sekaligus.
+    if (!(state.current === 'bku' || state.current === 'arkas' || state.current === 'bhp')) return;
+    const info = $('#page-info');
+    const pager = $('#pager');
+    const body = $('#table-body');
+    const wrap = document.querySelector('#panel-editor .table-wrap');
+    if (!info || !pager || !body || !wrap) return;
+    // Saat pager sekolah yang dipakai, label ini disembunyikan dan sudah
+    // dikosongkan — jangan diisi.
+    if (info.classList.contains('hidden')) return;
+    const baris = Array.from(body.children);
+    // Baris total ARKAS tidak dihitung sebagai data, sama seperti di renderPager.
+    const barisTotal = state.current === 'arkas'
+      ? (state.arkas || []).filter(r => r && r.rowType === 'total').length
+      : 0;
+    const total = baris.length - barisTotal;
+    if (total <= 0) return;
+    const totalHalaman = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const halaman = Math.min(totalHalaman, Math.floor(barisPertamaTerlihat(wrap, baris) / PAGE_SIZE) + 1);
+    const mulai = (halaman - 1) * PAGE_SIZE + 1;
+    const akhir = Math.min(halaman * PAGE_SIZE, total);
+    info.textContent = 'Menampilkan ' + mulai + ' - ' + akhir + ' dari ' + total + ' baris';
+    pager.querySelectorAll('.page-btn[data-page]').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.page) === halaman);
+    });
   }
 
   // saat sel diedit: isi otomatis no bukti / kode saldo / kode penerimaan (tanpa re-render)
