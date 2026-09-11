@@ -3160,3 +3160,47 @@ bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerja
 5. Nama berkas PDF tercatat saat Sinkron. (kode selesai; pembuktian tulis ke basis data menunggu izin)
 6. Tabel berisi data berhenti mengaku belum pernah ada berkas. (selesai — lihat F.6)
 7. Zona beku utuh dan ketiga penjaga lulus di setiap commit. (selesai)
+
+---
+
+# Bagian G — LANGGANAN PRO (scope baru, 2026-09-12)
+
+Bagian ini mencatat **konsep yang ditetapkan pemilik** dan **selisihnya dengan kode sekarang**.
+Rinciannya ada di sini; tidak perlu membuka dokumen lain.
+
+## G.1 Konsep yang ditetapkan pemilik
+
+PRO menempel ke **akun ADMIN KECAMATAN** atau **akun SEKOLAH**, dengan alur berbeda.
+
+| Role | FREE (bawaan) | PRO |
+|---|---|---|
+| **Admin Kecamatan** (selain Purwadadi) | **semua fitur bisa dipakai**, KECUALI dua: unggah banyak berkas, dan unduh template lengkap 1 kecamatan | membuka kedua fitur itu |
+| **Sekolah** | semua fitur bisa dipakai, KECUALI unduhan template lengkap | membuka unduhan template lengkap |
+| **Super Admin** | **terbuka selamanya**, tidak perlu PRO | — |
+| **Admin Kabupaten** | **terbuka selamanya**, tidak perlu PRO | — |
+| **Admin Kecamatan Purwadadi** | **terbuka selamanya**, tidak perlu PRO | — |
+
+- **Batas FREE: 1 unduh template lengkap seumur akun.** (Unggahan tidak dibatasi.)
+- **PRO berlangganan** — ada masa berlaku. **Lamanya belum ditetapkan pemilik.**
+
+## G.2 Selisih dengan kode sekarang
+
+Diperiksa langsung ke kode 2026-09-12.
+
+| # | Keadaan sekarang | Yang harus berubah | Bukti |
+|---|---|---|---|
+| 1 | Kuota FREE membatasi **DUA hal**: UPLOAD dan DOWNLOAD, masing-masing 1 seumur akun | Batas FREE **hanya** pada unduh template lengkap. Batas UPLOAD **dihapus** | `lib/lifetime-quota-contract.js:4-5`; UPLOAD dipakai di `server.js:2176` dan `:2543` (pesan `FREE_UPLOAD_LIMIT`, HTTP 402) |
+| 2 | Kuota DOWNLOAD dimakan oleh **tujuh** rute: `export-excel`, `export-arkas`, `export-pdf`, `admin/export-excel`, `admin/export-pdf`, `admin/export-full`, `export-full` | Batas FREE **hanya** pada unduh **seluruh sheet**: `POST /api/export-full` dan `POST /api/admin/export-full` (mode KECAMATAN/KABUPATEN). Unduhan lain bebas | `server.js:2571, 2591, 2605, 3424, 3513` |
+| 3 | Gerbang unggah banyak berkas mensyaratkan role **persis `ADMIN_KECAMATAN`** + wajib punya kecamatan → **Super Admin & Admin Kabupaten DITOLAK** (403) | Terima Super Admin dan Admin Kabupaten (terbuka selamanya); kecamatan selain Purwadadi perlu PRO; Purwadadi terbuka | `server.js:999-1006` (baris 1002 role, 1003 kecamatan); dipakai di 4 rute: 2083, 2101, 2131, 2170 |
+| 4 | Yang membuka unggah banyak berkas di tampilan adalah **nama kecamatan yang ditulis mati** (`/purwadadi/i`), bukan status PRO | Tampilan harus membaca **status langganan yang sebenarnya** | `public/app.js:1494-1501` (baris 1499 SUPER_ADMIN, 1500 kecamatan `/purwadadi/i`) |
+| 5 | **Status langganan tidak pernah sampai ke aplikasi**: tidak ada di `AUTH_USER_SELECT`, tidak di objek sesi, tidak di `/api/auth/me` | Sertakan `subscription_plan` (+ masa berlaku) ke objek sesi dan `/api/auth/me` | `lib/supabase.js:554`; `server.js:703-714, 728-739, 760-763, 809-817` |
+| 6 | **Tidak ada kolom masa berlaku sama sekali.** Yang ada hanya `subscription_plan` + dua penghitung | Tambah kolom masa berlaku, dan perlakukan PRO aktif **hanya bila belum lewat** | `supabase/lifetime-quota.sql:6, 9, 12`; pencarian `valid_until`/`expires_at` untuk plan **tidak menemukan apa pun** |
+| 7 | Belum ada tampilan status langganan maupun sisa kuota. Tombol "Upgrade to Pro" hanya memunculkan pesan | Perlu tampilan status + alur naik PRO | `public/index.html:373-375`; `public/app.js:1378-1382` (`toast('Sesi pilihan paket Pro siap dibuat.')`) |
+| 8 | Penegakan kuota **mati secara bawaan** — hanya hidup kalau `BOSP_ENFORCE_LIFETIME_QUOTA=true` | Sadari ini saat menguji: di lingkungan pengembangan batasnya tidak berlaku | `server.js:975-976, 979` |
+
+## G.3 Yang belum diputuskan pemilik
+
+1. **Lama masa berlaku PRO** — belum ditetapkan (pemilik sudah menyatakan belum menentukan).
+2. **Konfirmasi butir G.2 nomor 1 dan 2** — bahwa batas FREE memang **hanya** pada unduh template
+   lengkap, dan **unduhan lain (per-sheet, PDF, RKAS) bebas** serta **unggahan bebas**.
+3. Cara naik PRO setelah membayar: otomatis atau ditandai admin (masuk scope penagihan).
