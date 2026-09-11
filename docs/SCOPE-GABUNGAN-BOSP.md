@@ -39,6 +39,17 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | D.6 verifikasi visual browser | **BELUM** | Mengikuti status C.8 |
 | D.7 kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Tidak ada kolom berlabel BANK di sana; dilewatkan atas keputusan user |
 
+**Bagian E — akun sekolah ringan, tabel BKU penuh, editor read-only, nama RKAS:**
+
+| Item scope | Status | Catatan |
+|---|---|---|
+| E.1 performa pindah tab akun sekolah | **SELESAI** | `67f1ff9`; konteks sekolah & DAFTAR SEKOLAH ter-cache, 4.449 ms → 0 ms |
+| E.2 tab BKU tampil penuh tanpa scroll kiri-kanan | **SELESAI** | `67f1ff9`; kolom URAIAN menyerap sisa ruang |
+| E.2b tab BHP tidak lagi mewarisi layout BKU | **SELESAI** | `c393d54`; reset gaya tabel tiap render |
+| E.3 tabel editor ARKAS/BKU/BHP read-only | **SELESAI** | `1b905a8`; `contentEditable` dimatikan, listener penulis data dibuang |
+| E.4 nama tampilan ARKAS → RKAS | **SELESAI** | `1b905a8`; lewat lapisan tampilan, zona beku tidak disentuh |
+| E.5 verifikasi visual BKU/BHP/RKAS di browser | **BELUM** | Perlu dilihat user; butuh login akun sekolah |
+
 ---
 
 ## Status eksekusi per 2026-09-10
@@ -117,6 +128,16 @@ Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya
 | D.3 | Berkas yang ditolak | Hasil scan dan berkas milik sekolah lain |
 | D.4 | Penulisan ke kolom P | Menumpang jalur edit O/P yang sudah ada |
 | D.5 | Bukti uji & batasan | Apa yang sudah dan belum diuji |
+
+**Bagian E — Akun Sekolah Ringan, Tabel BKU Penuh, Editor Read-only, Nama RKAS 2026-09-11**
+
+| # | Item | Fokus |
+|---|---|---|
+| E.1 | Pindah tab akun sekolah seringan admin | Cache konteks sekolah & DAFTAR SEKOLAH |
+| E.2 | Tab BKU tampil penuh | Tanpa scroll kiri-kanan, kolom URAIAN dipangkas |
+| E.3 | Tabel editor ARKAS/BKU/BHP read-only | Buang kemampuan menyunting data |
+| E.4 | Nama tampilan ARKAS → RKAS | Tanpa menyentuh zona beku |
+| E.5 | Bukti uji & batasan | Apa yang sudah dan belum diuji |
 
 **Status pengerjaan per item: lihat blueprint.**
 
@@ -2942,3 +2963,120 @@ Karena kolom BANK memang tidak ada di `REKAP BELANJA`, penulisan ke sana **dibat
 keputusan user**. Menuliskan saldo bank ke kolom `J`/`R` (`SALDO`) akan mengubah arti kolom
 resmi itu — `SALDO` di sana adalah sisa dana hasil perhitungan, bukan saldo rekening bank —
 sehingga justru berisiko mengacaukan angka, bukan melengkapinya.
+
+---
+
+# Bagian E — Akun Sekolah Ringan, Tabel BKU Penuh, Editor Read-only, Nama RKAS (2026-09-11)
+
+## E.1 Tujuan
+
+Empat permintaan user dalam satu rangkaian:
+
+1. Pindah tab pada **akun sekolah** harus seringan akun admin — tidak delay lagi.
+2. Tab **BKU** tampil sebagai tabel penuh seperti tab ARKAS/BHP: **tidak ada scroll
+   kiri-kanan**. Cukup dengan memangkas kolom URAIAN.
+3. Buang kemampuan **menyunting data** di dalam tabel ARKAS, BKU, dan BHP.
+4. Nama **ARKAS** pada sidebar — dan sebutan lain yang berhubungan dengannya — diganti
+   menjadi **RKAS**.
+
+## E.2 Temuan awal
+
+### E.2.1 Performa: optimasi sebelumnya hanya untuk admin
+
+Optimasi kategori R1 memang sudah terpasang, tetapi **hanya di cabang regional/admin**.
+Cabang akun sekolah tetap menjalankan pekerjaan tanpa cache pada setiap perpindahan tab:
+
+| Operasi | Biaya terukur | Jalan di |
+|---|---|---|
+| `getSchoolByNpsn` + `activePeriodForSchool` | ~4.449 ms (6.465 / 4.592 / 937) — 4 round-trip database | setiap pindah tab, **walau payload kosong** |
+| `viewSheet('DAFTAR SEKOLAH', 3000)` | ~55 ms | setiap pindah tab |
+| `getSchoolRows()` (1500 baris) | ~51 ms | setiap kali engine dihitung |
+
+Seluruh pemakaian `lib/regional-cache.js` ada di cabang admin. Cabang sekolah tidak punya
+satu pun.
+
+### E.2.2 Tabel ARKAS/BKU/BHP ternyata masih bisa disunting
+
+Meski komentar di sekitar kode dan dokumen menyatakan ketiga tab itu read-only, `renderTable()`
+masih menetapkan `td.contentEditable = !(state.current === 'bhp' && f[0] === 'npsn')` sehingga
+**seluruh sel** bisa disunting, dan tiap sel memasang listener `input` yang menulis
+`row[f[0]] = td.textContent`, lalu memanggil `persistWorkbook()` dan `onCellEdit()` — artinya
+data memang bisa berubah dan tersimpan dari tabel.
+
+`test-bku-readonly-contract` yang selama ini dijadikan bukti menguji hal yang berbeda: tidak
+adanya kolom AKSI dan tombol tambah baris, bukan apakah selnya bisa disunting.
+
+## E.3 Perubahan yang dikerjakan
+
+| Berkas | Perubahan |
+|---|---|
+| `server.js` | Blok konteks sekolah dijaga `activeEntry`; konteks di-cache per NPSN (TTL 60 detik, `SCHOOL_CONTEXT_TTL_MS`); helper bersama `daftarSekolahRows()` dipakai jalur sekolah **dan** regional; `getSchoolRows()` di-cache |
+| `public/app.js` | Penyesuaian lebar khusus tab BKU di `renderTable()`; reset gaya tabel tiap render; sel tabel editor dibuat non-editable dan listener penulis data dibuang; `applyRkasNaming()` + `applyRkasText()` |
+| `scripts/test-bku-fit-and-school-cache-contract.js` | **BARU** — kontrak lebar tabel BKU + cache jalur sekolah |
+| `scripts/test-editor-readonly-and-rkas-naming-contract.js` | **BARU** — kontrak read-only + penamaan RKAS |
+
+## E.4 Tabel BKU: cara memangkas kolom URAIAN
+
+Tabel editor (`#data-table`) adalah SATU elemen yang dipakai bersama ARKAS, BKU, dan BHP.
+
+- Kolom **URAIAN** menyerap sisa ruang kontainer; kolom lain mengikuti isi terpanjangnya.
+- Tabel memakai `table-layout: fixed` selebar panel, sehingga **dijamin tidak ada scroll
+  kiri-kanan**.
+- Bila ruang kurang, yang dikorbankan lebih dulu adalah kolom teks (KODE KEGIATAN, KODE
+  REKENING, NOMOR BUKTI) sampai batas bawahnya — **kolom nominal dilindungi**.
+- Uraian panjang dipatahkan, bukan melebarkan tabel.
+
+Karena tabelnya dipakai bersama, gaya tabel **direset tanpa syarat di setiap render** sebelum
+blok BKU. Tanpa reset itu, tab BHP mewarisi `table-layout: fixed` dan lebar piksel milik tab
+BKU — cacat ini sempat terjadi dan diperbaiki di `c393d54`.
+
+## E.5 Tabel editor read-only
+
+`td.contentEditable = 'false'` dan listener penulis data dibuang. Sumber data kini hanya impor
+PDF. `onCellEdit` dibiarkan tidak terpakai karena definisinya berada di region beku
+`public/app.js` 2304–2345.
+
+## E.6 Nama ARKAS → RKAS
+
+Label sidebar (`public/index.html`) dan judul modul (region MODULES `public/app.js` 564–616)
+berada di **zona beku**, dan project ini tidak punya tool perekam baseline. Karena itu
+penggantian dilakukan di **lapisan tampilan**: `applyRkasNaming()` menyunting simpul teks tombol
+nav, `applyRkasText()` menyunting judul yang sudah dirender. Dengan begitu penjaga zona beku
+tetap utuh dan tidak ada baseline yang direkayasa ulang.
+
+Teks toast/notifikasi dan petunjuk unggah diubah langsung di sumbernya.
+
+**Pengenal internal sengaja TIDAK diubah** karena memutus fungsi: key modul `arkas`,
+`data-module="arkas"`, `datasetType 'ARKAS'`, endpoint `/api/upload-arkas` dan
+`/api/export-arkas`, nama sheet ARKAS di template, serta kelas CSS `arkas-*`. Bila nama di
+sumbernya juga harus berubah, itu pekerjaan migrasi tersendiri dan memerlukan persetujuan untuk
+merekam ulang baseline zona beku.
+
+## E.7 Bukti uji
+
+| Uji | Hasil |
+|---|---|
+| Konteks sekolah (4 round-trip database) | 502 ms → **0 ms** saat hangat |
+| `DAFTAR SEKOLAH` 3000 baris lewat helper bersama | 98 ms → **0 ms** |
+| `getSchoolRows()` 1500 baris | 77 ms → **0 ms** |
+| `test-bku-fit-and-school-cache-contract` | PASS |
+| `test-editor-readonly-and-rkas-naming-contract` | PASS |
+| Zona beku & audit role | `--check` UTUH; `--role-audit` LULUS; `--school-guard` semua hunk ter-gate |
+| Suite penuh | 54/56 — 2 gagal adalah `verify-v31-desktop`/`verify-v31-mobile` yang sudah gagal sebelum perubahan |
+
+## E.8 Yang belum diuji
+
+1. **Verifikasi visual tabel BKU, tabel BHP, dan label RKAS di browser** — agen tidak bisa
+   melakukannya karena memerlukan login akun sekolah. Perlu dilihat user.
+2. **Perilaku saat jendela diubah ukurannya** — lebar kolom dihitung saat render; setelah
+   resize, lebar belum dihitung ulang.
+3. **Berkas bank di luar format BJB** (Bagian D) juga belum diuji.
+
+## E.9 Kriteria penerimaan
+
+1. Pindah tab akun sekolah tidak lagi membayar pekerjaan tanpa cache. (selesai)
+2. Tab BKU tampil penuh tanpa scroll kiri-kanan dengan memangkas kolom URAIAN. (selesai)
+3. Tab ARKAS dan BHP tidak ikut berubah. (selesai)
+4. Data di tabel ARKAS/BKU/BHP tidak bisa disunting. (selesai)
+5. Nama yang tampak pengguna berbunyi RKAS, zona beku tetap utuh. (selesai)
+6. Verifikasi visual di browser. (belum)
