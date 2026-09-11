@@ -47,6 +47,13 @@ assert.ok(app.includes('if (!opts.icon) b.dataset.page = String(page);'), 'nomor
 const helper = /function barisPertamaTerlihat\(wrap, baris\) \{[\s\S]*?\n  \}/.exec(app);
 assert.ok(helper, 'fungsi barisPertamaTerlihat harus ada');
 assert.ok(helper[0].includes('>> 1'), 'pencarian baris harus memakai pembelahan agar tetap ringan');
+// Patokan harus TEPI ATAS baris. Kalau memakai tepi bawah, baris sebelum tujuan
+// masih terhitung terlihat dan label meleset satu halaman dari tombol yang baru
+// ditekan (pernah terukur: klik halaman 34, label berbunyi 513-528 / halaman 33).
+assert.ok(helper[0].includes('getBoundingClientRect().top >= atas'),
+  'patokan baris terlihat harus tepi atas baris, bukan tepi bawah');
+assert.ok(!helper[0].includes('getBoundingClientRect().bottom > atas'),
+  'patokan tepi bawah tidak boleh dipakai lagi');
 
 /* ---------- 4. Pendengar gulir dipasang sekali ---------- */
 
@@ -58,8 +65,8 @@ assert.ok(app.includes('requestAnimationFrame'), 'penyegaran label harus dijadwa
 
 /* ---------- 5. Tidak mengisi label saat pager sekolah dipakai ---------- */
 
-assert.ok(kode.includes("if (info.classList.contains('hidden')) return;"),
-  'label tidak boleh diisi saat pager sekolah yang dipakai');
+assert.ok(kode.includes("if (info.classList.contains('hidden')) { info.textContent = ''; return; }"),
+  'saat pager sekolah yang dipakai, label harus DIKOSONGKAN — bukan sekadar dilewati, supaya tidak ada kalimat sisa');
 
 /* ---------- 6. Baris total ARKAS tidak dihitung sebagai data ---------- */
 

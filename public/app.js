@@ -2427,17 +2427,26 @@
 
   /* Indeks baris pertama yang terlihat, dicari dengan pembelahan (bukan menelusuri
    * seluruh baris) supaya tetap ringan walau tabelnya ratusan baris. */
+  /* Baris pertama yang MULAI di bawah tepi atas area gulir. Dipakai "tepi atas",
+   * bukan "tepi bawah", karena tombol pager menggulir ke baris tujuan dikurangi
+   * 42 px: dengan patokan tepi bawah, baris SEBELUMNYA masih terhitung terlihat
+   * dan label jadi meleset satu halaman dari tombol yang baru ditekan (terukur:
+   * klik halaman 34, label berbunyi 513-528 yang berarti halaman 33).
+   * Cakupan role sama dengan pemanggilnya: semua role yang memakai pager baris —
+   * akun sekolah sendiri (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN,
+   * ADMIN_KABUPATEN, ADMIN_KECAMATAN). Sengaja tidak digate ke admin; hanya
+   * perhitungan tampilan, tidak membuka akses data apa pun. */
   function barisPertamaTerlihat(wrap, baris) {
     const atas = wrap.getBoundingClientRect().top + 1;
     let bawah = 0;
     let atasIdx = baris.length - 1;
-    let hasil = 0;
+    let hasil = -1;
     while (bawah <= atasIdx) {
       const tengah = (bawah + atasIdx) >> 1;
-      if (baris[tengah].getBoundingClientRect().bottom > atas) { hasil = tengah; atasIdx = tengah - 1; }
+      if (baris[tengah].getBoundingClientRect().top >= atas) { hasil = tengah; atasIdx = tengah - 1; }
       else bawah = tengah + 1;
     }
-    return hasil;
+    return hasil < 0 ? 0 : hasil;
   }
 
   function syncLabelPagerBaris() {
@@ -2448,9 +2457,12 @@
     const body = $('#table-body');
     const wrap = document.querySelector('#panel-editor .table-wrap');
     if (!info || !pager || !body || !wrap) return;
-    // Saat pager sekolah yang dipakai, label ini disembunyikan dan sudah
-    // dikosongkan — jangan diisi.
-    if (info.classList.contains('hidden')) return;
+    // Saat pager sekolah yang dipakai, label ini disembunyikan. Kalimat sisa dari
+    // render sebelumnya TIDAK BOLEH tertinggal di dalamnya — teks bawaan index.html
+    // ("Menampilkan 1 - 0 dari 0 baris") maupun "Menampilkan 0 baris" dari render
+    // yang lebih tua. Tidak terlihat pengguna, tetapi pernah membuat pembacaan lewat
+    // alat pemeriksa jadi keliru. Jadi dikosongkan, bukan sekadar dilewati.
+    if (info.classList.contains('hidden')) { info.textContent = ''; return; }
     const baris = Array.from(body.children);
     // Baris total ARKAS tidak dihitung sebagai data, sama seperti di renderPager.
     const barisTotal = state.current === 'arkas'
