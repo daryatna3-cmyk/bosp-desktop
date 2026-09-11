@@ -3130,10 +3130,12 @@ bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerja
   seluruh jalur unduhan. Fungsi yang diubah Bagian F (`renderTable`, `renderPager`,
   `renderRegionalSchoolPager`) berada **di luar** wilayah itu.
 - Bagian F **TIDAK menyentuh** jalur unduhan/ekspor sama sekali.
-- **Pengecualian yang menunggu pengesahan:** F.3 dan F.4 menyentuh penanda
+- **Pengecualian pagar role — DISAHKAN pemilik 2026-09-12:** F.3 dan F.4 menyentuh penanda
   `page-info`/`pager`/`page-btn` sehingga `--role-audit` menggolongkannya UI, padahal
   perbaikan ini **sengaja tidak digate ke admin** karena yang paling terdampak adalah akun
-  sekolah. Perlu dicatat sebagai pengecualian di aturan izin perubahan (§4-E).
+  sekolah. Pengecualian ini sah dengan syarat: hanya penyajian/teks, tidak mengubah data
+  maupun hasil unduhan, tidak menambah akses data atau filter scope, dan setiap hunk menulis
+  terang cakupan role-nya. Aturan lengkapnya dicatat di aturan izin perubahan (§4-E).
 
 ## F.5 Kriteria penerimaan
 

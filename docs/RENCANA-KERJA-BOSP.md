@@ -235,10 +235,12 @@ benar; klik pager tetap membuat label dan penanda selaras.
 
 **Risiko:** sedang.
 
-**BUTUH KEPUTUSAN — pagar role.** Hunk ini menyentuh penanda `page-info`/`page-btn`/`pager`,
-dan `--role-audit` menggolongkannya "UI/FILTER" yang wajib digate ke admin. Padahal perbaikan
-ini justru **dibutuhkan akun sekolah**; menggatenya ke admin akan membuat cacatnya tetap ada
-bagi yang paling terdampak. Perlu keputusan pemilik, lalu dicatat sebagai pengecualian di
+**Pagar role — SUDAH DISAHKAN pemilik 2026-09-12.** Hunk ini menyentuh penanda
+`page-info`/`page-btn`/`pager`, dan `--role-audit` menggolongkannya "UI/FILTER" yang wajib
+digate ke admin. Padahal perbaikan ini justru **dibutuhkan akun sekolah**; menggatenya ke admin
+akan membuat cacatnya tetap ada bagi yang paling terdampak. Pengecualian ini sah dengan syarat
+hanya menyangkut penyajian/teks, tidak mengubah data maupun hasil unduhan, tidak menambah
+akses data atau filter scope, dan setiap hunk menulis terang cakupan role-nya. Tercatat di
 aturan izin perubahan (§4-E).
 
 ---
@@ -323,8 +325,8 @@ sama persis dengan cara lama.
    nama berkas tersimpan.
 2. **Langkah 4** — cara (a) bersih lewat JS tanpa menyentuh berkas beku, atau cara (b) menyunting
    `public/index.html` lalu merekam ulang baseline.
-3. **Langkah 5** — pengecualian pagar role: perbaikan label ini harus berlaku untuk akun sekolah,
-   sehingga penjaga `--role-audit` akan menandainya dan pengecualian itu perlu dicatat.
+3. ~~**Langkah 5** — pengecualian pagar role~~ **SELESAI: disahkan pemilik 2026-09-12**, sudah
+   dicatat di aturan izin perubahan (§4-E) beserta syarat-syaratnya.
 
 ## F. Yang sengaja TIDAK dikerjakan
 

@@ -1198,7 +1198,12 @@ Hunk ini lulus karena komentarnya menyebut nama role secara wajar (akun sekolah 
 `USER`/`SEKOLAH`, editor regional `SUPER_ADMIN`, `ADMIN_KABUPATEN`, `ADMIN_KECAMATAN`) —
 bukan karena perubahannya dibatasi ke admin. Setiap komentar juga menulis terang-terangan
 bahwa perubahan ini **tidak** digate ke admin, supaya pembaca berikutnya tidak salah paham.
-Pengecualian ini perlu disahkan pemilik dan dicatat di aturan izin perubahan (§4-E).
+
+**Pengesahan: DISAHKAN pemilik pada 2026-09-12.** Pengecualian ini sah dengan empat syarat —
+hanya penyajian/teks (tidak mengubah data maupun hasil unduhan), tidak menambah akses data
+atau mempersempit/meluaskan filter scope, setiap hunk menulis terang cakupan role-nya, dan
+tercatat di aturan izin perubahan (§4-E). Aturan lengkapnya ada di baris keputusan terkunci
+`BOSP-PROJECT-CANONICAL-PLAN.md` (baris bernomor `5cc8eab`).
 
 ## 10.4 Sisa pekerjaan
 
