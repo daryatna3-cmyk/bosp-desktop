@@ -3198,6 +3198,51 @@ Diperiksa langsung ke kode 2026-09-12.
 | 7 | Belum ada tampilan status langganan maupun sisa kuota. Tombol "Upgrade to Pro" hanya memunculkan pesan | Perlu tampilan status + alur naik PRO | `public/index.html:373-375`; `public/app.js:1378-1382` (`toast('Sesi pilihan paket Pro siap dibuat.')`) |
 | 8 | Penegakan kuota **mati secara bawaan** — hanya hidup kalau `BOSP_ENFORCE_LIFETIME_QUOTA=true` | Sadari ini saat menguji: di lingkungan pengembangan batasnya tidak berlaku | `server.js:975-976, 979` |
 
+## G.2.1 Koreksi & penjelasan mekanisme (diperiksa 2026-09-12)
+
+**Koreksi: TIDAK ADA tombol unggah banyak berkas yang ditampilkan.** Pernyataan gua sebelumnya
+("aplikasi sudah menampilkan tombol banyak-berkas untuk Super Admin") **tidak tepat** — yang ada
+hanya **satu** tombol (`#btn-upload`, berlabel "Ganti PDF") beserta kotak impornya
+(`public/index.html:517-519`).
+
+Yang berjumlah dua adalah **input berkas yang tersembunyi**:
+
+| Elemen | Berkas | Untuk |
+|---|---|---|
+| `#file-input` | `public/index.html:518` | **satu** berkas |
+| `#regional-file-input` | `public/index.html:519` | **banyak** berkas (`multiple`) |
+
+Dua-duanya `hidden`. Tombol yang sama membuka salah satunya, dipilih di
+`openPdfPicker()` (`public/app.js:1629-1632`):
+
+| Role | Input yang dibuka | Teks petunjuk | Server (4 rute regional) |
+|---|---|---|---|
+| Sekolah | satu berkas | "Unggah file PDF BKU atau BHP" | jalur berbeda (`/api/upload`) |
+| Admin Kecamatan Purwadadi | **banyak berkas** | "Unggah beberapa PDF sekaligus (maks. 50)…" | **diizinkan** |
+| Admin Kecamatan lain | satu berkas | "Upload ulang PDF untuk memperbaiki data sekolah terpilih" | diizinkan |
+| **Super Admin** | **banyak berkas** | "Unggah beberapa PDF sekaligus (maks. 50)…" | **DITOLAK (403)** |
+| **Admin Kabupaten** | satu berkas | "Unggah file PDF BKU atau BHP" | **DITOLAK (403)** |
+
+**Masalahnya lebih luas daripada yang gua sebutkan semula.** Keempat rute unggah regional
+(`server.js:2083`, `2101`, `2131`, `2170`) semuanya di belakang gerbang yang mensyaratkan role
+persis `ADMIN_KECAMATAN` (`server.js:999-1006`). Jadi Super Admin dan Admin Kabupaten tertutup
+**bukan hanya untuk unggah banyak berkas**, melainkan untuk **seluruh jalur unggah regional** —
+termasuk yang satu berkas (`upload-correction`) dan termasuk **penyimpanannya** (`sync-multi`).
+
+**Tiga hal yang tidak sejalan:** niat × tampilan × server.
+
+```text
+niat     : "diperuntukkan bagi SEMUA admin"        (public/app.js:1491-1494)
+tampilan : Super Admin dibuat bisa memilih banyak berkas (public/app.js:1499)
+server   : hanya menerima ADMIN_KECAMATAN          (server.js:1002)
+```
+
+Itu sebabnya perbaikan sebelumnya terasa hanya menggarap Admin Kecamatan.
+
+**Sumber bukti:** pembacaan kode. **Belum diuji dengan login** sebagai Super Admin atau Admin
+Kabupaten, karena tidak ada kredensial kedua role itu di berkas kredensial yang tersedia. Kalau
+pemilik memberi aksesnya, gua bisa buktikan langsung di aplikasi.
+
 ## G.3 Yang belum diputuskan pemilik
 
 1. **Lama masa berlaku PRO** — belum ditetapkan (pemilik sudah menyatakan belum menentukan).

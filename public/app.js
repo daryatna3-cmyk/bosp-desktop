@@ -896,6 +896,14 @@
     // referensi KODE REKENING / DAFTAR SEKOLAH dan unggah template Kertas Kerja.
     const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
     if (systemSettings) systemSettings.classList.toggle('hidden', !admin);
+    // Keputusan pemilik 2026-09-12: tab RKAS TIDAK ditampilkan untuk ADMIN_KABUPATEN,
+    // karena data RKAS sudah bisa dilihat dari markas — tabnya hanya membingungkan.
+    // Cakupan role: HANYA ADMIN_KABUPATEN. Role lain tetap melihat tab ini seperti
+    // sebelumnya: akun sekolah sendiri (USER / SEKOLAH), ADMIN_KECAMATAN, dan
+    // SUPER_ADMIN tidak terpengaruh. Hanya tampilan menu — data, perhitungan, hasil
+    // unduhan, dan hak akses tidak berubah.
+    const arkasTab = document.querySelector('.nav-item[data-module="arkas"]');
+    if (arkasTab) arkasTab.classList.toggle('hidden', user.role === 'ADMIN_KABUPATEN');
     if (admin) {
       state.regionalSelectedNpsn = null;
       state.regionalSchools = [];
