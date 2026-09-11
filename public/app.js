@@ -1967,6 +1967,15 @@
   }
 
   const PAGE_SIZE = 16;
+  /* Jarak aman saat tombol pager menggulir ke baris tujuan (supaya baris tidak
+   * tertutup bilah judul tabel). Dipakai DUA tempat yang harus sejalan: saat
+   * menggulir, dan saat menebak halaman dari posisi gulir — kalau tidak sejalan,
+   * label meleset satu halaman tepat setelah tombol pager ditekan.
+   * Pager baris ini dipakai semua role yang membukanya: akun sekolah sendiri
+   * (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+   * ADMIN_KECAMATAN). Sengaja tidak digate ke admin; hanya tampilan, tidak
+   * membuka akses data apa pun. */
+  const PAGER_SCROLL_OFFSET = 42;
 
   function renderTable(mod, rows) {
     const head = $('#table-head');
@@ -2376,7 +2385,7 @@
           renderPager(total, totalPages);
           const target = document.querySelector('#table-body tr:nth-child(' + ((page - 1) * PAGE_SIZE + 1) + ')');
           const wrap = document.querySelector('#panel-editor .table-wrap');
-          if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' });
+          if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - PAGER_SCROLL_OFFSET), behavior: 'smooth' });
           jadwalkanLabelPager();
         });
       }
@@ -2427,23 +2436,25 @@
 
   /* Indeks baris pertama yang terlihat, dicari dengan pembelahan (bukan menelusuri
    * seluruh baris) supaya tetap ringan walau tabelnya ratusan baris. */
-  /* Baris pertama yang MULAI di bawah tepi atas area gulir. Dipakai "tepi atas",
-   * bukan "tepi bawah", karena tombol pager menggulir ke baris tujuan dikurangi
-   * 42 px: dengan patokan tepi bawah, baris SEBELUMNYA masih terhitung terlihat
-   * dan label jadi meleset satu halaman dari tombol yang baru ditekan (terukur:
-   * klik halaman 34, label berbunyi 513-528 yang berarti halaman 33).
+  /* Baris acuan halaman, yaitu baris pertama yang tepinya sudah melewati
+   * "tepi atas area gulir + PAGER_SCROLL_OFFSET" — patokan yang SAMA dengan yang
+   * dipakai tombol pager saat menggulir. Dengan begitu, tepat setelah tombol
+   * halaman N ditekan, label kembali menyebut halaman N (bukan N-1).
+   * Kalau memakai patokan tepi atas polos atau tepi bawah, baris SEBELUM tujuan
+   * masih ikut terhitung: terukur, klik halaman 34 menghasilkan label 513-528
+   * yang berarti halaman 33.
    * Cakupan role sama dengan pemanggilnya: semua role yang memakai pager baris —
    * akun sekolah sendiri (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN,
    * ADMIN_KABUPATEN, ADMIN_KECAMATAN). Sengaja tidak digate ke admin; hanya
    * perhitungan tampilan, tidak membuka akses data apa pun. */
   function barisPertamaTerlihat(wrap, baris) {
-    const atas = wrap.getBoundingClientRect().top + 1;
+    const acuan = wrap.getBoundingClientRect().top + PAGER_SCROLL_OFFSET;
     let bawah = 0;
     let atasIdx = baris.length - 1;
     let hasil = -1;
     while (bawah <= atasIdx) {
       const tengah = (bawah + atasIdx) >> 1;
-      if (baris[tengah].getBoundingClientRect().top >= atas) { hasil = tengah; atasIdx = tengah - 1; }
+      if (baris[tengah].getBoundingClientRect().top >= acuan) { hasil = tengah; atasIdx = tengah - 1; }
       else bawah = tengah + 1;
     }
     return hasil < 0 ? 0 : hasil;

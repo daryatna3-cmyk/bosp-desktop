@@ -47,13 +47,24 @@ assert.ok(app.includes('if (!opts.icon) b.dataset.page = String(page);'), 'nomor
 const helper = /function barisPertamaTerlihat\(wrap, baris\) \{[\s\S]*?\n  \}/.exec(app);
 assert.ok(helper, 'fungsi barisPertamaTerlihat harus ada');
 assert.ok(helper[0].includes('>> 1'), 'pencarian baris harus memakai pembelahan agar tetap ringan');
-// Patokan harus TEPI ATAS baris. Kalau memakai tepi bawah, baris sebelum tujuan
-// masih terhitung terlihat dan label meleset satu halaman dari tombol yang baru
-// ditekan (pernah terukur: klik halaman 34, label berbunyi 513-528 / halaman 33).
-assert.ok(helper[0].includes('getBoundingClientRect().top >= atas'),
-  'patokan baris terlihat harus tepi atas baris, bukan tepi bawah');
-assert.ok(!helper[0].includes('getBoundingClientRect().bottom > atas'),
+// Patokan harus TEPI ATAS baris + offset gulir pager. Kalau memakai tepi bawah,
+// atau tepi atas polos, baris SEBELUM tujuan masih ikut terhitung dan label
+// meleset satu halaman tepat setelah tombol pager ditekan
+// (terukur: klik halaman 34 menghasilkan label 513-528 yang berarti halaman 33).
+assert.ok(helper[0].includes('getBoundingClientRect().top >= acuan'),
+  'patokan baris acuan harus tepi atas baris, bukan tepi bawah');
+assert.ok(!helper[0].includes('getBoundingClientRect().bottom > acuan'),
   'patokan tepi bawah tidak boleh dipakai lagi');
+
+// Offset gulir pager harus SATU konstanta yang dipakai dua tempat, supaya label
+// dan pengguliran tidak bisa berbeda patokan.
+assert.ok(app.includes('const PAGER_SCROLL_OFFSET = 42;'), 'offset gulir pager harus satu konstanta bernama');
+assert.ok(app.split('PAGER_SCROLL_OFFSET').length - 1 >= 3,
+  'konstanta offset harus dipakai di perhitungan gulir DAN perhitungan label');
+assert.ok(app.includes('target.offsetTop - PAGER_SCROLL_OFFSET'), 'pengguliran harus memakai konstanta itu');
+assert.ok(helper[0].includes('wrap.getBoundingClientRect().top + PAGER_SCROLL_OFFSET'),
+  'perhitungan label harus memakai konstanta yang sama');
+assert.ok(!app.includes('target.offsetTop - 42'), 'angka 42 tidak boleh ditulis lepas lagi');
 
 /* ---------- 4. Pendengar gulir dipasang sekali ---------- */
 

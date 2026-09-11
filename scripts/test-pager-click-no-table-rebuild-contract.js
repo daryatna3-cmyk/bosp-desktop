@@ -45,8 +45,8 @@ assert.strictEqual(kode.split('renderTable(').length - 1, 1, 'renderTable hanya 
 assert.ok(/if \(!modeGulir\) \{[\s\S]*?return;/.test(kode), 'cabang viewer harus keluar lebih dulu');
 
 // Pengguliran ke baris tujuan tidak berubah.
-assert.ok(kode.includes("wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' })"),
-  'pengguliran ke baris tujuan tidak boleh berubah');
+assert.ok(kode.includes("wrap.scrollTo({ top: Math.max(0, target.offsetTop - PAGER_SCROLL_OFFSET), behavior: 'smooth' })"),
+  'pengguliran ke baris tujuan memakai offset bersama PAGER_SCROLL_OFFSET');
 assert.ok(kode.includes('#table-body tr:nth-child('), 'baris tujuan dihitung dari nomor halaman seperti semula');
 
 // Label disegarkan setelah menggulir.
