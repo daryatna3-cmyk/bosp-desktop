@@ -28,6 +28,18 @@ const kode = blok[0];
 assert.ok(kode.includes("if (state.current === 'bku')"), 'penyesuaian lebar hanya untuk tab BKU');
 assert.ok(!/state\.current === 'arkas'/.test(kode) && !/state\.current === 'bhp'/.test(kode), 'tab arkas/bhp tidak boleh ikut diubah');
 
+// Tabel editor itu satu elemen bersama ARKAS/BKU/BHP, jadi sisa pengaturan lebar
+// dari render sebelumnya WAJIB dibersihkan — kalau tidak, tab BHP mewarisi
+// "table-layout: fixed" dan lebar piksel milik tab BKU.
+const posReset = app.indexOf("editorTable.style.tableLayout = '';");
+const posGuard = app.indexOf("if (state.current === 'bku') {");
+assert.ok(app.includes("const editorTable = head.closest('table');"), 'tabel editor harus diambil sekali untuk direset');
+assert.ok(posReset > 0, 'gaya tabel harus direset setiap render');
+assert.ok(posGuard > posReset, 'reset harus mendahului blok BKU');
+assert.ok(!app.includes("if (state.current === 'bku') {\n      const table = head.closest('table');"), 'blok BKU memakai tabel yang sudah direset');
+assert.strictEqual(app.split("editorTable.style.tableLayout = '';").length - 1, 1, 'reset gaya tabel hanya boleh ada satu tempat');
+assert.strictEqual(app.split("table.style.tableLayout = 'fixed';").length - 1, 1, 'layout tetap hanya boleh dipasang di blok BKU');
+
 // Tabel dipaksa mengisi lebar kontainer supaya tidak ada scroll kiri-kanan.
 assert.ok(kode.includes("table.style.tableLayout = 'fixed'"), 'tabel memakai layout tetap agar kolom tidak melebar');
 assert.ok(kode.includes('table.style.width = wrap.clientWidth'), 'lebar tabel dikunci selebar kontainer');

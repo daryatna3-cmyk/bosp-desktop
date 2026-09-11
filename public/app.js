@@ -2053,13 +2053,25 @@
     if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
     else { hideSchoolPager(); renderPager(totalRowsCount, totalPages); }
 
+    // Tabel ini SATU elemen yang dipakai bersama seluruh tab editor (ARKAS, BKU,
+    // BHP). Sisa pengaturan lebar dari render sebelumnya wajib dibersihkan lebih
+    // dulu, supaya tab lain tidak mewarisi "table-layout: fixed" dan lebar piksel
+    // milik tab BKU.
+    const editorTable = head.closest('table');
+    if (editorTable) {
+      editorTable.style.tableLayout = '';
+      editorTable.style.width = '';
+      editorTable.style.minWidth = '';
+      editorTable.style.maxWidth = '';
+    }
+
     // Tab BKU: kolom URAIAN dipangkas supaya seluruh tabel mengisi lebar panel
     // tanpa scroll kiri-kanan — tampil penuh seperti tab ARKAS dan BHP.
     // Kolom lain mengikuti isi terpanjangnya, URAIAN menyerap sisa ruang.
     // Tab arkas/bhp tidak disentuh. Hanya tampilan: struktur data, state, dan
     // hasil unduhan tetap sama.
     if (state.current === 'bku') {
-      const table = head.closest('table');
+      const table = editorTable;
       const wrap = table ? table.parentElement : null;
       if (table && wrap && wrap.clientWidth > 320) {
         const trs = Array.from(table.querySelectorAll('tr'));
