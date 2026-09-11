@@ -3066,14 +3066,29 @@ const viewLoading = new Set();
     }
     const belanjaNominalCols = new Set(['E', 'F', 'G', 'H', 'I', 'J', 'M', 'N', 'O', 'P', 'Q', 'R']);
     if (schoolViewer && sheetName === 'REKAP BELANJA') {
+      const panjangTeks = col => Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
+        const cell = (row.cells || []).find(c => c.c === col);
+        const edited = cell && rekapSchoolEdits[row.r + ':' + col];
+        return String(edited !== undefined ? edited : (cell && cell.v || '')).trim().length;
+      }));
       for (const col of belanjaNominalCols) {
-        const maxLen = Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
-          const cell = (row.cells || []).find(c => c.c === col);
-          const edited = cell && rekapSchoolEdits[row.r + ':' + col];
-          return String(edited !== undefined ? edited : (cell && cell.v || '')).trim().length;
-        }));
-        colWidths[colNum(col)] = Math.max(colWidths[colNum(col)] || 100, Math.min(220, maxLen * 8 + 26));
+        colWidths[colNum(col)] = Math.max(colWidths[colNum(col)] || 100, Math.min(220, panjangTeks(col) * 8 + 26));
       }
+      // Kolom SALDO yang berada di TENGAH tabel — kolom J, penutup blok E-J —
+      // dipangkas supaya tabel REKAP BELANJA tidak meluber ke kanan. Kolom SALDO
+      // yang satunya (R) dibiarkan, karena memangkas yang di tengah sudah cukup
+      // dan kolom paling kanan lebih terasa bila berubah.
+      // Cakupan role: HANYA akun sekolah sendiri (USER / SEKOLAH), mengikuti
+      // schoolViewer di atas. Editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+      // ADMIN_KECAMATAN) tidak melewati cabang ini, jadi lebarnya tetap memakai
+      // template apa adanya dan tidak terpengaruh.
+      // Hanya lebar tampilan untuk akun sekolah: isi data, perhitungan, state, dan
+      // hasil unduhan tidak berubah. Pangkasan berhenti di lebar minimum angka
+      // terpanjang kolom itu, supaya nominal tidak terpotong elipsis.
+      const kolomSaldoTengah = colNum('J');
+      const lebarSaldoTengah = colWidths[kolomSaldoTengah] || 100;
+      const lebarMinimumSaldo = panjangTeks('J') * 7 + 14;
+      colWidths[kolomSaldoTengah] = Math.max(lebarMinimumSaldo, lebarSaldoTengah - 12);
     }
 
     // PAJAK: kolom aktual Siplah adalah kolom Excel O (td ke-15).
