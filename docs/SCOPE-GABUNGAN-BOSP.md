@@ -2832,8 +2832,11 @@ kembali **UTUH**.
 5. Template dapat diunggah, divalidasi, disimpan sebagai versi baru, dan diikat ke periode dari
    tab PENGATURAN; PENGATURAN aktif untuk seluruh role admin. ✅
 6. `frozen-zone.js --check` dan `--role-audit` lolos sebelum commit. ✅
-7. Verifikasi visual browser atas seluruh perubahan UI. ⏳ belum
-8. Fitur batch aktif untuk Super Admin. ⛔ ditunda atas keputusan user
+7. Verifikasi visual browser atas seluruh perubahan UI. — **diperbarui 2026-09-12: sebagian sudah
+   dilakukan** (kolom URAIAN, hilangnya kolom AKSI, sel read-only); sisa: tab TEMPLATE dan modal
+   unggah template (khusus admin)
+8. Fitur batch aktif untuk Super Admin. — **diperbarui 2026-09-12: berubah dari "ditunda" menjadi
+   butir keputusan** (bukan lagi sekadar menunggu): lihat `docs/VALIDASI-SCOPE-LAMA.md` C5 dan E5
 
 ---
 
@@ -3085,7 +3088,17 @@ merekam ulang baseline zona beku.
 
 # Bagian F — Perbaikan dari Audit Status 2026-09-11
 
-Bagian ini mencatat **scope baru** yang lahir dari audit status pekerjaan. Rincian temuan dan
+> ## ⚠️ TAMBAHAN — BUKAN BAGIAN DARI SCOPE ASLI
+>
+> **Kalau sedang memvalidasi scope asli (Bagian A–E di atas), lewati Bagian F ini.** Isinya
+> hanya perbaikan kecil yang muncul dari audit 2026-09-11/12: T2 kolom SALDO, T5 label pager,
+> T6 nama berkas, T7 teks bawaan, T3-A klik pager. Tidak ada kaitannya dengan scope asli, dan
+> sengaja dipisah supaya tidak mengaburkan penilaian.
+>
+> **Untuk memvalidasi scope lama, pakai `docs/VALIDASI-SCOPE-LAMA.md`** — di situ seluruh item
+> lama dikumpulkan, diputuskan, dan diberi bukti, tanpa tercampur perbaikan kecil.
+
+Bagian ini mencatat **scope tambahan** yang lahir dari audit status pekerjaan. Rincian temuan dan
 bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerjanya di
 `docs/RENCANA-KERJA-BOSP.md`.
 

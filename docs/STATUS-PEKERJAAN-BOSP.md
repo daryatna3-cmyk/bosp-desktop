@@ -1,7 +1,19 @@
 # AUDIT STATUS PEKERJAAN BOSP
 
-Tanggal audit: 2026-09-11
+Tanggal audit: 2026-09-11 (diperbarui sampai 2026-09-12)
 HEAD: `a6d099a`
+
+> ## Pembagian dokumen — supaya tidak tercampur
+>
+> | Bagian | Isinya | Untuk apa |
+> |---|---|---|
+> | **1–7** | Hasil audit status: temuan T1–T7 dan 14 kontradiksi dokumen | Penjelasan kenapa status di dokumen banyak yang bertentangan |
+> | **8–11** | **TAMBAHAN** — pekerjaan perbaikan kecil 2026-09-11/12: T2, T5, T6, T7, T3-A | Catatan teknis perbaikan; **bukan** bagian dari scope asli |
+>
+> **Untuk memvalidasi scope lama, pakai `docs/VALIDASI-SCOPE-LAMA.md`.** Dokumen itu memuat
+> seluruh item lama (25 butir) yang sudah diputuskan satu per satu beserta buktinya, tanpa
+> tercampur perbaikan kecil. Bagian 1–7 di dokumen ini boleh dibaca sebagai latar belakangnya;
+> Bagian 8–11 tidak perlu dibaca saat memvalidasi scope lama.
 Cara audit: **pembacaan kode + riwayat commit + audit langsung ke aplikasi yang sedang berjalan
 di `http://localhost:3000`** lewat browser, tanpa login ulang, tanpa mengubah data.
 

@@ -129,8 +129,8 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap IN PROGRESS | 0 | Tidak ada pada STEP 0–8 setelah acceptance user |
 | Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07 |
 | Tahap NOT STARTED | 1 | STEP 9 release/security |
-| Perbaikan bug jalur riwayat (2026-09-10) | 1 bug SELESAI · 2 bug BELUM | Bug A kolom kode kosong sudah perbaikan + verifikasi browser + commit `ecf5888`; Bug B pager & Bug C-b konteks riwayat belum dikerjakan |
-| Perbaikan performa pindah tab (2026-09-10) | Tahap A, B, C.2 TERPASANG · C.1, D, E BELUM | Cache server + cache client + cache engine sudah jalan (request per tab 2→1; editor-dataset hangat −88% s/d −99%). Sisa biaya ada di pembacaan template (C.1) dan pager (D) — keduanya menunggu keputusan |
+| Perbaikan bug jalur riwayat (2026-09-10) | **2 bug SELESAI · 1 bug BELUM** (diperbarui 2026-09-12) | Bug A kolom kode kosong SELESAI (`ecf5888`, verifikasi browser). **Bug B pager SELESAI** — Fase 3/4/5 + dua tambahan semua DONE (`01a04ef`), dan terukur di browser 2026-09-12. **Bug C-b konteks riwayat TERBUKTI BELUM** — bukti kode: `historyGroupId`/`historyGroupPayload` (`public/app.js:44-45`) tidak ikut disimpan oleh `persistWorkbook` (`public/app.js:473-494`), jadi tidak mungkin bertahan setelah refresh. Rincian: `docs/VALIDASI-SCOPE-LAMA.md` A2 dan C3 |
+| Perbaikan performa pindah tab (2026-09-10) | **A, B, C.2 SELESAI & terukur · C.1 direkomendasikan DIBATALKAN · D SELESAI · E menunggu keputusan** (diperbarui 2026-09-12) | Cache server (`lib/regional-cache.js`, 109 baris), cache client, dan cache engine benar-benar terpasang dan terbukti (request per tab 2→1; `editor-dataset` hangat −88% s/d −99%; commit `361a090` ada). **C.1 diukur: hematnya hanya puluhan milidetik** sehingga direkomendasikan dibatalkan (`bench-template.js`). **D (pager) SELESAI.** Sisa lambat `/api/sheet/PAJAK` 718–3.124 ms penyebabnya **belum diketahui** dan perlu pengukuran baru. Rincian: `docs/VALIDASI-SCOPE-LAMA.md` A1, C6, E3, E4 |
 
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
@@ -191,7 +191,11 @@ Dua alur kerja paralel dibuka pada tanggal ini. Keduanya dicatat sebagai scope r
 - Temuan utama: **hambatan ada di server**, bukan di render. `/api/sheet/BA REKON` hanya 14 KB tetapi diproses 7.782 ms. Di semua 22 sampel, durasi ≈ waktu server (selisih jaringan < 70 ms).
 - Penyebab teridentifikasi: setiap pindah tab mengulang seluruh pipeline regional (query semua sekolah, ambil seluruh baris transaksi semua sekolah, baca ulang sheet DAFTAR SEKOLAH, parsing template xlsx), plus request ganda, plus cache client yang ada tetapi tidak dipakai untuk pindah tab, plus tanpa virtualisasi (826 baris → 10.825 DOM node).
 - Rencana eksekusi 5 tahap (A–E) beserta gate dan target angka: `docs/SCOPE-GABUNGAN-BOSP.md` bagian B4.
-- Status: **⏳ NOT STARTED** — belum ada kode performa yang ditulis.
+- Status: **✅ SELESAI untuk Tahap A, B, dan C.2** (diperbarui 2026-09-12). Baris ini sebelumnya
+  menulis `⏳ NOT STARTED — belum ada kode performa yang ditulis`, padahal kodenya sudah ada dan
+  sudah diukur sejak `361a090`; lihat bagian performa di bawah (baris 617–632) dan
+  `docs/VALIDASI-SCOPE-LAMA.md` A1. Sisa yang belum: penyebab lambatnya `/api/sheet/PAJAK`
+  (belum diketahui, perlu pengukuran baru) dan Tahap E (menunggu keputusan).
 
 **C. Aturan batas role (LOCKED 2026-09-10)**
 
@@ -737,20 +741,38 @@ login akun sekolah; perlu dilihat user di browser. Tiga pembacaan `DAFTAR SEKOLA
 (`/api/stage-payload`, rekap admin, dan jalur unduh) sengaja tidak diubah karena tidak berada
 di jalur pindah tab.
 
-## 🟠 PENDING VERIFICATION
+## 🟠 PENDING VERIFICATION (diperbarui 2026-09-12)
 
-- Unggah rekening koran end-to-end dengan **sesi akun sekolah** (dari browser sampai kolom P
-  terisi dan berkas BA REKON/SPTJM terbarui). Belum dijalankan karena akun sekolah tersimpan di
-  sheet DAFTAR SEKOLAH dan login yang berhasil akan menulis ulang kolom Q pada
-  `template/current.xlsx` — berkas zona beku — sehingga tidak dilakukan tanpa persetujuan user.
-- Verifikasi visual browser atas seluruh perubahan UI 2026-09-11 (kolom URAIAN, hilangnya AKSI,
-  tab TEMPLATE, modal unggah template). Yang tersedia baru bukti statis + contract test, karena
-  server yang berjalan saat pengerjaan masih memakai kode lama.
-- Fitur batch multi-file untuk Super Admin **ditunda atas keputusan user**. Server masih menolak
-  non-`ADMIN_KECAMATAN` di `requireRegionalUpload` (HTTP 403), sehingga fitur batch praktis baru
-  aktif untuk Admin Kecamatan Purwadadi.
+Rincian lengkap tiap butir: `docs/VALIDASI-SCOPE-LAMA.md`.
+
+- ~~Unggah rekening koran end-to-end dengan sesi akun sekolah~~ → **ALASAN PENAHANNYA TERBUKTI
+  KELIRU, sebagian sudah terverifikasi.** Alasan lama: login akan menulis ulang kolom Q
+  `template/current.xlsx`. Kenyataannya kolom Q **sudah berisi hash `scrypt$…`**, sehingga login
+  tidak menulis ulang apa pun — dibuktikan dengan hash SHA256 `template/current.xlsx` yang
+  **tidak berubah** setelah beberapa kali login sekolah. Login sesi sekolah sudah dilakukan dan
+  sisi tampilan sudah terverifikasi: kartu SISA DI BANK tampil dengan angka 11.116.818 yang sama
+  dengan rekening koran KORANJI, `input[type=file]` ada dan tersembunyi, atribut `title` ada.
+  **Sisa yang belum:** satu kali unggah berkas sungguhan (mengganti nilai, bukan sekadar
+  menampilkan) — menunggu Bapak sendiri yang menjalankan.
+- ~~Verifikasi visual browser atas perubahan UI 2026-09-11~~ → **SEBAGIAN BESAR SUDAH
+  TERVERIFIKASI.** Alasan lama "server masih memakai kode lama" sudah tidak berlaku — server
+  dijalankan ulang 2026-09-11. Terukur di browser 2026-09-12: kolom **URAIAN menyerap sisa ruang**
+  (selisih scroll 0 px), **kolom AKSI tidak ada**, sel **`isContentEditable` = false** pada RKAS,
+  BKU, dan BHP. **Sisa yang belum diperiksa:** tab TEMPLATE dan modal unggah template (khusus
+  akun admin).
+- Fitur batch multi-file untuk Super Admin — **pindah dari "ditunda" menjadi butir keputusan.**
+  Syarat di kode memang mengunci: `requireRegionalUpload` (`server.js:960–967`) menuntut role
+  **persis `ADMIN_KECAMATAN`** + `kecamatanId`, selain itu HTTP 403. **Keputusan yang dibutuhkan:**
+  perluas ke Kabupaten/Super Admin, atau biarkan hanya Kecamatan? Lihat
+  `docs/VALIDASI-SCOPE-LAMA.md` C5 dan E5.
 
 Tidak ada item PENDING lain pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan diterima user.
+
+> **Catatan pembaruan 2026-09-12:** tiga baris di atas sebelumnya semuanya berstatus membuka,
+> padahal dua di antaranya penahannya sudah tidak ada. Supaya scope asli mudah divalidasi dan
+> tidak bercampur dengan perbaikan kecil 2026-09-11/12, seluruh item lama dikumpulkan dan
+> diputuskan satu per satu di `docs/VALIDASI-SCOPE-LAMA.md` — **dokumen itu yang dipakai untuk
+> memvalidasi scope lama**, bukan bagian ini.
 
 ## ⛔ BLOCKED
 
@@ -758,7 +780,7 @@ Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat seb
 
 Tambahan backlog test (terverifikasi 2026-09-10, **sudah gagal sebelum** pekerjaan sesi ini — bukan regresi):
 
-- `test-stage1-ro-aggregate-contract`: menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama dan perlu diselaraskan.
+- ~~`test-stage1-ro-aggregate-contract`: menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama dan perlu diselaraskan.~~ → **SELESAI, tutup catatan ini (2026-09-12).** Dijalankan langsung: exit code `0`, keluaran `Stage 1 RO aggregate/layout contract tests: PASS`. Catatan "perlu diselaraskan" sudah tidak berlaku, dan membiarkannya membuat item ini terus terhitung sebagai pekerjaan tertinggal.
 
 ## NEXT ACTION — tepat setelah blueprint ini
 
@@ -884,7 +906,7 @@ Catatan penting tentang 2 kegagalan yang ditemukan dan ditangani pada 2026-09-10
 | Test | Sebab | Tindakan |
 |---|---|---|
 | `test-deployment-contract` | Membaca `DEPLOYMENT-CHECKLIST.md` dari **root**, padahal dokumen itu dipindah ke `docs/analysis/` pada `6737a91`. Gagal sejak reorganisasi dokumen 2026-09-07 — **bukan** akibat pekerjaan 2026-09-10. | **Diperbaiki**: path test diselaraskan → PASS. |
-| `test-stage1-ro-aggregate-contract` | Menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama. | **Dibiarkan gagal** dan dicatat sebagai backlog — memperbaikinya berarti mengubah perilaku RO (mewajibkan pilih sekolah), dan itu keputusan produk, bukan perbaikan test. |
+| `test-stage1-ro-aggregate-contract` | Dulu menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang saat itu sudah tidak ada di HEAD; test mengikuti desain lama. | **Dibiarkan gagal** dan dicatat sebagai backlog. **DIPERBARUI 2026-09-12: test sudah LULUS** — dijalankan langsung, exit code `0`, keluaran `Stage 1 RO aggregate/layout contract tests: PASS`. Jadi catatan backlog ini ditutup; tidak ada lagi test yang menggantung. Perilaku yang dimaksud memang ada di kode (`server.js:2736` `effectiveRegionalNpsn`, dipakai lagi di `:2740` untuk sheet satu-sekolah), jadi pertanyaan produk "apakah RO wajib pilih sekolah" **sudah dijawab oleh kode yang berjalan: ya** — bila Bapak ingin mengubahnya, itu keputusan produk tersendiri. |
 
 Test tambahan khusus pekerjaan 2026-09-10:
 
@@ -982,7 +1004,7 @@ Next phase
 | 2026-09-11 | **Unduhan Excel PAJAK terpasang & terverifikasi.** Template baru dari user (`template-bku-pajak-bhp.xlsx` sekolah, `template-bku-pajak-bhp-Admin.xlsx` admin) berisi BKU+PAJAK+BHP — hadirnya sheet BKU menyelesaikan syarat `fullExport()`. Modul baru `lib/pajak-export.js` hanya memanggil `fullExport`; `lib/xlsx-ops.js` tidak diubah. Rute `/api/export-pajak` (sekolah, langsung tanpa modal) + `/api/admin/export-pajak` (admin, lewat modal cakupan yang ada). Kartu ke-4 "Excel PAJAK" ditambahkan di akhir grid UNDUH agar tiga kartu lama tidak bergeser. Verifikasi offline `scripts/test-pajak-export.js` 5/5 PASS tanpa memakai kuota | ✅ **DONE** — suite 38/38 |
 | 2026-09-11 | **PDF asli yang diupload TIDAK tersimpan permanen.** Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` (`server.js:100`) adalah Map di memori; fallback `findProjectPdf()` hanya folder `Contoh File Pdf/` + `sample/`. Permintaan "unduhan PDF = berkas asli sekolah" **terhalang** dan butuh penyimpanan PDF permanen (bucket) — scope baru | ⛔ **BLOCKED** |
 | 2026-09-11 | **Aturan RO dikunci sesuai permintaan user + 3 assertion basi di `test-stage1-ro-aggregate-contract` diselaraskan.** Test itu bertentangan dengan dirinya sendiri (3 assertion mengunci "RO agregat", 1 menuntut "RO wajib pilih sekolah"). Dua assertion basi lain terbuka setelahnya: nama sheet `'REKAP TRIWULAN'` (sudah di-rename `c4d73ad`) dan kondisi visibilitas dropdown sekolah. Hasil: **suite 37/37 PASS** | ✅ **DONE — seluruh suite hijau** |
-| 2026-09-11 | **Template PAJAK dari user diperiksa**: `template PAJAK.xlsx` (sekolah, 1 sheet, 1503 baris, identik dengan sheet PAJAK template utama) dan `template PAJAK Admin.xlsx` (admin, 1 sheet, 5000 baris). **Kendala:** `fullExport()` wajib punya sheet BKU, dan helper penulis sel tidak diekspor `lib/xlsx-ops.js` | 🟠 **BLOCKED — menunggu keputusan akses helper** |
+| 2026-09-11 | **Template PAJAK dari user diperiksa**: `template PAJAK.xlsx` (sekolah, 1 sheet, 1503 baris, identik dengan sheet PAJAK template utama) dan `template PAJAK Admin.xlsx` (admin, 1 sheet, 5000 baris). **Kendala:** `fullExport()` wajib punya sheet BKU, dan helper penulis sel tidak diekspor `lib/xlsx-ops.js` | ✅ **SELESAI LEWAT JALUR LAIN (diperbarui 2026-09-12)** — kendala "helper tidak diekspor" tidak perlu dipecahkan: unduhan PAJAK memakai template gabungan BKU+PAJAK+BHP sehingga `fullExport()` tetap bisa dipakai. Bukti: `scripts/test-pajak-export.js` lulus **5/5**, dan tombol "Unduh Excel" ada di tab UNDUH. Status 🟠 BLOCKED lama sudah tidak berlaku |
 | 2026-09-10 | **Tombol "Unduh PDF" toolbar editor dihapus** (`#btn-pdf`): fungsinya tidak berhubungan dengan tab editor mana pun (di ARKAS pun mengunduh PDF BKU/BHP) dan seluruh unduhan sudah dipusatkan di tab UNDUH. Markup + `bindDownload` + toggle `hidden` dibuang. Rute `/api/export-pdf` tetap karena dikunci dua contract test. Zona beku di-baseline ulang (19 file, 7 region). Suite 36/37, role-audit LULUS | ✅ DONE |
 | 2026-09-10 | **Keputusan user atas sisa scope**: ARKAS & bersih-bersih tools dikerjakan setelah unduhan Excel PAJAK; Tahap E dan Fase 6 pending; PAJAK-lepas-template dan RO **dibatalkan**; Bug C-b dinyatakan user selesai; STEP 9 paling akhir | LOCKED |
 | 2026-09-10 | **Tahapan progres unduhan 1%–100% + zona beku dipersempit + cabang mati dirapikan**: tahapan progres dari lompatan `5,10,20,…95` menjadi **1% demi 1%** dengan jeda `stagedDuration/100` (ekspor penuh 600 ms/langkah), cap 99% dan 100% hanya saat selesai. Region beku `app.js:2104-2321` dipecah jadi 3 wilayah presisi; blok tahapan progres sengaja tidak dibekukan. `git diff` membuktikan payload export dan logika hasil unduhan byte-identik. Cabang mati di `switchModule` dihapus | ✅ DONE — hasil unduhan tidak berubah |
@@ -1001,7 +1023,7 @@ Next phase
 | 2026-09-11 | **Scope Bagian C.6 — jalur unggah template di tab PENGATURAN.** Modul baru `lib/template-registry.js` (versi immutable di `template/versions/`, checksum sha256, status DRAFT/AKTIF/RETIRED/ARCHIVED, validasi 11 sheet + sheet inti + sheet Rekap, pengecualian RKAS dan BKU/PAJAK/BHP, ikatan periode) + 4 endpoint admin; `sendAdminExport` memakai `resolveTemplatePath()` bila periode terikat dan jatuh ke template bawaan bila belum; tab TEMPLATE + modal unggah di PENGATURAN; nav PENGATURAN tidak lagi dikunci ke SUPER_ADMIN. **Koreksi otorisasi:** percobaan pertama melonggarkan `/api/settings` ke role admin dan itu **dibatalkan** karena `verify-authorization.js` mengunci guard tersebut — guard dikembalikan, sisi klien yang berhenti memanggilnya untuk non-Super-Admin dan menyembunyikan kartu kode referensi | ✅ **DONE** |
 | 2026-09-11 | **Zona beku direkam ulang karena scope Bagian C memang mengubahnya**: 3 file (`lib/xlsx-ops.js` untuk C.4; `public/index.html` + `public/style.css` untuk C.3/C.6) dan 1 region (cell renderer `public/app.js` untuk C.3). Baseline 19 file + 7 region direkam ulang lewat `--init`; `--check` kembali UTUH, `--role-audit` LULUS (10 hunk performa/umum, 2 UI ter-gate, 0 UI tanpa gate). Ini sekaligus menjawab pertanyaan terbuka Bagian B "zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" — tetapi **lewat eksekusi, bukan keputusan user eksplisit** | ⚠️ **PERLU KONFIRMASI USER** |
 | 2026-09-11 | **Dua kejadian yang wajib diingat dari sesi ini.** (1) Template `template-bku-pajak-bhp-Admin.xlsx` sempat **tertimpa `git checkout`** dan menghapus editan user (PAJAK dipindah ke baris awal); user mengubahnya kembali dan sejak itu tidak disentuh lagi — **jangan checkout paksa file template tanpa konfirmasi**. (2) `os.tmpdir()` di mesin ini menunjuk ke **root repo** (`D:\tes`), sehingga test yang memakai `os.tmpdir()` menulis berkas sementara ke working tree; gate `test-admin-export-sheet-cache` kini memakai `mkdtempSync` + penjaga ukuran/mtime template | ✅ dicatat & ditangani |
-| 2026-09-11 | **Batasan scope Bagian C yang disengaja.** Fitur batch multi-file **belum** aktif untuk Super Admin: `requireRegionalUpload` masih menolak `role !== 'ADMIN_KECAMATAN'` dan mewajibkan `kecamatanId` (HTTP 403), dan tombol Sinkron Super Admin masih memilih jalur satu-sekolah — ditunda atas keputusan user, sehingga fitur batch praktis baru aktif untuk Admin Kecamatan Purwadadi. Verifikasi visual browser atas perubahan UI Bagian C **belum** dilakukan karena server yang berjalan masih kode lama. Tab KODE REKENING & DAFTAR SEKOLAH di PENGATURAN memakai `/api/sheet/:name` (guard `requireScopedSheetViewer`) yang tidak diubah | 🟠 **PENDING VERIFICATION** |
+| 2026-09-11 | **Batasan scope Bagian C yang disengaja.** Fitur batch multi-file **belum** aktif untuk Super Admin: `requireRegionalUpload` masih menolak `role !== 'ADMIN_KECAMATAN'` dan mewajibkan `kecamatanId` (HTTP 403), dan tombol Sinkron Super Admin masih memilih jalur satu-sekolah — **diperbarui 2026-09-12: status "ditunda" naik menjadi butir keputusan** — perluas ke Kabupaten/Super Admin, atau biarkan hanya Kecamatan (lihat `docs/VALIDASI-SCOPE-LAMA.md` C5 dan E5). Praktisnya fitur batch baru aktif untuk Admin Kecamatan. Verifikasi visual browser atas perubahan UI Bagian C **sebagian sudah dilakukan (2026-09-12)** setelah server dijalankan ulang: kolom URAIAN menyerap sisa ruang (selisih scroll 0 px), kolom AKSI tidak ada, dan sel read-only pada RKAS/BKU/BHP; sisanya (tab TEMPLATE dan modal unggah template) belum diperiksa. Tab KODE REKENING & DAFTAR SEKOLAH di PENGATURAN memakai `/api/sheet/:name` (guard `requireScopedSheetViewer`) yang tidak diubah | 🟠 **DIPERBARUI 2026-09-12 — sebagian ditutup, sisanya jadi butir keputusan** (lihat `docs/VALIDASI-SCOPE-LAMA.md` C5 dan E5) |
 | 2026-09-11 | **Scope Bagian D — unggah rekening koran bank ke kolom Sisa di Bank.** Card **SISA DI BANK** pada dashboard REKAP SEMESTER (akun sekolah) kini menerima berkas rekening koran: klik atau tarik-lepas, lalu saldo ditulis ke kolom P lewat jalur edit O/P yang sudah ada sehingga BA REKON & SPTJM ikut terbarui. Modul baru `lib/bank-statement.js` (bukan tambahan ke `lib/parser.js` yang zona beku) membaca lapisan teks PDF. **Aturan saldo = transaksi terakhir di BULAN PENUTUP periode** (Semester I berarti Juni), dan baris ringkasan "Saldo Akhir" di dasar berkas **tidak dipakai sebagai sumber maupun validasi**, karena bank bisa mencetak sampai tanggal hari itu padahal periode yang diminta lebih pendek. Berkas scan ditolak (`BANK_STATEMENT_SCAN_UNREADABLE`). Bukti: `SDN KORANJI.pdf` 5/5 bulan cocok (50/50 baris), `SDN SIDAMEKAR.pdf` 5/5 cocok (48/48 baris), 4 berkas scan ditolak, endpoint tanpa sesi 401, `index.html`/`style.css` tidak disentuh; suite 52/54 (2 gagal = potongan browser) | ✅ **DONE** — uji e2e sesi sekolah & verifikasi browser menyusul |
 | 2026-09-11 | **Celah validasi pada unggah rekening koran — ditemukan user, bukan oleh test.** User login sebagai **SDN KORANJI**, mengunggah rekening koran **SDN SIDAMEKAR**, dan berkasnya **diterima**; angka sekolah lain berpotensi masuk ke kolom Sisa di Bank. Sebelumnya jalur ini sama sekali tidak memeriksa kepemilikan berkas — ia hanya memeriksa format PDF, lapisan teks, dan keberadaan transaksi di bulan penutup. **Perbaikan:** `lib/bank-statement.js` membaca identitas dari baris kaki halaman `Nama : <NPSN> <nama sekolah>  Cabang : ...`; `server.js` mewajibkan NPSN itu sama dengan `req.currentUser.npsn`, dan menolak dengan `BANK_STATEMENT_OWNER_MISMATCH` (NPSN berbeda) atau `BANK_STATEMENT_OWNER_UNKNOWN` (NPSN tidak ada — gagal tertutup). Pemeriksaan berjalan **sebelum** saldo dihitung, jadi berkas sekolah lain tidak pernah menghasilkan angka. Nama sekolah tidak dipakai untuk mencocokkan karena di berkas BJB terpotong lebar kolom (terbaca `SDN KO`). Bukti: KORANJI `20232932`, SIDAMEKAR `20233250`, silang-uji menolak; kontrak diperluas dengan bagian 7 | ✅ **DONE** — akibatnya `test-bank-statement-upload-contract` kini juga mengunci cek kepemilikan |
 | 2026-09-11 | **Kolom BANK di REKAP BELANJA dibatalkan atas keputusan user.** Permintaan awal mencakup menuliskan nominal juga ke "kolom BANK di tabel REKAP BELANJA". Pemeriksaan keempat template menunjukkan sheet `REKAP BELANJA` **tidak punya kolom berlabel BANK** sama sekali: A–D (NOMOR·NPSN·Kec·Nama Sekolah), E–J (SALUR·Saldo Awal·Bel. Barjas·BMM·BMA·SALDO), dan M–R blok pembanding `SELISIH`. Satu-satunya kolom "Bank" ada di `Rekap_Semester I` sel `P7` — dan itu sudah diisi. Menuliskan saldo bank ke kolom `J`/`R` (`SALDO`) akan mengubah arti kolom resmi itu, jadi tidak dikerjakan | ⛔ **TIDAK DIKERJAKAN** |
