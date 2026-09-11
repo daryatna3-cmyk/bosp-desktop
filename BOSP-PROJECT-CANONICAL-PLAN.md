@@ -695,6 +695,48 @@ berarti Maret).
 dibuat sebagai modul baru `lib/bank-statement.js`, bukan ditambahkan ke sana.
 `public/index.html` dan `public/style.css` tidak disentuh sama sekali.
 
+## ✅ DONE — PERPINDAHAN TAB AKUN SEKOLAH & TABEL BKU PENUH (2026-09-11)
+
+Dua permintaan user: pindah tab akun sekolah harus seringan akun admin, dan tab BKU tampil
+penuh tanpa scroll kiri-kanan seperti tab ARKAS/BHP.
+
+**Akar masalah performa.** Optimasi kategori R1 sebelumnya hanya terpasang di cabang
+regional/admin. Cabang akun sekolah tetap menjalankan pekerjaan tanpa cache pada setiap
+perpindahan tab:
+
+| Operasi | Biaya terukur (sebelum) | Jalan di |
+|---|---|---|
+| `getSchoolByNpsn` + `activePeriodForSchool` | ~4.449 ms (6.465 / 4.592 / 937) — 4 round-trip DB | setiap pindah tab, **walau payload kosong** |
+| `viewSheet('DAFTAR SEKOLAH', 3000)` | ~55 ms | setiap pindah tab |
+| `getSchoolRows()` (1500 baris) | ~51 ms | setiap kali engine dihitung |
+
+**Perbaikan.**
+
+| # | Perubahan | Hasil ukur |
+|---|---|---|
+| 1 | Blok konteks sekolah dijaga `activeEntry` — tidak lagi membayar 4 round-trip saat payload kosong | — |
+| 2 | Konteks sekolah di-cache per NPSN, TTL 60 detik (`SCHOOL_CONTEXT_TTL_MS`) | 502 ms → **0 ms** |
+| 3 | Helper bersama `daftarSekolahRows()` (kunci berisi mtime template) dipakai jalur sekolah **dan** regional | 98 ms → **0 ms** |
+| 4 | `getSchoolRows()` di-cache dengan TTL template yang sama | 77 ms → **0 ms** |
+
+**Tab BKU.** Di `renderTable()` — tab editor, jalur yang sama dengan ARKAS dan BHP — ditambahkan
+penyesuaian lebar khusus `state.current === 'bku'`: kolom URAIAN menyerap sisa ruang kontainer
+dengan `table-layout: fixed` selebar panel; bila ruang kurang, kolom teks (KODE KEGIATAN, KODE
+REKENING, NOMOR BUKTI) yang dikorbankan lebih dulu, sedangkan kolom nominal dilindungi. Tab
+ARKAS/BHP tidak disentuh, dan tidak ada perubahan data, state, maupun hasil unduhan.
+`public/index.html` dan `public/style.css` tidak disentuh.
+
+**Bukti.** `test-bku-fit-and-school-cache-contract` mengunci keduanya: blok lebar hanya untuk
+`state.current === 'bku'`, tabel memakai layout tetap selebar kontainer, hanya kolom teks yang
+dikurangi, dan blok tampilan tidak boleh memanggil `persistWorkbook`/`onCellEdit`/`fetch`.
+Zona beku UTUH; audit role LULUS; penjaga role semua hunk (6) ter-gate. Suite 53/55 — dua
+kegagalan tetap `verify-v31-desktop`/`verify-v31-mobile` (potongan browser).
+
+**Catatan jujur.** Tampilan tabel BKU **belum diverifikasi visual** oleh agen karena memerlukan
+login akun sekolah; perlu dilihat user di browser. Tiga pembacaan `DAFTAR SEKOLAH` lain
+(`/api/stage-payload`, rekap admin, dan jalur unduh) sengaja tidak diubah karena tidak berada
+di jalur pindah tab.
+
 ## 🟠 PENDING VERIFICATION
 
 - Unggah rekening koran end-to-end dengan **sesi akun sekolah** (dari browser sampai kolom P
@@ -963,3 +1005,4 @@ Next phase
 | 2026-09-11 | **Scope Bagian D — unggah rekening koran bank ke kolom Sisa di Bank.** Card **SISA DI BANK** pada dashboard REKAP SEMESTER (akun sekolah) kini menerima berkas rekening koran: klik atau tarik-lepas, lalu saldo ditulis ke kolom P lewat jalur edit O/P yang sudah ada sehingga BA REKON & SPTJM ikut terbarui. Modul baru `lib/bank-statement.js` (bukan tambahan ke `lib/parser.js` yang zona beku) membaca lapisan teks PDF. **Aturan saldo = transaksi terakhir di BULAN PENUTUP periode** (Semester I berarti Juni), dan baris ringkasan "Saldo Akhir" di dasar berkas **tidak dipakai sebagai sumber maupun validasi**, karena bank bisa mencetak sampai tanggal hari itu padahal periode yang diminta lebih pendek. Berkas scan ditolak (`BANK_STATEMENT_SCAN_UNREADABLE`). Bukti: `SDN KORANJI.pdf` 5/5 bulan cocok (50/50 baris), `SDN SIDAMEKAR.pdf` 5/5 cocok (48/48 baris), 4 berkas scan ditolak, endpoint tanpa sesi 401, `index.html`/`style.css` tidak disentuh; suite 52/54 (2 gagal = potongan browser) | ✅ **DONE** — uji e2e sesi sekolah & verifikasi browser menyusul |
 | 2026-09-11 | **Celah validasi pada unggah rekening koran — ditemukan user, bukan oleh test.** User login sebagai **SDN KORANJI**, mengunggah rekening koran **SDN SIDAMEKAR**, dan berkasnya **diterima**; angka sekolah lain berpotensi masuk ke kolom Sisa di Bank. Sebelumnya jalur ini sama sekali tidak memeriksa kepemilikan berkas — ia hanya memeriksa format PDF, lapisan teks, dan keberadaan transaksi di bulan penutup. **Perbaikan:** `lib/bank-statement.js` membaca identitas dari baris kaki halaman `Nama : <NPSN> <nama sekolah>  Cabang : ...`; `server.js` mewajibkan NPSN itu sama dengan `req.currentUser.npsn`, dan menolak dengan `BANK_STATEMENT_OWNER_MISMATCH` (NPSN berbeda) atau `BANK_STATEMENT_OWNER_UNKNOWN` (NPSN tidak ada — gagal tertutup). Pemeriksaan berjalan **sebelum** saldo dihitung, jadi berkas sekolah lain tidak pernah menghasilkan angka. Nama sekolah tidak dipakai untuk mencocokkan karena di berkas BJB terpotong lebar kolom (terbaca `SDN KO`). Bukti: KORANJI `20232932`, SIDAMEKAR `20233250`, silang-uji menolak; kontrak diperluas dengan bagian 7 | ✅ **DONE** — akibatnya `test-bank-statement-upload-contract` kini juga mengunci cek kepemilikan |
 | 2026-09-11 | **Kolom BANK di REKAP BELANJA dibatalkan atas keputusan user.** Permintaan awal mencakup menuliskan nominal juga ke "kolom BANK di tabel REKAP BELANJA". Pemeriksaan keempat template menunjukkan sheet `REKAP BELANJA` **tidak punya kolom berlabel BANK** sama sekali: A–D (NOMOR·NPSN·Kec·Nama Sekolah), E–J (SALUR·Saldo Awal·Bel. Barjas·BMM·BMA·SALDO), dan M–R blok pembanding `SELISIH`. Satu-satunya kolom "Bank" ada di `Rekap_Semester I` sel `P7` — dan itu sudah diisi. Menuliskan saldo bank ke kolom `J`/`R` (`SALDO`) akan mengubah arti kolom resmi itu, jadi tidak dikerjakan | ⛔ **TIDAK DIKERJAKAN** |
+| 2026-09-11 | **Pindah tab akun sekolah diringankan + tabel BKU tampil penuh.** Diagnosis: optimasi R1 sebelumnya hanya terpasang di cabang regional/admin, sedangkan cabang akun sekolah tetap membayar tanpa cache pada setiap pindah tab — konteks sekolah (`getSchoolByNpsn` + `activePeriodForSchool`) menempuh 4 round-trip database terukur ~4.449 ms dan bahkan dijalankan saat payload kosong, ditambah `viewSheet('DAFTAR SEKOLAH')` ~55 ms dan `getSchoolRows()` ~51 ms. Perbaikan: blok konteks sekolah dijaga `activeEntry`, hasilnya di-cache per NPSN (TTL 60 detik), helper bersama `daftarSekolahRows()` dipakai jalur sekolah **dan** regional dengan kunci berisi mtime template, dan `getSchoolRows()` ikut di-cache — semuanya menjadi **0 ms saat hangat**. Tab BKU: di `renderTable()` ditambahkan penyesuaian lebar khusus `state.current === 'bku'` sehingga kolom URAIAN menyerap sisa ruang dengan `table-layout: fixed` selebar panel dan tabel tidak lagi perlu scroll kiri-kanan; tab ARKAS/BHP tidak disentuh dan tidak ada perubahan data/state/unduhan. Bukti: `test-bku-fit-and-school-cache-contract` PASS, zona beku UTUH, audit role LULUS, penjaga role 6/6 hunk ter-gate, suite 53/55 (2 gagal = potongan browser) | ✅ **DONE** — verifikasi visual tabel BKU menyusul (perlu login akun sekolah) |

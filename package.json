@@ -23,6 +23,7 @@
     "test-regional-upload": "node scripts/test-regional-upload-contract.js",
     "test-bank-recap": "node scripts/test-bank-recap-propagation.js",
     "test-bank-statement-upload": "node scripts/test-bank-statement-upload-contract.js",
+    "test-bku-fit-school-cache": "node scripts/test-bku-fit-and-school-cache-contract.js",
     "test-phase3b-sql": "node scripts/test-phase3b-sql-contract.js",
     "test-golden": "node scripts/test-golden.js",
     "test-download-metadata": "node scripts/test-download-metadata.js",

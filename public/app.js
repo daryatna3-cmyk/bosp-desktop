@@ -2052,6 +2052,60 @@
     $('#sum-2-value').textContent = mod.sum2.calc(totalRows);
     if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
     else { hideSchoolPager(); renderPager(totalRowsCount, totalPages); }
+
+    // Tab BKU: kolom URAIAN dipangkas supaya seluruh tabel mengisi lebar panel
+    // tanpa scroll kiri-kanan — tampil penuh seperti tab ARKAS dan BHP.
+    // Kolom lain mengikuti isi terpanjangnya, URAIAN menyerap sisa ruang.
+    // Tab arkas/bhp tidak disentuh. Hanya tampilan: struktur data, state, dan
+    // hasil unduhan tetap sama.
+    if (state.current === 'bku') {
+      const table = head.closest('table');
+      const wrap = table ? table.parentElement : null;
+      if (table && wrap && wrap.clientWidth > 320) {
+        const trs = Array.from(table.querySelectorAll('tr'));
+        const cellsOf = idx => trs.map(tr => tr.children[idx]).filter(cell => cell);
+        const contentW = idx => cellsOf(idx).reduce((m, cell) => Math.max(m, cell.scrollWidth + 2), 0);
+        const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+        const widths = [
+          44,                            // 0 NO
+          clamp(contentW(1), 60, 84),    // 1 NPSN
+          clamp(contentW(2), 72, 92),    // 2 TANGGAL
+          clamp(contentW(3), 84, 128),   // 3 KODE KEGIATAN
+          clamp(contentW(4), 92, 138),   // 4 KODE REKENING
+          clamp(contentW(5), 80, 128),   // 5 NOMOR BUKTI
+          0,                             // 6 URAIAN — dihitung ulang di bawah
+          clamp(contentW(7), 92, 132),   // 7 PENERIMAAN
+          clamp(contentW(8), 92, 132),   // 8 PENGELUARAN
+          clamp(contentW(9), 96, 140)    // 9 SALDO
+        ];
+        // Bila masih kurang ruang, yang dikorbankan lebih dulu adalah kolom teks
+        // (KODE KEGIATAN, KODE REKENING, NOMOR BUKTI) sampai batas bawahnya —
+        // supaya kolom nominal tetap utuh terbaca.
+        const lower = [44, 60, 72, 84, 92, 80, 110, 92, 92, 96];
+        const inner = Math.max(320, wrap.clientWidth - 2);
+        let othersW = widths.reduce((s, x) => s + x, 0); // URAIAN masih 0
+        const budget = inner - lower[6];
+        for (const i of [3, 4, 5]) {
+          if (othersW <= budget) break;
+          const bisa = widths[i] - lower[i];
+          const kurang = Math.min(Math.max(bisa, 0), othersW - budget);
+          widths[i] -= kurang;
+          othersW -= kurang;
+        }
+        widths[6] = Math.max(lower[6], inner - othersW); // URAIAN menyerap sisa
+        for (let i = 0; i < widths.length; i++) {
+          for (const cell of cellsOf(i)) {
+            cell.style.width = widths[i] + 'px';
+            cell.style.minWidth = widths[i] + 'px';
+            cell.style.maxWidth = widths[i] + 'px';
+            // Uraian panjang dipatahkan agar tidak melebarkan tabel.
+            if (i === 6) cell.style.wordBreak = 'break-word';
+          }
+        }
+        table.style.tableLayout = 'fixed';
+        table.style.width = wrap.clientWidth + 'px';
+      }
+    }
   }
 
   // Tab editor yang punya navigasi antar sekolah. ARKAS belum termasuk: endpoint

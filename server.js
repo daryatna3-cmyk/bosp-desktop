@@ -299,6 +299,13 @@ const viewFile = (name) => {
 // TTL panjang karena kesegarannya sudah dikunci oleh mtime file: begitu file
 // template berubah, kunci cache ikut berubah sehingga tidak ada data basi.
 const TEMPLATE_SHEET_CACHE_TTL_MS = 30 * 60 * 1000;
+// Kategori R1 (performa): konteks sekolah untuk jalur AKUN SEKOLAH sendiri
+// (identitas sekolah + periode aktif admin). Dua panggilan itu menempuh empat
+// round-trip ke database dan sebelumnya dijalankan pada SETIAP perpindahan tab
+// sekolah — terukur sekitar 4,4 detik. TTL dibuat pendek supaya perubahan
+// periode oleh role SUPER_ADMIN, ADMIN_KABUPATEN, atau ADMIN_KECAMATAN tetap
+// cepat terasa di sisi sekolah.
+const SCHOOL_CONTEXT_TTL_MS = 60 * 1000;
 function templateMtimeMs(srcFile) {
   try { return Math.round(fs.statSync(srcFile).mtimeMs); } catch (e) { return 0; }
 }
@@ -567,9 +574,33 @@ function consumePendingGoogleSession(token) {
   pendingGoogleSession.delete(String(token || ''));
   return item.user;
 }
+/* Kategori R1 (performa): DAFTAR SEKOLAH dibaca ulang dari file template pada
+ * setiap permintaan yang membutuhkan barisnya, termasuk saat engine dihitung
+ * untuk akun sekolah sendiri (USER / SEKOLAH). Hasilnya kini di-cache dengan
+ * kunci berisi mtime file. Role SUPER_ADMIN, ADMIN_KABUPATEN, dan
+ * ADMIN_KECAMATAN memakai jalur regional yang sudah punya cache sendiri. */
 async function getSchoolRows() {
-  const data = await viewSheet('DAFTAR SEKOLAH', 1500, null, viewFile('DAFTAR SEKOLAH'));
+  const src = viewFile('DAFTAR SEKOLAH');
+  const data = await regionalCache.wrap(
+    regionalCache.scopeKey(['daftar-sekolah-rows', src, templateMtimeMs(src)]),
+    () => viewSheet('DAFTAR SEKOLAH', 1500, null, src),
+    TEMPLATE_SHEET_CACHE_TTL_MS
+  );
   return data.rows || [];
+}
+
+/* Kategori R1 (performa): DAFTAR SEKOLAH 3000 baris dengan cache bersama.
+ * Jalur akun sekolah sendiri (USER / SEKOLAH) maupun jalur regional
+ * (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN) memakai kunci yang sama,
+ * sehingga keduanya saling menghangatkan cache. Sebelumnya beberapa tempat
+ * membaca ulang file template pada setiap perpindahan tab. */
+async function daftarSekolahRows() {
+  const src = viewFile('DAFTAR SEKOLAH');
+  return regionalCache.wrap(
+    regionalCache.scopeKey(['daftar-sekolah', src, templateMtimeMs(src)]),
+    () => viewSheet('DAFTAR SEKOLAH', 3000, null, src),
+    TEMPLATE_SHEET_CACHE_TTL_MS
+  );
 }
 function cellsObject(row) {
   return Object.fromEntries((row.cells || []).map(c => [c.c, c.v]));
@@ -2736,10 +2767,31 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         activeEntry = sessionEntry;
       }
     }
-    if (schoolViewer && isRegionalSingleSchoolSheet && npsn && supabaseConfigured()) {
-      const school = await getSchoolByNpsn(npsn);
-      const activeDocumentPeriod = await activePeriodForSchool(school);
-      if (activeEntry && activeDocumentPeriod) activeEntry.payload = { ...activeEntry.payload, adminPeriod: activeDocumentPeriod };
+    // Kategori R1 (performa): blok ini hanya berguna untuk menempelkan periode
+    // aktif ke payload, jadi dijalankan HANYA bila memang ada payload aktif.
+    // Sebelumnya keempat round-trip database dibayar lebih dulu lalu hasilnya
+    // dibuang saat payload kosong. Hasilnya juga di-cache pendek per sekolah
+    // supaya pindah tab tidak mengulang biayanya. Role SUPER_ADMIN,
+    // ADMIN_KABUPATEN, dan ADMIN_KECAMATAN memakai cache regional-nya sendiri.
+    if (schoolViewer && isRegionalSingleSchoolSheet && npsn && activeEntry && supabaseConfigured()) {
+      const schoolContext = await regionalCache.wrap(
+        regionalCache.scopeKey(['school-context', npsn]),
+        async () => {
+          try {
+            const school = await getSchoolByNpsn(npsn);
+            return { period: await activePeriodForSchool(school) };
+          } catch (error) {
+            // Jangan simpan kegagalan: kembalikan periode kosong supaya tampilan
+            // tetap jalan dan permintaan berikutnya mencoba lagi.
+            console.error('[sheet] konteks sekolah tidak terbaca:', error.message);
+            return { period: null };
+          }
+        },
+        SCHOOL_CONTEXT_TTL_MS
+      );
+      if (schoolContext && schoolContext.period) {
+        activeEntry.payload = { ...activeEntry.payload, adminPeriod: schoolContext.period };
+      }
     }
     const hasSchoolPayload = Boolean(activeEntry && (activeEntry.published || (schoolViewer && activeEntry.localOnly)));
     const hasRegionalPayload = regionalViewer && regionalPayloadByNpsn.size > 0;
@@ -2759,11 +2811,12 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
         // otomatis tidak berlaku bila file template berubah.
         const daftarSekolahSrc = viewFile('DAFTAR SEKOLAH');
         const daftarSekolahMtime = templateMtimeMs(daftarSekolahSrc);
-        const ds = await regionalCache.wrap(
-          regionalCache.scopeKey(['daftar-sekolah', daftarSekolahSrc, daftarSekolahMtime]),
-          () => viewSheet('DAFTAR SEKOLAH', 3000, null, daftarSekolahSrc),
-          TEMPLATE_SHEET_CACHE_TTL_MS
-        );
+        // Memakai helper bersama supaya kunci cache identik dengan jalur akun
+        // sekolah. Pemakainya jalur regional (role SUPER_ADMIN, ADMIN_KABUPATEN,
+        // ADMIN_KECAMATAN) dan akun sekolah sendiri (USER / SEKOLAH). Yang berubah
+        // hanya sumber pembacaan sheet-nya; filter scope, hak akses, dan isi
+        // tampilan tetap sama.
+        const ds = await daftarSekolahRows();
         // Hasil engine (computeEngine) bisa mahal dan dataset lama belum menyimpan
         // snapshot, sehingga sebelumnya dihitung ulang tiap request. Sekarang
         // di-cache per sekolah + periode + versi file template. Cache ini ikut
@@ -2854,7 +2907,9 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           derivedSnapshot: regionalStored.derivedSnapshot || regionalStored.metadata && regionalStored.metadata.derived_snapshot || null,
           periode: `${regionalStored.year}-S${regionalStored.semester}`
         };
-        const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+        // Kategori R1 (performa): memakai cache bersama lewat daftarSekolahRows()
+        // supaya pindah tab regional tidak membaca ulang file template.
+        const ds = await daftarSekolahRows();
         const regionalEngine = await computedForEntry({ payload: regionalPayload, derivedSnapshot: regionalPayload.derivedSnapshot }, ds.rows || []);
         applyOverrides(out, regionalEngine.overrides[sheetUpper]);
       }
@@ -2862,7 +2917,11 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // Sheet dependen sekolah dihitung dari payload aktif milik sesi sekolah.
     if (DEPENDENT_SHEETS.has(name) && npsn && hasSchoolPayload) {
       const entry = activeEntry;
-      const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));
+      // Kategori R1 (performa): memakai cache bersama lewat daftarSekolahRows()
+      // supaya akun sekolah tidak membaca ulang DAFTAR SEKOLAH dari file pada
+      // setiap perpindahan tab. Role SUPER_ADMIN, ADMIN_KABUPATEN, dan
+      // ADMIN_KECAMATAN memakai kunci yang sama sehingga cache saling menghangatkan.
+      const ds = await daftarSekolahRows();
       const computed = await computedForEntry(entry, ds.rows || []);
       applyOverrides(out, computed.overrides[name]);
       if (schoolViewer && name === 'REKAP BELANJA') applySchoolBelanjaCorrections(out, computed.info);
