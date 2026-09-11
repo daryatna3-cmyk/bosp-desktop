@@ -416,7 +416,7 @@
   async function syncPayload() {
     const button = state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? $('#btn-validation') : $('#btn-sync');
     if (state.current === 'arkas' && state.arkas.length) {
-      toast('Data ARKAS sudah tersimpan. Sinkron ARKAS menggunakan validasi tahun, bukan periode semester.');
+      toast('Data RKAS sudah tersimpan. Sinkron RKAS menggunakan validasi tahun, bukan periode semester.');
       return { ok: true, skipped: true, reason: 'ARKAS_YEAR_SCOPED' };
     }
     if (button) button.disabled = true;
@@ -1411,6 +1411,11 @@
     state.page = 1;
     if (REGIONAL_SCHOOL_TABS.has(mod) || REGIONAL_VIEWER_SCHOOL_TABS.has(mod)) state.regionalSchoolIndex = 0;
     document.body.dataset.module = mod;
+    // Berlaku untuk semua role yang membuka tab editor — akun sekolah sendiri
+    // (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+    // ADMIN_KECAMATAN). Hanya nama tampilan yang disesuaikan; hak akses, filter
+    // scope, dan data tidak berubah.
+    applyRkasNaming();
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.module === mod));
     $$('.panel').forEach(p => p.classList.remove('active'));
     if (!SHEET_MODULES[mod]) {
@@ -1687,7 +1692,7 @@
       return;
     }
     const isArkas = uploadModule === 'arkas';
-    toast('Memproses ' + (isArkas ? 'PDF ARKAS ' : '') + file.name + ' ...');
+    toast('Memproses ' + (isArkas ? 'PDF RKAS ' : '') + file.name + ' ...');
     const fd = new FormData();
     fd.append('pdf', file);
     try {
@@ -1708,8 +1713,11 @@
         state.uploadStatus.arkas = 'success';
         persistWorkbook();
          switchModule('arkas');
-         addNotification('PDF ARKAS siap direview', state.arkasFile + ' berhasil dimuat.', 'success');
-         toast(state.arkas.length + ' baris ARKAS berhasil diimpor');
+         // Teks ini tampil untuk semua role pengguna tab editor: akun sekolah
+         // sendiri (USER / SEKOLAH) dan editor regional (SUPER_ADMIN,
+         // ADMIN_KABUPATEN, ADMIN_KECAMATAN). Hanya sebutannya yang berubah.
+         addNotification('PDF RKAS siap direview', state.arkasFile + ' berhasil dimuat.', 'success');
+         toast(state.arkas.length + ' baris RKAS berhasil diimpor');
 
         return;
       }
@@ -1829,6 +1837,37 @@
     }
   }
 
+  /* Nama yang tampil memakai istilah RKAS (Rencana Kegiatan dan Anggaran
+   * Sekolah). Label sidebar dan judul modul ARKAS berada di zona beku
+   * (public/index.html serta region MODULES di public/app.js), jadi penyesuaian
+   * dilakukan di lapisan tampilan tanpa menyentuh berkas/region itu — penjaga
+   * zona beku tetap utuh.
+   * Lingkup role: berlaku untuk semua role yang membuka tab editor — akun sekolah
+   * sendiri (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+   * ADMIN_KECAMATAN). Ini penyesuaian nama tampilan saja; hak akses, filter scope,
+   * dan data tidak berubah.
+   * Pengenal internal sengaja TIDAK diubah karena memutus fungsi: key modul
+   * 'arkas', data-module="arkas", datasetType 'ARKAS', endpoint /api/upload-arkas
+   * dan /api/export-arkas, nama sheet ARKAS di template, serta kelas CSS arkas-*. */
+  function applyRkasNaming() {
+    const button = document.querySelector('.nav-item[data-module="arkas"]');
+    if (!button) return;
+    for (const node of Array.from(button.childNodes)) {
+      if (node.nodeType === 3 && node.textContent.trim() === 'ARKAS') node.textContent = 'RKAS';
+    }
+  }
+
+  /* Ganti sebutan ARKAS -> RKAS pada judul yang sudah dirender. Hanya simpul teks
+   * yang diubah, supaya lencana nama sekolah di sebelah judul tetap utuh. */
+  function applyRkasText(element) {
+    if (!element) return;
+    for (const node of Array.from(element.childNodes)) {
+      if (node.nodeType === 3 && /ARKAS/.test(node.textContent)) {
+        node.textContent = node.textContent.replace(/ARKAS/g, 'RKAS');
+      }
+    }
+  }
+
   function renderEditor() {
     applyAccountRegionMeta();
     if (state.current === 'arkas') {
@@ -1918,7 +1957,9 @@
       $('#btn-upload').textContent = 'Ganti PDF';
     } else {
       $('#import-file').textContent = 'Belum ada file PDF';
-      $('#import-hint').textContent = 'Unggah file PDF ' + state.current.toUpperCase();
+      // Tampil untuk akun sekolah sendiri (USER / SEKOLAH) dan editor regional
+      // (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN); hanya sebutan namanya.
+      $('#import-hint').textContent = 'Unggah file PDF ' + (state.current === 'arkas' ? 'RKAS' : state.current.toUpperCase());
       $('#btn-upload').textContent = 'Pilih PDF';
     }
 
@@ -2007,8 +2048,13 @@
        } else {
           mod.fields.forEach(f => {
             const td = document.createElement('td');
-            // NPSN otomatis BHP adalah display-only; tidak menulis ke state/download.
-            td.contentEditable = !(state.current === 'bhp' && f[0] === 'npsn');
+             // ARKAS, BKU, dan BHP read-only: data hanya masuk lewat impor PDF,
+             // bukan lewat penyuntingan sel. Berlaku untuk SEMUA role yang membuka
+             // tab editor — akun sekolah sendiri (USER / SEKOLAH) maupun editor
+             // regional (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN) — dan ini
+             // pengurangan kemampuan, bukan pembukaan akses: tidak ada role yang
+             // jadi bisa melihat atau mengubah data baru karenanya.
+             td.contentEditable = 'false';
             const cls = [];
            // NPSN BHP hanya diisi pada tampilan dari sekolah aktif; state/download tetap utuh.
             const derivedKdjns = f[0] === 'kdjns' && !row.kdjns ? String(row.idBarang || '').trim().slice(0, 11) : '';
@@ -2017,13 +2063,8 @@
            if (NOWRAP_FIELDS.has(f[0])) cls.push('nowrap');
            td.className = cls.join(' ');
            td.textContent = f[2] && rawValue !== '' ? fmtNum(parseMoney(rawValue)) : rawValue;
-           td.dataset.field = f[0];
-           td.addEventListener('input', () => {
-             row[f[0]] = td.textContent;
-             persistWorkbook();
-             onCellEdit(row, f[0], td);
-           });
-           trB.appendChild(td);
+             td.dataset.field = f[0];
+             trB.appendChild(td);
          });
        }
 
@@ -2052,6 +2093,10 @@
     $('#sum-2-value').textContent = mod.sum2.calc(totalRows);
     if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
     else { hideSchoolPager(); renderPager(totalRowsCount, totalPages); }
+
+    // Judul yang sudah dirender memakai istilah RKAS, bukan ARKAS.
+    applyRkasText($('#page-title'));
+    applyRkasText($('#table-title'));
 
     // Tabel ini SATU elemen yang dipakai bersama seluruh tab editor (ARKAS, BKU,
     // BHP). Sisa pengaturan lebar dari render sebelumnya wajib dibersihkan lebih
