@@ -163,10 +163,11 @@ Kolom **Putusan** sudah memuat koreksi setelah ditelusuri ke kode. Dua temuan pe
 |---|---|---|---|
 | T1 | Tab PAJAK perlu scroll kiri-kanan | 3913 vs 1582 (+2331) | **BUKAN cacat** — konsekuensi isi: 28 kolom |
 | T2 | Tab REKAP BELANJA meluber tipis | 1592 vs 1582 (+10) | **Cacat kecil** — DITERIMA, akan dipangkas |
-| T3 | Tab editor merender seluruh baris sekaligus | BKU 544, RKAS 332, BHP 211 baris | **Perlu keputusan** — penjelasan penuh di 1.10 |
+| T3 | Tab editor merender seluruh baris sekaligus | BKU 544, RKAS 332, BHP 211 baris | **Perlu keputusan** — ada di SEMUA role, penjelasan di 1.10 |
 | T4 | Sel URAIAN BHP memakai elipsis | — | **SENGAJA** — agar tinggi baris rata |
-| T5 | Label "Menampilkan X - Y dari N baris" | 544 baris, 34 halaman | **Cacat** — label tidak mengikuti isi yang terlihat |
+| T5 | Label "Menampilkan X - Y dari N baris" | 544 baris, 34 halaman | **Cacat, khusus role sekolah** — lihat 1.10 |
 | T6 | Teks "Belum ada file PDF" padahal 544 baris tampil | — | **CACAT ASLI** — nama berkas hilang saat Sinkron |
+| T7 | Teks bawaan `#page-info` tidak pernah ditimpa | `Menampilkan 1 - 0 dari 0 baris` | **Cacat kecil** — tersembunyi, tidak terlihat pengguna |
 
 ## 1.10 Penjelasan rinci tiap temuan
 
@@ -277,6 +278,18 @@ baris tetap ada sehingga pencarian, cetak, dan gulir bebas tetap seperti sekaran
 **C hanya dipertimbangkan** bila setelah A dan B masih terasa berat, karena berisiko
 mengubah perilaku yang sekarang sudah diandalkan.
 
+**Hasil audit banding di akun admin kecamatan (2026-09-11).** Perilaku ini **BUKAN khusus
+akun sekolah** — mesinnya sama di kedua role. Terukur pada akun `kec.purwadadi@domain.com`
+(ADMIN KECAMATAN Purwadadi), sekolah SD NEGERI BLENDUNG:
+
+| Tab | Baris di DOM | Tinggi isi vs tinggi tampak | Baris semua dirender? |
+|---|---:|---|---|
+| BKU | **405** | 11.378 px vs 610 px (≈18×) | **YA** |
+| BHP | **161** | 4.550 px vs 610 px (≈7×) | **YA** |
+
+Di akun sekolah: BKU 544, RKAS 332, BHP 211 — juga seluruhnya di DOM. Jadi **T3 berlaku
+untuk semua role**; yang berbeda antar role hanya label dan pager baris (lihat T5).
+
 ### T4 — Elipsis pada URAIAN di tab BHP: SENGAJA
 
 **Putusan pemilik:** disengaja supaya **tinggi kolom sama rata**, karena panjang teks tidak
@@ -312,6 +325,22 @@ Kata "Menampilkan" menjadi tidak jujur, sebab tidak ada baris yang disembunyikan
 pertama yang benar-benar terlihat** di area gulir, tetapi tetap memakai satuan 16 baris yang
 sama seperti pager. Dengan begitu angkanya tetap familiar (1-16, 33-48, 529-544) dan
 sekaligus berubah saat digulir, lalu selaras kembali setelah tombol pager ditekan.
+
+**Temuan penting: cacat ini hanya muncul pada role tertentu.** Di akun admin kecamatan,
+label dan pager baris **disembunyikan** lalu digantikan pager navigasi antar sekolah
+(`public/app.js:2094–2095`, dan `hideSchoolPager()` di `public/app.js:2234–2252`). Terukur
+langsung pada akun `kec.purwadadi@domain.com`:
+
+| Tab | `#page-info` | `#pager` | yang tampil sebagai gantinya |
+|---|---|---|---|
+| BKU (admin) | **tersembunyi**, `display:none` | **tersembunyi**, 0 tombol | `#school-page-info` → "Menampilkan 1 dari 7 sekolah" |
+| BHP (admin) | **tersembunyi**, `display:none` | **tersembunyi**, 0 tombol | `#school-page-info` → "Menampilkan 1 dari 7 sekolah" |
+| RKAS (admin) | terlihat → "Menampilkan 0 baris" | terlihat, 3 tombol | — (RKAS bukan tab navigasi sekolah) |
+
+Akibatnya keluhan "33-48 tidak berubah saat digulir" **tidak akan terasa di akun admin pada
+tab BKU dan BHP** — di sana yang tampil adalah pindah sekolah, bukan pindah baris. Keluhan
+itu muncul di akun sekolah (BKU, BHP, RKAS) dan di akun admin hanya pada tab yang memakai
+pager baris — yaitu RKAS, dan pada RKAS kali ini datanya 0 baris sehingga tidak terlihat.
 
 **Catatan pagar:** kode label berada di dalam wilayah beku `public/app.js:2304–2345` yang
 menyimpan hasil unduhan. Perbaikan akan ditambahkan sebagai fungsi baru di luar wilayah itu
@@ -355,6 +384,18 @@ memang bisa tampil bersamaan.
 **Dampak nyata:** pengguna kehilangan jejak berkas mana yang menjadi sumber data, dan
 tombolnya berubah menjadi "Pilih PDF" seolah belum pernah mengunggah apa pun. Setelah
 dimuat ulang, riwayat PDF tidak bisa ditelusuri kembali dari tab editor.
+
+**Bukti bebas dari basis data (2026-09-11).** Seluruh dataset di cakupan Kecamatan Purwadadi
+diperiksa langsung dari tabel basis data: ada **16 dataset** (BKU 7, BHP 7, RKAS 2), dan
+**semuanya ber-`source_filename` kosong**. Artinya bukan satu berkas pun yang namanya
+tercatat, padahal datanya tersimpan dan berstatus `SYNCED`. Ini persis yang diramalkan
+penyebab di atas, dan membuktikan masalahnya ada di sisi penyimpanan nama berkas, bukan pada
+berkasnya.
+
+**Gejala yang sama juga muncul di akun admin kecamatan.** Pada akun `kec.purwadadi@domain.com`,
+tab BKU menampilkan 405 baris data sementara `#import-file` tetap berbunyi
+`Belum ada file PDF` dan `#import-hint` berbunyi `Unggah file PDF BKU` — sama seperti pada
+akun sekolah. Jadi cacat ini pun tidak terikat role.
 
 **Rencana perbaikan** (menunggu persetujuan): sertakan `sourceFiles`/`filename` pada isi
 kiriman Sinkron akun sekolah (`public/app.js:436`), dan tangani nilai kosong secara eksplisit
@@ -860,6 +901,13 @@ Belum ada satu pun yang dikerjakan. Urutannya disusun dari yang paling kecil ris
 | 3 | **T5** | Hitung label dan penanda halaman dari baris yang benar-benar terlihat, satuan tetap 16 baris | fungsi **baru** di luar wilayah beku `2304–2345` | sedang — perlu persetujuan pengecualian pagar role | menunggu persetujuan |
 | 4 | **T3-A** | Tombol pager tidak membangun ulang tabel; cukup menggulir ke baris tujuan | `public/app.js:2330–2337` | sedang — menyentuh wilayah beku `2304–2345` | menunggu keputusan |
 | 5 | **T3-B** | Simpan hasil ukur lebar kolom selama data tidak berubah | `public/app.js:2118–2164` | sedang — perlu penanda versi data | menunggu keputusan |
+| 6 | **T7** | Kosongkan teks bawaan `#page-info`/`#view-page-info` yang tidak pernah ditimpa | `public/index.html:544` dan `564` — **berkas zona beku** | rendah, tetapi menyentuh berkas beku sehingga perlu persetujuan | menunggu keputusan |
+
+**Catatan role (hasil audit banding, Bagian 8).** T3 dan T6 berlaku untuk **semua role**.
+T5 hanya berdampak bagi pemakai pager baris — **akun sekolah** (BKU, BHP, RKAS) dan akun admin
+pada tab RKAS. Karena itu T5 **tidak boleh digate ke admin**: yang paling membutuhkannya
+justru akun sekolah. Sebaliknya T7 hanya menyentuh teks tersembunyi dan tidak berdampak ke
+pengalaman siapa pun.
 
 ## 6.1 Yang SENGAJA TIDAK dikerjakan
 
@@ -924,3 +972,125 @@ Empat dari enam temuan (T1, T3, T4, T5) bermasalah, dan penyebabnya bisa dilacak
 | T4 dianggap berpotensi masalah | Disengaja; alasannya dicatat |
 | T5 menunjuk `#view-title` | Menunjuk label besar halaman, lengkap dengan sebab dan rencana |
 | T6 disimpulkan "bukan bug" | **Cacat asli**; rantai penyebabnya dilacak sampai baris kode |
+
+## 7.4 Pelajaran dari audit banding role (Bagian 8)
+
+Audit pertama menyimpulkan seolah satu perilaku berlaku sama untuk semua pemakai. Setelah
+diperiksa langsung di akun admin kecamatan, hasilnya terbagi tiga:
+
+| Lapisan | Berlaku di | Bukti |
+|---|---|---|
+| **Mesin render** (semua baris di DOM) | **semua role** | sekolah 544 baris; admin 405 baris dalam 11.378 px |
+| **Tampilan pager/label** | **berbeda per role** | sekolah: label + pager baris. admin BKU/BHP: pager sekolah, label disembunyikan |
+| **Cacat nama berkas** | **semua role** | sekolah & admin sama-sama "Belum ada file PDF" di atas data yang ada |
+
+Aturan yang ditambahkan:
+
+7. **Pisahkan tiga lapisan saat melaporkan temuan:** mesin/data, tampilan, dan peran pemakai.
+   Cacat yang sama bisa punya gejala berbeda di role berbeda, dan bisa juga tidak terasa sama
+   sekali di salah satu role.
+8. **Sebelum menyebut sebuah gejala berlaku umum, uji di role lain.** Untuk aplikasi ini
+   artinya: minimal satu akun sekolah dan satu akun admin kecamatan.
+9. **Jangan menyimpulkan cakupan dampak dari satu sesi.** Kesimpulan "cacat ini paling
+   mengganggu" pada T1, dan anggapan bahwa T5 berlaku di semua tab, dua-duanya lahir dari
+   memeriksa hanya satu role.
+
+---
+
+# BAGIAN 8 — AUDIT BANDING: AKUN SEKOLAH vs AKUN ADMIN KECAMATAN
+
+Dijalankan 2026-09-11 atas permintaan pemilik, untuk menguji apakah temuan T3 (seluruh baris
+dirender sekaligus) juga berlaku di **akun admin kecamatan** atau hanya di akun sekolah.
+
+## 8.1 Sesi yang dipakai
+
+| Hal | Akun sekolah | Akun admin kecamatan |
+|---|---|---|
+| Username | `sdn_koranji@gmail.com` | `kec.purwadadi@domain.com` |
+| Role (dari `/api/auth/me`) | sekolah sendiri | `ADMIN_KECAMATAN` |
+| Cakupan | SD NEGERI KORANJI (20232932) | Kecamatan Purwadadi (35 sekolah) |
+| Cara masuk | sesi sudah aktif | login lewat halaman masuk; sandi diisi Chrome Password Manager |
+| Data tersinkron di cakupan | 1 sekolah | 16 dataset: BKU 7, BHP 7, RKAS 2 |
+
+Sandi **tidak pernah dibaca, ditampilkan, atau dicatat** di mana pun. Tidak ada perubahan
+sandi, tidak ada unggahan, tidak ada sinkronisasi, tidak ada unduhan, dan tidak ada
+pengetikan ke dalam sel tabel selama audit.
+
+## 8.2 Hasil berdampingan
+
+| Yang diukur | Akun sekolah (SDN KORANJI) | Akun admin kecamatan (Purwadadi) | Sama? |
+|---|---|---|---|
+| BKU — baris di DOM | **544** | **405** | sama-sama seluruhnya |
+| BHP — baris di DOM | **211** | **161** | sama-sama seluruhnya |
+| RKAS — baris di DOM | **332** | **1** (hanya baris Jumlah, datanya kosong) | beda isi, mesin sama |
+| Tinggi isi vs tinggi tampak (BKU) | 544 baris tergulir dalam satu area | **11.378 px vs 610 px** (≈18×) | sama |
+| Scroll kiri-kanan | tidak ada (1582 = 1582) | tidak ada (1582 = 1582) | sama |
+| Sel bisa disunting | tidak (`isContentEditable` = false) | tidak (`isContentEditable` = false) | sama |
+| Label baris `#page-info` | **terlihat**, "Menampilkan … dari … baris" | **tersembunyi** (`display:none`) | **BEDA** |
+| Pager baris `#pager` | **terlihat**, 34 tombol halaman | **tersembunyi**, 0 tombol | **BEDA** |
+| Pager sekolah | tidak dipakai | **terlihat**: "Menampilkan 1 dari 7 sekolah", 3 tombol | **BEDA** |
+| Teks `#import-file` | `Belum ada file PDF` | `Belum ada file PDF` | sama |
+| Console error | kosong | kosong | sama |
+
+## 8.3 Yang sama dan yang berbeda — kesimpulan
+
+**Mesinnya sama.** Seluruh baris data dirender ke halaman sekaligus di **kedua** role. Pada
+akun admin, BKU menyimpan 405 baris dalam satu area setinggi 11.378 px sementara yang terlihat
+hanya 610 px. Jadi **T3 bukan masalah khusus akun sekolah** — ia sifat bersama tab editor.
+
+**Tampilannya berbeda.** Yang membedakan kedua role adalah **pager dan labelnya**:
+
+- **Akun sekolah** memakai pager baris: 16 baris per halaman, dan label "Menampilkan X - Y
+  dari N baris" yang dihitung dari nomor halaman (`public/app.js:2095`).
+- **Akun admin kecamatan** pada tab BKU dan BHP memakai **pager sekolah**: berpindah antar
+  sekolah, bukan antar baris (`public/app.js:2094`, `renderRegionalSchoolPager()`). Label baris
+  dan pager baris disembunyikan (`hideSchoolPager()`, `public/app.js:2234–2252`).
+
+**Inilah sebabnya keluhan pemilik tidak bisa dipindahkan apa adanya dari sekolah ke admin.**
+Pada akun sekolah, menggulir tidak mengubah label — dan itu memang cacat, karena semua baris
+ada di halaman sehingga labelnya menyesatkan. Pada akun admin BKU/BHP, label itu tidak
+ditampilkan sama sekali; yang tampil adalah pindah sekolah. Jadi gejalanya memang khas role
+sekolah, walaupun mesin penyebabnya sama.
+
+## 8.4 Akibatnya untuk rencana perbaikan
+
+1. **T3** tetap dikerjakan seperti rencana (pilihan A lalu B), karena berlaku untuk semua
+   role dan justru paling terasa di akun admin — 405 baris dibangun ulang setiap kali pindah
+   sekolah.
+2. **T5** menjadi lebih sempit dari perkiraan semula: hanya relevan bagi pemakai pager baris,
+   yaitu **akun sekolah (BKU, BHP, RKAS)** dan **akun admin pada tab RKAS** — serta tab lain
+   yang memakai pager baris. Karena itu perbaikan label **tidak boleh digate ke admin**: yang
+   paling membutuhkannya justru akun sekolah.
+3. **T6** juga berlaku di kedua role (405 baris dengan label "Belum ada file PDF"), sehingga
+   perbaikannya tidak boleh dibatasi ke salah satu role saja.
+
+## 8.5 Temuan tambahan T7 — teks bawaan `#page-info` tidak pernah ditimpa
+
+Pada akun admin, `#page-info` yang tersembunyi berisi teks **`Menampilkan 1 - 0 dari 0 baris`**
+— kalimat yang tidak masuk akal. Teks itu berasal dari bawaan `public/index.html:544` dan
+**tidak pernah ditimpa** karena jalur yang dipakai adalah pager sekolah, bukan pager baris.
+Hal serupa berlaku untuk `#view-page-info` ("Menampilkan 0 dari 0 sekolah",
+`public/index.html:564`).
+
+**Dampak: tidak ada.** Keduanya tersembunyi (`display:none`) sehingga tidak pernah terlihat
+pengguna. Dicatat supaya tidak dikira angka nyata saat orang membaca halaman lewat alat
+pemeriksa — kejadian yang sama pernah membuat kesimpulan audit keliru.
+
+**Usulan kecil:** kosongkan kedua teks bawaan itu seperti pola `hideSchoolPager()`
+(`public/app.js:2246–2247`), atau ganti menjadi tanda hubung. Rendah risiko karena hanya teks
+bawaan yang tidak tampil.
+
+## 8.6 Catatan cara audit ini diulang
+
+- Akun admin kecamatan Purwadadi **tidak ada** di berkas `_private/admin-temporary-credentials.txt`
+  (berkas itu memuat 29 kecamatan lain, tanpa Purwadadi). Akunnya ada di tabel `users` basis
+  data dengan `must_change_password = true`.
+- Sandinya **tidak tersimpan di repo** — diisi otomatis oleh Chrome Password Manager. Ini
+  dicatat juga di berkas bukti audit sebelumnya
+  (`docs/tests/evidence/riwayat-verify-2026-09-10b/FINDINGS.md`).
+- Login admin membaca kredensial dari basis data (`server.js:659–666`), berbeda dari login
+  sekolah yang memakai sheet DAFTAR SEKOLAH. **Login admin tidak menyentuh berkas template**
+  (berkas zona beku); migrasi sandi ke bentuk hash hanya terjadi pada login sekolah
+  (`server.js:653–655`).
+- Meski `mustChangePassword` bernilai `true`, tidak ada paksa ganti sandi yang menghalangi —
+  halaman langsung terbuka pada tab BKU. Perubahan sandi **tidak** dilakukan.
