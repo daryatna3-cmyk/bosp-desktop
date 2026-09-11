@@ -1218,3 +1218,110 @@ Pengecualian ini perlu disahkan pemilik dan dicatat di aturan izin perubahan (§
 | `scripts/test-pager-label-stale-text-contract.js` | label dikosongkan saat pager sekolah dipakai |
 | `scripts/test-pager-label-follows-scroll-contract.js` | label dari baris acuan yang terlihat, offset gulir satu konstanta |
 | `scripts/test-pager-click-no-table-rebuild-contract.js` | tab editor tidak memanggil `renderTable` saat pager ditekan; tab viewer tetap memanggilnya |
+
+---
+
+# BAGIAN 11 — PERBAIKAN NAMA BERKAS SUMBER (Langkah 1 dan 2)
+
+Dikerjakan 2026-09-11 atas izin pemilik ("kerjakan saja yang menurut lu aman"). Satu commit:
+`4ccd27d`.
+
+## 11.1 Role yang dikerjakan: HANYA akun sekolah
+
+Isi kiriman Sinkron (`syncPayload`, `public/app.js:424-437`) punya **empat cabang**:
+
+| Cabang | Syarat | URL | Kirim nama berkas? |
+|---|---|---|---|
+| 1 | role `ADMIN_KABUPATEN` | `/api/admin/region/validate` | tidak perlu — hanya validasi status |
+| 2 | pengunggah regional, ada berkas ditampung | `/api/admin/region/sync-multi` | tidak perlu — server sudah menyimpannya saat berkas diunggah |
+| 3 | pengunggah regional, tanpa berkas ditampung | `/api/admin/region/forward` | tidak perlu |
+| 4 | **selain di atas = akun sekolah** | `/api/sync-payload` | **INILAH yang kekurangan** |
+
+Cabang 2 tidak perlu dikirim nama berkas karena server menyimpannya sendiri dari berkas yang
+diunggah (`server.js:2028-2030`, memakai `group.files`), dan jalur unggah ARKAS juga begitu
+(`server.js:2270`, memakai `req.file.originalname`). **Jadi kekurangan ini memang khusus akun
+sekolah** — itulah sebabnya hanya cabang itu yang diperbaiki. Cabang admin sengaja tidak
+disentuh.
+
+## 11.2 Di mana nama berkas itu ditampilkan
+
+| # | Tempat | Terlihat oleh | Sebelum perbaikan | Sesudah |
+|---|---|---|---|---|
+| 1 | Kotak `#import-file` di bilah editor | akun sekolah dan editor regional | `Belum ada file PDF` | nama berkas PDF yang tercatat |
+| 2 | Keterangan `#import-hint` di bawahnya | sama | `Unggah file PDF BKU` | `N baris PDF telah diimpor ke tabel` |
+| 3 | Label tombol `#btn-upload` | sama | `Pilih PDF` | `Ganti PDF` |
+| 4 | Daftar berkas pada folder riwayat | editor regional | kosong | nama berkas terisi |
+
+Keempatnya sudah ada sejak awal — yang kurang hanyalah **isinya**, karena nama berkasnya tidak
+pernah tersimpan. Perbaikan ini tidak membuat tampilan baru; ia mengisi tampilan yang sudah ada.
+
+## 11.3 Rantai lengkap yang sudah dibuktikan
+
+```
+unggah PDF  → state.files.bku terisi (public/app.js:1746-1747)
+Sinkron     → sourceFiles ikut dikirim (public/app.js:436)          <-- yang diperbaiki
+server      → sourceFiles dipakai (server.js:2507 → 260) lalu disimpan
+              sebagai source_filename (server.js:266)
+muat ulang  → /api/school/editor-dataset mengembalikan source_filename
+              (server.js:1721) → dipulihkan ke state.files (public/app.js:557-576)
+tampil      → kotak editor menampilkan namanya (public/app.js:1970)
+```
+
+## 11.4 Pesan jujur untuk data lama (Langkah 2)
+
+Perbaikan Langkah 1 hanya berlaku untuk Sinkron **berikutnya**. Dataset yang sudah tersimpan
+tetap tidak bernama berkas — terukur 16 dataset di Kecamatan Purwadadi, semuanya kosong.
+Karena itu kotak editor kini membedakan dua keadaan:
+
+| Keadaan | Pesan |
+|---|---|
+| Belum ada data sama sekali | `Belum ada file PDF` + `Unggah file PDF BKU` |
+| Data ada, nama berkas tidak tercatat | `Berkas PDF tidak tercatat` + `N baris dari sinkronisasi; nama berkas sumber belum tercatat` |
+
+Baris total ARKAS tidak dihitung sebagai data, sama seperti aturan yang sudah dipakai di
+tempat lain. **Tidak ada perubahan pada data, perhitungan, maupun hasil unduhan** — hanya teks
+di layar.
+
+## 11.5 Bukti uji
+
+Diukur langsung di browser, masing-masing dalam satu evaluasi yang menunggu tabel stabil:
+
+| Sesi | Tab | Baris | `#import-file` | `#import-hint` |
+|---|---|---:|---|---|
+| admin (Purwadadi) | BKU | 405 | `Berkas PDF tidak tercatat` | `405 baris dari sinkronisasi; nama berkas sumber belum tercatat` |
+| admin (Purwadadi) | BHP | 161 | `Berkas PDF tidak tercatat` | `161 baris dari sinkronisasi; nama berkas sumber belum tercatat` |
+| admin (Purwadadi) | RKAS | 1 | `Belum ada file PDF` | `Unggah file PDF RKAS` |
+| sekolah (SDN KORANJI) | BKU | 544 | `Berkas PDF tidak tercatat` | `544 baris dari sinkronisasi; nama berkas sumber belum tercatat` |
+| sekolah (SDN KORANJI) | BHP | 211 | `Berkas PDF tidak tercatat` | `211 baris dari sinkronisasi; nama berkas sumber belum tercatat` |
+
+Baris **RKAS** sengaja jadi pembanding: di sana satu-satunya baris adalah baris `Jumlah`
+sehingga jumlah baris datanya 0 — dan pesannya tetap `Belum ada file PDF`. Artinya pembedaannya
+bekerja, bukan sekadar semua teks diganti. Console error: kosong di semua langkah.
+
+Dikunci oleh `scripts/test-sync-sourcefilename-contract.js` (PASS).
+
+## 11.6 Yang BELUM dibuktikan dan butuh izin pemilik
+
+**Satu kali Sinkron nyata dari akun sekolah.** Semua potongan rantai di 11.3 sudah terbukti
+ada di kode dan sudah teruji sebagai kontrak, tetapi pembuktian **tulis ke basis data** baru
+bisa dilakukan dengan menjalankan Sinkron sungguhan — dan itu menulis ke tabel dataset
+produksi. Karena bukan tindakan yang bisa dibatalkan sendiri, langkah itu **tidak dilakukan**
+tanpa izin pemilik.
+
+Alternatif yang lebih kecil risikonya bila diizinkan: menjalankan Sinkron sekali di luar jam
+pakai, lalu memeriksa kolom `source_filename` pada dataset sekolah itu, dan menyiapkan cara
+mengembalikannya bila hasilnya tidak sesuai.
+
+## 11.7 Catatan operasional
+
+Setelah `public/app.js` diubah, halaman yang sudah terbuka bisa masih menjalankan berkas lama.
+Pada verifikasi kali ini hal itu sempat terjadi dan sempat menghasilkan pembacaan yang
+menyesatkan. Server sebenarnya sudah mengirim `Cache-Control: no-cache, no-store,
+must-revalidate`, jadi **muat ulang biasa sudah cukup** — tetapi pastikan halaman benar-benar
+dimuat ulang sebelum menilai hasil perubahan.
+
+## 11.8 Suite
+
+**59 dari 61 lulus.** Dua yang gagal adalah `verify-v31-desktop` dan `verify-v31-mobile`,
+yaitu potongan skrip yang harus ditempel di konsol browser (memakai `innerWidth`) sehingga
+selalu gagal bila dijalankan lewat node — sudah gagal sebelum perubahan ini.

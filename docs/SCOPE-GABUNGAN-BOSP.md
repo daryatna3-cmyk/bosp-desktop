@@ -3109,8 +3109,8 @@ bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerja
 | F.2 T7 | `d2972f2` | **SELESAI** — label kosong saat pager sekolah dipakai |
 | F.3 T5 | `f30a3e0`, `dcd4c36`, `62c885c` | **SELESAI** — label berubah saat digulir, berakhir `529 - 544 dari 544` |
 | F.4 T3-A | `5cc8eab` | **SELESAI** — pohon tabel terbukti tidak dibongkar |
-| F.5 T6a | — | **TERTAHAN** — menunggu kepastian aturan penamaan folder riwayat |
-| F.6 T6b | — | **TERTAHAN** — mengikuti F.5 |
+| F.5 T6a | `4ccd27d` | **SELESAI (kode)** — `sourceFiles` ikut dikirim pada Sinkron akun sekolah. Bukti tulis ke basis data masih menunggu izin pemilik |
+| F.6 T6b | `4ccd27d` | **SELESAI** — tabel berisi data tidak lagi mengaku belum pernah ada berkas |
 | F.7 T3-B | — | **DIUSULKAN BELUM PERLU** — lihat `STATUS-PEKERJAAN-BOSP.md` 9.3 |
 
 ## F.3 Yang SENGAJA tidak dikerjakan
@@ -3142,6 +3142,6 @@ bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerja
 3. Label besar halaman berubah saat tabel digulir dan konsisten setelah tombol pager ditekan.
    (selesai)
 4. Menekan tombol pager tidak membongkar tabel; perilaku pindah tab tidak berubah. (selesai)
-5. Nama berkas PDF tercatat saat Sinkron. (tertahan)
-6. Tabel berisi data berhenti mengaku belum pernah ada berkas. (tertahan)
+5. Nama berkas PDF tercatat saat Sinkron. (kode selesai; pembuktian tulis ke basis data menunggu izin)
+6. Tabel berisi data berhenti mengaku belum pernah ada berkas. (selesai — lihat F.6)
 7. Zona beku utuh dan ketiga penjaga lulus di setiap commit. (selesai)
