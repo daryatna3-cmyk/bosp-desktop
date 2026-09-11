@@ -2,7 +2,7 @@
 
 **Satu dokumen scope untuk seluruh rencana project.**
 
-Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Bagian C memuat scope perbaikan & fitur 2026-09-11. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Bagian C memuat scope perbaikan & fitur 2026-09-11. Bagian D memuat scope unggah rekening koran bank ke kolom Sisa di Bank. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
 
 > Ini satu-satunya dokumen scope. Scope baru ditambahkan sebagai bagian baru di sini, bukan sebagai file terpisah.
 >
@@ -25,6 +25,19 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | C.7 zona beku & audit role | **SELESAI** | Baseline direkam ulang; `--check` UTUH, `--role-audit` LULUS |
 | C.8 batch multi-file untuk Super Admin | **DITUNDA** | Keputusan user; server masih menolak non-`ADMIN_KECAMATAN` |
 | C.8 verifikasi visual browser | **BELUM** | Server yang berjalan masih memakai kode lama |
+
+**Bagian D — unggah rekening koran bank (card SISA DI BANK):**
+
+| Item scope | Status | Catatan |
+|---|---|---|
+| D.1 card SISA DI BANK menerima unggahan | **SELESAI** | Klik & tarik-lepas; tampilan card tidak diubah |
+| D.2 parser rekening koran digital | **SELESAI** | `lib/bank-statement.js`; cocok persis pada 2 berkas nyata |
+| D.3a penolakan berkas scan | **SELESAI** | 4 berkas scan diuji, semuanya ditolak |
+| D.3b validasi kepemilikan (NPSN) | **SELESAI** | Ditambahkan setelah insiden; NPSN KORANJI & SIDAMEKAR terbaca, silang-uji menolak |
+| D.4 penulisan ke kolom P | **SELESAI** | Lewat jalur edit O/P yang sudah ada |
+| D.5 uji end-to-end dengan sesi sekolah | **BELUM** | Butuh login akun sekolah; lihat D.7 |
+| D.6 verifikasi visual browser | **BELUM** | Mengikuti status C.8 |
+| D.7 kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Tidak ada kolom berlabel BANK di sana; dilewatkan atas keputusan user |
 
 ---
 
@@ -94,6 +107,16 @@ Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya
 | C.6 | Unggah template di PENGATURAN | Versi immutable + ikatan periode |
 | C.7 | Zona beku & audit role | Cek wajib sebelum commit |
 | C.8 | Batasan & yang belum dikerjakan | Super Admin, verifikasi browser |
+
+**Bagian D — Unggah Rekening Koran Bank 2026-09-11**
+
+| # | Item | Fokus |
+|---|---|---|
+| D.1 | Card SISA DI BANK menerima unggahan | Berfungsi tanpa mengubah tampilan card |
+| D.2 | Parser rekening koran digital | Bulan penutup periode, bukan tanggal akhir |
+| D.3 | Berkas yang ditolak | Hasil scan dan berkas milik sekolah lain |
+| D.4 | Penulisan ke kolom P | Menumpang jalur edit O/P yang sudah ada |
+| D.5 | Bukti uji & batasan | Apa yang sudah dan belum diuji |
 
 **Status pengerjaan per item: lihat blueprint.**
 
@@ -2790,3 +2813,132 @@ kembali **UTUH**.
 6. `frozen-zone.js --check` dan `--role-audit` lolos sebelum commit. ✅
 7. Verifikasi visual browser atas seluruh perubahan UI. ⏳ belum
 8. Fitur batch aktif untuk Super Admin. ⛔ ditunda atas keputusan user
+
+---
+
+# Bagian D — Unggah Rekening Koran Bank ke Kolom Sisa di Bank (2026-09-11)
+
+## D.1 Tujuan
+
+Card **SISA DI BANK** pada dashboard tab REKAP SEMESTER (akun sekolah) dapat dipakai
+mengunggah berkas rekening koran bank. Nilai yang diperoleh langsung dituliskan ke kolom
+**P** REKAP SEMESTER, sehingga BA REKON dan SPTJM ikut terbarui lewat jalur yang sudah ada.
+
+Jalur ini **hanya untuk akun sekolah** (USER / SEKOLAH). Role SUPER_ADMIN,
+ADMIN_KABUPATEN, dan ADMIN_KECAMATAN tidak mendapat card ini, jadi unggahan tidak terbuka
+bagi admin.
+
+## D.2 Aturan penentuan saldo (keputusan user)
+
+> Saldo akhir periode = saldo pada **transaksi terakhir di bulan penutup** periode yang
+> diminta.
+
+Yang secara eksplisit **tidak** dipakai:
+
+1. **Baris ringkasan "Saldo Akhir" di dasar berkas.** Pihak sekolah sering lupa menyebut
+   periode saat meminta cetak ke bank, dan bank langsung mencetak sampai tanggal hari itu.
+   Contoh: admin meminta Semester I pada bulan September; bank mencetak Januari s/d
+   September. Baris ringkasan bawah berarti saldo September, bukan saldo akhir Semester I.
+   Karena itu baris tersebut **bukan sumber dan bukan validasi**.
+2. **Tanggal akhir periode sebagai kunci pencarian.** Kuncinya adalah **bulan** penutup
+   periode — Semester I berarti Juni, Triwulan I berarti Maret — bukan tanggal akhirnya.
+
+Bulan penutup diambil dari periode aktif sekolah: dari rentang tanggal periode admin bila
+tersedia; jika tidak, dari `semester` (1 berarti Juni, 2 berarti Desember).
+
+## D.3 Berkas yang ditolak
+
+**a. Berkas hasil scan.** Berkas scan tidak punya lapisan teks sehingga angkanya tidak dapat
+dipercaya. Pada uji nyata ditemukan baris hilang dan tahun terbaca 2036 pada berkas scan.
+Berkas tanpa lapisan teks karena itu **ditolak** dengan pesan agar sekolah meminta file PDF
+asli dari bank (unduhan internet banking), bukan hasil cetak yang dipindai.
+
+**b. Berkas milik sekolah lain (validasi NPSN).** Di berkas BJB, baris pertama kaki halaman
+berbentuk `Nama : 20232932 SDN KO  Cabang : 0189-KCP KALIJATI` — NPSN mendahului nama
+sekolah. NPSN itu wajib sama dengan NPSN akun sekolah yang sedang login. Bila berbeda, berkas
+**ditolak** (`BANK_STATEMENT_OWNER_MISMATCH`) dan tidak ada nilai yang diubah.
+
+Validasi ini ditambahkan setelah insiden nyata: login sebagai **SDN KORANJI** lalu mengunggah
+rekening koran **SDN SIDAMEKAR**, dan berkasnya diterima. Sebelum perbaikan ini, jalur unggah
+sama sekali tidak memeriksa siapa pemilik berkasnya.
+
+Bila NPSN tidak ditemukan sama sekali di berkas, berkas juga **ditolak**
+(`BANK_STATEMENT_OWNER_UNKNOWN`) — gagal tertutup, bukan gagal terbuka. Nama sekolah tidak
+dipakai untuk mencocokkan karena di berkas BJB nama itu terpotong lebar kolom (terbaca
+`SDN KO`), sedangkan NPSN utuh dan unik per sekolah.
+
+## D.4 Perubahan yang dikerjakan
+
+| Berkas | Perubahan |
+|---|---|
+| `lib/bank-statement.js` | **BARU** — pembaca rekening koran digital + aturan bulan penutup. Berdiri sendiri karena `lib/parser.js` adalah zona beku |
+| `server.js` | Require modul di blok require; endpoint `POST /api/bank-statement` dijaga `requireSchoolUpload` |
+| `public/app.js` | Card SISA DI BANK menerima klik dan tarik-lepas berkas; nilai ditulis ke kolom P lewat jalur edit O/P yang sudah ada |
+| `scripts/test-bank-statement-upload-contract.js` | **BARU** — kontrak jalur ini |
+
+`public/index.html` dan `public/style.css` **tidak disentuh**: tidak ada tombol, ikon, atau
+teks baru pada card.
+
+## D.5 Kelengkapan sebelum angka dipakai
+
+Respons endpoint menyertakan `kelengkapan` (jumlah baris bertanggal dibandingkan baris yang
+saldonya terbaca). Bila ada baris hilang, selisihnya langsung terlihat. Berkas yang ditolak
+tidak mengubah nilai apa pun: penolakan terjadi sebelum kolom P ditulis. Pemeriksaan
+kepemilikan (NPSN) juga berjalan di server **sebelum** saldo dihitung, sehingga berkas milik
+sekolah lain tidak pernah sampai menghasilkan angka.
+
+## D.6 Bukti uji
+
+| Uji | Hasil |
+|---|---|
+| `SDN KORANJI.pdf` (digital, 4 halaman) | Jan 70.775.000 · Mar 67.186.000 · Apr 43.965.800 · Mei 38.542.800 · Jun 11.116.818 — cocok semua, 50/50 baris bersaldo |
+| `SDN SIDAMEKAR.pdf` (digital, 4 halaman) | Jan 69.825.000 · Mar 63.315.000 · Apr 40.889.500 · Mei 32.969.500 · Jun 6.903.636 — cocok semua, 48/48 baris bersaldo |
+| 4 berkas scan (HASTABUDAYA, BALEWINAYA, GUNAKARYA, CIDANGDEUR) | ditolak `BANK_STATEMENT_SCAN_UNREADABLE`, 0 karakter teks |
+| Identitas pemilik di kedua berkas | KORANJI `NPSN 20232932`, SIDAMEKAR `NPSN 20233250` — terbaca benar |
+| Silang-uji kepemilikan | berkas KORANJI ditolak untuk akun NPSN `20233250` dan sebaliknya |
+| Endpoint tanpa sesi | `401 AUTH_REQUIRED`, berkas tidak diproses |
+| Zona beku & audit role | `--check` UTUH, `--role-audit` LULUS, `--school-guard` semua hunk ter-gate |
+| Suite test | 52/54 lulus; 2 gagal adalah `verify-v31-desktop/mobile` yang sudah gagal sebelum perubahan |
+
+## D.7 Yang belum diuji
+
+1. **End-to-end dengan sesi akun sekolah** — unggah dari browser sampai kolom P terisi dan
+   berkas BA REKON/SPTJM terbarui. Belum dijalankan karena memerlukan login akun sekolah;
+   akun sekolah tersimpan di sheet DAFTAR SEKOLAH, dan login yang berhasil akan menulis
+   ulang kolom Q pada `template/current.xlsx` — berkas zona beku — sehingga tidak dilakukan
+   tanpa persetujuan user.
+2. **Verifikasi visual di browser** — mengikuti status C.8.
+3. **Berkas bank di luar format BJB** belum diuji.
+
+## D.8 Kriteria penerimaan
+
+1. Card SISA DI BANK dapat menerima berkas rekening koran pada akun sekolah. (selesai)
+2. Saldo yang diambil adalah saldo transaksi terakhir bulan penutup periode. (selesai)
+3. Baris ringkasan "Saldo Akhir" bawah tidak dipakai sebagai sumber maupun validasi. (selesai)
+4. Berkas scan dan berkas milik sekolah lain ditolak dengan pesan yang jelas. (selesai)
+5. Tampilan card tidak berubah; `index.html` dan `style.css` tidak disentuh. (selesai)
+6. Zona beku utuh dan audit role lolos. (selesai)
+7. Uji end-to-end dengan sesi sekolah dan verifikasi browser. (belum)
+
+## D.9 Kolom BANK di REKAP BELANJA — sengaja tidak dikerjakan
+
+Permintaan awal mencakup "masukkan juga nominalnya ke kolom BANK di tabel REKAP BELANJA".
+Setelah diperiksa, **tidak ada satu pun kolom berlabel BANK** di sheet `REKAP BELANJA`, di
+keempat template yang ada (`current.xlsx`, `Template Kertas Kerja BOSP.xlsx`, `Template Kertas
+Kerja BOSP Admin Lengkap.xlsx`, `Template Kertas Kerja BOSP Admin Persekolah.xlsx`).
+
+Susunan kolom `REKAP BELANJA` apa adanya:
+
+| Kolom | Header (baris 4–6) |
+|---|---|
+| A–D | NOMOR · NPSN · Kec · Nama Sekolah |
+| E–J | SALUR · Saldo Awal · Bel. Barjas · BMM · BMA · SALDO |
+| M–R | blok pembanding `SELISIH`: SALUR · Saldo Awal · Bel. Barjas · BMM · BMA · SALDO |
+
+Satu-satunya kolom berlabel **Bank** ada di sheet `Rekap_Semester I`, sel `P7`
+(`O7=Tunai`, `P7=Bank`, `Q7=Jumlah Saldo`) — dan kolom itulah yang sudah diisi oleh scope ini.
+
+Karena kolom BANK memang tidak ada di `REKAP BELANJA`, penulisan ke sana **dibatalkan atas
+keputusan user**. Menuliskan saldo bank ke kolom `J`/`R` (`SALDO`) akan mengubah arti kolom
+resmi itu — `SALDO` di sana adalah sisa dana hasil perhitungan, bukan saldo rekening bank —
+sehingga justru berisiko mengacaukan angka, bukan melengkapinya.

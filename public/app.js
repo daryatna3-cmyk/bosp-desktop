@@ -3279,9 +3279,68 @@ const viewLoading = new Set();
       const label = document.createElement('span'); label.className = 'school-metric-label'; label.textContent = item.label;
       const value = document.createElement('strong'); value.className = 'school-metric-value'; value.textContent = item.valueText || fmt(item.value); value.title = value.textContent;
       const note = document.createElement('small'); note.textContent = item.note;
+      if (item.asset === 'ICON SISA BANK.png') card.dataset.metric = 'bank';
       body.append(label, value, note); card.append(icon, body); metricGrid.appendChild(card);
     });
     box.appendChild(metricGrid);
+
+    /* Card SISA DI BANK bisa dipakai mengunggah rekening koran bank. Nilai yang
+     * diambil = saldo pada TRANSAKSI TERAKHIR di bulan penutup periode, lalu
+     * diisikan ke kolom P REKAP SEMESTER. Baris ringkasan "Saldo Akhir" di dasar
+     * berkas tidak dipakai, karena bank bisa mencetak sampai tanggal hari itu
+     * padahal periode yang diminta lebih pendek.
+     * Tampilan card sengaja tidak diubah: tidak ada tombol, ikon, atau teks baru.
+     * Lingkup role: blok ini hanya berjalan untuk akun sekolah (USER/SEKOLAH),
+     * sebab renderSchoolRekapChart hanya aktif saat schoolViewer. Role
+     * SUPER_ADMIN, ADMIN_KABUPATEN, dan ADMIN_KECAMATAN tidak mendapat card ini,
+     * jadi jalur unggah ini tidak terbuka bagi admin. */
+    const bankCard = semester ? metricGrid.querySelector('[data-metric="bank"]') : null;
+    if (bankCard) {
+      const bankValue = bankCard.querySelector('.school-metric-value');
+      const bankInput = document.createElement('input');
+      bankInput.type = 'file';
+      bankInput.accept = 'application/pdf,.pdf';
+      bankInput.style.display = 'none';
+      bankCard.appendChild(bankInput);
+      bankCard.title = 'Klik atau tarik berkas rekening koran (PDF asli dari bank) ke sini untuk mengisi Sisa di Bank.';
+      const kirimRekeningKoran = async file => {
+        if (!file) return;
+        const form = new FormData();
+        form.append('pdf', file, file.name || 'rekening-koran.pdf');
+        let res;
+        try {
+          res = await fetch('/api/bank-statement', { method: 'POST', body: form });
+        } catch (e) {
+          toast('Rekening koran gagal diunggah: ' + e.message, true);
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          // Berkas scan atau tidak dikenali: tidak ada nilai yang diubah.
+          toast(data.error || 'Rekening koran tidak dapat dibaca.', true);
+          return;
+        }
+        const target = cell('P');
+        if (!target) { toast('Kolom Sisa di Bank belum tampil di tabel.', true); return; }
+        target.textContent = fmt(data.saldo);
+        // Memakai jalur edit kolom O/P yang sudah ada supaya Q/R/S, persistWorkbook,
+        // dan staging ke server (BA REKON & SPTJM) ikut berjalan seperti edit manual.
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        if (bankValue) { bankValue.textContent = fmt(data.saldo); bankValue.title = bankValue.textContent; }
+        toast('Sisa di Bank ' + data.periode.namaBulan + ' ' + data.periode.tahun + ' (transaksi ' + data.tanggalTerakhir + ') terisi: ' + fmt(data.saldo));
+      };
+      bankCard.addEventListener('click', () => bankInput.click());
+      bankInput.addEventListener('change', () => {
+        const berkas = bankInput.files && bankInput.files[0];
+        bankInput.value = '';
+        kirimRekeningKoran(berkas);
+      });
+      bankCard.addEventListener('dragover', e => { e.preventDefault(); });
+      bankCard.addEventListener('drop', e => {
+        e.preventDefault();
+        kirimRekeningKoran(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
+      });
+    }
 
     const parts = [
       { label: 'Bel. Barjas', value: barjas, color: '#2563eb' },

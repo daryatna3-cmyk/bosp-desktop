@@ -23,6 +23,10 @@ const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = r
 const { exportAdminWorkbook } = require('./lib/admin-exporter');
 // Registry template Kertas Kerja: unggahan admin, versi immutable, ikatan periode.
 const templateRegistry = require('./lib/template-registry');
+// Pembaca rekening koran bank untuk kolom P "Sisa di Bank" pada REKAP SEMESTER.
+// Jalur ini hanya untuk akun sekolah (USER/SEKOLAH); role SUPER_ADMIN,
+// ADMIN_KABUPATEN, dan ADMIN_KECAMATAN tetap memakai kolom P yang sudah ada.
+const bankStatement = require('./lib/bank-statement');
 // Normalizer tunggal baris BKU/BHP: dipakai jalur live dan jalur dataset riwayat
 // supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
 // field yang sama. Lihat lib/transaction-rows.js.
@@ -2244,6 +2248,134 @@ app.post('/api/upload-arkas', requireSchoolUpload, upload.single('pdf'), async (
   } catch (e) {
     console.error('[upload-arkas]', e);
     res.status(e.status || 500).json({ error: e.message, code: e.code || 'UPLOAD_ARKAS_FAILED' });
+  }
+});
+
+/* ---------- Rekening koran bank → kolom P "Sisa di Bank" pada REKAP SEMESTER ----------
+ *
+ * Lingkup role: HANYA akun sekolah sendiri (USER / SEKOLAH) lewat requireSchoolUpload.
+ * Role SUPER_ADMIN, ADMIN_KABUPATEN, dan ADMIN_KECAMATAN tidak memakai jalur ini —
+ * mereka tetap memakai kolom P yang sudah ada.
+ *
+ * Saldo yang diambil = saldo pada TRANSAKSI TERAKHIR di BULAN PENUTUP periode yang
+ * diminta. Baris ringkasan "Saldo Akhir" di dasar berkas TIDAK dipakai, karena bank
+ * bisa mencetak sampai tanggal hari itu (mis. Januari s/d September) padahal periode
+ * yang diminta cuma Semester I — saldo penutup berkas bukan jawabannya.
+ *
+ * Berkas hasil scan ditolak: tanpa lapisan teks, angkanya tidak bisa dipercaya.
+ */
+const bankStatementUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fileSize: 20 * 1024 * 1024 }
+});
+
+/* Bulan penutup periode, diambil dari periode aktif sekolah (semester/triwulan)
+ * atau dari rentang tanggal periode admin. */
+function bankStatementClosingMonth(adminPeriod) {
+  const info = periodeInfo([], adminPeriod || null);
+  if (info.akhir) return { bulan: info.akhir.getMonth() + 1, tahun: info.akhir.getFullYear(), sumber: 'rentang-periode' };
+  const semester = Number((adminPeriod && adminPeriod.semester) || 0);
+  const tahun = Number((adminPeriod && adminPeriod.tahun_anggaran) || 0);
+  if ((semester === 1 || semester === 2) && tahun) return { bulan: semester * 6, tahun, sumber: 'semester' };
+  return null;
+}
+
+app.post('/api/bank-statement', requireSchoolUpload, bankStatementUpload.single('pdf'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Berkas rekening koran tidak ditemukan.', code: 'BANK_STATEMENT_FILE_REQUIRED' });
+    }
+    const name = req.file.originalname || 'rekening-koran.pdf';
+    if (!name.toLowerCase().endsWith('.pdf') && !/^application\/pdf/.test(req.file.mimetype)) {
+      return res.status(400).json({ error: 'Rekening koran harus berformat PDF.', code: 'BANK_STATEMENT_NOT_PDF' });
+    }
+    assertPdfUpload(req.file, 'Berkas rekening koran harus berupa PDF valid.');
+
+    const berkas = await bankStatement.readStatement(req.file.buffer);
+    if (!berkas.ok) {
+      const scan = berkas.code === 'BANK_STATEMENT_SCAN_UNREADABLE';
+      return res.status(422).json({
+        error: scan
+          ? 'Berkas ini hasil scan, jadi angkanya tidak bisa dibaca. Minta file PDF asli dari bank (unduhan internet banking), bukan hasil cetak yang dipindai.'
+          : 'Berkas ini tidak dikenali sebagai rekening koran bank.',
+        code: berkas.code
+      });
+    }
+
+    // Kepemilikan berkas. NPSN di rekening koran wajib sama dengan NPSN akun
+    // sekolah yang sedang login, supaya rekening koran sekolah lain tidak bisa
+    // masuk ke kolom Sisa di Bank. Jalur ini tidak dipakai oleh role SUPER_ADMIN,
+    // ADMIN_KABUPATEN, maupun ADMIN_KECAMATAN.
+    const npsnSekolah = String(req.currentUser.npsn || '').trim();
+    const identitas = berkas.identitas;
+    if (!identitas || !identitas.npsn) {
+      return res.status(422).json({
+        error: 'Nomor NPSN tidak ditemukan di berkas ini, jadi kepemilikan rekening koran tidak bisa dipastikan. Pastikan berkasnya rekening koran asli dari bank.',
+        code: 'BANK_STATEMENT_OWNER_UNKNOWN'
+      });
+    }
+    if (identitas.npsn !== npsnSekolah) {
+      return res.status(422).json({
+        error: 'Rekening koran ini milik NPSN ' + identitas.npsn
+          + (identitas.namaSingkat ? ' (' + identitas.namaSingkat + ')' : '')
+          + ', bukan NPSN sekolah yang sedang login (' + (npsnSekolah || '-') + ').',
+        code: 'BANK_STATEMENT_OWNER_MISMATCH'
+      });
+    }
+
+    let adminPeriod = null;
+    if (supabaseConfigured()) {
+      try {
+        const school = await getSchoolByNpsn(req.currentUser.npsn);
+        adminPeriod = await activePeriodForSchool(school);
+      } catch (error) {
+        console.error('[bank-statement] periode tidak terbaca:', error.message);
+      }
+    }
+    let penutup = bankStatementClosingMonth(adminPeriod);
+    // Mode uji tanpa Supabase: periode boleh disebut eksplisit (YYYY-S1 / YYYY-S2)
+    // supaya jalur ini tetap bisa diuji end-to-end di mesin lokal.
+    if (!penutup && process.env.BOSP_TEST_MODE === 'true') {
+      const match = /^(\d{4})-S([12])$/.exec(String(req.body.periode || '').trim());
+      if (match) penutup = { bulan: Number(match[2]) * 6, tahun: Number(match[1]), sumber: 'uji' };
+    }
+    if (!penutup) {
+      return res.status(428).json({
+        error: 'Periode aktif sekolah belum ditentukan, jadi bulan penutup periode belum bisa diketahui.',
+        code: 'ACTIVE_PERIOD_NOT_CONFIGURED'
+      });
+    }
+
+    const hasil = bankStatement.saldoAkhirPeriode(berkas.rows, penutup.bulan, penutup.tahun);
+    if (hasil.status !== 'OK') {
+      return res.status(422).json({
+        error: `Tidak ada transaksi pada ${bankStatement.MON_NAME[penutup.bulan]} ${penutup.tahun} di berkas ini.`,
+        code: 'BANK_STATEMENT_PERIOD_EMPTY'
+      });
+    }
+
+    const lengkap = berkas.kelengkapan.bertanggal === berkas.kelengkapan.bersaldo;
+    res.json({
+      ok: true,
+      code: 'BANK_STATEMENT_OK',
+      filename: name,
+      periode: {
+        bulan: penutup.bulan, namaBulan: bankStatement.MON_NAME[penutup.bulan],
+        tahun: penutup.tahun, sumber: penutup.sumber
+      },
+      saldo: hasil.saldo,
+      jumlahTransaksi: hasil.jumlah,
+      tanggalTerakhir: hasil.terakhir
+        ? `${String(hasil.terakhir.day).padStart(2, '0')}/${String(hasil.terakhir.month).padStart(2, '0')}/${hasil.terakhir.year}`
+        : null,
+      cakupanBerkas: berkas.tanggalData
+        ? `${berkas.tanggalData.mulai.day}/${berkas.tanggalData.mulai.month}/${berkas.tanggalData.mulai.year} s.d ${berkas.tanggalData.akhir.day}/${berkas.tanggalData.akhir.month}/${berkas.tanggalData.akhir.year}`
+        : null,
+      kelengkapan: { ...berkas.kelengkapan, lengkap }
+    });
+  } catch (e) {
+    console.error('[bank-statement]', e);
+    res.status(e.status || 500).json({ error: e.message, code: e.code || 'BANK_STATEMENT_FAILED' });
   }
 });
 

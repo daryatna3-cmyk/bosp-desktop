@@ -661,8 +661,46 @@ region cell renderer `public/app.js` (C.3). Ini sekaligus menjawab pertanyaan te
 "zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" — tetapi lewat eksekusi, bukan keputusan
 user eksplisit, jadi masih boleh ditinjau ulang.
 
+## ✅ DONE — SCOPE UNGGAH REKENING KORAN BANK (2026-09-11)
+
+Scope "Bagian D" di `docs/SCOPE-GABUNGAN-BOSP.md`. Card **SISA DI BANK** pada dashboard
+REKAP SEMESTER (akun sekolah) menerima unggahan rekening koran bank; saldonya ditulis ke kolom P.
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| D.1 | Card SISA DI BANK menerima unggahan (klik + tarik-lepas) tanpa mengubah tampilan | **DONE** | `test-bank-statement-upload-contract` |
+| D.2 | Parser rekening koran digital (`lib/bank-statement.js`) | **DONE** | cocok persis pada 2 berkas nyata: KORANJI 50/50 baris, SIDAMEKAR 48/48 baris |
+| D.3a | Berkas scan ditolak, bukan ditebak | **DONE** | 4 berkas scan → `BANK_STATEMENT_SCAN_UNREADABLE` (0 karakter teks) |
+| D.3b | **Validasi kepemilikan berkas (NPSN)** | **DONE** | NPSN KORANJI `20232932` & SIDAMEKAR `20233250` terbaca; silang-uji menolak |
+| D.4 | Nilai masuk kolom P lewat jalur edit O/P yang sudah ada | **DONE** | `app.js` memakai `dispatchEvent(new Event('input'))` |
+| D.9 | Kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Kolom berlabel BANK tidak ada di sana; dilewatkan atas keputusan user |
+| — | Cek wajib sebelum commit | **DONE** | `--check` UTUH; `--role-audit` LULUS; `--school-guard` semua hunk ter-gate |
+
+**Insiden yang melahirkan D.3b.** Saat mencoba fitur ini, user login sebagai **SDN KORANJI**
+lalu mengunggah rekening koran **SDN SIDAMEKAR** — dan berkasnya **diterima**. Sebelum
+perbaikan, jalur unggah sama sekali tidak memeriksa siapa pemilik berkasnya, jadi rekening
+koran sekolah lain bisa masuk ke kolom Sisa di Bank. Perbaikan: NPSN di berkas (baris
+`Nama : <NPSN> <nama sekolah>`) wajib sama dengan NPSN akun yang login; bila tidak sama atau
+tidak ditemukan, berkas ditolak **sebelum** saldo dihitung. Nama sekolah tidak dipakai untuk
+mencocokkan karena di berkas BJB terpotong lebar kolom (terbaca `SDN KO`).
+
+**Aturan saldo yang disepakati user.** Saldo akhir periode = saldo pada **transaksi terakhir
+di bulan penutup** periode. Baris ringkasan "Saldo Akhir" di dasar berkas **tidak dipakai
+sebagai sumber maupun validasi**, karena bank bisa mencetak sampai tanggal hari itu (mis.
+Januari s.d September) padahal periode yang diminta hanya Semester I. Tanggal akhir periode
+juga bukan kunci pencarian — kuncinya bulan penutup (Semester I berarti Juni, Triwulan I
+berarti Maret).
+
+**Konsekuensi zona beku.** `lib/parser.js` adalah file zona beku, jadi pembaca rekening koran
+dibuat sebagai modul baru `lib/bank-statement.js`, bukan ditambahkan ke sana.
+`public/index.html` dan `public/style.css` tidak disentuh sama sekali.
+
 ## 🟠 PENDING VERIFICATION
 
+- Unggah rekening koran end-to-end dengan **sesi akun sekolah** (dari browser sampai kolom P
+  terisi dan berkas BA REKON/SPTJM terbarui). Belum dijalankan karena akun sekolah tersimpan di
+  sheet DAFTAR SEKOLAH dan login yang berhasil akan menulis ulang kolom Q pada
+  `template/current.xlsx` — berkas zona beku — sehingga tidak dilakukan tanpa persetujuan user.
 - Verifikasi visual browser atas seluruh perubahan UI 2026-09-11 (kolom URAIAN, hilangnya AKSI,
   tab TEMPLATE, modal unggah template). Yang tersedia baru bukti statis + contract test, karena
   server yang berjalan saat pengerjaan masih memakai kode lama.
@@ -760,6 +798,31 @@ begitu sebelum pekerjaan ini.
 TOTAL script test : 53
 PASS              : 51
 FAIL              : 2  ->  verify-v31-desktop, verify-v31-mobile  (potongan browser, bukan test node)
+```
+
+Hasil seluruh `scripts/test-*.js` + `scripts/verify-*.js` pada 2026-09-11 (setelah scope
+Bagian D — unggah rekening koran): **52 dari 54 PASS**. Dua kegagalan tetap
+`verify-v31-desktop` dan `verify-v31-mobile` (potongan browser). Satu script baru
+(`test-bank-statement-upload-contract`) PASS.
+
+```text
+TOTAL script test : 54
+PASS              : 52
+FAIL              : 2  ->  verify-v31-desktop, verify-v31-mobile  (potongan browser, bukan test node)
+```
+
+Bukti khusus scope Bagian D:
+
+```text
+lib/bank-statement.js vs SDN KORANJI.pdf      COCOK 5/5 bulan, 50/50 baris bersaldo
+lib/bank-statement.js vs SDN SIDAMEKAR.pdf    COCOK 5/5 bulan, 48/48 baris bersaldo
+identitas pemilik                             KORANJI NPSN 20232932 · SIDAMEKAR NPSN 20233250
+silang-uji kepemilikan                        berkas KORANJI DITOLAK untuk akun 20233250 (dan sebaliknya)
+4 berkas scan                                 DITOLAK (BANK_STATEMENT_SCAN_UNREADABLE)
+POST /api/bank-statement tanpa sesi            401 AUTH_REQUIRED (berkas tidak diproses)
+frozen-zone.js --check                         ZONA BEKU UTUH
+frozen-zone.js --role-audit                    LULUS (3 performa/umum, 0 tanpa gate)
+frozen-zone.js --school-guard                  semua hunk ter-gate role
 ```
 
 Gate baru khusus scope Bagian C (`test-admin-multifile-upload-contract`,
@@ -897,3 +960,6 @@ Next phase
 | 2026-09-11 | **Zona beku direkam ulang karena scope Bagian C memang mengubahnya**: 3 file (`lib/xlsx-ops.js` untuk C.4; `public/index.html` + `public/style.css` untuk C.3/C.6) dan 1 region (cell renderer `public/app.js` untuk C.3). Baseline 19 file + 7 region direkam ulang lewat `--init`; `--check` kembali UTUH, `--role-audit` LULUS (10 hunk performa/umum, 2 UI ter-gate, 0 UI tanpa gate). Ini sekaligus menjawab pertanyaan terbuka Bagian B "zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" — tetapi **lewat eksekusi, bukan keputusan user eksplisit** | ⚠️ **PERLU KONFIRMASI USER** |
 | 2026-09-11 | **Dua kejadian yang wajib diingat dari sesi ini.** (1) Template `template-bku-pajak-bhp-Admin.xlsx` sempat **tertimpa `git checkout`** dan menghapus editan user (PAJAK dipindah ke baris awal); user mengubahnya kembali dan sejak itu tidak disentuh lagi — **jangan checkout paksa file template tanpa konfirmasi**. (2) `os.tmpdir()` di mesin ini menunjuk ke **root repo** (`D:\tes`), sehingga test yang memakai `os.tmpdir()` menulis berkas sementara ke working tree; gate `test-admin-export-sheet-cache` kini memakai `mkdtempSync` + penjaga ukuran/mtime template | ✅ dicatat & ditangani |
 | 2026-09-11 | **Batasan scope Bagian C yang disengaja.** Fitur batch multi-file **belum** aktif untuk Super Admin: `requireRegionalUpload` masih menolak `role !== 'ADMIN_KECAMATAN'` dan mewajibkan `kecamatanId` (HTTP 403), dan tombol Sinkron Super Admin masih memilih jalur satu-sekolah — ditunda atas keputusan user, sehingga fitur batch praktis baru aktif untuk Admin Kecamatan Purwadadi. Verifikasi visual browser atas perubahan UI Bagian C **belum** dilakukan karena server yang berjalan masih kode lama. Tab KODE REKENING & DAFTAR SEKOLAH di PENGATURAN memakai `/api/sheet/:name` (guard `requireScopedSheetViewer`) yang tidak diubah | 🟠 **PENDING VERIFICATION** |
+| 2026-09-11 | **Scope Bagian D — unggah rekening koran bank ke kolom Sisa di Bank.** Card **SISA DI BANK** pada dashboard REKAP SEMESTER (akun sekolah) kini menerima berkas rekening koran: klik atau tarik-lepas, lalu saldo ditulis ke kolom P lewat jalur edit O/P yang sudah ada sehingga BA REKON & SPTJM ikut terbarui. Modul baru `lib/bank-statement.js` (bukan tambahan ke `lib/parser.js` yang zona beku) membaca lapisan teks PDF. **Aturan saldo = transaksi terakhir di BULAN PENUTUP periode** (Semester I berarti Juni), dan baris ringkasan "Saldo Akhir" di dasar berkas **tidak dipakai sebagai sumber maupun validasi**, karena bank bisa mencetak sampai tanggal hari itu padahal periode yang diminta lebih pendek. Berkas scan ditolak (`BANK_STATEMENT_SCAN_UNREADABLE`). Bukti: `SDN KORANJI.pdf` 5/5 bulan cocok (50/50 baris), `SDN SIDAMEKAR.pdf` 5/5 cocok (48/48 baris), 4 berkas scan ditolak, endpoint tanpa sesi 401, `index.html`/`style.css` tidak disentuh; suite 52/54 (2 gagal = potongan browser) | ✅ **DONE** — uji e2e sesi sekolah & verifikasi browser menyusul |
+| 2026-09-11 | **Celah validasi pada unggah rekening koran — ditemukan user, bukan oleh test.** User login sebagai **SDN KORANJI**, mengunggah rekening koran **SDN SIDAMEKAR**, dan berkasnya **diterima**; angka sekolah lain berpotensi masuk ke kolom Sisa di Bank. Sebelumnya jalur ini sama sekali tidak memeriksa kepemilikan berkas — ia hanya memeriksa format PDF, lapisan teks, dan keberadaan transaksi di bulan penutup. **Perbaikan:** `lib/bank-statement.js` membaca identitas dari baris kaki halaman `Nama : <NPSN> <nama sekolah>  Cabang : ...`; `server.js` mewajibkan NPSN itu sama dengan `req.currentUser.npsn`, dan menolak dengan `BANK_STATEMENT_OWNER_MISMATCH` (NPSN berbeda) atau `BANK_STATEMENT_OWNER_UNKNOWN` (NPSN tidak ada — gagal tertutup). Pemeriksaan berjalan **sebelum** saldo dihitung, jadi berkas sekolah lain tidak pernah menghasilkan angka. Nama sekolah tidak dipakai untuk mencocokkan karena di berkas BJB terpotong lebar kolom (terbaca `SDN KO`). Bukti: KORANJI `20232932`, SIDAMEKAR `20233250`, silang-uji menolak; kontrak diperluas dengan bagian 7 | ✅ **DONE** — akibatnya `test-bank-statement-upload-contract` kini juga mengunci cek kepemilikan |
+| 2026-09-11 | **Kolom BANK di REKAP BELANJA dibatalkan atas keputusan user.** Permintaan awal mencakup menuliskan nominal juga ke "kolom BANK di tabel REKAP BELANJA". Pemeriksaan keempat template menunjukkan sheet `REKAP BELANJA` **tidak punya kolom berlabel BANK** sama sekali: A–D (NOMOR·NPSN·Kec·Nama Sekolah), E–J (SALUR·Saldo Awal·Bel. Barjas·BMM·BMA·SALDO), dan M–R blok pembanding `SELISIH`. Satu-satunya kolom "Bank" ada di `Rekap_Semester I` sel `P7` — dan itu sudah diisi. Menuliskan saldo bank ke kolom `J`/`R` (`SALDO`) akan mengubah arti kolom resmi itu, jadi tidak dikerjakan | ⛔ **TIDAK DIKERJAKAN** |
