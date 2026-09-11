@@ -2261,6 +2261,13 @@
     // Pager baris dan pager sekolah saling MENGGANTIKAN, bukan saling menimpa.
     if (rowInfo) rowInfo.classList.toggle('hidden', enabled);
     if (rowPager) rowPager.classList.toggle('hidden', enabled);
+    // Saat pager sekolah yang dipakai, label baris tidak boleh menyisakan kalimat
+    // dari tab sebelumnya — termasuk teks bawaan index.html yang tidak pernah
+    // ditimpa ("Menampilkan 1 - 0 dari 0 baris"). Angka bawaan itu BUKAN angka
+    // nyata, dan pernah membuat pembacaan lewat alat pemeriksa jadi keliru.
+    // Berlaku untuk role editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+    // ADMIN_KECAMATAN) — hanya tampilan, tidak mengubah data maupun filter scope.
+    if (enabled && rowInfo) rowInfo.textContent = '';
     box.info.classList.toggle('hidden', !enabled);
     box.pager.classList.toggle('hidden', !enabled);
     box.footer.classList.toggle('hidden', !enabled);
