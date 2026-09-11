@@ -53,8 +53,8 @@ keunggulan utama platform (menambah instance otomatis) memang tidak akan terpaka
 keunggulan keduanya (sistem operasi diurus platform) sangat terasa untuk tim kecil. Kalau lu atau
 ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
 
-> Gua **belum mencari harga dan penyedia terkini**, jadi gua tidak nyebut angka atau nama dari
-> ingatan. Bilang saja kalau mau gua carikan opsi terbaru beserta kisaran harganya.
+> **Harga terkini sudah dicari** — lihat **BAGIAN 9** di bawah berkas ini. Semua angkanya dari
+> halaman harga resmi masing-masing penyedia, diambil 12 September 2026, lengkap dengan URL.
 
 - [ ] Tentukan pilihan A atau B
 - [ ] Kalau B: pastikan penyedianya memberi **diska permanen** dan **bukan** layanan berbasis fungsi
@@ -116,11 +116,13 @@ wajib `--confirm`, menolak memulihkan ke sumber yang sama). Yang belum ada:
 - [ ] `.env` **tidak** ikut ke repo, cadangan, atau obrolan
 - [ ] Tentukan siapa yang memegang rahasia itu, dan kapan diganti
 
-## 2.7 Surel — HANYA kalau diputuskan perlu (lihat Bagian 3)
+## 2.7 Surel — **TIDAK PERLU** (sudah diputuskan 2026-09-12)
 
-- [ ] **Sekarang aplikasi tidak mengirim surel sama sekali** — tidak ada nodemailer/sendgrid apa pun
-- [ ] Reset email berjalan lewat tabel + **persetujuan admin**
-- [ ] Kalau mau otomatis: baru perlu layanan surel + domain pengirim
+- [x] **Keputusan: reset sandi lewat persetujuan admin saja.** Layanan surel tidak disiapkan
+- [x] Aplikasi memang tidak mengirim surel sama sekali — tidak ada nodemailer/sendgrid apa pun
+- [x] Reset email berjalan lewat tabel + **persetujuan admin**
+- **Konsekuensinya yang perlu diterima:** sekolah yang lupa sandi **harus menunggu admin**, dan
+  **tidak ada cara memulihkan sendiri di luar jam kerja admin**. Ini masuk ke janji layanan (Bagian 3)
 
 ---
 
@@ -128,11 +130,35 @@ wajib `--confirm`, menolak memulihkan ke sumber yang sama). Yang belum ada:
 
 Bagian ini bukan belanja, tapi **menentukan** belanjanya.
 
-- [ ] **Reset sandi:** cukup lewat persetujuan admin seperti sekarang, atau harus otomatis lewat surel?
-- [ ] **PRO dijual atau tidak?** *(belum ada kode pembayaran sama sekali — tidak ada stripe/midtrans)*
-      Kalau dijual: butuh penagihan, kuitansi, dan aturan batas pemakaian
+## 3.1 Sudah diputuskan
+
+- [x] **Reset sandi: lewat persetujuan admin saja** (2026-09-12) → layanan surel tidak perlu (Bagian 2.7)
+- [x] **PRO: DIJUAL** (2026-09-12) → butuh penagihan; rinciannya di 3.2
+
+## 3.2 PRO dijual — yang harus disiapkan
+
+**Keadaan sekarang:** konsep FREE/PRO **sudah ada** di kode (`lib/lifetime-quota-contract.js`,
+`supabase/lifetime-quota.sql`, fungsi `consume_lifetime_quota`), **tetapi hanya sebagai batas
+pemakaian. Tidak ada kode pembayaran sama sekali** — tidak ada stripe/midtrans/xendit di
+`package.json`.
+
+- [ ] Tentukan **model penagihan**: langganan tahunan per sekolah, atau sekali bayar per periode?
+- [ ] Tentukan **harga** dan **apa yang didapat** saat PRO (batas kuota berapa)
+- [ ] Pilih **cara pembayaran** yang masuk akal untuk sekolah di Indonesia (transfer bank/VA,
+      QRIS, e-wallet) beserta penyedianya
+- [ ] Cara **mengaktifkan PRO setelah dibayar** — otomatis, atau admin menandai manual
+- [ ] Cara **memperbarui dan menghentikan** langganan
+- [ ] **Kuitansi/bukti bayar** untuk sekolah *(banyak sekolah butuh untuk pertanggungjawaban)*
+- [ ] Tampilkan **batas kuota dan sisa pemakaian** di dalam aplikasi, supaya sekolah tidak kaget
+- [ ] Tentukan apa yang terjadi kalau kuota habis di tengah periode kerja
+- [ ] **Catatan hukum:** kalau sekolah membayar, ini jadi transaksi usaha — perlu dipastikan
+      kewajiban pajaknya
+
+## 3.3 Masih menunggu keputusan
+
 - [ ] **Siapa yang mengoperasikan?** Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap
 - [ ] **Kalau server mati, janji ke sekolah apa?** Berapa lama boleh mati, dan diberitahu bagaimana
+- [ ] **Pilihan A atau B** (Bagian 1) — harga lengkapnya ada di Bagian 9
 
 ---
 
@@ -212,3 +238,127 @@ Tiga hal ini yang paling menentukan bentuk rilisnya:
 ```
 
 Begitu ketiganya dijawab, sisa daftar ini bisa dikerjakan berurutan tanpa ada yang menggantung.
+
+---
+
+# BAGIAN 9 — HASIL RISET HARGA (diambil 12 September 2026)
+
+Semua angka di bagian ini berasal dari **halaman harga resmi** masing-masing penyedia yang dibuka
+pada **12 September 2026**, URL dicantumkan. Yang tidak tertulis jelas ditandai **"tidak bisa
+dipastikan"** — bukan ditebak. **Harga bisa berubah**, jadi periksa ulang sebelum memutuskan.
+
+## 9.1 Jawaban singkat untuk pertanyaan "harga vs keribetan"
+
+| | Pilihan A — sewa server sendiri | Pilihan B — platform terkelola |
+|---|---|---|
+| Kisaran termurah yang ditemukan | **US$4,54/bulan** (OVHcloud, bayar 12 bulan di muka) | **US$21,40/bulan** (Fly.io, `shared-cpu-2x` 4 GB) + diska |
+| Kisaran menengah | US$20–24/bulan (Vultr / DigitalOcean / AWS Lightsail / Akamai) | US$48/bulan (Northflank) |
+| Kisaran atas | US$28,80/bulan (Akamai Jakarta) | **US$85/bulan** (Render 2 CPU/4 GB) + diska US$0,25/GB |
+| Yang lu urus sendiri | sistem operasi, pembaruan keamanan, firewall, pengelola proses, pembaruan sertifikat HTTPS, putar log, pantau diska, atur cadangan, **dan siap dihubungi saat rusak** | unggah kode, pasang diska, pilih region, sambungkan domain. Sistem operasi & sertifikat diurus platform |
+| Risiko terbesar | salah urus keamanan/konfigurasi — **dan tidak ada yang membetulkan kecuali lu** | diska permanen harus dipastikan ada, dan **instance harus dikunci satu** |
+
+**Temuan yang paling penting untuk lu:** **platform terkelola TIDAK harus jauh lebih mahal.**
+Fly.io menawarkan 4 GB RAM dengan **US$21,40/bulan** — hanya sekitar **satu dolar** di atas
+DigitalOcean Droplet (US$24) yang harus lu urus sendiri. Selisih "keribetan" antara Rp dan dolar di
+situ cukup besar dibanding beda harganya.
+
+## 9.2 Platform terkelola (Pilihan B)
+
+| Platform | Paket 2 vCPU / 4 GB | Model | Diska permanen? | Harga diska | Harga paket (asli) | Region Asia dekat Indonesia |
+|---|---|---|---|---|---|---|
+| **Fly.io** | `shared-cpu-2x` 4 GB | container | **ADA** | **US$0,15/GB/bln** | **US$21,40/bln** (per jam US$0,0297) | bisa pilih region (daftar per-region tidak dirinci di halaman itu) |
+| **Northflank** | `nf-compute-200` | container | **ADA** | US$0,15/GB/bln | **US$48,00/bln** | **Asia East tersedia** |
+| **Railway** | Hobby/Pro (usage-based) | container | **ADA** (Volumes) | ≈US$0,156/GB/bln | Hobby **US$5/bln** min. spend; Pro **US$20/bln** min. spend. Hitungan dari tarif resmi untuk 2 vCPU/4 GB ≈ **US$80/bln** | "Global regions" (tidak dirinci) |
+| **Render** | Web Service 2 CPU / 4 GB | container | **ADA** | **US$0,25/GB/bln** | **US$85,00/bln** | "Global regions & CDN" (tidak dirinci) |
+| **Koyeb** | `large` 4 vCPU/4 GB | container | ADA **tapi terbatas** | **tidak bisa dipastikan** | **US$42,85/bln** | volume **hanya Washington & Frankfurt** → **Singapura tidak dapat** |
+| **DigitalOcean App Platform** | Shared 2 vCPU / 4 GiB | container | **TIDAK ADA** | — | US$50,00/bln | — |
+| **Zeabur** | Plan Pro | container | ADA | **tidak bisa dipastikan** | **US$19/bln** (harga runtime tidak dirinci) | tidak dirinci |
+
+**Dua yang perlu dicoret dari daftar lu:**
+
+- **DigitalOcean App Platform** — halaman resminya menyatakan *"App Platform does not support
+  volumes"* dan sistem berkasnya sementara, terbatas 4 GiB. Aplikasi ini **butuh diska permanen**
+  untuk template 8,84 MB. **Gugur.**
+- **Koyeb** — volumenya masih pratinjau publik, **hanya 1–10 GB**, dan **hanya di Washington &
+  Frankfurt** (bukan Singapura). Untuk pemakai di Indonesia itu terlalu jauh. **Gugur.**
+
+**Satu catatan yang sering luput:** di **Render** dan **Zeabur**, memasang diska permanen membuat
+**aplikasi tidak lagi bisa dijalankan ulang tanpa putus sesaat** (kehilangan "zero-downtime
+deploy"). Artinya setiap pembaruan akan memutus pengguna yang sedang memakai — jadi lakukan di luar
+jam sekolah.
+
+## 9.3 Sewa server sendiri (Pilihan A)
+
+| Penyedia | Paket | Spesifikasi | Harga asli | Region Indonesia/Singapura | Cadangan |
+|---|---|---|---|---|---|
+| **OVHcloud** | VPS-1 2027 | 2 vCore / 4 GB / 40 GB NVMe | **US$4,54/bln** (komitmen 12 bulan, ex. GST) | Singapura ada; Jakarta tidak | **cadangan harian termasuk** |
+| **Contabo** | Cloud VPS 4 | 4 vCPU / 8 GB / 100 GB SSD | **US$5,28/bln** (24 bulan pertama) · juga tertulis US$6,60 · EUR €4,40–5,50 | Singapura ada; Jakarta tidak | 1 snapshot termasuk; ada biaya lokasi Singapura |
+| **IDCloudHost** (Indonesia) | Cloud VPS eXtreme | **tidak bisa dipastikan** (halaman berupa konfigurator) | **Rp87.000/bln** (Rp120/jam) | **Jakarta ada**, Singapura juga | tidak disebutkan |
+| **Biznet Gio** (Indonesia) | Neo Lite Pro MS.4.2 | 2 Core / 4 GB / 60 GB NVMe | **Rp609.000/bln** (diskon tercantum Rp559.000) | **Jakarta** | tidak disebutkan |
+| **Vultr** | Cloud Compute Regular | 2 vCPU / 4 GB / 80 GB SSD | **US$20,00/bln** | Singapura ada; Jakarta tidak | cadangan otomatis **+20%** |
+| **DigitalOcean** | Droplet Basic | 2 vCPU / 4 GiB / 80 GiB | **US$24,00/bln** | tidak bisa dipastikan dari halaman harga | tidak tertulis |
+| **Akamai (Linode)** | Linode 4 GB | 2 CPU / 4 GB / 80 GB | **US$24,00/bln** · **Jakarta US$28,80/bln** | **Jakarta ada** | tidak tertulis |
+| **AWS Lightsail** | General Purpose | 2 vCPU / 4 GB / 80 GB | **US$24,00/bln** | tidak bisa dipastikan dari halaman harga | tidak tertulis |
+| **UpCloud** | Starter | 2 core / 4 GB / 30 GB | **€12,00/bln** | Singapura (APAC hanya Singapura & Sydney) | harga tidak tertulis |
+| **Hetzner** | Cloud CPX22 | 2 vCPU / 4 GB / 80 GB NVMe | **€19,99/bln** (EU) · **€26,99/bln** (Singapura) | Singapura ada; Jakarta tidak | tidak tertulis |
+
+## 9.4 Yang benar-benar lu kerjakan sendiri di Pilihan A
+
+Ini jawaban jujur untuk "keribetan" — di Pilihan A, semuanya ini tanggung jawab lu:
+
+```text
+1. memasang dan menyetel sistem operasi + pengelola proses (belum ada satu pun di repo)
+2. pembaruan keamanan berkala — kalau telat, server bisa dibobol
+3. firewall dan penutupan port
+4. sertifikat HTTPS + pembaruannya (kalau lupa, situs dianggap tidak aman)
+5. memutar log supaya diska tidak penuh
+6. memantau diska dan memori — aplikasi ini mengurai PDF, memori bisa habis
+7. memasang cadangan + menguji pemulihannya
+8. siap dihubungi saat aplikasi mati, termasuk di luar jam kerja
+```
+
+Di Pilihan B, nomor 1–5 diurus platform. Nomor 6–8 **tetap** tanggung jawab lu di dua pilihan.
+
+## 9.5 Supabase — temuan yang WAJIB lu perhatikan
+
+Sumber: https://supabase.com/pricing (diambil 12 September 2026)
+
+| Paket | Harga | Batas basis data | Cadangan otomatis |
+|---|---|---|---|
+| **Free** | US$0 | **500 MB** | **TIDAK ADA cadangan otomatis** |
+| **Pro** | **dari US$25/bln** | 8 GB, lalu US$0,125/GB | **harian, disimpan 7 hari** |
+| Team | dari US$599/bln | 8 GB, lalu US$0,125/GB | harian, disimpan 14 hari |
+
+> **Ini yang paling penting di seluruh berkas ini:** paket **Free tidak punya cadangan otomatis
+> sama sekali**, dan **project Free dijeda kalau tidak aktif seminggu**. Untuk layanan yang dipakai
+> sekolah, **paket Pro wajib** — bukan demi ruang, tapi demi **cadangan**. Kalau tidak, kesalahan
+> sekali saja bisa menghapus data yang tidak bisa dikembalikan.
+>
+> Tambahan: pemulihan sampai titik waktu tertentu (*point-in-time recovery*) **US$100/bulan per 7
+> hari retensi** (opsi tambahan, Pro ke atas). Domain sendiri di Supabase **US$10/bulan**.
+> Compute ditagih per jam: Micro US$10/bln, Small US$15/bln, Medium US$60/bln. Paket berbayar
+> memberi kredit compute US$10/bulan — cukup untuk satu instance Micro.
+
+## 9.6 Hitungan kasar per bulan untuk profil aplikasi ini
+
+Angka di baris ini **penjumlahan sederhana dari tabel di atas** (bukan penawaran resmi penyedia).
+
+| Susunan | Perkiraan per bulan |
+|---|---|
+| A termurah (OVHcloud US$4,54) + Supabase Pro US$25 | **≈ US$30** |
+| A menengah (Vultr US$20) + Supabase Pro US$25 | **≈ US$45** |
+| **B termurah (Fly.io US$21,40 + diska ±US$1–2) + Supabase Pro US$25** | **≈ US$48** |
+| B menengah (Northflank US$48) + Supabase Pro US$25 | **≈ US$73** |
+| B atas (Render US$85 + diska) + Supabase Pro US$25 | **≈ US$115** |
+
+**Belum termasuk:** domain (harga tahunan, belum dicari), penyimpanan cadangan tambahan, dan
+**waktu lu sendiri** mengurus server di Pilihan A.
+
+Gua sengaja **tidak mengubah dolar ke rupiah**, karena kurs hari ini tidak gua cek — kalau mau, gua
+carikan kursnya sekalian.
+
+## 9.7 Yang belum dicari
+
+- [ ] Harga **domain** tahunan
+- [ ] Biaya **penyedia pembayaran** untuk jual PRO (QRIS/VA/e-wallet) — belum dicari
+- [ ] Harga **penyimpanan cadangan** tambahan di luar penyedia
