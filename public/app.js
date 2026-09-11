@@ -433,7 +433,24 @@
         url = '/api/admin/region/forward';
         body = {};
       } else {
-        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), adminPeriod: state.activeAdminPeriod || null, bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot, rekapEdits: state.viewEdits['Rekap_Semester I'] || {}, documentEdits: state.documentEdits || {} };
+        // Nama berkas PDF yang sedang dipakai IKUT dikirim, supaya server menyimpan
+        // source_filename (server.js:2507 -> 260/266). Sebelumnya isi kiriman ini
+        // tidak memuat nama berkas sama sekali, sehingga yang tersimpan selalu teks
+        // kosong: tab editor lalu berbunyi "Belum ada file PDF" padahal tabelnya
+        // berisi ratusan baris, dan asal-usul data tidak bisa ditelusuri lagi.
+        //
+        // Cakupan role: HANYA akun sekolah sendiri (USER / SEKOLAH). Cabang admin
+        // (ADMIN_KECAMATAN, ADMIN_KABUPATEN, SUPER_ADMIN) tidak perlu ini, karena
+        // namanya sudah disimpan server saat berkas diunggah
+        // (server.js:2054 dan 2074 memakai req.file.originalname). Hanya data
+        // keterangan yang ditambah; baris, perhitungan, dan hasil unduhan tidak
+        // berubah sama sekali.
+        const sourceFiles = Array.from(new Set([
+          state.files && state.files.bku,
+          state.files && state.files.bhp,
+          state.arkasFile
+        ].map(nama => String(nama || '').trim()).filter(Boolean)));
+        body = { npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), adminPeriod: state.activeAdminPeriod || null, bku: state.bku, bhp: state.bhp, derivedSnapshot: state.derivedSnapshot, rekapEdits: state.viewEdits['Rekap_Semester I'] || {}, documentEdits: state.documentEdits || {}, sourceFiles };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
@@ -1956,10 +1973,24 @@
 
       $('#btn-upload').textContent = 'Ganti PDF';
     } else {
-      $('#import-file').textContent = 'Belum ada file PDF';
-      // Tampil untuk akun sekolah sendiri (USER / SEKOLAH) dan editor regional
-      // (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN); hanya sebutan namanya.
-      $('#import-hint').textContent = 'Unggah file PDF ' + (state.current === 'arkas' ? 'RKAS' : state.current.toUpperCase());
+      const jumlahBarisAda = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total').length : rows.length;
+      if (jumlahBarisAda > 0) {
+        // Data ADA tetapi nama berkas sumbernya tidak tercatat — lazim pada data
+        // lama yang disinkronkan sebelum nama berkas ikut dikirim. Kotak ini tidak
+        // boleh berbunyi "Belum ada file PDF": tabel berisi data tidak boleh
+        // mengaku belum pernah ada berkas, karena pengguna lalu merasa belum pernah
+        // mengunggah apa pun dan kehilangan jejak asal datanya.
+        // Cakupan role: berlaku untuk akun sekolah sendiri (USER / SEKOLAH) maupun
+        // editor regional (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN) — hanya
+        // teks tampilan yang dibedakan, bukan hak akses atau filter scope.
+        $('#import-file').textContent = 'Berkas PDF tidak tercatat';
+        $('#import-hint').textContent = jumlahBarisAda + ' baris dari sinkronisasi; nama berkas sumber belum tercatat';
+      } else {
+        $('#import-file').textContent = 'Belum ada file PDF';
+        // Tampil untuk akun sekolah sendiri (USER / SEKOLAH) dan editor regional
+        // (SUPER_ADMIN, ADMIN_KABUPATEN, ADMIN_KECAMATAN); hanya sebutan namanya.
+        $('#import-hint').textContent = 'Unggah file PDF ' + (state.current === 'arkas' ? 'RKAS' : state.current.toUpperCase());
+      }
       $('#btn-upload').textContent = 'Pilih PDF';
     }
 
