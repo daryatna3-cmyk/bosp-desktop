@@ -54,3 +54,5 @@ supabase/seed-*.sql
 bosp-probe-*.txt
 _probe-*.js
 
+bosp-serve.*
+

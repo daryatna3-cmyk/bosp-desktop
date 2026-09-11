@@ -741,7 +741,13 @@ browser sebelum tampil. Itu belum gua ukur, jadi belum bisa gua pastikan.
 
 ---
 
-## G.5 SCOPE BARU — akun sekolah mengunggah 2 berkas sekaligus
+## G.5 ~~SCOPE BARU — akun sekolah mengunggah 2 berkas sekaligus~~ — **DIBUANG 2026-09-12**
+
+> **Tidak dikerjakan.** Keputusan Bapak: scope unggah multi-berkas untuk akun sekolah **dibuang**.
+> Yang dikerjakan hanya penghubung untuk admin (lihat G.8). Isi di bawah disimpan sebagai catatan
+> kenapa dahulu diusulkan.
+
+### Catatan riwayat (sudah tidak berlaku)
 
 **Permintaan Bapak:** akun sekolah bisa mengunggah 2 berkas (BKU dan BHP) sekaligus, dengan
 pemetaan/render yang tepat ke tab masing-masing.

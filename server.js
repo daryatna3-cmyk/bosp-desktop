@@ -310,6 +310,45 @@ function templateMtimeMs(srcFile) {
   try { return Math.round(fs.statSync(srcFile).mtimeMs); } catch (e) { return 0; }
 }
 
+/* Performa (2026-09-12): pembacaan sheet dari berkas template diulang PENUH pada setiap
+ * permintaan — membuka berkas 8,84 MB lalu menafsirkan SELURUH baris sheet, walau yang
+ * dikirim hanya sebagian. Terukur: membuka berkas 57,7 ms; penafsiran BKU 495,3 ms,
+ * BHP 446,9 ms, PAJAK 161,5 ms.
+ *
+ * Yang disimpan hanya HASIL PEMBACAAN TEMPLATE — bukan jawaban akhir. Hasil itu murni
+ * fungsi dari (nama sheet, jumlah baris, filter sekolah, pencarian, jumlah baris kepala,
+ * mode penampil, berkas sumber). Seluruh lapisan data dari basis data (override dataset,
+ * hitungan engine, periode) TETAP dihitung ulang setiap permintaan, sehingga data sekolah
+ * tidak pernah tersaji basi.
+ *
+ * Kesegaran berkas dikunci lewat mtime DI DALAM kunci cache — pola yang sudah dipakai
+ * untuk daftar sekolah di baris 584. Begitu berkas template berubah (termasuk oleh simpan
+ * master, register, atau migrasi kata sandi), kuncinya ikut berubah sehingga pembacaan lama
+ * tidak terpakai lagi. Karena itu tidak perlu titik pembatalan manual untuk perubahan berkas.
+ *
+ * Hasil yang diserahkan WAJIB disalin dalam (salinDalam) karena pemanggilnya mengubah isi
+ * hasil itu di tempat: reset sheet, applyRegionalDatasetRows, dan applyOverrides. Menyimpan
+ * objek aslinya akan merusak isi cache.
+ */
+const SHEET_READ_CACHE_TTL_MS = TEMPLATE_SHEET_CACHE_TTL_MS;
+function salinDalam(nilai) {
+  if (typeof structuredClone === 'function') return structuredClone(nilai);
+  return JSON.parse(JSON.stringify(nilai));
+}
+
+/* Kunci pembacaan sheet. Cakupan role: jalur ini dipakai AKUN SEKOLAH sendiri (USER /
+ * SEKOLAH) maupun editor dan penampil regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+ * ADMIN_KECAMATAN). Karena itu SELURUH argumen pembeda scope — npsn dan daftar sekolah
+ * yang diizinkan — WAJIB ikut ke dalam kunci, supaya hasil satu sekolah/kecamatan tidak
+ * pernah tersaji ke sekolah/kecamatan lain. */
+function kunciPembacaanSheet({ name, maxRows, viewNpsn, srcFile, q, allowedNpsns, headerRows, schoolViewer }) {
+  return regionalCache.scopeKey([
+    'sheet-read', name, maxRows, viewNpsn || '', srcFile, templateMtimeMs(srcFile),
+    q || '', headerRows, schoolViewer ? 1 : 0,
+    Array.isArray(allowedNpsns) ? allowedNpsns.join(',') : (allowedNpsns || '')
+  ]);
+}
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -2752,7 +2791,16 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
     // Dokumen satu-sekolah mempertahankan seluruh baris struktur template; nilai lama
     // dinetralkan khusus untuk akun sekolah sebelum payload sekolahnya tersinkron.
     const viewNpsn = schoolViewer ? null : (regionalViewer ? null : npsn);
-    let out = await viewSheet(name, Math.min(max, 5000), viewNpsn, viewFile(name), q, viewAllowedNpsns, headerRows, null, schoolViewer);
+    // Pembacaan template disimpan sementara; lapisan data basis data di bawah ini tetap
+    // dihitung ulang (lihat catatan SHEET_READ_CACHE_TTL_MS di atas berkas ini).
+    const berkasBaca = viewFile(name);
+    const barisMaks = Math.min(max, 5000);
+    const kunciBaca = kunciPembacaanSheet({ name, maxRows: barisMaks, viewNpsn, srcFile: berkasBaca, q, allowedNpsns: viewAllowedNpsns, headerRows, schoolViewer });
+    let out = salinDalam(await regionalCache.wrap(
+      kunciBaca,
+      async () => salinDalam(await viewSheet(name, barisMaks, viewNpsn, berkasBaca, q, viewAllowedNpsns, headerRows, null, schoolViewer)),
+      SHEET_READ_CACHE_TTL_MS
+    ));
     let activeEntry = npsn
       ? getLatestPayloadEntry(npsn, schoolViewer ? payloadOwnerKey(req) : null, schoolViewer ? false : true)
       : null;
