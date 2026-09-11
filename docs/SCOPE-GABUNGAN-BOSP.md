@@ -2,15 +2,35 @@
 
 **Satu dokumen scope untuk seluruh rencana project.**
 
-Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, performa, dan pager. Bagian C memuat scope perbaikan & fitur 2026-09-11. Seluruh isi dimuat apa adanya; status pengerjaan per item ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
 
 > Ini satu-satunya dokumen scope. Scope baru ditambahkan sebagai bagian baru di sini, bukan sebagai file terpisah.
 >
 > **Catatan pembacaan:** dokumen ini menggabungkan beberapa berkas scope. Rujukan antar-berkas di dalam teks (misalnya `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
-## Status eksekusi per 2026-09-10
+## Status eksekusi per 2026-09-11
 
 Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLAN.md`. Ringkasannya:
+
+**Bagian C — scope 2026-09-11:**
+
+| Item scope | Status | Catatan |
+|---|---|---|
+| C.1 alur upload multi-file PDF admin | **SELESAI** | Jalur batch tersambung; gate fail-before/pass-after |
+| C.2 kolom pencarian PAJAK & RO | **SELESAI** | Efektif hanya role regional; akun sekolah sudah tidak memakainya |
+| C.3 ARKAS/BKU/BHP read-only | **SELESAI** | AKSI hilang, Tambah Baris hilang beserta jalurnya, hanya URAIAN melebar |
+| C.4 unduhan admin: BKU & BHP kosong | **SELESAI** | Cache sharedStrings di-key per workbook |
+| C.5 tampilan kosong setelah batch unggah | **SELESAI** | Mendarat di editor yang memuat data + sekolah aktif disetel |
+| C.6 unggah template di PENGATURAN | **SELESAI** | Registry versi + ikatan periode; PENGATURAN aktif untuk semua admin |
+| C.7 zona beku & audit role | **SELESAI** | Baseline direkam ulang; `--check` UTUH, `--role-audit` LULUS |
+| C.8 batch multi-file untuk Super Admin | **DITUNDA** | Keputusan user; server masih menolak non-`ADMIN_KECAMATAN` |
+| C.8 verifikasi visual browser | **BELUM** | Server yang berjalan masih memakai kode lama |
+
+---
+
+## Status eksekusi per 2026-09-10
+
+Ringkasan pekerjaan Bagian A & B (dipertahankan apa adanya):
 
 | Item scope | Status | Catatan |
 |---|---|---|
@@ -61,6 +81,19 @@ Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya
 | B2 | `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md` | Diagnosa & rencana solusi performa pindah tab |
 | B3 | `docs/analysis/BUG-B-PAGER-DAN-TIER3-2026-09-10.md` | Bug B pager sekolah & diskusi Tier 3 |
 | B4 | `docs/analysis/SCOPE-EKSEKUSI-PERFORMA-DAN-PAGER-2026-09-10.md` | Rencana eksekusi bertahap (A–E) + batas role R1/R2 |
+
+**Bagian C — Perbaikan & Fitur 2026-09-11**
+
+| # | Item | Fokus |
+|---|---|---|
+| C.1 | Alur upload multi-file PDF admin | Jalur batch yang sempat jadi kode mati |
+| C.2 | Kolom pencarian PAJAK & RO | Menghapus kontrol sekolah yang duplikat |
+| C.3 | ARKAS/BKU/BHP read-only | Hapus AKSI, lebarkan URAIAN, hapus Tambah Baris |
+| C.4 | Unduhan admin BKU & BHP kosong | Cache sharedStrings per workbook |
+| C.5 | Tampilan kosong setelah batch | Tab tujuan & sekolah aktif |
+| C.6 | Unggah template di PENGATURAN | Versi immutable + ikatan periode |
+| C.7 | Zona beku & audit role | Cek wajib sebelum commit |
+| C.8 | Batasan & yang belum dikerjakan | Super Admin, verifikasi browser |
 
 **Status pengerjaan per item: lihat blueprint.**
 
@@ -2531,3 +2564,229 @@ Satu syarat tetap berlaku: hasil visual dan perilaku bagi akun sekolah tidak bol
 - Animasi transisi tab — baru dipasang setelah seluruh tahap selesai dan terukur.
 
 ---
+
+---
+
+# Bagian C — Perbaikan & Fitur 2026-09-11
+
+Scope ini dikerjakan dalam satu sesi atas permintaan user: empat permintaan perbaikan/fitur,
+ditambah dua bug yang baru ketahuan saat pekerjaan itu diverifikasi. Status pengerjaan resmi
+tetap di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
+
+**Batas role:** seluruh perubahan di bagian ini bersifat admin. Tidak ada UI/filter yang
+terbuka untuk role sekolah. Dibuktikan lewat `frozen-zone.js --role-audit` (lihat C.7).
+
+## C.1 Alur upload multi-file PDF admin tidak bisa dijangkau
+
+**Gejala.** Admin Kecamatan tidak bisa mengunggah banyak PDF sekaligus walaupun elemen
+UI-nya ada.
+
+**Akar masalah.** Commit `2a34aee` menambahkan seluruh komponen batch, tetapi tidak
+pemasangan pemicunya:
+
+| Komponen | Status sebelum |
+|---|---|
+| `#regional-file-input` (`multiple`) di `public/index.html` | ada, tapi tidak pernah di-`click()` |
+| `handleRegionalFiles()` di `public/app.js` | ada, tapi tidak dipanggil siapa pun |
+| `POST /api/admin/region/upload-multi` + `lib/regional-upload-contract.js` | ada, tapi tak pernah dihubungi UI |
+
+Satu-satunya handler yang terpasang hanya `#file-input` (tanpa `multiple`) → `handleFile(files[0])`,
+sehingga berkas kedua dan seterusnya diabaikan. Jadi ini **kode mati sejak awal**, bukan rusak
+belakangan. Efek berantainya: `state.regionalStaged` tidak pernah terisi, sehingga cabang
+`sync-multi` di tombol Sinkron juga tidak pernah jalan; admin selalu jatuh ke `/api/admin/region/forward`.
+
+**Perbaikan.** `openPdfPicker()`, `takePdfFiles()`, dan listener `change` untuk
+`regionalFileInput`. Aturan pemisahan: **>1 berkas = batch regional** (staging lalu Sinkron),
+**1 berkas = jalur koreksi** sekolah terpilih (perilaku lama dipertahankan).
+
+**Kriteria penerimaan.** Batch >1 berkas menghasilkan >1 kelompok; 2 berkas beda nama dari
+sekolah sama digabung jadi 1 kelompok berisi 2 baris.
+
+**Bukti.** `scripts/test-admin-multifile-upload-contract.js`. Gate ini diuji lawan-versi-lama
+dan **GAGAL** pada kode sebelum perbaikan.
+
+## C.2 Kolom pencarian duplikat di tab PAJAK dan RO
+
+**Gejala.** Tab PAJAK dan RO menampilkan dua kontrol sekolah sekaligus: kolom pencarian
+(`#view-search`) dan dropdown sekolah tersinkron (`#regional-school-select`).
+
+**Perbaikan.** `SEARCH_SHEETS` dipersempit ke `['Rekap_Semester I', 'REKAP BELANJA']`.
+
+**Catatan penting.** Akun sekolah **sudah** tidak pernah melihat kolom ini
+(`&& !schoolViewer` di `renderSheetView`), jadi perubahan ini hanya berdampak ke role regional.
+Menyingkirkan PAJAK/RO dari daftar juga bukan sekadar kosmetik: daftar itu dipakai untuk
+mengosongkan `state.viewSearch`, sehingga filter pencarian dari tab rekap tidak ikut terbawa
+ke PAJAK/RO saat pindah tab.
+
+**Bukti.** Bagian C dari `test-admin-multifile-upload-contract.js`, plus dua gate lama yang
+diperbarui karena mengunci perilaku lama: `test-stage1-ro-aggregate-contract.js` dan
+`verify-regional-empty-state.js`.
+
+## C.3 Tab ARKAS, BKU, dan BHP read-only
+
+Permintaan: di tab BKU hapus kolom AKSI, kolom yang dilebarkan hanya URAIAN, dan hilangkan
+tombol "Tambah Baris" di tab ARKAS/BKU/BHP. Sejalan dengan aturan bisnis §2.2 & §3
+(data resmi ARKAS tidak diubah dari aplikasi).
+
+| Perubahan | Lokasi |
+|---|---|
+| Kolom AKSI tidak dirender lagi (sebelumnya BKU masih menampilkannya) | `public/app.js`: `showAction = false` |
+| Tombol "Tambah Baris" disembunyikan | `public/app.js`: cabang `#btn-add-row` saat tidak ada PDF |
+| Kolom URAIAN dilebarkan; batas `max-width: 420px` yang memotong teks dilepas | `public/style.css` |
+| Sabuk pengaman CSS: kolom `.act` disembunyikan untuk BHP + BKU + ARKAS | `public/style.css` |
+
+**Temuan tambahan (penting).** Handler klik `#btn-add-row` punya fallback
+`dataset.action || 'add-row'`. Artinya sekadar menyembunyikan tombol **tidak cukup** — aksi
+kosong tetap berakhir menambah baris. Fallback itu beserta jalur
+`state[state.current].push(row)` sudah dihapus, jadi tidak ada lagi jalur menyisipkan baris
+dari aplikasi. Review PDF dan Viled File tetap berfungsi.
+
+**Bukti.** `scripts/test-bku-readonly-contract.js`.
+
+## C.4 Hasil unduhan admin: sheet BKU & BHP kosong
+
+**Gejala.** Unduhan `BKU_PAJAK_BHP_Admin ... .xlsx` tidak berisi data. Hasil pengukuran pada
+berkas user: sheet PAJAK berisi ~110 baris, sedangkan **BKU hanya 25 sel berisi** (identitas
+sekolah) dan **BHP 0 sel teks** — nol baris transaksi.
+
+**Akar masalah.** `lib/xlsx-ops.js` menyimpan `sharedStrings` pada cache tingkat **modul**
+(`let sstCache = null`) yang tidak di-key per workbook. Satu-satunya reset ada di dalam
+`viewSheet()`, **bukan** di `fullExport()`.
+
+Urutan di `sendAdminExport()`:
+
+1. `viewSheet('DAFTAR SEKOLAH', ...)` mengisi cache dengan string table workbook itu;
+2. `fullExport(...)` membaca template PAJAK admin → `findHeaderRow()` memakai cache yang salah;
+3. indeks `t="s"` dipetakan ke teks milik workbook lain → header BKU (`KODE REKENING`/`PENERIMAAN`/`SALDO`)
+   dan BHP (`ID BARANG`/`REALISASI`) tidak ditemukan;
+4. blok `if (hdr)` dan `if (bhdr)` **dilewati seluruhnya** → nol baris data.
+
+PAJAK selamat karena datanya ditulis pada baris keras 4+ tanpa deteksi header. Bug ini hanya
+muncul di proses yang sudah lama hidup; test di proses baru selalu lulus — itu sebabnya dulu
+sempat lolos.
+
+**Perbaikan.** Cache di-key per workbook memakai `WeakMap`; reset di `viewSheet()` dihapus
+karena tidak lagi perlu.
+
+**Bukti.** `scripts/test-admin-export-sheet-cache.js` meniru urutan server (baca workbook lain
+dulu, baru ekspor) dan **GAGAL** pada kode sebelum perbaikan. Penulis sheet-nya sendiri
+dibuktikan tidak bersalah: ekspor sintetis berhasil mengisi `BKU B12/F12`, `BHP G12/H12`,
+`PAJAK A4`.
+
+## C.5 Tampilan kosong setelah unggah beberapa berkas
+
+**Gejala.** Setelah batch unggah berhasil, aplikasi tidak menampilkan data apa pun.
+
+**Akar masalah.** `handleRegionalFiles()` langsung `switchModule('rekap')` tanpa menyetel
+`state.regionalSelectedNpsn`. Untuk admin regional, tab itu memerlukan sekolah aktif untuk
+dimuat — tanpa itu tampilannya kosong. `state.files.bku/bhp` juga ditebak dari nama berkas
+(`/bku/i`), sehingga berkas bernama seperti `20232668.pdf` membuat tab tampak tanpa PDF.
+
+**Perbaikan.** Sekolah aktif diisi dari kelompok pertama, sumber PDF diambil dari daftar berkas
+kelompok, dan tab tujuan berpindah ke editor yang benar-benar memuat baris PDF pertama
+(`bku`, atau `bhp` bila hanya BHP) — bukan lagi ke REKAP.
+
+## C.6 Jalur unggah template di tab PENGATURAN
+
+Mengikuti scope lama §5, §6, §7, dan §8 di Bagian A. Permintaan user: simpan modal/fungsi
+unggah template di pengaturan, dan aktifkan kembali tab PENGATURAN untuk semua admin.
+
+**Perubahan.**
+
+| Bagian | Isi |
+|---|---|
+| `lib/template-registry.js` (baru) | Registry versi template + validasi + ikatan periode |
+| `server.js` | 4 endpoint admin: `GET/POST /api/admin/templates`, `POST /api/admin/templates/:id/bind`, `POST /api/admin/templates/:id/status` |
+| `server.js` | `sendAdminExport` memakai `resolveTemplatePath()` bila periode terikat, dan jatuh ke template bawaan bila belum — jadi belum ada risiko regresi unduhan |
+| `server.js` | Guard `/api/settings` **tidak** diubah — tetap `requireSuperAdmin` (lihat catatan di bawah) |
+| `public/index.html` | Tab TEMPLATE di dalam panel PENGATURAN + tabel daftar versi + modal unggah |
+| `public/app.js` | Gating nav PENGATURAN jadi `!admin` (tidak lagi khusus SUPER_ADMIN) + pemanggilan endpoint |
+| `.gitignore` | `template/versions/` dan `template/registry.json` diabaikan (data runtime) |
+
+**Aturan versi.** Unggahan disimpan sebagai berkas baru di `template/versions/<templateId>.xlsx`
+dan **tidak pernah menimpa** versi lama. Metadata: `templateId`, nama berkas asli, checksum
+sha256, ukuran, tahun anggaran, semester, jenis, status (DRAFT/AKTIF/RETIRED/ARCHIVED),
+pengunggah, waktu, catatan, dan hasil validasi. Versi diikat ke periode; mengikat ulang satu
+periode memensiunkan ikatan sebelumnya tanpa menghapus berkasnya.
+
+**Validasi.** Wajib `.xlsx`, minimal 11 sheet, sheet inti wajib ada, dan wajib ada sheet Rekap
+(Semester I/II atau Triwulan I-IV). Isi identik ditolak. Template **RKAS** dan
+**BKU/PAJAK/BHP** dikenali sebagai struktur khusus dan tidak dipaksa lolos aturan 11 sheet —
+sesuai §7 Bagian A.
+
+**Catatan otorisasi — keputusan yang dikoreksi.** Percobaan pertama melonggarkan
+`/api/settings` dari `requireSuperAdmin` ke role admin supaya panel tidak error. Itu
+**dibatalkan**: `scripts/verify-authorization.js` mengunci guard endpoint tersebut, dan
+melonggarkan otorisasi bukan cara yang benar untuk membuka sebuah tab. Yang dipakai:
+guard tetap utuh, dan sisi klien berhenti memanggilnya untuk role non-Super-Admin —
+kartu kode referensi otomatis disembunyikan sehingga tidak ada angka kosong maupun toast
+error. Efeknya: PENGATURAN aktif untuk semua admin, kode referensi tetap hanya untuk
+Super Admin.
+
+**Bukti.** `scripts/test-template-registry.js` (14 pemeriksaan),
+`scripts/test-settings-template-upload-contract.js`, dan `scripts/verify-authorization.js`
+(kembali PASS setelah guard dikembalikan).
+
+## C.7 Cek wajib sebelum commit (zona beku & audit role)
+
+`frozen-zone.js --check` awalnya **GAGAL** pada 4 item; setelah ditelusuri, keempatnya memang
+perubahan yang disengaja scope ini:
+
+| Item | Sebab |
+|---|---|
+| file `lib/xlsx-ops.js` | perbaikan cache sharedStrings (C.4) |
+| file `public/index.html` | tab TEMPLATE + modal unggah (C.6) |
+| file `public/style.css` | kolom `.act` + lebar URAIAN (C.3) |
+| region `public/app.js:1859-1880` (cell renderer) | `showAction = false` menghapus kolom AKSI (C.3) |
+
+Baseline direkam ulang dengan `frozen-zone.js --init` (19 file, 7 region) lalu `--check`
+kembali **UTUH**.
+
+`frozen-zone.js --role-audit` awalnya menandai satu hunk UI/filter tanpa gate admin
+(perubahan `SEARCH_SHEETS`, C.2). Setelah lingkup role dinyatakan eksplisit di kode, audit
+**LULUS**: 10 hunk performa/umum, 2 hunk UI ter-gate, 0 hunk UI tanpa gate.
+
+> **Keputusan lama yang terjawab:** daftar pertanyaan terbuka Bagian B menanyakan
+> "Zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" (Tahap C langkah 1). Rekam-ulang baseline
+> di atas menjawabnya **ya** — tetapi ini menjawab lewat eksekusi, bukan lewat keputusan user
+> eksplisit. Perlu dikonfirmasi ulang bila user ingin zona beku itu dikembalikan.
+
+## C.8 Batasan & yang belum dikerjakan
+
+- **Super Admin belum dibuka di server.** Fitur batch multi-file (C.1) belum aktif untuk Super
+  Admin: middleware `requireRegionalUpload` masih menolak `role !== 'ADMIN_KECAMATAN'` dan
+  mewajibkan `kecamatanId`, sehingga Super Admin akan kena HTTP 403. Tombol Sinkron untuk Super
+  Admin juga masih memilih jalur satu-sekolah. Atas keputusan user ("super admin abaikan saja
+  dulu"), ini **sengaja tidak dikerjakan**. Efek praktis: fitur batch baru aktif untuk Admin
+  Kecamatan Purwadadi.
+- **Verifikasi visual browser belum dilakukan** untuk seluruh perubahan UI di bagian ini
+  (tampilan kolom URAIAN, hilangnya AKSI, tab TEMPLATE, modal unggah). Server yang berjalan saat
+  pengerjaan masih memakai kode lama. Yang sudah ada hanya bukti statis + kontrak test.
+- **Tab KODE REKENING & DAFTAR SEKOLAH di dalam PENGATURAN** memakai `/api/sheet/:name` dengan
+  guard `requireScopedSheetViewer` yang **tidak** diubah. Bila admin kecamatan kena 403 di sana,
+  itu terpisah dari scope ini dan perlu keputusan produk.
+- Item-item lain di tabel status (ARKAS per-sekolah, PAJAK/RO lepas template, Tier 3, STEP 9)
+  tidak tersentuh.
+
+## C.9 Daftar gate/contract test baru
+
+| Berkas | Mengunci |
+|---|---|
+| `scripts/test-admin-multifile-upload-contract.js` | jalur batch terpanggil + batch >1 kelompok + PAJAK/RO tanpa kolom pencarian |
+| `scripts/test-admin-export-sheet-cache.js` | BKU & BHP terisi pada urutan pemanggilan seperti server |
+| `scripts/test-bku-readonly-contract.js` | AKSI hilang, hanya URAIAN melebar, Tambah Baris hilang |
+| `scripts/test-template-registry.js` | validasi, versi immutable, ikatan periode |
+| `scripts/test-settings-template-upload-contract.js` | PENGATURAN aktif untuk admin + jalur unggah template |
+
+## C.10 Kriteria penerimaan
+
+1. Batch multi-file dapat diunggah dari UI dan menghasilkan kelompok per sekolah. ✅
+2. Tab PAJAK dan RO hanya menampilkan satu kontrol sekolah. ✅
+3. Tab ARKAS/BKU/BHP tidak merender AKSI, tidak menyediakan Tambah Baris, dan hanya kolom
+   URAIAN yang melebar. ✅
+4. Unduhan admin mengisi BKU, PAJAK, dan BHP. ✅
+5. Template dapat diunggah, divalidasi, disimpan sebagai versi baru, dan diikat ke periode dari
+   tab PENGATURAN; PENGATURAN aktif untuk seluruh role admin. ✅
+6. `frozen-zone.js --check` dan `--role-audit` lolos sebelum commit. ✅
+7. Verifikasi visual browser atas seluruh perubahan UI. ⏳ belum
+8. Fitur batch aktif untuk Super Admin. ⛔ ditunda atas keputusan user

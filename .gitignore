@@ -11,6 +11,9 @@ node_modules/
 .env.local
 /template/current.xlsx
 /template/backups/
+# Template hasil unggahan admin: data runtime, bukan aset repo.
+/template/versions/
+/template/registry.json
 /sample/*.xlsx
 /backup/
 

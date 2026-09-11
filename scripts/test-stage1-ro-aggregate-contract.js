@@ -24,7 +24,12 @@ assert.ok(app.includes("const regionalSingleSchool = regionalViewer && DOC_SHEET
 // Sheet rekap semester sudah di-rename dari 'REKAP TRIWULAN' menjadi
 // 'Rekap_Semester I' (commit c4d73ad). Assertion ini tertinggal dan baru
 // ketahuan setelah assertion RO di atas diperbaiki.
-assert.ok(app.includes("const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA', 'RO', 'PAJAK']);"), 'PAJAK is searchable for regional roles');
+// Dikunci 2026-09-11 sesuai keputusan produk: tab PAJAK dan RO tidak lagi memakai
+// kolom pencarian sekolah karena sudah punya dropdown "sekolah tersinkron"
+// (#regional-school-select) — dua kontrol itu duplikat. Pencarian hanya tersisa di
+// REKAP SEMESTER dan REKAP BELANJA. Assertion lama di baris ini menuntut PAJAK/RO
+// tetap punya kolom pencarian.
+assert.ok(app.includes("const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA']);"), 'PAJAK and RO use the synced-school dropdown, not a search column');
 assert.ok(app.includes("keepSearch && SEARCH_SHEETS.has(mod.sheet) && regionalViewer"), 'RO empty state keeps search visible');
 assert.ok(app.includes("mod.sheet !== 'RO' && !DOC_SHEETS.has(mod.sheet)"), 'RO search/reset bypasses stale client cache');
 // Kondisi visibilitas dropdown sekolah kini mengikuti kebutuhan sheet

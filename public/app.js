@@ -875,8 +875,10 @@
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
+    // Tab PENGATURAN diaktifkan kembali untuk seluruh role admin. Di dalamnya ada
+    // referensi KODE REKENING / DAFTAR SEKOLAH dan unggah template Kertas Kerja.
     const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
-    if (systemSettings) systemSettings.classList.toggle('hidden', !user || user.role !== 'SUPER_ADMIN');
+    if (systemSettings) systemSettings.classList.toggle('hidden', !admin);
     if (admin) {
       state.regionalSelectedNpsn = null;
       state.regionalSchools = [];
@@ -1464,6 +1466,17 @@
   const regionalFileInput = $('#regional-file-input');
   const importBox = $('#import-box');
   function isRegionalUploadUser() { return Boolean(state.currentUser && state.currentUser.role === 'ADMIN_KECAMATAN'); }
+  /*
+   * Fitur batch multi-file memang diperuntukkan bagi semua admin, tetapi untuk
+   * sementara hanya diaktifkan untuk akun Pro: Super Admin dan Admin Kecamatan
+   * Purwadadi. Admin kecamatan lain tetap memakai jalur satu file (upload koreksi).
+   */
+  function isMultiFileUploadUser() {
+    const user = state.currentUser;
+    if (!user) return false;
+    if (user.role === 'SUPER_ADMIN') return true;
+    return user.role === 'ADMIN_KECAMATAN' && /purwadadi/i.test(String(user.kecamatan || ''));
+  }
   function isRegionalEditorUser() { return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role)); }
   let regionalEditorRequest = 0;
   /**
@@ -1584,17 +1597,39 @@
     const button = $('#btn-upload');
     const hint = $('#import-hint');
     if (button) button.textContent = regional ? 'Ganti PDF' : 'Ganti PDF';
-    if (hint) hint.textContent = regional ? 'Upload ulang PDF untuk memperbaiki data sekolah terpilih' : 'Unggah file PDF BKU atau BHP';
+    if (hint) hint.textContent = isMultiFileUploadUser()
+      ? 'Unggah beberapa PDF sekaligus (maks. 50), atau satu PDF untuk sekolah terpilih'
+      : (regional ? 'Upload ulang PDF untuk memperbaiki data sekolah terpilih' : 'Unggah file PDF BKU atau BHP');
   }
-  $('#btn-upload').addEventListener('click', e => { e.stopPropagation(); fileInput.click(); });
-  importBox.addEventListener('click', () => fileInput.click());
+  // Admin Kecamatan memakai #regional-file-input (`multiple`) untuk batch banyak PDF.
+  // Sebelum ini handleRegionalFiles() tidak pernah dipasang ke event mana pun, sehingga
+  // jalur upload multi-file tidak bisa dijangkau dari UI sama sekali.
+  function openPdfPicker() {
+    if (isMultiFileUploadUser() && regionalFileInput) regionalFileInput.click();
+    else fileInput.click();
+  }
+  async function takePdfFiles(files) {
+    const list = Array.from(files || []);
+    if (!list.length) return;
+    // >1 file = batch regional (staging lalu Sinkron). 1 file tetap jalur koreksi sekolah.
+    if (isMultiFileUploadUser() && list.length > 1) return handleRegionalFiles(list);
+    return handleFile(list[0]);
+  }
+  $('#btn-upload').addEventListener('click', e => { e.stopPropagation(); openPdfPicker(); });
+  importBox.addEventListener('click', () => openPdfPicker());
   fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
+  regionalFileInput.addEventListener('change', async () => {
+    const list = Array.from(regionalFileInput.files || []);
+    if (!list.length) return;
+    if (isMultiFileUploadUser() && list.length > 1) await handleRegionalFiles(list);
+    else { await handleFile(list[0]); regionalFileInput.value = ''; }
+  });
   ['dragover', 'drop'].forEach(ev => importBox.addEventListener(ev, e => e.preventDefault()));
   importBox.addEventListener('dragover', () => importBox.classList.add('dragover'));
   importBox.addEventListener('dragleave', () => importBox.classList.remove('dragover'));
   importBox.addEventListener('drop', e => {
     importBox.classList.remove('dragover');
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+    takePdfFiles(e.dataTransfer.files);
   });
 
   async function handleRegionalFiles(files) {
@@ -1612,21 +1647,31 @@
       }
       const first = Array.isArray(data.groups) ? data.groups[0] : null;
       if (first) {
-        state.meta = { npsn: first.npsn, namaSekolah: first.school, periode: `${first.year}-S${first.semester}`, kecamatan: state.currentUser.kecamatan, kabupaten: 'Subang', provinsi: 'Jawa Barat' };
+        state.meta = { npsn: first.npsn, namaSekolah: first.school, periode: `${first.year}-S${first.semester}`, kecamatan: state.currentUser.kecamatan || state.meta.kecamatan || '', kabupaten: 'Subang', provinsi: 'Jawa Barat' };
         state.bku = first.bku || [];
         state.bhp = first.bhp || [];
-        // Batch regional menyimpan daftar file sebagai sumber bersama hanya bila
-        // masing-masing tab memang menerima hasil PDF tersebut.
-        state.files.bku = files.filter(x => /bku/i.test(x.name)).map(x => x.name).join(', ') || null;
-        state.files.bhp = files.filter(x => /bhp/i.test(x.name)).map(x => x.name).join(', ') || null;
-        state.uploadStatus.bku = 'success';
-        state.uploadStatus.bhp = 'success';
+        // Sumber PDF diambil dari berkas yang benar-benar membentuk kelompok ini.
+        // Menebak dari nama berkas saja bisa gagal (mis. "20232668.pdf" tanpa kata
+        // BKU/BHP), dan tab akan tampak kosong padahal barisnya sudah dimuat.
+        const sourceLabel = (Array.isArray(first.files) && first.files.length ? first.files : files.map(x => x.name)).join(', ');
+        state.files.bku = state.bku.length ? sourceLabel : null;
+        state.files.bhp = state.bhp.length ? sourceLabel : null;
+        state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
+        state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
+        // Sekolah aktif ikut dipindah ke kelompok pertama supaya tab regional
+        // punya konteks sekolah dan tidak tampil kosong.
+        state.regionalSelectedNpsn = first.npsn || state.regionalSelectedNpsn || null;
+        // Mendarat di editor yang benar-benar memuat baris PDF pertama. Sebelumnya
+        // selalu pindah ke REKAP, dan tab itu butuh sekolah aktif yang belum dipilih
+        // sehingga admin melihat layar kosong walau unggahannya berhasil.
+        state.current = state.bku.length ? 'bku' : (state.bhp.length ? 'bhp' : state.current);
       }
       state.regionalStaged = Array.isArray(data.groups) ? data.groups : [];
       persistWorkbook();
       syncUploadControl();
+      renderRegionalSchoolSelectors();
       toast(`${state.regionalStaged.length} kelompok file siap disinkronkan`);
-      switchModule('rekap');
+      switchModule(state.current);
     } catch (e) { toast('Gagal: ' + e.message, true); }
     finally { regionalFileInput.value = ''; }
   }
@@ -1858,11 +1903,13 @@
       addButton.className = 'btn-viled-file';
       addButton.innerHTML = '<svg class="ico"><use href="#i-warning"/></svg>Viled File';
       addButton.dataset.action = 'viled-file';
-    } else {
-      addButton.className = 'btn-outline';
-      addButton.innerHTML = '<svg class="ico"><use href="#i-plus"/></svg>Tambah Baris';
-      addButton.dataset.action = 'add-row';
-    }
+     } else {
+       // ARKAS/BKU/BHP read-only: tidak ada aksi "Tambah Baris", jadi tombolnya
+       // disembunyikan. Status Review PDF dan Viled File di atas tetap berfungsi.
+       addButton.className = 'btn-outline hidden';
+       addButton.innerHTML = '';
+       addButton.dataset.action = '';
+     }
     if (fname) {
       $('#import-file').textContent = fname;
         const importedCount = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total').length : rows.length;
@@ -1905,8 +1952,10 @@
        th.textContent = label;
        tr.appendChild(th);
      });
-     // AKSI disembunyikan khusus BHP; tidak mengubah state maupun hasil download.
-     const showAction = state.current !== 'arkas' && state.current !== 'bhp';
+     // ARKAS, BKU, dan BHP memuat data resmi ARKAS pemerintah sehingga bersifat
+     // read-only (docs/SCOPE-GABUNGAN-BOSP.md §2.2 & §3): kolom AKSI tidak dirender
+     // di ketiga tab editor ini. Tidak mengubah state maupun hasil download.
+     const showAction = false;
     if (showAction) {
       const thAct = document.createElement('th');
       thAct.textContent = 'AKSI';
@@ -2228,7 +2277,11 @@
   }
 
   $('#btn-add-row').addEventListener('click', () => {
-    const action = $('#btn-add-row').dataset.action || 'add-row';
+    // ARKAS, BKU, dan BHP memuat data resmi ARKAS sehingga read-only: tombol ini
+    // tinggal dua fungsi, yaitu Review PDF dan memperbaiki berkas yang gagal
+    // (Viled File). Aksi "Tambah Baris" sudah dihapus, jadi sengaja tidak ada lagi
+    // jalur yang bisa menyisipkan baris baru dari aplikasi.
+    const action = $('#btn-add-row').dataset.action || '';
     if (action === 'review-pdf') {
       openPdfReview();
       return;
@@ -2237,24 +2290,6 @@
       fileInput.click();
       return;
     }
-    const mod = MODULES[state.current];
-    const row = state.current === 'arkas'
-      ? { noUrut: String(state.arkas.length + 1), kodeRekening: '', kodeProgram: '', uraian: '', volume: '', satuan: '', tarifHarga: '', jumlah: '', triwulan1: '', triwulan2: '', triwulan3: '', triwulan4: '' }
-      : { npsn: state.meta.npsn || '', tanggal: todayDDMMYYYY(), kodeKegiatan: '', kodeRekening: '', nomorBukti: nextNoBukti(state[state.current]), uraian: '', penerimaan: '', pengeluaran: '', saldo: '', kdjns: '', idBarang: '', jumlah: '', hargaSatuan: '', realisasi: '' };
-    if (state.current === 'arkas') {
-      const totalRow = state.arkas.findIndex(r => r.rowType === 'total');
-      if (totalRow >= 0) state.arkas.splice(totalRow, 0, row);
-      else state.arkas.push(row);
-    } else {
-      state[state.current].push(row);
-    }
-    persistWorkbook();
-    const visibleCount = state.current === 'arkas' ? state.arkas.filter(r => r.rowType !== 'total').length : state[state.current].length;
-    state.page = Math.max(1, Math.ceil(visibleCount / PAGE_SIZE));
-    renderTable(mod, state[state.current]);
-    $('#row-count').textContent = visibleCount + ' baris';
-    const wrap = document.querySelector('#panel-editor .table-wrap');
-    if (wrap) wrap.scrollTop = wrap.scrollHeight;
   });
 
   /* ---------- unduh (editor) ---------- */
@@ -2563,8 +2598,12 @@
   });
 
   const REKAP_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA']);
-  // Filter regional ditampilkan pada rekap, RO, dan PAJAK; BKU/BHP memakai selector editor.
-  const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA', 'RO', 'PAJAK']);
+  // Filter regional hanya dipakai di REKAP SEMESTER dan REKAP BELANJA. Tab PAJAK dan
+  // RO tidak lagi memakainya karena untuk role regional (SUPER_ADMIN, ADMIN_KABUPATEN,
+  // ADMIN_KECAMATAN) tab itu sudah punya dropdown "sekolah tersinkron"; akun sekolah
+  // memang sejak awal tidak menampilkan kolom ini. Menyingkirkannya dari daftar juga
+  // mencegah filter pencarian rekap terbawa ke PAJAK/RO saat pindah tab.
+  const SEARCH_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA']);
   const TRANSACTION_CONTEXT_SHEETS = new Set(['PAJAK', 'RO']);
 
   /* ---- perbaikan teks header (cacat penulisan di template, diperbaiki saat render) ---- */
@@ -3712,17 +3751,195 @@ const viewLoading = new Set();
       $$('.spanel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
       $('#stab-' + btn.dataset.stab).classList.add('active');
+      if (btn.dataset.stab === 'template') loadTemplates();
     });
   });
 
-  async function loadSettings() {
+  /* ---------- Template Kertas Kerja ----------
+   * Unggahan disimpan server sebagai versi baru (tidak menimpa versi lama),
+   * divalidasi minimal 11 sheet + sheet inti, lalu diikat ke periode.
+   * Sumber aturan: lib/template-registry.js + docs/SCOPE-GABUNGAN-BOSP.md §5. */
+  const TEMPLATE_JENIS_LABEL = {
+    SEKOLAH: 'Sekolah',
+    ADMIN_PERSEKOLAH: 'Admin persekolahan',
+    ADMIN_LENGKAP: 'Admin lengkap'
+  };
+  function templatePeriodeLabel(item) {
+    const tahun = item && item.tahunAnggaran ? item.tahunAnggaran : '-';
+    if (item && Number(item.semester) === 1) return tahun + ' / Smt I';
+    if (item && Number(item.semester) === 2) return tahun + ' / Smt II';
+    return tahun + ' / setahun';
+  }
+  function setTemplateMessage(message, isError) {
+    const el = $('#tpl-status');
+    if (!el) return;
+    el.textContent = message || '';
+    el.classList.toggle('hidden', !message);
+    el.classList.toggle('error', Boolean(isError));
+  }
+  function templateBoundKey(item) {
+    const semester = item.semester === null || item.semester === undefined ? '-' : item.semester;
+    return item.jenis + '|' + item.tahunAnggaran + '|' + semester;
+  }
+  function renderTemplateTable(data) {
+    const body = $('#tpl-table tbody');
+    if (!body) return;
+    body.innerHTML = '';
+    const items = (data && data.templates) || [];
+    if (!items.length) {
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.textContent = 'Belum ada template yang diunggah. Unduhan masih memakai template bawaan.';
+      tr.appendChild(td);
+      body.appendChild(tr);
+      return;
+    }
+    const boundIndex = (data && data.boundIndex) || {};
+    items.forEach(item => {
+      const tr = document.createElement('tr');
+      const addCell = (text, className) => {
+        const td = document.createElement('td');
+        td.textContent = text;
+        if (className) td.className = className;
+        tr.appendChild(td);
+        return td;
+      };
+      const isBound = boundIndex[templateBoundKey(item)] === item.templateId;
+      addCell(item.originalFilename || item.templateId);
+      addCell(TEMPLATE_JENIS_LABEL[item.jenis] || item.jenis || '-');
+      addCell(templatePeriodeLabel(item));
+      addCell(isBound ? item.status + ' (terikat)' : item.status);
+      addCell(String((item.validation && item.validation.sheetCount) || 0) + ' sheet');
+      addCell(item.uploadedAt ? String(item.uploadedAt).replace('T', ' ').slice(0, 16) : '-');
+      const actions = document.createElement('td');
+      const bindButton = document.createElement('button');
+      bindButton.type = 'button';
+      bindButton.className = 'link-add';
+      bindButton.textContent = isBound ? 'Terikat' : 'Ikat ke periode';
+      bindButton.disabled = isBound || item.status === 'RETIRED' || item.status === 'ARCHIVED';
+      bindButton.addEventListener('click', () => bindTemplate(item));
+      actions.appendChild(bindButton);
+      if (item.status === 'AKTIF') {
+        const retireButton = document.createElement('button');
+        retireButton.type = 'button';
+        retireButton.className = 'link-add';
+        retireButton.textContent = 'Pensiunkan';
+        retireButton.addEventListener('click', () => changeTemplateStatus(item, 'RETIRED'));
+        actions.appendChild(retireButton);
+      }
+      tr.appendChild(actions);
+      body.appendChild(tr);
+    });
+  }
+  async function loadTemplates() {
+    const body = $('#tpl-table tbody');
+    if (body) body.innerHTML = '<tr><td colspan="7">Memuat template...</td></tr>';
     try {
-      const res = await fetch('/api/settings');
+      const res = await fetch('/api/admin/templates');
       const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      state.settings = data;
-      $('#set-saldokode').textContent = data.saldoKode;
-      $('#set-penerimaankode').textContent = data.penerimaanKode;
+      if (!res.ok) throw new Error(data.error || 'Daftar template gagal dimuat');
+      renderTemplateTable(data);
+      setTemplateMessage('');
+    } catch (e) {
+      if (body) body.innerHTML = '<tr><td colspan="7">Gagal memuat template.</td></tr>';
+      setTemplateMessage(e.message, true);
+    }
+  }
+  async function bindTemplate(item) {
+    setTemplateMessage('Mengikat ' + (item.originalFilename || item.templateId) + ' ke periode...');
+    try {
+      const res = await fetch('/api/admin/templates/' + encodeURIComponent(item.templateId) + '/bind', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jenis: item.jenis, tahunAnggaran: item.tahunAnggaran, semester: item.semester })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Template gagal diikat ke periode');
+      setTemplateMessage('Template diikat ke periode ' + templatePeriodeLabel(item) + '.');
+      await loadTemplates();
+    } catch (e) { setTemplateMessage(e.message, true); }
+  }
+  async function changeTemplateStatus(item, status) {
+    try {
+      const res = await fetch('/api/admin/templates/' + encodeURIComponent(item.templateId) + '/status', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Status template gagal diubah');
+      setTemplateMessage('Status template diubah menjadi ' + status + '.');
+      await loadTemplates();
+    } catch (e) { setTemplateMessage(e.message, true); }
+  }
+  function openTemplateUploadModal() {
+    const modal = $('#template-upload-modal');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    const tahun = $('#template-tahun');
+    if (tahun && !tahun.value) tahun.value = String(new Date().getFullYear());
+    const status = $('#template-upload-status');
+    if (status) { status.textContent = ''; status.classList.remove('error'); }
+    const file = $('#template-file');
+    if (file) file.value = '';
+  }
+  function closeTemplateUploadModal() {
+    $('#template-upload-modal')?.classList.add('hidden');
+  }
+  $('#tpl-upload-open')?.addEventListener('click', openTemplateUploadModal);
+  $('#tpl-refresh')?.addEventListener('click', loadTemplates);
+  $('#template-upload-close')?.addEventListener('click', closeTemplateUploadModal);
+  $('#template-upload-modal')?.addEventListener('click', event => {
+    if (event.target && event.target.id === 'template-upload-modal') closeTemplateUploadModal();
+  });
+  $('#template-upload-submit')?.addEventListener('click', async () => {
+    const status = $('#template-upload-status');
+    const button = $('#template-upload-submit');
+    const failUpload = message => {
+      if (status) { status.textContent = message; status.classList.add('error'); }
+      toast(message, true);
+    };
+    const fileField = $('#template-file');
+    const file = fileField && fileField.files ? fileField.files[0] : null;
+    if (!file) return failUpload('Pilih berkas template .xlsx terlebih dahulu.');
+    if (!/\.xlsx$/i.test(file.name)) return failUpload('Template harus berformat .xlsx.');
+    const fd = new FormData();
+    fd.append('template', file);
+    fd.append('jenis', $('#template-jenis') ? $('#template-jenis').value : 'SEKOLAH');
+    fd.append('tahunAnggaran', $('#template-tahun') ? $('#template-tahun').value : '');
+    fd.append('semester', $('#template-semester') ? $('#template-semester').value : '');
+    fd.append('catatan', $('#template-catatan') ? $('#template-catatan').value : '');
+    if (button) button.disabled = true;
+    if (status) { status.textContent = 'Mengunggah dan memvalidasi template...'; status.classList.remove('error'); }
+    try {
+      const res = await fetch('/api/admin/templates', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Template gagal diunggah');
+      const id = data.template ? data.template.templateId : '';
+      if (status) status.textContent = 'Template tersimpan sebagai versi baru (' + id + '). Klik "Ikat ke periode" untuk memakainya di unduhan.';
+      toast('Template berhasil diunggah dan divalidasi');
+      await loadTemplates();
+    } catch (e) { failUpload(e.message); }
+    finally { if (button) button.disabled = false; }
+  });
+
+  async function loadSettings() {
+    // Panel PENGATURAN kini terbuka untuk seluruh role admin, tetapi /api/settings
+    // tetap khusus SUPER_ADMIN (lihat scripts/verify-authorization.js). Kartu kode
+    // referensi disembunyikan untuk role lain supaya tidak menampilkan "-" kosong
+    // atau memicu toast error.
+    const isSuperAdmin = Boolean(state.currentUser && state.currentUser.role === 'SUPER_ADMIN');
+    document.querySelectorAll('.settings-meta .sum-card').forEach(card => card.classList.toggle('hidden', !isSuperAdmin));
+    try {
+      if (isSuperAdmin) {
+        const res = await fetch('/api/settings');
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        state.settings = data;
+        $('#set-saldokode').textContent = data.saldoKode;
+        $('#set-penerimaankode').textContent = data.penerimaanKode;
+      }
       // kode rekening (pengaturan)
       const kr = await (await fetch('/api/sheet/KODE%20REKENING?max=600')).json();
       state.krRows = (kr.rows || []).map(r => ({ row: r.r, A: cellVal(r, 'A'), B: cellVal(r, 'B'), C: cellVal(r, 'C') }));

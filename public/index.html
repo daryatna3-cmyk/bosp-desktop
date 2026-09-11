@@ -617,6 +617,7 @@
         <div class="tabs">
           <button class="tab active" data-stab="kode"><span id="stab-kode-count">KODE REKENING</span></button>
           <button class="tab" data-stab="sekolah">DAFTAR SEKOLAH</button>
+          <button class="tab" data-stab="template">TEMPLATE</button>
         </div>
 
         <div id="stab-kode" class="spanel active">
@@ -656,6 +657,27 @@
           </div>
         </div>
 
+        <!-- Template Kertas Kerja: unggah versi baru + ikat ke periode.
+             Versi lama tidak pernah ditimpa (docs/SCOPE-GABUNGAN-BOSP.md §5). -->
+        <div id="stab-template" class="spanel">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left"><span>Template Kertas Kerja</span></div>
+              <div class="toolbar-right">
+                <button class="link-add" id="tpl-refresh" type="button">Muat Ulang</button>
+                <button class="btn-green" id="tpl-upload-open" type="button">Unggah Template</button>
+              </div>
+            </div>
+            <p id="tpl-status" class="account-google-status hidden" role="status"></p>
+            <div class="table-wrap">
+              <table class="editable" id="tpl-table">
+                <thead><tr><th>TEMPLATE</th><th>JENIS</th><th>PERIODE</th><th>STATUS</th><th>SHEET</th><th>DIUNGGAH</th><th>AKSI</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
       </section>
 
       <!-- ===== Unduh ===== -->
@@ -686,6 +708,33 @@
           </div>
         </div>
       </section>
+
+      <!-- Modal unggah template Kertas Kerja -->
+      <div id="template-upload-modal" class="history-modal hidden" role="dialog" aria-modal="true" aria-labelledby="template-upload-title">
+        <div class="history-modal-card admin-export-card">
+          <div class="history-modal-head">
+            <div><h3 id="template-upload-title">Unggah Template</h3><p>Template disimpan sebagai versi baru dan tidak menimpa versi sebelumnya.</p></div>
+            <button id="template-upload-close" class="history-close" type="button" aria-label="Tutup">&times;</button>
+          </div>
+          <div class="admin-export-body">
+            <label class="admin-export-field">Berkas template (.xlsx)<input type="file" id="template-file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" /></label>
+            <label class="admin-export-field">Jenis template<select id="template-jenis">
+              <option value="SEKOLAH">Sekolah</option>
+              <option value="ADMIN_PERSEKOLAH">Admin persekolah (BKU/PAJAK/BHP)</option>
+              <option value="ADMIN_LENGKAP">Admin lengkap (semua sheet)</option>
+            </select></label>
+            <label class="admin-export-field">Tahun anggaran<input type="number" id="template-tahun" min="2000" max="2100" step="1" placeholder="2026" /></label>
+            <label class="admin-export-field">Semester<select id="template-semester">
+              <option value="1">Semester I</option>
+              <option value="2">Semester II</option>
+              <option value="">Tanpa semester (setahun penuh)</option>
+            </select></label>
+            <label class="admin-export-field">Catatan perubahan (opsional)<input type="text" id="template-catatan" maxlength="500" placeholder="mis. PAJAK dipindah ke baris awal" /></label>
+            <div class="admin-export-actions"><button id="template-upload-submit" type="button" class="btn-green">Unggah &amp; Validasi</button></div>
+            <p id="template-upload-status" class="admin-export-status" role="status"></p>
+          </div>
+        </div>
+      </div>
 
       <div id="toast" class="toast hidden"></div>
     </main>

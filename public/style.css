@@ -705,9 +705,13 @@ body[data-module="bhp"] #data-table td[data-field="kodeKegiatan"],
 body[data-module="bhp"] #data-table td[data-field="nomorBukti"] {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* BHP: kolom aksi memang tidak ditampilkan di aplikasi. */
+/* ARKAS, BKU, dan BHP read-only: kolom aksi memang tidak ditampilkan di aplikasi. */
 body[data-module="bhp"] #data-table th.act,
-body[data-module="bhp"] #data-table td.act { display: none; }
+body[data-module="bhp"] #data-table td.act,
+body[data-module="bku"] #data-table th.act,
+body[data-module="bku"] #data-table td.act,
+body[data-module="arkas"] #data-table th.act,
+body[data-module="arkas"] #data-table td.act { display: none; }
 /* BHP mengikuti warna header tabel lain: royal blue. */
 body[data-module="bhp"] thead th { background: linear-gradient(180deg, #4778f9, #033dde); }
 body[data-module="bhp"] thead th:hover { background: linear-gradient(180deg, #5d8cff, #1648e8); }
@@ -715,7 +719,10 @@ tbody td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-alig
 /* Grid tipis dipertahankan pada tabel editor ARKAS/BKU/BHP seperti viewer PAJAK. */
 #data-table th,
 #data-table td { border: 1px solid #e2e8f0; }
-#data-table td[data-field="uraian"] { max-width: 420px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Hanya kolom URAIAN yang dilebarkan (permintaan 2026-09-11): ruang bekas kolom
+   AKSI diserap ke sini, sedangkan kolom lain tetap selebar isinya. Batas 420px
+   dilepas supaya uraian panjang tidak lagi terpotong. */
+#data-table td[data-field="uraian"] { width: 100%; min-width: 420px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ARKAS: lebar kolom dikunci agar kode tidak meluber ke kolom sebelah. */
 body[data-module="arkas"] #data-table {

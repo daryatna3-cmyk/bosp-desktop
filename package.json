@@ -49,7 +49,12 @@
     "test-transaction-rows": "node scripts/test-transaction-rows.js",
     "test-regional-cache": "node scripts/test-regional-cache.js",
     "test-pajak-export": "node scripts/test-pajak-export.js",
-    "test-arkas-year-period": "node scripts/test-arkas-year-period-contract.js"
+    "test-arkas-year-period": "node scripts/test-arkas-year-period-contract.js",
+    "test-admin-multifile-upload": "node scripts/test-admin-multifile-upload-contract.js",
+    "test-admin-export-sheet-cache": "node scripts/test-admin-export-sheet-cache.js",
+    "test-bku-readonly": "node scripts/test-bku-readonly-contract.js",
+    "test-settings-template-upload": "node scripts/test-settings-template-upload-contract.js",
+    "test-template-registry": "node scripts/test-template-registry.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

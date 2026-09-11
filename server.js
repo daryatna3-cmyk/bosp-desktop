@@ -21,6 +21,8 @@ const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
 const { exportAdminWorkbook } = require('./lib/admin-exporter');
+// Registry template Kertas Kerja: unggahan admin, versi immutable, ikatan periode.
+const templateRegistry = require('./lib/template-registry');
 // Normalizer tunggal baris BKU/BHP: dipakai jalur live dan jalur dataset riwayat
 // supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
 // field yang sama. Lihat lib/transaction-rows.js.
@@ -2110,6 +2112,70 @@ app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res)
   }
 });
 
+/* ---------- Template Kertas Kerja: unggah & ikat periode (akun admin) ----------
+ * Scope lama: docs/SCOPE-GABUNGAN-BOSP.md §5 & §14 — unggahan disimpan sebagai
+ * versi baru (tidak menimpa), divalidasi minimal 11 sheet + sheet inti, lalu
+ * diikat ke periode. Blok pengaturan admin memakainya lewat GET/POST di bawah. */
+const templateUploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 1, fileSize: 60 * 1024 * 1024 }
+});
+const requireAdminTemplate = requireRole('SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN');
+
+app.get('/api/admin/templates', requireAdminTemplate, (req, res) => {
+  try {
+    res.json({ ok: true, ...templateRegistry.listTemplates() });
+  } catch (e) {
+    console.error('[admin/templates:list]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Daftar template gagal dimuat.', code: e.code || 'TEMPLATE_LIST_FAILED' });
+  }
+});
+
+app.post('/api/admin/templates', requireAdminTemplate, templateUploadMiddleware.single('template'), async (req, res) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'Berkas template belum dipilih.', code: 'TEMPLATE_FILE_REQUIRED' });
+    const record = await templateRegistry.saveTemplate({
+      buffer: req.file.buffer,
+      originalFilename: req.file.originalname,
+      meta: {
+        jenis: req.body && req.body.jenis,
+        tahunAnggaran: req.body && req.body.tahunAnggaran,
+        semester: req.body && req.body.semester,
+        catatan: req.body && req.body.catatan
+      },
+      user: req.currentUser
+    });
+    res.json({ ok: true, template: record });
+  } catch (e) {
+    console.error('[admin/templates:upload]', e);
+    res.status(e.status || 422).json({ error: e.message || 'Template gagal diunggah.', code: e.code || 'TEMPLATE_UPLOAD_FAILED' });
+  }
+});
+
+app.post('/api/admin/templates/:id/bind', requireAdminTemplate, (req, res) => {
+  try {
+    const binding = templateRegistry.bindTemplate(req.params.id, {
+      jenis: req.body && req.body.jenis,
+      tahunAnggaran: req.body && req.body.tahunAnggaran,
+      semester: req.body && req.body.semester
+    }, req.currentUser);
+    res.json({ ok: true, binding });
+  } catch (e) {
+    console.error('[admin/templates:bind]', e);
+    res.status(e.status || 422).json({ error: e.message || 'Template gagal diikat ke periode.', code: e.code || 'TEMPLATE_BIND_FAILED' });
+  }
+});
+
+app.post('/api/admin/templates/:id/status', requireAdminTemplate, (req, res) => {
+  try {
+    const record = templateRegistry.setTemplateStatus(req.params.id, req.body && req.body.status, req.currentUser);
+    res.json({ ok: true, template: record });
+  } catch (e) {
+    console.error('[admin/templates:status]', e);
+    res.status(e.status || 422).json({ error: e.message || 'Status template gagal diubah.', code: e.code || 'TEMPLATE_STATUS_FAILED' });
+  }
+});
+
 /* Upload PDF → mapping otomatis ke kolom BKU & BHP */
 app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, res) => {
   regionalCache.invalidateRegionalCache('school-upload');
@@ -3065,6 +3131,10 @@ app.post('/api/sheet/:name/save', requireSuperAdmin, async (req, res) => {
 });
 
 /* Pengaturan: kode saldo/penerimaan + daftar kode rekening */
+// Guard endpoint ini SENGAJA tetap Super Admin saja. Panel PENGATURAN memang dibuka
+// untuk seluruh role admin (di dalamnya ada unggah template Kertas Kerja), tetapi
+// kode referensi tidak ikut diekspos ke role lain — sisi klien yang menyesuaikan.
+// scripts/verify-authorization.js mengunci guard ini.
 app.get('/api/settings', requireSuperAdmin, async (req, res) => {
   try {
     const bku = await viewSheet('BKU', 10, null, TEMPLATE_SRC);
@@ -3135,11 +3205,27 @@ async function sendAdminExport(req, res, kind) {
       }
       // PAJAK memakai template gabungan BKU+PAJAK+BHP; sheet BKU wajib ada karena
       // fullExport() membacanya lebih dulu sebelum bagian lain (yang opsional).
-      const exportTemplate = kind === 'excel'
+      const bawaanTemplate = kind === 'excel'
         ? PAJAK_ADMIN_TEMPLATE_XLSX
         : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'
           ? ADMIN_SCHOOL_TEMPLATE_XLSX
           : ADMIN_TEMPLATE_XLSX;
+      // Template hasil unggahan admin yang sudah diikat ke periode dipakai lebih dulu.
+      // Bila belum ada ikatan (atau periodenya tidak terbaca), unduhan jatuh ke template
+      // bawaan sehingga perilaku lama tetap aman.
+      const periodeRef = String((payload && payload.periode) || (payload && payload.meta && payload.meta.periode) || '');
+      const periodeMatch = /^(\d{4})-S([12])$/.exec(periodeRef);
+      const jenisTemplate = (kind === 'excel' || String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL')
+        ? 'ADMIN_PERSEKOLAH'
+        : 'ADMIN_LENGKAP';
+      const templateTerikat = periodeMatch
+        ? templateRegistry.resolveTemplatePath({
+            jenis: jenisTemplate,
+            tahunAnggaran: Number(periodeMatch[1]),
+            semester: Number(periodeMatch[2])
+          })
+        : null;
+      const exportTemplate = templateTerikat || bawaanTemplate;
       await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, {
         pajakBySchool: adminPajak,
         recapBySchool: adminRecap

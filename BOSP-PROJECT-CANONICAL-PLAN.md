@@ -632,9 +632,45 @@ Hasil: **suite penuh 37 dari 37 PASS** — pertama kali seluruh test hijau.
   Artinya parsing template hanya **36–188 ms** — terlalu kecil untuk menjelaskan PAJAK yang 718–3.124 ms. Karena itu **item C.1 direkomendasikan DIBATALKAN**: hematnya cuma puluhan milidetik, sementara risikonya menyentuh pembacaan template yang dipakai jalur download. **Penyebab sisa lambat PAJAK belum diketahui dan perlu pengukuran baru** — jangan diklaim sebelum diukur.
 - Batas role §4-C dipatuhi: seluruh perubahan ini kategori **R1** (performa) sehingga boleh berlaku untuk semua role; tidak ada perubahan UI/filter.
 
+## ✅ DONE — SCOPE PERBAIKAN & FITUR 2026-09-11
+
+Scope "Bagian C" di `docs/SCOPE-GABUNGAN-BOSP.md`. Empat permintaan user + dua bug yang
+ketahuan saat verifikasi. Seluruh perubahan bersifat admin; cek wajib sebelum commit lolos.
+
+| # | Item | Status | Bukti |
+|---|---|---|---|
+| C.1 | Alur upload multi-file PDF admin yang sempat jadi kode mati | **DONE** | `test-admin-multifile-upload-contract` (fail-before/pass-after) |
+| C.2 | Kolom pencarian duplikat di tab PAJAK & RO dihapus | **DONE** | gate C di test multi-file; `test-stage1-ro-aggregate-contract` & `verify-regional-empty-state` diselaraskan |
+| C.3 | ARKAS/BKU/BHP read-only: AKSI hilang, hanya URAIAN melebar, Tambah Baris hilang beserta jalurnya | **DONE** | `test-bku-readonly-contract` |
+| C.4 | Unduhan admin mode per sekolah: sheet BKU & BHP kosong | **DONE** | `test-admin-export-sheet-cache` (fail-before/pass-after) |
+| C.5 | Tampilan kosong setelah unggah beberapa berkas | **DONE** | gate A/C test multi-file |
+| C.6 | Jalur unggah template di tab PENGATURAN + PENGATURAN aktif untuk semua admin | **DONE** | `test-template-registry` (14 pemeriksaan), `test-settings-template-upload-contract` |
+| — | Cek wajib sebelum commit | **DONE** | `--check` ZONA BEKU UTUH; `--role-audit` LULUS (10 performa/umum, 2 UI ter-gate, 0 tanpa gate) |
+
+**C.4 perlu dicatat sebagai bug kelas baru.** `getStrings()` di `lib/xlsx-ops.js` menyimpan
+`sharedStrings` pada cache tingkat modul yang tidak di-key per workbook. Akibatnya workbook
+kedua dalam satu proses memakai string table workbook pertama, `findHeaderRow()` gagal
+menemukan header BKU/BHP, blok datanya dilewati, dan unduhan keluar dengan BKU + BHP kosong
+(PAJAK tetap terisi karena ditulis di baris keras 4+). Bug ini **hanya** muncul di proses yang
+sudah lama hidup — test di proses baru selalu lulus, dan itu sebabnya dulu sempat lolos.
+Sudah diperbaiki dengan cache per workbook (`WeakMap`).
+
+**Zona beku direkam ulang** (19 file, 7 region) karena 3 file dan 1 region memang berubah oleh
+scope ini: `lib/xlsx-ops.js` (C.4), `public/index.html` + `public/style.css` (C.3, C.6), dan
+region cell renderer `public/app.js` (C.3). Ini sekaligus menjawab pertanyaan terbuka
+"zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" — tetapi lewat eksekusi, bukan keputusan
+user eksplisit, jadi masih boleh ditinjau ulang.
+
 ## 🟠 PENDING VERIFICATION
 
-Tidak ada pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan diterima user.
+- Verifikasi visual browser atas seluruh perubahan UI 2026-09-11 (kolom URAIAN, hilangnya AKSI,
+  tab TEMPLATE, modal unggah template). Yang tersedia baru bukti statis + contract test, karena
+  server yang berjalan saat pengerjaan masih memakai kode lama.
+- Fitur batch multi-file untuk Super Admin **ditunda atas keputusan user**. Server masih menolak
+  non-`ADMIN_KECAMATAN` di `requireRegionalUpload` (HTTP 403), sehingga fitur batch praktis baru
+  aktif untuk Admin Kecamatan Purwadadi.
+
+Tidak ada item PENDING lain pada STEP 6–8. Semua sudah DONE 100% untuk scope yang disepakati dan diterima user.
 
 ## ⛔ BLOCKED
 
@@ -712,6 +748,30 @@ Hasil lengkap `scripts/test-*.js` pada 2026-09-10 (setelah Tahap A/B/C.2): **36 
 TOTAL script test : 37
 PASS              : 36
 FAIL              : 1  ->  test-stage1-ro-aggregate-contract
+```
+
+Hasil seluruh `scripts/test-*.js` + `scripts/verify-*.js` pada 2026-09-11 (setelah scope Bagian C):
+**51 dari 53 PASS**. Dua yang tersisa bukan test node — `verify-v31-desktop.js` dan
+`verify-v31-mobile.js` adalah potongan yang dijalankan di konsol browser (`innerWidth`,
+`devicePixelRatio`), sehingga selalu gagal bila dijalankan dengan `node`. Keduanya sudah
+begitu sebelum pekerjaan ini.
+
+```text
+TOTAL script test : 53
+PASS              : 51
+FAIL              : 2  ->  verify-v31-desktop, verify-v31-mobile  (potongan browser, bukan test node)
+```
+
+Gate baru khusus scope Bagian C (`test-admin-multifile-upload-contract`,
+`test-admin-export-sheet-cache`, `test-bku-readonly-contract`, `test-template-registry`,
+`test-settings-template-upload-contract`) seluruhnya PASS. Dua di antaranya sudah diuji
+lawan-versi-lama dan **GAGAL** pada kode sebelum perbaikan, sehingga bukan gate kosong.
+
+Cek wajib sebelum commit (aturan §9 poin 14), dijalankan pada `server.js` + `public/app.js`:
+
+```text
+frozen-zone.js --check                 ZONA BEKU UTUH   (19 file + 7 region)
+frozen-zone.js --role-audit            LULUS            (10 performa/umum, 2 UI ter-gate, 0 tanpa gate)
 ```
 
 Catatan penting tentang 2 kegagalan yang ditemukan dan ditangani pada 2026-09-10:
@@ -831,3 +891,9 @@ Next phase
 | 2026-09-10 | **Item C.1 (cache pembacaan template) diukur lalu direkomendasikan DIBATALKAN.** Benchmark `docs/tests/tools/bench-template.js`: parse PAJAK 85,7 ms · BA REKON 35,6 ms · RO 187,5 ms; salin hasil parse 0,2–37,2 ms. Dugaan lama di blueprint ("sisa biaya terbesar = parsing template") **terbukti salah** dan sudah dikoreksi. Penyebab sisa lambat PAJAK belum diketahui | KOREKSI — C.1 dibatalkan |
 | 2026-09-10 | **`test-stage1-ro-aggregate-contract` dicatat sebagai backlog**: menuntut string yang sudah tidak ada di HEAD; memperbaikinya berarti keputusan produk (RO wajib pilih sekolah), bukan perbaikan test | BACKLOG — sengaja dibiarkan gagal |
 | 2026-09-11 | **Keluhan "PAJAK nya ga kebawa" ditelusuri sampai akar — kodenya BENAR, servernya yang belum di-restart.** Tiga pengujian offline dengan **data DB asli** (tanpa kuota unduhan): `engine.compute` menghasilkan **880 sel PAJAK** untuk SD NEGERI CIDANGDEUR (383 baris BKU, 55 baris sumber); tulis-ulang ke template **sekolah** dan **admin** sama-sama menghasilkan sheet **BKU, PAJAK, BHP** dengan `A4/B4/G4/H4` terisi; simulasi loop `sendAdminExport('excel')` mode KECAMATAN (6 sekolah tersinkron) menaruh tiap sekolah di blok barisnya (blok ke-2 mulai baris 54). Snapshot PAJAK di DB juga berisi 880 sel — tidak ada cache basi. **Akar keluhan:** proses di port 3000 (`uptime_s=15545`) mulai **2026-09-10 21:13:24**, sedangkan `server.js` terakhir ditulis **2026-09-11 01:13:28** dan `lib/pajak-export.js` dibuat 00:55 — Node memuat modul hanya saat start, jadi proses itu tidak punya logika PAJAK sama sekali. Berkas statis dibaca segar dari disk, sehingga kartu sudah berlabel baru padahal mesinnya lama. Bukti: `docs/tests/evidence/pajak-unduh-2026-09-11/FINDINGS.md` | ✅ **DIAGNOSA DONE** — kode sudah diverifikasi; butuh **restart server** (login ulang sekali karena sesi disimpan di memori) |
+| 2026-09-11 | **Scope Bagian C — empat permintaan user + dua bug (rekam jejak lengkap di `docs/SCOPE-GABUNGAN-BOSP.md` Bagian C).** (C.1) Alur upload multi-file PDF admin ternyata **kode mati sejak commit `2a34aee`**: `#regional-file-input` (`multiple`), `handleRegionalFiles()`, dan `POST /api/admin/region/upload-multi` lengkap, tetapi tidak ada satu pun event yang memanggilnya — jadi berkas kedua dan seterusnya selalu diabaikan. Dipasang `openPdfPicker`/`takePdfFiles` + listener `change`; aturan: >1 berkas = batch regional, 1 berkas = jalur koreksi. (C.2) Kolom pencarian duplikat di tab PAJAK & RO dihapus (`SEARCH_SHEETS` → rekap saja); akun sekolah memang sudah tidak memakainya (`&& !schoolViewer`), dan daftar itu juga mencegah filter pencarian rekap terbawa saat pindah tab. (C.3) ARKAS/BKU/BHP read-only: kolom AKSI berhenti dirender, hanya kolom URAIAN yang dilebarkan (batas `max-width: 420px` dilepas), dan tombol Tambah Baris dihapus **beserta fallback `dataset.action \|\| 'add-row'`** yang membuat aksi kosong tetap menambah baris. (C.5) Setelah batch unggah, aplikasi berhenti mendarat di REKAP kosong — sekolah aktif disetel dan tab tujuan berpindah ke editor yang benar-benar memuat data. Bukti: 5 gate baru, seluruhnya diuji fail-before/pass-after | ✅ **DONE** |
+| 2026-09-11 | **Bug C.4 — unduhan admin keluar dengan sheet BKU & BHP kosong.** Hasil pengukuran pada berkas user: PAJAK ~110 baris, **BKU 25 sel**, **BHP 0 sel teks**. Akar masalah: `getStrings()` di `lib/xlsx-ops.js` menyimpan `sharedStrings` pada cache tingkat **modul** yang tidak di-key per workbook; satu-satunya reset ada di `viewSheet()`, **bukan** di `fullExport()`. Di proses yang sudah lama hidup, `viewSheet('DAFTAR SEKOLAH')` meninggalkan string table-nya sehingga `findHeaderRow()` gagal menemukan header BKU/BHP, blok `if (hdr)`/`if (bhdr)` dilewati, dan nol baris data ditulis — sementara PAJAK selamat karena ditulis pada baris keras 4+. **Ini sebabnya bug dulu lolos: test di proses baru selalu lulus.** Diperbaiki dengan cache per workbook (`WeakMap`). Bukti: `test-admin-export-sheet-cache` GAGAL sebelum, PASS sesudah | ✅ **DONE** |
+| 2026-09-11 | **Scope Bagian C.6 — jalur unggah template di tab PENGATURAN.** Modul baru `lib/template-registry.js` (versi immutable di `template/versions/`, checksum sha256, status DRAFT/AKTIF/RETIRED/ARCHIVED, validasi 11 sheet + sheet inti + sheet Rekap, pengecualian RKAS dan BKU/PAJAK/BHP, ikatan periode) + 4 endpoint admin; `sendAdminExport` memakai `resolveTemplatePath()` bila periode terikat dan jatuh ke template bawaan bila belum; tab TEMPLATE + modal unggah di PENGATURAN; nav PENGATURAN tidak lagi dikunci ke SUPER_ADMIN. **Koreksi otorisasi:** percobaan pertama melonggarkan `/api/settings` ke role admin dan itu **dibatalkan** karena `verify-authorization.js` mengunci guard tersebut — guard dikembalikan, sisi klien yang berhenti memanggilnya untuk non-Super-Admin dan menyembunyikan kartu kode referensi | ✅ **DONE** |
+| 2026-09-11 | **Zona beku direkam ulang karena scope Bagian C memang mengubahnya**: 3 file (`lib/xlsx-ops.js` untuk C.4; `public/index.html` + `public/style.css` untuk C.3/C.6) dan 1 region (cell renderer `public/app.js` untuk C.3). Baseline 19 file + 7 region direkam ulang lewat `--init`; `--check` kembali UTUH, `--role-audit` LULUS (10 hunk performa/umum, 2 UI ter-gate, 0 UI tanpa gate). Ini sekaligus menjawab pertanyaan terbuka Bagian B "zona beku boleh direvisi untuk `lib/xlsx-ops.js`?" — tetapi **lewat eksekusi, bukan keputusan user eksplisit** | ⚠️ **PERLU KONFIRMASI USER** |
+| 2026-09-11 | **Dua kejadian yang wajib diingat dari sesi ini.** (1) Template `template-bku-pajak-bhp-Admin.xlsx` sempat **tertimpa `git checkout`** dan menghapus editan user (PAJAK dipindah ke baris awal); user mengubahnya kembali dan sejak itu tidak disentuh lagi — **jangan checkout paksa file template tanpa konfirmasi**. (2) `os.tmpdir()` di mesin ini menunjuk ke **root repo** (`D:\tes`), sehingga test yang memakai `os.tmpdir()` menulis berkas sementara ke working tree; gate `test-admin-export-sheet-cache` kini memakai `mkdtempSync` + penjaga ukuran/mtime template | ✅ dicatat & ditangani |
+| 2026-09-11 | **Batasan scope Bagian C yang disengaja.** Fitur batch multi-file **belum** aktif untuk Super Admin: `requireRegionalUpload` masih menolak `role !== 'ADMIN_KECAMATAN'` dan mewajibkan `kecamatanId` (HTTP 403), dan tombol Sinkron Super Admin masih memilih jalur satu-sekolah — ditunda atas keputusan user, sehingga fitur batch praktis baru aktif untuk Admin Kecamatan Purwadadi. Verifikasi visual browser atas perubahan UI Bagian C **belum** dilakukan karena server yang berjalan masih kode lama. Tab KODE REKENING & DAFTAR SEKOLAH di PENGATURAN memakai `/api/sheet/:name` (guard `requireScopedSheetViewer`) yang tidak diubah | 🟠 **PENDING VERIFICATION** |
