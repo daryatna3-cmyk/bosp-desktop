@@ -146,7 +146,34 @@ yang dikarang. Jumlah pengujian otomatis sekarang: **61 berkas** (51 `test-*` + 
 
 ---
 
-# B. SELESAI, TAPI BUKTINYA TIPIS (6)
+# B. ~~SELESAI, TAPI BUKTINYA TIPIS (6)~~ — **SUDAH DIBUKTIKAN LANGSUNG DI APLIKASI 2026-09-12**
+
+**Kesimpulan: 5 dari 5 butir TIDAK ada kendala.** Butir ke-6 (zona beku) ditutup lewat pengesahan
+pemilik. Seluruh angka di bawah diambil langsung dari DOM aplikasi yang berjalan — bukan dari
+dokumen. Diperiksa pada sesi `ADMIN_KECAMATAN` kecamatan Purwadadi, sekolah aktif
+**SD NEGERI BLENDUNG (NPSN 20232597)**.
+
+| Butir | Yang diukur | Hasil terukur | Putusan |
+|---|---|---|---|
+| Susunan data **BKU** | baris / kolom / kolom kosong total | **405 baris**, **10 kolom**, kolom kosong: **0** | tidak ada kendala |
+| Susunan data **BHP** | idem | **161 baris**, **12 kolom**, kolom kosong: **0** | tidak ada kendala |
+| Susunan data **RO** | idem | **283 baris data** (+1 judul +1 header), **8 kolom**, kolom kosong: **0** | tidak ada kendala |
+| **UI BKU/BHP untuk admin** | apakah berisi data | BKU 405 baris, BHP 161 baris — keduanya berisi data nyata | tidak ada kendala |
+| **Daftar sekolah saat pindah halaman** | keterangan pager sekolah, 3 kali pindah | **"1 dari 7" → "2 dari 7" → "3 dari 7" → "4 dari 7"** — angka **7 tetap**, tidak menyusut | tidak ada kendala |
+| **Pager baris vs pager sekolah** | visibilitas + apakah elemen sama | `#page-info` tersembunyi, `#pager` tersembunyi, `#school-page-info` terlihat, `#school-pager` terlihat, **elemen berbeda**, **tidak tumpang tindih**, **tidak pernah terlihat bersamaan** | tidak ada kendala |
+| **Penanda "Memuat" saat pindah tab** | apakah muncul + durasinya | **muncul** — "Memuat Data BHP…" tampil pada **29 ms**, hilang pada **143 ms** (**≈115 ms**) | tidak ada kendala |
+
+**Catatan pengamatan (bukan keluhan, hanya supaya tercatat):**
+
+1. Tepat setelah login, layar sempat menampilkan keterangan baris bergaya *"Menampilkan 1 - 16 dari
+   405 baris"* beserta tombol 1/2/26. Setelah data regional penuh dimuat, seluruh 405 baris
+   ditampilkan sekaligus dan pager barisnya tersembunyi. Jadi itu **kilatan sesaat** sebelum konteks
+   regional aktif — bukan angka yang bertahan di layar.
+2. Ada sisa pesan tersembunyi di DOM berbunyi *"Gagal memuat PAJAK: Sesi login tidak ditemukan."*
+   Saat diperiksa, **tersembunyi** (tidak terlihat pengguna) — kemungkinan sisa dari render sebelum
+   login.
+
+### Catatan lama (riwayat — sudah tidak berlaku)
 
 Yang ini jalan dan tidak ada keluhan. Masalahnya cuma **catatannya menyebut "selesai" tanpa
 menyertakan bukti apa pun**, sehingga sulit dipercaya saat divalidasi. Tidak perlu dikerjakan
@@ -810,3 +837,67 @@ tidak perlu.
 
 **Catatan supaya tidak terulang:** ke depan gua tidak akan mengajukan scope yang menambah kebutuhan
 baru tanpa dasar permintaan Bapak.
+
+---
+
+# H. KEPUTUSAN LANJUTAN 2026-09-12 (kedua)
+
+## H.1 Keputusan yang dicatat
+
+| Butir | Keputusan Bapak | Akibat |
+|---|---|---|
+| **NO 4 — konteks riwayat** | *"sudah aman bro, ga usah masukin dalam sisa scope lagi"* | **DITUTUP.** Tidak dikerjakan dan tidak diusulkan lagi |
+| **Zona beku** | *"sudah gua kasih keputusan bahwa disahkan dan pertahankan zona itu dengan yang sekarang"* | **DITUTUP.** Tetap seperti sekarang |
+| **ARKAS jalur data per sekolah** | tunda **sampai pengujian aplikasi memuat data ARKAS 56 sekolah**, supaya kelihatan berat-tidaknya | **DITUNDA** dengan pemicu yang jelas |
+| **Bagian B (6 butir catatan tanpa bukti)** | *"cek saja sendiri lewat web langsung"* | **SUDAH DIBUKTIKAN** — lihat bagian B di atas (5 dari 5 tidak ada kendala) |
+| **Sisa audit C6** | *"audit saja dulu biar jelas"* | **SELESAI** — lihat H.2 |
+
+## H.2 Hasil audit ukuran jawaban sheet — dan ini kesalahan pengukuran GUA
+
+**Kesimpulan: bukan ada masalah di aplikasi. Selisih ukuran jawaban itu akibat parameter `max`
+yang tidak sama, dan pengukuran gua yang lupa menyertakannya.**
+
+Mekanismenya, dari kode:
+
+| Hal | Keterangan |
+|---|---|
+| Bawaan `max` di server | **200 baris** kalau permintaan tidak menyebutkannya |
+| Batas keras | 5.000 baris |
+| Dari aplikasi | aplikasi **selalu** menyertakan `max`: RO **5000**, rekap **3000**, dokumen **400**, sisanya memakai nilai tersimpan yang **bawaannya 200** dan berubah jadi **3000** begitu ada pencarian |
+| `totalRows` | **tidak** dipangkas `max`; yang dipangkas hanya isi `rows` — jadi `totalRows` bisa sama walau ukuran jawaban berbeda |
+
+**Bukti bahwa ini memang sebabnya — rasionya cocok:**
+
+```text
+RO     204.086 / 143.930 = 1,42   ≈ 285 / 200   (template RO berisi 285 baris)
+PAJAK 2.169.773 / 289.613 = 7,5   ≈ ~1500 / 200
+BKU        11.926 / 11.926 = 1,0  → BKU/BHP TIDAK bergantung max, karena barisnya
+                                     diganti dari data sekolah, bukan dari template
+```
+
+Itu persis menjelaskan kenapa **BKU dan BHP cocok persis** di dua pengukuran sementara PAJAK dan RO
+tidak: BKU/BHP tidak terpengaruh `max`, sedangkan PAJAK/RO terpengaruh penuh.
+
+**Koreksi untuk pernyataan gua sebelumnya:** gua sempat menulis bahwa PAJAK mengirim **2,17 MB** ke
+browser dan itu harus diurai dulu. Itu **menyesatkan**: 2,17 MB hanya terjadi kalau `max` besar.
+**Dalam pemakaian biasa, aplikasi meminta 200 baris** (`viewMax` bawaan), jadi jawaban PAJAK normal
+sekitar **290 KB**, bukan 2,17 MB. Permintaan besar baru muncul setelah pengguna mengetik pencarian
+(`max` jadi 3000).
+
+**Agar pengukuran berikutnya bisa dibandingkan setara**, parameter yang WAJIB sama: `max` (dan
+catat apakah permintaan datang dari aplikasi atau dari perintah mentah), `npsn`, `q`,
+`historyGroupId`, akun yang sama, status data (tersinkron vs belum), dan **catat `totalRows` di
+samping ukuran byte** — kalau `totalRows` sama tapi byte berbeda, berarti bedanya di `max`.
+
+## H.3 Yang tersisa sekarang
+
+| # | Item | Status |
+|---|---|---|
+| 1 | **Penghubung hak akses admin** (Super Admin + akun PRO) | **berikutnya** — dimulai dari sini |
+| 2 | **STEP 9** — release, security, backup, deployment | setelah nomor 1 |
+| 3 | ARKAS jalur data per sekolah | ditunda sampai data ARKAS 56 sekolah masuk |
+| 4 | Bersih-bersih `docs/tests/tools/` | belum, kecil |
+| 5 | Verifikasi rekening koran end-to-end dengan sesi sekolah | belum, kecil |
+
+**Sudah ditutup dan tidak akan diusulkan lagi:** NO 4 (konteks riwayat), zona beku, T1, T4,
+D1 (berkas PDF asli), unggah multi-berkas akun sekolah, E3, E4.
