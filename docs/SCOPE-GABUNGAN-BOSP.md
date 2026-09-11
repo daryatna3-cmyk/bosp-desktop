@@ -3080,3 +3080,68 @@ merekam ulang baseline zona beku.
 4. Data di tabel ARKAS/BKU/BHP tidak bisa disunting. (selesai)
 5. Nama yang tampak pengguna berbunyi RKAS, zona beku tetap utuh. (selesai)
 6. Verifikasi visual di browser. (belum)
+
+---
+
+# Bagian F — Perbaikan dari Audit Status 2026-09-11
+
+Bagian ini mencatat **scope baru** yang lahir dari audit status pekerjaan. Rincian temuan dan
+bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerjanya di
+`docs/RENCANA-KERJA-BOSP.md`.
+
+## F.1 Daftar scope
+
+| # | Item | Fokus |
+|---|---|---|
+| F.1 | T2 — kolom SALDO tengah REKAP BELANJA | Menghilangkan scroll kiri-kanan 10 px |
+| F.2 | T7 — kalimat sisa label pager | Membersihkan teks bawaan yang tidak pernah ditimpa |
+| F.3 | T5 — label besar halaman | Label mengikuti baris yang benar-benar terlihat |
+| F.4 | T3-A — klik pager pada tab editor | Berhenti membongkar dan membangun ulang seluruh tabel |
+| F.5 | T6a — nama berkas saat Sinkron | Mengisi `source_filename` yang selalu kosong |
+| F.6 | T6b — pesan saat berkas tidak tercatat | Membedakan "belum ada data" dari "berkas tidak tercatat" |
+| F.7 | T3-B — simpan hasil ukur lebar kolom | **Opsional**, diusulkan belum perlu |
+
+## F.2 Status pengerjaan
+
+| Item | Commit | Status |
+|---|---|---|
+| F.1 T2 | `69550ac` | **SELESAI** — selisih terukur 0 px |
+| F.2 T7 | `d2972f2` | **SELESAI** — label kosong saat pager sekolah dipakai |
+| F.3 T5 | `f30a3e0`, `dcd4c36`, `62c885c` | **SELESAI** — label berubah saat digulir, berakhir `529 - 544 dari 544` |
+| F.4 T3-A | `5cc8eab` | **SELESAI** — pohon tabel terbukti tidak dibongkar |
+| F.5 T6a | — | **TERTAHAN** — menunggu kepastian aturan penamaan folder riwayat |
+| F.6 T6b | — | **TERTAHAN** — mengikuti F.5 |
+| F.7 T3-B | — | **DIUSULKAN BELUM PERLU** — lihat `STATUS-PEKERJAAN-BOSP.md` 9.3 |
+
+## F.3 Yang SENGAJA tidak dikerjakan
+
+| Item | Alasan |
+|---|---|
+| **T1** menghilangkan scroll tab PAJAK | 28 kolom tidak mungkin muat di panel 1582 px (lantai minimum 60 px/kolom saja sudah 1680 px); hasilnya teks bertumpuk. Tab PAJAK juga dirender `renderSheetView`, bukan `renderTable` |
+| **T4** mengubah elipsis URAIAN BHP | Disengaja agar tinggi baris rata karena panjang teks tidak seragam |
+| Virtualisasi penuh tabel editor | Baru dipertimbangkan bila F.4 masih terasa berat |
+
+## F.4 Pagar yang berlaku
+
+- Berkas zona beku (`public/index.html`, `public/style.css`, `lib/*`, `template/current.xlsx`)
+  **tidak disentuh** oleh Bagian F. Pembersihan teks bawaan pada F.2 dikerjakan dari sisi JS,
+  bukan dengan menyunting `index.html`, sehingga baseline tidak perlu direkam ulang.
+- Wilayah beku `public/app.js` yang dijaga: definisi kolom, cell renderer, payload export, dan
+  seluruh jalur unduhan. Fungsi yang diubah Bagian F (`renderTable`, `renderPager`,
+  `renderRegionalSchoolPager`) berada **di luar** wilayah itu.
+- Bagian F **TIDAK menyentuh** jalur unduhan/ekspor sama sekali.
+- **Pengecualian yang menunggu pengesahan:** F.3 dan F.4 menyentuh penanda
+  `page-info`/`pager`/`page-btn` sehingga `--role-audit` menggolongkannya UI, padahal
+  perbaikan ini **sengaja tidak digate ke admin** karena yang paling terdampak adalah akun
+  sekolah. Perlu dicatat sebagai pengecualian di aturan izin perubahan (§4-E).
+
+## F.5 Kriteria penerimaan
+
+1. Tab REKAP BELANJA tidak lagi punya scroll kiri-kanan. (selesai)
+2. Tidak ada lagi kalimat sisa pada label pager, baik terlihat maupun tersembunyi. (selesai)
+3. Label besar halaman berubah saat tabel digulir dan konsisten setelah tombol pager ditekan.
+   (selesai)
+4. Menekan tombol pager tidak membongkar tabel; perilaku pindah tab tidak berubah. (selesai)
+5. Nama berkas PDF tercatat saat Sinkron. (tertahan)
+6. Tabel berisi data berhenti mengaku belum pernah ada berkas. (tertahan)
+7. Zona beku utuh dan ketiga penjaga lulus di setiap commit. (selesai)

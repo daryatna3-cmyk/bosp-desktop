@@ -2,7 +2,21 @@
 
 Tanggal: 2026-09-11
 HEAD saat rencana ini dibuat: `a9e782c`
-Status: **belum ada satu baris kode pun yang diubah.** Seluruh isi berkas ini masih rencana.
+Status: **Langkah 0 dan 3–6 SUDAH dikerjakan** (commit `69550ac`, `d2972f2`, `f30a3e0`, `dcd4c36`,
+`5cc8eab`, `62c885c`). Langkah 1–2 masih tertahan, Langkah 7 diusulkan belum perlu, Langkah 8
+sedang ditutup.
+
+| Langkah | Status |
+|---|---|
+| 0 — persiapan & pengaman | **selesai** |
+| 1 — T6a kirim nama berkas | **tertahan** — menunggu kepastian aturan penamaan folder riwayat |
+| 2 — T6b pesan jujur | **tertahan** — mengikuti Langkah 1 |
+| 3 — T2 pangkas kolom SALDO | **selesai** (`69550ac`) |
+| 4 — T7 bersihkan teks bawaan | **selesai** (`d2972f2`) |
+| 5 — T5 label ikut gulir | **selesai** (`f30a3e0`, `dcd4c36`, `62c885c`) |
+| 6 — T3-A pager tanpa bangun ulang | **selesai** (`5cc8eab`) |
+| 7 — T3-B simpan hasil ukur | **diusulkan belum perlu** — lihat `STATUS-PEKERJAAN-BOSP.md` 9.3 |
+| 8 — verifikasi & dokumentasi | sedang ditutup |
 
 Sumber temuan: `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1.9, 1.10, dan 8).
 Rencana ini **bukan scope baru** — isinya cara mengerjakan temuan yang sudah tercatat di sana.

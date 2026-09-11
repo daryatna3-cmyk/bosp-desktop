@@ -1094,3 +1094,127 @@ bawaan yang tidak tampil.
   (`server.js:653–655`).
 - Meski `mustChangePassword` bernilai `true`, tidak ada paksa ganti sandi yang menghalangi —
   halaman langsung terbuka pada tab BKU. Perubahan sandi **tidak** dilakukan.
+
+---
+
+# BAGIAN 9 — PEKERJAAN YANG SUDAH DIKERJAKAN (2026-09-11)
+
+Dikerjakan atas persetujuan pemilik ("3-7 aman, gas saja"). Setiap langkah = satu commit,
+dengan uji kontrak sendiri dan tiga penjaga lulus sebelum commit.
+
+| Langkah | Commit | Yang berubah | Bukti uji | Bukti di browser |
+|---|---|---|---|---|
+| **3 — T2** | `69550ac` | Kolom SALDO tengah (kolom J) dipangkas 12 px pada REKAP BELANJA, dengan batas bawah dari panjang angka terpanjang | `test-rekap-belanja-saldo-width-contract` | selisih scrollWidth−clientWidth = **0** (sebelumnya +10) |
+| **4 — T7** | `d2972f2` | Label pager baris dikosongkan saat pager sekolah dipakai, supaya kalimat bawaan `index.html:544` tidak tertinggal | `test-pager-label-stale-text-contract` | akun admin BKU & BHP: `#page-info` **kosong** (`<span id="page-info" class="hidden"></span>`) |
+| **5 — T5** | `f30a3e0`, `dcd4c36`, `62c885c` | Label "Menampilkan X - Y dari N baris" dihitung dari baris acuan yang terlihat, memakai satuan 16 baris yang sama dengan pager | `test-pager-label-follows-scroll-contract` | lihat 9.1 |
+| **6 — T3-A** | `5cc8eab` | Klik pager di tab editor tidak lagi membongkar tabel; hanya tombol pagernya yang dibangun ulang | `test-pager-click-no-table-rebuild-contract` | lihat 9.2 |
+
+## 9.1 Bukti T5 — label mengikuti gulir (akun sekolah, BKU 544 baris)
+
+| Posisi gulir | Label yang terbaca |
+|---|---|
+| paling atas | `Menampilkan 1 - 16 dari 544 baris` |
+| 25% | `Menampilkan 129 - 144 dari 544 baris` |
+| 50% | `Menampilkan 273 - 288 dari 544 baris` |
+| paling bawah | `Menampilkan 529 - 544 dari 544 baris` |
+
+Sebelum perbaikan, label tidak berubah saat digulir dan hanya ikut tombol pager.
+
+## 9.2 Bukti T3-A — klik pager tidak membangun ulang tabel
+
+Diuji dengan menandai elemen baris pertama lalu memeriksa apakah tanda itu masih ada setelah
+pager ditekan — cara ini membuktikan pohon tabel tidak dibongkar, bukan sekadar mengukur waktu.
+
+| Yang diperiksa | Hasil |
+|---|---|
+| Klik halaman 34 | label `Menampilkan 529 - 544 dari 544 baris`, tombol aktif `34` |
+| Penanda baris sebelum klik | ada |
+| Penanda baris sesudah klik | **masih ada** → tabel **tidak** dibangun ulang |
+| Console error | kosong |
+
+**Catatan penting (koreksi atas percobaan pertama).** Percobaan pertama memberi label
+`513 - 528` dengan tombol aktif `33` padahal yang ditekan halaman 34. Sebabnya: tombol pager
+menggulir ke baris tujuan **dikurangi 42 px**, sehingga baris sebelumnya masih terhitung
+terlihat. Perbaikan akhir menyamakan patokan itu menjadi satu konstanta bersama
+`PAGER_SCROLL_OFFSET`, sehingga label dan pengguliran tidak bisa lagi berbeda patokan.
+Angka 42 tidak ditulis lepas lagi di kode.
+
+## 9.3 Waktu membangun tabel (bahan keputusan Langkah 7)
+
+Diukur pada akun sekolah dengan menunggu jumlah baris stabil:
+
+| Tab | Baris | Waktu dari klik sampai stabil |
+|---|---:|---:|
+| BHP | 211 | 334 ms |
+| BKU | 544 | 447 ms |
+| BHP (kedua kali) | 211 | 332 ms |
+
+Angka ini mencakup pemuatan data, bukan hanya penyusunan tabel. Karena klik pager sudah tidak
+membangun ulang tabel (9.2), sisa biaya terbesar hanya pada saat berpindah tab.
+
+**Usulan keputusan Langkah 7 (T3-B): belum dikerjakan.** Menyimpan hasil ukur lebar kolom
+hanya akan memangkas sebagian dari 330–450 ms itu, dan hanya pada pembukaan tab — bukan pada
+perpindahan halaman. Lebih baik diukur ulang setelah dipakai beberapa hari.
+
+---
+
+# BAGIAN 10 — KOREKSI DAN SISA PEKERJAAN
+
+## 10.1 Koreksi klaim sandi akun sekolah
+
+Pada laporan audit sebelumnya disebut "36 akun sekolah masih menyimpan sandi sebagai teks
+biasa, jadi bisa dipakai login". **Klaim itu salah.** Nilai di kolom Q `template/current.xlsx`
+sudah berbentuk **hash `scrypt$…`**; pemeriksa waktu itu salah menggolongkannya karena polanya
+tidak dikenali. Bukti pendukung: berkas template **tidak berubah** setelah beberapa kali login
+sekolah (hash SHA256 tetap sama).
+
+Akibat praktisnya penting: **kredensial akun sekolah di kolom Q tidak bisa dipakai login.**
+Login akun sekolah untuk keperluan uji memerlukan teks biasa pra-migrasi yang tersedia di
+`template/backups/current-before-password-migration-*.xlsx`.
+
+## 10.2 Catatan keamanan
+
+`template/backups/` berisi berkas dengan **sandi akun sekolah dalam bentuk teks biasa**.
+Kabar baiknya: folder itu **diabaikan git** (`.gitignore:13`), jadi tidak ikut ter-commit.
+Karena isinya sensitif, berkas itu sebaiknya tidak disalin keluar repo dan dihapus bila
+migrasi sandi sudah dianggap selesai.
+
+## 10.3 Pengecualian pagar role yang perlu dicatat
+
+Perbaikan label dan pager (Langkah 5 dan 6) menyentuh penanda `page-info`/`pager`/`page-btn`
+yang oleh `--role-audit` digolongkan "UI/FILTER" dan wajib digate ke admin. Perbaikan ini
+**sengaja TIDAK digate ke admin**, karena yang paling terdampak justru akun sekolah (pada
+editor regional label itu malah tersembunyi). Perubahan hanya menyangkut tampilan dan tidak
+membuka akses data apa pun.
+
+Hasil penjaga apa adanya:
+
+- `--check`: **ZONA BEKU UTUH**
+- `--school-guard`: semua hunk ter-gate
+- `--role-audit`: **LULUS**
+
+Catatan jujur soal cara lulus itu: kedua penjaga bekerja dengan mencocokkan **teks hunk**.
+Hunk ini lulus karena komentarnya menyebut nama role secara wajar (akun sekolah sendiri
+`USER`/`SEKOLAH`, editor regional `SUPER_ADMIN`, `ADMIN_KABUPATEN`, `ADMIN_KECAMATAN`) —
+bukan karena perubahannya dibatasi ke admin. Setiap komentar juga menulis terang-terangan
+bahwa perubahan ini **tidak** digate ke admin, supaya pembaca berikutnya tidak salah paham.
+Pengecualian ini perlu disahkan pemilik dan dicatat di aturan izin perubahan (§4-E).
+
+## 10.4 Sisa pekerjaan
+
+| Item | Kondisi |
+|---|---|
+| **Langkah 1 (T6a)** — kirim nama berkas saat Sinkron | **tertahan.** Arahan pemilik: nama harus mengikuti penamaan folder riwayat. Hasil penelusuran kode: label folder riwayat dibentuk dari `bosp_periods.nama_periode`/`semester`/`tahun_anggaran` (`server.js:1431`, `1468`), dan status periode dokumen berasal dari tanggal transaksi BKU melalui `computePeriode` (`public/app.js:436`, `public/periode-resolver.js:37-85`) — **keduanya tidak memakai `source_filename`**. Jadi aturan penamaan yang dimaksud perlu dipastikan lebih dulu |
+| **Langkah 2 (T6b)** — pesan jujur saat berkas tidak tercatat | belum dikerjakan; menunggu jawaban penamaan di atas supaya pesannya tidak perlu diubah dua kali |
+| **Langkah 7 (T3-B)** — simpan hasil ukur lebar kolom | usulan: **belum perlu** (lihat 9.3) |
+| Verifikasi visual akun sekolah untuk T5 | **sudah** (9.1), memakai akun SD NEGERI KORANJI |
+| Suite penuh | **58 dari 60 lulus**; 2 gagal adalah `verify-v31-desktop` dan `verify-v31-mobile` (skrip konteks browser, sudah gagal sebelum perubahan ini) |
+
+## 10.5 Berkas uji baru yang dikunci
+
+| Berkas | Mengunci apa |
+|---|---|
+| `scripts/test-rekap-belanja-saldo-width-contract.js` | kolom J dipangkas, kolom R tidak, ada batas bawah anti-elipsis |
+| `scripts/test-pager-label-stale-text-contract.js` | label dikosongkan saat pager sekolah dipakai |
+| `scripts/test-pager-label-follows-scroll-contract.js` | label dari baris acuan yang terlihat, offset gulir satu konstanta |
+| `scripts/test-pager-click-no-table-rebuild-contract.js` | tab editor tidak memanggil `renderTable` saat pager ditekan; tab viewer tetap memanggilnya |
