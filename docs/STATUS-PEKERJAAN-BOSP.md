@@ -1305,17 +1305,51 @@ bekerja, bukan sekadar semua teks diganti. Console error: kosong di semua langka
 
 Dikunci oleh `scripts/test-sync-sourcefilename-contract.js` (PASS).
 
-## 11.6 Yang BELUM dibuktikan dan butuh izin pemilik
+## 11.6 Sisi server SUDAH TERBUKTI di data produksi
 
-**Satu kali Sinkron nyata dari akun sekolah.** Semua potongan rantai di 11.3 sudah terbukti
-ada di kode dan sudah teruji sebagai kontrak, tetapi pembuktian **tulis ke basis data** baru
-bisa dilakukan dengan menjalankan Sinkron sungguhan — dan itu menulis ke tabel dataset
-produksi. Karena bukan tindakan yang bisa dibatalkan sendiri, langkah itu **tidak dilakukan**
-tanpa izin pemilik.
+Diperiksa langsung ke basis data pada 2026-09-12 untuk SD NEGERI KORANJI:
 
-Alternatif yang lebih kecil risikonya bila diizinkan: menjalankan Sinkron sekali di luar jam
-pakai, lalu memeriksa kolom `source_filename` pada dataset sekolah itu, dan menyiapkan cara
-mengembalikannya bila hasilnya tidak sesuai.
+| Dataset | `source_filename` |
+|---|---|
+| ARKAS | **`RKAS SDN KORANJI.pdf`** — terisi |
+| BKU | kosong |
+| BHP | kosong |
+
+Dataset ARKAS terisi karena jalurnya berbeda: ARKAS masuk lewat **unggah berkas**, sehingga
+server sendiri yang menyimpan namanya (`server.js:2270`, memakai `req.file.originalname`), dan
+penyimpanannya melewati `replaceTransactionDataset` yang **sama persis** dengan jalur BKU/BHP.
+Jadi kemampuan server menyimpan nama berkas sudah terbukti di produksi. **Satu-satunya mata
+rantai yang putus memang isi kiriman dari aplikasi** — tepat bagian yang diperbaiki Langkah 1
+dan dikunci `test-sync-sourcefilename-contract`.
+
+Fakta pendukung dari kode: `sourceHash` **ikut menghitung daftar berkas** (`server.js:267`),
+sehingga Sinkron yang membawa nama berkas menghasilkan hash berbeda dan tidak akan dilewati
+sebagai "data tidak berubah".
+
+## 11.7 Uji tulis runtime TIDAK dijalankan, dan ini alasannya
+
+Rencananya menjalankan satu kali Sinkron nyata dari akun sekolah. Setelah diperiksa, cara itu
+**tidak bisa membuktikan apa pun tanpa merusak data**, karena:
+
+1. Pada sesi sekolah yang baru dibuka, `state.files.bku` dan `state.files.bhp` bernilai kosong
+   — justru itu akibat cacatnya. Jadi Sinkron biasa akan mengirim daftar berkas **kosong** dan
+   menyimpan kosong lagi: hasilnya kegagalan palsu.
+2. Satu-satunya cara menaruh nama berkas ke memori aplikasi adalah **mengunggah PDF**. `state`
+   tidak bisa disentuh dari konsol browser — `public/app.js` tidak menyediakan hook-nya.
+3. Unggah lalu Sinkron akan **mengganti** baris data tab itu, bukan menyimpan versi baru:
+   penyimpanannya lewat RPC `replace_transaction_dataset` (`lib/supabase.js:263`). Artinya 544
+   baris BKU SD NEGERI KORANJI akan tergantikan isi PDF uji, dan aplikasi tidak menyediakan
+   jalur pemulihan.
+
+Karena itu langkah tersebut **dihentikan sebelum dijalankan** — bukan karena tidak diizinkan,
+melainkan karena ternyata risikonya berbeda dari yang diperkirakan saat izin diminta: yang
+dipertaruhkan data produksi sekolah, bukan sekadar satu baris keterangan.
+
+**Cara aman bila pemilik tetap ingin bukti runtime:** kirim ulang data sekolah itu sendiri
+(baris dan metadata yang sudah ada, dibaca dari basis data) sambil menambahkan nama berkas uji,
+periksa kolomnya, lalu kirim ulang tanpa nama berkas untuk kembali ke keadaan semula —
+`sourceHash` akan kembali ke nilai asalnya sehingga pemulihannya bisa dibuktikan. Cara ini
+tidak mengubah isi data dan tidak perlu mengunggah PDF.
 
 ## 11.7 Catatan operasional
 
