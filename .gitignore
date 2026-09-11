@@ -49,3 +49,8 @@ supabase/seed-*.sql
 /shots/
 /pip-*/
 /node-compile-cache/
+
+# Berkas sementara hasil pengukuran otomatis (jangan pernah masuk repo)
+bosp-probe-*.txt
+_probe-*.js
+

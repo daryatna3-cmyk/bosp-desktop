@@ -310,7 +310,12 @@ tanpa itu perbaikannya cuma menebak.
 
 # D. TERHALANG (1)
 
-## D1. Berkas PDF asli yang diunggah tidak tersimpan permanen
+## D1. ~~Berkas PDF asli tidak tersimpan permanen~~ — **DIBUANG 2026-09-12**
+
+> **Tidak perlu dikerjakan.** Pemilik memutuskan scope ini dibuang: beliau tidak membutuhkan berkas
+> PDF aslinya. Isi di bawah disimpan hanya sebagai catatan kenapa dahulu terhalang.
+
+### Catatan riwayat (sudah tidak berlaku)
 
 **Apa yang Bapak minta.** Kartu PDF di tab UNDUH harus mengeluarkan **berkas PDF asli yang
 diunggah akun sekolah**, bukan hasil cetak ulang.
@@ -564,3 +569,238 @@ Selain itu, supaya scope asli tidak bercampur dengan perbaikan kecil:
   scope asli, lewati saat memvalidasi scope lama.**
 - `docs/STATUS-PEKERJAAN-BOSP.md` Bagian 8–11 ditandai **TAMBAHAN**; Bagian 1–7 adalah latar audit.
 - **Dokumen ini** adalah tempat validasi scope lama. Tidak perlu membuka yang lain.
+
+---
+
+# G. KEPUTUSAN BAPAK 2026-09-12 + HASIL AUDIT
+
+## G.1 Ringkasan keputusan
+
+| Butir | Keputusan Bapak | Tindak lanjut |
+|---|---|---|
+| **E1** | *"Yang sekarang ini sudah sesuai dengan tujuan gua"* | Item **ditutup** — perilakunya sudah benar (lihat G.2) |
+| **E2** | Sahkan, **kecuali** perubahan yang menyentuh zona beku harus Bapak yang minta | Disahkan + **aturan baru dicatat** (lihat G.1.1) |
+| **E3** | Tunda; khusus akun sekolah tunda dulu | Ditunda, tidak ada kode diubah |
+| **E4** | Batal untuk akun sekolah; untuk admin tunda sampai data 56 sekolah masuk | Dibatalkan untuk sekolah; ditunda untuk admin |
+| **E5** | Terbuka permanen untuk Admin Kecamatan Purwadadi + Super Admin; admin lain terbuka kalau akunnya PRO. **Plus scope baru: akun sekolah unggah 2 berkas (BKU+BHP) sekaligus** | Aturan hak akses dicatat; scope baru direncanakan (lihat G.5) |
+| **C1** | Kerjakan setelah E1 beres dan ada hasil audit E5 | Syaratnya **sudah terpenuhi** — E1 ditutup, audit E5 ada di G.3 |
+| **C3** | Kerjakan perbaikan konteks riwayat | **Ditahan sebentar** — hasil pemisahan bug ada di G.6, mohon satu konfirmasi |
+| **C6** | Audit dulu | Audit selesai (lihat G.4) — **premisnya terbantah** |
+| **D1** | **Buang scope PDF/penyimpanan berkas permanen** | Dibuang beserta alasannya (lihat G.7) |
+
+### G.1.1 Aturan baru yang mengikat
+
+> **Perubahan yang menyentuh ZONA BEKU hanya boleh dilakukan kalau Bapak memintanya sendiri.**
+> Gua tidak akan mengubahnya atas inisiatif sendiri, walau menurut gua perlu. Kalau gua menemukan
+> sesuatu di zona beku, gua laporkan dulu — tidak langsung kerjakan.
+
+Zona beku yang dimaksud: definisi kolom, cara tabel digambar, seluruh jalur unduhan/ekspor, dan
+berkas-berkas yang dijaga penjaga zona beku.
+
+---
+
+## G.2 Hasil audit E1 — ternyata BUKAN cacat, dan Bapak benar
+
+**Kesimpulan: perilaku sekarang sudah benar. Tidak ada yang perlu diubah.**
+
+Dugaan lama (yang gua tulis sebelumnya) adalah: tab baru "mewarisi" angka halaman dari tab
+sebelumnya, sehingga muncul "2 dari 6" yang menyesatkan. **Dugaan itu salah**, dan ini buktinya:
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Angka "N dari M" dihitung dari apa? | dari **pilihan sekolah yang memang sedang aktif** (`public/app.js:2345–2346`: `regionalSelectedNpsn`), lalu ditulis di `:2349` |
+| Pilihan sekolah itu milik satu tab atau bersama? | **satu konteks bersama** — disetel saat memilih sekolah (`public/app.js:2245`) dan hanya direset saat login (`:900`) |
+| Apakah saat pindah tab angkanya dihitung ulang? | ya, dihitung dari pilihan sekolah yang aktif. Jadi kalau di tab BKU Bapak memilih sekolah ke-2, di tab PAJAK angkanya **juga 2** — dan itu **benar**, karena sekolah yang aktif memang sekolah ke-2 |
+
+**Jadi "2 dari 6" bukan angka warisan yang salah — itu angka yang jujur** dari satu konteks
+sekolah yang sengaja dipakai bersama antar tab. Ini persis yang Bapak minta sejak awal: *"pilihan
+sekolah dibiarkan mengikuti saat pindah tab"*.
+
+Satu temuan teknis sebagai catatan: ada baris yang **mengatur ulang** indeks sekolah saat pindah
+tab (`public/app.js:1429`), tetapi baris itu **tidak berpengaruh** — indeks tersebut tidak pernah
+dibaca untuk menyusun angka yang tampil. Jadi tampilannya benar, hanya ada satu baris kode yang
+sia-sia. Tidak gua utak-atik karena tidak mengganggu apa pun.
+
+---
+
+## G.3 Hasil audit E5 — unggah banyak berkas
+
+### G.3.1 Cara akun sekolah mengunggah sekarang
+
+| Hal | Keadaannya |
+|---|---|
+| Jalur | `POST /api/upload` (`server.js:2215`) dan `POST /api/upload-arkas` (`server.js:2244`) |
+| Jumlah berkas sekali unggah | **1 berkas** — tombol berkasnya memang satu (`public/index.html:518`) |
+| Jenis tabel ditentukan dari mana? | **dari isi berkas PDF-nya**, bukan dari nama berkas dan bukan dari tab yang dibuka (`lib/parser.js:116–122` dan `:573–583`) |
+| Bagaimana hasilnya masuk ke tab yang benar? | `state.bku` dan `state.bhp` diisi terpisah beserta nama berkasnya masing-masing (`public/app.js:1764–1767`), lalu tab yang dibuka diarahkan ke BKU bila berkas berisi data BKU (`:1777`) |
+
+**Artinya: satu berkas PDF yang berisi BKU sekaligus BHP sudah mengisi kedua tab dengan benar.**
+Kebutuhannya muncul hanya kalau Bapak punya **dua berkas terpisah**.
+
+### G.3.2 Temuan penting: mengunggah dua berkas terpisah membuat NAMA berkas pertama hilang
+
+Ini yang menjawab kenapa permintaan Bapak masuk akal. Saat mengunggah dua berkas satu per satu:
+
+1. Unggah berkas **BKU** → `state.bku` terisi, nama berkas BKU tercatat.
+2. Unggah berkas **BHP** → `state.bhp` terisi, nama berkas BHP tercatat. Tetapi karena berkas BHP
+   tidak memuat baris BKU, aplikasi **menghapus nama berkas BKU** (`public/app.js:1765`:
+   `else state.files.bku = null;`).
+
+**Yang perlu ditegaskan supaya tidak salah paham:** yang hilang **hanya nama berkasnya** — baris
+datanya **tidak hilang** (`state.bku` tidak dikosongkan, hanya `state.files.bku`). Jadi kondisi
+akhirnya: kedua tab berisi data, tetapi tab BKU mengaku berkasnya belum tercatat.
+
+**Akibat lanjutannya nyata:** kalau setelah itu Bapak menekan Sinkron, yang tersimpan ke basis data
+hanya nama berkas BHP. Asal-usul berkas BKU hilang dari catatan.
+
+**Inilah yang diselesaikan oleh scope baru di G.5.**
+
+### G.3.3 Cara jalur banyak-berkas yang sudah ada (acuan desain)
+
+| Hal | Keadaannya |
+|---|---|
+| Jalur | `POST /api/admin/region/upload-multi` (`server.js:2062`), menerima sampai **50 berkas** sekaligus (`server.js:2002–2005`) |
+| Bagaimana sekolah dikenali untuk tiap berkas? | **dari isi PDF-nya** — NPSN dan nama sekolah di dalam berkas dicocokkan ke daftar sekolah yang jadi kewenangan admin |
+| Bagaimana jenis tabel dikenali? | **dari isi hasil pembacaan PDF-nya**, dibagi ke BKU dan BHP |
+| Apakah ada aturan penamaan berkas? | **tidak ada** — nama berkas hanya dijadikan label. Ini disengaja, agar tidak menebak dari nama |
+| Pengelompokan | per sekolah + tahun + semester (`lib/regional-upload-contract.js:92–96`) |
+
+**Bagian yang bisa dipakai ulang untuk akun sekolah:** pembacaan PDF, pengelompokan per jenis, dan
+pola penanganan di sisi tampilan (`public/app.js:1657–1699`) — semuanya sudah ada.
+
+**Bagian yang perlu dibuat:** akun sekolah butuh jalur penerima **banyak berkas** (sekarang hanya
+satu), dan tombol berkasnya perlu bisa memilih lebih dari satu.
+
+### G.3.4 Temuan hak akses: tampilannya sudah menawarkan, servernya masih menolak
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Syarat di server | role **persis `ADMIN_KECAMATAN`** (`server.js:963`) **dan** wajib punya kecamatan (`server.js:964`). Selain itu **HTTP 403** |
+| Dipakai di | 4 jalur: `upload-correction`, `upload-multi`, `forward`, `sync-multi` |
+| Apa yang terjadi pada Super Admin | **ditolak di DUA baris** — bukan hanya gagal di syarat role, tapi juga gagal di syarat kecamatan karena Super Admin tidak punya kecamatan |
+| Apa yang ditampilkan aplikasi | **tombol banyak berkas justru SUDAH muncul** untuk Super Admin dan untuk kecamatan Purwadadi (`public/app.js:1496–1501`) |
+
+**Jadi ada ketidakcocokan:** untuk Super Admin, aplikasi menampilkan tombolnya tetapi server
+menolaknya. Ini perlu dibereskan supaya keduanya sejalan dengan keputusan Bapak.
+
+**Soal akun PRO:** konsep PRO **sudah ada** di kode (`FREE`/`PRO`, dipakai untuk kuota unggah/unduh
+seumur hidup), **tetapi belum dipakai untuk menentukan siapa yang boleh mengunggah banyak berkas**.
+Jadi rencana "admin lain terbuka kalau akunnya PRO" **perlu dibuat** penghubungnya.
+
+---
+
+## G.4 Hasil audit C6 — premisnya terbantah
+
+**Kesimpulan: tab PAJAK BUKAN yang paling lambat di sisi server. Yang paling lambat justru BKU dan
+BHP.** Angka lama "PAJAK 718–3.124 ms" tidak terulang dalam pengukuran ini.
+
+Diukur pada aplikasi yang berjalan, memakai sesi akun sekolah, 5 kali berturut-turut per sheet:
+
+| Sheet | Besar jawaban | Pengambilan ke-1 (dingin) | Rata-rata ke-2..5 (hangat) |
+|---|---:|---:|---:|
+| **PAJAK** | 2.169.773 byte | **212,8 ms** | **188,6 ms** |
+| **BKU** | 11.926 byte | 637,2 ms | **665,5 ms** |
+| **BHP** | 65.227 byte | 628,1 ms | **673,3 ms** |
+| **RO** | 204.086 byte | 378,6 ms | 402,9 ms |
+| **REKAP BELANJA** | 5.629 byte | 128,9 ms | 135,2 ms |
+
+**Yang paling mencolok:** BKU dan BHP **~3,5× lebih lambat** dari PAJAK, padahal jawabannya
+**jauh lebih kecil** (11,9 KB vs 2,17 MB). Jadi lambatnya bukan karena besar jawaban.
+
+**Kenapa bisa begitu — dari mengukur tahapnya langsung:**
+
+| Tahap | Waktu | Catatan |
+|---|---:|---|
+| Membuka berkas template (8,84 MB) | **57,7 ms** | dibaca dan dibuka ulang **setiap permintaan**, tidak disimpan |
+| Membaca + menafsir isi sheet PAJAK | 161,5 ms | XML-nya 1.169 KB, 1.503 baris |
+| Membaca + menafsir isi sheet BKU | **495,3 ms** | XML-nya 8.629 KB, **31.413 baris** |
+| Membaca + menafsir isi sheet BHP | **446,9 ms** | XML-nya 9.049 KB, **26.631 baris** |
+| Menyusun jawaban PAJAK (2,17 MB) | 14,8 ms | paling besar di antara semua |
+
+**Penyebab sebenarnya:** berkas template memuat **jauh lebih banyak baris** di sheet BKU/BHP
+(31.413 dan 26.631 baris) daripada PAJAK (1.503 baris), dan **seluruh baris itu tetap dibaca walau
+yang dikirim hanya sedikit**. Jadi biayanya ditentukan oleh **isi berkas template**, bukan oleh
+banyaknya baris yang ditampilkan.
+
+**Kenapa dingin dan hangat sama saja:** penyimpanan sementara Tahap A **tidak mencakup pembacaan
+sheet** pada jalur ini. Yang disimpan hanya daftar sekolah dan hasil hitungan engine. Jadi
+pembacaan template selalu dikerjakan ulang.
+
+**Catatan jujur:** pengukuran ini memakai server yang baru dijalankan ulang dan akun sekolah. Kalau
+Bapak merasa PAJAK lambat **di layar**, penyebabnya kemungkinan besar di sisi tampilan browser —
+jawaban PAJAK berukuran 2,17 MB, paling besar di antara semua sheet, dan itu harus diurai dulu oleh
+browser sebelum tampil. Itu belum gua ukur, jadi belum bisa gua pastikan.
+
+**Tersangka yang perlu ditangani, urut pengaruhnya:**
+
+1. Pembacaan + penafsiran seluruh isi sheet, walau yang dikirim hanya sedikit (`lib/xlsx-ops.js:158`
+   dan `:171–214`).
+2. Berkas template (8,84 MB) dibaca dan dibuka ulang setiap permintaan, tanpa penyimpanan sementara
+   (`lib/xlsx-ops.js:31–34`, dipanggil `server.js:2755`).
+3. Jawaban PAJAK 2,17 MB — perlu diukur di sisi browser sebelum disimpulkan.
+
+---
+
+## G.5 SCOPE BARU — akun sekolah mengunggah 2 berkas sekaligus
+
+**Permintaan Bapak:** akun sekolah bisa mengunggah 2 berkas (BKU dan BHP) sekaligus, dengan
+pemetaan/render yang tepat ke tab masing-masing.
+
+**Masalah yang diselesaikan:** hilangnya nama berkas pertama saat dua berkas diunggah berurutan
+(lihat G.3.2) — yang berlanjut ke catatan asal-usul data saat Sinkron.
+
+**Rancangannya (ringkas):**
+
+| Bagian | Yang dikerjakan |
+|---|---|
+| Sisi server | Menambah jalur penerima **banyak berkas** untuk akun sekolah (sekarang hanya satu), memakai ulang pembacaan PDF dan pengelompokan yang sudah ada |
+| Sisi aplikasi | Tombol berkas akun sekolah bisa memilih lebih dari satu berkas; hasilnya diletakkan ke tab masing-masing tanpa menghapus nama berkas tab lain |
+| Aturan yang dijaga | Jenis tabel tetap ditentukan **dari isi berkas** (bukan nama berkas, bukan tab) — mengikuti cara yang sudah dipakai, supaya tidak menebak |
+| Batas | Tetap diverifikasi bahwa berkas memang milik sekolah yang sedang login (aturan yang sudah ada) |
+
+**Status:** rencana. Belum ada kode yang diubah. Dikerjakan setelah Bapak menyetujui rancangan ini.
+
+---
+
+## G.6 C3 — dua bug yang tercampur, dipisahkan
+
+Bapak benar: dokumen mencampur dua hal berbeda menjadi satu nama "konteks riwayat". Ini pemisahan
+yang benar:
+
+| | **Bug 1 — yang Bapak alami** | **Bug 2 — yang tercatat di dokumen** |
+|---|---|---|
+| **Gejalanya** | saat memilih data di folder riwayat pada tab BKU/BHP, **sebagian kolom kosong**; setelah refresh semua data normal kembali | setelah halaman dimuat ulang, aplikasi **kembali ke data terkini** sehingga pilihan periode dari folder riwayat hilang |
+| **Kapan terjadi** | saat memilih data riwayat | saat refresh |
+| **Status kenyataannya** | **SUDAH HILANG** — Bapak sudah pastikan kembali normal | **masih berlaku**, dan kali ini ada bukti kodenya |
+| **Bukti** | pengamatan Bapak langsung | `historyGroupId` dan `historyGroupPayload` (`public/app.js:44–45`) **tidak ikut disimpan** oleh fungsi penyimpanan (`:473–494`), jadi tidak mungkin bertahan setelah refresh |
+| **Sifatnya** | cacat — perlu diperbaiki | **bukan cacat**, tapi perilaku: konteks sengaja tidak disimpan |
+
+**Kesimpulan pemisahan:** Bug 1 **tidak perlu dikerjakan lagi** (sudah beres). Bug 2 bukan cacat,
+melainkan perilaku yang bisa diubah kalau Bapak mau.
+
+**Yang gua butuh satu konfirmasi:** apakah Bapak memang mau konteks riwayat **bertahan setelah
+refresh**? Kalau ya, gua kerjakan (kecil: menyertakan dua nilai itu ke isi simpanan lalu
+memulihkannya saat aplikasi mulai). Kalau tidak, item ini gua tutup dan tidak diusulkan lagi.
+
+**Catatan pertimbangan:** kalau konteks riwayat dipertahankan, setelah refresh Bapak akan **tetap
+berada di data riwayat** — bukan kembali ke data terkini. Bagi sebagian orang itu justru
+membingungkan saat hendak bekerja dengan data terbaru. Karena itu gua tanya dulu, bukan langsung
+kerjakan.
+
+---
+
+## G.7 D1 dibuang
+
+**Keputusan Bapak:** buang scope penyimpanan berkas PDF permanen. Bapak **tidak membutuhkan berkas
+PDF aslinya** — usulan itu muncul dari gua, dan ketika disahkan malah membuat pekerjaan berputar
+tidak perlu.
+
+**Yang gua lakukan:**
+
+- Permintaan "unduhan PDF harus mengeluarkan berkas asli sekolah" **dicabut** sebagai kebutuhan.
+- Item D1 **dihapus** dari daftar scope. Yang tetap berlaku: **hanya nama berkas dan sidik jarinya**
+  yang disimpan, dan itu sudah cukup.
+- Gua tidak akan mengusulkan penyimpanan berkas PDF lagi.
+
+**Catatan supaya tidak terulang:** ke depan gua tidak akan mengajukan scope yang menambah kebutuhan
+baru tanpa dasar permintaan Bapak.

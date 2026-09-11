@@ -549,7 +549,7 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 
 | # | Asal | Apa yang terhalang | Penyebab pasti | Kondisi sekarang |
 |---|---|---|---|---|
-| 72 | PDF-ORI | PDF asli yang diunggah tidak tersimpan permanen | Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` di server.js hanya di memori | masih terhalang |
+| 72 | PDF-ORI — **DICABUT 2026-09-12, pemilik tidak butuh berkas PDF aslinya** | PDF asli yang diunggah tidak tersimpan permanen | Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` di server.js hanya di memori | masih terhalang |
 | 73 | TPL-PAJAK | Template PAJAK dari user | `fullExport()` mewajibkan sheet BKU ada | **sudah selesai lewat jalur lain** — lihat K5 |
 | 74 | PV-SA | Fitur batch multi-file untuk Super Admin | `requireRegionalUpload` menolak peran di luar `ADMIN_KECAMATAN` (HTTP 403) | masih terhalang |
 
