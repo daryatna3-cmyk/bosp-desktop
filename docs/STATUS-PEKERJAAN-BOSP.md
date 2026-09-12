@@ -528,7 +528,7 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 | 58 | PERF-D | Performa Tahap D (pager Bug B) | Fase 3–5 selesai seluruhnya | Statusnya sendiri bertentangan antar dokumen — lihat K1 | ✓ pager tampil di semua tab |
 | 59 | BUG-B-CAK | Cakupan pager sekolah | Semua tab data kecuali REKAP SEMESTER, REKAP BELANJA, UNDUH | Tab **RKAS belum** dilayani, karena endpoint data regional per sekolah belum menyediakan RKAS | ✓ pager RKAS ada tapi masih 1/2/21 internal |
 
-## 2.4 PENDING (12)
+## 2.4 PENDING (13)
 
 | # | Asal | Apa yang belum dikerjakan | Kenapa belum | Butuh keputusan? |
 |---|---|---|---|---|
@@ -543,7 +543,8 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 | 69 | D.6 | Verifikasi visual browser Bagian D | Belum dijalankan | tidak |
 | 70 | E.5 | Verifikasi visual tabel BKU/BHP dan label RKAS | **Sudah terverifikasi di audit web ini** (1.2, 1.4, 1.5) — tinggal ditutup | tidak |
 | 71 | TOOLS-CLEAN | Bersih-bersih `docs/tests/tools/` | ±15 script sekali pakai masih menumpuk | tidak |
-| 80 | SINKRON-ULANG | **Status "perbaikan" saat sekolah sinkron ulang** — status tidak boleh balik ke `SYNCED`, supaya kabupaten tidak perlu menunggu kecamatan meneruskan lagi | Baru ditemukan 2026-09-12: konsep ini belum pernah tercatat dan belum dikerjakan; alur sekarang masih mengembalikan status ke `SYNCED` (`phase3a-period-dataset.sql:140-141`) | **ya** — pilihan bentuknya di SCOPE-GABUNGAN-BOSP.md Bagian H.3 |
+| 80 | SINKRON-ULANG | **Status "perbaikan" saat sekolah sinkron ulang** — status tidak boleh balik ke `SYNCED`, supaya kabupaten tidak perlu menunggu kecamatan meneruskan lagi | Baru ditemukan 2026-09-12: konsep ini belum pernah tercatat dan belum dikerjakan. **Koreksi:** penurunan hanya terjadi pada baris `FORWARDED`; baris `VERIFIED`/`LOCKED` justru **ditolak** (`DATASET_IMMUTABLE`, `phase3b-rpc-fix.sql:36`) | **ya** — pilihan bentuknya di SCOPE-GABUNGAN-BOSP.md Bagian H.3 |
+| 81 | VALIDATE-ARKAS-400 | **Validasi ARKAS gagal total** (`Supabase REST 400`) pada kabupaten dengan banyak sekolah | `validateArkasDatasets` (`lib/supabase.js:372`) menyusun `school_id=in.(...)` dalam satu URL tanpa batching 100 seperti kerabatnya; dengan 1.000 sekolah URL jadi 37.152 karakter dan ditolak (terbukti: 300 sekolah → 200, 1.000 sekolah → 400). `forwardArkasDatasets` (`:362`) dan `forwardRegionalTransactionDatasets` (`:432`) sama | tidak perlu keputusan — **tetapi butuh izin**, karena `lib/supabase.js` berkas zona beku. Rincian di SCOPE-GABUNGAN-BOSP.md Bagian I.1 |
 
 ## 2.5 BLOCKED (3)
 

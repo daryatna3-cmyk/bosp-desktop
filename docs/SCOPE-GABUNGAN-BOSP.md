@@ -3521,9 +3521,27 @@ supabase/phase3a-period-dataset.sql:140-141
     status = 'SYNCED', ...
 ```
 
-Jadi sekarang: **sekolah sinkron ulang -> status balik ke `SYNCED`** -> menurut `historyStatusScope()`
-(`server.js:1437`) **kabupaten kehilangan akses** sampai kecamatan menekan Sinkron lagi. Persis alur
-yang pemilik minta dihilangkan.
+**KOREKSI 2026-09-12 — dari pengujian pemilik langsung di aplikasi.** Ternyata tidak sesederhana itu:
+ada **penjaga di dalam RPC Postgres** yang menolak sinkron ulang untuk baris yang sudah tinggi. Jadi
+akibat sinkron ulang **bergantung status barisnya**:
+
+| Status baris sekarang | Akibat sinkron ulang | Terasa oleh kabupaten? |
+|---|---|---|
+| `DRAFT` | naik ke `SYNCED` | belum terlihat kabupaten (memang belum seharusnya) |
+| `SYNCED` | tetap `SYNCED` | tidak ada perubahan |
+| **`FORWARDED`** | **turun ke `SYNCED`** | **YA — kabupaten kehilangan akses sampai kecamatan meneruskan lagi.** *Inilah yang pemilik minta dihilangkan* |
+| `VERIFIED` / `LOCKED` | **DITOLAK** — `raise exception 'DATASET_IMMUTABLE'` | bukan kehilangan akses, melainkan **sekolah tidak bisa memperbaiki sama sekali** |
+
+Bukti penjaganya: `supabase/phase3b-rpc-fix.sql:36` —
+`if v_existing_status in ('VERIFIED', 'LOCKED') then raise exception 'DATASET_IMMUTABLE'; end if;`
+(dan `supabase/phase3a-period-dataset.sql:127`), terbukti berjalan di server pemilik lewat pesan
+`{"code":"P0001","message":"DATASET_IMMUTABLE"}` dari `[sync-payload]`.
+
+Jadi ada **dua** hal yang perlu dibereskan, bukan satu:
+
+1. baris **`FORWARDED`** yang diperbaiki **tidak boleh turun** ke `SYNCED` (inti H.1), dan
+2. baris **`VERIFIED`/`LOCKED`** seharusnya bisa **diperbaiki** lewat jalur perbaikan — sedangkan
+   sekarang ditolak mentah dan muncul ke sekolah sebagai galat teknis HTTP 500 (lihat H.4 butir 3).
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -3547,20 +3565,32 @@ Tujuannya sama (data & berkas tetap terlihat kabupaten, tanpa menunggu kecamatan
 Gua sarankan **(b)**, dengan alasan utama: pada pilihan (a) kegagalan yang bisa terjadi adalah
 **akses hilang senyap** — persis jenis kegagalan yang sedang kita hindari.
 
-## H.4 Dua temuan sampingan di jalur yang sama
+## H.4 Tiga catatan di jalur yang sama
 
-Keduanya ditemukan saat menelusuri alur ini dan **belum pernah tercatat**:
+Butir 1 **koreksi atas kekeliruan gua sendiri**; butir 2 dan 3 ditemukan saat menelusuri alur ini dan
+**belum pernah tercatat**:
 
-1. **Tidak ada penjaga `LOCKED` di `/api/sync-payload`.** Pencarian di `server.js:2490-2560` tidak
-   menemukan pemeriksaan status `LOCKED`, sedangkan penjaga "tidak boleh diubah" untuk `LOCKED` hanya
-   ada di jalur **hapus** (`server.js:1615`, kode `DATASET_IMMUTABLE`). Artinya periode yang sudah
-   `LOCKED` **kemungkinan masih bisa ditimpa** oleh sinkron ulang sekolah, dan statusnya ikut turun.
-   Ini menyangkut keutuhan data → **wajib diverifikasi dengan uji langsung**, bukan cukup dari bacaan.
+1. ~~Tidak ada penjaga `LOCKED` di `/api/sync-payload`.~~ **SALAH — dikoreksi 2026-09-12.**
+   Penjaganya **ADA** dan **berjalan**. Letaknya **di dalam RPC Postgres**, bukan di JavaScript:
+   `supabase/phase3b-rpc-fix.sql:36` dan `supabase/phase3a-period-dataset.sql:127`. Sebab gua keliru:
+   gua hanya menelusuri kode JS (`server.js`, `lib/`) dan **tidak membaca SQL-nya** — padahal
+   penegakan aturan ini memang sengaja diletakkan di lapisan basis data. Pemilik membuktikannya dengan
+   menjalankan aplikasi: `{"code":"P0001","message":"DATASET_IMMUTABLE"}` dari `[sync-payload]`.
+   **Pelajaran untuk pemeriksaan berikutnya: penegakan aturan bisa ada di SQL, bukan hanya di JS.**
+   Yang tersisa sebagai cacat bukan penjaganya, melainkan **pesan galatnya** — lihat butir 3.
 
 2. **Status grup diambil dari yang tertinggi.** `server.js:1498` (`HISTORY_STATUS_RANK`) membuat
    status sebuah grup = status **tertinggi** di antara barisnya. Jadi bila satu baris turun ke
    `SYNCED` sementara baris lain di grup itu tetap tinggi, **penurunannya tersamarkan** di layar. Ini
    menjelaskan kenapa alur di H.2 sulit terlihat dari tampilan.
+
+3. **Galat `DATASET_IMMUTABLE` sampai ke sekolah sebagai HTTP 500 teknis.** `/api/sync-payload`
+   meneruskan pesan mentah dari Supabase (`server.js:2552`: `res.status(e.status || 500)`), sehingga
+   yang dilihat sekolah adalah teks seperti
+   `Supabase REST 400: {"code":"P0001","details":null,"hint":null,"message":"DATASET_IMMUTABLE"}`.
+   Padahal keadaannya **wajar** ("periode ini sudah dikunci, tidak bisa diubah") — pesannya tidak bisa
+   dibaca pengguna, dan status HTTP-nya juga keliru: seharusnya bukan **500** (galat server), melainkan
+   **409/423** (konflik / terkunci).
 
 ## H.5 Kriteria penerimaan
 
@@ -3571,6 +3601,74 @@ Keduanya ditemukan saat menelusuri alur ini dan **belum pernah tercatat**:
 3. Perbaikan itu **terlihat** sebagai perbaikan (ada penandanya), bukan tampak seperti data baru biasa.
 4. Tingkat terakhir yang pernah dicapai **tidak hilang** — tetap diketahui apakah baris itu sudah
    pernah `VERIFIED`/`LOCKED` atau belum.
-5. Sinkron ulang pada periode `LOCKED` **tidak** menurunkan status — temuan H.4 butir 1 diverifikasi
-   lebih dulu.
+5. Sinkron ulang pada periode `VERIFIED`/`LOCKED` **tidak lagi** ditolak sebagai galat HTTP 500
+   (H.4 butir 3): ia masuk jalur perbaikan, atau minimal memberi pesan yang bisa dibaca pengguna
+   dengan status HTTP yang benar.
 6. Aturan siapa-boleh-membuka pada G.2.4.1 **tidak berubah** karena scope ini.
+
+---
+
+# Bagian I — Cacat ditemukan saat pengujian 2026-09-12
+
+Ditemukan dari keluaran galat yang dikirim pemilik saat menjalankan aplikasi. **Bukan scope baru** —
+ini cacat yang harus diperbaiki.
+
+## I.1 Validasi ARKAS gagal total: `Supabase REST 400: Bad Request`
+
+**Gejalanya (dari server pemilik):**
+
+```text
+[admin/region/validate] Error: Supabase REST 400: Bad Request
+    at request (lib/supabase.js:731:27)
+    at async validateArkasDatasets (lib/supabase.js:372:16)
+    at async server.js:2161:28
+```
+
+**Titiknya: baris 372, yaitu SELECT-nya — bukan PATCH-nya.** Diverifikasi dengan meniru query yang
+sama langsung ke basis data:
+
+| Uji | Hasil |
+|---|---|
+| Query baris 372 dengan 1 sekolah (226 karakter) | **HTTP 200** — query-nya sendiri **benar** |
+| 300 sekolah (11.252 karakter) | **HTTP 200** |
+| **1.000 sekolah (37.152 karakter)** | **HTTP 400 `Bad Request`** — badannya **teks polos**, ciri penolakan di lapisan infrastruktur, bukan galat PostgREST (yang selalu JSON) |
+
+**Sebabnya:** daftar `school_id` disusun jadi **satu** string `in.(...)` di dalam URL. Master sekolah
+berisi **1.000 baris**, dan `/api/admin/region/validate` memanggilnya dengan **seluruh sekolah
+kabupaten**, sehingga URL-nya melewati batas dan ditolak sebelum sampai ke PostgREST.
+
+**Yang membuat ini jelas cacat, bukan batasan wajar:** pungsi kembarnya **sudah** memakai batching 100.
+
+| Pungsi | Berkas | Batching 100 |
+|---|---|---|
+| `listDatasetHistory` | `lib/supabase.js:287`, `:316` | **ya** |
+| `listRegionalTransactionPayloads` | `lib/supabase.js:387` | **ya** |
+| `validateForwardedRegionalDatasets` | `lib/supabase.js:451` | **ya** |
+| `getPilotSummary` | `lib/supabase.js:474` | **ya** |
+| `listSchoolsInScope` | `lib/supabase.js:632` | **ya** |
+| `forwardArkasDatasets` | `lib/supabase.js:362` | **TIDAK** |
+| `validateArkasDatasets` | `lib/supabase.js:372` | **TIDAK** |
+| `forwardRegionalTransactionDatasets` | `lib/supabase.js:432` | **TIDAK** |
+
+Jadi **tiga pungsi tertinggal** dari yang lain, dan ketiganya menyusun `in.(${ids.join(',')})` dalam
+satu permintaan. Karena jalur **forward** juga tidak memakai batching, cacat yang sama kemungkinan
+besar menimpa `forward` juga — belum terlihat di log karena belum dijalankan dengan daftar sebesar itu.
+
+**Perbaikannya:** samakan pola ketiga pungsi itu dengan kerabatnya — pecah daftar ids per 100 dan
+gabungkan hasilnya. Satu pola yang sudah terbukti di berkas yang sama, bukan pendekatan baru.
+
+**Kenapa belum gua kerjakan:** `lib/supabase.js` termasuk **berkas zona beku**, dan aturan yang
+berlaku (G.1.1) menyatakan perubahan yang menyentuh zona beku **hanya boleh dilakukan kalau pemilik
+memintanya sendiri**. Jadi gua tunggu perintah.
+
+## I.2 Galat `DATASET_IMMUTABLE` dilaporkan sebagai HTTP 500
+
+Sama dengan H.4 butir 3. Dicatat di sini juga karena muncul di pengujian yang sama dan **bukan**
+bagian dari scope H: keadaannya wajar, tetapi dilaporkan sebagai galat server. Bukan soal status
+perbaikan, melainkan soal pesan galat di `/api/sync-payload` (`server.js:2552`).
+
+## I.3 `Warning: TT: undefined function: 32`
+
+Muncul di log yang sama. Ini **peringatan dari pemroses PDF**, bukan galat, dan **bukan penyebab**
+kedua galat di atas. Belum ditelusuri; gua masukkan ke daftar supaya tidak hilang, bukan untuk
+dikerjakan sekarang.
