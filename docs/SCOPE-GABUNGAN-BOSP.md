@@ -3183,6 +3183,11 @@ PRO menempel ke **akun ADMIN KECAMATAN** atau **akun SEKOLAH**, dengan alur berb
 - **Batas FREE: 1 unduh template lengkap seumur akun.** (Unggahan tidak dibatasi.)
 - **PRO berlangganan** — ada masa berlaku. **Lamanya belum ditetapkan pemilik.**
 
+> **Catatan 2026-09-12 (lihat G.2.2b).** "terbuka selamanya" pada tabel di atas berarti **tidak
+> butuh PRO**, **bukan** berarti memakai jalur unggah. Untuk **Super Admin** dan **Admin Kabupaten**,
+> card unggah diganti pungsi **Review PDF** — keduanya **tidak mengunggah**, dan itu tidak ada
+> kaitannya dengan PRO.
+
 ## G.2 Selisih dengan kode sekarang
 
 Diperiksa langsung ke kode 2026-09-12.
@@ -3191,7 +3196,7 @@ Diperiksa langsung ke kode 2026-09-12.
 |---|---|---|---|
 | 1 | Kuota FREE membatasi **DUA hal**: UPLOAD dan DOWNLOAD, masing-masing 1 seumur akun | Batas FREE **hanya** pada unduh template lengkap. Batas UPLOAD **dihapus** | `lib/lifetime-quota-contract.js:4-5`; UPLOAD dipakai di `server.js:2176` dan `:2543` (pesan `FREE_UPLOAD_LIMIT`, HTTP 402) |
 | 2 | Kuota DOWNLOAD dimakan oleh **tujuh** rute: `export-excel`, `export-arkas`, `export-pdf`, `admin/export-excel`, `admin/export-pdf`, `admin/export-full`, `export-full` | Batas FREE **hanya** pada unduh **seluruh sheet**: `POST /api/export-full` dan `POST /api/admin/export-full` (mode KECAMATAN/KABUPATEN). Unduhan lain bebas | `server.js:2571, 2591, 2605, 3424, 3513` |
-| 3 | Gerbang unggah banyak berkas mensyaratkan role **persis `ADMIN_KECAMATAN`** + wajib punya kecamatan → **Super Admin & Admin Kabupaten DITOLAK** (403) | Terima Super Admin dan Admin Kabupaten (terbuka selamanya); kecamatan selain Purwadadi perlu PRO; Purwadadi terbuka | `server.js:999-1006` (baris 1002 role, 1003 kecamatan); dipakai di 4 rute: 2083, 2101, 2131, 2170 |
+| 3 | Gerbang unggah banyak berkas mensyaratkan role **persis `ADMIN_KECAMATAN`** + wajib punya kecamatan → **Super Admin & Admin Kabupaten DITOLAK** (403) | **DIKOREKSI 2026-09-12 (lihat G.2.2).** Rencana lama "terima Super Admin dan Admin Kabupaten" **dibatalkan**: kedua role itu **tidak lagi memakai jalur unggah** - card unggahnya diganti pungsi Review PDF, jadi gerbang unggah **tidak** dibuka untuk mereka. Kecamatan selain Purwadadi perlu PRO; Purwadadi terbuka | `server.js:999-1006` (baris 1002 role, 1003 kecamatan); dipakai di 4 rute: 2083, 2101, 2131, 2170 |
 | 4 | Yang membuka unggah banyak berkas di tampilan adalah **nama kecamatan yang ditulis mati** (`/purwadadi/i`), bukan status PRO | Tampilan harus membaca **status langganan yang sebenarnya** | `public/app.js:1494-1501` (baris 1499 SUPER_ADMIN, 1500 kecamatan `/purwadadi/i`) |
 | 5 | **Status langganan tidak pernah sampai ke aplikasi**: tidak ada di `AUTH_USER_SELECT`, tidak di objek sesi, tidak di `/api/auth/me` | Sertakan `subscription_plan` (+ masa berlaku) ke objek sesi dan `/api/auth/me` | `lib/supabase.js:554`; `server.js:703-714, 728-739, 760-763, 809-817` |
 | 6 | **Tidak ada kolom masa berlaku sama sekali.** Yang ada hanya `subscription_plan` + dua penghitung | Tambah kolom masa berlaku, dan perlakukan PRO aktif **hanya bila belum lewat** | `supabase/lifetime-quota.sql:6, 9, 12`; pencarian `valid_until`/`expires_at` untuk plan **tidak menemukan apa pun** |
@@ -3242,6 +3247,144 @@ Itu sebabnya perbaikan sebelumnya terasa hanya menggarap Admin Kecamatan.
 **Sumber bukti:** pembacaan kode. **Belum diuji dengan login** sebagai Super Admin atau Admin
 Kabupaten, karena tidak ada kredensial kedua role itu di berkas kredensial yang tersedia. Kalau
 pemilik memberi aksesnya, gua bisa buktikan langsung di aplikasi.
+
+## G.2.2 Keputusan pemilik 2026-09-12 — mengoreksi butir G.2 nomor 3
+
+### (a) Tab RKAS tidak ditampilkan untuk Admin Kabupaten
+
+**SUDAH DIKERJAKAN** — commit `44d9bf3`, 2026-09-12.
+
+Alasan pemilik: data RKAS untuk Admin Kabupaten sudah bisa dilihat dari markas, sehingga tabnya
+hanya membingungkan.
+
+| Butir | Isi |
+|---|---|
+| Yang disembunyikan | **HANYA `ADMIN_KABUPATEN`** |
+| Yang tidak terpengaruh | `USER` / `SEKOLAH` (akun sekolah sendiri), `ADMIN_KECAMATAN`, `SUPER_ADMIN` |
+| Cara | kelas `hidden` pada `.nav-item[data-module="arkas"]`, pola sama dengan tab PENGATURAN |
+| Berkas yang disentuh | `public/app.js` saja (8 baris). `public/index.html` **tidak disentuh** |
+| Yang tidak berubah | data, perhitungan, hasil unduhan, dan hak akses |
+| Bukti | `scripts/test-arkas-tab-hidden-for-admin-kabupaten-contract.js` — PASS |
+
+### (b) Card unggah diganti pungsi Review PDF untuk Super Admin & Admin Kabupaten
+
+**DIPUTUSKAN, BELUM DIKERJAKAN.**
+
+Alasan pemilik:
+
+1. Tombol **Review PDF sudah ada di semua akun**, tetapi baru aktif **setelah** ada PDF yang diunggah.
+2. Yang bisa mengunggah PDF hanya **akun sekolah** dan **akun Admin Kecamatan**.
+3. Karena akses unggah PDF untuk **Super Admin** dan **Admin Kabupaten** dimatikan, kedua role itu
+   **tidak akan pernah** memunculkan tombol Review PDF dari jalur unggah.
+4. Karena itu card unggahnya **diganti pungsi menjadi Review PDF**.
+
+Akibatnya **butir G.2 nomor 3 di atas tidak berlaku lagi**: gerbang unggah regional
+(`server.js:999-1006`) **tidak perlu** dibuka untuk Super Admin dan Admin Kabupaten — mereka tidak
+lagi memakai jalur unggah sama sekali.
+
+> **Ketergantungan yang harus disadari.** Card Review PDF hanya berguna kalau ada berkas yang bisa
+> dibuka. Untuk berkas hasil unggahan, `/api/review-pdf` membacanya dari `pdfReviewStore` (memori,
+> hanya milik sesi pengunggah) atau dari berkas yang sudah ada di folder `Contoh File Pdf` / `sample`
+> di disk (`server.js:2456-2474`). Selama G.2.4 belum dikerjakan, card Review PDF untuk kedua role
+> itu praktis hanya bisa membuka berkas contoh yang kebetulan ada di disk.
+> **Karena itu G.2.4 harus lebih dulu dikerjakan daripada keputusan (b).**
+
+## G.2.3 Temuan 2026-09-12 — ke mana hasil unggah pergi & kenapa tabel tidak terisi
+
+Menjawab pertanyaan pemilik: *"kenapa Admin Kecamatan setelah upload file pdf tidak mapping/render
+data dan kemana hasil upload file tersebut tersimpannya."* Seluruh isi bagian ini dari pembacaan kode.
+
+### Berkas PDF-nya sendiri: tidak pernah disimpan
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Penyimpanan berkas Supabase (`storage.from`, `createBucket`, `BUCKET`) | **Nol** — tidak ada di seluruh kode |
+| Penulisan berkas ke disk (`writeFile`, `createWriteStream`, `mkdirSync`) | Hanya untuk **ekspor** dan **template**: `lib/admin-exporter.js:173`, `lib/template-registry.js:48,80,204`, `lib/xlsx-ops.js:486,791,898` — **tidak ada untuk PDF unggahan** |
+| Penyimpanan sementara PDF | `pdfReviewStore` (`server.js:108`) — `Map` **di memori**, kunci pemilik sesi |
+| Yang mengisi `pdfReviewStore` | **Hanya rute sekolah**: `/api/upload` (`server.js:2269-2270`), `/api/upload-arkas` (`server.js:2296-2297`) |
+
+Jadi berkas PDF yang diunggah **hilang begitu server dimulai ulang**, dan jalur regional
+(Admin Kecamatan) **tidak menyimpannya sama sekali**.
+
+### Hasil parsing (baris data): tersimpan hanya setelah Sinkron
+
+Dua jalur di halaman, dan keduanya berperilaku berbeda.
+
+**Jalur batch (banyak berkas)** — hanya Admin Kecamatan Purwadadi & Super Admin
+(`isMultiFileUploadUser`, `public/app.js:1504`):
+
+```text
+handleRegionalFiles                    public/app.js:1665
+  -> POST /api/admin/region/upload-multi          server.js:2101
+       komentar server.js:2100: "parse/validasi saja; tidak menyimpan ke database"
+       balasan: staged: true + groups             server.js:2124
+  -> state.regionalStaged (memori browser)        public/app.js:1699
+  -> tombol Sinkron -> POST /api/admin/region/sync-multi    server.js:2170
+  -> persistRegionalGroups                        server.js:2046
+  -> replaceTransactionDataset (Supabase)         server.js:2067
+```
+
+`source_filename` diisi **gabungan nama berkas**, `source_hash` dari sha256 `{files,type,rows}`
+(`server.js:2069-2070`). **Berkasnya tidak ikut disimpan.**
+
+**Jalur satu berkas (koreksi sekolah)** — semua Admin Kecamatan
+(`isRegionalUploadUser`, `public/app.js:1498`):
+
+```text
+handleFile                             public/app.js:1709
+  -> POST /api/admin/region/upload-correction     server.js:2083
+       balasan: staged: true, correction: true    server.js:2093
+  -> state.bku / state.bhp (memori browser)       public/app.js:1753-1754
+  -> pesan: "Klik Sinkron untuk menyimpan."       public/app.js:1764
+```
+
+**Cacat di jalur ini:** ia **tidak pernah mengisi `state.regionalStaged`**. Tombol Sinkron memilih
+rute secara berurutan (`public/app.js:429-433`):
+
+```text
+state.regionalStaged berisi  -> /api/admin/region/sync-multi   (menyimpan)
+state.regionalStaged kosong  -> /api/admin/region/forward      (hanya meneruskan yang sudah ada)
+```
+
+Karena `regionalStaged` kosong, Sinkron jatuh ke `forward` (`server.js:2131`) yang hanya meneruskan
+dataset **yang sudah ada** — sehingga **hasil koreksi yang baru diunggah tidak pernah masuk ke basis
+data.** Data itu hanya hidup di memori browser dan di `localStorage` lewat `persistWorkbook()`
+(`public/app.js:1700`).
+
+### Kenapa tabelnya tampak kosong / tidak ter-render
+
+Setelah unggah, halaman memanggil `loadRegionalEditorDataset()` (`public/app.js:1585`) lewat
+`switchModule` untuk tab BKU/BHP (`public/app.js:2258-2260`). Fungsi itu **menimpa** isi editor:
+
+```js
+state.bku = Array.isArray(data.bku) ? data.bku : [];   // public/app.js:1600
+state.bhp = Array.isArray(data.bhp) ? data.bhp : [];   // public/app.js:1601
+```
+
+`data` berasal dari `GET /api/admin/region/editor-dataset` — dataset yang **sudah tersinkron di
+server**, bukan hasil unggahan yang masih staged. Jadi begitu tab BKU/BHP aktif, **hasil unggahan
+yang belum disinkronkan tertimpa dan hilang dari layar**, walaupun unggahannya sebenarnya berhasil.
+
+## G.2.4 Scope baru 2026-09-12 — penyimpanan berkas PDF utuh
+
+**DITETAPKAN PEMILIK, BELUM DIKERJAKAN.**
+
+Tujuan: berkas PDF yang **disinkron akun sekolah disimpan utuh**, sehingga **semua akun bisa membuka
+berkas PDF tersebut**.
+
+Ini menggantikan keadaan pada G.2.3 sekaligus **membatalkan anggapan lama** bahwa berkas PDF tidak
+mungkin disimpan — jadi Review PDF untuk semua role menjadi mungkin.
+
+Yang perlu ditetapkan sebelum dikerjakan:
+
+| # | Hal yang harus diputuskan | Kenapa penting |
+|---|---|---|
+| 1 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server | Menentukan biaya, batas ukuran, dan cara cadangan |
+| 2 | **Siapa boleh membuka berkas mana** | Pemilik menyatakan *semua akun bisa melihat*; perlu ditegaskan apakah benar **setiap role boleh membuka berkas sekolah mana pun**, atau dibatasi per scope (sekolah → berkasnya sendiri, Admin Kecamatan → sekolah dalam scope-nya). Berkas ini memuat data keuangan sekolah |
+| 3 | **Batas ukuran & masa simpan** | Batas unggah sekarang: 30 MB per berkas (`server.js:2039`, `2043`), 50 MB per batch (`server.js:2108`), maksimal 50 berkas per batch (`server.js:2107`) |
+| 4 | **Perubahan `/api/review-pdf`** | Sekarang kunci aksesnya **pemilik sesi** (`server.js:2478-2479`) + cadangan berkas di disk (`server.js:2456-2474`). Harus menjadi berbasis **data yang tercatat**, sesuai butir 2 |
+| 5 | **Penautan berkas ↔ dataset** | Supaya berkas bisa ditemukan dari sekolah + periode + jenis (BKU/BHP/RKAS), bukan dari nama berkas saja |
+| 6 | **Nasib `pdfReviewStore`** | Penyimpanan di memori (`server.js:108`) tidak perlu dipakai lagi setelah ada penyimpanan tetap |
 
 ## G.3 Yang belum diputuskan pemilik
 

@@ -28,9 +28,10 @@ mengaburkan penilaian scope asli.
 |---|---:|---|
 | **A. Sudah selesai — status di dokumen usang** | 7 | Sudah jalan dan terbukti; catatannya yang belum diperbarui |
 | **B. Selesai, bukti tipis** | 6 | Jalan, tetapi catatannya tidak menyebut bukti apa pun |
-| **C. Benar-benar belum dikerjakan** | 6 | Memang belum, sebabnya sudah pasti |
-| **D. Terhalang** | 1 | Butuh hal yang belum ada (penyimpanan berkas) |
-| **E. Butuh keputusan Bapak** | 5 | Hanya ini yang menunggu putusan |
+| **C. Benar-benar belum dikerjakan** | 5 | Memang belum, sebabnya sudah pasti — C5 dibatalkan 2026-09-12 |
+| **D. Terhalang** | 1 | Butuh hal yang belum ada (penyimpanan berkas) — **dihidupkan lagi 2026-09-12** |
+| **E. Butuh keputusan Bapak** | 4 | Hanya ini yang menunggu putusan — E5 ditutup 2026-09-12 |
+| **Ditutup 2026-09-12** | 2 | C5 dibatalkan, E5 ditutup; tidak lagi menunggu keputusan |
 | **Total** | **25** | |
 
 **13 dari 25 ternyata sudah selesai atau jalan.** Pending-nya sebagian besar lahir dari catatan
@@ -193,7 +194,7 @@ kesalahan penulisan, bukan pekerjaan yang kurang.
 
 ---
 
-# C. BENAR-BENAR BELUM DIKERJAKAN (6)
+# C. BENAR-BENAR BELUM DIKERJAKAN (5)
 
 ## C1. STEP 9 — persiapan rilis, keamanan, dan cadangan
 
@@ -298,6 +299,12 @@ sebelum dihapus, bukan dihapus borongan.
 
 ## C5. Unggah banyak berkas sekaligus untuk Kabupaten dan Super Admin
 
+> **DIBATALKAN 2026-09-12.** Rencana membuka unggah banyak berkas untuk Kabupaten dan Super Admin
+> **tidak dilanjutkan.** Berdasarkan keputusan pemilik, card unggah untuk kedua role itu diganti
+> pungsi **Review PDF**, sehingga keduanya tidak memakai jalur unggah sama sekali — lihat
+> `docs/SCOPE-GABUNGAN-BOSP.md` **G.2.2b**. Butir **E5** di bawah karena itu juga tidak berlaku.
+> Sisa isi C5 dipertahankan sebagai riwayat.
+
 **Apa ini.** Fitur unggah **banyak berkas PDF sekaligus** — beberapa berkas diunggah bersamaan,
 lalu sistem otomatis mengelompokkannya per sekolah.
 
@@ -335,14 +342,18 @@ tanpa itu perbaikannya cuma menebak.
 
 ---
 
-# D. TERHALANG (1)
+# D. TERHALANG (1) — D1 dihidupkan lagi 2026-09-12
 
-## D1. ~~Berkas PDF asli tidak tersimpan permanen~~ — **DIBUANG 2026-09-12**
+## D1. Berkas PDF asli tidak tersimpan permanen — **DIHIDUPKAN LAGI 2026-09-12**
 
-> **Tidak perlu dikerjakan.** Pemilik memutuskan scope ini dibuang: beliau tidak membutuhkan berkas
-> PDF aslinya. Isi di bawah disimpan hanya sebagai catatan kenapa dahulu terhalang.
+> **BERLAKU KEMBALI.** Butir ini sempat dibuang pagi 2026-09-12 — pemilik menyatakan tidak
+> membutuhkan berkas PDF aslinya. Pada hari yang sama pemilik **membalikkannya**: ditetapkan scope
+> baru agar **berkas PDF disimpan utuh** sehingga semua akun bisa membukanya — lihat
+> `docs/SCOPE-GABUNGAN-BOSP.md` **G.2.4**. Penelusuran di bawah karena itu berlaku lagi, dan
+> ditambah hal yang belum ditetapkan: tempat penyimpanan, siapa yang boleh membuka berkas mana,
+> batas ukuran & masa simpan, serta penautan berkas ke dataset.
 
-### Catatan riwayat (sudah tidak berlaku)
+### Catatan penelusuran (berlaku)
 
 **Apa yang Bapak minta.** Kartu PDF di tab UNDUH harus mengeluarkan **berkas PDF asli yang
 diunggah akun sekolah**, bukan hasil cetak ulang.
@@ -362,15 +373,16 @@ server dimulai ulang, berkasnya hilang.
 **Yang dibutuhkan:** satu tempat penyimpanan berkas permanen (bucket), yang diisi setiap kali
 sekolah mengunggah PDF. Ini **scope baru** dan perlu keputusan Bapak.
 
-**Catatan pembersihan:** dua hal yang dulu tercatat terhalang sekarang sudah tidak — template
-PAJAK (lihat **A4**) dan batch Super Admin (sekarang masalahnya hak akses, bukan hal di luar
-kendali → lihat **C5**).
+**Catatan pembersihan:** satu hal yang dulu tercatat terhalang sekarang sudah tidak — template
+PAJAK (lihat **A4**). Untuk batch Super Admin dan Kabupaten, jawabannya bukan membuka akses
+melainkan mengganti card unggahnya menjadi Review PDF — lihat **C5** dan **E5**, keduanya ditutup
+2026-09-12.
 
 ---
 
-# E. YANG BUTUH KEPUTUSAN BAPAK (5)
+# E. YANG BUTUH KEPUTUSAN BAPAK (4)
 
-Hanya lima ini. Tiap butir gua tulis lengkap: apa masalahnya, kalau dikerjakan apa yang berubah,
+Hanya empat ini. Tiap butir gua tulis lengkap: apa masalahnya, kalau dikerjakan apa yang berubah,
 pilihan yang ada, akibat masing-masing, dan saran gua.
 
 Kalau Bapak tidak mau menimbang satu-satu, lompat ke **E.6 Jawaban cepat** di akhir bagian ini.
@@ -530,6 +542,11 @@ sudah pernah direkomendasikan dibatalkan sebelumnya setelah diukur.
 ---
 
 ## E5. Siapa yang boleh mengunggah banyak berkas sekaligus
+
+> **DITUTUP 2026-09-12 — pilihan (a) berlaku permanen.** Keputusan pemilik: card unggah untuk
+> Kabupaten dan Super Admin diganti pungsi **Review PDF** (`docs/SCOPE-GABUNGAN-BOSP.md` G.2.2b),
+> jadi keduanya **tidak mengunggah sama sekali**. Pilihan (b) di bawah **tidak berlaku lagi**, dan
+> pertanyaan ini **tidak lagi menunggu keputusan**. Sisa isi dipertahankan sebagai riwayat.
 
 ### Apa ini
 
