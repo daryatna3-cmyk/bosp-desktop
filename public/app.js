@@ -914,6 +914,109 @@
     if (googleStatus) {
       googleStatus.textContent = (admin || school) && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
       googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
+      // Kartu profil sekolah dipasang di sini supaya ikut tampil begitu akun sekolah masuk.
+      pasangMenuProfilSekolah();
+    }
+
+    /* ---------- Profil Sekolah (akun sekolah) ----------
+     * Permintaan pemilik 2026-09-12: card sesi "Verifikasi Daftar Sekolah" dipasang juga di
+     * akun sekolah, supaya sekolah bisa memperbarui sendiri profilnya ketika kepala sekolah
+     * atau bendahara pensiun. Konsep dan pungsi sama seperti sesi verifikasi.
+     * Ditempel dari JS supaya berkas index.html (zona beku) tidak perlu disentuh.
+     */
+    function amanHtml(v) {
+      return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    }
+
+    function openSchoolProfile() {
+      const lama = document.getElementById('school-profile-modal');
+      if (lama) lama.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'school-profile-modal';
+      wrap.className = 'history-modal';
+      wrap.setAttribute('role', 'dialog');
+      wrap.innerHTML = '<div class="history-modal-card">'
+        + '<div class="history-modal-header"><b>Profil Sekolah</b>'
+        + '<button type="button" id="school-profile-close" class="history-close-btn">Tutup</button></div>'
+        + '<div class="history-modal-body" id="school-profile-body">Memuat profil sekolah...</div></div>';
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
+      document.getElementById('school-profile-close').addEventListener('click', () => wrap.remove());
+
+      fetch('/api/school/profile')
+        .then(res => res.json().then(data => ({ ok: res.ok, data })))
+        .then(({ ok, data }) => {
+          if (!ok) throw new Error(data.error || 'Gagal memuat profil sekolah.');
+          const s = data.school || {};
+          const body = document.getElementById('school-profile-body');
+          if (!body) return;
+          body.innerHTML =
+            '<p>Perbarui data kepala sekolah atau bendahara bila terjadi pergantian, misalnya karena pensiun. '
+            + 'Kolom identitas sekolah tidak dapat diubah dari sini.</p>'
+            + '<div class="form-group"><label>NPSN</label><input value="' + amanHtml(s.npsn) + '" readonly /></div>'
+            + '<div class="form-group"><label>Nama Sekolah</label><input value="' + amanHtml(s.namaSekolah) + '" readonly /></div>'
+            + '<div class="form-group"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
+            + '<div class="verif-section-title">Kepala Sekolah</div>'
+            + '<div class="form-group"><label>Nama Kepala Sekolah</label><input id="sp-kepala" value="' + amanHtml(s.kepalaSekolah) + '" /></div>'
+            + '<div class="form-group"><label>NIP Kepala Sekolah</label><input id="sp-nip-kepala" value="' + amanHtml(s.nipKepala) + '" /></div>'
+            + '<div class="verif-section-title">Bendahara Sekolah</div>'
+            + '<div class="form-group"><label>Nama Bendahara</label><input id="sp-bendahara" value="' + amanHtml(s.bendahara) + '" /></div>'
+            + '<div class="form-group"><label>NIP Bendahara</label><input id="sp-nip-bendahara" value="' + amanHtml(s.nipBendahara) + '" /></div>'
+            + '<button type="button" id="sp-save" class="btn-blue-action">Simpan Perubahan</button>';
+          document.getElementById('sp-save').addEventListener('click', async () => {
+            const btn = document.getElementById('sp-save');
+            if (btn) btn.disabled = true;
+            try {
+              const kirim = {
+                kepalaSekolah: document.getElementById('sp-kepala').value,
+                nipKepala: document.getElementById('sp-nip-kepala').value,
+                bendahara: document.getElementById('sp-bendahara').value,
+                nipBendahara: document.getElementById('sp-nip-bendahara').value
+              };
+              const res2 = await fetch('/api/school/profile', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(kirim)
+              });
+              const data2 = await res2.json();
+              if (!res2.ok) throw new Error(data2.error || 'Gagal menyimpan profil sekolah.');
+              toast('Profil sekolah disimpan.');
+              document.getElementById('school-profile-modal')?.remove();
+            } catch (e) {
+              toast(e.message, true);
+            } finally {
+              if (btn) btn.disabled = false;
+            }
+          });
+        })
+        .catch(e => {
+          const body = document.getElementById('school-profile-body');
+          if (body) body.textContent = e.message;
+          toast(e.message, true);
+        });
+    }
+
+    // Tombolnya ditempel ke menu akun, dan hanya untuk akun sekolah.
+    function pasangMenuProfilSekolah() {
+      const user = state.currentUser;
+      if (!isSchoolRole(user)) return;
+      const menu = $('#account-menu');
+      if (!menu || document.getElementById('account-school-profile')) return;
+      const btn = document.createElement('button');
+      btn.className = 'account-menu-item';
+      btn.id = 'account-school-profile';
+      btn.type = 'button';
+      btn.setAttribute('role', 'menuitem');
+      btn.innerHTML = '<img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Pengaturan%20akun.png" alt="Profil Sekolah" />'
+        + '<span>Profil Sekolah</span>';
+      btn.addEventListener('click', () => {
+        menu.classList.add('hidden');
+        $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
+        openSchoolProfile();
+      });
+      const tema = menu.querySelector('#account-theme-toggle');
+      if (tema) menu.insertBefore(btn, tema);
+      else menu.appendChild(btn);
     }
   }
   function applyAccountRegionMeta() {

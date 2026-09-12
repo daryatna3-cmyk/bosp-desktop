@@ -3583,6 +3583,76 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
 });
 
 
+/* ---------- Profil sekolah oleh sekolah sendiri ----------
+ * Permintaan pemilik 2026-09-12: card sesi "Verifikasi Daftar Sekolah" dipasang juga di
+ * semua akun sekolah, supaya sekolah bisa memperbarui sendiri profilnya — terutama ketika
+ * kepala sekolah atau bendahara pensiun. Konsep dan pungsi sama seperti sesi verifikasi.
+ *
+ * Batas yang dijaga di sini:
+ *   - hanya akun sekolah, dan hanya untuk dirinya sendiri (NPSN diambil dari sesinya,
+ *     TIDAK dari kiriman browser, supaya tidak bisa mengubah sekolah lain),
+ *   - hanya kolom L (nama kepala), M (NIP kepala), N (nama bendahara), O (NIP bendahara),
+ *   - identitas sekolah (NPSN, nama, alamat, kecamatan) TIDAK dapat diubah dari sini.
+ */
+function schoolProfileFromFound(found) {
+  const c = found.cells || {};
+  return {
+    npsn: c.B || '',
+    namaSekolah: c.C || '',
+    alamat: c.E || '',
+    kecamatan: c.F || '',
+    kepalaSekolah: c.L || '',
+    nipKepala: c.M || '',
+    bendahara: c.N || '',
+    nipBendahara: c.O || ''
+  };
+}
+
+app.get('/api/school/profile', async (req, res) => {
+  try {
+    const user = getCurrentUser(req);
+    if (!user || !isSchoolRole(user) || !user.npsn) {
+      return res.status(403).json({ error: 'Hanya akun sekolah yang punya profil sekolah.', code: 'SCHOOL_PROFILE_FORBIDDEN' });
+    }
+    const found = await findSchoolByNpsn(user.npsn);
+    if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan pada DAFTAR SEKOLAH.', code: 'SCHOOL_PROFILE_NOT_FOUND' });
+    res.json({ school: schoolProfileFromFound(found) });
+  } catch (e) {
+    console.error('[school-profile:get]', e);
+    res.status(500).json({ error: 'Gagal memuat profil sekolah: ' + e.message, code: 'SCHOOL_PROFILE_LOAD_FAILED' });
+  }
+});
+
+app.post('/api/school/profile', async (req, res) => {
+  try {
+    const user = getCurrentUser(req);
+    if (!user || !isSchoolRole(user) || !user.npsn) {
+      return res.status(403).json({ error: 'Hanya akun sekolah yang boleh memperbarui profil sekolah.', code: 'SCHOOL_PROFILE_FORBIDDEN' });
+    }
+    const { kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    const found = await findSchoolByNpsn(user.npsn);
+    if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan pada DAFTAR SEKOLAH.', code: 'SCHOOL_PROFILE_NOT_FOUND' });
+    const cells = {};
+    if (kepalaSekolah != null) cells['L' + found.row.r] = String(kepalaSekolah).trim();
+    if (nipKepala != null) cells['M' + found.row.r] = String(nipKepala).trim();
+    if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
+    if (nipBendahara != null) cells['O' + found.row.r] = String(nipBendahara).trim();
+    if (!Object.keys(cells).length) {
+      return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim.', code: 'SCHOOL_PROFILE_EMPTY' });
+    }
+    await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
+    const updated = schoolProfileFromFound(found);
+    if (kepalaSekolah != null) updated.kepalaSekolah = String(kepalaSekolah).trim();
+    if (nipKepala != null) updated.nipKepala = String(nipKepala).trim();
+    if (bendahara != null) updated.bendahara = String(bendahara).trim();
+    if (nipBendahara != null) updated.nipBendahara = String(nipBendahara).trim();
+    res.json({ saved: true, school: updated });
+  } catch (e) {
+    console.error('[school-profile:post]', e);
+    res.status(500).json({ error: 'Gagal menyimpan profil sekolah: ' + e.message, code: 'SCHOOL_PROFILE_SAVE_FAILED' });
+  }
+});
+
 app.listen(PORT, () => {
   console.log('Aplikasi BOSP PDF Mapper berjalan di http://localhost:' + PORT);
 });

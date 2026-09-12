@@ -1,0 +1,123 @@
+'use strict';
+/*
+ * Kontrak: PROFIL SEKOLAH OLEH AKUN SEKOLAH.
+ *
+ * Permintaan pemilik 2026-09-12 (scope tambahan):
+ *   "card sesi Verifikasi Daftar Sekolah kamu copy semua cardnya untuk kita pasang di semua akun
+ *    sekolah. agar bisa mengganti daftar profil sekolah. konsep dan pungsinya masih sama ya bro.
+ *    tapi ini hanya untuk merubah kalau salah satu dari kepala sekolah atau bendahara ada
+ *    yang pensiun."
+ *
+ * Ditegaskan lewat pilihan: sekolah boleh LANGSUNG menyimpan (konsep sama seperti sesi verifikasi,
+ * tanpa alur persetujuan).
+ *
+ * Yang dikunci di sini:
+ *   1. Jalurnya hanya untuk akun sekolah, dan NPSN diambil dari SESI — bukan dari kiriman browser.
+ *      Ini yang mencegah satu sekolah mengubah data sekolah lain.
+ *   2. Hanya empat kolom yang boleh diubah: L (nama kepala), M (NIP kepala), N (nama bendahara),
+ *      O (NIP bendahara). Kolom identitas sekolah tidak ikut ditulis.
+ *   3. Penulisannya memakai mekanisme yang sudah dipakai sesi verifikasi (applyEdits ke
+ *      DAFTAR SEKOLAH) — bukan mekanisme baru.
+ *   4. Kartu tampil di akun sekolah, ditempel dari JS (berkas index.html termasuk zona beku).
+ *   5. Ada alamat muat (GET) dan simpan (POST).
+ */
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'public', 'app.js'), 'utf8');
+
+/* ---------- 1. Hanya akun sekolah, NPSN dari sesi ---------- */
+
+const ruteGet = /app\.get\('\/api\/school\/profile'[\s\S]*?\n\}\);/.exec(server);
+const rutePost = /app\.post\('\/api\/school\/profile'[\s\S]*?\n\}\);/.exec(server);
+assert.ok(ruteGet, 'harus ada alamat muat profil sekolah');
+assert.ok(rutePost, 'harus ada alamat simpan profil sekolah');
+
+for (const [nama, blok] of [['GET', ruteGet[0]], ['POST', rutePost[0]]]) {
+  assert.ok(/isSchoolRole\(user\)/.test(blok), nama + ' harus dibatasi ke akun sekolah');
+  assert.ok(/findSchoolByNpsn\(user\.npsn\)/.test(blok), nama + ' harus memakai NPSN dari SESI, bukan dari kiriman browser');
+  assert.ok(!/req\.body[^\n]*npsn/.test(blok), nama + ' TIDAK boleh menerima NPSN dari kiriman browser');
+}
+
+/* ---------- 2. Hanya empat kolom yang boleh ditulis ---------- */
+
+const penulisan = rutePost[0].match(/cells\['([A-Z])' \+ found\.row\.r\]/g) || [];
+const kolom = penulisan.map(x => x.match(/'([A-Z])'/)[1]).sort().join(',');
+assert.strictEqual(kolom, 'L,M,N,O', 'hanya kolom L, M, N, O yang boleh ditulis (kepala + bendahara)');
+for (const terlarang of ['B', 'C', 'D', 'E', 'F', 'P', 'Q', 'R']) {
+  assert.ok(
+    !new RegExp("cells\\['" + terlarang + "' \\+ found\\.row\\.r\\]").test(rutePost[0]),
+    'kolom ' + terlarang + ' (identitas/akun) TIDAK boleh diubah dari penanda profil sekolah'
+  );
+}
+
+const skema = fs.readFileSync(path.join(root, 'supabase', 'phase6-free-excel-quota-pro.sql'), 'utf8');
+assert.ok(skema.length > 0, 'berkas migrasi harus tetap ada sebagai acuan');
+
+/* ---------- 3. Mekanisme sama seperti sesi verifikasi ---------- */
+
+assert.ok(
+  /await applyEdits\('DAFTAR SEKOLAH', cells, \[\], CURRENT_XLSX, CURRENT_XLSX\);/.test(rutePost[0]),
+  'penulisan harus memakai applyEdits ke DAFTAR SEKOLAH seperti sesi verifikasi'
+);
+assert.ok(
+  /if \(!Object\.keys\(cells\)\.length\)/.test(rutePost[0]),
+  'kiriman kosong harus ditolak, bukan menulis tanpa perubahan'
+);
+
+/* ---------- 3b. Kolom kepala/bendahara memang berisi data itu (patokan DAFTAR SEKOLAH) ---------- */
+
+assert.ok(
+  /kepalaSekolah: c\.L \|\| '',[\s\S]{0,60}nipKepala: c\.M \|\| '', bendahara: c\.N \|\| '', nipBendahara: c\.O \|\| ''/.test(server),
+  'peta kolom DAFTAR SEKOLAH harus tetap: L kepala, M NIP kepala, N bendahara, O NIP bendahara'
+);
+assert.ok(
+  /cells\['L' \+ found\.row\.r\] = String\(kepalaSekolah\)\.trim\(\)/.test(server),
+  'sesi verifikasi pun menulis kepala sekolah ke kolom L — jadi rujukannya sama'
+);
+
+/* ---------- 4 & 5. Tampilan di akun sekolah ---------- */
+
+assert.ok(/function openSchoolProfile\(\) \{/.test(app), 'harus ada pungsi pembuka profil sekolah');
+assert.ok(/function pasangMenuProfilSekolah\(\) \{/.test(app), 'harus ada pungsi pemasang tombolnya');
+assert.ok(
+  /if \(!isSchoolRole\(user\)\) return;/.test(app),
+  'tombol hanya untuk akun sekolah'
+);
+assert.ok(
+  /pasangMenuProfilSekolah\(\);/.test(app),
+  'pemasang tombol harus benar-benar dipanggil saat akun masuk'
+);
+assert.ok(
+  /const menu = \$\('#account-menu'\);/.test(app),
+  'tombol ditempel ke menu akun yang sudah ada — tidak menyentuh index.html'
+);
+assert.ok(
+  /if \(!menu \|\| document\.getElementById\('account-school-profile'\)\) return;/.test(app),
+  'pemasangan harus aman diulang (idempoten)'
+);
+assert.ok(
+  /btn\.className = 'account-menu-item';/.test(app),
+  'tombol memakai kelas gaya yang sudah ada — berkas CSS termasuk zona beku'
+);
+assert.ok(
+  /fetch\('\/api\/school\/profile'\)/.test(app),
+  'panel harus memuat data dari alamat muat'
+);
+for (const kolom of ['sp-kepala', 'sp-nip-kepala', 'sp-bendahara', 'sp-nip-bendahara']) {
+  assert.ok(app.includes(kolom), 'kolom yang dapat diubah harus ada: ' + kolom);
+}
+assert.ok(
+  /body: JSON\.stringify\(kirim\)/.test(app),
+  'penyimpanan harus mengirim perubahan ke server'
+);
+assert.ok(
+  /toast\('Profil sekolah disimpan\.'\)/.test(app),
+  'harus ada pemberitahuan setelah berhasil disimpan'
+);
+
+console.log('OK  kontrak profil sekolah oleh akun sekolah (hanya 4 kolom, NPSN dari sesi, langsung simpan) — semua syarat terpenuhi');
