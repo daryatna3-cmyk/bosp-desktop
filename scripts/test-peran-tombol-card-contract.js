@@ -64,20 +64,25 @@ assert.ok(/\$\('#btn-upload'\)\.textContent = 'Ganti PDF';/.test(app) && /\$\('#
 /* ---------- 4. "Munculkan lagi": jangan ubah ukuran/posisi ---------- */
 
 assert.ok(
-  /editorPanel\.classList\.remove\('regional-editor-compact'\)/.test(app),
-  'mode ringkas tidak boleh dipakai: ia menyembunyikan card SALDO & PENERIMAAN'
+  /editorPanel\.classList\.toggle\('regional-editor-compact', regionalEditor\)/.test(app),
+  'mode ringkas dipakai kembali — dialah yang menghapus ruang kosong'
 );
 assert.ok(
-  /schoolInfoEl\.style\.setProperty\('visibility', 'hidden', 'important'\)/.test(app),
-  "card identitas disembunyikan dengan 'visibility' — RUANGNYA tetap terpakai supaya card SALDO & PENERIMAAN tidak bergeser atau melebar"
+  /if \(regionalEditor\) slotKartuRingkas\.appendChild\(kartuRingkas\);/.test(app),
+  'kartu SALDO & PENERIMAAN harus MENGGANTIKAN POSISI card unggah PDF (#editor-import-slot)'
 );
 assert.ok(
-  /schoolInfoEl\.style\.removeProperty\('visibility'\);/.test(app),
-  'untuk akun sekolah, gaya itu harus dibersihkan lagi'
+  /kolomKartu\.insertBefore\(kartuRingkas, kolomKartu\.firstElementChild\)/.test(app),
+  'untuk akun sekolah, kartunya dikembalikan ke .summary-col'
 );
 assert.ok(
-  !/kartuRingkas/.test(app) && !/cardsRowEl/.test(app) && !/topRowEl/.test(app),
-  'DILARANG mengubah ukuran/posisi kartu — pemilik: "ga usah ubah ukuran lah ubah posisi lah"'
+  /const slotKartuRingkas = \$\('#editor-import-slot'\);/.test(app),
+  'slot yang dipakai harus slot milik aplikasi sendiri, bukan posisi karangan'
+);
+
+assert.ok(
+  !/kartuRingkas\.forEach/.test(app) && !/cardsRowEl/.test(app) && !/topRowEl/.test(app),
+  'DILARANG mengarang ukuran/lebar kartu — pemilik: "ga usah ubah ukuran lah"'
 );
 assert.ok(
   !/cardsRowEl\.style\./.test(app) && !/topRowEl\.style\./.test(app) && !/style\.justifyContent/.test(app),

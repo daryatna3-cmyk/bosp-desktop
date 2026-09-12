@@ -2018,19 +2018,20 @@
     const admin = isAdminUser(state.currentUser);
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const editorPanel = $('#panel-editor');
-    // Pemilik: "kalimat munculkan lagi, berarti dia sudah punya UKURAN CARD dan POSISI TEPATNYA
-    // masing masing. jadi lu tuh ga usah ubah ukuran lah ubah posisi lah."
-    // Karena itu mode ringkas TIDAK dipakai — dialah yang menyembunyikan card SALDO &
-    // PENERIMAAN — dan TIDAK ADA ukuran, display, maupun posisi yang diubah dari sini.
-    // Kedua kartu muncul kembali dengan ukuran dan posisinya sendiri, apa adanya dari berkas CSS.
-    if (editorPanel) editorPanel.classList.remove('regional-editor-compact');
-    // Card IDENTITAS SEKOLAH tetap tidak ditampilkan, tetapi RUANGNYA tetap terpakai:
-    // kalau ruangnya dibebaskan, card SALDO & PENERIMAAN akan melebar atau bergeser —
-    // dan itu justru yang dilarang. Karena itu 'visibility', bukan 'display'.
-    const schoolInfoEl = $('#school-info');
-    if (schoolInfoEl) {
-      if (regionalEditor) schoolInfoEl.style.setProperty('visibility', 'hidden', 'important');
-      else schoolInfoEl.style.removeProperty('visibility');
+    // Pemilik (2026-09-13): "sekarang bener bro ga salah dalam posisi dan ukuran cardnya.
+    // yang salah gua kurang kalimat 'MENGGANTIKAN POSISI CARD UNGGAH PDF' dalam mode ringkas.
+    // jadi sekarang kelihatan banyak ruang kosong tampilannya."
+    // Karena itu mode ringkas DIPAKAI kembali (dialah yang menghapus ruang kosong), dan kartu
+    // SALDO & PENERIMAAN dipindahkan ke slot yang SAMA dengan tempat card unggah PDF berada —
+    // menggantikan POSISINYA. Tidak ada satu pun ukuran/lebar yang dikarang di sini: yang
+    // dipakai hanya slot yang sudah ada (#editor-import-slot) milik tata letak aplikasi.
+    if (editorPanel) editorPanel.classList.toggle('regional-editor-compact', regionalEditor);
+    const kartuRingkas = editorPanel ? editorPanel.querySelector('.cards-row') : null;
+    const slotKartuRingkas = $('#editor-import-slot');
+    const kolomKartu = editorPanel ? editorPanel.querySelector('.summary-col') : null;
+    if (kartuRingkas && slotKartuRingkas && kolomKartu) {
+      if (regionalEditor) slotKartuRingkas.appendChild(kartuRingkas);
+      else if (kartuRingkas.parentElement !== kolomKartu) kolomKartu.insertBefore(kartuRingkas, kolomKartu.firstElementChild);
     }
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
