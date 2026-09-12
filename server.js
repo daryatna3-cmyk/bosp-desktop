@@ -1147,7 +1147,7 @@ async function loadSchoolArkasFromDb(school, periode) {
   return { rows: dataset.rows, filename: dataset.source_filename || null, meta: { npsn: school.npsn, namaSekolah: school.nama_sekolah }, dataset };
 }
 
-async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = {}) {
+async function loadSchoolDbPayload(npsn, { periodId = null, required = true, forRkasExport = false } = {}) {
   if (!supabaseConfigured()) {
     if (required) {
       const error = new Error('Supabase belum dikonfigurasi sebagai sumber transaksi DB-first.');
@@ -1184,18 +1184,34 @@ async function loadSchoolDbPayload(npsn, { periodId = null, required = true } = 
     kecamatan: school.kecamatan && school.kecamatan.nama,
     kabupaten: school.kabupaten && school.kabupaten.nama,
     provinsi: school.provinsi || 'Jawa Barat',
-    sumberDana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
-  };
-  return payload;
-}
+      sumberDana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
+    };
+    // HANYA jalur unduh Excel tab RKAS yang membutuhkan RKAS + alamat.
+    //
+    // Sebabnya: penulis berkas RKAS (lib/xlsx-ops.js exportArkas) membaca `payload.arkas`,
+    // sedangkan pemuat berbasis basis data ini tidak pernah mengisinya — hanya BKU dan BHP.
+    // Akibatnya hasil unduh RKAS keluar tanpa satu pun baris data.
+    //
+    // Tiga unduhan tab UNDUH (export-excel, export-pdf, export-full) sengaja TIDAK memakai
+    // opsi ini, supaya kiriman mereka tetap sama persis seperti sebelumnya. Jalur itu sudah
+    // 100% jadi dan dikunci di zona beku.
+    if (forRkasExport) {
+      payload.meta.alamat = school.alamat || '';
+      const arkas = await loadSchoolArkasFromDb(school, period);
+      payload.arkas = arkas ? arkas.rows : [];
+      payload.arkasMeta = arkas ? arkas.meta : {};
+      payload.arkasFile = arkas && arkas.filename;
+    }
+    return payload;
+  }
 
-async function resolveSchoolExportPayload(req, body = {}) {
+async function resolveSchoolExportPayload(req, body = {}, { forRkasExport = false } = {}) {
   // Fixture/test mode tetap boleh memakai payload lokal; production sekolah wajib DB-first.
   if (process.env.BOSP_TEST_MODE === 'true') return body;
   const user = req.currentUser || {};
   const npsn = String(user.npsn || body.npsn || body.meta && body.meta.npsn || '').trim();
   const periodId = user.role === 'SUPER_ADMIN' ? (body.periodeId || null) : null;
-  return loadSchoolDbPayload(npsn, { periodId });
+  return loadSchoolDbPayload(npsn, { periodId, forRkasExport });
 }
 
 function schoolFullExportFilename(payload = {}) {
@@ -2586,7 +2602,8 @@ app.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */
 app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
   try {
-    const payload = await resolveSchoolExportPayload(req, req.body || {});
+    // Satu-satunya pemanggil yang meminta RKAS ikut dimuat dari basis data.
+    const payload = await resolveSchoolExportPayload(req, req.body || {}, { forRkasExport: true });
     const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');
     const result = await exportArkas(payload, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
     const buf = fs.readFileSync(tmpOut);

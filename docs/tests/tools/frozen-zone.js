@@ -61,7 +61,22 @@ const FROZEN_REGIONS = [
   { path: 'public/app.js', from: 2304, to: 2345, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)' },
   { path: 'public/app.js', from: 2393, to: 2413, label: 'updateDownloadProgress: persentase ke lebar bar' },
   { path: 'server.js', from: 2249, to: 2295, label: 'export routes akun sekolah' },
-  { path: 'server.js', from: 2972, to: 3064, label: 'export routes admin + /api/export-full' }
+  { path: 'server.js', from: 2972, to: 3064, label: 'export routes admin + /api/export-full' },
+
+  // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
+  //
+  // Tiga card di tab UNDUH ("Excel BKU, PAJAK & BHP", "PDF BKU & BHP", "Template Lengkap")
+  // dinyatakan pemilik sudah 100% jadi: "jangan sentuh jalur unduhan yang ada di tab UNDUH
+  // ... kalau bisa lu lock jalur itu agar tidak ada yang menyentuhnya lagi."
+  //
+  // Mulai sekarang, menyentuh salah satu region ini akan MENGGAGALKAN penjaga. Kalau memang
+  // perlu diubah, pemilik harus membuka kuncinya lebih dulu — dan itu hanya bila ia
+  // menemukan bug di jalur ini.
+  { path: 'server.js', from: 2579, to: 2600, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)' },
+  { path: 'server.js', from: 2623, to: 2635, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)' },
+  { path: 'server.js', from: 3523, to: 3543, label: 'TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)' },
+  { path: 'public/app.js', from: 2685, to: 2698, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya' },
+  { path: 'public/app.js', from: 2820, to: 2830, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full' }
 ];
 
 function sha256(text) {
