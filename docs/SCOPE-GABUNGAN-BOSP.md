@@ -3399,7 +3399,7 @@ untuk berkas PDF — **tidak ada aturan akses baru yang perlu dibuat.**
 | `SEKOLAH` / `USER` (pemilik) | **tanpa saringan status** (`null`) | pemilik melihat berkasnya sendiri, termasuk sebelum sinkron | `server.js:1435` |
 | `ADMIN_KECAMATAN` | `SYNCED`, `FORWARDED`, `VERIFIED`, `LOCKED` | kecamatan melihat berkas sekolah **di wilayahnya** setelah **sekolah itu sinkron** | `server.js:1436` |
 | `ADMIN_KABUPATEN` | `FORWARDED`, `VERIFIED`, `LOCKED` | kabupaten melihat **setelah kecamatan sudah sinkron/meneruskan** | `server.js:1437` |
-| `SUPER_ADMIN` | cabang terakhir — **belum ditetapkan pemilik** | lihat catatan di bawah | `server.js:1438` |
+| `SUPER_ADMIN` | **sama dengan kecamatan**: `SYNCED`, `FORWARDED`, `VERIFIED`, `LOCKED` | **ditetapkan pemilik**: *"alurnya sama dengan alur data sekarang"* — SA tidak terpengaruh alur itu, jadi ikut kecamatan | `server.js:1438` |
 
 Tangga statusnya: `DRAFT → SYNCED → FORWARDED → VERIFIED → LOCKED` (`server.js:1478`; yang
 meneruskan `SYNCED → FORWARDED` adalah `forward`/`sync-multi`, dan yang menaikkan ke
@@ -3409,12 +3409,10 @@ meneruskan `SYNCED → FORWARDED` adalah `forward`/`sync-multi`, dan yang menaik
 melainkan **diturunkan dari status baris dataset** saat permintaan datang. Karena itu butir 5 (penautan
 berkas ↔ dataset) menjadi syarat, bukan tambahan.
 
-> **Satu hal yang belum ditetapkan: peran `SUPER_ADMIN`.** Kalimat pemilik menyebut **tiga** pihak —
-> pemilik, kecamatan wilayah, dan kabupaten — tetapi **tidak menyebut Super Admin**, padahal Card
-> Review PDF juga diberikan ke role itu (G.2.2b). Di kode, Super Admin memakai cabang terakhir
-> `historyStatusScope()` (`server.js:1438`), yang daftar statusnya sama dengan kecamatan. Perlu
-> ditegaskan: Super Admin mengikuti yang mana — **seluas kecamatan**, **seluas kabupaten**, atau
-> **semua sekolah di kabupaten**?
+> **Peran `SUPER_ADMIN` — SUDAH DITETAPKAN.** Pemilik: *"jadi alurnya sama dengan alur data
+> sekarang"* → **Super Admin mengikuti `ADMIN_KECAMATAN`** dan **tidak terpengaruh** oleh alur itu.
+> Ini persis cabang terakhir `historyStatusScope()` (`server.js:1438`), jadi **tidak ada perubahan
+> kode untuk Super Admin.**
 
 > **Fakta cadangan — diperiksa 2026-09-12 dari sumber resmi Supabase.** Cadangan basis data Supabase
 > **TIDAK memuat** objek yang disimpan lewat Storage API; basis data hanya memuat **metadata**
@@ -3431,6 +3429,65 @@ berkas ↔ dataset) menjadi syarat, bukan tambahan.
 > Jadi **kedua pilihan sama-sama butuh cadangan terpisah**: disk → disalin sendiri; Supabase Storage
 > → disalin lewat endpoint S3-compatible-nya. **Cadangan otomatis bukan alasan memilih salah satu**,
 > dan klaim sebaliknya tidak boleh dipakai sebagai dasar keputusan.
+
+### G.2.4.2 Alur review berkas PDF — menerapkan alur data yang sudah berjalan
+
+Permintaan pemilik: *"coba lu cek alur data sekarang yang sudah disinkron, nah lu terapkan alur itu
+dengan alur review berkas yang sekarang kita mau kerjakan."* Di bawah ini alur data yang **sudah**
+berjalan (hasil pembacaan kode sampai SQL), dan terapan langsungnya ke berkas PDF.
+
+**Alur data yang sudah jalan — lengkap dengan nomor barisnya:**
+
+```text
+1. Sekolah menekan Sinkron
+   POST /api/sync-payload                      server.js:2515
+     -> persistPayloadDatasets                 server.js:221
+     -> RPC replace_transaction_dataset
+        sql: insert status 'SYNCED'            supabase/phase3a-period-dataset.sql:137
+        sql: on conflict -> status 'SYNCED'    supabase/phase3a-period-dataset.sql:140-141
+   ARKAS: replaceSchoolArkasDataset            lib/supabase.js:243, status di baris 251
+
+2. Kecamatan menekan Sinkron (meneruskan)
+   forwardRegionalTransactionDatasets          lib/supabase.js:427
+     saring  status = eq.SYNCED                lib/supabase.js:433
+     PATCH   status = 'FORWARDED'              lib/supabase.js:438-442
+     (+ forwarded_by, forwarded_at)
+
+3. Kabupaten menekan Validasi
+   POST /api/admin/region/validate             server.js:2147-2163
+     validateForwardedRegionalDatasets         lib/supabase.js:445
+     saring  status = in.(FORWARDED)           lib/supabase.js:457
+     PATCH   status = 'VERIFIED' / 'LOCKED'    lib/supabase.js:463-466
+```
+
+**Terapannya ke alur review berkas:**
+
+| # | Tahap data | Status baris jadi | Terapan ke berkas PDF |
+|---|---|---|---|
+| 1 | Sekolah Sinkron | **`SYNCED`** | berkas **diikat ke baris dataset itu** (sekolah + periode + jenis). Mulai titik ini **kecamatan wilayah + Super Admin** bisa membuka |
+| 2 | Kecamatan Sinkron (forward) | **`FORWARDED`** | mulai titik ini **kabupaten** bisa membuka |
+| 3 | Kabupaten Validasi | **`VERIFIED`** / **`LOCKED`** | tidak menambah siapa pun; yang sudah bisa tetap bisa |
+| 4 | Sekolah unggah ulang lalu Sinkron | **kembali ke `SYNCED`** | berkas **wajib ikut turun**: berkas baru menggantikan yang lama, dan berkas lama **tidak boleh tetap terbuka** untuk kabupaten |
+
+**Bentuk teknisnya — tiga perubahan:**
+
+1. **Baris dataset menyimpan rujukan objek berkasnya**, sejalur dengan `source_filename` yang sudah
+   diisi oleh RPC (`supabase/phase3a-period-dataset.sql:137`). Ini yang membuat izin punya sumber.
+2. **`/api/review-pdf` berhenti memakai kunci pemilik sesi** (`server.js:2478-2479`) dan berubah jadi:
+   tentukan role pemanggil → ambil daftar status yang boleh dari `historyStatusScope()`
+   (`server.js:1433-1439`) → cari baris dataset (sekolah + periode + jenis) → **bila status barisnya
+   termasuk yang boleh, sajikan berkasnya; kalau tidak, tolak.**
+3. **Tidak ada daftar izin yang disimpan.** Izin dihitung saat permintaan datang, sama seperti data
+   tabelnya. Ini yang membuat Review PDF otomatis mengikuti nasib datanya.
+
+> **Konsekuensi yang mengikuti alur ini — gua sebut apa adanya.** Karena unggah ulang oleh sekolah
+> **menurunkan** status baris ke `SYNCED` (`supabase/phase3a-period-dataset.sql:140-141`), maka
+> menurut alur ini **kabupaten otomatis kehilangan akses ke berkas itu** sampai kecamatan
+> meneruskan lagi. Pada data, hal ini terjadi tanpa terasa; pada berkas, ia akan **langsung terasa**
+> (orang tidak bisa membuka berkas yang tadi bisa dibuka). Karena pemilik meminta alurnya
+> **disamakan dengan alur data**, gua anggap perilaku ini **memang disengaja** dan akan gua tulis di
+> kriteria penerimaan. Kalau lu mau berkas diperlakukan berbeda di titik ini, bilang — itu satu-satunya
+> titik di mana alur berkas tidak identik dengan alur data.
 
 ## G.3 Yang belum diputuskan pemilik
 
