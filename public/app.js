@@ -2677,7 +2677,15 @@
     if (state.current === 'bku' || state.current === 'bhp') return;
     const btn = $('#btn-excel'); btn.disabled = true;
     try {
-      if (state.current === 'arkas') await download('/api/export-arkas', 'RKAS_Hasil_Mapping.xlsx', payloadArkas);
+      // Nama berkas RKAS mengikuti sekolah yang mengunduh (permintaan pemilik 2026-09-12),
+      // mis. "RKAS SDN PANTIWINAYA.xlsx". Dipakai di sisi browser karena nama dari
+      // Content-Disposition tidak terbaca saat unduhan lewat fetch + blob.
+      const namaSekolahRkas = String(
+        (state.arkasMeta && state.arkasMeta.namaSekolah)
+        || (state.meta && state.meta.namaSekolah)
+        || ''
+      ).replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (state.current === 'arkas') await download('/api/export-arkas', 'RKAS ' + (namaSekolahRkas || 'Sekolah') + '.xlsx', payloadArkas);
       else await download('/api/export-excel', 'KertasKerjaBOSP_' + state.current.toUpperCase() + '.xlsx');
     } catch (e) { toast(e.message, true); }
     btn.disabled = false;

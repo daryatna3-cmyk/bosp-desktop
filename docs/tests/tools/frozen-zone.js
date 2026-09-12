@@ -72,11 +72,16 @@ const FROZEN_REGIONS = [
   // Mulai sekarang, menyentuh salah satu region ini akan MENGGAGALKAN penjaga. Kalau memang
   // perlu diubah, pemilik harus membuka kuncinya lebih dulu — dan itu hanya bila ia
   // menemukan bug di jalur ini.
-  { path: 'server.js', from: 2579, to: 2600, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)' },
-  { path: 'server.js', from: 2623, to: 2635, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)' },
-  { path: 'server.js', from: 3523, to: 3543, label: 'TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)' },
-  { path: 'public/app.js', from: 2685, to: 2698, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya' },
-  { path: 'public/app.js', from: 2820, to: 2830, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full' }
+  //
+  // PENTING: setiap region TERKUNCI memakai `mustInclude`. Kalau nomor barisnya bergeser
+  // sehingga region menunjuk kode yang SALAH, --init akan MENOLAK merekamnya. Ini ditambahkan
+  // setelah kejadian nyata: perubahan kuota menggeser baris server.js sebanyak 27, dan region
+  // terkunci sempat menunjuk kode yang bukan sasarannya.
+  { path: 'server.js', from: 2618, to: 2639, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
+  { path: 'server.js', from: 2663, to: 2675, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
+  { path: 'server.js', from: 3563, to: 3583, label: 'TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
+  { path: 'public/app.js', from: 2693, to: 2706, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
+  { path: 'public/app.js', from: 2828, to: 2838, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];
 
 function sha256(text) {
@@ -102,6 +107,16 @@ function init() {
     const text = readNorm(path.join(ROOT, r.path));
     const snippet = sliceLines(text, r.from, r.to);
     if (!snippet.trim()) throw new Error('Region kosong: ' + r.path + ' ' + r.from + '-' + r.to);
+    // Pengaman salah sasaran: kalau nomor baris bergeser, region bisa menunjuk kode yang BUKAN
+    // tujuannya — dan penjaga akan mengunci kode yang salah tanpa ada yang sadar. Penanda ini
+    // memaksa --init berhenti dan minta nomor barisnya diperbaiki lebih dulu.
+    if (r.mustInclude && !snippet.includes(r.mustInclude)) {
+      throw new Error(
+        'Region SALAH SASARAN: ' + r.path + ' ' + r.from + '-' + r.to + ' (' + r.label + ')\n' +
+        '  tidak memuat penanda wajib: ' + r.mustInclude + '\n' +
+        '  Artinya nomor barisnya sudah bergeser. Perbaiki from/to lebih dulu.'
+      );
+    }
     return { path: r.path, from: r.from, to: r.to, label: r.label, sha256: sha256(snippet), snippet };
   });
 

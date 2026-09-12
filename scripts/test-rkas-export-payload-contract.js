@@ -111,6 +111,36 @@ for (const jangkar of [
   assert.ok(app.includes(jangkar), 'card tab UNDUH harus tetap terpasang: ' + jangkar);
 }
 
+/* ---------- 5b. Nama berkas unduhan RKAS mengikuti sekolah yang mengunduh ---------- */
+
+assert.ok(
+  /function rkasExportFilename\(payload = \{\}\) \{/.test(server),
+  'harus ada pungsi penentu nama berkas RKAS'
+);
+assert.ok(
+  /return `RKAS \$\{safeName \|\| 'Sekolah'\}\.xlsx`;/.test(server),
+  "nama berkas RKAS harus berbentuk 'RKAS <nama sekolah>.xlsx'"
+);
+assert.ok(
+  /res\.setHeader\('Content-Disposition', `attachment; filename="\$\{rkasExportFilename\(payload\)/.test(server),
+  'header unduhan RKAS harus memakai nama berkas berbasis sekolah'
+);
+assert.ok(
+  !/filename="RKAS_Hasil_Mapping\.xlsx"/.test(server),
+  'nama generik RKAS_Hasil_Mapping.xlsx tidak boleh dipakai lagi untuk semua sekolah'
+);
+
+const handlerExcelRkas = /if \(state\.current === 'arkas'\) await download\('\/api\/export-arkas',[\s\S]{0,240}?\n/.exec(app);
+assert.ok(handlerExcelRkas, 'pemanggilan unduh RKAS di browser harus ditemukan');
+assert.ok(
+  /'RKAS ' \+ \(namaSekolahRkas \|\| 'Sekolah'\) \+ '\.xlsx'/.test(handlerExcelRkas[0]),
+  'browser harus memakai nama berkas yang memuat nama sekolah — nama dari Content-Disposition tidak terbaca saat unduhan lewat fetch + blob'
+);
+assert.ok(
+  /state\.arkasMeta && state\.arkasMeta\.namaSekolah[\s\S]{0,80}state\.meta && state\.meta\.namaSekolah/.test(app),
+  'nama sekolah diambil dari meta yang sedang aktif (arkasMeta lalu meta)'
+);
+
 /* ---------- 6. Jalur tab UNDUH benar-benar terkunci di penjaga ---------- */
 
 for (const label of [

@@ -1254,9 +1254,21 @@ function schoolFullExportFilename(payload = {}) {
   }
   const periodLabel = semester && year ? `Semester ${semester} ${year}` : year ? `Semester ${year}` : 'Semester';
   const schoolName = String(payload.meta && payload.meta.namaSekolah || payload.meta && payload.meta.nama_sekolah || 'Sekolah').trim();
-  const safeName = schoolName.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'Sekolah';
-  return `Kertas Kerja ${periodLabel} ${safeName}.xlsx`;
-}
+    const safeName = schoolName.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim() || 'Sekolah';
+    return `Kertas Kerja ${periodLabel} ${safeName}.xlsx`;
+  }
+
+  // Nama berkas unduhan RKAS mengikuti sekolah yang mengunduh (permintaan pemilik 2026-09-12):
+  // "RKAS SDN PANTIWINAYA.xlsx", bukan lagi nama generik yang sama untuk semua sekolah.
+  function rkasExportFilename(payload = {}) {
+    const schoolName = String(
+      payload.meta && (payload.meta.namaSekolah || payload.meta.nama_sekolah)
+      || payload.meta && payload.meta.npsn
+      || ''
+    ).trim();
+    const safeName = schoolName.replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
+    return `RKAS ${safeName || 'Sekolah'}.xlsx`;
+  }
 
 function adminExportModesForRole(role) {
   if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];
@@ -2636,7 +2648,8 @@ app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', 'attachment; filename="RKAS_Hasil_Mapping.xlsx"');
+    // Nama berkas mengikuti sekolah pemilik data, bukan nama generik.
+    res.setHeader('Content-Disposition', `attachment; filename="${rkasExportFilename(payload).replace(/"/g, '')}"`);
     await consumeActionQuota(req, 'DOWNLOAD');
     res.setHeader('X-RKAS-Rows', String(result.rows));
     res.send(buf);
