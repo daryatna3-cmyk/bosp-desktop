@@ -1,168 +1,141 @@
-# DAFTAR YANG MENUNGGU KEPUTUSAN / IZIN PEMILIK
+# DAFTAR YANG MENUNGGU KEPUTUSAN PEMILIK — **SCOPE BARU SAJA**
 
-Disusun: **2026-09-12**. Dikumpulkan dari lima dokumen supaya tidak perlu dibuka satu-satu:
-`docs/RENCANA-KERJA-BOSP.md`, `docs/SCOPE-GABUNGAN-BOSP.md`, `docs/VALIDASI-SCOPE-LAMA.md`,
-`docs/STATUS-PEKERJAAN-BOSP.md`, `docs/CHECKLIST-RILIS.md`.
+Diperbarui: **2026-09-12** (versi kedua).
 
-Dokumen ini **hanya daftar** — tidak ada keputusan yang diambil di sini, dan tidak ada yang
-dikerjakan diam-diam.
+> **Kenapa dokumen ini ditulis ulang:** versi pertama mencampur **scope lama** yang sudah beres ke
+> dalam daftar "menunggu keputusan". Itu keliru dan pemilik sudah menegur. **Versi ini hanya memuat
+> scope baru.** Scope lama dipindahkan ke bagian tersendiri di bawah, dan isinya **hanya dua hal**.
 
-## Cara pakai
-
-| Kelompok | Artinya |
-|---|---|
-| **A. Butuh IZIN** | pekerjaannya sudah jelas dan siap; yang kurang cuma izin lu |
-| **B. Butuh KEPUTUSAN** | gua butuh lu pilih arah; tanpa itu gua tidak bisa mulai |
-| **C. Sudah selesai / usang** | **jangan dibuang waktu** — catatannya ketinggalan, bukan menunggu lu |
-
----
-
-## A. Butuh IZIN saja
-
-### A1 — ~~Menjalankan satu siklus Sinkron nyata ke basis data~~ **TIDAK LAGI MENGHALANGI**
-
-**Koreksi 2026-09-12.** Kode Langkah 1 (T6a) **sudah dikerjakan** — commit `4ccd27d`, bersama uji
-kontrak `scripts/test-sync-sourcefilename-contract.js`. Bukti di kode sekarang:
-`public/app.js:448–453` (nama berkas ikut dikirim saat Sinkron).
-
-Yang tersisa hanyalah **pilihan verifikasi opsional**: mau menjalankan **satu siklus Sinkron nyata**
-untuk membuktikan `source_filename` benar-benar terisi pada data baru? Kalau tidak, buktinya hanya dari
-uji kontrak — dan itu **tidak menghalangi** apa pun.
-
-**Catatan:** menjalankan siklus itu tetap **menulis ke basis data produksi**, jadi tetap butuh izin
-kalau lu memang mau dijalankan. Tapi ia **bukan lagi syarat** untuk apa pun.
-
-### A2 — Menyunting `lib/supabase.js` (berkas ZONA BEKU)
-
-**Asal:** `SCOPE-GABUNGAN-BOSP.md` Bagian I.1.
-**Yang diminta:** izin menyamakan pola **batching per 100** pada pungsi yang tertinggal.
-**Kenapa perlu izin:** `lib/*` termasuk **zona beku**, dan aturan §4-E menyatakan perubahan zona beku
-hanya boleh atas **permintaan pemilik**.
-
-**Penting — kebutuhan ini menyusut setelah perubahan alur ARKAS (Bagian J):**
-
-| Pungsi | Batching | Status sekarang |
-|---|---|---|
-| `validateArkasDatasets` (`lib/supabase.js:372`) | TIDAK | **sudah tidak dipanggil lagi** — permintaan ARKAS di rute `validate` sudah dihapus |
-| `forwardArkasDatasets` (`lib/supabase.js:362`) | TIDAK | **sudah tidak dipanggil lagi** — penerusan ARKAS sudah dimatikan |
-| `forwardRegionalTransactionDatasets` (`lib/supabase.js:432`) | TIDAK | **masih dipanggil** untuk BKU/BHP |
-
-Jadi yang **benar-benar tersisa** hanya `forwardRegionalTransactionDatasets`. Risikonya juga lebih
-kecil: dipanggil dengan sekolah **satu kecamatan** (terbesar **88 sekolah** ≈ 3.300 karakter), jauh di
-bawah titik gagal (terbukti 37.152 karakter yang bikin gagal). Tetap cacat laten, tapi tidak lagi
-mendesak.
-
-### A3 — Nasib 1 baris ARKAS lama (butuh izin karena mengubah data produksi)
-
-**Asal:** `SCOPE-GABUNGAN-BOSP.md` J.4.
-**Keadaannya:** **1 baris** `arkas_datasets` berstatus `FORWARDED` masih terlihat Kabupaten, sehingga
-celah Riwayat masih terjadi untuk data itu.
-**Catatan pemilik:** lu menyatakan akan **menghapus sendiri data riwayat ARKAS** di folder. **Kalau itu
-dijalankan, butir ini tertutup sendiri** dan tidak perlu izin apa pun. Gua tidak menyentuh data
-produksi sampai ada kepastian.
-
----
-
-## B. Butuh KEPUTUSAN
-
-### Langganan PRO — `SCOPE-GABUNGAN-BOSP.md` G.3
-
-| # | Yang belum ditetapkan |
-|---|---|
-| B1 | **Lama masa berlaku PRO** — belum ditetapkan. (Migrasi `lifetime-quota.sql` juga belum jalan, dan isinya masih mengunci maksimal 1 unggahan — bertabrakan dengan konsep "unggahan bebas") |
-| B2 | **Konfirmasi** bahwa batas FREE memang **hanya** pada unduh template lengkap, sedangkan unduhan lain (per-sheet, PDF, RKAS) bebas dan **unggahan bebas** |
-| B3 | **Cara naik PRO setelah membayar** — otomatis, atau ditandai admin? |
-
-### Penyimpanan berkas PDF — G.2.4 butir 1
-
-| # | Yang belum ditetapkan |
-|---|---|
-| B4 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server. Catatan: cadangan otomatis **bukan** alasan memilih salah satu, karena cadangan basis data Supabase **tidak** memuat objek Storage. Keduanya butuh cadangan terpisah |
-
-### Status "perbaikan" saat sekolah sinkron ulang — H.3
-
-| # | Yang belum ditetapkan |
-|---|---|
-| B5 | **Bentuknya:** (a) status baru `CORRECTED`, atau (b) kolom penanda terpisah dengan `status` tetap di tingkat tertinggi. Saran gua **(b)** — pada (a), satu tempat yang terlewat ditambahi `CORRECTED` akan membuat **semua orang kehilangan akses** |
-
-### Pembacaan RKAS oleh Super Admin — J.3
-
-| # | Yang belum ditetapkan |
-|---|---|
-| B6 | **Aturan baca RKAS untuk SA:** (a) SA memakai aturan Kabupaten **khusus untuk ARKAS**, atau (b) SA **tidak melihat ARKAS** sama sekali. Sebabnya: SA membaca di anak tangga yang **sama dengan kecamatan**, jadi mematikan penerusan **tidak cukup**. Saran gua **(b)** |
-
-### Zona beku & performa — `VALIDASI-SCOPE-LAMA.md` E1–E4
-
-| # | Butir | Saran gua |
-|---|---|---|
-| B7 | **E2 — pengesahan perubahan zona beku 2026-09-11** (`lib/xlsx-ops.js`, `index.html`, `style.css`, 1 bagian `app.js`). Perubahan itu terjadi **lewat pelaksanaan**, bukan persetujuan eksplisit | **Sahkan** — perubahan itu memang dibutuhkan fitur yang lu minta, dan penjaganya tidak dilumpuhkan |
-| B8 | **E1 — pilihan sekolah terbawa antar tab (akun admin).** Sama topik dengan `STATUS` K2 (Bug B Fase 6) | **Pilihan (b)** — pilihan sekolah tetap mengikuti; yang diperbaiki hanya angka halaman yang menyesatkan |
-| B9 | **E3 — merender tabel besar secara bertahap** | **Tunda (b)** — bagian paling boros sudah dibereskan 2026-09-12; sisanya 334–447 ms termasuk pemuatan data, tidak buruk |
-| B10 | **E4 — menyimpan hasil pembacaan template** (juga = `RENCANA-KERJA` Langkah 7 / T3-B) | **Batalkan (b)** — untungnya kecil, yang dipertaruhkan jalur unduhan |
-
-### Operasional & rilis — `CHECKLIST-RILIS.md` §3.3 dan penutup
-
-Tiga yang paling menentukan bentuk rilis:
+## Batas scope yang ditegaskan pemilik (2026-09-12)
 
 ```text
-B11a  Pilihan A atau B untuk hosting (harga lengkap ada di CHECKLIST Bagian 9)
-B11b  Reset sandi: lewat persetujuan admin, atau otomatis lewat surel?
-B11c  PRO dijual atau tidak?
+SCOPE BARU  → yang sedang dibangun sekarang (Bagian H, I, J, K)
+SCOPE LAMA  → tinggal DUA hal:
+              1. STEP 9 — rilis, keamanan, cadangan, deployment
+              2. menghidupkan kembali scope yang pernah dibatalkan:
+                 tempat penyimpanan berkas PDF
+              Selain dua itu, scope lama BERES.
 ```
-
-Tambahan dari §3.3:
-
-```text
-B11d  Siapa yang mengoperasikan? Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap
-B11e  Kalau server mati, janji ke sekolah apa? Berapa lama boleh mati, dan diberitahu bagaimana
-```
-
-### B12 — 14 butir catatan saling bertentangan
-
-**Asal:** `STATUS-PEKERJAAN-BOSP.md` Bagian 3 (**K1–K14**).
-Ini **bukan pekerjaan kode** — isinya keputusan "**catatan mana yang benar**", mis. satu dokumen
-bilang "BELUM", dokumen lain bilang "SELESAI" untuk hal yang sama (K1, K2, K5, K10, K11, K12, K14).
-Tiap butir sudah ditulis lengkap di dokumen asalnya, lengkap dengan akibat kalau dibiarkan.
-**Gua sarankan dibaca satu-satu** karena banyak di antaranya bisa ditutup hanya dengan satu kata
-dari lu, lalu gua rapikan catatannya.
 
 ---
 
-## C. Sudah selesai / usang — jangan dibuang waktu
+# BAGIAN 1 — SCOPE BARU: yang masih menunggu lu
 
-| # | Butir | Kenapa tidak perlu ditunggu |
+Cuma **tiga**. Dua di antaranya pilihan, satu perlu dipastikan.
+
+## 1. Tempat penyimpanan berkas PDF — **gua sudah kasih saran, lu belum pilih**
+
+Ini jawaban atas permintaan lu *"minta saran mana yang aman dan jelaskan perbandingan keduanya"*.
+Sudah ditulis lengkap di **[BANDING-PENYIMPANAN-PDF.md](BANDING-PENYIMPANAN-PDF.md)**.
+
+**Saran gua: Supabase Storage, bucket TERTUTUP + URL bertanda tangan.**
+
+Alasan utamanya satu: **ia tidak bergantung pada keputusan hosting A/B yang belum lu ambil.** Cara
+disk bergantung pada pilihan itu, dan beberapa platform sudah gugur karena tidak punya diska permanen
+(DigitalOcean App Platform: *"tidak mendukung volume"*).
+
+| Yang harus lu putuskan | Pilihan |
+|---|---|
+| Cara simpan | Supabase Storage *(saran gua)* atau disk server |
+| Lama URL bertanda tangan | saran gua **pendek** (5–15 menit) |
+| Seberapa sering ekspor cadangan berkas | saran gua **harian**, disimpan di luar Supabase |
+
+**Satu hal yang berlaku di dua pilihan itu** (dari dokumen resmi Supabase): cadangan basis data
+**tidak** memuat berkas di Storage. Jadi berkasnya **tetap tidak tercadangkan** kalau tidak diurus
+sendiri. Ini bukan alasan memilih salah satu — dua-duanya sama-sama perlu cadangan terpisah.
+
+## 2. Kuota FREE 3× seumur hidup — **satu hal perlu lu pastikan**
+
+Sudah gua catat di **K.5**. Yang masih perlu lu pastikan hanya ini:
+
+> Catatan lama menyebut batas FREE ada pada **unduh template lengkap**. Apakah batas template lengkap
+> itu **tetap berlaku berdampingan** dengan batas **3× Excel BKU/PAJAK/BHP** yang baru ini, atau
+> **digantikan**?
+
+Gua **belum menyentuh kodenya** sebelum ini jelas — salah tafsir di titik ini langsung mengubah apa
+yang boleh dilakukan sekolah. Yang sudah jelas dan tidak perlu ditanyakan lagi: **3× dihitung seumur
+hidup akun**, **yang dibatasi adalah unduhan — bukan unggahan**, dan **unggahan tetap bebas**.
+
+## 3. Langganan PRO — **dua hal**, dan ini scope baru
+
+Pemilik menegaskan topik langganan dipegang **sebagai scope baru saja**, tidak dicampur dengan
+catatan PRO di dokumen lama.
+
+| # | Yang belum ditetapkan |
+|---|---|
+| a | **Lama masa berlaku PRO** |
+| b | **Cara naik PRO setelah membayar** — otomatis, atau ditandai admin? |
+
+Catatan pelaksanaan: tabel `lifetime-quota` dan pungsi `consumeLifetimeQuota`
+(`lib/supabase.js:20`) memang sudah dibangun untuk kuota seumur hidup. Perlu diperiksa apakah
+migrasinya sudah jalan — catatan lama menyebut belum, dan isinya masih mengunci maksimal **1**
+unggahan.
+
+---
+
+# BAGIAN 2 — SCOPE BARU: sudah lu putuskan, tinggal dikerjakan
+
+| # | Keputusan lu | Status pengerjaan |
 |---|---|---|
-| C1 | `RENCANA-KERJA` **§E butir 2** — Langkah 4 pilih cara (a) atau (b) | **SUDAH dikerjakan dengan cara (a).** Commit `d2972f2` **hanya** menyentuh `public/app.js` + uji kontrak; `public/index.html` **tidak disentuh**. Catatan di §E belum diperbarui → **usang**, bukan menunggu lu |
-| C2 | `RENCANA-KERJA` **§E butir 3** — Langkah 5 pengecualian pagar role | **Sudah disahkan 2026-09-12**, sudah dicatat di §4-E |
-| C3 | `VALIDASI-SCOPE-LAMA` **C5, E5, D1** | Sudah ditutup/dibatalkan 2026-09-12; D1 justru **dihidupkan lagi** sebagai scope penyimpanan PDF |
-| C4 | `STATUS-PEKERJAAN` **item 66 dan 74** | Sudah **dibatalkan** 2026-09-12 — diganti pendekatan Review PDF |
-| C5 | `RENCANA-KERJA` **Langkah 1 dan 2** (T6a & T6b) | **Sudah dikerjakan** lewat commit `4ccd27d`, padahal header masih menulis "tertahan". Sudah gua betulkan di dokumen asalnya 2026-09-12 |
+| 1 | **B5 — bentuk status "perbaikan"** = **kolom penanda terpisah** (saran b) | **belum dikerjakan** — tercatat di `SCOPE-GABUNGAN` K.3 |
+| 2 | **B6 — Super Admin TIDAK melihat ARKAS** (saran b), cakupan hanya ARKAS | **belum dikerjakan** — tercatat di `SCOPE-GABUNGAN` K.4 |
+| 3 | **A2 — izin batching** `forwardRegionalTransactionDatasets` | **SELESAI** — commit `5fb70de`, uji kontrak 54/54, tiga penjaga lulus |
+| 4 | **A3 — 1 baris ARKAS lama** | **SELESAI** — lu hapus sendiri; gua tidak menyentuh data produksi |
+| 5 | **B12 — rapikan catatan K1–K14** | **SELESAI** — 13 ditutup, 1 perlu satu pemeriksaan (lihat bawah) |
+
+## Satu pemeriksaan murah yang belum bisa ditutup dari kode (K3)
+
+Bukan keputusan, hanya perlu dilihat sekali. Pertanyaannya: **konteks folder Riwayat bertahan atau
+tidak setelah halaman dimuat ulang?** Kode tidak bisa menjawabnya — `persistWorkbook()` menyimpan
+keadaan *workbook* (data, meta, berkas), **bukan** konteks Riwayat, dan tidak ada `state.history`
+di `app.js`.
+
+```text
+1. Akun admin → folder Riwayat → pilih satu sekolah/periode
+2. Tekan F5
+3. Konteksnya masih terbuka (beres) atau kembali ke daftar (belum beres)?
+```
 
 ---
 
-## D. Catatan gua atas dokumen RENCANA KERJA
+# BAGIAN 3 — SCOPE LAMA: **tinggal dua**, tidak ada yang lain
 
-### D1 — Header RENCANA KERJA keliru menyebut Langkah 1–2 "tertahan"
+| # | Item | Status |
+|---|---|---|
+| 1 | **STEP 9** — rilis, keamanan, cadangan, deployment | **belum dikerjakan** — memang sengaja paling akhir |
+| 2 | **Menghidupkan kembali scope tempat penyimpanan berkas PDF** | **sedang diputuskan** — menunggu pilihan di Bagian 1 butir 1 |
 
-Header `RENCANA-KERJA-BOSP.md` menyatakan Langkah 1 (T6a) dan 2 (T6b) **tertahan**, padahal
-**keduanya sudah dikerjakan** dalam satu commit `4ccd27d`. Bukti di kode sekarang:
+---
 
-```text
-public/app.js:448-453   nama berkas PDF ikut dikirim saat Sinkron   (Langkah 1 / T6a)
-public/app.js:1984-2001 pesan "Berkas PDF tidak tercatat" dibedakan
-                        dari "Belum ada file PDF"                   (Langkah 2 / T6b)
-```
+# LAMPIRAN — yang sudah tertutup, jangan ditanyakan lagi
 
-**Sudah gua betulkan 2026-09-12** langsung di dokumen asalnya: header, tabel status, dan §E —
-sekaligus menandai §E butir 2 sebagai usang.
+| Butir | Kenapa tertutup |
+|---|---|
+| **RENCANA KERJA §E butir 1** (izin siklus Sinkron) | **Kodenya sudah dikerjakan** — commit `4ccd27d`. Yang tersisa hanya verifikasi opsional |
+| **RENCANA KERJA §E butir 2** (cara (a) atau (b)) | **Usang** — sudah dikerjakan dengan **cara (a)**; `public/index.html` tidak disentuh |
+| **RENCANA KERJA §E butir 3** (pagar role Langkah 5) | **Sudah disahkan** 2026-09-12 |
+| **E1** pilihan sekolah antar tab | = **Bug B Fase 6**, sudah diputuskan **sengaja tidak dikerjakan**. Dokumen `VALIDASI-SCOPE-LAMA` belum diperbarui |
+| **E4** simpan hasil pembacaan template | = **C.1**, sudah **DIBATALKAN (sudah diukur)**. Dokumen `VALIDASI-SCOPE-LAMA` belum diperbarui |
+| **E2** pengesahan zona beku | **Disahkan** — lihat `STATUS-PEKERJAAN` K10 |
+| **E3** render tabel bertahap | = **Tahap E (Tier 3)**, dan itu **scope lama**. Bagian paling boros sudah dibereskan 2026-09-12 |
+| **CHECKLIST-RILIS §3.3 & penutup** | **Scope lama.** Pemilik menyatakan sudah dibahas; **tidak diangkat lagi di sini** |
+| **item 66 & 74** (STATUS) | Sudah **dibatalkan** 2026-09-12 — diganti pendekatan Review PDF |
+| **C5, E5, D1** (VALIDASI-SCOPE-LAMA) | Sudah ditutup/dibatalkan 2026-09-12 |
+| **RENCANA KERJA Langkah 1 & 2** (T6a & T6b) | **Sudah dikerjakan** — `4ccd27d`, padahal header masih menulis "tertahan". Header sudah gua betulkan |
 
-Sekaligus gua perbaiki rujukan baris yang salah: cabang pesan Langkah 2 ada di
-**`public/app.js:1984–2001`**, **bukan** `1958–1963` seperti yang tertulis di §B.3 dokumen itu.
-Nomor baris di dokumen itu direkam saat baseline dan sudah bergeser — yang berlaku potongan kodenya.
+## Koreksi gua sendiri, supaya tidak terulang
 
-### D2 — Letak §4-E "aturan izin perubahan"
-
-Ternyata §4-E **ada**, tapi di **root** `BOSP-PROJECT-CANONICAL-PLAN.md:217`
-(*"E. Aturan izin perubahan (LOCKED 2026-09-10)"*), **bukan** di dalam `docs/`. Dokumen-dokumen di
-`docs/` merujuk §4-E **tanpa menyebut letaknya**, jadi orang yang mencari di `docs/` tidak akan
-menemukannya. Gua catat di sini supaya tidak bingung.
+1. **`lib/supabase.js` bukan zona beku.** Gua sempat bilang begitu; setelah menjalankan penjaganya
+   sendiri, berkas itu **tidak** ada di daftar yang di-hash utuh. Izin lu tetap dicatat, tetapi
+   alasannya bukan "zona beku".
+2. **B10 keliru.** Gua menyamakan **E4** (*menyimpan hasil pembacaan template*) dengan **Langkah 7 /
+   T3-B** (*menyimpan hasil ukur lebar kolom*). **Itu dua hal berbeda.** Sudah gua betulkan.
+3. **Daftar versi pertama terlalu luas.** Ia menarik butir dari **dokumen scope lama**
+   (`VALIDASI-SCOPE-LAMA`, `CHECKLIST-RILIS`, `STATUS` Bagian 3) yang statusnya sudah usang, lalu
+   menyajikannya seolah masih menunggu keputusan. Itu kesalahan gua — dan versi ini memperbaikinya.
+4. **`§4-E` ternyata ada**, di **root** `BOSP-PROJECT-CANONICAL-PLAN.md` (bagian *"E. Aturan izin
+   perubahan (LOCKED 2026-09-10)"*), **bukan** di dalam `docs/`. Dokumen-dokumen di `docs/` merujuknya
+   tanpa menyebut letaknya.
+5. **Bukti-bukti lama tadi belum bersumber resmi.** Saat menyusun daftar pertama, sebagian butir gua
+   ambil dari ringkasan dokumen. Untuk daftar ini, tiap butir sudah diperiksa ulang langsung ke kode,
+   riwayat Git, atau pengukuran — bukan dari ingatan.
