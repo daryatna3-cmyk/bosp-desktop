@@ -65,7 +65,6 @@
       const method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
       if (method !== 'GET' && method !== 'HEAD') state.viewCache = null;
       return nativeFetch(input, init);
-    };
     window.__bospViewCacheFetchWrapped = true;
   })();
 
@@ -161,11 +160,9 @@
     if (periodPickerCurrentYear) periodPickerCurrentYear.textContent = String(y);
     if (periodPickerMonths) {
       periodPickerMonths.innerHTML = monthNames.map((monthName, month) => `<button type="button" class="${month === m ? 'selected' : ''}" data-period-picker-month="${month}">${monthName}</button>`).join('');
-    }
     if (periodPickerYears) {
       const minYear = Math.max(1900, y - 5); const maxYear = Math.min(2100, y + 5);
       periodPickerYears.innerHTML = Array.from({ length: maxYear - minYear + 1 }, (_, index) => { const year = minYear + index; return `<button type="button" class="${year === y ? 'selected' : ''}" data-period-picker-year="${year}">${year}</button>`; }).join('');
-    }
     const firstDay = new Date(y, m, 1).getDay(); const days = new Date(y, m + 1, 0).getDate(); const prevDays = new Date(y, m, 0).getDate();
     const start = periodStartInput?.value || ''; const end = periodEndInput?.value || '';
     const cells = [];
@@ -173,7 +170,6 @@
       const dayOffset = i - firstDay + 1; const date = new Date(y, m, dayOffset); const iso = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
       const muted = dayOffset < 1 || dayOffset > days; const inRange = start && end && iso >= start && iso <= end; const selected = iso === start || iso === end;
       cells.push(`<button type="button" class="${muted ? 'muted ' : ''}${inRange ? 'in-range ' : ''}${selected ? 'selected' : ''}" data-period-date="${iso}">${date.getDate()}</button>`);
-    }
     periodGrid.innerHTML = cells.join('');
   }
   function showPeriodForm() {
@@ -193,7 +189,6 @@
     if (value) {
       const match = /^(\d{4})-(\d{2})-/.exec(value);
       if (match) periodCalendarMonth = new Date(Number(match[1]), Number(value.slice(5, 7)) - 1, 1);
-    }
     renderPeriodCalendar();
   }
   periodGrid?.addEventListener('click', e => {
@@ -203,10 +198,8 @@
     if (periodCalendarTarget === 'start') {
       periodStartInput.value = value;
       if (periodEndInput.value && periodEndInput.value < value) periodEndInput.value = value;
-    } else {
       periodEndInput.value = value;
       if (periodStartInput.value && periodStartInput.value > value) periodStartInput.value = value;
-    }
     showPeriodForm();
   });
   $('#period-calendar-prev')?.addEventListener('click', () => { periodCalendarMonth = new Date(periodCalendarMonth.getFullYear(), periodCalendarMonth.getMonth() - 1, 1); renderPeriodCalendar(); });
@@ -246,7 +239,6 @@
       periodStartTrigger?.classList.remove('active');
       periodEndTrigger?.classList.remove('active');
       periodCalendarModal.classList.add('hidden');
-    }
   });
   function commitManualDate(input, hidden) {
     if (!input || !hidden) return true;
@@ -280,7 +272,6 @@
       periodCalendarModal?.classList.add('hidden');
       toast('Periode aktif admin disimpan');
       if (DOC_SHEETS.has(SHEET_MODULES[state.viewModule]?.sheet)) loadSheetView();
-    } catch (e) { toast(e.message, true); }
   });
   const validationToggle = $('#btn-validation');
   const validationMenu = $('#admin-validation-menu');
@@ -303,7 +294,6 @@
     if (!event.target.closest('#admin-validation-control')) {
       validationMenu?.classList.add('hidden');
       validationToggle?.setAttribute('aria-expanded', 'false');
-    }
   });
   // Tombol Sinkron tetap dipakai akun sekolah dan Admin Kecamatan.
   $('#btn-sync')?.addEventListener('click', () => {
@@ -331,7 +321,6 @@
         const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.groupId)}">Hapus</button>` : '';
         return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Update: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Update belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci'}</span></div></div>${deleteButton}</div>`;
       }).join('');
-    } catch (error) { historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`; }
   }
   async function selectHistoryGroup(groupId) {
     try {
@@ -382,7 +371,6 @@
       historyModal?.classList.add('hidden');
       switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
       toast('Semua data pada riwayat berhasil ditampilkan');
-    } catch (error) { toast(error.message, true); }
   }
   $('#btn-history-folder')?.addEventListener('click', async () => { historyModal?.classList.remove('hidden'); await loadDatasetHistory(); });
   $('#history-modal-close')?.addEventListener('click', () => historyModal?.classList.add('hidden'));
@@ -397,7 +385,6 @@
       const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(del.dataset.historyDelete), { method: 'DELETE' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) toast(data.error || 'Riwayat tidak dapat dihapus', true); else { toast('Riwayat periode dihapus'); await loadDatasetHistory(); }
-    } catch (_) { toast('Jaringan terputus. Riwayat belum dihapus; periksa koneksi lalu coba lagi.', true); }
   });
 
   async function loadAdminPeriods() {
@@ -410,7 +397,6 @@
       state.activeAdminPeriod = data.active || null;
       const periodLabel = $('#admin-period-label');
       if (periodLabel) periodLabel.textContent = periodCalendarLabel(state.activeAdminPeriod);
-    } catch (e) { toast('Periode admin gagal dimuat: ' + e.message, true); }
   }
 
   async function syncPayload() {
@@ -418,7 +404,6 @@
     if (state.current === 'arkas' && state.arkas.length) {
       toast('Data RKAS sudah tersimpan. Sinkron RKAS menggunakan validasi tahun, bukan periode semester.');
       return { ok: true, skipped: true, reason: 'ARKAS_YEAR_SCOPED' };
-    }
     if (button) button.disabled = true;
     try {
       let url = '/api/sync-payload';
@@ -462,12 +447,9 @@
       addNotification(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan', state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Dataset regional sudah berstatus tervalidasi.' : 'Data terbaru sudah dikirim ke server.', 'success');
       toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan ke server');
       return data;
-    } catch (e) {
       toast('Sinkronisasi gagal: ' + e.message, true);
       throw e;
-    } finally {
       if (button) button.disabled = false;
-    }
   }
 
   function persistWorkbook() {
@@ -487,10 +469,8 @@
          documentEdits: state.documentEdits,
          regionalStaged: state.regionalStaged
       }));
-    } catch (e) {
       // Penyimpanan lokal hanyalah fallback kenyamanan; jangan mengganggu alur utama.
       console.warn('Workbook lokal tidak dapat disimpan:', e);
-    }
   }
 
   function restoreWorkbook() {
@@ -514,10 +494,8 @@
       state.current = ['bku', 'bhp', 'arkas'].includes(saved.current) ? saved.current : 'bku';
       restoreNotice = state.bku.length > 0 || state.bhp.length > 0 || state.arkas.length > 0;
       return restoreNotice;
-    } catch (e) {
       console.warn('Workbook lokal tidak dapat dipulihkan:', e);
       return false;
-    }
   }
 
   function restoreSchoolArkasOnly() {
@@ -537,10 +515,8 @@
       state.files.arkas = state.arkasFile;
       state.uploadStatus.arkas = 'success';
       return state.arkas.length > 0;
-    } catch (e) {
       console.warn('ARKAS lokal tidak dapat dipulihkan:', e);
       return false;
-    }
   }
 
   async function hydrateSchoolEditorFromDb() {
@@ -591,10 +567,8 @@
         addNotification('Data tersinkron dipulihkan', 'Dataset tersimpan berhasil dimuat kembali dari server.', 'success');
       }
       return dbBku.length > 0 || dbBhp.length > 0 || dbArkas.length > 0;
-    } catch (_) {
       // Offline/local-only mode tetap dapat memakai localStorage.
       return false;
-    }
   }
 
   const NOWRAP_FIELDS = new Set(['tanggal', 'kodeKegiatan', 'kodeRekening', 'nomorBukti', 'idBarang', 'kdjns', 'jumlah', 'npsn']);
@@ -611,7 +585,6 @@
       // Card PENERIMAAN hanya menjumlahkan baris yang benar-benar
       // memiliki nomor bukti BBU. BNU, Setor, dan baris tanpa bukti tidak ikut.
       sum2: { label: 'PENERIMAAN', calc: rows => fmtNum(sum(rows.filter(r => /^BBU\s*\d+/i.test(String(r.nomorBukti || '').trim())), 'penerimaan')) }
-    },
     bhp: {
       title: 'BARANG HABIS PAKAI (BHP)', period: 'Kertas Kerja 2026 Semester I', tableTitle: 'Data BHP',
       fields: [
@@ -622,7 +595,6 @@
       ],
       sum1: { label: 'JUMLAH PDF', calc: rows => String(rows.length) },
       sum2: { label: 'REALISASI TOTAL', calc: rows => fmtNum(sum(rows, 'realisasi')) }
-    },
     arkas: {
       title: 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)', period: 'Periode Januari s/d Desember 2026', tableTitle: 'Data ARKAS',
       fields: [
@@ -633,7 +605,6 @@
       ],
       sum1: { label: 'JUMLAH DATA', calc: rows => String(rows.length) },
       sum2: { label: 'TOTAL RINCIAN', calc: rows => fmtNum(sum(rows.filter(r => r.volume || r.satuan), 'jumlah')) }
-    }
   };
 
     const SHEET_MODULES = {
@@ -665,9 +636,7 @@
     let normalized = token;
     if (separators > 1 || /[.,]\d{3}$/.test(token)) {
       normalized = token.replace(/[.,]/g, '');
-    } else {
       normalized = token.replace(',', '.');
-    }
     return parseFloat(normalized) || 0;
   }
   function sum(rows, field) { return rows.reduce((a, r) => a + parseMoney(r[field]), 0); }
@@ -680,7 +649,6 @@
       if (typeof row.uraian === 'string') {
         row.uraian = row.uraian.replace(/\s+Jumlah\s+Kepala\s+Sekolah[\s\S]*$/i, '').trim();
       }
-    }
     const total = existingTotal ? { ...existingTotal, uraian: 'Jumlah', rowType: 'total' } : {
       noUrut: '', kodeRekening: '', kodeProgram: '', rowType: 'total', uraian: 'Jumlah',
       volume: '', satuan: '', tarifHarga: '',
@@ -689,7 +657,6 @@
       triwulan2: fmtNum(sum(dataRows, 'triwulan2')),
       triwulan3: fmtNum(sum(dataRows, 'triwulan3')),
       triwulan4: fmtNum(sum(dataRows, 'triwulan4'))
-    };
     return dataRows.concat(total);
   }
   function esc(s) { return String(s).replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[c])); }
@@ -743,7 +710,6 @@
     if (!reviewTab) {
       toast('Tab Review PDF diblokir browser. Izinkan pop-up untuk localhost.', true);
       return;
-    }
     try { reviewTab.opener = null; } catch (_) { /* browser may reject opener assignment */ }
   }
 
@@ -764,7 +730,6 @@
     if (!printTab) {
       toast('Tab tampilan cetak diblokir browser. Izinkan pop-up untuk localhost.', true);
       return;
-    }
     const title = $('#view-title')?.textContent || 'Dokumen BOSP';
     const moduleName = document.body.dataset.module || '';
     const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(link => '<link rel="stylesheet" href="' + link.href + '">').join('');
@@ -807,7 +772,6 @@
     if (window.matchMedia) {
       themeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
       if (themeMediaQuery.addEventListener) themeMediaQuery.addEventListener('change', onSystemThemeChange);
-    }
   }
   function onSystemThemeChange() {
     if ((localStorage.getItem(THEME_KEY) || 'system') === 'system') applyTheme('system');
@@ -834,7 +798,6 @@
     if (isAdminUser(user)) {
       docIcon.src = '/ref-assets/Penggantian%20Icon/1%20ADMIN.png';
       return;
-    }
     if (!['USER', 'SEKOLAH'].includes(user.role)) return;
     const schoolName = String(user.namaSekolah || user.name || state.meta.namaSekolah || '').trim();
     const isSmp = /^(SMP|MTS)\b/i.test(schoolName);
@@ -857,7 +820,6 @@
       googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
       // Kartu profil sekolah dipasang di sini supaya ikut tampil begitu akun sekolah masuk.
       pasangMenuProfilSekolah();
-    }
 
     /* ---------- Profil Sekolah (akun sekolah) ----------
      * Permintaan pemilik 2026-09-12: card sesi "Verifikasi Daftar Sekolah" dipasang juga di
@@ -867,7 +829,6 @@
      */
     function amanHtml(v) {
       return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    }
 
     function openSchoolProfile() {
       const lama = document.getElementById('school-profile-modal');
@@ -935,7 +896,6 @@
           if (body) body.textContent = e.message;
           toast(e.message, true);
         });
-    }
 
     // Tombolnya ditempel ke menu akun, dan hanya untuk akun sekolah.
     function pasangMenuProfilSekolah() {
@@ -958,7 +918,6 @@
       const tema = menu.querySelector('#account-theme-toggle');
       if (tema) menu.insertBefore(btn, tema);
       else menu.appendChild(btn);
-    }
   }
   function applyAccountRegionMeta() {
     const user = state.currentUser;
@@ -987,7 +946,6 @@
       search.value = '';
       search.autocomplete = 'new-password';
       search.placeholder = user && user.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
-    }
     const admin = isAdminUser(user);
     const periodControl = $('#admin-period-control');
     if (periodControl) periodControl.classList.toggle('hidden', !admin || user.role === 'SUPER_ADMIN');
@@ -998,7 +956,6 @@
     if (user.role !== 'ADMIN_KABUPATEN') {
       $('#admin-validation-menu')?.classList.add('hidden');
       $('#btn-validation')?.setAttribute('aria-expanded', 'false');
-    }
     const adminNav = $('#nav-email-reset-admin');
     const adminSettings = $('#account-admin-settings');
     if (adminNav) adminNav.classList.toggle('hidden', !admin);
@@ -1028,14 +985,12 @@
       $('#brand-title').textContent = adminDisplayName(user);
       $('#brand-school').textContent = adminDisplayScope(user);
       document.querySelectorAll('[data-school]').forEach(el => { el.textContent = adminDisplayScope(user); });
-    } else {
       state.meta.npsn = user.npsn || state.meta.npsn || '';
       state.meta.namaSekolah = user.namaSekolah || state.meta.namaSekolah || '';
       state.meta.kecamatan = user.kecamatan || state.meta.kecamatan || '';
       state.meta.kabupaten = user.kabupaten || 'Subang';
       state.meta.provinsi = user.provinsi || 'Jawa Barat';
       document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
-    }
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
      setAccountMenuUser(user);
@@ -1090,7 +1045,6 @@
       passBtn.innerHTML = isPass
         ? '<svg class="ico-sm"><use href="#i-eye-off"/></svg>'
         : `<img class="password-icon-asset" src="${eyeAsset}" alt="Tampilkan password" />`;
-    });
   }
 
   function openRegisterMode(emailReset = false) {
@@ -1134,20 +1088,16 @@
   function clearVerificationCards() {
     ['#v-npsn', '#v-nama', '#v-kepala', '#v-nip-kepala', '#v-bendahara', '#v-nip-bendahara'].forEach(sel => {
       const el = $(sel); if (el) el.value = '-';
-    });
     ['#v-alamat', '#v-kecamatan', '#v-kabkota', '#v-provinsi'].forEach(sel => {
       const el = $(sel); if (el) el.textContent = '-';
-    });
     ['#v-email', '#v-password'].forEach(sel => {
       const el = $(sel); if (el) el.value = '';
-    });
   }
   $('#btn-back-register').addEventListener('click', async () => {
     const isGoogleRegistration = Boolean(state.googleEmail);
     const isEmailReset = Boolean(state.emailResetMode);
     if (isGoogleRegistration) {
       try { await fetch('/api/auth/google-cancel', { method: 'POST' }); } catch (e) { /* UI tetap kembali ke login */ }
-    }
     verifiedSchool = null;
     const npsnStatus = $('#npsn-status-slot');
     const npsnStatusText = $('#npsn-status-text');
@@ -1173,7 +1123,6 @@
       message.textContent = 'Masukkan NPSN lalu klik "Cek Data" untuk memverifikasi sekolah.';
       message.className = 'login-message error';
       return;
-    }
     if (state.emailResetMode) submitEmailReset(verifiedSchool);
     else if (state.googleEmail) googleRegister(verifiedSchool);
     else submitRegistration();
@@ -1194,10 +1143,8 @@
       if (!res.ok) throw new Error(data.error || 'Login gagal');
       showLoggedIn(data.user);
       await bootApplication(false);
-    } catch (err) {
       message.textContent = err.message;
       message.className = 'login-message error';
-    } finally { button.disabled = false; }
   });
   /* Login dengan Google (OAuth) — redirect ke server, kembali dengan sesi */
   document.querySelector('.btn-google').addEventListener('click', () => {
@@ -1206,7 +1153,6 @@
       message.textContent = 'Login dengan Google belum dikonfigurasi di server. Hubungi administrator.';
       message.className = 'login-message error';
       return;
-    }
     window.location.href = '/auth/google';
   });
   $('#verify-school').addEventListener('click', async () => {
@@ -1311,7 +1257,6 @@
       $('#school-preview').classList.add('hidden');
       message.classList.add('hidden');
       message.textContent = '';
-    } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
   });
   async function submitEmailReset(school) {
     const message = $('#register-message');
@@ -1321,7 +1266,6 @@
       message.className = 'login-message error';
       message.classList.remove('hidden');
       return;
-    }
     message.classList.remove('hidden');
     message.textContent = 'Mengirim pengajuan reset email...';
     message.className = 'login-message';
@@ -1339,10 +1283,8 @@
       message.textContent = data.message || 'Pengajuan berhasil dikirim dan menunggu persetujuan admin.';
       message.className = 'login-message success';
       $('#btn-submit-register').classList.add('hidden');
-    } catch (err) {
       message.textContent = err.message;
       message.className = 'login-message error';
-    }
   }
   async function submitRegistration() {
     if (!verifiedSchool) return;
@@ -1354,7 +1296,6 @@
       message.textContent = 'Email / Username dan Password wajib diisi.';
       message.className = 'login-message error';
       return;
-    }
     message.textContent = 'Mendaftarkan akun...';
     message.className = 'login-message';
     try {
@@ -1370,7 +1311,6 @@
       if (!res.ok) throw new Error(data.error || 'Pendaftaran gagal');
       showLoggedIn(data.user);
       await bootApplication(false);
-    } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
   }
   $('#register-form').addEventListener('submit', e => { e.preventDefault(); submitRegistration(); });
 
@@ -1394,7 +1334,6 @@
       if ($('#v-email')) $('#v-email').value = data.email;
       if ($('#v-password')) $('#v-password').value = randomPassword();
       $('#register-npsn').focus();
-    } catch (e) { /* biarkan layar login normal */ }
   }
 
   /* Selesaikan pendaftaran Google: server simpan email ke DAFTAR SEKOLAH & buat sesi */
@@ -1423,10 +1362,8 @@
       showLoggedIn(data.user);
       await bootApplication(false);
       toast(data.password ? 'Akun terdaftar dengan email Google! Password manual (simpan baik-baik): ' + data.password : 'Selamat datang, ' + email + '!');
-    } catch (err) {
       message.textContent = err.message;
       message.className = 'login-message error';
-    }
   }
   async function performLogout() {
     try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) { /* session lokal */ }
@@ -1450,13 +1387,11 @@
       e.stopPropagation();
       const open = accountMenu.classList.toggle('hidden');
       accountToggle.setAttribute('aria-expanded', String(!open));
-    });
     document.addEventListener('click', e => {
       if (!e.target.closest('.account-menu-wrap')) {
         accountMenu.classList.add('hidden');
         accountToggle.setAttribute('aria-expanded', 'false');
       }
-    });
   }
   function handleRegionalSchoolSearchInput(event, target) {
     const value = event.target.value;
@@ -1558,7 +1493,6 @@
       // Batalkan respons viewer yang terlambat saat pindah ke editor/pengaturan.
       state.viewModule = null;
       sheetRequestSerial++;
-    }
 
     if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
       $('#panel-editor').classList.add('active');
@@ -1578,7 +1512,6 @@
         if (select) select.classList.add('hidden');
         renderEditor();
       }
-    } else if (SHEET_MODULES[mod]) {
       $('#panel-view').classList.add('active');
       state.viewModule = mod;
       state.viewMax = 200;
@@ -1586,20 +1519,15 @@
       // berkedip penanda memuat.
       if (previousModule !== mod) showViewLoading(SHEET_MODULES[mod].title);
       loadSheetView();
-    } else if (mod === 'pengaturan') {
       $('#panel-settings').classList.remove('hidden');
       $('#panel-settings').classList.add('active');
       loadSettings();
-    } else if (mod === 'email-reset-admin') {
       $('#panel-email-reset-admin').classList.remove('hidden');
       $('#panel-email-reset-admin').classList.add('active');
       loadEmailResetRequests();
-    } else if (mod === 'admin-account') {
       $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
-    } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
-    }
   }
 
   /* ========== EDITOR BKU/BHP ========== */
@@ -1655,7 +1583,6 @@
       scope.style.color = base.color;
       scope.style.whiteSpace = 'nowrap';
       host.appendChild(scope);
-    }
     const name = activeRegionalSchoolName();
     scope.textContent = name ? '\u00a0' + name : '';
   }
@@ -1689,7 +1616,6 @@
       state.regionalSelectedNpsn = String(state.regionalSyncedSchools[0].npsn);
       state.selectedHistoryNpsn = state.regionalSelectedNpsn;
       state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
-    }
     renderRegionalSchoolSelectors();
     return state.regionalSyncedSchools;
   }
@@ -1726,12 +1652,10 @@
       state.uploadStatus.bku = state.bku.length ? 'success' : 'idle';
       state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle';
       renderEditor();
-    } catch (e) {
       if (serial !== regionalEditorRequest || state.current !== module) return;
       state.bku = []; state.bhp = [];
       renderEditor();
       toast('Gagal memuat data sekolah: ' + e.message, true);
-    }
   }
   function syncUploadControl() {
     const regional = isRegionalUploadUser();
@@ -1813,7 +1737,6 @@
       renderRegionalSchoolSelectors();
       toast(`${state.regionalStaged.length} kelompok file siap disinkronkan`);
       switchModule(state.current);
-    } catch (e) { toast('Gagal: ' + e.message, true); }
     finally { regionalFileInput.value = ''; }
   }
 
@@ -1826,7 +1749,6 @@
       renderEditor();
       toast('File harus berformat PDF', true);
       return;
-    }
     const isArkas = uploadModule === 'arkas';
     toast('Memproses ' + (isArkas ? 'PDF RKAS ' : '') + file.name + ' ...');
     const fd = new FormData();
@@ -1901,11 +1823,9 @@
        addNotification('PDF baru siap direview', state.pdfReviewFilename + ' berhasil dimuat ke editor.', 'success');
        toast((data.bku ? data.bku.length : 0) + ' baris BKU, ' + (data.bhp ? data.bhp.length : 0) + ' baris BHP diimpor');
 
-    } catch (e) {
       state.uploadStatus[uploadModule] = 'failed';
       renderEditor();
       toast('Gagal: ' + e.message, true);
-    }
   }
 
   /* Auto-fill: saldo awal dapat kode rekening; baris transaksi tanpa bukti dapat BBU */
@@ -1914,7 +1834,6 @@
     for (const r of rows) {
       const m = /^(BBU|BNU)\s*(\d+)/i.exec(String(r.nomorBukti || '').trim());
       if (m) max = Math.max(max, parseInt(m[2], 10));
-    }
     return 'BBU' + String(max + 1).padStart(2, '0');
   }
   function autoFillBKU(rows) {
@@ -1928,7 +1847,6 @@
       if (!m) continue;
       if (/^BNU/i.test(m[1])) maxBnu = Math.max(maxBnu, parseInt(m[2], 10));
       else maxBbu = Math.max(maxBbu, parseInt(m[2], 10));
-    }
     let firstBank = false, firstTunai = false;
     const nextExistingBnu = start => {
       for (let j = start; j < rows.length; j++) {
@@ -1936,7 +1854,6 @@
         if (m) return String(rows[j].nomorBukti).trim();
       }
       return '';
-    };
     for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
       const r = rows[rowIndex];
       const u = String(r.uraian || '').trim();
@@ -1970,7 +1887,6 @@
         maxBbu += 1;
         r.nomorBukti = 'BBU' + String(maxBbu).padStart(2, '0');
       }
-    }
   }
 
   /* Nama yang tampil memakai istilah RKAS (Rencana Kegiatan dan Anggaran
@@ -1990,7 +1906,6 @@
     if (!button) return;
     for (const node of Array.from(button.childNodes)) {
       if (node.nodeType === 3 && node.textContent.trim() === 'ARKAS') node.textContent = 'RKAS';
-    }
   }
 
   /* Ganti sebutan ARKAS -> RKAS pada judul yang sudah dirender. Hanya simpul teks
@@ -2001,14 +1916,12 @@
       if (node.nodeType === 3 && /ARKAS/.test(node.textContent)) {
         node.textContent = node.textContent.replace(/ARKAS/g, 'RKAS');
       }
-    }
   }
 
   function renderEditor() {
     applyAccountRegionMeta();
     if (state.current === 'arkas') {
       state.arkas = normalizeArkasRows(state.arkas);
-    }
     const mod = MODULES[state.current];
     const rows = state[state.current];
     const dataRows = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total') : rows;
@@ -2019,63 +1932,56 @@
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const editorPanel = $('#panel-editor');
     if (editorPanel) editorPanel.classList.toggle('regional-editor-compact', regionalEditor);
-    // HANYA di tab BKU & BHP, dan hanya untuk peran admin: card unggah PDF disembunyikan,
     // card SALDO & PENERIMAAN dimunculkan kembali (permintaan pemilik 2026-09-13). Kelas
     // regional-editor-compact yang menyembunyikan .cards-row (style.css:565-567) tetap
     // dipakai apa adanya — berkas CSS termasuk ZONA BEKU — jadi baris kartunya dinyalakan
     // langsung pada elemennya. Di luar BKU/BHP — termasuk tab RKAS — tidak ada yang berubah.
-    const cardsRowEl = editorPanel ? editorPanel.querySelector('.cards-row') : null;
     // PENTING: batasnya HANYA tab BKU & BHP — `regionalEditor` sudah berarti
     // "peran admin DAN tab BKU/BHP". Di tab RKAS card unggah PDF harus tetap tampil
     // untuk semua peran admin (koreksi pemilik 2026-09-13 atas kekeliruan scope).
     // Nilainya 'grid', BUKAN 'flex': .cards-row aslinya grid 2 kolom
     // (style.css:476). Memaksanya jadi flex membuat isinya memanjang.
-    // Bentuk yang benar (dari cuplikan pemilik): SALDO di kiri, PENERIMAAN di kanan,
     // masing-masing HANYA sekitar seperempat lebar, dengan jarak lebar di antaranya —
     // BUKAN melebar memenuhi baris. .cards-row aslinya grid 2 kolom 1fr, dan karena
     // card identitas sekolah disembunyikan, kolomnya ikut melebar sampai ~50% per kartu.
     // Karena itu lebarnya dikunci di sini.
-    if (cardsRowEl) {
       if (regionalEditor) {
-        cardsRowEl.style.display = 'flex';
-        cardsRowEl.style.justifyContent = 'space-between';
       } else {
-        cardsRowEl.style.display = '';
-        cardsRowEl.style.removeProperty('justify-content');
       }
-    }
-    const kartuRingkas = [$('#card-1'), $('#card-2')];
-    kartuRingkas.forEach(el => {
-      if (!el) return;
-      if (regionalEditor) { el.style.flex = '0 0 auto'; el.style.width = '24%'; }
-      else { el.style.removeProperty('flex'); el.style.removeProperty('width'); }
-    });
-    // PENTING: .cards-row ada DI DALAM .top-row, dan .top-row juga disembunyikan oleh
-    // aturan regional-editor-compact yang sama (style.css:567). Selama induknya
-    // display:none, kartu SALDO & PENERIMAAN tetap tidak terlihat walau barisnya
-    // dinyalakan — jadi induknya ikut dinyalakan.
-    const topRowEl = editorPanel ? editorPanel.querySelector('.top-row') : null;
-    if (topRowEl) topRowEl.style.display = regionalEditor ? 'flex' : '';
-    // Tapi menyalakan .top-row ikut menyalakan card IDENTITAS SEKOLAH, karena aturan
-    // zona beku .school-info (style.css:565) KALAH oleh '#school-info{display:grid
-    // !important}' di media query. Pemilik hanya minta dua kartu (SALDO & PENERIMAAN),
-    // jadi card identitas dimatikan langsung — dan WAJIB 'important', sebab gaya inline
-    // biasa tetap kalah oleh !important milik berkas CSS.
-    const schoolInfoEl = $('#school-info');
-    if (schoolInfoEl) {
-      if (regionalEditor) schoolInfoEl.style.setProperty('display', 'none', 'important');
-      else schoolInfoEl.style.removeProperty('display');
-    }
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
     const schoolImportSlot = $('#school-import-slot');
     if (importBoxEl) {
+    // Pemilik: "kalimat munculkan lagi, berarti dia sudah punya UKURAN CARD dan POSISI TEPATNYA
+    // masing masing. jadi lu tuh ga usah ubah ukuran lah ubah posisi lah."
+    // Karena itu mode ringkas TIDAK dipakai — ia yang menyembunyikan card SALDO & PENERIMAAN —
+    // dan TIDAK ADA ukuran, display, atau posisi yang diubah dari sini. Kartu itu muncul kembali
+    // dengan ukuran dan posisinya sendiri, apa adanya dari berkas CSS.
+    if (editorPanel) editorPanel.classList.remove('regional-editor-compact');
+    // Card IDENTITAS SEKOLAH tetap tidak ditampilkan, tetapi RUANGNYA tetap terpakai:
+    // kalau ruangnya dibebaskan, card SALDO & PENERIMAAN akan melebar/bergeser — dan itu
+    // justru yang dilarang. Karena itu 'visibility', bukan 'display'.
+      if (regionalEditor) schoolInfoEl.style.setProperty('visibility', 'hidden', 'important');
+      else schoolInfoEl.style.removeProperty('visibility');
+    // Pemilik: "kalimat munculkan lagi, berarti dia sudah punya UKURAN CARD dan POSISI TEPATNYA
+    // masing masing. jadi lu tuh ga usah ubah ukuran lah ubah posisi lah."
+    // Karena itu mode ringkas TIDAK dipakai — ia yang menyembunyikan card SALDO & PENERIMAAN —
+    // dan TIDAK ADA ukuran, display, atau posisi yang diubah dari sini. Kartu itu muncul kembali
+    // dengan ukuran dan posisinya sendiri, apa adanya dari berkas CSS.
+    if (editorPanel) editorPanel.classList.remove('regional-editor-compact');
+    // Card IDENTITAS SEKOLAH tetap tidak ditampilkan, tetapi RUANGNYA tetap terpakai:
+    // kalau ruangnya dibebaskan, card SALDO & PENERIMAAN akan melebar/bergeser — dan itu
+    // justru yang dilarang. Karena itu 'visibility', bukan 'display'.
+    const schoolInfoEl = $('#school-info');
+    if (schoolInfoEl) {
+      if (regionalEditor) schoolInfoEl.style.setProperty('visibility', 'hidden', 'important');
+      else schoolInfoEl.style.removeProperty('visibility');
+    }
       if (regionalEditor && importSlot) importSlot.appendChild(importBoxEl);
       else if (schoolImportSlot) schoolImportSlot.appendChild(importBoxEl);
       // Peran admin: card unggah PDF disembunyikan. Fungsinya pindah ke tombol toolbar
       // (khusus Admin Kecamatan), jadi tidak ada kemampuan yang hilang.
       importBoxEl.classList.toggle('hidden', regionalEditor);
-    }
     syncUploadControl();
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
     const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;
@@ -2133,33 +2039,27 @@
       addButton.className = 'btn-outline hidden';
       addButton.innerHTML = '';
       addButton.dataset.action = '';
-    } else if (tombolUnggahKecamatan) {
       addButton.className = 'btn-review-pdf';
       addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/6.png" alt="" />'
         + (fname ? 'Ganti PDF' : 'Pilih/Unggah PDF');
       addButton.dataset.action = 'upload-pdf';
-    } else if (hasCurrentTabPdf) {
       addButton.className = 'btn-review-pdf';
       addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/6.png" alt="Review PDF" />Review PDF';
       addButton.dataset.action = 'review-pdf';
-    } else if (uploadStatus === 'failed') {
       addButton.className = 'btn-viled-file';
       addButton.innerHTML = '<svg class="ico"><use href="#i-warning"/></svg>Viled File';
       addButton.dataset.action = 'viled-file';
-    } else {
       // ARKAS/BKU/BHP read-only: tidak ada aksi "Tambah Baris", jadi tombolnya
       // disembunyikan. Status Review PDF dan Viled File di atas tetap berfungsi.
       addButton.className = 'btn-outline hidden';
       addButton.innerHTML = '';
       addButton.dataset.action = '';
-    }
     if (fname) {
       $('#import-file').textContent = fname;
         const importedCount = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total').length : rows.length;
         $('#import-hint').textContent = importedCount + ' baris PDF telah diimpor ke tabel';
 
       $('#btn-upload').textContent = 'Ganti PDF';
-    } else {
       const jumlahBarisAda = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total').length : rows.length;
       if (jumlahBarisAda > 0) {
         // Data ADA tetapi nama berkas sumbernya tidak tercatat — lazim pada data
@@ -2179,7 +2079,6 @@
         $('#import-hint').textContent = 'Unggah file PDF ' + (state.current === 'arkas' ? 'RKAS' : state.current.toUpperCase());
       }
       $('#btn-upload').textContent = 'Pilih PDF';
-    }
 
     renderTable(mod, rows);
   }
@@ -2228,7 +2127,6 @@
       const thAct = document.createElement('th');
       thAct.textContent = 'AKSI';
       tr.appendChild(thAct);
-    }
     head.appendChild(tr);
 
     const isArkas = state.current === 'arkas';
@@ -2312,7 +2210,6 @@
        }
 
       tbody.appendChild(trB);
-    });
 
     $('#empty-note').classList.toggle('hidden', totalRowsCount > 0);
     $('#row-count').textContent = totalRowsCount + ' baris';
@@ -2335,7 +2232,6 @@
       editorTable.style.width = '';
       editorTable.style.minWidth = '';
       editorTable.style.maxWidth = '';
-    }
 
     // Tab BKU: kolom URAIAN dipangkas supaya seluruh tabel mengisi lebar panel
     // tanpa scroll kiri-kanan — tampil penuh seperti tab ARKAS dan BHP.
@@ -2389,7 +2285,6 @@
         table.style.tableLayout = 'fixed';
         table.style.width = wrap.clientWidth + 'px';
       }
-    }
 
     // Label pager baris diselaraskan dengan baris yang benar-benar terlihat, dan
     // pendengar gulirnya dipasang SEKALI untuk tabel editor ini (tabelnya satu
@@ -2403,7 +2298,6 @@
     if (wrapGulir && !wrapGulir.dataset.pagerLabelBound) {
       wrapGulir.dataset.pagerLabelBound = '1';
       wrapGulir.addEventListener('scroll', () => jadwalkanLabelPager(), { passive: true });
-    }
     syncLabelPagerBaris();
   }
 
@@ -2437,10 +2331,8 @@
     if (REGIONAL_SCHOOL_TABS.has(state.current)) {
       showEditorLoading(state.current);
       loadRegionalEditorDataset(state.current);
-    } else {
       showViewLoading(SHEET_MODULES[state.current] && SHEET_MODULES[state.current].title);
       loadSheetView();
-    }
   }
   /**
    * Fase 4 Bug B: pager sekolah punya elemen SENDIRI, terpisah dari pager baris
@@ -2457,14 +2349,12 @@
       info = document.createElement('span');
       info.id = infoId;
       footer.insertBefore(info, footer.firstChild);
-    }
     let pager = document.getElementById(pagerId);
     if (!pager) {
       pager = document.createElement('div');
       pager.id = pagerId;
       pager.className = 'pager';
       footer.appendChild(pager);
-    }
     return { footer, info, pager };
   }
 
@@ -2477,11 +2367,9 @@
     ['school-page-info', 'view-school-page-info', 'school-pager', 'view-school-pager'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.add('hidden');
-    });
     ['page-info', 'pager'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.classList.remove('hidden');
-    });
     // Footer viewer HANYA dipakai oleh pager sekolah — tidak ada pager baris yang
     // mengisinya. Kalau tidak disembunyikan, teks bawaan index.html
     // ("Menampilkan 0 dari 0 sekolah") ikut nongol karena tidak ada yang menimpanya.
@@ -2526,7 +2414,6 @@
       box.pager.classList.add('hidden');
       box.footer.classList.add('hidden');
       return;
-    }
     box.info.classList.remove('hidden');
     box.pager.classList.remove('hidden');
     const currentNpsn = String(state.regionalSelectedNpsn || state.selectedHistoryNpsn || '');
@@ -2543,7 +2430,6 @@
       button.innerHTML = '<svg class="ico"><use href="#i-' + icon + '"/></svg>';
       if (!disabled) button.addEventListener('click', () => selectRegionalSchool(target));
       box.pager.appendChild(button);
-    };
     makeArrow(index - 1, index <= 0, 'chev-l');
     // Tombol nomor HANYA menampilkan nomor urut sekolah yang sedang aktif.
     // Fungsi pindah sekolah sepenuhnya ada di tombol panah, jadi elemen ini
@@ -2562,11 +2448,9 @@
     const info = $('#page-info');
     if (total === 0) {
       info.textContent = 'Menampilkan 0 baris';
-    } else {
       const start = (state.page - 1) * PAGE_SIZE + 1;
       const end = Math.min(state.page * PAGE_SIZE, total);
       info.textContent = 'Menampilkan ' + start + ' - ' + end + ' dari ' + total + ' baris';
-    }
     const pager = $('#pager');
     pager.innerHTML = '';
     const mk = (label, page, opts) => {
@@ -2608,12 +2492,10 @@
         });
       }
       return b;
-    };
     pager.appendChild(mk('', state.page - 1, { icon: 'chev-l', disabled: state.page <= 1 }));
     const pages = [];
     for (let p = 1; p <= totalPages; p++) {
       if (totalPages <= 7 || p === 1 || p === totalPages || Math.abs(p - state.page) <= 1) pages.push(p);
-    }
     let prev = 0;
     for (const p of pages) {
       if (p - prev > 1) {
@@ -2624,7 +2506,6 @@
       }
       pager.appendChild(mk(String(p), p, { active: p === state.page }));
       prev = p;
-    }
     pager.appendChild(mk('', state.page + 1, { icon: 'chev-r', disabled: state.page >= totalPages }));
   }
 
@@ -2649,7 +2530,6 @@
     jadwalLabelPager = requestAnimationFrame(() => {
       jadwalLabelPager = 0;
       syncLabelPagerBaris();
-    });
   }
 
   /* Indeks baris pertama yang terlihat, dicari dengan pembelahan (bukan menelusuri
@@ -2674,7 +2554,6 @@
       const tengah = (bawah + atasIdx) >> 1;
       if (baris[tengah].getBoundingClientRect().top >= acuan) { hasil = tengah; atasIdx = tengah - 1; }
       else bawah = tengah + 1;
-    }
     return hasil < 0 ? 0 : hasil;
   }
 
@@ -2706,7 +2585,6 @@
     info.textContent = 'Menampilkan ' + mulai + ' - ' + akhir + ' dari ' + total + ' baris';
     pager.querySelectorAll('.page-btn[data-page]').forEach(b => {
       b.classList.toggle('active', Number(b.dataset.page) === halaman);
-    });
   }
 
   // saat sel diedit: isi otomatis no bukti / kode saldo / kode penerimaan (tanpa re-render)
@@ -2725,12 +2603,10 @@
         const cell = sibling('td[data-field="kodeRekening"]');
         if (cell) cell.textContent = code;
       }
-    }
     if (state.current !== 'arkas' && field === 'kodeRekening' && row.kodeRekening && !row.nomorBukti && !/^(Saldo\s+(Bank|Tunai|Kas|Awal)|Bunga\s+Bank|Pajak\s+Bunga)/i.test(u) && !/(^|\s)Setor/i.test(u)) {
       row.nomorBukti = nextNoBukti(state.bku);
       const cell = sibling('td[data-field="nomorBukti"]');
       if (cell) cell.textContent = row.nomorBukti;
-    }
     const mod = MODULES[state.current];
     const rows = state[state.current];
     $('#sum-1-value').textContent = mod.sum1.calc(rows);
@@ -2756,7 +2632,6 @@
     if (action === 'viled-file') {
       fileInput.click();
       return;
-    }
   });
 
   /* ---------- unduh (editor) ---------- */
@@ -2765,7 +2640,6 @@
       const o = {};
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
-    });
     return JSON.stringify({ npsn: state.meta.npsn, meta: state.meta, periode: computePeriode(state.bku), bku: clean(state.bku), bhp: clean(state.bhp), metadata: { document_edits: state.documentEdits || {} } });
   }
   function payloadArkas() {
@@ -2773,7 +2647,6 @@
       const o = {};
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
-    });
     return JSON.stringify({ npsn: (state.arkasMeta || state.meta).npsn, meta: state.arkasMeta || state.meta, arkas: clean });
   }
   function payloadFull() {
@@ -2781,7 +2654,6 @@
       const o = {};
       for (const [k, v] of Object.entries(r)) if (v !== undefined && v !== '') o[k] = String(v).trim();
       return o;
-    });
     const p = { npsn: state.meta.npsn, meta: state.meta, bku: clean(state.bku), bhp: clean(state.bhp), metadata: { document_edits: state.documentEdits || {} } };
     const periode = computePeriode(state.bku);
     if (periode) p.periode = periode;
@@ -2804,21 +2676,17 @@
       if (stagedProgress >= 99) return;
       stagedProgress = stagedSteps.find(step => step > stagedProgress) || 99;
       updateDownloadProgress(stagedProgress, 100);
-    }, stagedStepMs);
     let res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });
-    } catch (error) {
       clearInterval(stagedTimer);
       updateDownloadProgress(0, 0, true);
       throw error;
-    }
     if (!res.ok) {
       clearInterval(stagedTimer);
       let msg = 'Ekspor gagal';
       try { msg = (await res.json()).error || msg; } catch (e) { /* ignore */ }
       throw new Error(msg);
-    }
       let blob;
       const total = Number(res.headers.get('Content-Length') || 0);
       const reader = res.body && res.body.getReader ? res.body.getReader() : null;
@@ -2854,7 +2722,6 @@
       try { await download(url, filename, bodyFactory); }
       catch (e) { toast(e.message, true); }
       btn.disabled = false;
-    });
   }
   $('#btn-excel').addEventListener('click', async () => {
     // Tombol ini tetap dipakai untuk RKAS; BKU/BHP diarahkan ke tab UNDUH.
@@ -2871,7 +2738,6 @@
       ).replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
       if (state.current === 'arkas') await download('/api/export-arkas', 'RKAS ' + (namaSekolahRkas || 'Sekolah') + '.xlsx', payloadArkas);
       else await download('/api/export-excel', 'KertasKerjaBOSP_' + state.current.toUpperCase() + '.xlsx');
-    } catch (e) { toast(e.message, true); }
     btn.disabled = false;
   });
   function bindTopDownload(sel, url, filename) {
@@ -2883,7 +2749,6 @@
       try { await download(url, filename); }
       catch (e) { toast(e.message, true); }
       btn.disabled = false;
-    });
   }
   bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');
   // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.
@@ -2918,7 +2783,6 @@
       bar.style.width = total > 0 ? percent + '%' : '42%';
       // Persentase selalu berada tepat sebelum teks "Mengunduh".
       label.textContent = (total > 0 ? percent : 0) + '% Mengunduh…';
-    }
   }
   window.updateDownloadProgress = updateDownloadProgress;
   function adminExportKindFromUrl(url) {
@@ -2951,7 +2815,6 @@
       $('#admin-export-excel')?.classList.toggle('hidden', adminExportKind !== 'excel');
       $('#admin-export-pdf')?.classList.toggle('hidden', adminExportKind !== 'pdf');
       modal.classList.remove('hidden');
-    } catch (e) { toast(e.message, true); }
   }
   function adminExportModeLabel(mode) { return mode === 'SCHOOL' ? 'Unduh Per Sekolah' : mode === 'KECAMATAN' ? 'Unduh 1 Kecamatan' : 'Unduh 1 Kabupaten'; }
   function selectAdminExportMode(mode) {
@@ -2959,7 +2822,6 @@
       adminExportMode = mode;
       runAdminExport(mode, adminExportKind);
       return;
-    }
     adminExportMode = mode;
     adminExportSchoolReady = mode === 'SCHOOL';
     ['school', 'kecamatan', 'kabupaten'].forEach(kind => $('#admin-export-' + kind + '-field')?.classList.toggle('hidden', kind !== 'school'));
@@ -2967,7 +2829,6 @@
       const active = btn.dataset.adminExportMode === mode;
       btn.classList.toggle('active', active);
       if (active && mode === 'SCHOOL') btn.textContent = 'Unduh Sekarang';
-    });
     $('#admin-export-actions')?.classList.add('hidden');
     $('#admin-export-status').textContent = 'Pilih sekolah, lalu klik Unduh Sekarang.';
   }
@@ -2993,7 +2854,6 @@
       updateDownloadProgress(1, 1);
       toast('File admin berhasil diunduh.');
       setTimeout(() => updateDownloadProgress(0, 0, true), 1200);
-    } catch (e) { updateDownloadProgress(0, 0, true); toast(e.message, true); }
     finally { if (btn) btn.disabled = false; }
   }
   $('#admin-export-close')?.addEventListener('click', closeAdminExportModal);
@@ -3003,7 +2863,6 @@
     if (btn.dataset.adminExportMode === 'SCHOOL' && adminExportSchoolReady) {
       runAdminExport('SCHOOL', adminExportKind);
       return;
-    }
     selectAdminExportMode(btn.dataset.adminExportMode);
   });
   $('#admin-export-excel')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'excel'); });
@@ -3013,7 +2872,6 @@
     if (isAdminScopedExportUser()) {
       adminExportKind = 'full';
       return openAdminExportModal();
-    }
     const btn = $('#dl-full');
     btn.disabled = true;
     try { await download('/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull); }
@@ -3069,7 +2927,6 @@
       } else {
         loadSheetView();
       }
-    }, 250);
   });
 
   const REKAP_SHEETS = new Set(['Rekap_Semester I', 'REKAP BELANJA']);
@@ -3128,7 +2985,6 @@ const viewLoading = new Set();
     if (viewChart) {
       viewChart.innerHTML = '';
       viewChart.classList.add('hidden');
-    }
     const previousViewHTML = viewWrap ? viewWrap.innerHTML : '';
     const previousViewClass = viewWrap ? viewWrap.className : '';
     // Deklarasikan sebelum try dan sebelum seluruh request logic agar tidak ada TDZ.
@@ -3274,21 +3130,18 @@ const viewLoading = new Set();
       renderSchoolRekapChart(data, mod.sheet);
       if (isRegionalSchoolNavigation()) renderRegionalSchoolPager();
       else hideSchoolPager();
-    } catch (e) {
       if (requestSerial !== sheetRequestSerial || state.viewModule !== requestedModule) return;
       if (viewWrap && previousViewHTML) {
         viewWrap.innerHTML = previousViewHTML;
         viewWrap.className = previousViewClass;
       }
       toast('Gagal memuat ' + mod.title + ': ' + (e.name === 'AbortError' ? 'server terlalu lama merespons' : e.message), true);
-    }
   }
 
   function detectKecamatanCol(rows) {
     for (const row of rows.slice(0, 6)) {
       const cell = (row.cells || []).find(c => /^(?:kecamatan|kec\.?|kec)$/i.test(String(c.v || '').trim()));
       if (cell) return cell.c;
-    }
     return 'F';
   }
 
@@ -3320,10 +3173,8 @@ const viewLoading = new Set();
       rekapSkipCols.add(colNum('D'));
       rekapSkipCols.add(colNum('E'));
       rekapSkipCols.add(colNum('N'));
-    } else if (sheetName === 'REKAP BELANJA') {
       rekapSkipCols.add(colNum('K'));
       rekapSkipCols.add(colNum('L'));
-    }
     const editablePajak = sheetName === 'PAJAK';
     const pajakEdits = state.viewEdits.PAJAK || {};
     const rekapSchoolEdit = schoolViewer && sheetName === 'Rekap_Semester I';
@@ -3333,7 +3184,6 @@ const viewLoading = new Set();
     if (DOC_SHEETS.has(sheetName)) {
       renderDocView(wrap, sheetName, data);
       return;
-    }
 
     // ---- pemisah zona header vs data ----
     let dataStart = Infinity;
@@ -3341,7 +3191,6 @@ const viewLoading = new Set();
       const cs = (row.cells || []);
       const filled = cs.filter(c => String(c.v == null ? '' : c.v).trim() !== '').length;
       if (cs.some(c => /^-?\d+$/.test(String(c.v == null ? '' : c.v).trim())) && filled >= 3) { dataStart = row.r; break; }
-    }
     // ---- filter pencarian (kecamatan / nama sekolah) di sisi klien ----
     let viewRows = data.rows || [];
     if (state.viewSearch) {
@@ -3359,7 +3208,6 @@ const viewLoading = new Set();
         row.r < dataStart ||
         (row.cells || []).some(c =>
           textCols.has(c.c) && String(c.v || '').toLowerCase().includes(ql)));
-    }
 
     // label header per kolom (semua nilai di zona header, baris nyasar dilewati) — untuk grafik
     const headerLabels = {};
@@ -3371,14 +3219,12 @@ const viewLoading = new Set();
         const t = String(cell.v == null ? '' : cell.v).trim();
         if (t) (headerLabels[cell.c] = headerLabels[cell.c] || []).push(t);
       }
-    }
 
     const merges = [];
     for (const m of (data.merges || [])) {
       const mm = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(m);
       if (!mm) continue;
       merges.push({ c0: colNum(mm[1]), r0: +mm[2], c1: colNum(mm[3]), r1: +mm[4] });
-    }
     const mergeAt = (r, c) => merges.find(m => m.r0 <= r && r <= m.r1 && m.c0 <= c && c <= m.c1);
 
     const grid = new Map();
@@ -3395,7 +3241,6 @@ const viewLoading = new Set();
           maxCol = Math.max(maxCol, colNum(cell.c));
         }
       }
-    }
     const rows = viewRows.map(r => r.r);
     const rowByR = new Map(viewRows.map(x => [x.r, x]));
     const rekapStatus = row => {
@@ -3410,7 +3255,6 @@ const viewLoading = new Set();
         ? parseMoney(value('M')) - parseMoney(value('O')) - parseMoney(value('P'))
         : parseMoney(shownSelisih);
       return { diff, valid: diff === 0 };
-    };
 
     // Lebar kolom viewer mengikuti ukuran kolom template seperti baseline semula.
     const colWidths = {};
@@ -3421,13 +3265,11 @@ const viewLoading = new Set();
         const wpx = cw.width ? Math.round(cw.width * 7 + 8) : 100;
         colWidths[i] = (sheetName === 'Rekap_Semester I' || sheetName === 'RO' || sheetName === 'REKAP BELANJA') ? wpx : Math.max(60, wpx);
       }
-    }
     // Penyesuaian lebar tampilan (hanya aplikasi, bukan download):
     // NOMOR dipadatkan (maks 3 digit), NPSN dilebarkan agar 8 digit penuh
     if (sheetName === 'Rekap_Semester I' || sheetName === 'REKAP BELANJA') {
       colWidths[1] = 42; // NOMOR
       colWidths[2] = 95; // NPSN
-    }
     const belanjaNominalCols = new Set(['E', 'F', 'G', 'H', 'I', 'J', 'M', 'N', 'O', 'P', 'Q', 'R']);
     if (schoolViewer && sheetName === 'REKAP BELANJA') {
       const panjangTeks = col => Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
@@ -3453,7 +3295,6 @@ const viewLoading = new Set();
       const lebarSaldoTengah = colWidths[kolomSaldoTengah] || 100;
       const lebarMinimumSaldo = panjangTeks('J') * 7 + 14;
       colWidths[kolomSaldoTengah] = Math.max(lebarMinimumSaldo, lebarSaldoTengah - 12);
-    }
 
     // PAJAK: kolom aktual Siplah adalah kolom Excel O (td ke-15).
     // Hanya O yang dipadatkan; kolom NTPN lain tetap otomatis/template.
@@ -3467,7 +3308,6 @@ const viewLoading = new Set();
       if (values.length && values.every(value => /^siplah$/i.test(value))) {
         pajakCompactCols.add(actualSiplahCol);
       }
-    }
     wrap.classList.toggle('pajak-compact-ntpn', sheetName === 'PAJAK' && pajakCompactCols.size > 0);
 
     const table = document.createElement('table');
@@ -3481,7 +3321,6 @@ const viewLoading = new Set();
       if (r >= dataStart) break;
       const wide = merges.find(m => m.r0 === r && (m.c1 - m.c0 + 1) >= titleTh);
       if (wide) { titleR = r; break; }
-    }
     for (const r of rows) {
       const rowObj = rowByR.get(r);
       const cellsArr = (rowObj.cells || []);
@@ -3654,11 +3493,9 @@ const viewLoading = new Set();
       }
       if (isHdrRow && r === lastHdrRow) tr.classList.add('hdr-last');
       tbody.appendChild(tr);
-    }
     if (tbody.rows.length === 0) {
       wrap.innerHTML = '<div class="empty-note">Tidak ada data untuk ditampilkan.</div>';
       return;
-    }
     table.appendChild(tbody);
     wrap.appendChild(table);
     applyFreeze(table, titleR);
@@ -3670,7 +3507,6 @@ const viewLoading = new Set();
         const targetTop = wrap.scrollTop + (rowRect.top - wrapRect.top) - Math.max(0, (wrap.clientHeight - selectedRow.offsetHeight) / 2);
         wrap.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
       }, 0);
-    }
 
     // RO: JML, NMSKL, KECAMATAN (dan KODE REKENING) menyesuaikan lebar dengan isi
     // terpanjangnya — mengikuti data sekolah aktif; RINCIAN OBJEK (kolom D)
@@ -3701,16 +3537,13 @@ const viewLoading = new Set();
         }
       }
       table.style.width = wrap.clientWidth + 'px';
-    }
 
     return viewRows.filter(x => x.r >= dataStart).length;
-    } catch (e) {
       console.error('renderSheetView:', sheetName, e);
       // Jangan biarkan area viewer blank: pulihkan tampilan sebelumnya, lalu beri tahu pemanggil.
       wrap.innerHTML = prevHTML;
       wrap.className = prevClass;
       throw e;
-    }
   }
 
   function renderSchoolRekapChart(data, sheetName) {
@@ -3724,7 +3557,6 @@ const viewLoading = new Set();
     if (!schoolViewer || !isTarget || !data || !Array.isArray(data.rows)) {
       container.classList.add('hidden');
       return;
-    }
     const table = $('#view-wrap table');
     const dataRows = table ? Array.from(table.querySelectorAll('tbody tr')).filter(tr => !tr.classList.contains('hdr-title') && !tr.classList.contains('frz-row')) : [];
     const npsn = String(state.currentUser.npsn || state.meta.npsn || '').trim();
@@ -3732,12 +3564,10 @@ const viewLoading = new Set();
     if (!row) {
       container.classList.add('hidden');
       return;
-    }
     const cell = col => Array.from(row.querySelectorAll('td[data-cell]')).find(td => String(td.dataset.cell || '').endsWith(':' + col));
     const number = col => {
       const raw = String(cell(col)?.textContent || '').trim().replace(/[^\d-]/g, '');
       return raw ? parseInt(raw, 10) : 0;
-    };
     const semester = sheetName === 'Rekap_Semester I';
     const salur = number(semester ? 'H' : 'E');
     const barjas = number(semester ? 'I' : 'G');
@@ -3771,7 +3601,6 @@ const viewLoading = new Set();
       const note = document.createElement('small'); note.textContent = item.note;
       if (item.asset === 'ICON SISA BANK.png') card.dataset.metric = 'bank';
       body.append(label, value, note); card.append(icon, body); metricGrid.appendChild(card);
-    });
     box.appendChild(metricGrid);
 
     /* Card SISA DI BANK bisa dipakai mengunggah rekening koran bank. Nilai yang
@@ -3830,7 +3659,6 @@ const viewLoading = new Set();
         e.preventDefault();
         kirimRekeningKoran(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]);
       });
-    }
 
     const parts = [
       { label: 'Bel. Barjas', value: barjas, color: '#2563eb' },
@@ -3863,7 +3691,6 @@ const viewLoading = new Set();
       if (percent < 7) label.classList.add('is-small');
       donutLabels.appendChild(label);
       angle += percent / 100 * 360;
-    });
     donut.appendChild(donutLabels);
     donutBody.appendChild(donut);
     const legend = document.createElement('div'); legend.className = 'school-donut-legend';
@@ -3871,7 +3698,6 @@ const viewLoading = new Set();
       const line = document.createElement('div');
       line.innerHTML = '<i style="background:' + part.color + '"></i><span>' + part.label + '<b>Rp ' + fmt(part.value) + '</b><small>(' + (part.value / partTotal * 100).toFixed(1).replace('.', ',') + '%)</small></span>';
       legend.appendChild(line);
-    });
     donutBody.appendChild(legend); donutPanel.appendChild(donutBody);
     const totalNote = document.createElement('div'); totalNote.className = 'school-chart-total'; totalNote.textContent = 'Total Belanja: Rp ' + fmt(totalBelanja); donutPanel.appendChild(totalNote);
 
@@ -3879,12 +3705,10 @@ const viewLoading = new Set();
       const axis = document.createElement('div'); axis.className = 'school-chart-axis';
       for (let i = steps; i >= 0; i--) { const label = document.createElement('span'); label.textContent = fmt(Math.round(maxValue * i / steps)); axis.appendChild(label); }
       return axis;
-    };
     const makeGrid = (steps) => {
       const grid = document.createElement('div'); grid.className = 'school-chart-grid-lines';
       for (let i = 0; i <= steps; i++) grid.appendChild(document.createElement('i'));
       return grid;
-    };
     const comparePanel = document.createElement('section'); comparePanel.className = 'school-chart-panel';
     const compareTitle = document.createElement('h3'); compareTitle.textContent = 'PERBANDINGAN DANA'; comparePanel.appendChild(compareTitle);
     const compareSub = document.createElement('p'); compareSub.textContent = 'Salur vs Belanja'; comparePanel.appendChild(compareSub);
@@ -3898,7 +3722,6 @@ const viewLoading = new Set();
       const bar = document.createElement('div'); bar.style.height = Math.max(8, item.value / compareMax * 180) + 'px'; bar.style.background = item.color;
       const label = document.createElement('span'); label.textContent = item.label;
       group.append(val, bar, label); compareBars.appendChild(group);
-    });
     compareChart.appendChild(compareBars); comparePanel.appendChild(compareChart);
     const compareLegend = document.createElement('div'); compareLegend.className = 'school-chart-legend';
     compareLegend.innerHTML = '<span><i style="background:#2563eb"></i>Jumlah Salur</span><span><i style="background:#16a34a"></i>Total Belanja</span>';
@@ -3918,7 +3741,6 @@ const viewLoading = new Set();
     chartSeries.forEach((item) => {
       const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); point.setAttribute('r', '6'); point.setAttribute('fill', item.color); point.setAttribute('stroke', '#fff'); point.setAttribute('stroke-width', '3'); svg.appendChild(point); pointNodes.push(point);
       const text = document.createElementNS('http://www.w3.org/2000/svg', 'text'); text.setAttribute('text-anchor', 'middle'); text.textContent = fmt(item.value); svg.appendChild(text); labelNodes.push(text);
-    });
     const resizeTrendSvg = () => {
       const renderedWidth = Math.round(svg.getBoundingClientRect().width || 0);
       const plotWidth = Math.max(180, renderedWidth || trend.clientWidth - 42);
@@ -3928,7 +3750,6 @@ const viewLoading = new Set();
       polyline.setAttribute('points', pointCoords.map(point => point.join(',')).join(' '));
       pointNodes.forEach((point, index) => { point.setAttribute('cx', xPoints[index]); point.setAttribute('cy', pointCoords[index][1]); });
       labelNodes.forEach((text, index) => { text.setAttribute('x', xPoints[index]); text.setAttribute('y', Math.max(18, pointCoords[index][1] - 13)); });
-    };
     trend.appendChild(svg); resizeTrendSvg();
     if (typeof ResizeObserver === 'function') new ResizeObserver(resizeTrendSvg).observe(trend);
     const trendLabels = document.createElement('div'); trendLabels.className = 'school-trend-labels'; trendLabels.innerHTML = '<span></span><span>Semester I</span><span></span>'; trend.appendChild(trendLabels);
@@ -3958,7 +3779,6 @@ const viewLoading = new Set();
         if (Math.abs(sum) > Math.abs(bestSum)) { best = c; bestSum = sum; }
       }
       return best;
-    };
     const namaCol = cands(/NAMA SEKOLAH/i)[0] || null;
     const cols = [
       { key: 'SALUR', col: pickByData(/JUMLAH SALUR|^SALUR$/i) },
@@ -4069,7 +3889,6 @@ const viewLoading = new Set();
 
       card.appendChild(svg);
       box.appendChild(card);
-    }
     container.appendChild(box);
     container.classList.remove('hidden');
   }
@@ -4090,10 +3909,8 @@ const viewLoading = new Set();
         }
         top += tr.offsetHeight; // hanya 1-3 baris header — murah, tidak hang
       }
-    } catch (e) {
       // freeze hanyalah pelengkap tampilan — jangan pernah merusak/hang aplikasi
       console.error('applyFreeze:', e);
-    }
   }
 
   function colNum(col) {
@@ -4148,7 +3965,6 @@ const viewLoading = new Set();
           })
         }).catch(() => {});
       });
-    });
   }
   function norm(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
   function fmtRupiah(v) {
@@ -4196,7 +4012,6 @@ const viewLoading = new Set();
       if (/^Jumlah|^[A-D]\.\s*Sisa/.test(label)) cls.push('doc-hl');
       const amtHtml = amt ? '<span class="doc-line-amt">' + esc(fmtRupiah(amt)) + '</span>' : '';
       out += '<div class="' + cls.join(' ') + '"><span class="doc-line-label">' + esc(label) + '</span>' + amtHtml + '</div>';
-    }
     return out;
   }
 
@@ -4211,7 +4026,6 @@ const viewLoading = new Set();
         ? '<div class="doc-sign-name doc-sign-underlined">' + esc(name) + '</div>'
         : '<div class="doc-sign-line"></div>';
       return '<div class="doc-sign-col"><div class="doc-sign-label">' + esc(label) + '</div><div class="doc-sign-space"></div>' + sign + '<div class="doc-sign-nip">' + esc(nip) + '</div></div>';
-    };
     return '<div class="doc-sign">' + col('B') + col('G', 'H') + '</div>';
   }
 
@@ -4274,7 +4088,6 @@ const viewLoading = new Set();
     h.push('<div class="doc-subtitle">' + esc(docVal(data, 3, 'A')) + '</div>');
     for (const r of [5, 6, 7]) {
       h.push('<div class="doc-info"><span class="di-label">' + esc(norm(docVal(data, r, 'B'))) + '</span><span class="di-val">' + esc(norm(docVal(data, r, 'C'))) + '</span></div>');
-    }
     h.push('<table class="doc-table"><thead><tr>' +
       '<th>' + esc(norm(docVal(data, 9, 'B'))) + '</th>' +
       '<th>' + esc(norm(docVal(data, 9, 'C'))) + '</th>' +
@@ -4287,7 +4100,6 @@ const viewLoading = new Set();
       const jml = docVal(data, r, 'D');
       if (!kd && !nm) continue;
       h.push('<tr><td class="ta-kd">' + esc(kd) + '</td><td>' + esc(nm) + '</td><td class="ta-r">' + esc(fmtLam(jml)) + '</td></tr>');
-    }
     h.push('</tbody></table>');
     el.innerHTML = h.join('');
     wrap.appendChild(el);
@@ -4301,7 +4113,6 @@ const viewLoading = new Set();
       btn.classList.add('active');
       $('#stab-' + btn.dataset.stab).classList.add('active');
       if (btn.dataset.stab === 'template') loadTemplates();
-    });
   });
 
   /* ---------- Template Kertas Kerja ----------
@@ -4343,7 +4154,6 @@ const viewLoading = new Set();
       tr.appendChild(td);
       body.appendChild(tr);
       return;
-    }
     const boundIndex = (data && data.boundIndex) || {};
     items.forEach(item => {
       const tr = document.createElement('tr');
@@ -4379,7 +4189,6 @@ const viewLoading = new Set();
       }
       tr.appendChild(actions);
       body.appendChild(tr);
-    });
   }
   async function loadTemplates() {
     const body = $('#tpl-table tbody');
@@ -4390,10 +4199,8 @@ const viewLoading = new Set();
       if (!res.ok) throw new Error(data.error || 'Daftar template gagal dimuat');
       renderTemplateTable(data);
       setTemplateMessage('');
-    } catch (e) {
       if (body) body.innerHTML = '<tr><td colspan="7">Gagal memuat template.</td></tr>';
       setTemplateMessage(e.message, true);
-    }
   }
   async function bindTemplate(item) {
     setTemplateMessage('Mengikat ' + (item.originalFilename || item.templateId) + ' ke periode...');
@@ -4407,7 +4214,6 @@ const viewLoading = new Set();
       if (!res.ok) throw new Error(data.error || 'Template gagal diikat ke periode');
       setTemplateMessage('Template diikat ke periode ' + templatePeriodeLabel(item) + '.');
       await loadTemplates();
-    } catch (e) { setTemplateMessage(e.message, true); }
   }
   async function changeTemplateStatus(item, status) {
     try {
@@ -4420,7 +4226,6 @@ const viewLoading = new Set();
       if (!res.ok) throw new Error(data.error || 'Status template gagal diubah');
       setTemplateMessage('Status template diubah menjadi ' + status + '.');
       await loadTemplates();
-    } catch (e) { setTemplateMessage(e.message, true); }
   }
   function openTemplateUploadModal() {
     const modal = $('#template-upload-modal');
@@ -4448,7 +4253,6 @@ const viewLoading = new Set();
     const failUpload = message => {
       if (status) { status.textContent = message; status.classList.add('error'); }
       toast(message, true);
-    };
     const fileField = $('#template-file');
     const file = fileField && fileField.files ? fileField.files[0] : null;
     if (!file) return failUpload('Pilih berkas template .xlsx terlebih dahulu.');
@@ -4469,7 +4273,6 @@ const viewLoading = new Set();
       if (status) status.textContent = 'Template tersimpan sebagai versi baru (' + id + '). Klik "Ikat ke periode" untuk memakainya di unduhan.';
       toast('Template berhasil diunggah dan divalidasi');
       await loadTemplates();
-    } catch (e) { failUpload(e.message); }
     finally { if (button) button.disabled = false; }
   });
 
@@ -4499,9 +4302,7 @@ const viewLoading = new Set();
       state.dsRows = (ds.rows || []).map(r => ({ row: r.r, cells: r.cells }));
       state.dsOriginal = JSON.parse(JSON.stringify(state.dsRows));
       renderDSTable('');
-    } catch (e) {
       toast('Gagal memuat pengaturan: ' + e.message, true);
-    }
   }
   function cellVal(row, col) {
     const c = (row.cells || []).find(x => x.c === col);
@@ -4530,7 +4331,6 @@ const viewLoading = new Set();
       tdX.appendChild(b);
       tr.appendChild(tdX);
       tbody.appendChild(tr);
-    });
   }
 
   $('#kr-add').addEventListener('click', () => {
@@ -4556,7 +4356,6 @@ const viewLoading = new Set();
       } else {
         appendRows.push([(r.A || '').trim(), (r.B || '').trim(), (r.C || '').trim()]);
       }
-    }
     if (!Object.keys(cells).length && !appendRows.length) { toast('Tidak ada perubahan'); return; }
     try {
       const res = await fetch('/api/sheet/KODE%20REKENING/save', {
@@ -4567,7 +4366,6 @@ const viewLoading = new Set();
       if (!res.ok) throw new Error(data.error || 'Simpan gagal');
       toast('Perubahan KODE REKENING disimpan');
       loadSettings();
-    } catch (e) { toast(e.message, true); }
   });
 
   async function loadEmailResetRequests() {
@@ -4591,13 +4389,11 @@ const viewLoading = new Set();
         reject.addEventListener('click', () => reviewEmailReset(item.id, 'reject'));
         action.append(approve, reject); tr.appendChild(action); tbody.appendChild(tr);
       });
-    } catch (e) { tbody.innerHTML = `<tr><td colspan="8">${String(e.message || 'Gagal').replace(/[<>]/g, '')}</td></tr>`; }
   }
   async function reviewEmailReset(id, action) {
     if (action === 'reject' && !window.confirm('Tolak pengajuan reset email ini?')) return;
     const res = await fetch(`/api/admin/email-reset-requests/${encodeURIComponent(id)}/${action}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: action === 'reject' ? 'Ditolak admin setelah verifikasi.' : null })
-    });
     const data = await res.json();
     if (!res.ok) return toast(data.error || 'Aksi gagal', true);
     toast(action === 'approve' ? 'Pengajuan disetujui.' : 'Pengajuan ditolak.');
@@ -4639,7 +4435,6 @@ const viewLoading = new Set();
         tr.appendChild(td);
       });
       tbody.appendChild(tr);
-    }
   }
 
   $('#ds-save').addEventListener('click', async () => {
@@ -4653,7 +4448,6 @@ const viewLoading = new Set();
         const ov = oc ? String(oc.v || '').trim() : '';
         if (nv !== ov && cell.c) cells[cell.c + row.row] = nv;
       }
-    }
     if (!Object.keys(cells).length) { toast('Tidak ada perubahan'); return; }
     try {
       const res = await fetch('/api/sheet/DAFTAR%20SEKOLAH/save', {
@@ -4664,7 +4458,6 @@ const viewLoading = new Set();
       if (!res.ok) throw new Error(data.error || 'Simpan gagal');
       toast('Perubahan DAFTAR SEKOLAH disimpan');
       loadSettings();
-    } catch (e) { toast(e.message, true); }
   });
 
   /* ---------- init ---------- */
@@ -4684,7 +4477,6 @@ const viewLoading = new Set();
       state.documentEdits = {};
       state.regionalStaged = [];
       state.current = 'bku';
-    }
     const hasSavedWorkbook = !adminMode && !schoolSession && restore && restoreWorkbook();
     const hasSavedSchoolArkas = schoolSession && restore && restoreSchoolArkasOnly();
     if (schoolSession) await hydrateSchoolEditorFromDb();
@@ -4693,18 +4485,15 @@ const viewLoading = new Set();
       const res = await fetch('/api/settings');
       const data = await res.json();
       if (!data.error) state.settings = data;
-    } catch (e) { /* abaikan */ }
     switchModule(hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku'));
     if (restoreNotice && !schoolSession) {
       toast('Workbook terakhir dipulihkan dari penyimpanan lokal');
       restoreNotice = false;
-    }
   }
   (async () => {
     try {
       const gres = await fetch('/api/auth/google-status');
       if (gres.ok) { const g = await gres.json(); state.googleConfigured = !!g.configured; }
-    } catch (e) { state.googleConfigured = false; }
     const qp = new URLSearchParams(window.location.search);
     const googleFail = qp.get('login') === 'google-fail';
     const googleActive = qp.get('login') === 'google-active';
@@ -4753,6 +4542,5 @@ const viewLoading = new Set();
       if (schoolGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
       if (schoolGoogleUpdateFailed) toast('Email Google dipilih, tetapi akun sekolah gagal diperbarui.', true);
       if (schoolGoogleInvalid) toast('Sesi akun sekolah tidak valid. Silakan login ulang.', true);
-    } catch (e) { showLoggedOut(); }
   })();
 })();
