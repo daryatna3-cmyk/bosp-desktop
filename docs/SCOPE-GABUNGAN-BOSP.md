@@ -3382,11 +3382,39 @@ Yang perlu ditetapkan sebelum dikerjakan:
 | # | Hal yang harus diputuskan | Kenapa penting |
 |---|---|---|
 | 1 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server | Menentukan biaya, batas ukuran, ketergantungan pada mesin, dan **cara cadangan yang tetap harus dibuat sendiri di kedua pilihan** — lihat catatan di bawah tabel |
-| 2 | **Berkasnya harus bisa dibuka oleh akun, bukan hanya oleh sesi yang mengunggah** | Kalimat pemilik *"agar semua akun bisa melihat file pdf tersebut"* menerangkan **tujuan** fitur ini, **bukan** aturan akses baru. Keadaannya sekarang: berkas **tidak tersimpan sama sekali**, dan Review PDF hanya membuka berkas milik **sesi yang mengunggah** (`server.js:2478-2479`) atau berkas contoh di disk. Jadi sasarannya berkas tersimpan tetap sehingga bisa dibuka akun, tidak lagi terikat sesi. Aturan **siapa boleh membuka data sekolah mana** tidak perlu dibuat baru — ikut scope yang sudah berlaku (akun sekolah → datanya sendiri, Admin Kecamatan → sekolah dalam scope-nya) |
+| 2 | **Dua hal sekaligus: (i) berkas harus lepas dari ikatan sesi pengunggah, TETAPI (ii) tetap dibatasi scope pemiliknya** | **(i)** Keadaannya sekarang berkas tidak tersimpan sama sekali dan Review PDF hanya membuka berkas milik **sesi yang mengunggah** (`server.js:2478-2479`), jadi harus tersimpan tetap agar bisa dibuka lintas sesi. **(ii)** "Lintas sesi" **bukan** berarti semua akun sekolah dan semua akun kecamatan boleh membuka berkas siapa saja — pemilik menegaskan: berkas terlihat oleh **pemiliknya**, oleh **akun kecamatan untuk sekolah di wilayahnya setelah sekolah itu sinkron**, dan oleh **akun kabupaten setelah kecamatan sudah sinkron**. Aturan ini **sama dengan alur data yang sudah jalan** dan sudah ada di kode — lihat G.2.4.1 |
 | 3 | **Batas ukuran & masa simpan** | Batas unggah sekarang: 30 MB per berkas (`server.js:2039`, `2043`), 50 MB per batch (`server.js:2108`), maksimal 50 berkas per batch (`server.js:2107`) |
 | 4 | **Perubahan `/api/review-pdf`** | Sekarang kunci aksesnya **pemilik sesi** (`server.js:2478-2479`) + cadangan berkas di disk (`server.js:2456-2474`). Harus menjadi berbasis **data yang tercatat**, sesuai butir 2 |
-| 5 | **Penautan berkas ↔ dataset** | Supaya berkas bisa ditemukan dari sekolah + periode + jenis (BKU/BHP/RKAS), bukan dari nama berkas saja |
+| 5 | **Penautan berkas ↔ dataset — WAJIB, bukan opsional** | Karena izin membuka berkas diturunkan dari **status baris dataset** (G.2.4.1), berkas tidak boleh disimpan sebagai objek lepas di bucket. Dia harus terikat pada baris dataset (sekolah + periode + jenis: BKU/BHP/RKAS), bukan hanya pada nama berkas |
 | 6 | **Nasib `pdfReviewStore`** | Penyimpanan di memori (`server.js:108`) tidak perlu dipakai lagi setelah ada penyimpanan tetap |
+
+### G.2.4.1 Aturan siapa boleh membuka berkas PDF — memakai tangga status yang sudah ada
+
+Pemilik menegaskan alurnya **sama dengan alur data sekarang**, dan memang sudah begitu di kode.
+Aturan itu sudah tertulis di `historyStatusScope()` (`server.js:1433-1439`) dan langsung dipakai ulang
+untuk berkas PDF — **tidak ada aturan akses baru yang perlu dibuat.**
+
+| Role | Status dataset yang terlihat | Artinya sehari-hari | Kode |
+|---|---|---|---|
+| `SEKOLAH` / `USER` (pemilik) | **tanpa saringan status** (`null`) | pemilik melihat berkasnya sendiri, termasuk sebelum sinkron | `server.js:1435` |
+| `ADMIN_KECAMATAN` | `SYNCED`, `FORWARDED`, `VERIFIED`, `LOCKED` | kecamatan melihat berkas sekolah **di wilayahnya** setelah **sekolah itu sinkron** | `server.js:1436` |
+| `ADMIN_KABUPATEN` | `FORWARDED`, `VERIFIED`, `LOCKED` | kabupaten melihat **setelah kecamatan sudah sinkron/meneruskan** | `server.js:1437` |
+| `SUPER_ADMIN` | cabang terakhir — **belum ditetapkan pemilik** | lihat catatan di bawah | `server.js:1438` |
+
+Tangga statusnya: `DRAFT → SYNCED → FORWARDED → VERIFIED → LOCKED` (`server.js:1478`; yang
+meneruskan `SYNCED → FORWARDED` adalah `forward`/`sync-multi`, dan yang menaikkan ke
+`VERIFIED`/`LOCKED` adalah `validate` milik Admin Kabupaten).
+
+**Konsekuensinya untuk rancangan penyimpanan:** izin membuka berkas **tidak disimpan pada berkasnya**,
+melainkan **diturunkan dari status baris dataset** saat permintaan datang. Karena itu butir 5 (penautan
+berkas ↔ dataset) menjadi syarat, bukan tambahan.
+
+> **Satu hal yang belum ditetapkan: peran `SUPER_ADMIN`.** Kalimat pemilik menyebut **tiga** pihak —
+> pemilik, kecamatan wilayah, dan kabupaten — tetapi **tidak menyebut Super Admin**, padahal Card
+> Review PDF juga diberikan ke role itu (G.2.2b). Di kode, Super Admin memakai cabang terakhir
+> `historyStatusScope()` (`server.js:1438`), yang daftar statusnya sama dengan kecamatan. Perlu
+> ditegaskan: Super Admin mengikuti yang mana — **seluas kecamatan**, **seluas kabupaten**, atau
+> **semua sekolah di kabupaten**?
 
 > **Fakta cadangan — diperiksa 2026-09-12 dari sumber resmi Supabase.** Cadangan basis data Supabase
 > **TIDAK memuat** objek yang disimpan lewat Storage API; basis data hanya memuat **metadata**
