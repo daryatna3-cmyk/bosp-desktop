@@ -30,8 +30,8 @@ mengaburkan penilaian scope asli.
 | **B. Selesai, bukti tipis** | 6 | Jalan, tetapi catatannya tidak menyebut bukti apa pun |
 | **C. Benar-benar belum dikerjakan** | 5 | Memang belum, sebabnya sudah pasti — C5 dibatalkan 2026-09-12 |
 | **D. Terhalang** | 1 | Butuh hal yang belum ada (penyimpanan berkas) — **dihidupkan lagi 2026-09-12** |
-| **E. Butuh keputusan Bapak** | 4 | Hanya ini yang menunggu putusan — E5 ditutup 2026-09-12 |
-| **Ditutup 2026-09-12** | 2 | C5 dibatalkan, E5 ditutup; tidak lagi menunggu keputusan |
+| **E. Butuh keputusan Bapak** | 4 | Hanya ini yang menunggu putusan — E5 sudah dijawab lewat konsep PRO |
+| **Ditutup 2026-09-12** | 2 | C5 dibatalkan; E5 sudah dijawab konsep PRO — keduanya tidak lagi menunggu keputusan |
 | **Total** | **25** | |
 
 **13 dari 25 ternyata sudah selesai atau jalan.** Pending-nya sebagian besar lahir dari catatan
@@ -299,11 +299,13 @@ sebelum dihapus, bukan dihapus borongan.
 
 ## C5. Unggah banyak berkas sekaligus untuk Kabupaten dan Super Admin
 
-> **DIBATALKAN 2026-09-12.** Rencana membuka unggah banyak berkas untuk Kabupaten dan Super Admin
-> **tidak dilanjutkan.** Berdasarkan keputusan pemilik, card unggah untuk kedua role itu diganti
-> pungsi **Review PDF**, sehingga keduanya tidak memakai jalur unggah sama sekali — lihat
-> `docs/SCOPE-GABUNGAN-BOSP.md` **G.2.2b**. Butir **E5** di bawah karena itu juga tidak berlaku.
-> Sisa isi C5 dipertahankan sebagai riwayat.
+> **DIBATALKAN 2026-09-12.** Rencana membuka unggah banyak berkas untuk **Kabupaten dan Super Admin**
+> **tidak dilanjutkan.** Untuk kedua role itu card unggahnya diganti pungsi **Review PDF**, sehingga
+> keduanya tidak memakai jalur unggah sama sekali — lihat `docs/SCOPE-GABUNGAN-BOSP.md` **G.2.2b**.
+>
+> Soal siapa yang boleh mengunggah banyak berkas **sudah dijawab oleh konsep PRO**: Purwadadi terbuka
+> permanen, admin kecamatan lain terbuka **bila akunnya PRO** — lihat **E5** dan **G.1**. Sisa isi C5
+> dipertahankan sebagai riwayat.
 
 **Apa ini.** Fitur unggah **banyak berkas PDF sekaligus** — beberapa berkas diunggah bersamaan,
 lalu sistem otomatis mengelompokkannya per sekolah.
@@ -543,10 +545,18 @@ sudah pernah direkomendasikan dibatalkan sebelumnya setelah diukur.
 
 ## E5. Siapa yang boleh mengunggah banyak berkas sekaligus
 
-> **DITUTUP 2026-09-12 — pilihan (a) berlaku permanen.** Keputusan pemilik: card unggah untuk
-> Kabupaten dan Super Admin diganti pungsi **Review PDF** (`docs/SCOPE-GABUNGAN-BOSP.md` G.2.2b),
-> jadi keduanya **tidak mengunggah sama sekali**. Pilihan (b) di bawah **tidak berlaku lagi**, dan
-> pertanyaan ini **tidak lagi menunggu keputusan**. Sisa isi dipertahankan sebagai riwayat.
+> **SUDAH DIJAWAB — dan jawabannya bukan pilihan (a) atau (b) di bawah, melainkan konsep PRO.**
+>
+> Jawaban pemilik (lihat **G.1**, baris E5): unggah banyak berkas **terbuka permanen untuk Admin
+> Kecamatan Purwadadi**, sedangkan **admin kecamatan lain terbuka kalau akunnya PRO**. Jadi ini
+> **bukan** "biarkan hanya Kecamatan tanpa perubahan" seperti pilihan (a) — untuk kecamatan di luar
+> Purwadadi fitur ini memang **di-gate PRO**.
+>
+> **Yang berubah pada 2026-09-12:** bagian *"Super Admin"* pada putusan itu **dicabut**. Super Admin
+> dan Admin Kabupaten **tidak memakai jalur unggah sama sekali** — card unggahnya diganti pungsi
+> **Review PDF** (`docs/SCOPE-GABUNGAN-BOSP.md` G.2.2b). Karena itu **pilihan (b) di bawah tidak
+> berlaku** (tidak ada perluasan ke Kabupaten/Super Admin), dan butir ini **tidak lagi menunggu
+> keputusan**. Sisa isi dipertahankan sebagai riwayat.
 
 ### Apa ini
 
@@ -574,6 +584,9 @@ untungnya.
 
 ## E.6 Jawaban cepat
 
+> Tabel ini **usulan gua sebelum Bapak memutuskan** — dipertahankan sebagai riwayat. Hasil
+> keputusannya ada di **G.1**; dua baris di bawah (E5 dan D1) sudah berbeda dari usulan ini.
+
 Kalau Bapak setuju semua saran gua, cukup bilang **"setuju semua"**, dan gua akan:
 
 | Butir | Tindakan |
@@ -582,11 +595,11 @@ Kalau Bapak setuju semua saran gua, cukup bilang **"setuju semua"**, dan gua aka
 | E2 | sahkan perubahan zona beku |
 | E3 | tunda, diukur ulang setelah dipakai beberapa hari |
 | E4 | batalkan penyimpanan hasil bacaan template |
-| E5 | biarkan hanya Kecamatan, catatannya ditutup |
+| E5 | ~~biarkan hanya Kecamatan, catatannya ditutup~~ — **jawaban Bapak berbeda**: Purwadadi terbuka permanen, admin kecamatan lain terbuka **bila akunnya PRO** (lihat G.1) |
 | C1 | mulai STEP 9 setelah E1 dikerjakan |
 | C3 | kerjakan perbaikan konteks riwayat (kecil) |
 | C6 | ukur dulu penyebab lambatnya PAJAK |
-| D1 | perlu keputusan terpisah: mau dibuatkan penyimpanan berkas permanen atau tidak |
+| D1 | perlu keputusan terpisah: mau dibuatkan penyimpanan berkas permanen atau tidak → **dijawab 2026-09-12: dibuat** (lihat D1 dan SCOPE-GABUNGAN-BOSP.md G.2.4) |
 
 Kalau ada yang mau Bapak ubah, sebut saja nomornya.
 
@@ -626,11 +639,11 @@ Selain itu, supaya scope asli tidak bercampur dengan perbaikan kecil:
 | **E2** | Sahkan, **kecuali** perubahan yang menyentuh zona beku harus Bapak yang minta | Disahkan + **aturan baru dicatat** (lihat G.1.1) |
 | **E3** | Tunda; khusus akun sekolah tunda dulu | Ditunda, tidak ada kode diubah |
 | **E4** | Batal untuk akun sekolah; untuk admin tunda sampai data 56 sekolah masuk | Dibatalkan untuk sekolah; ditunda untuk admin |
-| **E5** | Terbuka permanen untuk Admin Kecamatan Purwadadi + Super Admin; admin lain terbuka kalau akunnya PRO. **Plus scope baru: akun sekolah unggah 2 berkas (BKU+BHP) sekaligus** | Aturan hak akses dicatat; scope baru direncanakan (lihat G.5) |
+| **E5** | Terbuka permanen untuk Admin Kecamatan Purwadadi; **admin kecamatan lain terbuka kalau akunnya PRO**. ~~Super Admin~~ — **diubah 2026-09-12**: Super Admin dan Admin Kabupaten **tidak memakai jalur unggah**, card-nya diganti pungsi Review PDF (lihat SCOPE-GABUNGAN-BOSP.md G.2.2b). **Plus scope baru: akun sekolah unggah 2 berkas (BKU+BHP) sekaligus** | Aturan hak akses dicatat; scope baru direncanakan (lihat G.5) |
 | **C1** | Kerjakan setelah E1 beres dan ada hasil audit E5 | Syaratnya **sudah terpenuhi** — E1 ditutup, audit E5 ada di G.3 |
 | **C3** | Kerjakan perbaikan konteks riwayat | **Ditahan sebentar** — hasil pemisahan bug ada di G.6, mohon satu konfirmasi |
 | **C6** | Audit dulu | Audit selesai (lihat G.4) — **premisnya terbantah** |
-| **D1** | **Buang scope PDF/penyimpanan berkas permanen** | Dibuang beserta alasannya (lihat G.7) |
+| **D1** | ~~Buang scope PDF/penyimpanan berkas permanen~~ — **DIBALIKKAN 2026-09-12**: pemilik menetapkan **berkas PDF disimpan utuh** agar bisa dibuka akun | **Dihidupkan lagi** (lihat D1 dan SCOPE-GABUNGAN-BOSP.md G.2.4) |
 
 ### G.1.1 Aturan baru yang mengikat
 

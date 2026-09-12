@@ -3287,7 +3287,9 @@ lagi memakai jalur unggah sama sekali.
 > hanya milik sesi pengunggah) atau dari berkas yang sudah ada di folder `Contoh File Pdf` / `sample`
 > di disk (`server.js:2456-2474`). Selama G.2.4 belum dikerjakan, card Review PDF untuk kedua role
 > itu praktis hanya bisa membuka berkas contoh yang kebetulan ada di disk.
-> **Karena itu G.2.4 harus lebih dulu dikerjakan daripada keputusan (b).**
+> **URUTAN PENGERJAAN — JANGAN DIBALIK.** **G.2.4 (penyimpanan berkas PDF) diselesaikan lebih
+> dulu**, baru keputusan **(b)** dikerjakan. Keputusan (b) tidak boleh dimulai sebelum penyimpanan
+> berkas PDF selesai.
 
 ## G.2.3 Temuan 2026-09-12 — ke mana hasil unggah pergi & kenapa tabel tidak terisi
 
@@ -3380,7 +3382,7 @@ Yang perlu ditetapkan sebelum dikerjakan:
 | # | Hal yang harus diputuskan | Kenapa penting |
 |---|---|---|
 | 1 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server | Menentukan biaya, batas ukuran, dan cara cadangan |
-| 2 | **Siapa boleh membuka berkas mana** | Pemilik menyatakan *semua akun bisa melihat*; perlu ditegaskan apakah benar **setiap role boleh membuka berkas sekolah mana pun**, atau dibatasi per scope (sekolah → berkasnya sendiri, Admin Kecamatan → sekolah dalam scope-nya). Berkas ini memuat data keuangan sekolah |
+| 2 | **Berkasnya harus bisa dibuka oleh akun, bukan hanya oleh sesi yang mengunggah** | Kalimat pemilik *"agar semua akun bisa melihat file pdf tersebut"* menerangkan **tujuan** fitur ini, **bukan** aturan akses baru. Keadaannya sekarang: berkas **tidak tersimpan sama sekali**, dan Review PDF hanya membuka berkas milik **sesi yang mengunggah** (`server.js:2478-2479`) atau berkas contoh di disk. Jadi sasarannya berkas tersimpan tetap sehingga bisa dibuka akun, tidak lagi terikat sesi. Aturan **siapa boleh membuka data sekolah mana** tidak perlu dibuat baru — ikut scope yang sudah berlaku (akun sekolah → datanya sendiri, Admin Kecamatan → sekolah dalam scope-nya) |
 | 3 | **Batas ukuran & masa simpan** | Batas unggah sekarang: 30 MB per berkas (`server.js:2039`, `2043`), 50 MB per batch (`server.js:2108`), maksimal 50 berkas per batch (`server.js:2107`) |
 | 4 | **Perubahan `/api/review-pdf`** | Sekarang kunci aksesnya **pemilik sesi** (`server.js:2478-2479`) + cadangan berkas di disk (`server.js:2456-2474`). Harus menjadi berbasis **data yang tercatat**, sesuai butir 2 |
 | 5 | **Penautan berkas ↔ dataset** | Supaya berkas bisa ditemukan dari sekolah + periode + jenis (BKU/BHP/RKAS), bukan dari nama berkas saja |
