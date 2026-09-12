@@ -32,7 +32,9 @@ mengaburkan penilaian scope asli.
 | **D. Terhalang** | 1 | Butuh hal yang belum ada (penyimpanan berkas) — **dihidupkan lagi 2026-09-12** |
 | **E. Butuh keputusan Bapak** | 4 | Hanya ini yang menunggu putusan — E5 sudah dijawab lewat konsep PRO |
 | **Ditutup 2026-09-12** | 2 | C5 dibatalkan; E5 sudah dijawab konsep PRO — keduanya tidak lagi menunggu keputusan |
-| **Total** | **25** | |
+| **Total audit awal** | **25** | |
+| **Tambahan 2026-09-12** | 1 | Butir **C7** — belum pernah tercatat sebelumnya; lihat SCOPE-GABUNGAN-BOSP.md Bagian H |
+| **Total terkini** | **26** | |
 
 **13 dari 25 ternyata sudah selesai atau jalan.** Pending-nya sebagian besar lahir dari catatan
 yang tidak diperbarui, bukan dari pekerjaan yang tertinggal.
@@ -194,7 +196,7 @@ kesalahan penulisan, bukan pekerjaan yang kurang.
 
 ---
 
-# C. BENAR-BENAR BELUM DIKERJAKAN (5)
+# C. BENAR-BENAR BELUM DIKERJAKAN (6)
 
 ## C1. STEP 9 — persiapan rilis, keamanan, dan cadangan
 
@@ -341,6 +343,22 @@ terlalu kecil untuk menjelaskan 718–3.124 ms:
 **Kalau dikerjakan:** ditemukan sebab sebenarnya, lalu bisa diputuskan apakah masih bisa
 dipercepat atau memang sudah mentok. Gua usulkan pengukuran dulu sebagai langkah pertama, karena
 tanpa itu perbaikannya cuma menebak.
+
+---
+
+## C7. Status "perbaikan" saat sekolah sinkron ulang — ditemukan 2026-09-12
+
+**Apa ini.** Kalau **sekolah sinkron ulang**, pemilik meminta statusnya menjadi **perbaikan** —
+sehingga **tidak ada lagi alur kabupaten harus menunggu dari sinkron kecamatan**.
+
+**Keadaannya sekarang:** permintaan ini **belum dikerjakan**, dan **belum pernah tercatat** di dokumen
+mana pun sebelum 2026-09-12. Yang terjadi justru sebaliknya: sinkron ulang **mengembalikan status ke
+`SYNCED`** (`supabase/phase3a-period-dataset.sql:140-141`), sehingga **kabupaten kehilangan akses**
+sampai kecamatan meneruskan lagi.
+
+**Catatan:** butir ini **di luar 25 butir audit awal** — ia muncul saat menelusuri alur status untuk
+scope penyimpanan berkas PDF. Rincian lengkap, dua pilihan bentuk, dan dua temuan sampingan ada di
+`docs/SCOPE-GABUNGAN-BOSP.md` **Bagian H**.
 
 ---
 

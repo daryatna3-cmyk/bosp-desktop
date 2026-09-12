@@ -3495,3 +3495,82 @@ berjalan (hasil pembacaan kode sampai SQL), dan terapan langsungnya ke berkas PD
 2. **Konfirmasi butir G.2 nomor 1 dan 2** — bahwa batas FREE memang **hanya** pada unduh template
    lengkap, dan **unduhan lain (per-sheet, PDF, RKAS) bebas** serta **unggahan bebas**.
 3. Cara naik PRO setelah membayar: otomatis atau ditandai admin (masuk scope penagihan).
+
+---
+
+# Bagian H — Status "perbaikan" saat sekolah sinkron ulang (scope baru, 2026-09-12)
+
+Mencatat **keputusan pemilik yang sebelumnya tidak pernah tercatat dan tidak pernah dikerjakan**.
+Ditemukan 2026-09-12 saat menelusuri alur status untuk scope penyimpanan berkas PDF (G.2.4.2).
+**Tidak ada kaitannya dengan LANGGANAN PRO.**
+
+## H.1 Apa yang pemilik minta
+
+> Kalau **sekolah sinkron ulang**, **tidak** boleh ada lagi alur kabupaten harus menunggu dari sinkron
+> kecamatan. Karena itu **statusnya perbaikan**.
+
+Maksudnya: sinkron ulang oleh sekolah adalah **perbaikan atas data yang sudah lewat**, bukan **data
+baru**. Jadi ia tidak boleh melempar barisnya kembali ke anak tangga paling bawah dan memaksa
+kecamatan meneruskan ulang supaya kabupaten bisa melihatnya lagi.
+
+## H.2 Keadaan sekarang — masih seperti yang tidak diinginkan
+
+```text
+supabase/phase3a-period-dataset.sql:140-141
+  on conflict (school_id, periode_id, dataset_type) do update set
+    status = 'SYNCED', ...
+```
+
+Jadi sekarang: **sekolah sinkron ulang -> status balik ke `SYNCED`** -> menurut `historyStatusScope()`
+(`server.js:1437`) **kabupaten kehilangan akses** sampai kecamatan menekan Sinkron lagi. Persis alur
+yang pemilik minta dihilangkan.
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Ada konsep "perbaikan"/`CORRECTED` di kode? | **Tidak ada** — pencarian di `server.js`, `lib/`, `supabase/`, `public/` tidak menemukan apa pun |
+| Tercatat di dokumen mana pun? | **Tidak** — pencarian di seluruh `*.md` tidak menemukan butir ini |
+| Batasan status ada di berapa tempat? | **4 tempat di 3 berkas**: `phase3a-period-dataset.sql:33`, `phase4-workflow-forwarded.sql:12,19`, `phase5-arkas-dataset.sql:8,44` |
+
+## H.3 Dua bentuk yang mungkin — pemilik perlu memilih satu
+
+Tujuannya sama (data & berkas tetap terlihat kabupaten, tanpa menunggu kecamatan). Yang berbeda
+**di mana "perbaikan" itu disimpan**:
+
+| | (a) Status baru `CORRECTED` | (b) Kolom penanda terpisah — **saran gua** |
+|---|---|---|
+| Cara kerja | nilai `status` diganti jadi `CORRECTED` | `status` **tetap** pada tingkat tertinggi yang sudah dicapai, ditambah penanda perbaikan (mis. `correction_state`, `corrected_at`, `corrected_by`) |
+| Akibat ke saringan izin | semua daftar status harus ditambah `CORRECTED` — kalau ada yang terlewat, **semua orang kehilangan akses**, kebalikan dari tujuan | `historyStatusScope()` (`server.js:1433-1439`) **tidak perlu diubah** |
+| Migrasi | ubah batasan di **4 tempat / 3 berkas** | tambah kolom; batasan status tidak disentuh |
+| Jejak perbaikan | terlihat ada perbaikan, tapi **tingkat terakhirnya hilang** — tidak lagi diketahui baris itu sudah pernah `VERIFIED` atau belum | keduanya tersimpan: tingkat terakhir **dan** penanda perbaikan |
+| Risiko utama | satu tempat terlewat = akses hilang senyap | perlu satu tempat baru untuk membaca penandanya |
+
+Gua sarankan **(b)**, dengan alasan utama: pada pilihan (a) kegagalan yang bisa terjadi adalah
+**akses hilang senyap** — persis jenis kegagalan yang sedang kita hindari.
+
+## H.4 Dua temuan sampingan di jalur yang sama
+
+Keduanya ditemukan saat menelusuri alur ini dan **belum pernah tercatat**:
+
+1. **Tidak ada penjaga `LOCKED` di `/api/sync-payload`.** Pencarian di `server.js:2490-2560` tidak
+   menemukan pemeriksaan status `LOCKED`, sedangkan penjaga "tidak boleh diubah" untuk `LOCKED` hanya
+   ada di jalur **hapus** (`server.js:1615`, kode `DATASET_IMMUTABLE`). Artinya periode yang sudah
+   `LOCKED` **kemungkinan masih bisa ditimpa** oleh sinkron ulang sekolah, dan statusnya ikut turun.
+   Ini menyangkut keutuhan data → **wajib diverifikasi dengan uji langsung**, bukan cukup dari bacaan.
+
+2. **Status grup diambil dari yang tertinggi.** `server.js:1498` (`HISTORY_STATUS_RANK`) membuat
+   status sebuah grup = status **tertinggi** di antara barisnya. Jadi bila satu baris turun ke
+   `SYNCED` sementara baris lain di grup itu tetap tinggi, **penurunannya tersamarkan** di layar. Ini
+   menjelaskan kenapa alur di H.2 sulit terlihat dari tampilan.
+
+## H.5 Kriteria penerimaan
+
+1. Sekolah sinkron ulang untuk periode yang sudah `FORWARDED`/`VERIFIED`/`LOCKED` → **status tidak
+   kembali ke `SYNCED`**.
+2. Kabupaten **tetap bisa membuka** data dan berkas periode itu setelah sinkron ulang sekolah, tanpa
+   menunggu kecamatan meneruskan lagi.
+3. Perbaikan itu **terlihat** sebagai perbaikan (ada penandanya), bukan tampak seperti data baru biasa.
+4. Tingkat terakhir yang pernah dicapai **tidak hilang** — tetap diketahui apakah baris itu sudah
+   pernah `VERIFIED`/`LOCKED` atau belum.
+5. Sinkron ulang pada periode `LOCKED` **tidak** menurunkan status — temuan H.4 butir 1 diverifikasi
+   lebih dulu.
+6. Aturan siapa-boleh-membuka pada G.2.4.1 **tidak berubah** karena scope ini.

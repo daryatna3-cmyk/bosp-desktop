@@ -538,12 +538,12 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 | 63 | PERF-C1 | Cache pembacaan sheet template (menguntungkan admin **dan** sekolah) | Satu catatan menyebut sudah dibatalkan setelah diukur, catatan lain masih menghitungnya sebagai belum | ya |
 | 64 | PERF-E | Tier 3: render tabel besar | Akan mengubah cara tabel dibangun | ya |
 | 65 | ARKAS-DATA | Jalur data RKAS per sekolah | Tanpa ini, pager di RKAS hanya menggeser baris yang sudah ada | ya |
-| 66 | C.8a | Batch multi-file untuk Super Admin | Terhalang: `requireRegionalUpload` menolak peran selain `ADMIN_KECAMATAN` (HTTP 403) | ya |
 | 67 | C.8b | Verifikasi visual browser atas perubahan UI Bagian C | Belum dijalankan | tidak |
 | 68 | D.5 | Uji end-to-end unggah rekening koran dengan sesi sekolah | Butuh unggah berkas sungguhan dari akun sekolah | tidak |
 | 69 | D.6 | Verifikasi visual browser Bagian D | Belum dijalankan | tidak |
 | 70 | E.5 | Verifikasi visual tabel BKU/BHP dan label RKAS | **Sudah terverifikasi di audit web ini** (1.2, 1.4, 1.5) — tinggal ditutup | tidak |
 | 71 | TOOLS-CLEAN | Bersih-bersih `docs/tests/tools/` | ±15 script sekali pakai masih menumpuk | tidak |
+| 80 | SINKRON-ULANG | **Status "perbaikan" saat sekolah sinkron ulang** — status tidak boleh balik ke `SYNCED`, supaya kabupaten tidak perlu menunggu kecamatan meneruskan lagi | Baru ditemukan 2026-09-12: konsep ini belum pernah tercatat dan belum dikerjakan; alur sekarang masih mengembalikan status ke `SYNCED` (`phase3a-period-dataset.sql:140-141`) | **ya** — pilihan bentuknya di SCOPE-GABUNGAN-BOSP.md Bagian H.3 |
 
 ## 2.5 BLOCKED (3)
 
@@ -553,7 +553,7 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 | 73 | TPL-PAJAK | Template PAJAK dari user | `fullExport()` mewajibkan sheet BKU ada | **sudah selesai lewat jalur lain** — lihat K5 |
 | 74 | PV-SA — **DIBATALKAN 2026-09-12** | Fitur batch multi-file untuk Super Admin | `requireRegionalUpload` menolak peran di luar `ADMIN_KECAMATAN` (HTTP 403) | **tidak dikerjakan**: card unggah Super Admin & Admin Kabupaten diganti pungsi Review PDF — lihat SCOPE-GABUNGAN-BOSP.md G.2.2b |
 
-## 2.6 DIBATALKAN (4)
+## 2.6 DIBATALKAN (5)
 
 | # | Asal | Apa yang dibatalkan | Alasan |
 |---|---|---|---|
@@ -561,6 +561,7 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 | 76 | RO-INDEP | Memperlakukan RO sama seperti PAJAK | Dibatalkan; aplikasi sudah dirasa cukup ringan |
 | 77 | D.9 | Menulis saldo ke kolom BANK di REKAP BELANJA | Tidak ada kolom berlabel BANK di keempat template — sudah diperiksa |
 | 78 | BUG-B-F6 | Isolasi state antar tab | Dibatalkan di satu dokumen, masih PENDING di dokumen lain — lihat K2 |
+| 79 | C.8a | Batch multi-file untuk Super Admin | **Dibatalkan 2026-09-12** — card unggah Super Admin & Admin Kabupaten diganti pungsi Review PDF; lihat SCOPE-GABUNGAN-BOSP.md G.2.2b. (Topik yang sama dengan butir 74.) |
 
 ---
 
