@@ -2030,7 +2030,26 @@
     // untuk semua peran admin (koreksi pemilik 2026-09-13 atas kekeliruan scope).
     // Nilainya 'grid', BUKAN 'flex': .cards-row aslinya grid 2 kolom
     // (style.css:476). Memaksanya jadi flex membuat isinya memanjang.
-    if (cardsRowEl) cardsRowEl.style.display = regionalEditor ? 'grid' : '';
+    // Bentuk yang benar (dari cuplikan pemilik): SALDO di kiri, PENERIMAAN di kanan,
+    // masing-masing HANYA sekitar seperempat lebar, dengan jarak lebar di antaranya —
+    // BUKAN melebar memenuhi baris. .cards-row aslinya grid 2 kolom 1fr, dan karena
+    // card identitas sekolah disembunyikan, kolomnya ikut melebar sampai ~50% per kartu.
+    // Karena itu lebarnya dikunci di sini.
+    if (cardsRowEl) {
+      if (regionalEditor) {
+        cardsRowEl.style.display = 'flex';
+        cardsRowEl.style.justifyContent = 'space-between';
+      } else {
+        cardsRowEl.style.display = '';
+        cardsRowEl.style.removeProperty('justify-content');
+      }
+    }
+    const kartuRingkas = [$('#card-1'), $('#card-2')];
+    kartuRingkas.forEach(el => {
+      if (!el) return;
+      if (regionalEditor) { el.style.flex = '0 0 auto'; el.style.width = '24%'; }
+      else { el.style.removeProperty('flex'); el.style.removeProperty('width'); }
+    });
     // PENTING: .cards-row ada DI DALAM .top-row, dan .top-row juga disembunyikan oleh
     // aturan regional-editor-compact yang sama (style.css:567). Selama induknya
     // display:none, kartu SALDO & PENERIMAAN tetap tidak terlihat walau barisnya

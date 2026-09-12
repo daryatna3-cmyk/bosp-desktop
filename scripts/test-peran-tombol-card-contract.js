@@ -96,8 +96,20 @@ assert.ok(
   'baris kartu SALDO & PENERIMAAN harus diambil alih agar bisa dinyalakan kembali'
 );
 assert.ok(
-  /if \(cardsRowEl\) cardsRowEl\.style\.display = regionalEditor \? 'grid' : '';/.test(app),
-  "baris kartu dinyalakan sebagai 'grid' — nilai aslinya (style.css:476) — bukan 'flex'"
+  /cardsRowEl\.style\.display = 'flex';/.test(app) && /cardsRowEl\.style\.justifyContent = 'space-between';/.test(app),
+  "baris kartu harus flex dengan space-between: SALDO di kiri dan PENERIMAAN di kanan"
+);
+assert.ok(
+  /el\.style\.width = '24%';/.test(app),
+  "lebar tiap kartu dikunci 24% supaya tidak melebar memenuhi baris (keluhan pemilik: 'dibikin memanjang')"
+);
+assert.ok(
+  !/cardsRowEl\.style\.display = regionalEditor \? 'grid'/.test(app),
+  "jangan biarkan baris kartu memakai grid 1fr: card identitas tersembunyi membuat kolomnya melebar jadi ~50% per kartu"
+);
+assert.ok(
+  /else \{ el\.style\.removeProperty\('flex'\); el\.style\.removeProperty\('width'\); \}/.test(app),
+  'untuk akun sekolah, gaya langsung itu harus dibersihkan lagi'
 );
 assert.ok(
   !/cardsRowEl\.style\.display = regionalEditor \? 'flex'/.test(app),
