@@ -4077,3 +4077,90 @@ masih menyebut `NOT STARTED` (blueprint baris 603 dan 613, SCOPE baris 67) ditut
 Catatan pelaksanaan: sebabnya **bukan** `persistWorkbook()` (yang menyimpan keadaan workbook, bukan
 konteks Riwayat) — jadi ini salah satu hal yang **tidak bisa diklaim dari kode, hanya dari pemeriksaan
 langsung**. Karena itu pemeriksaan pemilik di atas yang dipakai sebagai bukti.
+
+## K.9 Status pengerjaan kuota & PRO (2026-09-12)
+
+### K.9.1 Kuota FREE 3× — **SELESAI DI KODE** (commit `f9f2452`)
+
+Yang berubah:
+
+```text
+lib/lifetime-quota-contract.js   tiga jenis jatah: UPLOAD (1), DOWNLOAD (1, perilaku lama),
+                                 DOWNLOAD_EXCEL (3, BARU)
+supabase/phase6-free-excel-quota-pro.sql   kolom free_excel_download_used + constraint 0..3
+                                           + RPC consume_lifetime_quota diperbarui
+server.js                        pemetaan rute -> jatah di pungsi BERSAMA (QUOTA_ACTION_BY_PATH),
+                                 supaya rute unduhan tab UNDUH yang terkunci tetap utuh
+scripts/test-lifetime-quota-excel-contract.js   uji kontrak baru
+```
+
+Diuji: **56 lulus / 56**. Uji kontraknya secara khusus membuktikan **dua batas berdampingan** — jatah
+unduh lama yang sudah habis **tidak** menutup unduhan Excel, dan sebaliknya.
+
+**DUA HAL YANG BELUM SELESAI, dan keduanya di luar gua:**
+
+```text
+1. MIGRASI BELUM DIJALANKAN. Berkas supabase/phase6-free-excel-quota-pro.sql belum pernah
+   dijalankan di basis data mana pun. Gua TIDAK menjalankannya — mengubah basis data produksi
+   butuh perintah lu. Isinya sudah aman: tidak menghapus dan tidak mereset akun yang ada.
+2. PENEGAKAN MASIH MATI. Tanpa BOSP_ENFORCE_LIFETIME_QUOTA=true, pungsi kuota melewati
+   pemeriksaan (perilaku lama, sengaja). Jadi batas 3x itu BELUM berlaku sampai dua hal di atas
+   dipenuhi.
+```
+
+### K.9.2 PRO — bagian basis data SIAP, bagian tampilan TERTAHAN
+
+Sudah tertulis di migrasi yang sama:
+
+```text
+kolom pro_until              masa berlaku PRO
+pungsi activate_pro()        menandai pembayaran masuk -> PRO 12 bulan. Perpanjangan menambah
+                             dari tanggal berakhir yang masih berlaku, bukan dari hari ini
+RPC consume_lifetime_quota   PRO dianggap aktif HANYA bila masa berlakunya belum lewat;
+                             yang sudah lewat dilaporkan sebagai FREE tanpa menghapus datanya
+```
+
+Artinya: **begitu migrasi dijalankan, PRO sudah berfungsi untuk urusan kuota** — tanpa perlu ubah JS.
+Yang belum: **tanda PRO di tampilan akun**, dan **cara mencatat pembayaran**.
+
+**Kenapa gua TIDAK mengerjakan tampilannya sekarang** — ini penolakan yang disengaja, bukan
+kelalaian:
+
+```text
+Untuk menampilkan tanda PRO, medan subscription_plan + pro_until harus dibaca saat login.
+Tapi kolom itu BARU ADA setelah migrasi dijalankan. Kalau gua tambahkan ke pembacaan login
+sekarang, sementara migrasinya belum jalan, maka SEMUA LOGIN AKAN GAGAL — bukan cuma soal badge.
+Jadi urutannya harus: migrasi dijalankan lebih dulu, baru tampilan dipasang.
+```
+
+**Dan satu hal yang belum jelas, yang membuat "otomatis" belum bisa diwujudkan penuh:** belum ada
+mesin pembayaran. Tidak ada QRIS/VA/e-wallet, dan biaya penyedia pembayaran memang belum pernah
+diteliti (tercatat di `CHECKLIST-RILIS` 9.7). Selama itu belum ada, "otomatis menjadi PRO" hanya bisa
+berarti **pungsi `activate_pro` dipanggil saat pembayaran dicatat** — dan pencatatannya masih manual.
+
+**Pilihan gua untuk lu putuskan:**
+
+| | (a) Panggil `activate_pro` langsung dari Supabase | (b) Gua buatkan tombol admin "tandai sudah bayar" |
+|---|---|---|
+| Kerja | **nol** — lu jalankan satu baris SQL tiap ada yang bayar | perlu menyentuh `public/index.html` (berkas zona beku) |
+| Untuk sekarang | cukup, karena jumlah sekolah yang bayar masih sedikit | lebih rapi kalau sudah ramai |
+| Risiko | salah jalankan SQL manual | membuka berkas beku untuk perubahan tampilan |
+
+Saran gua: **(a) dulu**. Jalankan migrasi, pakai `activate_pro` manual sampai mesin pembayaran ada,
+dan baru buat tombol admin ketika jumlah pembayaran sudah tidak nyaman dikerjakan manual.
+
+### K.9.3 Catatan tata kelola — kunci yang dibuka
+
+Untuk mengerjakan kuota 3×, **satu berkas zona beku harus dibuka**: `lib/lifetime-quota-contract.js`
+(berkas itu menyimpan batas jatahnya). Ini **disetujui pemilik** lewat keputusan "no 3 aman
+dikerjakan". Setelah itu baseline zona beku **direkam ulang**, dan ada bukti bahwa pembukaan itu
+**tidak** merembet ke jalur unduhan tab UNDUH:
+
+```text
+git diff d9a9964 -- server.js public/app.js
+  → hanya hunk di baris 977, 1001, 1005 (pungsi kuota)
+  → TIDAK ADA hunk di region terkunci mana pun
+```
+
+Lima region terkunci tab UNDUH tetap terjaga, dan penjaganya sudah diuji benar-benar menahan
+perubahan.

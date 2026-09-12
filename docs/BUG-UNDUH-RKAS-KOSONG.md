@@ -3,8 +3,8 @@
 Dilaporkan pemilik: **2026-09-12**. Berkas bukti: `RKAS_Hasil_Mapping (4).xlsx`
 (unduhan 2026-09-12 18.07, 40.696 byte).
 
-Status: **sebabnya sudah ditemukan dan dibuktikan. Perbaikan BELUM dikerjakan** — menunggu izin pemilik,
-karena ini menyentuh jalur unduhan (§4-E).
+Status: **SUDAH DIPERBAIKI — commit `d9a9964`.** Izin pemilik diberikan 2026-09-12 dengan satu catatan:
+**jangan sentuh jalur unduhan tab UNDUH**, dan **kunci** jalur itu. Keduanya dipatuhi — lihat §6.
 
 ---
 
@@ -138,3 +138,61 @@ karena **hasil unduhan** yang berubah, §4-E mewajibkan konfirmasi pemilik lebih
 4. Seluruh scripts/test-*.js harus tetap lulus.
 5. Verifikasi akhir: unduh RKAS dari akun sekolah sungguhan, periksa jumlah baris.
 ```
+
+## 6. Apa yang dikerjakan (commit `d9a9964`)
+
+### 6.1 Perbaikan — hanya jalur tombol unduh Excel di tab RKAS
+
+```text
+loadSchoolDbPayload   diberi opsi forRkasExport, BAWAANNYA false
+                      → saat menyala: meta.alamat diisi + RKAS dimuat lewat
+                        loadSchoolArkasFromDb (pungsi yang SUDAH ADA, dipakai layar)
+resolveSchoolExportPayload  meneruskan opsi itu (bawaan false)
+/api/export-arkas     satu-satunya pemanggil yang menyalakannya
+```
+
+**Tidak ada pungsi baru yang ditulis.** RKAS diambil lewat `loadSchoolArkasFromDb` yang sudah dipakai
+layar — jadi jalur data antara layar dan unduhan kini sama.
+
+### 6.2 Tiga unduhan tab UNDUH TIDAK disentuh — dan buktinya
+
+Pemilik meminta jalur itu tidak disentuh dan **dikunci**. Yang dikerjakan:
+
+1. **Kodenya tidak diubah sama sekali.** Bukti: `git diff d9a9964 -- server.js public/app.js` hanya
+   memuat hunk di sekitar baris **977, 1001, dan 1005** (pungsi kuota). **Tidak ada** hunk yang
+   menyentuh region terkunci.
+2. **Jatah kuota tetap bisa dibedakan tanpa menyentuh rute.** Pemetaan rute → jatah ditaruh di pungsi
+   bersama (`QUOTA_ACTION_BY_PATH` + `quotaActionFor`), bukan di dalam rutenya.
+3. **Jalur itu dikunci di zona beku** — lima region baru:
+
+```text
+server.js:2579-2600  TERKUNCI  UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)
+server.js:2623-2635  TERKUNCI  UNDUH card 2: /api/export-pdf (PDF BKU & BHP)
+server.js:3523-3543  TERKUNCI  UNDUH card 3: /api/export-full (Template Lengkap)
+public/app.js:2685-2698  TERKUNCI  bindTopDownload + pemasangan card 1 & 2
+public/app.js:2820-2830  TERKUNCI  penangan tombol dl-full
+```
+
+**Bukti kunci itu benar-benar bekerja** (bukan sekadar tercatat): satu baris komentar disisipkan ke
+dalam region terkunci → penjaga **GAGAL**; setelah dikembalikan → **ZONA BEKU UTUH**, dan berkasnya
+kembali sama persis. Jadi siapa pun yang menyentuh jalur ini mulai sekarang akan ditahan penjaga.
+
+### 6.3 Uji
+
+```text
+scripts/test-rkas-export-payload-contract.js   uji kontrak baru untuk perbaikan ini
+seluruh scripts/test-*.js                       56 lulus / 56 total
+frozen-zone --check                             ZONA BEKU UTUH (12 region)
+```
+
+### 6.4 Satu hal yang belum bisa gua buktikan sendiri
+
+Gua **belum** bisa membuktikan hasil unduhannya secara langsung dari akun sekolah sungguhan — itu
+butuh login dan basis data produksi. Yang sudah pasti terbukti: **penyebabnya hilang**, karena
+`payload.arkas` kini terisi dari sumber yang sama dengan yang dipakai layar. **Mohon buktikan sekali**
+dengan mengunduh RKAS dari akun sekolah, lalu bandingkan dengan berkas 19 Agustus yang sudah benar.
+
+**Satu perbedaan kecil yang perlu lu tau:** dari berkas hari ini terlihat basis data menyimpan
+`kabupaten = "Subang"` dan `provinsi = "Jawa Barat"`, sedangkan berkas 19 Agustus memakai teks bawaan
+template (`"Kab. Subang"`, `"Prov. Jawa Barat"`). Setelah perbaikan, nilai yang menang adalah **nilai
+basis data**. Kalau lu ingin teks persis seperti dulu, bilang saja — tinggal disesuaikan.
