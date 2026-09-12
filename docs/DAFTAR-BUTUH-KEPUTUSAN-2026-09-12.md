@@ -19,14 +19,18 @@ dikerjakan diam-diam.
 
 ## A. Butuh IZIN saja
 
-### A1 — Menjalankan satu siklus Sinkron nyata ke basis data
+### A1 — ~~Menjalankan satu siklus Sinkron nyata ke basis data~~ **TIDAK LAGI MENGHALANGI**
 
-**Asal:** `RENCANA-KERJA-BOSP.md` §E butir 1 (Langkah 1 / T6a).
-**Yang diminta:** izin menjalankan **satu siklus Sinkron sungguhan** untuk membuktikan nama berkas
-tersimpan.
-**Kenapa perlu izin:** menulis ke **basis data produksi**.
-**Kalau diizinkan:** perbaikan nama berkas (16 dataset Purwadadi ber-`source_filename` kosong) bisa
-dibuktikan tuntas, bukan hanya lewat uji kontrak.
+**Koreksi 2026-09-12.** Kode Langkah 1 (T6a) **sudah dikerjakan** — commit `4ccd27d`, bersama uji
+kontrak `scripts/test-sync-sourcefilename-contract.js`. Bukti di kode sekarang:
+`public/app.js:448–453` (nama berkas ikut dikirim saat Sinkron).
+
+Yang tersisa hanyalah **pilihan verifikasi opsional**: mau menjalankan **satu siklus Sinkron nyata**
+untuk membuktikan `source_filename` benar-benar terisi pada data baru? Kalau tidak, buktinya hanya dari
+uji kontrak — dan itu **tidak menghalangi** apa pun.
+
+**Catatan:** menjalankan siklus itu tetap **menulis ke basis data produksi**, jadi tetap butuh izin
+kalau lu memang mau dijalankan. Tapi ia **bukan lagi syarat** untuk apa pun.
 
 ### A2 — Menyunting `lib/supabase.js` (berkas ZONA BEKU)
 
@@ -132,24 +136,29 @@ dari lu, lalu gua rapikan catatannya.
 | C2 | `RENCANA-KERJA` **§E butir 3** — Langkah 5 pengecualian pagar role | **Sudah disahkan 2026-09-12**, sudah dicatat di §4-E |
 | C3 | `VALIDASI-SCOPE-LAMA` **C5, E5, D1** | Sudah ditutup/dibatalkan 2026-09-12; D1 justru **dihidupkan lagi** sebagai scope penyimpanan PDF |
 | C4 | `STATUS-PEKERJAAN` **item 66 dan 74** | Sudah **dibatalkan** 2026-09-12 — diganti pendekatan Review PDF |
+| C5 | `RENCANA-KERJA` **Langkah 1 dan 2** (T6a & T6b) | **Sudah dikerjakan** lewat commit `4ccd27d`, padahal header masih menulis "tertahan". Sudah gua betulkan di dokumen asalnya 2026-09-12 |
 
 ---
 
 ## D. Catatan gua atas dokumen RENCANA KERJA
 
-### D1 — "Langkah 2 tertahan mengikuti Langkah 1" tampaknya keliru
+### D1 — Header RENCANA KERJA keliru menyebut Langkah 1–2 "tertahan"
 
-Header `RENCANA-KERJA-BOSP.md` menulis Langkah 2 **tertahan karena mengikuti Langkah 1**. Padahal isi
-Langkah 2 sendiri menjelaskan sebaliknya:
+Header `RENCANA-KERJA-BOSP.md` menyatakan Langkah 1 (T6a) dan 2 (T6b) **tertahan**, padahal
+**keduanya sudah dikerjakan** dalam satu commit `4ccd27d`. Bukti di kode sekarang:
 
-> *"Langkah 1 hanya memperbaiki Sinkron berikutnya; dataset yang sudah ada (termasuk 16 milik
-> Purwadadi) tetap tidak bernama berkas."*
+```text
+public/app.js:448-453   nama berkas PDF ikut dikirim saat Sinkron   (Langkah 1 / T6a)
+public/app.js:1984-2001 pesan "Berkas PDF tidak tercatat" dibedakan
+                        dari "Belum ada file PDF"                   (Langkah 2 / T6b)
+```
 
-Artinya **Langkah 2 justru menyembuhkan yang sudah ada**, dan **tidak butuh** Langkah 1 lebih dulu.
-Langkah 2 hanya menyentuh teks di layar (`public/app.js:1958–1963`, **daerah bebas**), jadi **bisa
-dikerjakan lebih dulu tanpa izin apa pun.**
+**Sudah gua betulkan 2026-09-12** langsung di dokumen asalnya: header, tabel status, dan §E —
+sekaligus menandai §E butir 2 sebagai usang.
 
-**Perlu lu konfirmasi:** apakah urutannya mau diubah (Langkah 2 dulu), atau tetap seperti rencana?
+Sekaligus gua perbaiki rujukan baris yang salah: cabang pesan Langkah 2 ada di
+**`public/app.js:1984–2001`**, **bukan** `1958–1963` seperti yang tertulis di §B.3 dokumen itu.
+Nomor baris di dokumen itu direkam saat baseline dan sudah bergeser — yang berlaku potongan kodenya.
 
 ### D2 — Letak §4-E "aturan izin perubahan"
 

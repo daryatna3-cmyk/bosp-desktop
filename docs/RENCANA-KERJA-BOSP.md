@@ -2,15 +2,24 @@
 
 Tanggal: 2026-09-11
 HEAD saat rencana ini dibuat: `a9e782c`
-Status: **Langkah 0 dan 3–6 SUDAH dikerjakan** (commit `69550ac`, `d2972f2`, `f30a3e0`, `dcd4c36`,
-`5cc8eab`, `62c885c`). Langkah 1–2 masih tertahan, Langkah 7 diusulkan belum perlu, Langkah 8
-sedang ditutup.
+Status (diperbarui 2026-09-12): **Langkah 0–6 SUDAH dikerjakan.** Commit `69550ac`, `d2972f2`,
+`f30a3e0`, `dcd4c36`, `5cc8eab`, `62c885c`, dan **Langkah 1–2 lewat `4ccd27d`**. Langkah 7 diusulkan
+belum perlu, Langkah 8 sedang ditutup.
+
+> **KOREKSI 2026-09-12.** Sebelumnya header ini menyatakan **Langkah 1–2 "tertahan"**. Itu **keliru**:
+> keduanya **sudah dikerjakan** dalam satu commit `4ccd27d`, bersama uji kontrak
+> `scripts/test-sync-sourcefilename-contract.js`. Bukti di kode sekarang:
+> `public/app.js:448–453` (nama berkas ikut dikirim saat Sinkron) dan `public/app.js:1984–2001`
+> (pesan "Berkas PDF tidak tercatat" dibedakan dari "Belum ada file PDF").
+>
+> **Pengingat nomor baris:** nomor di dokumen ini direkam saat baseline dan **sudah bergeser** —
+> termasuk yang tertulis di §B.3. Yang berlaku adalah **potongan kodenya**, bukan nomornya.
 
 | Langkah | Status |
 |---|---|
 | 0 — persiapan & pengaman | **selesai** |
-| 1 — T6a kirim nama berkas | **tertahan** — menunggu kepastian aturan penamaan folder riwayat |
-| 2 — T6b pesan jujur | **tertahan** — mengikuti Langkah 1 |
+| 1 — T6a kirim nama berkas | **selesai** (`4ccd27d`, 2026-09-12) |
+| 2 — T6b pesan jujur | **selesai** (`4ccd27d`, 2026-09-12) |
 | 3 — T2 pangkas kolom SALDO | **selesai** (`69550ac`) |
 | 4 — T7 bersihkan teks bawaan | **selesai** (`d2972f2`) |
 | 5 — T5 label ikut gulir | **selesai** (`f30a3e0`, `dcd4c36`, `62c885c`) |
@@ -321,10 +330,15 @@ sama persis dengan cara lama.
 
 ## E. Yang menunggu keputusan pemilik
 
-1. **Langkah 1** — izin menjalankan satu siklus Sinkron nyata ke basis data untuk membuktikan
-   nama berkas tersimpan.
-2. **Langkah 4** — cara (a) bersih lewat JS tanpa menyentuh berkas beku, atau cara (b) menyunting
-   `public/index.html` lalu merekam ulang baseline.
+1. **Langkah 1** — ~~izin menjalankan satu siklus Sinkron nyata ke basis data~~. **Kodenya SUDAH
+   dikerjakan** (`4ccd27d`). Yang tersisa **bukan izin untuk mengerjakan**, melainkan pilihan
+   **verifikasi opsional**: mau menjalankan satu siklus Sinkron nyata untuk membuktikan
+   `source_filename` benar-benar terisi pada data baru? Kalau tidak dijalankan, buktinya hanya dari
+   uji kontrak — dan itu **tidak menghalangi** apa pun.
+2. ~~**Langkah 4** — cara (a) bersih lewat JS, atau cara (b) menyunting `public/index.html`~~
+   **USANG — sudah dikerjakan dengan cara (a).** Commit `d2972f2` **hanya** menyentuh
+   `public/app.js` + uji kontrak, dan `public/index.html` **tidak disentuh**. Catatan di sini belum
+   diperbarui.
 3. ~~**Langkah 5** — pengecualian pagar role~~ **SELESAI: disahkan pemilik 2026-09-12**, sudah
    dicatat di aturan izin perubahan (§4-E) beserta syarat-syaratnya.
 
