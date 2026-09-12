@@ -108,6 +108,18 @@ assert.ok(
   'induk .top-row harus diambil alih juga — .cards-row ada di dalamnya'
 );
 assert.ok(
+  /if \(schoolInfoEl\) \{[\s\S]{0,180}setProperty\('display', 'none', 'important'\)/.test(app),
+  "card IDENTITAS SEKOLAH harus dimatikan langsung dengan 'important' — aturan zona beku kalah oleh #school-info{display:grid !important}"
+);
+assert.ok(
+  /else schoolInfoEl\.style\.removeProperty\('display'\);/.test(app),
+  'untuk akun sekolah, gaya langsung itu harus dibersihkan lagi'
+);
+assert.ok(
+  !/schoolInfoEl\.style\.display = /.test(app),
+  "jangan pakai gaya inline biasa untuk ini: !important milik CSS tetap menang atasnya"
+);
+assert.ok(
   /if \(topRowEl\) topRowEl\.style\.display = regionalEditor \? 'flex' : '';/.test(app),
   "induk .top-row harus dinyalakan sebagai 'flex' (nilai aslinya, style.css:437); tanpa ini kartu tetap tak terlihat walau barisnya grid"
 );

@@ -2034,10 +2034,19 @@
     // PENTING: .cards-row ada DI DALAM .top-row, dan .top-row juga disembunyikan oleh
     // aturan regional-editor-compact yang sama (style.css:567). Selama induknya
     // display:none, kartu SALDO & PENERIMAAN tetap tidak terlihat walau barisnya
-    // dinyalakan — jadi induknya ikut dinyalakan. .school-info tetap tersembunyi
-    // karena aturannya terpisah (style.css:566), sesuai permintaan (hanya dua kartu).
+    // dinyalakan — jadi induknya ikut dinyalakan.
     const topRowEl = editorPanel ? editorPanel.querySelector('.top-row') : null;
     if (topRowEl) topRowEl.style.display = regionalEditor ? 'flex' : '';
+    // Tapi menyalakan .top-row ikut menyalakan card IDENTITAS SEKOLAH, karena aturan
+    // zona beku .school-info (style.css:565) KALAH oleh '#school-info{display:grid
+    // !important}' di media query. Pemilik hanya minta dua kartu (SALDO & PENERIMAAN),
+    // jadi card identitas dimatikan langsung — dan WAJIB 'important', sebab gaya inline
+    // biasa tetap kalah oleh !important milik berkas CSS.
+    const schoolInfoEl = $('#school-info');
+    if (schoolInfoEl) {
+      if (regionalEditor) schoolInfoEl.style.setProperty('display', 'none', 'important');
+      else schoolInfoEl.style.removeProperty('display');
+    }
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
     const schoolImportSlot = $('#school-import-slot');
