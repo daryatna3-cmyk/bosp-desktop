@@ -4286,3 +4286,42 @@ scripts/test-school-profile-contract.js uji kontrak profil sekolah
 seluruh scripts/test-*.js               58 lulus / 58 total
 frozen-zone --check                     ZONA BEKU UTUH (12 region, 5 terkunci)
 ```
+
+## K.11 Tombol toolbar & card unggah per peran (permintaan 2026-09-13)
+
+Gua dua kali salah menebak elemen, jadi ini batas yang gua pakai dari sekarang:
+
+```text
+CARD unggah PDF : #import-box  (ikon PDF + #import-file + #import-hint + #btn-upload)
+TOMBOL toolbar  : #btn-add-row (yang berubah jadi Review PDF / Viled File)
+Card SALDO      : #card-1        Card PENERIMAAN : #card-2
+```
+
+**Keputusan pemilik 2026-09-13, per peran:**
+
+| Peran | Card unggah PDF | Card SALDO & PENERIMAAN | Tombol toolbar |
+|---|---|---|---|
+| Super Admin | dihapus | muncul lagi | **tidak ada** |
+| Admin Kabupaten | dihapus | muncul lagi | **tidak ada** |
+| Admin Kecamatan | dihapus | muncul lagi | **"Ganti PDF" / "Pilih/Unggah PDF"** |
+| Sekolah | tetap | tetap | tetap "Review PDF" |
+
+**Review Data DIBATALKAN.** Kerjaan gua sebelumnya (tombol Review Data + panelnya) **dibuang** —
+termasuk pungsi `openDataReview` supaya tidak ada kode mati.
+
+**Cara kerjanya sekarang:**
+
+```text
+- Tombol per peran: tombolDitiadakan (SA & Kabupaten) / tombolUnggahKecamatan (Kecamatan)
+  Kecamatan memakai openPdfPicker() — pemilih berkas yang SAMA dengan card unggah,
+  jadi Admin Kecamatan tetap bisa memilih banyak PDF seperti sebelumnya.
+- Card unggah: importBoxEl.classList.toggle('hidden', admin) → hilang untuk semua peran admin.
+- Card SALDO & PENERIMAAN: aturan style.css:565-567 menyembunyikannya
+  (#panel-editor.regional-editor-compact .cards-row { display: none }). Berkas CSS termasuk
+  ZONA BEKU, jadi tidak diubah — baris kartunya dinyalakan langsung pada elemennya
+  (cardsRowEl.style.display = admin ? 'flex' : '').
+- Akun sekolah: TIDAK berubah sama sekali. Card unggahnya tetap, tombolnya tetap Review PDF.
+```
+
+**Uji kontrak:** `scripts/test-peran-tombol-card-contract.js` (menggantikan uji Review Data yang
+sudah dihapus). Seluruh uji: **58 lulus / 58**. Zona beku UTUH.
