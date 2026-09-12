@@ -4219,3 +4219,70 @@ semua sekolah.
 berisi **3.864 sel di baris data** (sebelumnya 0), identitas lengkap termasuk **C6 Alamat**
 ("Jln. Pagon Rt 17 Rw 06"), dan `kabupaten`/`provinsi` memakai **nilai basis data**
 (`Subang`, `Jawa Barat`) — sesuai permintaan pemilik.
+
+## K.10 Review Data & Profil Sekolah (permintaan 2026-09-12, scope baru)
+
+### K.10.1 Review PDF → Review Data (khusus admin) — SELESAI
+
+**Keputusan pemilik:** *"Review PDF jadi Review Data bro. dan ganti iconnya dengan 'Review Data'
+yang sudah gua siapkan difolder penggantian Icon."* Ditegaskan lewat pilihan: **hanya SA & Admin
+Kabupaten**; akun sekolah **tetap Review PDF** karena berkasnya masih ada di sesi unggah mereka.
+Isi panel: **ringkasan angka + kelengkapan kolom**.
+
+**Sebabnya:** berkas PDF hanya tersedia **di sesi pengunggahnya**, sedangkan admin tidak pernah
+mengunggah berkas sekolah — jadi Review PDF selalu berujung *"berkas belum tersedia"*. Angka hasil
+mapping selalu ada karena tersimpan di basis data.
+
+**Penting — syarat munculnya tombolnya diubah:** bukan lagi *"ada berkas PDF"*, tetapi
+**"ada data"**. Kalau syaratnya masih berkas PDF, tombol Review Data untuk admin justru **tidak akan
+pernah muncul** — sebab justru berkas itulah yang tidak ada untuk mereka. Ini inti perbaikannya, dan
+dikunci di uji kontrak.
+
+```text
+ikon   : /ref-assets/Penggantian%20Icon/Review%20Data.png  (berkas pemilik, sudah diperiksa ada)
+gaya   : memakai kelas btn-review-pdf yang sudah ada — berkas CSS termasuk ZONA BEKU,
+         jadi tidak ada kelas gaya baru yang ditambahkan
+panel  : memakai kelas history-modal yang sudah ada
+```
+
+### K.10.2 Profil Sekolah di akun sekolah — SELESAI
+
+**Permintaan pemilik:** *"card sesi Verifikasi Daftar Sekolah kamu copy semua cardnya untuk kita
+pasang di semua akun sekolah... konsep dan pungsinya masih sama... hanya untuk merubah kalau salah satu
+dari kepala sekolah atau bendahara ada yang pensiun."* Ditegaskan lewat pilihan: **langsung simpan**
+(tanpa alur persetujuan), sama seperti sesi verifikasi.
+
+```text
+GET  /api/school/profile   memuat profil sekolah milik akun yang masuk
+POST /api/school/profile   menyimpan perubahan
+
+Batasan yang dijaga:
+  - hanya akun sekolah (isSchoolRole)
+  - NPSN diambil dari SESI, TIDAK dari kiriman browser
+    → ini yang mencegah satu sekolah mengubah data sekolah lain
+  - hanya kolom L (nama kepala), M (NIP kepala), N (nama bendahara), O (NIP bendahara)
+  - identitas sekolah (NPSN, nama, alamat, kecamatan) TIDAK dapat diubah dari sini
+  - penulisan memakai applyEdits ke DAFTAR SEKOLAH — mekanisme yang SAMA dengan sesi verifikasi
+```
+
+**Tampilan** ditempel dari JS ke menu akun (`Profil Sekolah`), hanya untuk akun sekolah, supaya
+**`public/index.html` (berkas zona beku) tidak perlu disentuh sama sekali**.
+
+### K.10.3 Dampak ke kunci zona beku — dan pengaman barunya terbukti berguna
+
+Pekerjaan K.10 menyisipkan baris di `app.js`, sehingga **dua region terkunci di `app.js` bergeser**.
+Pengaman `mustInclude` (ditambahkan di K.9.4) **menolak** pencatatan baseline dengan pesan
+*"Region SALAH SASARAN ... tidak memuat penanda wajib"*, sehingga nomor barisnya diperbaiki lebih dulu
+menjadi **2879-2892** dan **3014-3024** sebelum baseline direkam ulang.
+
+Jadi pengaman itu bukan sekadar teori: ia sudah bekerja **dua kali** — sekali saat diuji sengaja,
+sekali saat benar-benar terjadi.
+
+### K.10.4 Hasil uji
+
+```text
+scripts/test-review-data-contract.js    uji kontrak Review Data
+scripts/test-school-profile-contract.js uji kontrak profil sekolah
+seluruh scripts/test-*.js               58 lulus / 58 total
+frozen-zone --check                     ZONA BEKU UTUH (12 region, 5 terkunci)
+```
