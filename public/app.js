@@ -746,6 +746,73 @@
     }
     try { reviewTab.opener = null; } catch (_) { /* browser may reject opener assignment */ }
   }
+
+  /* ---------- Review Data (khusus Super Admin & Admin Kabupaten) ----------
+   * Menggantikan Review PDF untuk kedua peran itu. Alasannya: berkas PDF hanya tersedia
+   * di sesi pengunggahnya, sedangkan admin tidak mengunggah berkas sekolah — jadi Review
+   * PDF selalu berujung "berkas belum tersedia". Yang ditampilkan di sini adalah ANGKA
+   * hasil mapping, yang memang tersimpan di basis data dan selalu ada.
+   * Isinya: identitas, ringkasan angka, berkas sumber, dan kelengkapan tiap kolom.
+   */
+  function openDataReview() {
+    const tab = state.current;
+    const mod = MODULES[tab];
+    if (!mod) return toast('Tab ini tidak punya ringkasan data.', true);
+    const rows = tab === 'arkas' ? state.arkas : tab === 'bhp' ? state.bhp : state.bku;
+    const berkas = tab === 'arkas' ? state.arkasFile : state.files[tab];
+    const meta = Object.assign({}, state.meta || {}, tab === 'arkas' ? (state.arkasMeta || {}) : {});
+    const aman = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const barisIsi = tab === 'arkas' ? rows.filter(r => r.rowType !== 'total') : rows;
+
+    const identitas = [
+      ['NPSN', meta.npsn],
+      ['Nama Sekolah', meta.namaSekolah],
+      ['Kecamatan', meta.kecamatan],
+      ['Kabupaten', meta.kabupaten],
+      ['Provinsi', meta.provinsi],
+      ['Periode', meta.periode]
+    ].filter(([, v]) => v != null && String(v).trim() !== '');
+
+    const kelengkapan = (mod.fields || []).map(([key, label]) => {
+      const terisi = barisIsi.filter(r => String(r[key] == null ? '' : r[key]).trim() !== '').length;
+      return { label, terisi, total: barisIsi.length };
+    });
+
+    const barisKelengkapan = kelengkapan.map(k => {
+      const kosong = k.total > 0 && k.terisi === 0;
+      return '<tr><td>' + aman(k.label) + '</td><td style="text-align:right">'
+        + k.terisi + ' / ' + k.total + '</td><td>'
+        + (kosong ? 'KOSONG' : (k.terisi < k.total ? 'sebagian' : 'lengkap')) + '</td></tr>';
+    }).join('');
+
+    const lama = document.getElementById('data-review-modal');
+    if (lama) lama.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'data-review-modal';
+    wrap.className = 'history-modal';
+    wrap.setAttribute('role', 'dialog');
+    wrap.innerHTML =
+      '<div class="history-modal-card">'
+      + '<div class="history-modal-header"><b>Review Data — ' + aman(mod.title || tab.toUpperCase()) + '</b>'
+      + '<button type="button" id="data-review-close" class="history-close-btn">Tutup</button></div>'
+      + '<div class="history-modal-body">'
+      + '<p style="margin:0 0 10px">Berkas sumber: <b>' + aman(berkas || 'tidak tercatat') + '</b></p>'
+      + '<p style="margin:0 0 10px">Jumlah baris: <b>' + barisIsi.length + '</b></p>'
+      + '<table style="width:100%;margin:0 0 14px"><tbody>'
+      + identitas.map(([k, v]) => '<tr><td style="width:40%">' + aman(k) + '</td><td><b>' + aman(v) + '</b></td></tr>').join('')
+      + '</tbody></table>'
+      + '<p style="margin:0 0 6px"><b>' + aman(mod.sum1 ? mod.sum1.label : 'Ringkasan 1') + '</b>: '
+      + aman(mod.sum1 ? mod.sum1.calc(rows) : '-') + '</p>'
+      + '<p style="margin:0 0 14px"><b>' + aman(mod.sum2 ? mod.sum2.label : 'Ringkasan 2') + '</b>: '
+      + aman(mod.sum2 ? mod.sum2.calc(rows) : '-') + '</p>'
+      + '<p style="margin:0 0 6px"><b>Kelengkapan kolom</b></p>'
+      + '<table style="width:100%"><thead><tr><th style="text-align:left">Kolom</th><th style="text-align:right">Terisi</th><th style="text-align:left">Keadaan</th></tr></thead>'
+      + '<tbody>' + barisKelengkapan + '</tbody></table>'
+      + '</div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
+    document.getElementById('data-review-close').addEventListener('click', () => wrap.remove());
+  }
   function openDocumentPrintTab() {
     const sheet = document.querySelector('#view-wrap .doc-sheet');
     const printButton = $('#btn-print-document');
@@ -1958,8 +2025,20 @@
     const fname = state.current === 'arkas' ? state.arkasFile : state.files[state.current];
     const uploadStatus = state.uploadStatus[state.current] || 'idle';
     const hasCurrentTabPdf = Boolean(fname && uploadStatus !== 'failed');
+    // Super Admin & Admin Kabupaten TIDAK mengunggah berkas sekolah, sedangkan berkas hanya
+    // tersedia di sesi pengunggahnya — jadi Review PDF selalu berujung "berkas belum tersedia".
+    // Yang selalu tersedia untuk mereka adalah ANGKA hasil mapping, karena itu tombolnya
+    // menjadi Review Data. Diputuskan pemilik 2026-09-12.
+    const peninjauData = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN'].includes(state.currentUser.role));
+    const barisTabAktif = state.current === 'arkas' ? state.arkas : state.current === 'bhp' ? state.bhp : state.bku;
     const addButton = $('#btn-add-row');
-    if (hasCurrentTabPdf) {
+    if (peninjauData && barisTabAktif.length) {
+      // Kelasnya sengaja memakai milik Review PDF: berkas CSS termasuk zona beku, jadi
+      // tidak ada gaya baru yang ditambahkan — hanya ikon dan tulisannya yang berubah.
+      addButton.className = 'btn-review-pdf';
+      addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/Review%20Data.png" alt="Review Data" />Review Data';
+      addButton.dataset.action = 'review-data';
+    } else if (hasCurrentTabPdf) {
       addButton.className = 'btn-review-pdf';
       addButton.innerHTML = '<img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/6.png" alt="Review PDF" />Review PDF';
       addButton.dataset.action = 'review-pdf';
@@ -2564,11 +2643,15 @@
     // tinggal dua fungsi, yaitu Review PDF dan memperbaiki berkas yang gagal
     // (Viled File). Aksi "Tambah Baris" sudah dihapus, jadi sengaja tidak ada lagi
     // jalur yang bisa menyisipkan baris baru dari aplikasi.
-    const action = $('#btn-add-row').dataset.action || '';
-    if (action === 'review-pdf') {
-      openPdfReview();
-      return;
-    }
+      const action = $('#btn-add-row').dataset.action || '';
+      if (action === 'review-data') {
+        openDataReview();
+        return;
+      }
+      if (action === 'review-pdf') {
+        openPdfReview();
+        return;
+      }
     if (action === 'viled-file') {
       fileInput.click();
       return;
