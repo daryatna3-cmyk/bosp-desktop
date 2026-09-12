@@ -574,8 +574,11 @@ jalur unggah).
 
 ### Saran gua
 
-**Pilihan (a) untuk sekarang — biarkan hanya Kecamatan**, lalu catatannya ditutup supaya tidak
-terus terhitung sebagai pekerjaan tertinggal. Kalau nanti memang dibutuhkan (b), gua sarankan
+> **Usulan di bawah TIDAK dipakai.** Jawaban Bapak ternyata bukan pilihan (a) maupun (b), melainkan
+> memakai **konsep PRO** — lihat catatan di awal E5 dan **G.1**. Isi ini dipertahankan sebagai riwayat.
+
+~~**Pilihan (a) untuk sekarang — biarkan hanya Kecamatan**, lalu catatannya ditutup supaya tidak
+terus terhitung sebagai pekerjaan tertinggal.~~ Kalau nanti memang dibutuhkan (b), gua sarankan
 dikerjakan **setelah cadangan/pemulihan ada** — yaitu bagian dari STEP 9 (C1). Alasannya: membuka
 unggah massal ke lebih banyak role tanpa kemampuan memulihkan data lebih berisiko daripada
 untungnya.
