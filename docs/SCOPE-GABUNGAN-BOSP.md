@@ -3263,6 +3263,21 @@ pemilik memberi aksesnya, gua bisa buktikan langsung di aplikasi.
 Alasan pemilik: data RKAS untuk Admin Kabupaten sudah bisa dilihat dari markas, sehingga tabnya
 hanya membingungkan.
 
+> **SUMBER CAKUPAN — supaya tidak terulang.** Cakupan "hanya Admin Kabupaten" berasal dari **kalimat
+> pemilik sendiri** 2026-09-12: *"super admin dan admin kabupaten masih bisa akses upload file bro,
+> kalau bisa lu ganti saja pungsinya dengan review pdf **dan untuk admin kabupaten jangan tampilkan
+> tab RKAS** karena dia bisa lihat dari markas kalau data itu."* Kalimat itu memuat **dua** perintah
+> dengan cakupan **berbeda**, dan keduanya dikerjakan apa adanya:
+> perintah **"ganti dengan Review PDF"** berlaku untuk **Super Admin + Admin Kabupaten** (belum
+> dikerjakan, lihat G.2.2b), sedangkan perintah **"jangan tampilkan tab RKAS"** disebut **hanya untuk
+> Admin Kabupaten** (sudah dikerjakan).
+>
+> **Diperiksa ulang menyeluruh 2026-09-12:** hanya `public/app.js:905-906` yang menyembunyikan tab
+> ARKAS. `public/app.js:1408` hanya memasang penangan klik, `public/app.js:1878` hanya mengganti nama
+> ARKAS→RKAS (`applyRkasNaming`), dan `public/style.css` **tidak** menyembunyikan tab berdasar role.
+> Jadi untuk **Super Admin, tab RKAS memang masih tampil** — bukan karena ada kendali lain, melainkan
+> memang tidak pernah disembunyikan.
+
 | Butir | Isi |
 |---|---|
 | Yang disembunyikan | **HANYA `ADMIN_KABUPATEN`** |
