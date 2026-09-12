@@ -4164,3 +4164,58 @@ git diff d9a9964 -- server.js public/app.js
 
 Lima region terkunci tab UNDUH tetap terjaga, dan penjaganya sudah diuji benar-benar menahan
 perubahan.
+
+### K.9.4 Cacat pada kunci itu sendiri — ditemukan dan diperbaiki (2026-09-12)
+
+Ini temuan gua sendiri, dan gua tulis apa adanya karena menyangkut kepercayaan pada kunci.
+
+**Apa yang terjadi.** Lima region terkunci direkam pada commit `d9a9964` dengan nomor baris saat itu.
+Setelah itu pekerjaan kuota (`f9f2452`) menyisipkan **27 baris** di `server.js` **di atas** region
+tersebut, sehingga nomor barisnya bergeser — tetapi **angka di daftar region tidak ikut diperbarui**.
+Akibatnya, saat baseline direkam ulang, penjaga mengunci **kode yang salah sasaran**:
+
+```text
+region "UNDUH card 1: /api/export-excel"   → sebenarnya tidak menunjuk rute mana pun
+region "UNDUH card 2: /api/export-pdf"     → sebenarnya menunjuk /api/export-arkas
+region "UNDUH card 3: /api/export-full"    → sebenarnya tidak menunjuk rute mana pun
+```
+
+Jadi selama jeda itu, klaim "jalur unduhan tab UNDUH terkunci" **belum benar**. Kodenya sendiri
+memang tidak tersentuh (terbukti lewat `git diff`), tetapi **kuncinya menunjuk ke tempat yang salah**.
+
+**Perbaikannya, dua lapis:**
+
+1. Nomor baris region diperbaiki (`server.js` 2618-2639, 2663-2675, 3563-3583;
+   `app.js` 2693-2706, 2828-2838), lalu baseline direkam ulang.
+2. **Pengaman baru `mustInclude`.** Setiap region terkunci sekarang menyebut **penanda wajib** —
+   mis. region card 1 wajib memuat `app.post('/api/export-excel'`. Kalau nomor barisnya bergeser lagi
+   sampai region menunjuk kode yang salah, `--init` **menolak** merekamnya dan berhenti dengan pesan
+   **"Region SALAH SASARAN"**. Jadi kesalahan yang sama tidak bisa lewat diam-diam.
+
+**Bukti pengamannya bekerja:** region card 1 sengaja digeser 27 baris (persis seperti kejadian nyata)
+→ `--init` menolak dengan *"Region SALAH SASARAN ... tidak memuat penanda wajib"*. Setelah
+dikembalikan → baseline terekam dan **ZONA BEKU UTUH**.
+
+**Pelajaran yang berlaku umum:** kunci yang tidak memverifikasi sasarannya sendiri lebih berbahaya
+daripada tidak ada kunci — karena ia memberi rasa aman. Karena itu pengaman `mustInclude` sekarang
+dipakai untuk semua region terkunci.
+
+### K.9.5 Nama berkas unduhan RKAS (permintaan 2026-09-12)
+
+Pemilik meminta nama berkas **mengikuti sekolah yang mengunduh** — contoh: `RKAS SDN PANTIWINAYA.xlsx`.
+Dikerjakan dua sisi, karena nama dari `Content-Disposition` **tidak terbaca** saat unduhan lewat
+`fetch` + blob (sisi browser yang menentukan nama berkas tersimpan):
+
+```text
+server.js   pungsi baru rkasExportFilename(payload) -> "RKAS <nama sekolah>.xlsx"
+            dipakai di header unduhan /api/export-arkas
+public/app.js  pemanggil unduh RKAS memakai nama dari state.arkasMeta/state.meta
+```
+
+Dikunci lewat uji kontrak: nama generik `RKAS_Hasil_Mapping.xlsx` **tidak boleh** dipakai lagi untuk
+semua sekolah.
+
+**Bukti hasil unduhan dari pemilik:** berkas `RKAS_Hasil_Mapping (7).xlsx` (unduhan 2026-09-12) sudah
+berisi **3.864 sel di baris data** (sebelumnya 0), identitas lengkap termasuk **C6 Alamat**
+("Jln. Pagon Rt 17 Rw 06"), dan `kabupaten`/`provinsi` memakai **nilai basis data**
+(`Subang`, `Jawa Barat`) — sesuai permintaan pemilik.
