@@ -127,7 +127,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap DONE 100% untuk scope yang diverifikasi | 6 | Baseline/admin history summary, layout regional, filter/role matrix, STEP 6 grafik, STEP 7 tema, STEP 8 regression UI yang disepakati |
 | Tahap PASS pada scope audit terbaru | 0 | Seluruh scope STEP 6–8 sudah dinaikkan menjadi DONE setelah user visual acceptance |
 | Tahap IN PROGRESS | 0 | Tidak ada pada STEP 0–8 setelah acceptance user |
-| Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07 |
+| Tahap PENDING VERIFICATION | 0 | Gate STEP 6–8 sudah ditutup oleh user acceptance 2026-09-07. **Angka 0 ini berlaku HANYA untuk STEP 6–8**, bukan seluruh proyek — rinciannya di bagian `## 🟠 PENDING VERIFICATION` di bawah |
 | Tahap NOT STARTED | 1 | STEP 9 release/security |
 | Perbaikan bug jalur riwayat (2026-09-10) | **2 bug SELESAI · 1 bug BELUM** (diperbarui 2026-09-12) | Bug A kolom kode kosong SELESAI (`ecf5888`, verifikasi browser). **Bug B pager SELESAI** — Fase 3/4/5 + dua tambahan semua DONE (`01a04ef`), dan terukur di browser 2026-09-12. **Bug C-b konteks riwayat TERBUKTI BELUM** — bukti kode: `historyGroupId`/`historyGroupPayload` (`public/app.js:44-45`) tidak ikut disimpan oleh `persistWorkbook` (`public/app.js:473-494`), jadi tidak mungkin bertahan setelah refresh. Rincian: `docs/VALIDASI-SCOPE-LAMA.md` A2 dan C3 |
 | Perbaikan performa pindah tab (2026-09-10) | **A, B, C.2 SELESAI & terukur · C.1 direkomendasikan DIBATALKAN · D SELESAI · E menunggu keputusan** (diperbarui 2026-09-12) | Cache server (`lib/regional-cache.js`, 109 baris), cache client, dan cache engine benar-benar terpasang dan terbukti (request per tab 2→1; `editor-dataset` hangat −88% s/d −99%; commit `361a090` ada). **C.1 diukur: hematnya hanya puluhan milidetik** sehingga direkomendasikan dibatalkan (`bench-template.js`). **D (pager) SELESAI.** Sisa lambat `/api/sheet/PAJAK` 718–3.124 ms penyebabnya **belum diketahui** dan perlu pengukuran baru. Rincian: `docs/VALIDASI-SCOPE-LAMA.md` A1, C6, E3, E4 |
@@ -135,6 +135,16 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 > Progres di atas adalah dashboard status, bukan persentase waktu atau persentase code. Setiap tahap memiliki gate sendiri di tabel berikut.
 
 ## 3.2 Status per tahap
+
+> **CATATAN PENOMORAN (ditambahkan 2026-09-12).** Nomor tahap di tabel ini memakai penomoran **LAMA**
+> dan **berbeda** dari bagian `## STEP 0` … `## STEP 9` di bawah. Contohnya nomor **4** di sini berarti
+> "Pencarian/filter role", sedangkan di bagian STEP berarti "UI BKU/BHP admin"; nomor **5** di sini
+> berarti "UI BKU/BHP admin", sedangkan di bagian STEP berarti "Metadata sumber dana + ARKAS
+> year-only sync".
+>
+> **Yang berlaku sekarang adalah penomoran di bagian `## STEP 0` … `## STEP 9`.** Kalau ada dokumen
+> menyebut "STEP 4", pastikan dulu maksudnya yang mana — ini pernah membuat dua pekerjaan berbeda
+> dianggap satu.
 
 | Tahap | Area | Status saat ini | Bukti utama | Tidak boleh disebut selesai sebelum |
 |---:|---|---|---|---|
@@ -426,7 +436,7 @@ Alasan aturan ini: menghindari pengerjaan ulang bagian yang sudah jadi dan beres
 - Separate admin export routes and mode picker are implemented in the working tree.
 - Admin full export uses `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` as the 11-sheet structural template.
 - Focused syntax, contract, scope, authorization, and school-download regression checks pass.
-- Final browser verification with live admin accounts and final commit remain pending.
+- ~~Final browser verification with live admin accounts and final commit remain pending.~~ **USANG — ditutup 2026-09-12.** Verifikasi browser dengan akun admin sungguhan **sudah dilakukan** (lihat baris di atasnya di bagian ini), dan pemilik sendiri sudah memeriksa dua role lewat aplikasi. Yang DONE adalah **desain unduhan admin**, yang dulu ditandai IN PROGRESS adalah **verifikasinya** — sekarang keduanya selesai.
 
 Acceptance criteria:
 
@@ -612,7 +622,7 @@ Hasil: **suite penuh 37 dari 37 PASS** — pertama kali seluruh test hijau.
 | Bug C-b (konteks riwayat setelah refresh) | **User menyatakan sudah beres 100%.** Catatan lama gue masih menyebut bagian "konteks riwayat tidak bertahan" belum dikerjakan; **belum gue verifikasi ulang** — status ini berasal dari pernyataan user |
 | PAJAK lepas dari ketergantungan template | **DIBATALKAN** (cancel) |
 | RO diperlakukan sama seperti PAJAK | **DIBATALKAN** (cancel) — aplikasi sudah dirasa cukup ringan |
-| Bug B Fase 6 (isolasi state antar tab) | **PENDING** — user belum membaca scope-nya |
+| Bug B Fase 6 (isolasi state antar tab) | **SENGAJA TIDAK DIKERJAKAN** — keputusan user: pilihan sekolah **dibiarkan mengikuti** saat pindah tab. Bukan tertunda, bukan menunggu dibaca |
 | Bersih-bersih `docs/tests/tools/` | **Dikerjakan setelah** unduhan Excel PAJAK selesai |
 | `test-stage1-ro-aggregate-contract` | Dijelaskan ke user; status **BACKLOG** dipertahankan (menunggu keputusan apakah RO memang wajib pilih sekolah) |
 | STEP 9 release/security | **Dikerjakan paling akhir**, setelah tidak ada scope lain |

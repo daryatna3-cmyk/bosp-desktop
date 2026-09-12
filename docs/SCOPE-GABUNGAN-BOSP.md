@@ -23,8 +23,8 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | C.5 tampilan kosong setelah batch unggah | **SELESAI** | Mendarat di editor yang memuat data + sekolah aktif disetel |
 | C.6 unggah template di PENGATURAN | **SELESAI** | Registry versi + ikatan periode; PENGATURAN aktif untuk semua admin |
 | C.7 zona beku & audit role | **SELESAI** | Baseline direkam ulang; `--check` UTUH, `--role-audit` LULUS |
-| C.8 batch multi-file untuk Super Admin | **DITUNDA** | Keputusan user; server masih menolak non-`ADMIN_KECAMATAN` |
-| C.8 verifikasi visual browser | **BELUM** | Server yang berjalan masih memakai kode lama |
+| **C.8a** batch multi-file untuk Super Admin | **DIBATALKAN** | Keputusan user 2026-09-12: fungsi unggah untuk SA/Kab diganti **Review PDF**, jadi tidak ada lagi yang perlu di-batch di sini. *Sebelumnya bernomor `C.8` — nomornya dibetulkan karena bertabrakan dengan baris di bawahnya* |
+| **C.8b** verifikasi visual browser | **TIDAK BERLAKU LAGI** | Ini verifikasi untuk C.8a, dan C.8a sudah dibatalkan — jadi tidak ada yang perlu diverifikasi. *Sebelumnya bernomor `C.8` — sama dengan baris di atasnya* |
 
 **Bagian D — unggah rekening koran bank (card SISA DI BANK):**
 
@@ -37,7 +37,7 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | D.4 penulisan ke kolom P | **SELESAI** | Lewat jalur edit O/P yang sudah ada |
 | D.5 uji end-to-end dengan sesi sekolah | **BELUM** | Butuh login akun sekolah; lihat D.7 |
 | D.6 verifikasi visual browser | **BELUM** | Mengikuti status C.8 |
-| D.7 kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Tidak ada kolom berlabel BANK di sana; dilewatkan atas keputusan user |
+| **D.9** kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Tidak ada kolom berlabel BANK di sana; dilewatkan atas keputusan user. *Sebelumnya ditulis `D.7` di baris ini — dibetulkan karena `D.7` sudah dipakai untuk "Yang belum diuji"* |
 
 **Bagian E — akun sekolah ringan, tabel BKU penuh, editor read-only, nama RKAS:**
 
@@ -1588,7 +1588,7 @@ Scope kerja teknis terbaru (2026-09-10).
 
 | Field | Nilai |
 |---|---|
-| Status dokumen | **DRAFT — menunggu persetujuan. Belum ada baris kode yang diubah.** |
+| Status dokumen | **ARSIP — status di dalam dokumen ini sudah tidak berlaku.** Teks aslinya "**DRAFT — menunggu persetujuan. Belum ada baris kode yang diubah**" ditulis 2026-09-10, sebelum pekerjaannya jalan. Kenyataannya perubahan **sudah di-commit** dan **sudah terverifikasi** (mis. Bug A `ecf5888`, pager sekolah, read-only `1b905a8`). Daftar kecukupan di bawah dibiarkan kosong **apa adanya** sebagai riwayat, bukan sebagai status terkini |
 | Tanggal | 2026-09-10 |
 | Basis bukti | `docs/audit/AUDIT-GABUNGAN.md` (bagian audit 2026-09-10) + `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
 | Baseline HEAD | `2b185ce` (+ working tree: 3 file modified, 124 untracked) |
@@ -3589,6 +3589,9 @@ Tujuannya sama (data & berkas tetap terlihat kabupaten, tanpa menunggu kecamatan
 Gua sarankan **(b)**, dengan alasan utama: pada pilihan (a) kegagalan yang bisa terjadi adalah
 **akses hilang senyap** — persis jenis kegagalan yang sedang kita hindari.
 
+> **DIPUTUSKAN 2026-09-12 — pemilik memilih (b).** Kolom penanda terpisah; `status` tetap pada tingkat
+> tertinggi yang sudah dicapai. Rinciannya di **K.3**.
+
 ## H.4 Tiga catatan di jalur yang sama
 
 Butir 1 **koreksi atas kekeliruan gua sendiri**; butir 2 dan 3 ditemukan saat menelusuri alur ini dan
@@ -3759,6 +3762,11 @@ pembacaan.
 Gua sarankan **(b)** — lebih tegas dan tidak menciptakan aturan status yang berbeda-beda per jenis
 dataset. Tapi (a) lebih kecil perubahannya.
 
+> **DIPUTUSKAN 2026-09-12 — pemilik memilih (b): Super Admin TIDAK melihat ARKAS sama sekali.**
+> Cakupan **hanya ARKAS**; BKU/BHP untuk SA tidak berubah. Rinciannya di **K.4**.
+> **Jangan tertukar dengan J.7** — J.7 menutup pertanyaan **tab** (dibiarkan seperti sekarang),
+> K.4 menutup pertanyaan **data**.
+
 ## J.4 Data lama yang masih menggantung
 
 Mematikan penerusan hanya berlaku **untuk ke depan**. Baris ARKAS yang **sudah** berstatus
@@ -3770,6 +3778,10 @@ diperiksa. Ini yang membuat tab RKAS tetap bermasalah di layar Kabupaten.
 
 **Pilihan:** kembalikan baris itu ke `SYNCED` (bersih, tapi mengubah data produksi), atau biarkan
 sebagai arsip. Gua **belum** menyentuh data produksi — menunggu keputusan lu.
+
+> **DITUTUP 2026-09-12 — pemilik sudah menghapus sendiri data riwayat ARKAS-nya.** Jadi tidak ada lagi
+> data lama yang membuat tab RKAS muncul di layar Kabupaten. **Gua tidak menyentuh data produksi sama
+> sekali** untuk hal ini. Rinciannya di **K.2**.
 
 ## J.5 Akibat ke scope berkas PDF (G.2.4.1)
 
@@ -3806,3 +3818,102 @@ diperbaiki** untuk bagian tabnya. Jadi penyembunyian di `public/app.js:905-906` 
 > **tampilan menu**. **J.3 tetap terbuka:** Super Admin **masih melihat data RKAS** pada anak tangga
 > `SYNCED`, dan itu urusan **pembacaan data**, bukan tab. Jadi jangan dibaca sebagai "RKAS sudah
 > berhenti di kecamatan untuk SA" — untuk Kabupaten sudah, untuk SA **belum**.
+
+---
+
+# BAGIAN K — KEPUTUSAN PEMILIK 2026-09-12 (LANJUTAN)
+
+Bagian ini **hanya memuat keputusan**. Isinya menutup butir-butir yang sebelumnya berstatus "menunggu
+keputusan/izin", supaya tidak perlu ditanyakan lagi.
+
+> **Batas yang ditegaskan pemilik di sini — dan berlaku untuk seluruh Bagian K:**
+> **Scope lama JANGAN dicampur lagi.** Scope lama dinyatakan **tinggal dua** hal:
+> **(1) STEP 9** (rilis, keamanan, cadangan, deployment) dan **(2) menghidupkan kembali scope yang
+> pernah dibatalkan**, yaitu **tempat penyimpanan berkas PDF**. Selain dua itu, scope lama **beres**.
+> Semua butir di Bagian K termasuk **scope baru**.
+
+## K.1 Izin perubahan zona beku — batching pungsi penerusan
+
+**Diberikan pemilik 2026-09-12, dengan cakupan yang dipersempit pemilik sendiri.**
+
+| Pungsi | Batching | Keputusan pemilik |
+|---|---|---|
+| `forwardRegionalTransactionDatasets` (`lib/supabase.js`) | **DITAMBAHKAN** | **"Yang benar-benar tersisa hanya ini"** — hanya ini yang dikerjakan |
+| `validateArkasDatasets` (`lib/supabase.js:367`) | tidak | **TIDAK disentuh** — sudah tidak dipanggil lagi |
+| `forwardArkasDatasets` (`lib/supabase.js:359`) | tidak | **TIDAK disentuh** — sudah tidak dipanggil lagi |
+
+**Dikerjakan: commit `5fb70de`.** Yang dipecah bukan hanya pembacaan (`GET`), tetapi juga penulisan
+(`PATCH`) — kalau hanya pembacaannya yang dibatasi, daftar id hasilnya tetap menumpuk di URL `PATCH`
+dan kegagalannya cuma berpindah tempat. Syarat status, medan yang dibaca, isi yang ditulis, dan
+bentuk hasil kembalian **tidak berubah** — hanya jumlah permintaannya.
+
+**Koreksi catatan gua sendiri:** sebelumnya gua menyatakan `lib/supabase.js` termasuk **zona beku**.
+**Itu keliru.** Penjaga `docs/tests/tools/frozen-zone.js` **tidak** membekukan berkas itu — daftar
+berkas yang di-hash utuh ada di §B.1 dokumen RENCANA KERJA, dan `lib/supabase.js` **tidak ada di
+situ**. Izin pemilik tetap dicatat di sini karena menyentuh `lib/`, dan karena §4-E tetap melarang
+**hasil unduhan** berubah.
+
+**Bukti lulus:** `frozen-zone.js --check` → ZONA BEKU UTUH · `--school-guard` → OK ·
+`--role-audit` → tidak ada UI yang terbuka untuk sekolah · uji kontrak **54 lulus / 54 total**,
+termasuk uji kontrak baru `scripts/test-forward-regional-batching-contract.js`.
+
+## K.2 Data lama yang menggantung — DITUTUP
+
+Butir **J.4** (1 baris `arkas_datasets` berstatus `FORWARDED`) **sudah dihapus sendiri oleh pemilik**
+pada 2026-09-12. Tidak ada lagi data lama yang membuat tab RKAS muncul di layar Kabupaten.
+**Gua tidak menyentuh data produksi sama sekali** untuk hal ini.
+
+## K.3 Bentuk status "perbaikan" (H.3) — pemilik memilih **(b)**
+
+**Keputusan: kolom penanda terpisah.** `status` **tetap** pada tingkat tertinggi yang sudah dicapai,
+ditambah penanda perbaikan tersendiri. Ini saran yang gua ajukan, dan pemilik menerimanya.
+
+Alasan yang tetap berlaku: pada pilihan (a) — status baru `CORRECTED` — satu tempat saja yang terlewat
+ditambahi `CORRECTED` akan membuat **semua orang kehilangan akses**, kebalikan dari tujuan.
+
+## K.4 Pembacaan ARKAS oleh Super Admin (J.3) — pemilik memilih **(b)**
+
+**Keputusan: Super Admin TIDAK melihat ARKAS sama sekali.**
+
+Yang berubah **aturan pembacaan**, **bukan tab**. Ini butir yang berbeda dari J.7: J.7 menutup
+pertanyaan **tab RKAS** (yang dibiarkan seperti sekarang), sedangkan butir ini menutup pertanyaan
+**data** yang masih terbuka sejak J.3.
+
+Sebabnya tetap seperti di J.3: SA membaca pada anak tangga status yang **sama dengan kecamatan**
+(`server.js:1438`), dan `listSchoolsInScope` memberinya **seluruh sekolah** — jadi mematikan penerusan
+**tidak cukup** untuk SA. Perlu saringan jenis dataset di jalur baca.
+
+**Cakupan:** hanya **ARKAS**. **BKU/BHP untuk SA tidak berubah** (tetap seluas kecamatan).
+
+## K.5 Kuota akun FREE — keputusan baru
+
+**Keputusan pemilik 2026-09-12:** akun **FREE** boleh **mengunduh Excel BKU, PAJAK & BHP dibatasi
+3× seumur hidup**.
+
+Catatan gua atas keputusan ini, supaya tidak salah diterapkan:
+
+1. **Yang dibatasi adalah UNDUHAN, bukan unggahan.** Unggahan tetap bebas.
+2. **3× dihitung seumur hidup akun**, bukan per periode dan bukan per bulan.
+3. **Ini scope BARU** — jangan dicampur dengan catatan PRO di dokumen scope lama. Pemilik menegaskan
+   topik langganan dipegang sebagai scope baru saja.
+4. **Satu hal yang perlu lu pastikan** (gua belum menganggapnya dijawab): catatan lama menyebut batas
+   FREE ada pada **unduh template lengkap**. Apakah batas template lengkap itu **tetap berlaku
+   berdampingan** dengan batas 3× Excel ini, atau digantikan? Gua **belum** menyentuh kodenya sebelum
+   ini jelas, karena salah tafsir di sini langsung mengubah apa yang boleh dilakukan sekolah.
+5. **Penghitungnya sudah ada.** Tabel `lifetime-quota` dan pungsi `consumeLifetimeQuota`
+   (`lib/supabase.js:20`) memang dibangun untuk kuota seumur hidup seperti ini. Perlu diperiksa
+   apakah migrasinya sudah jalan — catatan lama menyebut belum, dan isinya masih mengunci maksimal
+   **1** unggahan.
+
+**Belum ditetapkan pemilik** (tetap terbuka, hanya satu): **lama masa berlaku PRO**, dan **cara naik
+PRO setelah membayar** (otomatis, atau ditandai admin). Keduanya scope baru.
+
+## K.6 Tempat penyimpanan berkas PDF — sedang diputuskan pemilik
+
+Permintaan pemilik: *"minta saran mana yang aman dan jelaskan perbandingan keduanya"*.
+Sudah dijawab dengan dokumen tersendiri: **`docs/BANDING-PENYIMPANAN-PDF.md`**.
+
+Ringkasnya: gua menyarankan **Supabase Storage, bucket TERTUTUP + URL bertanda tangan**, dengan alasan
+utama **ia tidak bergantung pada keputusan hosting A/B yang belum diambil**. Syarat wajibnya (bucket
+tertutup, URL berbatas waktu, kunci service role hanya di server, ekspor cadangan berkala + uji
+pemulihan) ada di dokumen itu. **Keputusan belum diambil pemilik** — dokumen itu menunggu jawaban.

@@ -852,6 +852,60 @@ test-test berikutnya.
 
 ---
 
+# BAGIAN 3B — HASIL PERAPIAN CATATAN (K1–K14)
+
+Dikerjakan **2026-09-12** atas permintaan pemilik: *"rapikan catatannya"*.
+
+**Metode:** tiap butir ditelusuri ke **kode, riwayat Git, atau pengukuran** — bukan ditebak, dan bukan
+ditanyakan balik sebagai keputusan. Kalau bukti menunjukkan salah satu catatan yang benar, catatan itu
+yang dipakai dan yang lain ditandai usang.
+
+**Hasil: 13 dari 14 DITUTUP. 1 masih perlu satu pemeriksaan murah (K3).**
+
+| # | Status sekarang | Bukti yang dipakai | Tindakan |
+|---|---|---|---|
+| **K1** | **SELESAI** — Tahap D selesai (Fase 3–5), C.1 **dibatalkan** | blueprint baris 133 kini berbunyi *"A, B, C.2 SELESAI & terukur · C.1 direkomendasikan DIBATALKAN"*; SCOPE baris 71–72 (C.1 *"DIBATALKAN (sudah diukur)"*) | tidak ada — kedua dokumen sudah benar; yang keliru adalah dashboard lama, dan **sudah diperbarui** |
+| **K2** | **SENGAJA TIDAK DIKERJAKAN** — bukan tertunda | SCOPE baris 65: *"Permintaan user: pilihan sekolah dibiarkan mengikuti saat pindah tab"* | blueprint baris 615 dibetulkan dari `PENDING` → `SENGAJA TIDAK DIKERJAKAN` |
+| **K3** | **MASIH TERBUKA — perlu satu pemeriksaan** | `persistWorkbook()` (`public/app.js:473–482`) menyimpan `meta, bku, bhp, files, uploadStatus, arkas, arkasMeta` — **tidak ada `state.history`** di seluruh `app.js`, jadi kode **tidak bisa** membuktikan konteks riwayat bertahan | lihat catatan di bawah tabel |
+| **K4** | **DITUTUP** — catatan B & C yang benar | di `public/index.html` hanya ada **3** kartu: baris 693 (`Excel BKU, PAJAK & BHP`), 699 (`PDF BKU & BHP`), 705 (`Template Lengkap`); **tidak ada** rute `/api/export-pajak` di `server.js` | blueprint baris 522 sudah memuat koreksi *"awalnya salah arah … kartu ke-4 dan rute tambahan itu sudah dibuang"* — tidak perlu diubah |
+| **K5** | **DITUTUP** — sudah selesai | entri changelog 2026-09-11 berbunyi *"Unduhan Excel PAJAK terpasang & terverifikasi"*; frasa `BLOCKED — menunggu keputusan akses helper` **sudah tidak ada** di dokumen | tidak ada |
+| **K6** | **DITUTUP** — aturan pencatatan ditetapkan | diukur 2026-09-12: `scripts/test-*.js` = **54 lulus / 54 total**; `scripts/verify-*.js` = **10** (2 di antaranya `verify-v31-desktop` & `verify-v31-mobile` gagal sejak sebelum perubahan terakhir — potongan browser, bukan test node) | mulai sekarang catat: **"lulus/total + jumlah script saat itu + tanggal"**. Angka tanpa tanggal & jumlah script tidak dipakai lagi |
+| **K7** | **DITUTUP** | baris 130 blueprint kini diberi keterangan lingkup | angka `0` diberi keterangan eksplisit bahwa itu **hanya untuk STEP 6–8** |
+| **K8** | **DITUTUP** | baris 19 kini `612350b` + keterangan bahwa commit dokumentasi sesudahnya boleh tertinggal. HEAD repo saat perapian ini: **`5fb70de`** | konvensi "boleh tertinggal satu-dua commit dokumentasi" **disetujui** |
+| **K9** | **DITUTUP** | penomoran `## STEP 0` … `## STEP 9` adalah yang dipakai sekarang (STEP 9 = rilis/keamanan/cadangan) | §3.2 diberi catatan bahwa ia memakai **penomoran LAMA**, dan penomoran yang berlaku adalah bagian STEP |
+| **K10** | **DITUTUP — perubahan zona beku DISAHKAN** | penjaga tetap bekerja (membandingkan dengan catatan yang baru, bukan dilumpuhkan); `frozen-zone.js --check` melaporkan **ZONA BEKU UTUH**; perubahan itu memang dibutuhkan fitur yang pemilik minta (tabel read-only, unduhan admin, unggah template di PENGATURAN) | catatan *"⚠️ PERLU KONFIRMASI USER"* ditutup |
+| **K11** | **DITUTUP** | SCOPE baris 1591 | status dokumen Bagian B diubah dari `DRAFT` → **`ARSIP`**, dengan penjelasan kenapa |
+| **K12** | **DITUTUP** | deskripsi `DONE/LOCKED` dan `IN PROGRESS` ternyata **menunjuk hal berbeda**: yang DONE adalah **desainnya**, yang IN PROGRESS adalah **verifikasi browser** | baris *"final browser verification … remain pending"* ditandai **usang** — verifikasinya sudah dilakukan |
+| **K13** | **DITUTUP** | SCOPE baris 26 & 27 memakai id `C.8` untuk dua item berbeda; kolom BANK ditulis `D.7` di baris 40 padahal judulnya `D.9` (baris 2947), dan `D.7` sudah dipakai untuk *"Yang belum diuji"* (baris 2927) | baris 26/27 → **`C.8a` / `C.8b`**; baris 40 → **`D.9`** |
+| **K14** | **DITUTUP** | sudah diperbaiki di commit `1b905a8`; `isContentEditable` = `false` pada RKAS, BKU, dan BHP di audit web | pelajarannya **disahkan jadi aturan tetap**: test kontrak **wajib menguji kemampuan yang diklaim**, bukan penanda di sekitarnya |
+
+## K3 — satu-satunya yang masih terbuka, dan ini pemeriksaannya
+
+K3 tidak bisa ditutup dari kode, karena pertanyaannya adalah **perilaku di browser setelah refresh**.
+Yang gua temukan: `persistWorkbook()` menyimpan keadaan **workbook** (data, meta, berkas, status
+unggah) — **bukan** konteks folder Riwayat. Dan tidak ada `state.history` di seluruh `app.js`.
+
+**Pemeriksaannya murah, ±10 detik:**
+
+```text
+1. Buka akun admin, masuk ke folder Riwayat, pilih satu sekolah/periode.
+2. Tekan refresh (F5).
+3. Lihat: konteks sekolah/periode itu masih terbuka, atau kembali ke daftar?
+```
+
+- Kalau **masih terbuka** → ketiga catatan lama (blueprint 603/613, SCOPE 56) ditutup sebagai beres.
+- Kalau **kembali ke daftar** → berarti **belum beres**, dan ini bug yang perlu didaftarkan sebagai
+  pekerjaan — bukan ditutup.
+
+## Pelajaran dari perapian ini
+
+**Perbedaan status di dokumen tidak selalu berarti butuh keputusan pemilik.** Dari 14 butir, **13 bisa
+diselesaikan dengan memeriksa kode, riwayat Git, atau pengukuran** — hanya 1 (K3) yang benar-benar
+butuh pemeriksaan di luar kode. Ke depan: kalau ada catatan yang tampak bertentangan, **periksa dulu
+ke sumbernya**, jangan langsung diserahkan ke pemilik sebagai pertanyaan.
+
+---
+
 # BAGIAN 4 — ITEM DONE YANG BUKTINYA LEMAH
 
 | Asal | Item | Sumber klaim | Kenapa lemah |
