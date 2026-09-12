@@ -3252,11 +3252,14 @@ pemilik memberi aksesnya, gua bisa buktikan langsung di aplikasi.
 
 ### (a) Tab RKAS tidak ditampilkan untuk Admin Kabupaten
 
-> **DIGANTIKAN 2026-09-12 (lihat Bagian J).** Pemilik mengubah pendekatannya: daripada
-> **menyembunyikan tab**, alurnya yang diubah — **RKAS berhenti di akun kecamatan** dan tidak
-> diteruskan ke Kabupaten maupun Super Admin. Jadi masalahnya dibereskan **dari pungsi sinkron**,
-> bukan dari tampilan menu. Isi di bawah tetap berlaku sebagai riwayat, dan penyembunyian tab
-> (`public/app.js:906`) **masih terpasang apa adanya** sampai pemilik memutuskan mencabutnya.
+> **DILENGKAPI 2026-09-12 (lihat Bagian J).** Dua hal berjalan berdampingan, bukan saling mengganti:
+> alurnya diubah **dari pungsi sinkron** supaya **RKAS berhenti di akun kecamatan** (Bagian J), dan
+> penyembunyian tab di sini **tetap apa adanya**.
+>
+> **Ditetapkan pemilik di J.7:** tab RKAS **dibiarkan seperti sekarang** — disembunyikan **hanya**
+> untuk Admin Kabupaten, **tetap tampil** untuk Super Admin. Pemilik menegaskan kalimat aslinya lupa
+> menyebut Super Admin, dan itu **tidak perlu diperbaiki**. Jadi penyembunyian di
+> `public/app.js:905-906` **tidak dicabut dan tidak diperluas**.
 
 **SUDAH DIKERJAKAN** — commit `44d9bf3`, 2026-09-12.
 
@@ -3784,3 +3787,22 @@ bisa membuka berkas RKAS — itu **memang** akibat keputusan di bagian ini.
 4. Kabupaten tidak bisa lagi melihat ARKAS **baru** (yang disinkronkan setelah perubahan ini).
 5. Nasib data ARKAS lama (**1 baris `FORWARDED`**) sudah diputuskan dan dijalankan.
 6. Aturan pembacaan ARKAS untuk SA sudah diputuskan (J.3) dan dijalankan.
+
+## J.7 Keputusan tambahan — tab RKAS dibiarkan seperti sekarang
+
+**Ditetapkan pemilik 2026-09-12.** Tab RKAS **dibiarkan pada kondisi sekarang**:
+
+| Role | Kondisi tab RKAS | Berlaku |
+|---|---|---|
+| `ADMIN_KABUPATEN` | **disembunyikan** | tetap |
+| `SUPER_ADMIN` | **tetap tampil** | tetap |
+| `ADMIN_KECAMATAN`, `USER` / `SEKOLAH` | tetap tampil | tetap |
+
+Pemilik menegaskan kalimat aslinya memang **lupa menyebut Super Admin**, dan itu **tidak perlu
+diperbaiki** untuk bagian tabnya. Jadi penyembunyian di `public/app.js:905-906` **tetap apa adanya** —
+**tidak dicabut** dan **tidak diperluas**.
+
+> **Penting — ini menutup pertanyaan tab, bukan pertanyaan data.** Yang ditutup di sini hanya
+> **tampilan menu**. **J.3 tetap terbuka:** Super Admin **masih melihat data RKAS** pada anak tangga
+> `SYNCED`, dan itu urusan **pembacaan data**, bukan tab. Jadi jangan dibaca sebagai "RKAS sudah
+> berhenti di kecamatan untuk SA" — untuk Kabupaten sudah, untuk SA **belum**.
