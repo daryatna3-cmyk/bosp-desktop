@@ -974,17 +974,44 @@ function requireSchoolSelf(req, res, next) {
 function quotaEnforcementEnabled() {
   return String(process.env.BOSP_ENFORCE_LIFETIME_QUOTA || '').trim().toLowerCase() === 'true';
 }
+// Jatah unduh akun FREE tidak semuanya sama (keputusan pemilik 2026-09-12):
+//   Excel BKU, PAJAK & BHP  -> 3x seumur hidup (jatah tersendiri)
+//   Template lengkap, PDF   -> jatah unduh yang lama, batas 1x seumur hidup (tetap berlaku)
+//
+// Pemetaan ini sengaja diletakkan DI SINI, bukan di dalam rutenya, karena ketiga rute
+// unduhan tab UNDUH sudah DIKUNCI di zona beku dan tidak boleh disentuh lagi. Dengan cara
+// ini kode rute tetap sama persis, sementara arti jatahnya sudah benar.
+const QUOTA_ACTION_BY_PATH = {
+  '/api/export-excel': 'DOWNLOAD_EXCEL'
+};
+
+function quotaActionFor(req, action) {
+  if (String(action || '').toUpperCase() !== 'DOWNLOAD') return action;
+  const raw = String((req && (req.path || req.originalUrl || req.url)) || '');
+  const jalur = raw.split('?')[0];
+  return QUOTA_ACTION_BY_PATH[jalur] || action;
+}
+
 async function consumeActionQuota(req, action) {
   if (!quotaEnforcementEnabled()) return { allowed: true, bypass: true };
   const user = req.currentUser || getCurrentUser(req);
   if (!user || !user.id || !supabaseConfigured()) {
     const error = new Error('Quota belum dapat diverifikasi.'); error.status = 503; error.code = 'QUOTA_UNAVAILABLE'; throw error;
   }
-  const raw = await consumeLifetimeQuota(user.id, action);
-  const result = lifetimeQuota.assertQuotaResult(raw, action);
+  const jatah = quotaActionFor(req, action);
+  const raw = await consumeLifetimeQuota(user.id, jatah);
+  const result = lifetimeQuota.assertQuotaResult(raw, jatah);
   if (!result.allowed) {
-    const error = new Error(action === 'UPLOAD' ? 'Jatah upload Free sudah digunakan.' : 'Jatah unduh Free sudah digunakan.');
-    error.status = 402; error.code = action === 'UPLOAD' ? 'FREE_UPLOAD_LIMIT' : 'FREE_DOWNLOAD_LIMIT'; throw error;
+    const error = new Error(
+      jatah === 'UPLOAD' ? 'Jatah upload Free sudah digunakan.'
+        : jatah === 'DOWNLOAD_EXCEL' ? `Jatah unduh Excel Free (${lifetimeQuota.FREE_EXCEL_DOWNLOAD_LIMIT}x seumur hidup) sudah habis.`
+          : 'Jatah unduh Free sudah digunakan.'
+    );
+    error.status = 402;
+    error.code = jatah === 'UPLOAD' ? 'FREE_UPLOAD_LIMIT'
+      : jatah === 'DOWNLOAD_EXCEL' ? 'FREE_EXCEL_DOWNLOAD_LIMIT'
+        : 'FREE_DOWNLOAD_LIMIT';
+    throw error;
   }
   return result;
 }
