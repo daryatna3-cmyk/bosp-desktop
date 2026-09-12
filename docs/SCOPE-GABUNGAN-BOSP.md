@@ -3381,12 +3381,28 @@ Yang perlu ditetapkan sebelum dikerjakan:
 
 | # | Hal yang harus diputuskan | Kenapa penting |
 |---|---|---|
-| 1 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server | Menentukan biaya, batas ukuran, dan cara cadangan |
+| 1 | **Tempat penyimpanan** — Supabase Storage (bucket) atau disk server | Menentukan biaya, batas ukuran, ketergantungan pada mesin, dan **cara cadangan yang tetap harus dibuat sendiri di kedua pilihan** — lihat catatan di bawah tabel |
 | 2 | **Berkasnya harus bisa dibuka oleh akun, bukan hanya oleh sesi yang mengunggah** | Kalimat pemilik *"agar semua akun bisa melihat file pdf tersebut"* menerangkan **tujuan** fitur ini, **bukan** aturan akses baru. Keadaannya sekarang: berkas **tidak tersimpan sama sekali**, dan Review PDF hanya membuka berkas milik **sesi yang mengunggah** (`server.js:2478-2479`) atau berkas contoh di disk. Jadi sasarannya berkas tersimpan tetap sehingga bisa dibuka akun, tidak lagi terikat sesi. Aturan **siapa boleh membuka data sekolah mana** tidak perlu dibuat baru — ikut scope yang sudah berlaku (akun sekolah → datanya sendiri, Admin Kecamatan → sekolah dalam scope-nya) |
 | 3 | **Batas ukuran & masa simpan** | Batas unggah sekarang: 30 MB per berkas (`server.js:2039`, `2043`), 50 MB per batch (`server.js:2108`), maksimal 50 berkas per batch (`server.js:2107`) |
 | 4 | **Perubahan `/api/review-pdf`** | Sekarang kunci aksesnya **pemilik sesi** (`server.js:2478-2479`) + cadangan berkas di disk (`server.js:2456-2474`). Harus menjadi berbasis **data yang tercatat**, sesuai butir 2 |
 | 5 | **Penautan berkas ↔ dataset** | Supaya berkas bisa ditemukan dari sekolah + periode + jenis (BKU/BHP/RKAS), bukan dari nama berkas saja |
 | 6 | **Nasib `pdfReviewStore`** | Penyimpanan di memori (`server.js:108`) tidak perlu dipakai lagi setelah ada penyimpanan tetap |
+
+> **Fakta cadangan — diperiksa 2026-09-12 dari sumber resmi Supabase.** Cadangan basis data Supabase
+> **TIDAK memuat** objek yang disimpan lewat Storage API; basis data hanya memuat **metadata**
+> objeknya. Sumber: <https://supabase.com/docs/guides/platform/backups> — *"Database backups do not
+> include objects you store via the Storage API, as the database only includes metadata about these
+> objects."* Permintaan fitur `supabase/storage` issue #789 juga menyatakan cadangan otomatis dan PITR
+> **hanya** mencakup Postgres.
+>
+> **Akibat yang harus diwaspadai kalau memilih Supabase Storage:** setelah pemulihan dari cadangan
+> basis data, baris metadata objek **kembali** tetapi **berkasnya tidak**. Aplikasi tampak utuh (data
+> tabel dan nama berkas ada) sampai seseorang menekan Review PDF dan berkasnya tidak ketemu — persis
+> jenis kegagalan senyap yang sedang kita hindari.
+>
+> Jadi **kedua pilihan sama-sama butuh cadangan terpisah**: disk → disalin sendiri; Supabase Storage
+> → disalin lewat endpoint S3-compatible-nya. **Cadangan otomatis bukan alasan memilih salah satu**,
+> dan klaim sebaliknya tidak boleh dipakai sebagai dasar keputusan.
 
 ## G.3 Yang belum diputuskan pemilik
 
