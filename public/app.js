@@ -2019,12 +2019,18 @@
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const editorPanel = $('#panel-editor');
     if (editorPanel) editorPanel.classList.toggle('regional-editor-compact', regionalEditor);
-    // Card unggah PDF dihapus untuk SEMUA peran admin (permintaan pemilik 2026-09-13), dan
-    // card SALDO & PENERIMAAN dimunculkan kembali. Kelas regional-editor-compact yang
-    // menyembunyikan .cards-row (style.css:565-567) tetap dipakai apa adanya — berkas CSS
-    // termasuk ZONA BEKU — jadi baris kartunya dinyalakan langsung pada elemennya.
+    // HANYA di tab BKU & BHP, dan hanya untuk peran admin: card unggah PDF disembunyikan,
+    // card SALDO & PENERIMAAN dimunculkan kembali (permintaan pemilik 2026-09-13). Kelas
+    // regional-editor-compact yang menyembunyikan .cards-row (style.css:565-567) tetap
+    // dipakai apa adanya — berkas CSS termasuk ZONA BEKU — jadi baris kartunya dinyalakan
+    // langsung pada elemennya. Di luar BKU/BHP — termasuk tab RKAS — tidak ada yang berubah.
     const cardsRowEl = editorPanel ? editorPanel.querySelector('.cards-row') : null;
-    if (cardsRowEl) cardsRowEl.style.display = admin ? 'flex' : '';
+    // PENTING: batasnya HANYA tab BKU & BHP — `regionalEditor` sudah berarti
+    // "peran admin DAN tab BKU/BHP". Di tab RKAS card unggah PDF harus tetap tampil
+    // untuk semua peran admin (koreksi pemilik 2026-09-13 atas kekeliruan scope).
+    // Nilainya 'grid', BUKAN 'flex': .cards-row aslinya grid 2 kolom
+    // (style.css:476). Memaksanya jadi flex membuat isinya memanjang.
+    if (cardsRowEl) cardsRowEl.style.display = regionalEditor ? 'grid' : '';
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
     const schoolImportSlot = $('#school-import-slot');
@@ -2033,7 +2039,7 @@
       else if (schoolImportSlot) schoolImportSlot.appendChild(importBoxEl);
       // Peran admin: card unggah PDF disembunyikan. Fungsinya pindah ke tombol toolbar
       // (khusus Admin Kecamatan), jadi tidak ada kemampuan yang hilang.
-      importBoxEl.classList.toggle('hidden', admin);
+      importBoxEl.classList.toggle('hidden', regionalEditor);
     }
     syncUploadControl();
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');

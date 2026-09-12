@@ -4325,3 +4325,41 @@ termasuk pungsi `openDataReview` supaya tidak ada kode mati.
 
 **Uji kontrak:** `scripts/test-peran-tombol-card-contract.js` (menggantikan uji Review Data yang
 sudah dihapus). Seluruh uji: **58 lulus / 58**. Zona beku UTUH.
+
+### K.11.1 Koreksi batas: HANYA tab BKU & BHP (pemilik, 2026-09-13)
+
+Pemilik mengoreksi scope-nya sendiri:
+
+> *"gua lupa ga dibatasi tab dalam scopenya, harusnya gua bilang fokus ke tab BKU dan BHP, jadi card
+> unggah pdf yang di RKAS jadi hilang. itu murni kesalahan gua bro. dan lu tolong kembalikan lagi card
+> unggah pdf ke tab RKAS pada akun SA dan kecamatan."*
+
+Jadi aturan K.11 **hanya berlaku di tab BKU dan BHP**. Di tab **RKAS** — dan tab lain — card unggah PDF
+**tetap tampil untuk semua peran admin**, sama seperti sebelum perubahan.
+
+Perbaikan yang dikerjakan:
+
+```text
+importBoxEl.classList.toggle('hidden', regionalEditor)   ← regionalEditor = admin && (bku || bhp)
+cardsRowEl.style.display = regionalEditor ? 'grid' : ''
+```
+
+`regionalEditor` sudah berarti *"peran admin DAN tab BKU/BHP"*, jadi tidak ada syarat baru yang
+ditambahkan — cukup memakai yang sudah ada.
+
+### K.11.2 Kenapa card unggah PDF tampak memanjang — ini keliru gua
+
+Gua sebelumnya menulis `cardsRowEl.style.display = 'flex'`, padahal bentuk asli `.cards-row` adalah
+**grid 2 kolom**:
+
+```css
+.cards-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* style.css:476 */
+```
+
+Memaksanya jadi `flex` **merusak tata letak aslinya** dan membuat isinya memanjang. Sekarang dipakai
+nilai aslinya (`'grid'`), dan dikunci di uji kontrak: `'flex'` dilarang.
+
+```text
+uji kontrak : 58 lulus / 58 total
+zona beku   : UTUH — 5 region terkunci pada koordinat yang benar
+```

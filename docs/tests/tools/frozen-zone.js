@@ -80,8 +80,8 @@ const FROZEN_REGIONS = [
   { path: 'server.js', from: 2618, to: 2639, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
   { path: 'server.js', from: 2663, to: 2675, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
   { path: 'server.js', from: 3563, to: 3583, label: 'TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
-  { path: 'public/app.js', from: 2836, to: 2849, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
-  { path: 'public/app.js', from: 2971, to: 2981, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
+  { path: 'public/app.js', from: 2842, to: 2855, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
+  { path: 'public/app.js', from: 2977, to: 2987, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];
 
 function sha256(text) {

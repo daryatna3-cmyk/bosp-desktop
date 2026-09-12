@@ -80,16 +80,32 @@ assert.ok(
 /* ---------- 5. Card unggah disembunyikan untuk admin, SALDO/PENERIMAAN muncul lagi ---------- */
 
 assert.ok(
-  /importBoxEl\.classList\.toggle\('hidden', admin\);/.test(app),
-  'card unggah PDF (#import-box) harus disembunyikan untuk semua peran admin'
+  /importBoxEl\.classList\.toggle\('hidden', regionalEditor\)/.test(app),
+  'card unggah PDF (#import-box) harus disembunyikan — dengan syarat regionalEditor'
+);
+assert.ok(
+  /const regionalEditor = admin && \(state\.current === 'bku' \|\| state\.current === 'bhp'\);/.test(app),
+  'batasnya HANYA tab BKU & BHP — di tab RKAS card unggah PDF harus tetap tampil untuk admin'
+);
+assert.ok(
+  !/importBoxEl\.classList\.toggle\('hidden', admin\);/.test(app),
+  'jangan menyembunyikan card unggah hanya karena peran admin (itu yang membuat card hilang di tab RKAS)'
 );
 assert.ok(
   /const cardsRowEl = editorPanel \? editorPanel\.querySelector\('\.cards-row'\) : null;/.test(app),
   'baris kartu SALDO & PENERIMAAN harus diambil alih agar bisa dinyalakan kembali'
 );
 assert.ok(
-  /if \(cardsRowEl\) cardsRowEl\.style\.display = admin \? 'flex' : '';/.test(app),
-  'untuk peran admin baris kartu harus dinyalakan, dan dikembalikan seperti semula untuk sekolah'
+  /if \(cardsRowEl\) cardsRowEl\.style\.display = regionalEditor \? 'grid' : '';/.test(app),
+  "baris kartu dinyalakan sebagai 'grid' — nilai aslinya (style.css:476) — bukan 'flex'"
+);
+assert.ok(
+  !/cardsRowEl\.style\.display = regionalEditor \? 'flex'/.test(app),
+  "jangan memakai 'flex': .cards-row aslinya grid 2 kolom, memaksa flex membuat isinya memanjang"
+);
+assert.ok(
+  /\.cards-row \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 12px; \}/.test(css),
+  'bentuk asli .cards-row harus tetap grid 2 kolom di berkas CSS zona beku'
 );
 assert.ok(
   /\.regional-editor-compact \.cards-row/.test(css),
