@@ -64,7 +64,7 @@ Ringkasan pekerjaan Bagian A & B (dipertahankan apa adanya):
 | Bug B Fase 5 — kolom pencarian tidak terisi otomatis | **SELESAI** | `01a04ef`; nama sekolah aktif dipindah ke sebelah judul tabel |
 | Bug B Fase 6 — isolasi state antar tab | **SENGAJA TIDAK DIKERJAKAN** | Permintaan user: pilihan sekolah dibiarkan mengikuti saat pindah tab |
 | Bug B — cakupan pager sekolah | **SELESAI** | Semua tab data kecuali REKAP SEMESTER, REKAP BELANJA, UNDUH. **ARKAS belum** — endpoint data regional per sekolah belum melayani ARKAS |
-| Bug C-b — konteks riwayat setelah refresh | **NOT STARTED** | Belum pernah dibahas lanjut |
+| Bug C-b — konteks riwayat setelah refresh | **SELESAI — BERES** | Diverifikasi pemilik 2026-09-12: buka folder Riwayat → pilih sekolah → F5 → riwayat **masih tampil**. Lihat `SCOPE-GABUNGAN` K.8 |
 | Performa **Tahap A** — cache server | **TERPASANG** | `lib/regional-cache.js` + 12 titik invalidasi |
 | Performa **Tahap B** — cache & guard client | **TERPASANG** | Request per pindah tab 2 → 1 |
 | Performa **Tahap C.2** — cache hasil engine | **TERPASANG** | Kunci: sekolah + periode + versi file template |
@@ -3896,19 +3896,70 @@ Catatan gua atas keputusan ini, supaya tidak salah diterapkan:
 2. **3× dihitung seumur hidup akun**, bukan per periode dan bukan per bulan.
 3. **Ini scope BARU** — jangan dicampur dengan catatan PRO di dokumen scope lama. Pemilik menegaskan
    topik langganan dipegang sebagai scope baru saja.
-4. **Satu hal yang perlu lu pastikan** (gua belum menganggapnya dijawab): catatan lama menyebut batas
-   FREE ada pada **unduh template lengkap**. Apakah batas template lengkap itu **tetap berlaku
-   berdampingan** dengan batas 3× Excel ini, atau digantikan? Gua **belum** menyentuh kodenya sebelum
-   ini jelas, karena salah tafsir di sini langsung mengubah apa yang boleh dilakukan sekolah.
+4. **Batas template lengkap TETAP BERLAKU.** Diputuskan pemilik 2026-09-12: *"masih berlaku bro"*.
+   Jadi akun FREE menanggung **dua batas sekaligus**, berdampingan:
+   **batas lama pada unduh template lengkap** + **batas 3× Excel BKU/PAJAK/BHP**. Yang satu tidak
+   menggantikan yang lain.
 5. **Penghitungnya sudah ada.** Tabel `lifetime-quota` dan pungsi `consumeLifetimeQuota`
    (`lib/supabase.js:20`) memang dibangun untuk kuota seumur hidup seperti ini. Perlu diperiksa
    apakah migrasinya sudah jalan — catatan lama menyebut belum, dan isinya masih mengunci maksimal
    **1** unggahan.
 
-**Belum ditetapkan pemilik** (tetap terbuka, hanya satu): **lama masa berlaku PRO**, dan **cara naik
-PRO setelah membayar** (otomatis, atau ditandai admin). Keduanya scope baru.
+### K.5.1 Cara naik PRO — DITETAPKAN
 
-## K.6 Tempat penyimpanan berkas PDF — sedang diputuskan pemilik
+**Diputuskan pemilik 2026-09-12:** setelah membayar, akun **OTOMATIS menjadi PRO**, dan **cukup
+ditandai di tampilan akun** bahwa ia sudah PRO.
+
+Gua catat satu hal pelaksanaan supaya tidak jadi masalah nanti: kalau naiknya otomatis, maka
+**penanda masa berlakunya wajib ikut terlihat** — di tampilan akun sekolah **dan** di layar admin,
+supaya jelas kapan PRO-nya berakhir. Tanpa itu, pihak yang mengoperasikan tidak punya cara menjawab
+sekolah yang bertanya "PRO saya sampai kapan?".
+
+### K.5.2 Lama masa berlaku PRO — DASAR PENYUSUNAN
+
+**Belum ditetapkan pemilik.** Pemilik meminta saran, dengan bahan dari dirinya sendiri:
+
+| Kebutuhan | Frekuensi menurut pemilik |
+|---|---|
+| **Template lengkap** | hanya **2–4 kali setahun** |
+| **Excel BKU, PAJAK & BHP** (akun sekolah) | **sekitar 1 kali sebulan**, yaitu **4 kali setahun** |
+
+Bahan kedua dari aplikasi ini sendiri: periode berjalan **per semester** (`bosp_periods`:
+`tahun_anggaran` + `semester`), sedangkan **RKAS disusun per triwulan** (template RKAS berjudul
+*"PER TRIWULAN"*, kolom Triwulan 1–4).
+
+**Saran gua: PRO berlaku 12 bulan, dihitung dari tanggal pembayaran.** Alasannya:
+
+1. **Ikut siklus kerja tahunannya, bukan siklus unduhannya.** Sekolah bekerja per **tahun anggaran**.
+   PRO 12 bulan = tepat satu putaran, jadi tidak akan pernah habis di tengah pekerjaan.
+2. **Frekuensinya kecil, jadi jangan dihitung per periode.** Template lengkap cuma dipakai 2–4 kali
+   setahun. Kalau dijual per semester, sekolah membayar penuh untuk pemakaian sesekali — dan keluhan
+   pertama yang akan muncul adalah *"kenapa saya bayar dua kali padahal cuma pakai dua kali?"*.
+3. **Beban mengurus paling kecil.** Satu perpanjangan per tahun per sekolah. Dengan 1.000 sekolah,
+   per semester berarti 2.000 transaksi perpanjangan setahun — tidak sebanding dengan untungnya.
+4. **Mudah dijelaskan.** "PRO berlaku satu tahun" tidak perlu penjelasan tambahan. "PRO berlaku satu
+   semester" akan selalu memicu pertanyaan kapan tepatnya mulai dan berakhir.
+5. **Kuota FREE 3× seumur hidup sudah jadi pintu masuk yang murah** — sekolah bisa mencoba lebih dulu
+   tanpa membayar. Jadi PRO tidak perlu dibuat murah-murah; yang dibutuhkan justru **sederhana**.
+
+Kalau nanti terbukti terlalu mahal untuk sekolah kecil, **baru** tambahkan pilihan 6 bulan — tetapi
+**mulai dari satu pilihan saja** dulu, supaya kode, pembukuan, dan penjelasan ke sekolah sama-sama
+sederhana.
+
+**Yang perlu diputuskan sekalian (saran gua):**
+
+```text
+1. Pengingat sebelum habis : 30 hari sebelum berakhir, ditampilkan di akun + ke admin
+2. Kalau PRO habis          : TURUN ke FREE (batas template lengkap + sisa kuota 3x tetap berlaku)
+                              DATA TIDAK PERNAH DIHAPUS karena langganan habis
+3. Perpanjangan             : manual (tidak ada penagihan otomatis) — sesuai keputusan "otomatis jadi PRO
+                              setelah membayar", yaitu otomatis pada saat pembayaran masuk, bukan
+                              menagih sendiri
+4. Masa tenggang            : saran gua TIDAK perlu; lebih jujur turun ke FREE daripada memberi
+                              akses yang tidak dibayar
+```
+
+## K.6 Tempat penyimpanan berkas PDF — saran gua: **BATALKAN** (lihat K.6.2)
 
 Permintaan pemilik: *"minta saran mana yang aman dan jelaskan perbandingan keduanya"*.
 Sudah dijawab dengan dokumen tersendiri: **`docs/BANDING-PENYIMPANAN-PDF.md`**.
@@ -3916,4 +3967,113 @@ Sudah dijawab dengan dokumen tersendiri: **`docs/BANDING-PENYIMPANAN-PDF.md`**.
 Ringkasnya: gua menyarankan **Supabase Storage, bucket TERTUTUP + URL bertanda tangan**, dengan alasan
 utama **ia tidak bergantung pada keputusan hosting A/B yang belum diambil**. Syarat wajibnya (bucket
 tertutup, URL berbatas waktu, kunci service role hanya di server, ekspor cadangan berkala + uji
-pemulihan) ada di dokumen itu. **Keputusan belum diambil pemilik** — dokumen itu menunggu jawaban.
+pemulihan) ada di dokumen itu.
+
+### K.6.1 Kenapa pemilik sempat membatalkannya — dan apa jawabannya
+
+Pemilik menjelaskan 2026-09-12, dan ini yang membuat gua berubah saran:
+
+> Semua akun **tidak butuh berkasnya lagi**. Yang dibutuhkan hanya **data angka yang dimapping ke
+> template**. Kalau sewaktu-waktu butuh berkas aslinya, **tinggal unduh dari aplikasi ARKAS bawaan**.
+> Aplikasi BOSP PDF Mapper ini dibuat justru **untuk mengambil angka-nya saja**.
+
+Yang membuat pemilik ragu: rencana mengganti card unggah di akun admin menjadi **Review PDF** terasa
+"menghidupkan lagi" scope yang sudah dibatalkan.
+
+**Gua periksa apakah Review PDF benar-benar butuh berkas disimpan. Jawabannya: TIDAK.** Buktinya di kode:
+
+```text
+server.js:2274-2275 & 2301-2302  berkas unggahan disimpan di pdfReviewStore — MEMORI, bukan disk
+server.js:2480-2488              /api/review-pdf membacanya dari memori, KUNCI = pemilik sesi
+server.js:2489-2491              kalau tidak ada di memori → cari berkas contoh yang sudah ada di proyek
+server.js:2490                   kalau tetap tidak ada → 404 "File sumber belum tersedia. Upload ulang"
+```
+
+Artinya **Review PDF sudah berfungsi tanpa penyimpanan permanen**, karena yang mereview adalah
+**pengunggahnya sendiri** dan berkasnya masih ada di memori selama sesi itu hidup. Penyimpanan permanen
+hanya menambah **dua** hal yang tidak diminta siapa pun:
+
+1. **Meninjau berkas dari sesi/hari lain atau oleh orang lain** — dan ini pun tidak akan pernah jalan
+   untuk berkas sekolah, karena berkas sekolah memang **tidak pernah disimpan**.
+2. **Arsip berkas asli untuk pemeriksaan di kemudian hari.**
+
+### K.6.2 Saran gua: **BATALKAN** penyimpanan permanen — biarkan tetap seperti keputusan pemilik semula
+
+Alasan:
+
+1. **Butuh-tidaknya ditentukan pemiliknya sendiri, dan jawabannya "tidak butuh".** Pertanyaan aslinya
+   bukan "bisa tidak", tetapi "perlu tidak" — dan itu sudah dijawab.
+2. **Datanya tetap bisa ditelusuri tanpa berkasnya.** Yang tersimpan sudah termasuk
+   **nama berkas + sidik isi** (`source_filename`, `source_hash` pada `arkas_datasets` dan
+   `transaction_datasets`). Jadi kalau ada sengketa "angka ini dari berkas mana", jawabannya tetap ada
+   — yang tidak ada hanya **byte berkasnya**.
+3. **Review PDF tidak bergantung padanya** (K.6.1). Jadi mengganti card menjadi Review PDF **bukan**
+   alasan untuk menghidupkan scope ini.
+4. **Kalau dibatalkan, dua kerumitan ikut hilang**: mengurus ekspor cadangan berkas terpisah, dan
+   menambah beban ke STEP 9 yang belum dikerjakan.
+
+**Dua hal yang harus pemilik sadari kalau dibatalkan** (bukan keberatan, hanya akibat):
+
+```text
+1. Berkas hasil review HILANG saat server dimulai ulang, atau saat sesinya berakhir.
+   Yang muncul adalah pesan "upload ulang PDF" — bukan halaman rusak. Ini sudah perilaku sekarang.
+2. Review PDF hanya bisa untuk berkas YANG SEDANG diunggah di sesi itu.
+   Tidak bisa membuka berkas milik sekolah, atau berkas yang diunggah kemarin.
+```
+
+**Satu syarat supaya keputusan ini tetap benar:** kalau kelak ada permintaan "Kabupaten/Kecamatan mau
+membuka PDF milik sekolah", maka **itu** yang menghidupkan scope ini — bukan Review PDF. Selama tidak
+ada permintaan itu, scope penyimpanan **tetap dibatalkan**.
+
+**Akibat ke dokumen lain:** bila pemilik menyetujui, maka **`docs/BANDING-PENYIMPANAN-PDF.md` berubah
+status menjadi bahan pertimbangan yang tidak dipakai** — dan **scope lama kembali tinggal STEP 9 saja**.
+
+## K.7 BUG BARU: hasil unduh RKAS kosong — sebabnya sudah ditemukan
+
+Dilaporkan pemilik 2026-09-12: *"kenapa sekarang hasil unduh RKAS tidak ada datanya"*. Berkas bukti
+`RKAS_Hasil_Mapping (4).xlsx` ikut diperiksa sampai tingkat sel.
+
+Diagnosis lengkap ada di dokumen tersendiri: **`docs/BUG-UNDUH-RKAS-KOSONG.md`**. Ringkasnya:
+
+```text
+Berkas hasil unduh  : blok identitas TERISI (NPSN, nama sekolah, kabupaten, provinsi, triwulan),
+                      baris data 18 ke bawah KOSONG (0 sel)
+Unduhan lama 19 Agu : 3.552 sel di baris data → dulu ADA isinya
+Template            : baris data memang kosong; aplikasi yang harus mengisi
+```
+
+**Sebabnya:** jalur unduhan RKAS memakai payload dari **basis data**, sedangkan pemuat payload itu
+(`loadSchoolDbPayload`, `server.js:1150`) **tidak pernah mengisi `arkas`**, sementara penulis berkasnya
+(`exportArkas`, `lib/xlsx-ops.js:873`) membacanya dari `payload.arkas`. Layar tetap normal karena rute
+layar (`/api/school/editor-dataset`, `server.js:1407`) menambahkan RKAS lewat pungsi terpisah
+(`loadSchoolArkasFromDb`, `server.js:1143`) — sedangkan jalur unduhan tidak.
+
+**Kenapa terasa baru rusak:** berkas lama masih dibuat di mode uji (`BOSP_TEST_MODE === 'true'`), dan di
+mode itu kiriman dari browser yang dipakai — datanya ikut terbawa. Di mode produksi jalur basis data
+yang berlaku, dan cacatnya muncul.
+
+**Dampak:** hanya `/api/export-arkas`. Tiga unduhan lain (`export-excel`, `export-pdf`, `export-full`)
+memakai pemuat yang sama tetapi **tidak** membaca `payload.arkas`, dan template lengkap **tidak punya
+sheet RKAS**.
+
+**Sekalian ketemu:** `C6` (Alamat) selalu kosong pada unduhan jalur basis data, karena `alamat` tidak
+pernah diikutkan ke `meta` — padahal kolomnya **ada** di master sekolah.
+
+**Status: perbaikan BELUM dikerjakan.** Menunggu izin pemilik, karena meski **tidak ada satu pun**
+region zona beku yang disentuh (region beku `server.js` ada di 2249-2295 dan 2972-3064; perbaikan ini
+di sekitar 1174-1190 dan 2589), §4-E mewajibkan konfirmasi lebih dulu untuk apa pun yang **mengubah
+hasil unduhan**. Usulan perbaikan dan rencana ujinya sudah tertulis lengkap di dokumen bug.
+
+## K.8 Bug C-b DITUTUP — konteks Riwayat terbukti bertahan
+
+K3 di `STATUS-PEKERJAAN-BOSP.md` (sama dengan **Bug C-b**) sudah diputuskan pemilik dengan cara
+memeriksanya langsung, 2026-09-12:
+
+> *"buka folder Riwayat → pilih sekolah → F5 → masih menampilkan data riwayat dalam folder."*
+
+**Hasil: konteks Riwayat BERTAHAN setelah halaman dimuat ulang. Bug C-b BERES.** Tiga catatan lama yang
+masih menyebut `NOT STARTED` (blueprint baris 603 dan 613, SCOPE baris 67) ditutup.
+
+Catatan pelaksanaan: sebabnya **bukan** `persistWorkbook()` (yang menyimpan keadaan workbook, bukan
+konteks Riwayat) — jadi ini salah satu hal yang **tidak bisa diklaim dari kode, hanya dari pemeriksaan
+langsung**. Karena itu pemeriksaan pemilik di atas yang dipakai sebagai bukti.

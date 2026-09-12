@@ -860,13 +860,14 @@ Dikerjakan **2026-09-12** atas permintaan pemilik: *"rapikan catatannya"*.
 ditanyakan balik sebagai keputusan. Kalau bukti menunjukkan salah satu catatan yang benar, catatan itu
 yang dipakai dan yang lain ditandai usang.
 
-**Hasil: 13 dari 14 DITUTUP. 1 masih perlu satu pemeriksaan murah (K3).**
+**Hasil: KEEMPAT BELAS DITUTUP.** K3 adalah yang terakhir, dan ditutup lewat **pemeriksaan langsung
+pemilik** pada 2026-09-12 (lihat bawah tabel).
 
 | # | Status sekarang | Bukti yang dipakai | Tindakan |
 |---|---|---|---|
 | **K1** | **SELESAI** — Tahap D selesai (Fase 3–5), C.1 **dibatalkan** | blueprint baris 133 kini berbunyi *"A, B, C.2 SELESAI & terukur · C.1 direkomendasikan DIBATALKAN"*; SCOPE baris 71–72 (C.1 *"DIBATALKAN (sudah diukur)"*) | tidak ada — kedua dokumen sudah benar; yang keliru adalah dashboard lama, dan **sudah diperbarui** |
 | **K2** | **SENGAJA TIDAK DIKERJAKAN** — bukan tertunda | SCOPE baris 65: *"Permintaan user: pilihan sekolah dibiarkan mengikuti saat pindah tab"* | blueprint baris 615 dibetulkan dari `PENDING` → `SENGAJA TIDAK DIKERJAKAN` |
-| **K3** | **MASIH TERBUKA — perlu satu pemeriksaan** | `persistWorkbook()` (`public/app.js:473–482`) menyimpan `meta, bku, bhp, files, uploadStatus, arkas, arkasMeta` — **tidak ada `state.history`** di seluruh `app.js`, jadi kode **tidak bisa** membuktikan konteks riwayat bertahan | lihat catatan di bawah tabel |
+| **K3** | **DITUTUP — BERES** | Diverifikasi pemilik 2026-09-12 dengan pemeriksaan langsung: buka folder Riwayat → pilih sekolah → F5 → **data riwayat masih tampil di folder**. Konteks Riwayat **bertahan** | catatan lama yang menyebut `NOT STARTED` ditutup: blueprint baris 603/613 dan SCOPE baris 67 |
 | **K4** | **DITUTUP** — catatan B & C yang benar | di `public/index.html` hanya ada **3** kartu: baris 693 (`Excel BKU, PAJAK & BHP`), 699 (`PDF BKU & BHP`), 705 (`Template Lengkap`); **tidak ada** rute `/api/export-pajak` di `server.js` | blueprint baris 522 sudah memuat koreksi *"awalnya salah arah … kartu ke-4 dan rute tambahan itu sudah dibuang"* — tidak perlu diubah |
 | **K5** | **DITUTUP** — sudah selesai | entri changelog 2026-09-11 berbunyi *"Unduhan Excel PAJAK terpasang & terverifikasi"*; frasa `BLOCKED — menunggu keputusan akses helper` **sudah tidak ada** di dokumen | tidak ada |
 | **K6** | **DITUTUP** — aturan pencatatan ditetapkan | diukur 2026-09-12: `scripts/test-*.js` = **54 lulus / 54 total**; `scripts/verify-*.js` = **10** (2 di antaranya `verify-v31-desktop` & `verify-v31-mobile` gagal sejak sebelum perubahan terakhir — potongan browser, bukan test node) | mulai sekarang catat: **"lulus/total + jumlah script saat itu + tanggal"**. Angka tanpa tanggal & jumlah script tidak dipakai lagi |
@@ -879,23 +880,23 @@ yang dipakai dan yang lain ditandai usang.
 | **K13** | **DITUTUP** | SCOPE baris 26 & 27 memakai id `C.8` untuk dua item berbeda; kolom BANK ditulis `D.7` di baris 40 padahal judulnya `D.9` (baris 2947), dan `D.7` sudah dipakai untuk *"Yang belum diuji"* (baris 2927) | baris 26/27 → **`C.8a` / `C.8b`**; baris 40 → **`D.9`** |
 | **K14** | **DITUTUP** | sudah diperbaiki di commit `1b905a8`; `isContentEditable` = `false` pada RKAS, BKU, dan BHP di audit web | pelajarannya **disahkan jadi aturan tetap**: test kontrak **wajib menguji kemampuan yang diklaim**, bukan penanda di sekitarnya |
 
-## K3 — satu-satunya yang masih terbuka, dan ini pemeriksaannya
+## K3 — DITUTUP oleh pemeriksaan langsung pemilik (2026-09-12)
 
-K3 tidak bisa ditutup dari kode, karena pertanyaannya adalah **perilaku di browser setelah refresh**.
-Yang gua temukan: `persistWorkbook()` menyimpan keadaan **workbook** (data, meta, berkas, status
-unggah) — **bukan** konteks folder Riwayat. Dan tidak ada `state.history` di seluruh `app.js`.
+K3 memang **tidak bisa** ditutup dari kode, karena pertanyaannya adalah **perilaku di browser setelah
+refresh**. Yang ditemukan di kode: `persistWorkbook()` (`public/app.js:473–482`) menyimpan keadaan
+**workbook** (data, meta, berkas, status unggah) — **bukan** konteks folder Riwayat, dan tidak ada
+`state.history` di seluruh `app.js`. Jadi kode **tidak** bisa memutuskan perkara ini.
 
-**Pemeriksaannya murah, ±10 detik:**
+**Hasil pemeriksaan pemilik:**
 
-```text
-1. Buka akun admin, masuk ke folder Riwayat, pilih satu sekolah/periode.
-2. Tekan refresh (F5).
-3. Lihat: konteks sekolah/periode itu masih terbuka, atau kembali ke daftar?
-```
+> *"buka folder Riwayat → pilih sekolah → F5 → masih menampilkan data riwayat dalam folder."*
 
-- Kalau **masih terbuka** → ketiga catatan lama (blueprint 603/613, SCOPE 56) ditutup sebagai beres.
-- Kalau **kembali ke daftar** → berarti **belum beres**, dan ini bug yang perlu didaftarkan sebagai
-  pekerjaan — bukan ditutup.
+**Kesimpulan: konteks Riwayat BERTAHAN setelah halaman dimuat ulang. Bug C-b BERES.** Ketiga catatan
+lama yang menyebut `NOT STARTED` ditutup: blueprint baris 603 dan 613, serta SCOPE baris 67.
+
+**Pelajaran yang sekaligus menguatkan aturan K14:** ada hal yang **memang tidak bisa dibuktikan dari
+kode** dan hanya bisa lewat pemeriksaan langsung. Untuk hal seperti ini, pemeriksaan langsung pemilik
+adalah **bukti yang sah** — bukan tanda pekerjaan belum selesai.
 
 ## Pelajaran dari perapian ini
 
