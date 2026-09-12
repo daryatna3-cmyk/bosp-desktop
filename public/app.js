@@ -2018,12 +2018,11 @@
     const admin = isAdminUser(state.currentUser);
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const editorPanel = $('#panel-editor');
-    if (editorPanel) editorPanel.classList.toggle('regional-editor-compact', regionalEditor);
     // Pemilik: "kalimat munculkan lagi, berarti dia sudah punya UKURAN CARD dan POSISI TEPATNYA
     // masing masing. jadi lu tuh ga usah ubah ukuran lah ubah posisi lah."
     // Karena itu mode ringkas TIDAK dipakai — dialah yang menyembunyikan card SALDO &
     // PENERIMAAN — dan TIDAK ADA ukuran, display, maupun posisi yang diubah dari sini.
-    // Kartu itu muncul kembali dengan ukuran dan posisinya sendiri, apa adanya dari berkas CSS.
+    // Kedua kartu muncul kembali dengan ukuran dan posisinya sendiri, apa adanya dari berkas CSS.
     if (editorPanel) editorPanel.classList.remove('regional-editor-compact');
     // Card IDENTITAS SEKOLAH tetap tidak ditampilkan, tetapi RUANGNYA tetap terpakai:
     // kalau ruangnya dibebaskan, card SALDO & PENERIMAAN akan melebar atau bergeser —
@@ -2033,7 +2032,10 @@
       if (regionalEditor) schoolInfoEl.style.setProperty('visibility', 'hidden', 'important');
       else schoolInfoEl.style.removeProperty('visibility');
     }
-    // Card unggah PDF disembunyikan HANYA di tab BKU & BHP untuk peran admin.
+    const importBoxEl = $('#import-box');
+    const importSlot = $('#editor-import-slot');
+    const schoolImportSlot = $('#school-import-slot');
+    if (importBoxEl) {
       if (regionalEditor && importSlot) importSlot.appendChild(importBoxEl);
       else if (schoolImportSlot) schoolImportSlot.appendChild(importBoxEl);
       // Peran admin: card unggah PDF disembunyikan. Fungsinya pindah ke tombol toolbar

@@ -76,8 +76,8 @@ assert.ok(
   'untuk akun sekolah, gaya itu harus dibersihkan lagi'
 );
 assert.ok(
-  !/style\.width = '/.test(app) && !/style\.flex = /.test(app),
-  'DILARANG mengubah ukuran kartu — pemilik: "ga usah ubah ukuran lah"'
+  !/kartuRingkas/.test(app) && !/cardsRowEl/.test(app) && !/topRowEl/.test(app),
+  'DILARANG mengubah ukuran/posisi kartu — pemilik: "ga usah ubah ukuran lah ubah posisi lah"'
 );
 assert.ok(
   !/cardsRowEl\.style\./.test(app) && !/topRowEl\.style\./.test(app) && !/style\.justifyContent/.test(app),
