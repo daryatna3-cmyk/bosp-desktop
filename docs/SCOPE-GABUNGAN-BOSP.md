@@ -3252,6 +3252,12 @@ pemilik memberi aksesnya, gua bisa buktikan langsung di aplikasi.
 
 ### (a) Tab RKAS tidak ditampilkan untuk Admin Kabupaten
 
+> **DIGANTIKAN 2026-09-12 (lihat Bagian J).** Pemilik mengubah pendekatannya: daripada
+> **menyembunyikan tab**, alurnya yang diubah — **RKAS berhenti di akun kecamatan** dan tidak
+> diteruskan ke Kabupaten maupun Super Admin. Jadi masalahnya dibereskan **dari pungsi sinkron**,
+> bukan dari tampilan menu. Isi di bawah tetap berlaku sebagai riwayat, dan penyembunyian tab
+> (`public/app.js:906`) **masih terpasang apa adanya** sampai pemilik memutuskan mencabutnya.
+
 **SUDAH DIKERJAKAN** — commit `44d9bf3`, 2026-09-12.
 
 Alasan pemilik: data RKAS untuk Admin Kabupaten sudah bisa dilihat dari markas, sehingga tabnya
@@ -3672,3 +3678,94 @@ perbaikan, melainkan soal pesan galat di `/api/sync-payload` (`server.js:2552`).
 Muncul di log yang sama. Ini **peringatan dari pemroses PDF**, bukan galat, dan **bukan penyebab**
 kedua galat di atas. Belum ditelusuri; gua masukkan ke daftar supaya tidak hilang, bukan untuk
 dikerjakan sekarang.
+
+---
+
+# Bagian J — RKAS berhenti di kecamatan (keputusan & perubahan alur, 2026-09-12)
+
+Menggantikan pendekatan "sembunyikan tab RKAS" pada G.2.2a.
+
+## J.1 Keputusan pemilik
+
+> *"Data RKAS hanya sampai pada akun kecamatan sinkronnya dan tidak lagi diteruskan ke SA dan
+> Kabupaten, agar bersih dari menyembunyikan tab RKAS dari pungsinya. Ubah pungsi sinkron RKAS di
+> akun kecamatan agar tidak bisa sinkron data RKAS ke kabupaten."*
+
+Jadi persoalannya dibereskan **dari alurnya**, bukan dari tampilan menu.
+
+## J.2 Yang sudah diubah
+
+Titik panggil ARKAS pada jalur penerusan dimatikan. Perubahan **hanya** pada baris ARKAS; BKU/BHP
+tidak tersentuh.
+
+| Berkas | Sebelum | Sesudah |
+|---|---|---|
+| `server.js:60-61` | impor `forwardArkasDatasets` + `validateArkasDatasets` | impor dibuang (jadi tidak terpakai) |
+| `server.js` rute `forward` | memanggil `forwardArkasDatasets(...)` | tidak dipanggil; balasan `arkasForwarded: []` |
+| `server.js` rute `sync-multi` | memanggil `forwardArkasDatasets(...)` | tidak dipanggil; balasan `arkasForwarded: []` |
+| `server.js` rute `validate` | memanggil `validateArkasDatasets(...)` **dua kali** | tidak dipanggil; balasan `arkasValidated: []` |
+
+Layar **tidak memakai** `arkasForwarded`/`arkasValidated` sama sekali (sudah diperiksa), jadi bentuk
+balasan yang dipertahankan itu aman. `lib/supabase.js` **tidak disentuh** (berkas zona beku) — dua
+pungsi ARKAS di sana dibiarkan ada, hanya tidak dipanggil lagi.
+
+**Efek sampingan yang menguntungkan:** galat **ARKAS 400** pada Bagian I.1 ikut tertutup di rute
+`validate`, karena pemanggilan yang menyebabkannya justru yang dihapus. Cacat **kurang batching** di
+`forwardRegionalTransactionDatasets` (`lib/supabase.js:432`) **tetap ada** — jalur itu masih dipakai
+BKU/BHP, hanya risikonya lebih kecil (kecamatan terbesar 88 sekolah ≈ 3.300 karakter, masih di bawah
+batas; yang gagal tadi 37.152 karakter).
+
+## J.3 Yang BELUM tercapai — dan ini perlu lu tau
+
+Permintaan lu menyebut **dua** role: SA **dan** Kabupaten. Yang benar-benar tercapai baru **satu**.
+
+| Role | Setelah perubahan ini | Kenapa |
+|---|---|---|
+| **Admin Kabupaten** | **BERHASIL** — tidak ada lagi ARKAS baru yang sampai | filternya `FORWARDED`/`VERIFIED`/`LOCKED` (`server.js:1437`), dan tidak ada lagi yang meneruskan ke status itu |
+| **Super Admin** | **BELUM** — SA **masih melihat** RKAS pada status `SYNCED` | SA memakai cabang terakhir `historyStatusScope()` (`server.js:1438`) yang **daftar statusnya sama dengan kecamatan**, dan `listSchoolsInScope` memberinya **seluruh sekolah** (`lib/supabase.js:637-638`, karena `regionalRole` bernilai `null` untuk SA) |
+
+Artinya: mematikan penerusan **tidak cukup** untuk SA, karena SA membaca di anak tangga yang **sama
+dengan kecamatan** — jadi ia melihat RKAS tepat setelah sekolah/kecamatan menyinkronkannya, tanpa
+perlu penerusan. Ini bukan kelalaian yang bisa ditutup dari sisi penerusan; **harus** dari sisi
+pembacaan.
+
+**Pilihan yang mungkin (butuh keputusan lu):**
+
+| | (a) SA memakai aturan Kabupaten **khusus untuk dataset ARKAS** | (b) SA **tidak melihat ARKAS** sama sekali |
+|---|---|---|
+| Cara | saringan status untuk ARKAS jadi `FORWARDED`+ **hanya bagi SA** | baris ARKAS disaring keluar dari hasil query untuk SA |
+| Akibat | karena tidak ada lagi penerusan, SA **praktis tidak pernah** melihat ARKAS — sama saja dengan (b), tetapi lewat jalur status | tegas: ARKAS bukan urusan SA |
+| Risiko | aturannya jadi bergantung jenis dataset → lebih mudah salah baca | perlu saringan jenis dataset baru di jalur baca |
+| BKU/BHP SA | **tidak berubah** (tetap seluas kecamatan) | **tidak berubah** |
+
+Gua sarankan **(b)** — lebih tegas dan tidak menciptakan aturan status yang berbeda-beda per jenis
+dataset. Tapi (a) lebih kecil perubahannya.
+
+## J.4 Data lama yang masih menggantung
+
+Mematikan penerusan hanya berlaku **untuk ke depan**. Baris ARKAS yang **sudah** berstatus
+`FORWARDED`/`VERIFIED`/`LOCKED` tetap terlihat Kabupaten menurut `historyStatusScope()`, sehingga
+celah Riwayat yang lu laporkan **masih terjadi untuk data lama**.
+
+Ada **1 baris** `arkas_datasets` berstatus `FORWARDED` (dan 1 berstatus `SYNCED`) di basis data saat
+diperiksa. Ini yang membuat tab RKAS tetap bermasalah di layar Kabupaten.
+
+**Pilihan:** kembalikan baris itu ke `SYNCED` (bersih, tapi mengubah data produksi), atau biarkan
+sebagai arsip. Gua **belum** menyentuh data produksi — menunggu keputusan lu.
+
+## J.5 Akibat ke scope berkas PDF (G.2.4.1)
+
+Karena berkas PDF izinnya diturunkan dari status baris dataset, dan **ARKAS tidak lagi melewati
+`SYNCED`**, maka berkas RKAS **tidak akan pernah** bisa dibuka Kabupaten. Aturannya di G.2.4.1 tidak
+perlu diubah — tapi hasilnya berbeda per jenis: berkas **BKU/BHP** bisa sampai Kabupaten, berkas
+**RKAS** berhenti di kecamatan. Ini agar lu tidak mengira G.2.4.1 rusak kalau nanti kabupaten tidak
+bisa membuka berkas RKAS — itu **memang** akibat keputusan di bagian ini.
+
+## J.6 Kriteria penerimaan
+
+1. Sinkron/forward oleh kecamatan **tidak** mengubah status baris ARKAS apa pun.
+2. Validasi oleh Kabupaten **tidak** menyentuh baris ARKAS, dan **tidak lagi** memunculkan galat 400.
+3. BKU/BHP tetap mengalir utuh: `SYNCED` → `FORWARDED` → `VERIFIED`/`LOCKED`.
+4. Kabupaten tidak bisa lagi melihat ARKAS **baru** (yang disinkronkan setelah perubahan ini).
+5. Nasib data ARKAS lama (**1 baris `FORWARDED`**) sudah diputuskan dan dijalankan.
+6. Aturan pembacaan ARKAS untuk SA sudah diputuskan (J.3) dan dijalankan.

@@ -57,8 +57,7 @@ const {
    replaceSchoolArkasDataset,
    listDatasetHistory,
    deleteDatasetHistory,
-   forwardArkasDatasets,
-   validateArkasDatasets,
+
    replaceTransactionDataset,
   getUserByUsername,
   getUserByGoogleEmail,
@@ -2136,8 +2135,11 @@ app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) =>
     if (!activePeriod) throw periodMismatchError(null, []);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
     const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id });
-    const arkasForwarded = await forwardArkasDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod.id, userId: req.currentUser.id });
-    res.json({ ok: true, forwarded, arkasForwarded });
+    // Keputusan pemilik 2026-09-12: data RKAS BERHENTI di akun kecamatan yang
+    // menyinkronkannya — tidak diteruskan ke Kabupaten maupun Super Admin. Karena itu
+    // ARKAS tidak ikut diteruskan di sini; hanya BKU/BHP yang mengalir seperti sebelumnya.
+    // Cakupan role tidak berubah: hanya ADMIN_KECAMATAN yang boleh meneruskan.
+    res.json({ ok: true, forwarded, arkasForwarded: [] });
   } catch (e) {
     console.error('[admin/region/forward]', e);
     res.status(e.status || 502).json({ error: e.message || 'Penerusan sinkronisasi gagal.', code: e.code || 'REGIONAL_FORWARD_FAILED' });
@@ -2158,9 +2160,11 @@ app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => 
     const directSmpIds = schools.filter(s => /^smp\s+negeri\b/i.test(String(s.nama_sekolah || ''))).map(s => s.id);
     const validated = await validateForwardedRegionalDatasets({ schoolIds: allSchoolIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
     const directSmpValidated = await validateForwardedRegionalDatasets({ schoolIds: directSmpIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus, sourceStatuses: ['SYNCED'] });
-    const arkasValidated = await validateArkasDatasets({ schoolIds: allSchoolIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus });
-    const arkasDirectSmpValidated = await validateArkasDatasets({ schoolIds: directSmpIds, periodeId: activePeriod.id, userId: req.currentUser.id, nextStatus, sourceStatuses: ['SYNCED'] });
-    res.json({ ok: true, status: nextStatus, validated, directSmpValidated, arkasValidated, arkasDirectSmpValidated });
+    // ARKAS tidak lagi divalidasi di sini: karena RKAS berhenti di kecamatan (keputusan
+    // pemilik 2026-09-12), tidak akan pernah ada baris ARKAS berstatus FORWARDED untuk
+    // divalidasi Kabupaten. Sekaligus menutup galat ARKAS 400 pada rute ini (Bagian I.1),
+    // yang muncul justru karena pemanggilan yang tidak lagi diperlukan ini.
+    res.json({ ok: true, status: nextStatus, validated, directSmpValidated, arkasValidated: [], arkasDirectSmpValidated: [] });
   } catch (e) {
     console.error('[admin/region/validate]', e);
     res.status(e.status || 502).json({ error: e.message || 'Validasi dataset gagal.', code: e.code || 'REGIONAL_VALIDATE_FAILED' });
@@ -2178,8 +2182,9 @@ app.post('/api/admin/region/sync-multi', requireRegionalUpload, async (req, res)
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ kecamatanId: req.currentUser.kecamatanId, regionalRole: 'ADMIN_KECAMATAN' });
     const forwarded = await forwardRegionalTransactionDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, userId: req.currentUser.id });
-    const arkasForwarded = await forwardArkasDatasets({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, userId: req.currentUser.id });
-    res.json({ ok: true, persisted, forwarded, arkasForwarded });
+    // Sama seperti rute forward: RKAS berhenti di kecamatan (keputusan pemilik 2026-09-12).
+    // Yang disinkronkan ke pusat hanya BKU/BHP.
+    res.json({ ok: true, persisted, forwarded, arkasForwarded: [] });
   } catch (e) {
     console.error('[admin/region/sync-multi]', e);
     res.status(e.status || 502).json({ error: e.message || 'Sinkronisasi regional gagal.', code: e.code || 'REGIONAL_SYNC_FAILED' });
