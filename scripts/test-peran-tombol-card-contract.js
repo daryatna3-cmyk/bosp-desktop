@@ -104,6 +104,22 @@ assert.ok(
   "jangan memakai 'flex': .cards-row aslinya grid 2 kolom, memaksa flex membuat isinya memanjang"
 );
 assert.ok(
+  /const topRowEl = editorPanel \? editorPanel\.querySelector\('\.top-row'\) : null;/.test(app),
+  'induk .top-row harus diambil alih juga — .cards-row ada di dalamnya'
+);
+assert.ok(
+  /if \(topRowEl\) topRowEl\.style\.display = regionalEditor \? 'flex' : '';/.test(app),
+  "induk .top-row harus dinyalakan sebagai 'flex' (nilai aslinya, style.css:437); tanpa ini kartu tetap tak terlihat walau barisnya grid"
+);
+assert.ok(
+  /\.regional-editor-compact \.top-row \{ display: none; \}/.test(css),
+  'aturan zona beku yang menyembunyikan .top-row harus tetap ada — itu sebabnya gaya langsung diperlukan'
+);
+assert.ok(
+  !/topRowEl\.style\.display = regionalEditor \? 'grid'/.test(app),
+  "jangan memakai 'grid' untuk .top-row: nilai aslinya 'flex'"
+);
+assert.ok(
   /\.cards-row \{ display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); gap: 12px; \}/.test(css),
   'bentuk asli .cards-row harus tetap grid 2 kolom di berkas CSS zona beku'
 );

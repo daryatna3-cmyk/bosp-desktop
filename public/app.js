@@ -2031,6 +2031,13 @@
     // Nilainya 'grid', BUKAN 'flex': .cards-row aslinya grid 2 kolom
     // (style.css:476). Memaksanya jadi flex membuat isinya memanjang.
     if (cardsRowEl) cardsRowEl.style.display = regionalEditor ? 'grid' : '';
+    // PENTING: .cards-row ada DI DALAM .top-row, dan .top-row juga disembunyikan oleh
+    // aturan regional-editor-compact yang sama (style.css:567). Selama induknya
+    // display:none, kartu SALDO & PENERIMAAN tetap tidak terlihat walau barisnya
+    // dinyalakan — jadi induknya ikut dinyalakan. .school-info tetap tersembunyi
+    // karena aturannya terpisah (style.css:566), sesuai permintaan (hanya dua kartu).
+    const topRowEl = editorPanel ? editorPanel.querySelector('.top-row') : null;
+    if (topRowEl) topRowEl.style.display = regionalEditor ? 'flex' : '';
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
     const schoolImportSlot = $('#school-import-slot');
