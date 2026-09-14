@@ -42,6 +42,7 @@ Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi set
 | 26 | `bug_repro_findings.md` (root) | Reproduksi bug riwayat |
 | 27 | `bosp-verifikasi-findings.md` (root) | Verifikasi kertas kerja BOSP |
 | 28 | `AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md` | **Jalur simpan/upload BKU — pemotongan 1000 baris saat dibaca** — ✅ **DITUTUP 100%** (perbaikan `916e54d`, penjaga `scripts/test-supabase-rest-pagination.js`) |
+| 29 | `AUDIT-PEMOTONGAN-DAFTAR-SEKOLAH-2026-09-14.md` | **Daftar sekolah (REKAP admin wilayah) juga terpotong di 1000** — temuan baru, perbaikan belum dikerjakan |
 
 **Status temuan terbaru (2026-09-14) ada di bagian 28 — ✅ DITUTUP 100%.**
 
@@ -3922,6 +3923,57 @@ Hasil penyisiran setelah perbaikan — pembacaan yang masih memakai `limit` teta
 | `lib/supabase.js:395`, `:444`, `:470` | `transaction_datasets` (metadata) untuk jalur regional | Sudah dipecah per 100 sekolah |
 | `lib/supabase.js:590` (`users`, limit 1000), `:641`/`:674` (`kecamatan`, limit 1000), `:684` (`kabupaten`, limit 500) | tabel referensi | Satu sekolah = satu user, jadi jumlahnya mendekati jumlah sekolah; perlu ditangani bila melewati batas |
 
-Yang di atas **metadata/referensi**, bukan tabel baris `bku`/`bhp` — jadi tidak memengaruhi angka transaksi. Belum berdampak karena jumlah sekolah pilot masih kecil. Kalau nanti scope sekolah melewati 1000, keenam jalur itu perlu perlakuan yang sama.
+Yang di atas **metadata/referensi**, bukan tabel baris `bku`/`bhp` — jadi tidak memengaruhi angka transaksi.
+
+> ⚠️ **KOREKSI 2026-09-14:** klaim awal "belum berdampak karena jumlah sekolah pilot masih kecil" **TERBUKTI SALAH**. Tabel `schools` berisi **1058 baris**, sehingga jalur daftar sekolah sudah terpotong sekarang juga — bukan nanti. Rinciannya di **bagian 29**.
+
+---
+
+## AUDIT-PEMOTONGAN-DAFTAR-SEKOLAH-2026-09-14.md
+
+> Sumber: sesi lanjutan 2026-09-14 · mode **read-only**. Ini **temuan BARU** — bukan bagian dari bug yang sudah ditutup di bagian 28, karena jalur bacanya berbeda (tabel `schools`, bukan tabel baris `bku`/`bhp`).
+
+# AUDIT PEMOTONGAN 1000 BARIS PADA DAFTAR SEKOLAH — REKAP ADMIN WILAYAH
+
+## 1. Ringkasan
+
+Kelas masalah yang sama dengan bagian 28 — server membatasi 1000 baris per permintaan — tetapi terjadi pada **jalur berbeda**: pembacaan daftar sekolah.
+
+`listSchoolsInScope()` (`lib/supabase.js:633`) memakai `limit: '2000'` tanpa paginasi. Jumlah sekolah di database terukur **1058 baris** (read-only, 2026-09-14), jadi yang terbaca hanya 1000.
+
+| Scope | Cabang kode | Hasil |
+|---|---|---|
+| SUPER_ADMIN (tanpa filter) | `:650` | 1000 dari 1058 → **58 sekolah hilang** |
+| ADMIN_KABUPATEN | `:646` (batch kecamatan; Subang 30 kecamatan masuk satu batch) | 1000 dari 1058 → **58 sekolah hilang** |
+| ADMIN_KECAMATAN | `:639` (satu kecamatan, ±35 sekolah) | aman |
+
+## 2. Bukti jejak yang sudah ada sebelumnya
+
+Catatan blueprint untuk verifikasi browser Super Admin 2026-09-03 menulis: "REKAP SEMESTER dan REKAP BELANJA masing-masing **1000 baris**". Angka 1000 tepat pada dua sheet sekaligus adalah jejak pemotongan, bukan kebetulan — seharusnya 1058. Temuan ini menjelaskan catatan lama tersebut.
+
+## 3. Dampak
+
+| Permukaan | Akibat |
+|---|---|
+| REKAP SEMESTER & REKAP BELANJA (ADMIN_KABUPATEN, SUPER_ADMIN) | 58 sekolah tidak muncul |
+| `getRegionalSummary()` → `totalSchools` dan `schoolCount` per kecamatan | hitungan sekolah kurang |
+| Daftar/pemilih sekolah pada sidebar admin kabupaten & super admin | 58 sekolah tidak bisa dipilih |
+| Unduhan admin 1 kabupaten | sekolah yang terpotong ikut hilang dari hasil unduhan |
+
+ADMIN_KECAMATAN tidak terdampak (satu kecamatan jauh di bawah 1000).
+
+## 4. Hubungan dengan bagian 28
+
+Bagian 28 ditutup untuk tabel baris `bku`/`bhp`. Temuan ini **jalur berbeda**, jadi tidak membatalkan penutupan bagian 28. Keduanya berakar sama: batas 1000 baris per permintaan tidak ditangani dengan paginasi.
+
+## 5. Perbaikan yang disarankan
+
+Pakai helper `requestAllRows()` yang sudah ada (dibuat pada bagian 28) untuk ketiga cabang `listSchoolsInScope()`; `limit: '2000'` diganti halaman 1000 + paginasi. Cakupannya satu fungsi dalam satu berkas, dan `lib/supabase.js` bukan zona beku.
+
+Yang **tidak** perlu diubah: `lib/supabase.js:641` dan `:674` (kecamatan, 30 baris) serta `:684` (kabupaten, 1 baris) — semuanya jauh di bawah batas.
+
+## 6. Status
+
+**TEMUAN BARU 2026-09-14 — perbaikan belum dikerjakan.** Bukan temuan terbuka dari bagian 28.
 
 ---
