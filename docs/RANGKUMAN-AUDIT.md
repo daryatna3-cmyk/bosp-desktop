@@ -29,13 +29,14 @@
 ## [docs/audit/AUDIT-GABUNGAN.md](audit/AUDIT-GABUNGAN.md)
 
 - **Judul:** AUDIT GABUNGAN — BOSP PDF Mapper
-- **Cakupan:** kanal audit resmi; memuat riwayat audit 2026-09-01 s/d 2026-09-10 (27 audit, ±3.755 baris).
+- **Cakupan:** kanal audit resmi; memuat riwayat audit 2026-09-01 s/d 2026-09-14 (28 audit).
 - **Isi inti:**
   - STEP 0–8 dinyatakan DONE 100% dengan user acceptance 2026-09-07; STEP 9 (security/backup/deployment) belum dimulai.
   - Saat audit terakhir, HEAD `2b185ce` sedangkan blueprint tertinggal 10 commit; ditemukan 124 file untracked.
   - Bug A (kolom kode kosong di jalur riwayat) dan Bug B (pager sekolah) masih ada; Bug C (tabel kosong pasca-refresh) hilang.
 - **Status:** temuan; sebagian temuannya sudah ditutup di dokumen lanjutan (lihat kelompok B dan E).
 - **Temuan terbuka pada dokumen (arsip/non-aktif):** Bug A & B jalur riwayat, sinkronisasi blueprint, STEP 9.
+- **Bagian 28 (audit jalur simpan BKU — pemotongan 1000 baris):** ✅ **DITUTUP 100% 2026-09-14.** Sudah diperbaiki (paginasi di `lib/supabase.js`, commit `916e54d`) dan dijaga test `scripts/test-supabase-rest-pagination.js`. Bukan temuan terbuka — jangan diangkat kembali tanpa bukti baru.
 
 ---
 

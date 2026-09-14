@@ -41,9 +41,9 @@ Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi set
 | 25 | `_sub_darktheme_findings.md` | Temuan tema gelap |
 | 26 | `bug_repro_findings.md` (root) | Reproduksi bug riwayat |
 | 27 | `bosp-verifikasi-findings.md` (root) | Verifikasi kertas kerja BOSP |
-| 28 | `AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md` | **Jalur simpan/upload BKU — pemotongan 1000 baris saat dibaca** |
+| 28 | `AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md` | **Jalur simpan/upload BKU — pemotongan 1000 baris saat dibaca** — ✅ **DITUTUP 100%** (perbaikan `916e54d`, penjaga `scripts/test-supabase-rest-pagination.js`) |
 
-**Status temuan terbaru (2026-09-14) ada di bagian 28.**
+**Status temuan terbaru (2026-09-14) ada di bagian 28 — ✅ DITUTUP 100%.**
 
 ---
 
@@ -3757,6 +3757,17 @@ Tab: tab-vtab-58403821 (http://localhost:3000/)
 ## AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md
 
 > Sumber: sesi audit 2026-09-14 · mode **read-only** — tidak ada perubahan source, database, data, atau deployment.
+
+> ## ✅ DITUTUP 100% — 2026-09-14
+>
+> **Bug "pemotongan 1000 baris pada pembacaan dataset" dan seluruh scope perbaikannya DITUTUP 100% pada 2026-09-14.** Jangan diangkat kembali sebagai temuan terbuka.
+>
+> - **Perbaikan:** paginasi di `lib/supabase.js` (`readRowPages` + `requestAllRows`) untuk tiga jalur baca baris — commit `916e54d`.
+> - **Bukti penutup:** BKU SD NEGERI MITRABAKTI berubah 1000 → **1004 baris** di ketiga jalur; baris terakhir `sourceRow 1004` / tanggal `2026-06-30` / uraian "Pajak Bunga". Suite regresi **61/61 PASS**. `frozen-zone --check`: 12 region utuh; `--role-audit`: LULUS. Verifikasi independen: 8 dari 9 klaim PASS — satu kekeliruan pada ringkasan brief verifikator sudah dikoreksi dan test-nya diperkuat (commit `fa46e31`).
+> - **Penjaga tetap:** `scripts/test-supabase-rest-pagination.js` — menguji 1004 / 1500 / 5000 baris, batas server lebih kecil dari ukuran halaman, jumlah kelipatan pas, dataset kosong, dan dataset yang berubah di tengah pembacaan.
+> - **Alat pembuktian pra-perbaikan:** dijalankan dari folder sementara dan **tidak disimpan** di project. Diperiksa 2026-09-14: tidak ada harness pra-perbaikan yang tertinggal. Bukti bahwa pola lama memang gagal sudah melekat pada test penjaga.
+> - **Ketentuan membuka kembali:** hanya bila ada **bukti baru** (mis. baris dataset masih tidak lengkap pada jalur yang sudah dipaginasi), dan wajib dicatat sebagai **temuan baru** pada bagian baru dokumen ini — bukan dengan mengulang diagnosis lama.
+> - **Di luar scope ini:** pembacaan metadata/referensi yang belum dipaginasi tetap terdaftar di bagian 12 sebagai catatan, bukan temuan terbuka.
 
 # AUDIT JALUR SIMPAN/UPLOAD BKU — data "kembali ke yang lama" (SD NEGERI MITRABAKTI)
 
