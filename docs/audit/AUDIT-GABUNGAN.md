@@ -41,8 +41,9 @@ Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi set
 | 25 | `_sub_darktheme_findings.md` | Temuan tema gelap |
 | 26 | `bug_repro_findings.md` (root) | Reproduksi bug riwayat |
 | 27 | `bosp-verifikasi-findings.md` (root) | Verifikasi kertas kerja BOSP |
+| 28 | `AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md` | **Jalur simpan/upload BKU — pemotongan 1000 baris saat dibaca** |
 
-**Status temuan terbaru (2026-09-10) ada di bagian 14.**
+**Status temuan terbaru (2026-09-14) ada di bagian 28.**
 
 ---
 
@@ -3750,5 +3751,105 @@ Tab: tab-vtab-58403821 (http://localhost:3000/)
   - **Tidak ada progress bar dengan persentase** pada semua download (cepat maupun lambat); hanya status teks "Menyiapkan file..." → "Download selesai.". Tidak ditemukan elemen [role=progressbar]/indikator % di DOM.
   - Console error: tidak ada. Semua request sebelumnya berstatus 200.
 - Catatan read-only: tidak ada data diubah; hanya menjalankan aksi export/download sesuai skenario verifikasi.
+
+---
+
+## AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md
+
+> Sumber: sesi audit 2026-09-14 · mode **read-only** — tidak ada perubahan source, database, data, atau deployment.
+
+# AUDIT JALUR SIMPAN/UPLOAD BKU — data "kembali ke yang lama" (SD NEGERI MITRABAKTI)
+
+## 1. Laporan pemilik (apa adanya)
+
+- Pada akun **SD NEGERI MITRABAKTI (NPSN 20233023)**, riwayat lama sudah berulang kali dihapus lalu Sinkron ulang.
+- Yang tersimpan/ditampilkan tetap **1000 baris**, padahal data baru **1004 baris**.
+- Setelah Sinkron, tampilan **kembali ke data lama**; setelah **refresh** pun kembali ke data lama.
+
+## 2. Kesimpulan
+
+**Data 1004 baris itu SUDAH tersimpan dengan benar di Supabase. Yang bermasalah adalah cara aplikasi MEMBACANYA: server API membatasi 1000 baris per permintaan dan kode aplikasi tidak pernah memaginasi, sehingga baris terakhir dipotong diam-diam di setiap pembacaan.**
+
+Karena yang dipotong selalu baris **paling akhir** (source_row 1001–1004, tanggal 24–30 Juni 2026), gejalanya mirip sekali dengan "data lama kembali": 1000 baris pertama identik dengan kondisi sebelumnya, dan 4 baris baru tidak pernah muncul.
+
+Bukan cache, bukan gagal tulis, bukan sisa data lama.
+
+## 3. Bukti A — isi database MITRABAKTI (read-only)
+
+| Jenis | status | baris di DB | uploaded_at | berkas tercatat |
+|---|---|---|---|---|
+| BKU | SYNCED | **1004** | 2026-09-14T14:55:54Z | SDN MITRABAKTI BHP.pdf |
+| BHP | SYNCED | 535 | 2026-09-14T14:55:55Z | SDN MITRABAKTI BHP.pdf |
+
+- Periode seluruhnya `8bdef28b-…` (2026 S1, OPEN); periode aktif KECAMATAN **dan** KABUPATEN menunjuk periode yang sama.
+- **Tidak ada duplikat** dataset per (sekolah, periode, jenis) → dugaan "dua dataset bersaing" gugur.
+
+## 4. Bukti B — uji batas pembacaan REST (read-only)
+
+Query langsung ke tabel `bku` untuk dataset BKU MITRABAKTI:
+
+| Uji | Permintaan | Baris diterima | content-range |
+|---|---|---|---|
+| A | `limit=10000` tanpa header Range (persis cara kode aplikasi) | **1000** | `0-999/*` |
+| B | sama + `Prefer: count=exact` | **1000** | `0-999/1004` |
+| C | header `Range: 1000-1999` | **4** | `1000-1003/*` |
+
+Uji C mengembalikan baris **source_row 1001…1004, tanggal 2026-06-24 s/d 2026-06-30** — tepat empat baris yang hilang dari tampilan.
+
+Jadi: total di database 1004, sementara maksimum yang bisa lewat REST **1000 per permintaan**. Batas ini berasal dari pengaturan server API (Supabase/PostgREST `max rows`, bawaan 1000), bukan dari kode aplikasi — dan kode aplikasi memang meminta `limit=10000`, yang dipotong di sisi server tanpa peringatan.
+
+## 5. Bukti C — jalur kode yang terdampak
+
+`request()` di `lib/supabase.js:730-745` tidak pernah mengirim header `Range`. Satu-satunya tempat di seluruh project yang memaginasi adalah `getPilotSummary()` (`lib/supabase.js:484-496`, `limit:1000` + `offset`).
+
+| Lokasi | Fungsi / route | Dampak |
+|---|---|---|
+| `lib/supabase.js:151` | `getTransactionDataset(includeRows)` | payload BKU/BHP akun sekolah → **editor, viewer, engine (PAJAK/RO/REKAP/SALDO/BA REKON/SPTJM), dan seluruh unduhan sekolah** |
+| `lib/supabase.js:307` | `listDatasetHistory(includeRows)` | memilih satu entri folder Riwayat → barisnya ikut dipotong |
+| `lib/supabase.js:408` | `listRegionalTransactionPayloads` | tab regional admin + unduhan admin per sekolah |
+| `server.js:1467` | `GET /api/school/editor-dataset` | pemulihan editor sekolah setelah restart/refresh |
+| `server.js:1177` | `loadSchoolDbPayload` | sumber payload DB-first sekolah |
+| `server.js:1235-1242` | `resolveSchoolExportPayload` | unduhan Excel/PDF akun sekolah |
+| `server.js:2876-2883` | `/api/sheet/:name` (akun sekolah) | DB-first: pakai payload runtime bila ada, DB kalau tidak |
+
+## 6. Kenapa gejalanya persis "kembali ke data lama"
+
+1. Selesai upload, editor menampilkan **hasil parse di sisi klien** (1004 baris) → angka terlihat benar.
+2. Setelah Sinkron / refresh / restart, tampilan dibaca ulang **dari database** (`/api/school/editor-dataset`, atau jalur DB-first di `/api/sheet/:name`) → kena batas 1000 → **tampil 1000 baris**.
+3. Karena 1000 baris pertama identik dengan data sebelumnya, ini terlihat seperti "balik ke data lama".
+
+Catatan: payload runtime di memori server (`PAYLOAD_TTL_MS = 24 jam`, `server.js:105`) bisa menutupi gejala ini untuk sementara. Begitu server di-restart atau entri kedaluwarsa, jalur database yang terpotong itulah yang dipakai.
+
+## 7. Yang sudah dipastikan BUKAN penyebab
+
+- **Bukan gagal tulis.** Baris 1001–1004 ada di database (dibuktikan lewat header `Range`).
+- **Bukan duplikat/tabrakan dataset.** Tidak ada duplikat (sekolah, periode, jenis).
+- **Bukan sisa data lama.** Riwayat lama memang terhapus; dataset aktif hanya satu per jenis.
+- **Bukan cache regional.** TTL-nya 5 menit dengan invalidasi, sementara pembacaan langsung ke REST menunjukkan pemotongan yang sama tanpa cache.
+- **Bukan `normalizeRows`.** Pemetaannya satu-ke-satu dan tidak membuang baris (`lib/transaction-dataset-contract.js:113-151`).
+
+## 8. Temuan sampingan (bukan penyebab, tapi tercatat)
+
+- `source_filename` dataset **BKU** tercatat `SDN MITRABAKTI BHP.pdf`. Sebabnya: satu daftar berkas (`files.join(', ')`) dipakai untuk kedua jenis pada `server.js:259-266`, sedangkan ketika mengunggah berkas kedua `state.files.bku` dikosongkan (`public/app.js:1962-1965`) sehingga hanya nama berkas BHP yang ikut terkirim. Perilaku ini sudah dikenal dan **sengaja tidak dikerjakan** (scope G.5, dibuang 2026-09-12). Baris data tidak terpengaruh.
+- Implikasi dari baris kode yang sama: unggah yang tidak menghasilkan baris BKU **tidak mengosongkan `state.bku` lama**, sehingga Sinkron berpotensi menyimpan baris BKU lama. Belum terbukti terjadi pada kasus ini; perlu pengukuran bila hendak dibuka.
+
+## 9. Luas dampak (diukur 2026-09-14)
+
+Dari **68 dataset** seluruh sekolah/periode: **1 dataset terdampak** — BKU SD NEGERI MITRABAKTI (1004 baris) — dan **4 baris** tidak pernah muncul di tampilan maupun unduhan. Sekolah lain belum melewati 1000 baris sehingga belum terlihat, tetapi bug ini akan muncul di sekolah mana pun yang baris BKU/BHP-nya melewati 1000.
+
+## 10. Opsi perbaikan (BELUM dikerjakan — menunggu keputusan pemilik)
+
+| Opsi | Isi | Catatan |
+|---|---|---|
+| A | **Paginasi di `request()`** — ambil berulang memakai header `Range` sampai habis, khusus tabel baris (`bku`, `bhp`) | Hanya menyentuh lapisan baca. Tidak mengubah skema, payload, maupun format hasil unduhan selain mengembalikan baris yang seharusnya ada. Pola paginasi sudah ada di `getPilotSummary()` |
+| B | **Naikkan batas baris API** pada pengaturan Supabase | Tanpa ubah kode, tapi bergantung konfigurasi project (di luar repo) dan batasnya tetap ada |
+| C | A + B | Paling aman: batas dinaikkan untuk ruang gerak, paginasi tetap ada sebagai jaring pengaman |
+
+Catatan zona beku: `lib/supabase.js` **tidak** termasuk zona beku (19 berkas + 12 region yang dibekukan tidak mencakupnya), jadi opsi A tidak menyentuh zona beku selama hanya berkas itu yang diubah.
+
+## 11. Yang belum bisa dipastikan
+
+- Jalur UI persis yang menampilkan "1000" pada sesi pemilik (label jumlah baris di editor, atau tabel hasil baca server) **belum direproduksi di browser**; audit ini dilakukan pada lapisan data dan kode. Perlu satu sesi login akun sekolah untuk menutup bagian ini.
+- Tidak ada perubahan data/source selama audit (read-only).
 
 ---
