@@ -145,6 +145,18 @@ Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya
 | E.4 | Nama tampilan ARKAS → RKAS | Tanpa menyentuh zona beku |
 | E.5 | Bukti uji & batasan | Apa yang sudah dan belum diuji |
 
+**Bagian F–L — scope & keputusan lanjutan (ditambahkan setelah daftar isi ini dibuat)**
+
+| Bagian | Judul | Isi pokok |
+|---|---|---|
+| F | Perbaikan dari Audit Status 2026-09-11 | F.1 daftar scope · F.2 status pengerjaan · F.3 yang sengaja tidak dikerjakan · F.4 pagar yang berlaku · F.5 kriteria penerimaan |
+| G | LANGGANAN PRO (scope baru, 2026-09-12) | G.1 konsep yang ditetapkan pemilik · G.2 selisih dengan kode (G.2.1–G.2.4) · G.3 yang belum diputuskan pemilik |
+| H | Status "perbaikan" saat sekolah sinkron ulang (scope baru, 2026-09-12) | H.1 permintaan pemilik · H.2 keadaan sekarang · H.3 dua bentuk pilihan · H.4 catatan · H.5 kriteria penerimaan |
+| I | Cacat ditemukan saat pengujian 2026-09-12 | I.1 validasi ARKAS gagal (REST 400) · I.2 `DATASET_IMMUTABLE` dilaporkan 500 · I.3 warning `TT: undefined function` |
+| J | RKAS berhenti di kecamatan (keputusan & alur, 2026-09-12) | J.1 keputusan · J.2 yang diubah · J.3 yang belum tercapai · J.4 data lama · J.5 akibat ke scope berkas PDF · J.6 kriteria · J.7 keputusan tambahan |
+| K | Keputusan pemilik 2026-09-12 (lanjutan) | K.1 izin zona beku (batching pungsi penerusan) · K.2 data lama DITUTUP · K.3 bentuk status "perbaikan" · K.4 pembacaan ARKAS Super Admin · K.5 kuota akun FREE · K.6 penyimpanan berkas PDF (dibatalkan) · K.7 bug unduh RKAS kosong · K.8 Bug C-b DITUTUP · K.9 status kuota & PRO · K.10 Review Data & Profil Sekolah · K.11 tombol toolbar & card unggah per peran |
+| L | **Usulan penataan struktur project — DITUNDA sampai STEP 9 selesai** | L.1 latar · L.2 usulan urut prioritas · L.3 pagar · L.4 keputusan yang menyertai |
+
 **Status pengerjaan per item: lihat blueprint.**
 
 ---
@@ -4369,3 +4381,50 @@ nilai aslinya (`'grid'`), dan dikunci di uji kontrak: `'flex'` dilarang.
 uji kontrak : 58 lulus / 58 total
 zona beku   : UTUH — 5 region terkunci pada koordinat yang benar
 ```
+
+---
+
+# Bagian L — Usulan Penataan Struktur Project (DITUNDA, 2026-09-14)
+
+> **STATUS: DITUNDA.** Belum dikerjakan, dan **tidak boleh dikerjakan sebelum STEP 9 selesai**. Ini bukan pekerjaan aktif — ini catatan usulan supaya tidak hilang, untuk didiskusikan kembali setelah STEP 9 beres.
+
+## L.1 Latar
+
+Hasil penelusuran struktur internal (2026-09-14):
+
+**Yang sudah rapi:**
+- `lib/` = 15 modul, satu berkas satu peran (`parser` 666 baris · `engine` 586 · `xlsx-ops` 917 · `supabase` 971 · `exporter` 320 · `admin-exporter` 177 · `template-registry` 339 · `bank-statement` 278 · `regional-cache` 109 · `transaction-rows` 103 · plus 5 berkas kontrak 44–153 baris).
+- Akar repo bersih: 14 berkas (hanya 2 dokumen: `BOSP-PROJECT-CANONICAL-PLAN.md` dan `README.md`).
+- Satu sumber kebenaran dokumen + kanal wajib (audit → `docs/audit/AUDIT-GABUNGAN.md`, scope → dokumen ini).
+
+**Yang masih menumpuk:**
+- Inti aplikasi monolitik: `server.js` **3.668 baris** · `public/app.js` **4.809 baris** · `public/style.css` **5.485 baris** · `public/index.html` 769 baris.
+- UI tidak dipecah per tab — semua di satu `app.js`.
+- `scripts/` rata: **87 berkas** di satu folder (61 `test-*` · 10 `verify-*` · 13 lain `.js` · 3 `.py`).
+- Bukti: **206 berkas untracked**, 201 di antaranya di `docs/tests/evidence/`.
+
+**Penyebab:** tidak ada kerangka kerja yang memaksa pemisahan folder (beda dengan stack berbasis framework), `lib/` tumbuh dari kebutuhan bukan desain awal, dan zona beku membuat pembongkaran inti berisiko tinggi sehingga lebih aman menambah berkas di pinggir.
+
+## L.2 Usulan, urut prioritas
+
+| Prioritas | Usulan | Kenapa aman | Alasan ditunda |
+|---|---|---|---|
+| 1 | **Pecah UI jadi komponen** — satu folder per tab (BKU, BHP, PAJAK, RO, REKAP SEMESTER, REKAP BELANJA, BA REKON, SPTJM, RKAS, PENGATURAN) | bisa dicicil per tab; tidak perlu menyentuh `server.js` | menyentuh `public/app.js` + `public/index.html` yang memuat region zona beku |
+| 2 | **Pecah mapping per jenis data** (`bku-mapping`, `bhp-mapping`, `pajak-mapping`) | `lib/engine.js` **bukan** berkas zona beku | mengubah berkas yang dipakai engine → wajib lulus seluruh test dulu |
+| 3 | **Konvensi nama berkas menerangkan peran** (mis. `pdf-validation-gate.js`) | murni penamaan, tanpa perubahan perilaku | lebih baik dikerjakan sekalian dengan nomor 1–2 supaya tidak dua kali sentuh |
+| 4 | **Kelompokkan `scripts/` jadi subfolder** (`tests/`, `verify/`, `ops/`, `fixtures/`) | tidak mengubah isi, hanya lokasi | 61 test + 10 verify dirujuk banyak dokumen → referensinya harus diperbarui serentak |
+| 5 | **Aturan retensi bukti** di `docs/tests/evidence/` | risiko rendah; berkas yang dirujuk dokumen tetap disimpan | butuh keputusan pemilik: mana bukti yang masih jadi rujukan resmi |
+
+## L.3 Pagar bila nanti dikerjakan
+
+1. Tidak dikerjakan sebelum **STEP 9** selesai.
+2. Setiap langkah wajib lulus: seluruh `scripts/test-*.js`, `frozen-zone.js --check`, dan `--role-audit`.
+3. Usulan 1 dan 2 menyentuh berkas yang memuat region zona beku → wajib izin pemilik, dan baseline zona beku direkam ulang bila memang perlu.
+4. Dikerjakan bertahap satu langkah kecil per commit — tidak menumpuk.
+5. **Tanpa perubahan perilaku.** Setelah tiap langkah, isi unduhan dan hasil engine harus tetap sama, dibuktikan test regresi.
+
+## L.4 Keputusan yang menyertai (2026-09-14)
+
+- **Rencana menghidupkan project lama untuk sekolah SMPN — DIBATALKAN.** Fokus hanya di project ini.
+- Alasan: dua codebase berarti dua kali perawatan untuk mesin yang sama, sementara project lama **tidak punya folder test sama sekali** (18 skrip uji tersebar di akar), sehingga tidak ada jaring pengaman untuk mengetahui modul mana yang masih jalan — itu akar masalah "restore mundur jauh ke belakang" yang pernah terjadi di sana.
+- Kebutuhan SMPN ditangani **di project ini**: model peran sudah menerima `smp negeri` untuk **ADMIN_KABUPATEN** dan **SUPER_ADMIN** (yang disaring hanya di level kecamatan, SD saja), dan master sekolah sudah memuat **76 SMP Negeri**. Yang perlu disiapkan untuk SMPN hanya **template khusus + aturan sinkronnya** — bukan mesin baru.

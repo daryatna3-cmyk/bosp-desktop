@@ -11,7 +11,7 @@
 
 | Dokumen | Fungsi | Status dominan |
 |---|---|---|
-| [SCOPE-GABUNGAN-BOSP.md](SCOPE-GABUNGAN-BOSP.md) | Kanal scope resmi (A–K) | campuran |
+| [SCOPE-GABUNGAN-BOSP.md](SCOPE-GABUNGAN-BOSP.md) | Kanal scope resmi (A–L) | campuran |
 | [STATUS-PEKERJAAN-BOSP.md](STATUS-PEKERJAAN-BOSP.md) | Audit status pekerjaan | 14 kontradiksi sudah ditutup |
 | [VALIDASI-SCOPE-LAMA.md](VALIDASI-SCOPE-LAMA.md) | Validasi 26 butir scope lama | mayoritas beres |
 | [SCOPE-PERBAIKAN-UI-2026-09-13.md](SCOPE-PERBAIKAN-UI-2026-09-13.md) | Scope UI terperinci (UI-01…UI-18) | campuran |
@@ -29,7 +29,7 @@
 ## [docs/SCOPE-GABUNGAN-BOSP.md](SCOPE-GABUNGAN-BOSP.md)
 
 - **Judul:** SCOPE GABUNGAN — BOSP PDF Mapper
-- **Isi:** Bagian A konsep/arsitektur, B perbaikan-performa-pager, C perbaikan & fitur 2026-09-11, D unggah rekening koran, E akun sekolah, F perbaikan audit, G langganan PRO, H status sinkron ulang, I cacat pengujian, J alur RKAS, K keputusan lanjutan.
+- **Isi:** Bagian A konsep/arsitektur, B perbaikan-performa-pager, C perbaikan & fitur 2026-09-11, D unggah rekening koran, E akun sekolah, F perbaikan audit, G langganan PRO, H status sinkron ulang, I cacat pengujian, J alur RKAS, K keputusan lanjutan, L usulan penataan struktur **(ditunda sampai STEP 9 selesai)**.
 - **Tally historis yang tertulis di dokumen:** 38 selesai/terpasang, 6 dibatalkan/tidak dikerjakan, 3 ditahan, 10 masih terbuka pada ringkasan lama. Angka ini dipertahankan sebagai jejak dokumen, bukan dashboard aktif.
 - **Status aktif project:** STEP 0–8 sudah DONE 100%; hanya STEP 9 yang tersisa. Item tambahan di bawah adalah arsip/nonaktif sampai pemilik membuka scope baru.
 - **Kutipan aturan penting:**
@@ -164,6 +164,14 @@ Item di bawah ini berasal dari backlog/scope tambahan historis. Tidak dihitung s
 8. Bersih-bersih `docs/tests/tools/`.
 9. Transisi viewport modul yang belum diukur.
 10. NEXT-01…NEXT-06 / TAHAP 1–6 UI responsif.
+
+## F.2b DITUNDA — dikerjakan setelah STEP 9 selesai
+
+1. **Usulan penataan struktur project** — `docs/SCOPE-GABUNGAN-BOSP.md` **Bagian L** (2026-09-14), belum dikerjakan dan tidak boleh dikerjakan sebelum STEP 9. Urut prioritas: (1) pecah UI jadi komponen per tab · (2) pecah mapping per jenis data (`bku-mapping`, `bhp-mapping`, `pajak-mapping`) · (3) konvensi nama berkas menerangkan peran · (4) kelompokkan `scripts/` jadi subfolder · (5) aturan retensi bukti di `docs/tests/evidence/`. Pagar: satu langkah satu commit, seluruh test + `frozen-zone --check` + `--role-audit` wajib lulus, tanpa perubahan perilaku.
+
+## F.2c KEPUTUSAN DITUTUP — jangan diungkit lagi
+
+1. **Menghidupkan project lama untuk sekolah SMPN — DIBATALKAN (2026-09-14).** Fokus hanya di project ini. Kebutuhan SMPN ditangani di sini: model peran sudah menerima `smp negeri` untuk ADMIN_KABUPATEN dan SUPER_ADMIN, dan master sekolah sudah memuat 76 SMP Negeri — yang perlu disiapkan hanya template khusus + aturan sinkronnya, bukan mesin baru.
 
 ## F.3 Butuh keputusan pemilik dulu
 
