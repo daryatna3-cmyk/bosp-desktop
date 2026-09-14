@@ -4384,7 +4384,7 @@ zona beku   : UTUH — 5 region terkunci pada koordinat yang benar
 
 ---
 
-# Bagian L — Usulan Penataan Struktur Project (DITUNDA, 2026-09-14)
+# Bagian L — Usulan Penataan Struktur Project (DITUNDA, 2026-09-15)
 
 > **STATUS: DITUNDA.** Belum dikerjakan, dan **tidak boleh dikerjakan sebelum STEP 9 selesai**. Ini bukan pekerjaan aktif — ini catatan usulan supaya tidak hilang, untuk didiskusikan kembali setelah STEP 9 beres.
 
@@ -4423,7 +4423,7 @@ Hasil penelusuran struktur internal (2026-09-14):
 4. Dikerjakan bertahap satu langkah kecil per commit — tidak menumpuk.
 5. **Tanpa perubahan perilaku.** Setelah tiap langkah, isi unduhan dan hasil engine harus tetap sama, dibuktikan test regresi.
 
-## L.4 Keputusan yang menyertai (2026-09-14)
+## L.4 Keputusan yang menyertai (2026-09-15)
 
 - **Rencana menghidupkan project lama untuk sekolah SMPN — DIBATALKAN.** Fokus hanya di project ini.
 - Alasan: dua codebase berarti dua kali perawatan untuk mesin yang sama, sementara project lama **tidak punya folder test sama sekali** (18 skrip uji tersebar di akar), sehingga tidak ada jaring pengaman untuk mengetahui modul mana yang masih jalan — itu akar masalah "restore mundur jauh ke belakang" yang pernah terjadi di sana.

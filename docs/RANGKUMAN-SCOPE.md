@@ -167,11 +167,11 @@ Item di bawah ini berasal dari backlog/scope tambahan historis. Tidak dihitung s
 
 ## F.2b DITUNDA — dikerjakan setelah STEP 9 selesai
 
-1. **Usulan penataan struktur project** — `docs/SCOPE-GABUNGAN-BOSP.md` **Bagian L** (2026-09-14), belum dikerjakan dan tidak boleh dikerjakan sebelum STEP 9. Urut prioritas: (1) pecah UI jadi komponen per tab · (2) pecah mapping per jenis data (`bku-mapping`, `bhp-mapping`, `pajak-mapping`) · (3) konvensi nama berkas menerangkan peran · (4) kelompokkan `scripts/` jadi subfolder · (5) aturan retensi bukti di `docs/tests/evidence/`. Pagar: satu langkah satu commit, seluruh test + `frozen-zone --check` + `--role-audit` wajib lulus, tanpa perubahan perilaku.
+1. **Usulan penataan struktur project** — `docs/SCOPE-GABUNGAN-BOSP.md` **Bagian L** (2026-09-15), belum dikerjakan dan tidak boleh dikerjakan sebelum STEP 9. Urut prioritas: (1) pecah UI jadi komponen per tab · (2) pecah mapping per jenis data (`bku-mapping`, `bhp-mapping`, `pajak-mapping`) · (3) konvensi nama berkas menerangkan peran · (4) kelompokkan `scripts/` jadi subfolder · (5) aturan retensi bukti di `docs/tests/evidence/`. Pagar: satu langkah satu commit, seluruh test + `frozen-zone --check` + `--role-audit` wajib lulus, tanpa perubahan perilaku.
 
 ## F.2c KEPUTUSAN DITUTUP — jangan diungkit lagi
 
-1. **Menghidupkan project lama untuk sekolah SMPN — DIBATALKAN (2026-09-14).** Fokus hanya di project ini. Kebutuhan SMPN ditangani di sini: model peran sudah menerima `smp negeri` untuk ADMIN_KABUPATEN dan SUPER_ADMIN, dan master sekolah sudah memuat 76 SMP Negeri — yang perlu disiapkan hanya template khusus + aturan sinkronnya, bukan mesin baru.
+1. **Menghidupkan project lama untuk sekolah SMPN — DIBATALKAN (2026-09-15).** Fokus hanya di project ini. Kebutuhan SMPN ditangani di sini: model peran sudah menerima `smp negeri` untuk ADMIN_KABUPATEN dan SUPER_ADMIN, dan master sekolah sudah memuat 76 SMP Negeri — yang perlu disiapkan hanya template khusus + aturan sinkronnya, bukan mesin baru.
 
 ## F.3 Butuh keputusan pemilik dulu
 
