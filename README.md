@@ -31,7 +31,17 @@ Yang belum final untuk production:
 - Backup otomatis dan restore test.
 - Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
 
-### Update terakhir (2026-09-10)
+### Update terakhir (2026-09-14)
+
+- **Jalur unduhan Admin Kecamatan: selesai dan ditutup.** Urutan blok sekolah pada hasil unduhan kini alfabetis mengikuti urutan master yang sama dengan UI, dan template Admin Lengkap terbaru benar-benar terbawa. Commit `f30a2c1` (hanya `server.js` + template + satu guard test). Hasil unduhan akhir diverifikasi pemilik: 11 sheet, BKU sampai baris 31413, PAJAK 5646, RO 16133, BHP 26631. **Scope ini tidak akan diungkit lagi.**
+- **Audit transisi viewport 4 role: selesai (read-only).** Keempat role (Sekolah, Admin Kecamatan Purwadadi, Admin Kabupaten Subang, Super Admin) diukur pada urutan turun 1920→375 lalu naik 480→1920. Hasilnya: tidak ada histeresis, kondisi 1920 akhir identik dengan awal, tidak ada overflow horizontal halaman, dan jumlah kolom tidak pernah berubah. BKU memakai `table-layout: fixed` dengan inline `1582px` di keempat role. Laporan: `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md`.
+- **Perbaikan UI NEXT-01…NEXT-06: ada di kode, belum divalidasi pemilik.** Commit `da5cb04` menyentuh `public/app.js` saja; `public/index.html`, `public/style.css`, dan `public/account-settings.css` tidak disentuh. Pemilik baru memeriksa NEXT-02 dan NEXT-03. Tahap validasi berikutnya ada di `docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md`.
+- **Tiga dokumen pintu masuk dibuat:** `docs/RANGKUMAN-AUDIT.md`, `docs/RANGKUMAN-SCOPE.md`, `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`.
+- **Catatan tahan-uji:** temuan BKU 12→10 kolom (dari `docs/AUDIT-TRANSISI-TABEL-2026-09-14.md`) **belum direproduksi** pada audit 4 role 2026-09-14. Jangan dikutip sebagai kondisi sekarang tanpa pengukuran baru.
+
+Status resmi, roadmap, dan next action tetap di `BOSP-PROJECT-CANONICAL-PLAN.md` (§4 dan §7 "JEJAK 2026-09-14").
+
+### Update sebelumnya (2026-09-10)
 
 - **Bug kolom kode jalur riwayat: diperbaiki & terverifikasi browser.** Sebelumnya kolom `KODE KEGIATAN`, `KODE REKENING`, `NOMOR BUKTI`, `ID BARANG`, `HARGA SATUAN`, dan `KdJns` tampil kosong pada jalur riwayat walau API-nya terisi. Kini nilainya identik dengan jalur live (BHP 243/243; BKU 303/306/304 dari 383). Perbaikannya murni di server melalui normalizer tunggal `lib/transaction-rows.js` — **`public/app.js` tidak diubah sama sekali.**
 - **Pager sekolah (Bug B) belum diperbaiki.** Tombol perpindahan sekolah kolaps jadi 1 dan kolom pencarian terisi otomatis, sehingga berpindah sekolah terasa harus mengetik manual. Termasuk kategori **R2 (UI)** → hanya role admin, menunggu keputusan desain.
@@ -41,14 +51,19 @@ Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana k
 
 ## Dokumen project
 
-Hanya ada **empat** tempat dokumen yang perlu dibuka. Jangan membuat dokumen audit atau scope baru yang terpisah.
+Hanya ada **tujuh** tempat dokumen yang perlu dibuka. Jangan membuat dokumen audit atau scope baru yang terpisah.
 
 | Dokumen | Isi |
 |---|---|
 | `BOSP-PROJECT-CANONICAL-PLAN.md` | **Single source of truth.** Roadmap, status per tahap, current phase, lock history, evidence register, aturan dokumentasi, changelog. |
 | `docs/SCOPE-GABUNGAN-BOSP.md` | Seluruh dokumen scope jadi satu: konsep & arsitektur + perbaikan/performa/pager. |
 | `docs/audit/AUDIT-GABUNGAN.md` | Seluruh riwayat audit jadi satu (kronologis, isi apa adanya). |
+| `docs/RANGKUMAN-AUDIT.md` | **Pintu masuk** ke seluruh dokumen audit: ringkasan per dokumen + tautan ke dokumen aslinya. |
+| `docs/RANGKUMAN-SCOPE.md` | **Pintu masuk** ke seluruh dokumen scope + daftar tertutup / terbuka / butuh keputusan. |
+| `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | **Pintu masuk** ke seluruh dokumen rencana + tampilan gabungan urutan tahap. |
 | `docs/README.md` | Peta isi folder `docs/`. |
+
+Tiga dokumen `RANGKUMAN-*` adalah **indeks + ringkasan**, bukan kanal baru: audit baru tetap masuk `docs/audit/AUDIT-GABUNGAN.md` dan scope baru tetap masuk `docs/SCOPE-GABUNGAN-BOSP.md`.
 
 ### Aturan dokumentasi yang mengikat
 
@@ -239,13 +254,20 @@ node --check lib/supabase.js
 node --check lib/transaction-rows.js
 ```
 
-Seluruh suite (36 script di `scripts/test-*.js`) — status per 2026-09-10: **35 PASS, 1 FAIL**.
+Jumlah skrip test per 2026-09-14: **60** di `scripts/test-*.js`. Status kelulusan suite penuh dicatat di `BOSP-PROJECT-CANONICAL-PLAN.md` §8 — README ini tidak menyimpan angka suite agar tidak basi.
 
 ```powershell
 Get-ChildItem scripts -Filter "test-*.js" | ForEach-Object { node $_.FullName }
 ```
 
-Satu yang gagal, `test-stage1-ro-aggregate-contract`, sudah gagal **sebelum** pekerjaan 2026-09-10 dan dicatat sebagai backlog: test itu menuntut perilaku lama (RO wajib pilih sekolah) yang sudah tidak berlaku. Lihat blueprint §8.
+Dua guard yang ditambahkan pada 2026-09-14 dan sudah PASS:
+
+```powershell
+node scripts/test-admin-export-order-contract.js   # urutan alfabetis hasil unduhan admin
+node scripts/test-next-ui-admin-contract.js        # NEXT-01..NEXT-06 admin UI
+```
+
+Catatan riwayat: `test-stage1-ro-aggregate-contract` pernah dicatat gagal sebagai backlog, tetapi **sudah LULUS** sejak 2026-09-12 (exit code 0). Catatan itu ditutup dan tidak lagi dihitung sebagai pekerjaan tertinggal.
 
 ### Penjaga zona beku & batas role
 

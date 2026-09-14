@@ -16,13 +16,17 @@
 | Document type | Official architecture, progress, and handover blueprint |
 | Workspace | `D:\tes` |
 | Branch | `master` |
-| Latest committed HEAD | `612350b` — commit KONTEN terakhir. Commit dokumentasi/hash sesudahnya hanya mengubah berkas `.md` dan tidak mengubah kode, jadi baris ini boleh tertinggal satu-dua commit tanpa dianggap tidak sinkron. |
+| Latest committed HEAD | `da5cb04` — per 2026-09-14. Commit KONTEN terakhir sebelum ini adalah `612350b`. Dua commit scope terbaru: `f30a2c1` (jalur unduhan alfabetis + template Admin Lengkap) dan `da5cb04` (boot admin + helper responsif). Commit dokumentasi/hash sesudahnya hanya mengubah berkas `.md` dan tidak mengubah kode, jadi baris ini boleh tertinggal satu-dua commit tanpa dianggap tidak sinkron. |
+| Commit sesi 2026-09-14 | `f30a2c1` (jalur unduhan: urutan alfabetis + template Admin Lengkap + guard `scripts/test-admin-export-order-contract.js`) · `da5cb04` (NEXT-01…06: boot admin, label sidebar, label RESET EMAIL/PENGATURAN, toolbar kecil, judul/fallback/reload, cache endpoint sekolah + guard `scripts/test-next-ui-admin-contract.js`) |
 | Commit sesi 2026-09-10 | `ecf5888` (normalizer Bug A) · `5f13420` (perbaikan test path) · `8d75851` (template admin tertunda) · `7e7e99f` (alat penjaga) · `d2f582a` (bukti browser) · `6b3902b` (konsolidasi dokumen + pembersihan) · `36a3801` (hash sesi + retry guard) · `361a090` (performa Tahap A/B/C.2) · `a092ec8` (status performa + bukti) · `700e0dc` (aturan izin + koreksi C.1) · `01a04ef` (judul tabel + filter kosong) · `2b79946` (status Bug B) · `e20edb9` (pager sederhana + Fase 3/4) · `cb8f1ec` (pager semua tab + anti-flash + TTL) · `b9ae8e3` (bersih file sementara) · `cf35a3f` (progres 1% + cabang mati) · `12d860d` (tabel status scope) · `26e97a8` (hapus tombol PDF + keputusan scope) · `ef5b209` (hash) · `e566511` (kunci aturan RO, suite 37/37) · `6f4ea56` (template PAJAK user) · `c22a6f1` (buang skrip sementara) · `a487157` (hash) · `eee81a7` (unduhan Excel PAJAK — arah salah, dikoreksi) · `c6a0ffa` (buang skrip) · `2c49cf8` (unduhan Excel jadi BKU+PAJAK+BHP) · `fe2fd3c` (diagnosa “PAJAK ga kebawa”: kode benar, server perlu restart) |
 | Previous milestone | `f356b29 Add scoped admin download modes` |
-| Last update | 2026-09-11 |
+| Last update | 2026-09-14 |
 | Single source of truth | `BOSP-PROJECT-CANONICAL-PLAN.md` |
 | Dokumen audit (gabungan) | `docs/audit/AUDIT-GABUNGAN.md` |
 | Dokumen scope (gabungan) | `docs/SCOPE-GABUNGAN-BOSP.md` |
+| Rangkuman audit (pintu masuk) | `docs/RANGKUMAN-AUDIT.md` |
+| Rangkuman scope (pintu masuk) | `docs/RANGKUMAN-SCOPE.md` |
+| Rangkuman rencana bertahap (pintu masuk) | `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` |
 | Alat penjaga zona beku & role | `docs/tests/tools/frozen-zone.js` (`--check`, `--school-guard`, `--role-audit`) |
 
 ### Status legend
@@ -277,6 +281,42 @@ Alasan aturan ini: menghindari pengerjaan ulang bagian yang sudah jadi dan beres
 2. Re-run browser setelah refresh pada semua dua tab: REKAP SEMESTER dan REKAP BELANJA.
 3. Verifikasi bahwa mapping nominal REKAP BELANJA (khusus SISA vs TOTAL BELANJA) sesuai data bisnis dan reference.
 4. User verification final → baru boleh ditulis `DONE 100%` dan di-commit.
+
+### Update 2026-09-14 — jalur unduhan ditutup, audit transisi 4 role, validasi UI menunggu
+
+Tiga hal terjadi pada tanggal ini. Tidak ada perubahan pada STEP 0–8; posisi fase tetap **STEP 9**.
+
+**A. Jalur unduhan Admin Kecamatan — DITUTUP (`f30a2c1`)**
+
+- Urutan blok sekolah pada hasil unduhan dibuat **alfabetis** mengikuti urutan master yang sama dengan UI; dataset terbaru tetap dipilih per sekolah oleh `listRegionalTransactionPayloads()`.
+- Comparator baru `compareAdminExportSchoolAlphabetical()` **hanya** dipakai jalur export admin; comparator umum `compareRegionalSchoolMasterOrder()` dikembalikan seperti semula agar jalur lain tidak ikut berubah.
+- Template `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` diperbarui pemilik (9.119.999 → 9.659.451 byte); kapasitas sheet PAJAK naik dari berhenti di baris 1503 menjadi **5646**.
+- Bukti: `scripts/test-admin-export-order-contract.js` PASS; suite export (contract, sheet-cache, download-metadata, download-pajak) PASS; `node --check server.js` lulus; frozen-zone UTUH.
+- Verifikasi hasil akhir oleh pemilik pada berkas unduhan `(8)`: **11 sheet**, BKU sampai baris 31413, PAJAK 5646, RO 16133, BHP 26631.
+- **Status: ✅ DONE 100% — scope ditutup, tidak diungkit lagi.** Jejak: `docs/AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md` dan `docs/AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md`.
+
+**B. Audit transisi viewport 4 role — SELESAI (`docs/tests/evidence/audit-transisi-semua-role-2026-09-14/`)**
+
+- Keempat role terukur read-only pada urutan turun 1920→375 lalu naik 480→1920: Admin Kecamatan Purwadadi, Sekolah (SD NEGERI BALEWINAYA, NPSN 20232585), Admin Kabupaten Subang, Super Admin.
+- Hasil: BKU 10 kolom `fixed` inline `1582px` dengan angka **identik di keempat role**; PAJAK 11 kolom `auto` tanpa inline width; **tanpa histeresis**; **1920 akhir identik dengan 1920 awal**; overflow horizontal halaman tidak pernah terjadi.
+- Sebelumnya audit ini PARTIAL: tiga role belum bisa diukur karena sesi belum tersedia. Kini teratasi dengan login memakai akun tersimpan, bukan dengan mengubah data.
+- **Status: audit ✅ selesai.** Temuannya belum diperbaiki dan **bukan** bagian STEP 0–8. Yang masih terbuka: modul RKAS/REKAP SEMESTER/RO/REKAP BELANJA/BA REKON/LAM BA REKON/SPTJM belum diuji transisi; BKU bergantung mount-state; beda kecil gap kanan @1920 (0 px vs 29 px) belum disimpulkan.
+- **Catatan pembeda terhadap temuan lama:** audit 2026-09-14 **tidak** menemukan gejala 12→10 kolom pada Admin Kecamatan. Temuan itu berasal dari `docs/AUDIT-TRANSISI-TABEL-2026-09-14.md` pada sesi/pengukuran berbeda dan **belum diuji ulang** — jangan dianggap selesai, tetapi juga jangan dikutip sebagai kondisi sekarang tanpa pengukuran baru.
+
+**C. Perbaikan UI NEXT-01…NEXT-06 — IMPLEMENTED, BELUM DIVALIDASI (`da5cb04`)**
+
+- Enam butir dikerjakan: boot admin, label/tooltip sidebar, label RESET EMAIL & PENGATURAN, toolbar/search di lebar kecil, judul modul & fallback `Viewer` & reload tab terakhir, cache endpoint `/api/admin/region/editor-schools`.
+- Pemilik baru melihat perubahan NEXT-02 dan NEXT-03; empat butir lain belum diperiksa pemilik.
+- **Status: 🟠 PENDING VERIFICATION.** Bukan `DONE 100%` — user acceptance belum lulus. Tahap berikutnya yang menunggu validasi adalah **TAHAP 1** di `docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md`.
+- Berkas UI zona beku (`public/index.html`, `public/style.css`, `public/account-settings.css`) **tidak disentuh**.
+
+**D. Konsolidasi dokumen pintu masuk**
+
+Dibuat tiga dokumen rangkuman pada 2026-09-14 (di luar kanal audit/scope resmi karena keduanya murni pintu masuk, bukan temuan maupun scope baru):
+
+- `docs/RANGKUMAN-AUDIT.md` — pintu masuk ke seluruh dokumen audit.
+- `docs/RANGKUMAN-SCOPE.md` — pintu masuk ke seluruh dokumen scope.
+- `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` — pintu masuk ke seluruh dokumen rencana + tampilan gabungan urutan tahap.
 
 ---
 
@@ -789,6 +829,18 @@ Tidak ada item PENDING lain pada STEP 6–8. Semua sudah DONE 100% untuk scope y
 > diputuskan satu per satu di `docs/VALIDASI-SCOPE-LAMA.md` — **dokumen itu yang dipakai untuk
 > memvalidasi scope lama**, bukan bagian ini.
 
+## ✅ DONE — JEJAK 2026-09-14
+
+| Item | Status | Bukti / catatan |
+|---|---|---|
+| Jalur unduhan Admin Kecamatan: urutan blok sekolah alfabetis | ✅ **DONE 100% — DITUTUP** | `f30a2c1` (`server.js` + `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` + `scripts/test-admin-export-order-contract.js`). Hasil unduhan akhir diverifikasi pemilik pada berkas `(8)`: 11 sheet, BKU 31413, PAJAK 5646, RO 16133, BHP 26631. Comparator umum tidak diubah |
+| Template Admin Lengkap PAJAK/BHP | ✅ **DONE 100% — DITUTUP** | Template diperbarui pemilik (9.119.999 → 9.659.451 byte); kapasitas PAJAK 1503 → 5646 baris. Jejak: `docs/AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md`. Ringkas template masih bertanggal 2026-09-11 — jalur "Template Lengkap" memakai template terbaru |
+| Audit transisi viewport 4 role | ✅ **audit selesai — temuan belum diperbaiki** | `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md`. Tanpa histeresis; 1920 akhir identik; tidak ada overflow halaman; BKU 1582px identik di 4 role |
+| Perbaikan UI NEXT-01…NEXT-06 | 🟠 **PENDING VERIFICATION** | `da5cb04` + `scripts/test-next-ui-admin-contract.js`. Pemilik baru melihat NEXT-02 & NEXT-03. Menunggu **TAHAP 1** di `docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` |
+| Tiga dokumen rangkuman pintu masuk | ✅ DONE | `docs/RANGKUMAN-AUDIT.md`, `docs/RANGKUMAN-SCOPE.md`, `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`. Murni indeks + ringkasan, bukan kanal audit/scope baru |
+
+> **Peringatan agar tidak salah kutip:** temuan **BKU 12→10 kolom** pada Admin Kecamatan berasal dari `docs/AUDIT-TRANSISI-TABEL-2026-09-14.md` dan **belum direproduksi** pada audit 4 role 2026-09-14. Selama belum ada pengukuran baru, statusnya adalah **temuan lama yang belum diuji ulang** — bukan kondisi terkonfirmasi, dan juga bukan pekerjaan yang boleh dianggap selesai.
+
 ## ⛔ BLOCKED
 
 Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat sebagai backlog test terpisah; STEP 9 release/security tetap belum dimulai.
@@ -797,25 +849,64 @@ Tambahan backlog test (terverifikasi 2026-09-10, **sudah gagal sebelum** pekerja
 
 - ~~`test-stage1-ro-aggregate-contract`: menuntut string `sheetUpper === 'RO' && !effectiveRegionalNpsn` yang sudah tidak ada di HEAD. Test mengikuti desain lama dan perlu diselaraskan.~~ → **SELESAI, tutup catatan ini (2026-09-12).** Dijalankan langsung: exit code `0`, keluaran `Stage 1 RO aggregate/layout contract tests: PASS`. Catatan "perlu diselaraskan" sudah tidak berlaku, dan membiarkannya membuat item ini terus terhitung sebagai pekerjaan tertinggal.
 
-## NEXT ACTION — tepat setelah blueprint ini
+## NEXT ACTION — tepat setelah blueprint ini (diperbarui 2026-09-14)
 
 ```text
-1. Commit pekerjaan sesi 2026-09-10 (normalizer Bug A + alat penjaga + konsolidasi dokumen).
-2. Tunggu keputusan user untuk Bug B (desain pager A/B/C) — kategori R2, wajib gate admin.
-3. Kerjakan Tahap A performa (cache query server) — tidak menunggu keputusan apa pun.
-   Lanjut Tahap B, lalu C.2. Ukur ulang setiap akhir tahap.
-4. Tier 3 / Tahap E (render bertahap) menunggu keputusan user.
-5. Setelah itu baru STEP 9: security/RLS, backup-restore, session persistence, staging, deployment gate.
+0. SELESAI & TERTUTUP (jangan dikerjakan ulang):
+   - Jalur unduhan Admin Kecamatan + template PAJAK/BHP  -> commit f30a2c1
+   - Audit transisi viewport 4 role                      -> docs/tests/evidence/audit-transisi-semua-role-2026-09-14/
+
+1. MENUNGGU VALIDASI PEMILIK (bukan pekerjaan kode):
+   - TAHAP 1: validasi gabungan NEXT-01..NEXT-06 terhadap evidence UI lama.
+     Sumber: docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md
+     Yang sudah dilihat pemilik: NEXT-02 dan NEXT-03. Yang belum: NEXT-01, NEXT-04, NEXT-05, NEXT-06.
+
+2. MENUNGGU KEPUTUSAN PEMILIK:
+   - Struktur BKU admin: 10 kolom baseline sekolah, atau skema sekarang (A-14 / KEC-01).
+     Catatan: temuan 12->10 kolom BELUM direproduksi pada audit 4 role 2026-09-14; uji ulang dulu bila ingin dipakai sebagai dasar.
+   - Posisi kolom pencarian admin (UI-17).
+   - Tier 3 / Tahap E (render tabel bertahap) — syarat: ukuran tabel tidak berubah.
+   - Butir 1.1 / 1.2 / 1.3 di docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md.
+
+3. BUTUH IZIN ZONA BEKU (pemilik harus meminta lebih dulu):
+   - UI-04 (kepala halaman melar 589 px), UI-05 (kartu identitas admin), UI-09 (elemen melewati tepi), UI-12 (SPTJM/LAM).
+
+4. BISA DIKERJAKAN TANPA KEPUTUSAN BARU:
+   - Audit transisi viewport modul yang belum diukur (RKAS, REKAP SEMESTER, RO, REKAP BELANJA, BA REKON, LAM BA REKON, SPTJM) untuk melengkapi gambaran, read-only.
+   - Bersih-bersih docs/tests/tools/ (TOOLS-CLEAN).
+   - Lanjutkan penelusuran penyebab lambat /api/sheet/PAJAK dan editor-dataset BKU.
+
+5. TERAKHIR: STEP 9 — security/RLS, backup-restore, session persistence, staging, production gate.
+   Acuan: docs/analysis/DEPLOYMENT-CHECKLIST.md + docs/CHECKLIST-RILIS.md.
+
 6. Setiap akhir tahap wajib jalankan:
    - frozen-zone.js --check        (zona beku utuh)
    - frozen-zone.js --role-audit   (tidak ada UI/filter tanpa gate admin)
    - test-transaction-rows         (PASS)
    - 15 test regresi + 14 test jalur sekolah (tidak ada regresi baru)
+   - scripts/test-admin-export-order-contract.js dan scripts/test-next-ui-admin-contract.js (scope 2026-09-14)
 ```
 
 ---
 
 # 8. EVIDENCE REGISTER
+
+## Sesi 2026-09-14
+
+| Commit | Isi | Bukti |
+|---|---|---|
+| `f30a2c1` | Jalur unduhan Admin Kecamatan: urutan blok sekolah alfabetis + template Admin Lengkap + guard urutan | `scripts/test-admin-export-order-contract.js` PASS; suite export PASS; `node --check server.js` lulus; frozen-zone UTUH; hasil unduhan `(8)` diverifikasi pemilik (11 sheet; BKU 31413 / PAJAK 5646 / RO 16133 / BHP 26631) |
+| `da5cb04` | NEXT-01…NEXT-06: boot admin, label sidebar, label RESET EMAIL/PENGATURAN, toolbar kecil, judul/fallback/reload, cache endpoint sekolah | `scripts/test-next-ui-admin-contract.js` PASS; `node --check public/app.js` lulus; `git diff --check` lulus; berkas zona beku UI tidak disentuh |
+
+**Evidence audit (read-only, tidak mengubah data):**
+
+- `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md` — laporan gabungan 4 role.
+- `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/{sekolah-transisi-report,kabupaten-report,superadmin-report}.md` — laporan per role.
+- `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/evidence/` — JSON per titik ukur + screenshot 1920/375.
+
+**Dokumen pintu masuk (indeks, bukan kanal audit/scope):**
+
+- `docs/RANGKUMAN-AUDIT.md`, `docs/RANGKUMAN-SCOPE.md`, `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`.
 
 ## Commits
 
@@ -1059,3 +1150,8 @@ Next phase
 | | 2026-09-11 | **Sisa pekerjaan yang belum dikerjakan.** (Langkah 1/T6a) Mengirim nama berkas saat Sinkron **tertahan** karena arahan pemilik menuntut nama mengikuti penamaan folder riwayat; penelusuran kode menunjukkan label folder riwayat dibentuk dari `bosp_periods.nama_periode`/`semester`/`tahun_anggaran` (`server.js:1431`, `1468`) dan status periode dokumen dari tanggal transaksi BKU (`public/app.js:436`, `public/periode-resolver.js:37-85`) — **keduanya tidak memakai `source_filename`**, jadi aturan penamaan yang dimaksud perlu dipastikan lebih dulu. (Langkah 2/T6b) Menunggu Langkah 1. (Langkah 7/T3-B) Menyimpan hasil ukur lebar kolom diusulkan **belum perlu**: waktu membangun tabel terukur BHP 334 ms, BKU 447 ms, dan itu pun sudah termasuk pemuatan data. Suite penuh **58/60** (2 gagal = `verify-v31-desktop`/`verify-v31-mobile`, potongan browser yang sudah gagal sebelumnya) | 🟠 **SEBAGIAN — menunggu jawaban pemilik** |
 | | 2026-09-12 | **KEPUTUSAN PEMILIK atas 9 butir validasi scope lama.** Terperinci di `docs/VALIDASI-SCOPE-LAMA.md` bagian G. **E1 ditutup — bukan cacat:** angka "N dari M" memang dihitung dari konteks sekolah yang aktif dan itu BENAR; pilihan sekolah sengaja satu konteks bersama antar tab. **E2 disahkan** + **aturan baru mengikat: perubahan yang menyentuh zona beku hanya boleh dilakukan kalau pemilik memintanya sendiri.** **E3 ditunda** (khusus akun sekolah). **E4 dibatalkan untuk akun sekolah**; untuk admin ditunda sampai data 56 sekolah masuk. **E5 aturan hak akses unggah banyak berkas: terbuka permanen untuk ADMIN_KECAMATAN PURWADADI dan SUPER_ADMIN; admin lain terbuka bila akunnya PRO.** **C1 siap** — syaratnya (E1 beres + audit E5) sudah terpenuhi. **C3 dipisah menjadi dua:** bug yang dialami pemilik (kolom kosong saat pilih data riwayat) **sudah hilang**; sisanya perilaku "konteks riwayat tidak bertahan setelah refresh" yang **bukan cacat** dan butuh satu konfirmasi. **C6 audit selesai dan premisnya terbantah** (angka rinci di G.4). **D1 DIBUANG** — pemilik tidak membutuhkan berkas PDF aslinya | ✅ **DICATAT & DISAHKAN PEMILIK** |
 | | 2026-09-12 | ~~**SCOPE BARU: akun sekolah mengunggah 2 berkas sekaligus (BKU + BHP).**~~ **DIBUANG 2026-09-12 oleh pemilik** — tidak dikerjakan, tidak diusulkan lagi. Yang dikerjakan hanya penghubung hak akses untuk admin (G.8 di `docs/VALIDASI-SCOPE-LAMA.md`). Catatan di bawah tinggal riwayat. Dasar temuan audit: mengunggah dua berkas berurutan **menghapus nama berkas yang pertama** (`public/app.js:1765` `else state.files.bku = null`) sehingga Sinkron hanya menyimpan satu nama — baris datanya tetap utuh, yang hilang hanya asal-usul berkasnya. Jenis tabel **tetap ditentukan dari isi berkas**, bukan dari nama berkas dan bukan dari tab, mengikuti cara yang sudah dipakai (`lib/parser.js:116–122`). Rancangan lengkap: `docs/VALIDASI-SCOPE-LAMA.md` G.5 | 🟠 **RENCANA — menunggu persetujuan rancangan** |
+| `f30a2c1` / 2026-09-14 | **JALUR UNDUHAN DITUTUP — urutan blok sekolah jadi alfabetis.** `entries` pada resolver export admin kini diurutkan memakai comparator baru `compareAdminExportSchoolAlphabetical()` (nama sekolah, lalu NPSN sebagai tie-breaker). Comparator umum `compareRegionalSchoolMasterOrder()` **dikembalikan seperti semula** supaya jalur lain tidak ikut berubah — patch sebelumnya sempat memakai comparator umum dan hasilnya tetap urutan lama karena `source_row` masih diprioritaskan. Dataset terbaru tetap dipilih per sekolah. Template `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` diperbarui pemilik (9.119.999 → 9.659.451 byte) sehingga kapasitas PAJAK naik 1503 → **5646** baris. Bukti: `scripts/test-admin-export-order-contract.js` PASS, suite export (contract, sheet-cache, download-metadata, download-pajak) PASS, `node --check server.js` lulus, frozen-zone UTUH. Hasil unduhan akhir diverifikasi pemilik pada berkas `(8)`: 11 sheet, BKU 31413 / PAJAK 5646 / RO 16133 / BHP 26631 | ✅ **DONE 100% — SCOPE DITUTUP** |
+| `da5cb04` / 2026-09-14 | **NEXT-01…NEXT-06 — perbaikan UI admin tanpa menyentuh berkas zona beku.** Boot admin memakai penanda "Menyiapkan ruang admin…" (bukan kartu sekolah/SALDO 0/PENERIMAAN 0); sidebar dapat `title`/`aria-label` (RKAS vs LAM BA REKON dibedakan); label RESET EMAIL & PENGATURAN dilindungi dari meluber; toolbar/search/pemilih sekolah dibungkus agar tidak melewati viewport kecil; modul terakhir disimpan per user dan dipulihkan setelah reload dengan fallback `Viewer` (bukan `Sheet`); endpoint `/api/admin/region/editor-schools` di-cache selama sesi sehingga request ganda hilang. `public/index.html`, `public/style.css`, dan `public/account-settings.css` **tidak disentuh**. Bukti: `scripts/test-next-ui-admin-contract.js` PASS, `node --check public/app.js` lulus, `git diff --check` lulus | 🟠 **PENDING VERIFICATION — pemilik baru melihat NEXT-02 & NEXT-03; menunggu TAHAP 1** |
+| 2026-09-14 | **AUDIT TRANSISI VIEWPORT 4 ROLE SELESAI (read-only).** Keempat role terukur pada urutan turun 1920→375 lalu naik 480→1920: Admin Kecamatan Purwadadi, Sekolah (SD NEGERI BALEWINAYA, NPSN 20232585), Admin Kabupaten Subang, Super Admin. Hasil: BKU 10 kolom `fixed` inline `1582px` dengan angka **identik di keempat role**; PAJAK 11 kolom `auto` tanpa inline width (3982 px untuk Kabupaten/Super Admin); BHP 12 kolom `auto` min-content 1535,61 px; **tidak ada histeresis**; **1920 akhir identik dengan 1920 awal**; overflow horizontal halaman tidak pernah terjadi; jumlah kolom tidak pernah berubah. Perpindahan role memakai akun tersimpan, tanpa mengubah data. Sebelumnya audit ini berstatus PARTIAL (1 dari 4 role) | ✅ audit selesai — **temuan belum diperbaiki**, bukan bagian STEP 0–8 |
+| 2026-09-14 | **Catatan tahan-uji: temuan BKU 12→10 kolom belum direproduksi.** Audit 4 role pada tanggal ini **tidak** menemukan gejala 12→10 kolom di Admin Kecamatan; yang terukur justru 10 kolom stabil sejak 1920. Temuan 12→10 berasal dari `docs/AUDIT-TRANSISI-TABEL-2026-09-14.md` (sesi/pengukuran berbeda). Statusnya **temuan lama yang belum diuji ulang** — bukan kondisi terkonfirmasi, dan bukan pekerjaan yang boleh dianggap selesai tanpa pengukuran baru | 🟠 **PENDING VERIFICATION** |
+| 2026-09-14 | **Tiga dokumen pintu masuk dibuat.** `docs/RANGKUMAN-AUDIT.md` (indeks seluruh dokumen audit + tautan asli), `docs/RANGKUMAN-SCOPE.md` (indeks seluruh dokumen scope + daftar tertutup/terbuka/butuh keputusan), `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` (indeks dokumen rencana + tampilan gabungan urutan tahap). Ketiganya **murni indeks + ringkasan**: tidak menambah temuan, tidak menambah scope, dan tidak menghidupkan kembali scope yang sudah ditutup. Kanal resmi tetap `docs/audit/AUDIT-GABUNGAN.md` dan `docs/SCOPE-GABUNGAN-BOSP.md` | ✅ **DONE** |
