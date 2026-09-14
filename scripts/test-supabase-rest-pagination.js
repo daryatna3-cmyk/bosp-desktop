@@ -22,7 +22,14 @@ const DATASET = { id: 'ds-1', school_id: 'sch-1', periode_id: 'per-1', dataset_t
 /* Membangun server tiruan: `cap` = batas baris per permintaan, `total` = isi dataset. */
 function useServer({ cap, total, driftFirstPass = null }) {
   const state = { pass: 0, rowRequests: [], datasetRequests: 0 };
-  global.fetch = async (url) => {
+  global.fetch = async (url, options = {}) => {
+    // Server hanya melaporkan jumlah resmi (`content-range: a-b/TOTAL`) bila
+    // permintaannya membawa `Prefer: count=exact`. Sifat ini disengaja: kalau
+    // `request()` berhenti meneruskan opsi `prefer`, total menjadi tidak diketahui
+    // dan uji kasus "batas server lebih kecil dari ukuran halaman" akan GAGAL —
+    // jadi uji ini sekaligus menjaga penerusan header tersebut.
+    const preferRaw = (options.headers && (options.headers.Prefer || options.headers.prefer)) || '';
+    const wantsCount = /count=exact/i.test(String(preferRaw));
     const parsed = new URL(url);
     const table = parsed.pathname.replace(/^\/rest\/v1\//, '');
     if (table === 'transaction_datasets') {
@@ -52,7 +59,7 @@ function useServer({ cap, total, driftFirstPass = null }) {
       // Hitungan resmi server selalu memakai total dataset sebenarnya, sedangkan
       // baris yang benar-benar terkirim bisa lebih sedikit bila data berubah di
       // tengah pembacaan. Ketidakcocokan inilah yang harus terdeteksi.
-      headers: { get: (name) => (String(name).toLowerCase() === 'content-range' ? `${offset}-${offset + body.length - 1}/${total}` : null) }
+      headers: { get: (name) => (String(name).toLowerCase() === 'content-range' ? `${offset}-${offset + body.length - 1}/${wantsCount ? total : '*'}` : null) }
     };
   };
   return state;

@@ -3896,8 +3896,21 @@ Baris yang tadinya hilang kini terbaca: `sourceRow 1004`, tanggal `2026-06-30`, 
 
 Regresi: `scripts/test-*.js` **61/61 PASS**, termasuk test baru `scripts/test-supabase-rest-pagination.js`. `frozen-zone.js --check`: 12 region utuh, hanya item lama (baseline template) yang masih merah dan tidak terkait perubahan ini. `frozen-zone.js --role-audit`: LULUS.
 
+### Gigi test (kontrol negatif)
+
+Server tiruan di test repo sengaja hanya melaporkan jumlah resmi (`content-range: a-b/TOTAL`) bila permintaannya membawa `Prefer: count=exact`. Jadi kalau `request()` berhenti meneruskan opsi `prefer`, total menjadi tidak diketahui dan kasus "batas server lebih kecil dari ukuran halaman" **gagal**. Kontrol negatif dijalankan untuk membuktikan itu: dengan batas server 300 dan dataset 1500 baris, **tanpa** total resmi pembacaan hanya menghasilkan **300 dari 1500** baris. Dengan kode yang sekarang (opsi `prefer` diteruskan pada halaman pertama) hasilnya 1500. Karena itu test ini sekaligus menjaga penerusan header tersebut, bukan hanya menjaga perulangannya.
+
 ### Sisa yang belum dipaginasi (belum berdampak)
 
-`forwardArkasDatasets` (`lib/supabase.js:362`) dan `validateArkasDatasets` (`lib/supabase.js:372`) mengambil `arkas_datasets` dengan `school_id in.(...)` **tanpa dipecah per 100 sekolah** dan tanpa paginasi. Belum berdampak karena jumlah sekolah pilot masih kecil; perlu ditangani bila scope sekolah melewati 1000.
+Hasil penyisiran setelah perbaikan — pembacaan yang masih memakai `limit` tetap dan bisa dipotong 1000 bila jumlah barisnya melewati batas:
+
+| Lokasi | Isi | Catatan |
+|---|---|---|
+| `lib/supabase.js:362` (`forwardArkasDatasets`), `:372` (`validateArkasDatasets`) | `arkas_datasets` dengan `school_id in.(...)` | **Tidak dipecah per 100 sekolah** dan tanpa paginasi; juga berisiko URL terlalu panjang pada scope kabupaten |
+| `lib/supabase.js:291`, `:318` | `transaction_datasets` / `arkas_datasets` (metadata) | Sudah dipecah per 100 sekolah, jadi tiap permintaan ≤ ±200 baris |
+| `lib/supabase.js:395`, `:444`, `:470` | `transaction_datasets` (metadata) untuk jalur regional | Sudah dipecah per 100 sekolah |
+| `lib/supabase.js:590` (`users`, limit 1000), `:641`/`:674` (`kecamatan`, limit 1000), `:684` (`kabupaten`, limit 500) | tabel referensi | Satu sekolah = satu user, jadi jumlahnya mendekati jumlah sekolah; perlu ditangani bila melewati batas |
+
+Yang di atas **metadata/referensi**, bukan tabel baris `bku`/`bhp` — jadi tidak memengaruhi angka transaksi. Belum berdampak karena jumlah sekolah pilot masih kecil. Kalau nanti scope sekolah melewati 1000, keenam jalur itu perlu perlakuan yang sama.
 
 ---
