@@ -42,14 +42,60 @@
 
 > Catatan struktur: beberapa dokumen di atas dibuat sebelum aturan konsolidasi berlaku sehingga berdiri sebagai file terpisah di `docs/`. Semuanya sudah terdaftar di `RANGKUMAN-AUDIT.md` / `RANGKUMAN-SCOPE.md`. Isinya **tidak dihapus** karena masih menjadi jejak bukti.
 
-## Sub-folder
+## Peta berkas di sub-folder (per berkas, bukan per direktori)
 
-- `arsip/` — catatan pembersihan berkas (mis. `PEMBERSIHAN-2026-09-10.md`).
-- `analysis/` — analisa desain, kontrak STEP, deployment checklist, dan referensi desain UI.
-- `audit/` — `AUDIT-GABUNGAN.md` (kanal audit resmi).
-- `tests/` — baseline test, fixture golden, bukti browser/JSON, dan helper/tools penjaga.
-  - `tests/evidence/` — bukti pengukuran dan verifikasi browser per topik.
-  - `tests/tools/` — alat penjaga: `frozen-zone.js` (zona beku + batas role) beserta baseline hash-nya.
+### `arsip/` — 1 dokumen
+
+- `arsip/PEMBERSIHAN-2026-09-10.md` — catatan 169 item yang dipindahkan ke Recycle Bin.
+
+### `analysis/` — 7 dokumen
+
+- `analysis/ANALISIS-STYLE-REFERENSI-ARKAS.md` — analisis style/warna referensi ARKAS.
+- `analysis/DEPLOYMENT-CHECKLIST.md` — gate staging & production + prosedur rollback (bagian STEP 9).
+- `analysis/LAPORAN-GAP-SKIN-STEP7-11-TAB-2026-09-04.md` — gap skin tema gelap per 11 tab.
+- `analysis/STEP7-DARK-THEME-CONTRACT-2026-09-04.md` — kontrak tema gelap STEP 7.
+- `analysis/reference/audit-report.md` — audit acuan desain.
+- `analysis/reference/ui-design-spec.md` — spesifikasi desain acuan.
+- `analysis/reference/ui-diff-report.md` — laporan beda tampilan vs referensi.
+
+### `audit/` — 1 dokumen
+
+- `audit/AUDIT-GABUNGAN.md` — kanal audit resmi.
+
+### `tests/` — laporan uji (3 dokumen)
+
+- `tests/GOLDEN-TEST-BASELINE-2026-08-28.md` — baseline regression parser/engine.
+- `tests/REPORT-CEK-BLANK-SCREEN.md` — diagnosis blank screen (Cacat A & B).
+- `tests/verification-popup-period/FINDINGS-2026-09-01.md` — temuan popup Atur Periode.
+
+### `tests/evidence/` — bukti per topik (30 dokumen)
+
+| Topik | Berkas |
+|---|---|
+| Audit transisi role (versi awal) | `audit-transisi-role-2026-09-14/ROLLING-FINDINGS.md` |
+| Audit transisi 4 role (final) | `audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md`, `REPORT.md`, `sekolah-transisi-report.md`, `kabupaten-report.md`, `superadmin-report.md` |
+| Pager ARKAS | `pager-arkas-fix-2026-09-10/FINDINGS.md` |
+| Pager Fase 3–4 | `pager-fase34-2026-09-10/FINDINGS.md` |
+| Pager semua tab | `pager-semua-tab-2026-09-10/FINDINGS.md`, `CHECKPOINT.md` |
+| Unduhan PAJAK | `pajak-unduh-2026-09-11/FINDINGS.md` |
+| Perbandingan tabel | `perbandingan-tabel-2026-09-13/ROLLING-FINDINGS.md` |
+| Perbandingan tabel semua lebar | `perbandingan-tabel-semua-lebar-2026-09-13/LAPORAN-PERBANDINGAN-TABEL.md`, `ROLLING-FINDINGS.md` |
+| Performa tab | `perf-tab-2026-09-10/FINDINGS.md`, `perf-tab-2026-09-10b/perf-report.md`, `perf-tab-2026-09-10c/FINDINGS.md` |
+| Responsif akun sekolah & admin | `responsif-2026-09-13/ROLLING-FINDINGS.md`, `responsif-2026-09-13/BLOCKED__builtin-browser-disabled.md` |
+| Boot admin | `responsif-boot-admin-2026-09-13/ROLLING-FINDINGS.md` |
+| Tab lain pada lebar kecil | `responsif-tab-lain-2026-09-13/ROLLING-FINDINGS.md` |
+| Jalur riwayat | `riwayat-verify-2026-09-10/FINDINGS.md`, `riwayat-verify-2026-09-10b/FINDINGS.md` |
+| Kartu peran | `shots/peran-card/laporan.md`, `shots/peran-card-2/laporan-peran-card-2.md`, `shots/peran-card-3/report.md` |
+| STEP 3 findings | `shots/STEP3-findings-2026-09-03.md` |
+| Teks sisa pager | `teks-sisa-fix-2026-09-10/FINDINGS.md` |
+| Judul & pemilih sekolah | `title-scope-2026-09-10/FINDINGS.md`, `ROLLING.md` |
+
+> Selain berkas `.md` di atas, folder `tests/evidence/` juga menyimpan **bukti mentah**: screenshot `.png`, hasil ukur `.json`, dan skrip probe sekali pakai `.js`. Bukti mentah bukan laporan; yang menjadi rujukan resmi adalah berkas `.md`-nya.
+
+### `tests/tools/` — alat penjaga
+
+- `tests/tools/frozen-zone.js` — zona beku + batas role (`--check`, `--role-audit`, `--school-guard`, `--init`).
+- `tests/tools/frozen-zone-baseline.json` — baseline hash 19 berkas + 12 region.
 
 ## Aturan penyimpanan
 

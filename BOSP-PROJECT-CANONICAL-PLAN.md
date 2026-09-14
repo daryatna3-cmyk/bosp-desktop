@@ -643,7 +643,7 @@ Permintaan user: kartu PDF tetap ada, tetapi isinya harus **berkas PDF asli yang
 - `pdfReviewStore` (`server.js:100`) adalah **Map di memori** — isinya hilang begitu server di-restart atau sesi berakhir.
 - Fallback `findProjectPdf()` hanya mencari di folder `Contoh File Pdf/` dan `sample/`.
 
-Jadi PDF asli hanya bisa disajikan selama unggahannya masih ada di memori sesi, atau berkasnya kebetulan ada di folder proyek. Untuk membuatnya andal, perlu **penyimpanan PDF permanen** (mis. bucket Supabase Storage) yang diisi saat sinkronisasi — itu scope baru, **belum dikerjakan**.
+Jadi PDF asli hanya bisa disajikan selama unggahannya masih ada di memori sesi, atau berkasnya kebetulan ada di folder proyek. Untuk membuatnya andal, perlu **penyimpanan PDF permanen** (mis. bucket Supabase Storage) yang diisi saat sinkronisasi — scope itu **DIBATALKAN 2026-09-12** (lihat catatan di atas), bukan pekerjaan yang menunggu dikerjakan.
 
 **Aturan RO dikunci + `test-stage1-ro-aggregate-contract` diselaraskan (2026-09-11).** User mengonfirmasi: kunci aturan yang **berlaku sekarang**. Aturan itu ada di `server.js`:
 
