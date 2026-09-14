@@ -3837,11 +3837,13 @@ Catatan: payload runtime di memori server (`PAYLOAD_TTL_MS = 24 jam`, `server.js
 
 Dari **68 dataset** seluruh sekolah/periode: **1 dataset terdampak** — BKU SD NEGERI MITRABAKTI (1004 baris) — dan **4 baris** tidak pernah muncul di tampilan maupun unduhan. Sekolah lain belum melewati 1000 baris sehingga belum terlihat, tetapi bug ini akan muncul di sekolah mana pun yang baris BKU/BHP-nya melewati 1000.
 
-## 10. Opsi perbaikan (BELUM dikerjakan — menunggu keputusan pemilik)
+## 10. Opsi perbaikan
+
+**DIPUTUSKAN 2026-09-14: opsi A dikerjakan, opsi B tidak dikerjakan. Rincian pelaksanaan dan buktinya ada di bagian 12.**
 
 | Opsi | Isi | Catatan |
 |---|---|---|
-| A | **Paginasi di `request()`** — ambil berulang memakai header `Range` sampai habis, khusus tabel baris (`bku`, `bhp`) | Hanya menyentuh lapisan baca. Tidak mengubah skema, payload, maupun format hasil unduhan selain mengembalikan baris yang seharusnya ada. Pola paginasi sudah ada di `getPilotSummary()` |
+| A ✅ **DIKERJAKAN** | **Paginasi di lapisan baca `lib/supabase.js`** (`readRowPages` + `requestAllRows`) untuk tabel baris (`bku`, `bhp`) | Hanya menyentuh lapisan baca. Tidak mengubah skema, payload, maupun format hasil unduhan selain mengembalikan baris yang seharusnya ada. Diterapkan lewat `limit` + `offset`, bukan header `Range`, karena `request()` tidak meneruskan header kustom; pola `limit` + `offset` sudah dipakai `getPilotSummary()` |
 | B | **Naikkan batas baris API** pada pengaturan Supabase | Tanpa ubah kode, tapi bergantung konfigurasi project (di luar repo) dan batasnya tetap ada |
 | C | A + B | Paling aman: batas dinaikkan untuk ruang gerak, paginasi tetap ada sebagai jaring pengaman |
 
@@ -3851,5 +3853,51 @@ Catatan zona beku: `lib/supabase.js` **tidak** termasuk zona beku (19 berkas + 1
 
 - Jalur UI persis yang menampilkan "1000" pada sesi pemilik (label jumlah baris di editor, atau tabel hasil baca server) **belum direproduksi di browser**; audit ini dilakukan pada lapisan data dan kode. Perlu satu sesi login akun sekolah untuk menutup bagian ini.
 - Tidak ada perubahan data/source selama audit (read-only).
+
+## 12. Pelaksanaan opsi A (2026-09-14) — SELESAI
+
+Perubahan hanya di `lib/supabase.js` (bukan zona beku): `request()` diberi opsi `withResponse` supaya lapisan paginasi bisa membaca header `content-range`; ditambah `readRowPages()` dan `requestAllRows()`; dipakai di tiga jalur baca baris (`getTransactionDataset`, `listDatasetHistory(includeRows)`, `listRegionalTransactionPayloads`).
+
+Aturan yang dipakai:
+
+1. Ukuran halaman 1000 (≤ batas server).
+2. Maju sebesar **jumlah baris yang benar-benar diterima**, bukan ukuran halaman.
+3. Berhenti saat halaman kosong, atau saat jumlah terkumpul mencapai hitungan resmi server (`Prefer: count=exact`).
+4. Jumlah terkumpul dibandingkan dengan hitungan resmi server; kalau tidak cocok, dibaca ulang sekali dan dicatat di log.
+5. Plafon aman 50.000 baris, dengan peringatan di log bila tercapai.
+
+Urutan `listDatasetHistory` juga diselaraskan menjadi `source_row.asc.nullslast,created_at.asc,id.asc` supaya paginasi tidak bisa mengulang atau melewatkan baris di batas halaman.
+
+### Kenapa aman untuk dataset besar (termasuk lebih dari 1500 baris)
+
+Batas server hanya menentukan **ukuran halaman**, bukan jumlah maksimum yang bisa dibaca. Diuji pada server tiruan yang meniru perilaku nyata:
+
+| Kasus | Hasil |
+|---|---|
+| 1004 baris, batas 1000 | 1004 baris, 2 permintaan |
+| 1500 baris, batas 1000 | 1500 baris, 2 permintaan, offset maju `0 → 1000` |
+| 5000 baris, batas 1000 | 5000 baris, 5 permintaan |
+| 1500 baris, batas server **300** (lebih kecil dari ukuran halaman) | 1500 baris; offset maju 300, bukan 1000 |
+| 1000 baris (kelipatan pas) | 1000 baris, **1** permintaan (berhenti lewat hitungan resmi, tanpa permintaan kosong) |
+| 0 baris | 0 baris, 1 permintaan, tidak menggantung |
+| Dataset berubah di tengah pembacaan | dibaca ulang sekali, hasil akhir lengkap, peringatan tercatat di log |
+
+Risiko yang sudah ditutup: pola "maju sebesar ukuran halaman" terbukti **BOLONG** ketika ukuran halaman melebihi batas server — halaman 1100, 1500, dan 2000 pada dataset 1004 baris hanya membaca 1000 baris, tanpa error. Pola itu tidak dipakai.
+
+### Bukti pada data nyata (SD NEGERI MITRABAKTI)
+
+| Jalur | Sebelum | Sesudah |
+|---|---|---|
+| `getSchoolTransactionPayload` (BKU) | 1000 baris | **1004 baris** |
+| `listRegionalTransactionPayloads` (BKU) | 1000 baris | **1004 baris** |
+| `listDatasetHistory(includeRows)` (BKU) | 1000 baris | **1004 baris** |
+
+Baris yang tadinya hilang kini terbaca: `sourceRow 1004`, tanggal `2026-06-30`, uraian "Pajak Bunga"; urutan `sourceRow` 1..1004 utuh tanpa lubang.
+
+Regresi: `scripts/test-*.js` **61/61 PASS**, termasuk test baru `scripts/test-supabase-rest-pagination.js`. `frozen-zone.js --check`: 12 region utuh, hanya item lama (baseline template) yang masih merah dan tidak terkait perubahan ini. `frozen-zone.js --role-audit`: LULUS.
+
+### Sisa yang belum dipaginasi (belum berdampak)
+
+`forwardArkasDatasets` (`lib/supabase.js:362`) dan `validateArkasDatasets` (`lib/supabase.js:372`) mengambil `arkas_datasets` dengan `school_id in.(...)` **tanpa dipecah per 100 sekolah** dan tanpa paginasi. Belum berdampak karena jumlah sekolah pilot masih kecil; perlu ditangani bila scope sekolah melewati 1000.
 
 ---

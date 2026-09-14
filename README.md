@@ -256,7 +256,7 @@ node --check lib/supabase.js
 node --check lib/transaction-rows.js
 ```
 
-Jumlah skrip test per 2026-09-14: **60** di `scripts/test-*.js`. Status kelulusan suite penuh dicatat di `BOSP-PROJECT-CANONICAL-PLAN.md` §8 — README ini tidak menyimpan angka suite agar tidak basi.
+Jumlah skrip test per 2026-09-14: **61** di `scripts/test-*.js` (`test-supabase-rest-pagination.js` ditambahkan bersama perbaikan pemotongan 1000 baris). Status kelulusan suite penuh dicatat di `BOSP-PROJECT-CANONICAL-PLAN.md` §8 — README ini tidak menyimpan angka suite agar tidak basi.
 
 ```powershell
 Get-ChildItem scripts -Filter "test-*.js" | ForEach-Object { node $_.FullName }
