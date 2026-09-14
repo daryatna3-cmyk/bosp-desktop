@@ -32,6 +32,8 @@
     regionalSchools: [],
     regionalSyncedSchools: [],
     regionalSelectedNpsn: null,
+    regionalSchoolsLoaded: false,
+    regionalSchoolsRequest: null,
     page: 1,
     googleConfigured: false,
     googleEmail: null,
@@ -70,6 +72,57 @@
   })();
 
   const STORAGE_KEY = 'bosp-pdf-mapper-workbook-v1';
+  const LAST_MODULE_KEY = 'bosp-last-module-v1';
+  function lastModuleStorageKey(user) { return LAST_MODULE_KEY + ':' + storageKeyFor(user); }
+  function readLastModule(user) {
+    try {
+      const saved = localStorage.getItem(lastModuleStorageKey(user));
+      return saved && (MODULES[saved] || SHEET_MODULES[saved] || ['pengaturan', 'email-reset-admin', 'admin-account', 'unduh'].includes(saved)) ? saved : null;
+    } catch (_) { return null; }
+  }
+  function saveLastModule(user, module) {
+    try { if (module) localStorage.setItem(lastModuleStorageKey(user), module); } catch (_) { /* optional */ }
+  }
+  function installResponsiveRuntimeStyles() {
+    if (document.getElementById('bosp-next-ui-responsive-runtime')) return;
+    const style = document.createElement('style');
+    style.id = 'bosp-next-ui-responsive-runtime';
+    style.textContent = '@media (max-width: 900px) {'
+      + '.nav-item{position:relative;overflow:visible}'
+      + '.nav-item[data-tooltip]::after{content:attr(data-tooltip);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);display:none;z-index:120;white-space:nowrap;padding:6px 8px;border-radius:6px;background:#0f172a;color:#fff;font-size:11px;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.22)}'
+      + '.nav-item[data-tooltip]:hover::after,.nav-item[data-tooltip]:focus-visible::after{display:block}'
+      + '.sidebar-settings{min-width:0}.sidebar-settings .nav-item{overflow:visible;font-size:0;gap:0}'
+      + '.content{min-width:0}.editor-head-row,.viewer-title-row{min-width:0;max-width:100%}'
+      + '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select,#btn-print-document{max-width:100%;min-width:0;box-sizing:border-box}'
+      + '.editor-title-row,.viewer-title-row{flex-wrap:wrap;align-items:flex-start}'
+      + '.viewer-title-row .search-input{flex:1 1 180px;width:auto}'
+      + '#btn-print-document{flex:0 1 auto;white-space:normal}'
+      + '} @media (max-width: 600px) {'
+      + '.sidebar-settings{overflow:visible}.sidebar-settings .nav-item{max-width:44px}'
+      + '.editor-title-row,.viewer-title-row{width:100%;gap:8px}'
+      + '#editor-import-slot,#view-search,#regional-school-select,#btn-print-document{width:100%;flex-basis:100%}'
+      + '}';
+    document.head.appendChild(style);
+  }
+  function installAdminBootState() {
+    if (!document.getElementById('bosp-admin-boot-state')) {
+      const style = document.createElement('style');
+      style.id = 'bosp-admin-boot-state';
+      style.textContent = '#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748b;font-size:13px;font-weight:700;text-align:center}';
+      document.head.appendChild(style);
+    }
+    const panel = $('#panel-editor');
+    if (!panel || panel.dataset.adminBootReady === 'true') return;
+    panel.dataset.adminBootReady = 'false';
+    const body = $('#table-body');
+    if (body) body.innerHTML = '<tr><td colspan="12" class="empty-note">Menyiapkan ruang admin...</td></tr>';
+    const view = $('#view-wrap');
+    if (view) view.innerHTML = '<div id="bosp-admin-boot-state">Menyiapkan ruang admin...</div>';
+  }
+  function releaseAdminBootState() {
+    const panel = $('#panel-editor');
+    if (panel) panel.dataset.adminBootReady = 'true';
+  }
   function storageKeyFor(user) {
     if (!user) return STORAGE_KEY;
     const scope = user.role === 'ADMIN_KECAMATAN' ? `kecamatan:${user.kecamatanId || user.kecamatan || ''}`
@@ -973,8 +1026,23 @@
     const el = $('#sidebar-year');
     if (el) el.textContent = 'TAHUN ANGGARAN ' + year;
   }
+  function applySidebarTooltips() {
+    const labels = {
+      arkas: 'RKAS', bku: 'BKU', pajak: 'PAJAK', rekap: 'REKAP SEMESTER', ro: 'RO',
+      belanja: 'REKAP BELANJA', barekon: 'BA REKON', lam: 'LAM BA REKON', sptjm: 'SPTJM',
+      bhp: 'BHP', unduh: 'UNDUH', 'email-reset-admin': 'RESET EMAIL', pengaturan: 'PENGATURAN'
+    };
+    document.querySelectorAll('.nav-item[data-module]').forEach(button => {
+      const label = labels[button.dataset.module] || button.textContent.trim();
+      button.dataset.tooltip = label;
+      button.title = label;
+      button.setAttribute('aria-label', label);
+    });
+  }
   function showLoggedIn(user) {
     updateSidebarYear();
+    installResponsiveRuntimeStyles();
+    applySidebarTooltips();
     state.currentUser = user || null;
     state.viewSearch = null;
     state.viewCache = null;
@@ -1016,9 +1084,11 @@
     const arkasTab = document.querySelector('.nav-item[data-module="arkas"]');
     if (arkasTab) arkasTab.classList.toggle('hidden', user.role === 'ADMIN_KABUPATEN');
     if (admin) {
+      installAdminBootState();
       state.regionalSelectedNpsn = null;
       state.regionalSchools = [];
       state.regionalSyncedSchools = [];
+      state.regionalSchoolsLoaded = false;
       state.meta = {};
       state.bku = [];
       state.bhp = [];
@@ -1547,6 +1617,8 @@
     state.page = 1;
     if (REGIONAL_SCHOOL_TABS.has(mod) || REGIONAL_VIEWER_SCHOOL_TABS.has(mod)) state.regionalSchoolIndex = 0;
     document.body.dataset.module = mod;
+    saveLastModule(state.currentUser, mod);
+    if ($('#view-title')?.textContent.trim() === 'Sheet') $('#view-title').textContent = 'Viewer';
     // Berlaku untuk semua role yang membuka tab editor — akun sekolah sendiri
     // (USER / SEKOLAH) maupun editor regional (SUPER_ADMIN, ADMIN_KABUPATEN,
     // ADMIN_KECAMATAN). Hanya nama tampilan yang disesuaikan; hak akses, filter
@@ -1681,17 +1753,24 @@
     return found ? found.npsn : null;
   }
   async function loadRegionalEditorSchools() {
-    const res = await fetch('/api/admin/region/editor-schools');
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
-    state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
-    if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) {
-      state.regionalSelectedNpsn = String(state.regionalSyncedSchools[0].npsn);
-      state.selectedHistoryNpsn = state.regionalSelectedNpsn;
-      state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
-    }
-    renderRegionalSchoolSelectors();
-    return state.regionalSyncedSchools;
+    if (state.regionalSchoolsLoaded) return state.regionalSyncedSchools;
+    if (state.regionalSchoolsRequest) return state.regionalSchoolsRequest;
+    state.regionalSchoolsRequest = (async () => {
+      const res = await fetch('/api/admin/region/editor-schools');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Daftar sekolah tersinkron gagal dimuat');
+      state.regionalSyncedSchools = Array.isArray(data.schools) ? data.schools : [];
+      state.regionalSchoolsLoaded = true;
+      if (!state.regionalSelectedNpsn && state.regionalSyncedSchools[0]) {
+        state.regionalSelectedNpsn = String(state.regionalSyncedSchools[0].npsn);
+        state.selectedHistoryNpsn = state.regionalSelectedNpsn;
+        state.selectedHistorySchoolName = state.regionalSyncedSchools[0].nama || state.regionalSelectedNpsn;
+      }
+      renderRegionalSchoolSelectors();
+      return state.regionalSyncedSchools;
+    })();
+    try { return await state.regionalSchoolsRequest; }
+    finally { state.regionalSchoolsRequest = null; }
   }
   async function loadRegionalEditorDataset(module) {
     if (!isRegionalEditorUser() || !['bku', 'bhp'].includes(module)) return;
@@ -2018,6 +2097,7 @@
     const admin = isAdminUser(state.currentUser);
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const editorPanel = $('#panel-editor');
+    releaseAdminBootState();
     // Pemilik (2026-09-13): "sekarang bener bro ga salah dalam posisi dan ukuran cardnya.
     // yang salah gua kurang kalimat 'MENGGANTIKAN POSISI CARD UNGGAH PDF' dalam mode ringkas.
     // jadi sekarang kelihatan banyak ruang kosong tampilannya."
@@ -3089,6 +3169,7 @@ const viewLoading = new Set();
     const mod = SHEET_MODULES[state.viewModule];
     if (!mod) return;
     const requestSerial = ++sheetRequestSerial;
+    if ($('#view-title') && !mod.title) $('#view-title').textContent = 'Viewer';
     const requestedModule = state.viewModule;
     const viewWrap = $('#view-wrap');
     const viewChart = $('#view-chart');
@@ -4661,7 +4742,10 @@ const viewLoading = new Set();
       const data = await res.json();
       if (!data.error) state.settings = data;
     } catch (e) { /* abaikan */ }
-    switchModule(hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku'));
+    const savedModule = readLastModule(state.currentUser);
+    const allowedInitialModule = savedModule === 'arkas' && state.currentUser?.role === 'ADMIN_KABUPATEN' ? 'bku' : savedModule;
+    const initialModule = adminMode ? (allowedInitialModule || 'bku') : (hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku'));
+    switchModule(initialModule);
     if (restoreNotice && !schoolSession) {
       toast('Workbook terakhir dipulihkan dari penyimpanan lokal');
       restoreNotice = false;
