@@ -2,6 +2,8 @@
 
 Tanggal: 2026-09-12 · Kode terakhir: `d180516`
 
+> **Status arsip per 2026-09-14:** dokumen validasi ini adalah **jejak keputusan**, bukan pekerjaan aktif. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`). Judul bagian seperti "BENAR-BENAR BELUM DIKERJAKAN" menggambarkan keadaan **saat dokumen ini disusun**, dan sebagian besar sudah ditutup lewat keputusan pemilik 2026-09-12 (lihat bagian G).
+
 ## Cara pakai dokumen ini
 
 **Dokumen ini berdiri sendiri. Tidak perlu membuka berkas lain untuk memutuskan apa pun.**

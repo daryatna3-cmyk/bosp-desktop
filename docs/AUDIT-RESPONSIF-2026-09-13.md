@@ -1,6 +1,8 @@
 # Audit Tata Letak Responsif — Temuan 2026-09-13
 
-**Status:** temuan selesai dicatat, **perbaikan BELUM dikerjakan** (menunggu diskusi + izin pemilik karena menyentuh berkas zona beku).
+> **Status arsip per 2026-09-14:** temuan audit ini **bukan pekerjaan aktif** dan tidak dihitung sebagai status STEP 0–9. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa. Lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+
+**Status dokumen ini:** temuan selesai dicatat, perbaikan **belum dikerjakan** (arsip; menunggu keputusan pemilik karena menyentuh berkas zona beku).
 **Tugas asal:** task 69 (*Verifikasi transisi responsif akun SEKOLAH & ADMIN di browser*) dan task 70 (*Bandingkan hasil dua akun & simpulkan titik rusaknya tata letak*).
 **Lingkungan ukur:** aplikasi lokal `http://localhost:3000`, sidik jari kode = commit `781b1af`.
 **Bukti mentah:** `docs/tests/evidence/responsif-2026-09-13/` (46 screenshot + 3 berkas angka + catatan berjalan).

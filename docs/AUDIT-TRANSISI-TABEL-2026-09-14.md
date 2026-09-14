@@ -1,5 +1,7 @@
 # AUDIT TRANSISI TABEL — 2026-09-14
 
+> **Status arsip per 2026-09-14:** temuan audit ini **bukan pekerjaan aktif** dan tidak dihitung sebagai status STEP 0–9. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa. Lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+
 ## Status
 
 Audit ini mengulang pengujian yang sebelumnya terlalu dangkal: bukan hanya mengukur layar penuh, tetapi **menurunkan viewport bertahap lalu menaikkannya kembali**. Fokus utama adalah perubahan lebar kolom, perubahan jumlah kolom, ruang kosong setelah kembali ke layar penuh, serta hubungan dengan kolom `AKSI`.

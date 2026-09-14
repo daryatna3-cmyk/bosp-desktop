@@ -1,5 +1,7 @@
 # Scope Gabungan UI/Responsif Bertahap — 2026-09-14
 
+> **Status arsip per 2026-09-14:** NEXT-01…NEXT-06 dan TAHAP 1–6 adalah **scope tambahan di luar roadmap STEP 0–9**, dan sekarang berstatus **arsip/non-aktif**. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`). Frasa "menunggu validasi" di bagian bawah adalah jejak penyusunan dokumen, bukan antrean pekerjaan sekarang.
+
 ## Tujuan dokumen
 
 Dokumen ini menjadi jejak tunggal untuk menggabungkan:

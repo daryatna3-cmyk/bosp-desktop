@@ -1,5 +1,7 @@
 # SCOPE PERBAIKAN UI/TAMPILAN — 2026-09-13 (versi 2, setelah keputusan pemilik)
 
+> **Status arsip per 2026-09-14:** dokumen ini adalah jejak scope, **bukan pekerjaan aktif**. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`). Frasa "masih terbuka / menunggu / belum dikerjakan" di bawah berarti terbuka **di dokumen ini**, dan hanya dibuka kembali bila pemilik memberi keputusan eksplisit.
+
 **Dokumen ini berdiri sendiri.** Semua isi scope ditulis lengkap di sini; tidak perlu membuka dokumen lain untuk memutuskan. Rujukan berkas/baris kode hanya bukti, bukan instruksi.
 
 **Versi 2** menerapkan keputusan pemilik 2026-09-13 dan hasil penyisiran seluruh dokumen proyek. Bagian **§1** berisi daftar status seluruh scope — tujuannya supaya scope yang sudah beres/dibatalkan/diabaikan **tidak diungkit lagi**.

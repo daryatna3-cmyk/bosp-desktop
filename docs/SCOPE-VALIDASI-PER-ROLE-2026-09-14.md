@@ -1,5 +1,7 @@
 # SCOPE VALIDASI PER ROLE — 2026-09-14
 
+> **Status arsip per 2026-09-14:** dokumen ini adalah jejak scope, **bukan pekerjaan aktif**. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`). Frasa "masih terbuka / menunggu / belum dikerjakan" di bawah berarti terbuka **di dokumen ini**, dan hanya dibuka kembali bila pemilik memberi keputusan eksplisit.
+
 ## Tujuan dokumen
 
 Dokumen ini memecah scope supaya pemilik bisa memvalidasi satu per satu:

@@ -41,11 +41,13 @@ Yang belum final untuk production:
 
 Status resmi, roadmap, dan next action tetap di `BOSP-PROJECT-CANONICAL-PLAN.md` (§4 dan §7 "JEJAK 2026-09-14").
 
-### Update sebelumnya (2026-09-10)
+### ARSIP — Update sebelumnya (2026-09-10)
+
+> Catatan di bawah adalah jejak sejarah. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa.
 
 - **Bug kolom kode jalur riwayat: diperbaiki & terverifikasi browser.** Sebelumnya kolom `KODE KEGIATAN`, `KODE REKENING`, `NOMOR BUKTI`, `ID BARANG`, `HARGA SATUAN`, dan `KdJns` tampil kosong pada jalur riwayat walau API-nya terisi. Kini nilainya identik dengan jalur live (BHP 243/243; BKU 303/306/304 dari 383). Perbaikannya murni di server melalui normalizer tunggal `lib/transaction-rows.js` — **`public/app.js` tidak diubah sama sekali.**
-- **Pager sekolah (Bug B) belum diperbaiki.** Tombol perpindahan sekolah kolaps jadi 1 dan kolom pencarian terisi otomatis, sehingga berpindah sekolah terasa harus mengetik manual. Termasuk kategori **R2 (UI)** → hanya role admin, menunggu keputusan desain.
-- **Performa perpindahan tab: sudah didiagnosa, belum dikerjakan.** Tab BKU/BHP saat ini ±9 detik. Hambatannya di **server**, bukan render. Rencana perbaikan 5 tahap ada di dokumen scope.
+- 🗄️ **ARSIP — Pager sekolah (Bug B):** pernyataan lama "belum diperbaiki" **sudah tidak berlaku**. Kolom pencarian berhenti terisi otomatis, nama sekolah aktif tampil di sebelah judul tabel, dan pager sekolah dipisah ke elemennya sendiri (Fase 3 & 4, commit `01a04ef` dan lanjutannya). Fase 6 (isolasi pilihan sekolah antar tab) **sengaja tidak dikerjakan** sesuai keputusan user.
+- 🗄️ **ARSIP — Performa perpindahan tab:** pernyataan lama "belum dikerjakan" **sudah tidak berlaku**. Optimasi Tahap A/B/C.2 terpasang (cache server + cache client + cache engine) dan terukur hangat: BKU 598 ms · PAJAK 846 ms · RO 896 ms · BA REKON 441 ms · LAM 617 ms · SPTJM 347 ms. Sisa temuan lambatnya `/api/sheet/PAJAK` adalah arsip temuan audit, bukan pekerjaan aktif.
 
 Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana kerja tahap berikutnya.
 

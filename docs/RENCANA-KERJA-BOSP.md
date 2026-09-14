@@ -1,5 +1,7 @@
 # RENCANA KERJA PERBAIKAN BOSP
 
+> **Status arsip per 2026-09-14:** rencana ini **sudah tidak berjalan**. Langkah 0–6 selesai; Langkah 7–8 berstatus arsip/non-aktif. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`).
+
 Tanggal: 2026-09-11
 HEAD saat rencana ini dibuat: `a9e782c`
 Status (diperbarui 2026-09-12): **Langkah 0–6 SUDAH dikerjakan.** Commit `69550ac`, `d2972f2`,

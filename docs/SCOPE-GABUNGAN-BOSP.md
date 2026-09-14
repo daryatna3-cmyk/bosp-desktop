@@ -8,7 +8,13 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 >
 > **Catatan pembacaan:** dokumen ini menggabungkan beberapa berkas scope. Rujukan antar-berkas di dalam teks (misalnya `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
-## Status eksekusi per 2026-09-11
+## Status aktif project per 2026-09-14
+
+**STEP 0–8 = DONE 100%. STEP 9 = NOT STARTED — satu-satunya tahap yang tersisa.**
+
+Semua tabel status historis di bawah tetap dipertahankan sebagai jejak scope, tetapi label BELUM/PENDING/BACKLOG/IN PROGRESS di dalam bagian historis **bukan pekerjaan aktif**. Status aktif dan keputusan terbaru mengacu ke `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+
+## Status eksekusi historis per 2026-09-11
 
 Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLAN.md`. Ringkasannya:
 
@@ -35,8 +41,8 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | D.3a penolakan berkas scan | **SELESAI** | 4 berkas scan diuji, semuanya ditolak |
 | D.3b validasi kepemilikan (NPSN) | **SELESAI** | Ditambahkan setelah insiden; NPSN KORANJI & SIDAMEKAR terbaca, silang-uji menolak |
 | D.4 penulisan ke kolom P | **SELESAI** | Lewat jalur edit O/P yang sudah ada |
-| D.5 uji end-to-end dengan sesi sekolah | **BELUM** | Butuh login akun sekolah; lihat D.7 |
-| D.6 verifikasi visual browser | **BELUM** | Mengikuti status C.8 |
+| D.5 uji end-to-end dengan sesi sekolah | 🗄️ **ARSIP HISTORIS** | Catatan lama; tidak menjadi pekerjaan aktif STEP 0–9 |
+| D.6 verifikasi visual browser | 🗄️ **ARSIP HISTORIS** | Catatan lama; tidak menjadi pekerjaan aktif STEP 0–9 |
 | **D.9** kolom BANK di REKAP BELANJA | **TIDAK DIKERJAKAN** | Tidak ada kolom berlabel BANK di sana; dilewatkan atas keputusan user. *Sebelumnya ditulis `D.7` di baris ini — dibetulkan karena `D.7` sudah dipakai untuk "Yang belum diuji"* |
 
 **Bagian E — akun sekolah ringan, tabel BKU penuh, editor read-only, nama RKAS:**
@@ -48,7 +54,7 @@ Status resmi dan paling mutakhir ada di blueprint `../BOSP-PROJECT-CANONICAL-PLA
 | E.2b tab BHP tidak lagi mewarisi layout BKU | **SELESAI** | `c393d54`; reset gaya tabel tiap render |
 | E.3 tabel editor ARKAS/BKU/BHP read-only | **SELESAI** | `1b905a8`; `contentEditable` dimatikan, listener penulis data dibuang |
 | E.4 nama tampilan ARKAS → RKAS | **SELESAI** | `1b905a8`; lewat lapisan tampilan, zona beku tidak disentuh |
-| E.5 verifikasi visual BKU/BHP/RKAS di browser | **BELUM** | Perlu dilihat user; butuh login akun sekolah |
+| E.5 verifikasi visual BKU/BHP/RKAS di browser | 🗄️ **ARSIP HISTORIS** | Catatan lama; audit role terbaru sudah tersimpan terpisah dan status project aktif tetap STEP 9 |
 
 ---
 
@@ -70,18 +76,18 @@ Ringkasan pekerjaan Bagian A & B (dipertahankan apa adanya):
 | Performa **Tahap C.2** — cache hasil engine | **TERPASANG** | Kunci: sekolah + periode + versi file template |
 | Performa **Tahap C.1** — cache pembacaan template | **DIBATALKAN (sudah diukur)** | Parse template cuma 36–188 ms vs salin 0,2–37 ms → hemat puluhan ms, tidak sepadan dengan risikonya |
 | Performa **Tahap D** — Bug B | **SELESAI** | Fase 3–5 beres; Fase 6 sengaja dibiarkan |
-| Performa **Tahap E** — Tier 3 (render tabel besar) | **BELUM** | Menunggu keputusan user; akan menyentuh cara tabel dibangun |
+| Performa **Tahap E** — Tier 3 (render tabel besar) | 🗄️ **ARSIP HISTORIS** | Catatan lama; tidak menjadi pekerjaan aktif STEP 0–9 |
 | Penanda memuat saat pindah tab | **SELESAI** | Tabel tab sebelumnya tidak lagi terlihat seolah siap |
 | TTL cache regional 30 dtk → 5 menit | **SELESAI** | Kesegaran dijaga invalidasi di 12 route, bukan TTL |
 | Tahapan progres unduhan 1%–100% | **SELESAI** | `cf35a3f`; jeda `stagedDuration/100`; hasil unduhan byte-identik |
 | Cabang mati `switchModule` | **SELESAI** | `cf35a3f` |
 | Zona beku dipersempit ke 3 region presisi | **SELESAI** | Blok tahapan progres sengaja tidak dibekukan; zona beku kini 7 region |
-| **ARKAS: jalur data per sekolah** | **BELUM — perlu keputusan** | Tanpa ini pager di ARKAS akan jadi tombol mati |
-| **PAJAK lepas dari ketergantungan template** | **BELUM DIPUTUSKAN** | Usulan user; sudah dianalisa dan dikoreksi (PAJAK nol formula antar-sheet). Perlu keputusan lanjut |
-| **RO diperlakukan sama seperti PAJAK** | **BELUM DIPUTUSKAN** | RO beda: 566 SUMIFS baca BKU + 566 VLOOKUP ke DAFTAR SEKOLAH di dalam file |
-| Bersih-bersih `docs/tests/tools/` | **BELUM** | ~15 script sekali pakai dari sesi lama, bukan bagian alat penjaga |
-| `test-stage1-ro-aggregate-contract` | **BACKLOG (sengaja gagal)** | Menuntut perilaku lama; memperbaikinya = keputusan produk |
-| STEP 9 release/security (blueprint) | **NOT STARTED** | Di luar pengerjaan sesi ini |
+| **ARKAS: jalur data per sekolah** | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
+| **PAJAK lepas dari ketergantungan template** | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
+| **RO diperlakukan sama seperti PAJAK** | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
+| Bersih-bersih `docs/tests/tools/` | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
+| `test-stage1-ro-aggregate-contract` | 🗄️ **ARSIP HISTORIS** | Test lama sudah lulus pada 2026-09-12; tidak menjadi pekerjaan tertinggal |
+| STEP 9 release/security (blueprint) | **NOT STARTED — STATUS AKTIF** | Satu-satunya tahap yang tersisa |
 
 Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya role admin. Yang sudah terpasang seluruhnya kategori R1.
 
