@@ -1399,7 +1399,12 @@ async function resolveAdminExportPayload(req, body = {}) {
   const payloads = await listRegionalTransactionPayloads({ schoolIds: selectedSchools.map(s => s.id), periodeId: periodId || null, regionalRole: user.role });
   if (!periodId && payloads.length) periodId = String(payloads[0].periodeId || '').trim();
   const schoolById = new Map(selectedSchools.map(s => [String(s.id), s]));
-  const entries = payloads.map(payload => ({ payload, school: schoolById.get(String(payload.schoolId)) })).filter(item => item.school);
+  // Dataset terbaru tetap dipilih oleh listRegionalTransactionPayloads();
+  // urutan workbook harus mengikuti master sekolah seperti UI, bukan uploaded_at.
+  const entries = payloads
+    .map(payload => ({ payload, school: schoolById.get(String(payload.schoolId)) }))
+    .filter(item => item.school)
+    .sort((a, b) => compareAdminExportSchoolAlphabetical(a.school, b.school));
   if (!entries.length) { const error = new Error('Belum ada dataset BKU/BHP siap diunduh pada scope dan periode ini.'); error.status = 404; error.code = 'ADMIN_EXPORT_NO_DATA'; throw error; }
   const bku = [], bhp = [], datasets = [];
   for (const { payload, school } of entries) {
@@ -3081,6 +3086,11 @@ function compareRegionalSchoolMasterOrder(a, b) {
   if (aHasRow && bHasRow && aRow !== bRow) return aRow - bRow;
   if (aHasRow !== bHasRow) return aHasRow ? -1 : 1;
   return String(a && a.nama_sekolah || '').localeCompare(String(b && b.nama_sekolah || ''), 'id-ID');
+}
+function compareAdminExportSchoolAlphabetical(a, b) {
+  const byName = String(a && (a.nama_sekolah || a.nama) || '').localeCompare(String(b && (b.nama_sekolah || b.nama) || ''), 'id-ID');
+  if (byName !== 0) return byName;
+  return String(a && a.npsn || '').localeCompare(String(b && b.npsn || ''), 'id-ID');
 }
 // Ringkasan daftar sekolah yang sudah tersinkron, untuk respons editor-dataset.
 // Dipakai mode single DAN aggregate dengan urutan yang sama, supaya nomor urut di
