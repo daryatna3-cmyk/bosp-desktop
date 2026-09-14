@@ -37,7 +37,7 @@
 - **Status:** temuan; sebagian temuannya sudah ditutup di dokumen lanjutan (lihat kelompok B dan E).
 - **Temuan terbuka pada dokumen (arsip/non-aktif):** Bug A & B jalur riwayat, sinkronisasi blueprint, STEP 9.
 - **Bagian 28 (audit jalur simpan BKU — pemotongan 1000 baris):** ✅ **DITUTUP 100% 2026-09-14.** Sudah diperbaiki (paginasi di `lib/supabase.js`, commit `916e54d`) dan dijaga test `scripts/test-supabase-rest-pagination.js`. Bukan temuan terbuka — jangan diangkat kembali tanpa bukti baru.
-- **Bagian 29 (daftar sekolah terpotong 1000 baris):** ⚠️ **temuan BARU 2026-09-14, perbaikan belum dikerjakan.** Jalur berbeda dari bagian 28 (tabel `schools`, bukan `bku`/`bhp`): REKAP SEMESTER/REKAP BELANJA dan daftar sekolah admin kabupaten & super admin kehilangan **58 dari 1058** sekolah.
+- **Bagian 29 (daftar sekolah dipotong 1000 baris):** ℹ️ **risiko laten, bukan kerugian berjalan** (diukur 2026-09-14). Jalur berbeda dari bagian 28 (tabel `schools`, bukan `bku`/`bhp`). Tidak ada sekolah kerja yang hilang: ADMIN_KECAMATAN 839/839 dan ADMIN_KABUPATEN 915/915 utuh; 58 baris ekor master yang terpotong adalah baris yang memang dikecualikan (SMPN/swasta ditunda karena template khususnya belum dibuat). Perlu ditangani bila SMPN mulai dipakai atau urutan master berubah.
 
 ---
 

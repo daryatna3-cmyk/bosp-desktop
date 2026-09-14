@@ -42,7 +42,7 @@ Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi set
 | 26 | `bug_repro_findings.md` (root) | Reproduksi bug riwayat |
 | 27 | `bosp-verifikasi-findings.md` (root) | Verifikasi kertas kerja BOSP |
 | 28 | `AUDIT-JALUR-SIMPAN-BKU-2026-09-14.md` | **Jalur simpan/upload BKU — pemotongan 1000 baris saat dibaca** — ✅ **DITUTUP 100%** (perbaikan `916e54d`, penjaga `scripts/test-supabase-rest-pagination.js`) |
-| 29 | `AUDIT-PEMOTONGAN-DAFTAR-SEKOLAH-2026-09-14.md` | **Daftar sekolah (REKAP admin wilayah) juga terpotong di 1000** — temuan baru, perbaikan belum dikerjakan |
+| 29 | `AUDIT-PEMOTONGAN-DAFTAR-SEKOLAH-2026-09-14.md` | **Daftar sekolah juga dipotong di 1000** — diukur: **0 sekolah kerja hilang** (ADMIN_KECAMATAN 839/839, ADMIN_KABUPATEN 915/915); 58 baris ekor master yang dikecualikan. **Risiko laten, bukan kerugian berjalan** |
 
 **Status temuan terbaru (2026-09-14) ada di bagian 28 — ✅ DITUTUP 100%.**
 
@@ -3925,7 +3925,7 @@ Hasil penyisiran setelah perbaikan — pembacaan yang masih memakai `limit` teta
 
 Yang di atas **metadata/referensi**, bukan tabel baris `bku`/`bhp` — jadi tidak memengaruhi angka transaksi.
 
-> ⚠️ **KOREKSI 2026-09-14:** klaim awal "belum berdampak karena jumlah sekolah pilot masih kecil" **TERBUKTI SALAH**. Tabel `schools` berisi **1058 baris**, sehingga jalur daftar sekolah sudah terpotong sekarang juga — bukan nanti. Rinciannya di **bagian 29**.
+> **KOREKSI 2026-09-14:** klaim awal "belum berdampak karena jumlah sekolah masih kecil" tidak akurat. Tabel `schools` berisi **1058 baris**, jadi permintaan tanpa paginasi memang dipotong menjadi 1000. Tetapi setelah diukur per peran (bagian 29), **tidak ada sekolah kerja yang hilang**: ADMIN_KECAMATAN 839/839 dan ADMIN_KABUPATEN 915/915 utuh; yang terpotong hanya 58 baris ekor master yang memang dikecualikan (SMPN/swasta yang ditunda). Jadi ini **risiko laten**, bukan kerugian berjalan.
 
 ---
 
@@ -3941,26 +3941,31 @@ Kelas masalah yang sama dengan bagian 28 — server membatasi 1000 baris per per
 
 `listSchoolsInScope()` (`lib/supabase.js:633`) memakai `limit: '2000'` tanpa paginasi. Jumlah sekolah di database terukur **1058 baris** (read-only, 2026-09-14), jadi yang terbaca hanya 1000.
 
-| Scope | Cabang kode | Hasil |
-|---|---|---|
-| SUPER_ADMIN (tanpa filter) | `:650` | 1000 dari 1058 → **58 sekolah hilang** |
-| ADMIN_KABUPATEN | `:646` (batch kecamatan; Subang 30 kecamatan masuk satu batch) | 1000 dari 1058 → **58 sekolah hilang** |
-| ADMIN_KECAMATAN | `:639` (satu kecamatan, ±35 sekolah) | aman |
+### Hasil pengukuran per peran (read-only, 2026-09-14)
+
+Komposisi master: **1058** sekolah = 915 Negeri + 143 Swasta; dilihat dari namanya 839 SD Negeri, 76 SMP Negeri, 143 lainnya (mayoritas swasta).
+
+| Scope | Cabang kode | Seharusnya tampil | Terbaca sekarang | Selisih |
+|---|---|---:|---:|---|
+| ADMIN_KECAMATAN | `:639` (satu kecamatan) | 839 | 839 | **0 — tidak ada yang hilang** |
+| ADMIN_KABUPATEN | `:646` (batch kecamatan) | 915 | 915 | **0 — tidak ada yang hilang** |
+| SUPER_ADMIN | `:650` (tanpa filter) | 1058 | 1000 | 58 baris tidak terkirim |
+
+**Ke-58 baris yang tidak terkirim seluruhnya berasal dari ekor daftar master** (baris 1004–1061): `SMPIT AS-SYIFA BOARDING SCHOOL` sampai `SMPS BANI MUHYIDIN`, dan **0 di antaranya lolos** filter ADMIN_KECAMATAN maupun ADMIN_KABUPATEN. Perpotongan mulai tepat setelah `SMP PELITA NUSA` (baris 1003). Jadi tidak satu pun sekolah SD Negeri ikut terpotong.
 
 ## 2. Bukti jejak yang sudah ada sebelumnya
 
 Catatan blueprint untuk verifikasi browser Super Admin 2026-09-03 menulis: "REKAP SEMESTER dan REKAP BELANJA masing-masing **1000 baris**". Angka 1000 tepat pada dua sheet sekaligus adalah jejak pemotongan, bukan kebetulan — seharusnya 1058. Temuan ini menjelaskan catatan lama tersebut.
 
-## 3. Dampak
+## 3. Dampak hari ini: TIDAK ADA sekolah kerja yang hilang
 
-| Permukaan | Akibat |
-|---|---|
-| REKAP SEMESTER & REKAP BELANJA (ADMIN_KABUPATEN, SUPER_ADMIN) | 58 sekolah tidak muncul |
-| `getRegionalSummary()` → `totalSchools` dan `schoolCount` per kecamatan | hitungan sekolah kurang |
-| Daftar/pemilih sekolah pada sidebar admin kabupaten & super admin | 58 sekolah tidak bisa dipilih |
-| Unduhan admin 1 kabupaten | sekolah yang terpotong ikut hilang dari hasil unduhan |
+**Koreksi atas versi pertama temuan ini.** Versi pertama menyebut "58 sekolah hilang" sebagai kerugian. Setelah diukur per peran, kenyataannya:
 
-ADMIN_KECAMATAN tidak terdampak (satu kecamatan jauh di bawah 1000).
+- **ADMIN_KECAMATAN: 0 hilang** (839 dari 839).
+- **ADMIN_KABUPATEN: 0 hilang** (915 dari 915). REKAP SEMESTER dan REKAP BELANJA pada scope kabupaten **tidak kehilangan satu pun sekolah SD Negeri**.
+- **SUPER_ADMIN: 58 baris tidak terkirim**, dan ke-58 baris itu justru baris yang memang **sengaja disembunyikan/ditunda** — bukan sekolah kerja.
+
+Sesuai keputusan pemilik (2026-09-14): sekolah **SMPN sengaja ditunda** karena konsepnya berbeda dan template khususnya belum dibuat; jalur sinkron SMPN juga berbeda (langsung ke admin kabupaten & super admin, tidak lewat kecamatan). Karena itu baris SMPN/swasta memang dikecualikan dari scope kerja.
 
 ## 4. Hubungan dengan bagian 28
 
@@ -3972,8 +3977,18 @@ Pakai helper `requestAllRows()` yang sudah ada (dibuat pada bagian 28) untuk ket
 
 Yang **tidak** perlu diubah: `lib/supabase.js:641` dan `:674` (kecamatan, 30 baris) serta `:684` (kabupaten, 1 baris) — semuanya jauh di bawah batas.
 
-## 6. Status
+## 6. Risiko laten (yang tetap perlu dicatat)
 
-**TEMUAN BARU 2026-09-14 — perbaikan belum dikerjakan.** Bukan temuan terbuka dari bagian 28.
+Aman hari ini **bukan karena desain, tetapi karena kebetulan urutan**: pemotongan selalu mengenai ekor daftar master, dan hari ini ekornya tepat baris yang memang dikecualikan. Yang bisa mengubah itu:
+
+1. Urutan master berubah (seed baru, pengurutan ulang, atau penyisipan baris) sehingga SD Negeri bergeser melewati posisi 1000.
+2. SMPN mulai dipakai (template khusus selesai) sehingga barisnya masuk kembali ke scope kerja.
+3. Penambahan sekolah membuat jumlah baris aktif melewati 1000.
+
+Kalau salah satu terjadi, sekolah aktif bisa hilang diam-diam dari REKAP, pemilih sekolah, dan unduhan admin — kelas masalah yang sama dengan bagian 28, tetapi di jalur daftar sekolah.
+
+## 7. Status
+
+**TEMUAN DICATAT 2026-09-14 — belum perlu diperbaiki untuk sekarang** (dampak hari ini nol). Buka kembali bila salah satu pemicu di bagian 6 terjadi. Bukan temuan terbuka dari bagian 28.
 
 ---
