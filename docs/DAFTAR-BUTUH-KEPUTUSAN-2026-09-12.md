@@ -76,6 +76,7 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 54 | **LAM BA REKON vs REKAP — bukan beda engine.** Sebabnya **kesalahan input**: berkas PDF yang **tidak berurutan menurut bulan** membuat **pendapatan terkalikan**. **Sudah diperbaiki** | 2026-09-15 | menutup temuan `docs/audit/AUDIT-GABUNGAN.md:772-775` yang menandainya PARTIAL/BLOCKER. ⏳ **Verifikasi lapangan belum dilakukan** |
 | 55 | **PRO (b): langganan TAHUNAN per sekolah** · **PRO (c): batas kuota PRO = unduh TANPA BATAS** | 2026-09-15 | dua dari tiga butir PRO yang gua ajukan di giliran pertama |
 | 56 | **PRO (d): cara bayar VA/QRIS lewat Midtrans** — dipakai **untuk uji coba memakai Simulator Midtrans**, bukan transfer bank dulu | 2026-09-15 | konsekuensinya perlu kode pembayaran yang sekarang **tidak ada sama sekali** (`package.json` tanpa stripe/midtrans/xendit) |
+| 58 | **Janji kalau server mati — kerangkanya DISETUJUI.** Enam jenis kendala dibedakan: **(1) error aplikasi · (2) update sistem · (3) update fitur · (4) proyek Supabase dijeda · (5) hosting aplikasi mati · (6) kuota habis.** Angka dijanjikan **hanya untuk 1–3**; **4–6 tanpa angka** dan **pemilik sendiri yang mengurus** | 2026-09-15 | ⏳ **Angka 1–3 belum ditetapkan** — pemilik akan menanyakannya langsung. Kanal pemberitahuan tetap **grup WA** |
 | 57 | **Test `test-bank-recap-propagation` TIDAK perlu dikerjakan** — ternyata **sudah lulus**: `BANK recap propagation tests: PASS` (dijalankan 2026-09-15), berkasnya sudah memakai pola baru `rekap_edits: rawRekapEdits` | 2026-09-15 | temuan *"satu test GAGAL"* di `AUDIT-GABUNGAN.md:786-789` **basi**; yang tersisa cuma membersihkan barisnya |
 
 ---
@@ -148,7 +149,7 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 | 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
 | 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container + satu diska permanen) — keputusan **42**. Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
 | 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
-| 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **bukan pertentangan** — dua pengukuran berbeda pada tanggal berbeda | blueprint mencatat temuan 12→10 "belum direproduksi". Yang perlu keputusanmu bukan angkanya, melainkan **bagian D nomor 10** (A-14) |
+| 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | ⚠️ **PEMILIK MENYATAKAN HASIL AUDITNYA SESAT:** *"BKU kok bilang 12 kolom, jelas 10 kolom."* Jadi klaim "12 kolom" itu **salah ukur**, bukan pertentangan dua pengukuran | seluruh temuan audit per-role **wajib diaudit ulang** sebelum dipakai memutuskan. Butir A-14/KEC-01, SEK-03, SEK-04, SEK-09 di Bagian D **ditahan** karena ini |
 
 ## Beda rinci — bukan pertentangan
 
@@ -172,11 +173,11 @@ Hanya bagian ini yang butuh jawabanmu: **delapan** baris, dan **dua** di antaran
 |---|---|---|---|
 | 1 | **Rincian PRO — sisa huruf f–i** · **(b), (c), (d) sudah diputuskan 2026-09-15** (tahunan per sekolah · unduh tanpa batas · Midtrans VA/QRIS untuk uji coba) | (f) kuitansi · (g) batas & sisa kuota tampil di mana · (h) kuota habis di tengah periode · (i) kewajiban pajak · **plus angka harganya** | ✅ ya |
 | 2 | Kalau server mati, janji ke sekolah apa | Kanalnya **sudah diputuskan: grup WA**. Kau pilih **(b) memberi angka**. Yang belum: **angkanya** — menunggu kau memilih kendala mana yang dijanjikan (error · update sistem · update fitur · proyek dijeda) | ✅ ya |
-| 3 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
-| 4 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
-| 5 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
+| 3 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? ⚠️ **TERTAHAN — menunggu AUDIT ULANG.** Audit per-role menyebut BKU admin "12 kolom"; pemilik menyatakan itu **sesat** (*"BKU jelas 10 kolom"*) | tidak |
+| 4 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? ⚠️ **TERTAHAN — menunggu AUDIT ULANG** (temuan audit per-role dinyatakan sesat oleh pemilik) | tidak |
+| 5 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? ⚠️ **TERTAHAN — menunggu AUDIT ULANG** (angka 401→309→213→36 px berasal dari audit yang dinyatakan sesat) | tidak |
 | 6 | **UI-17** — kolom pencarian admin (menyertai keputusan UI-03) | (a) untuk admin saja atau semua peran? · (b) hanya pada lebar besar atau semua lebar? · (c) kotak pemilih sekolah ikut pindah atau tidak? | tidak |
-| 7 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
+| 7 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang ⚠️ **TERTAHAN — menunggu AUDIT ULANG** | tidak |
 | 8 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
 
 **Ringkasnya: 2 baris menghambat rilis (nomor 1–2), 6 baris boleh nanti, 1 baris ditunda.**
