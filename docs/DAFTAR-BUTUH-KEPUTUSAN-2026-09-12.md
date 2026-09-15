@@ -39,15 +39,15 @@ Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tida
 | 8 | REKAP BELANJA meluber 10 px | bagian F butir 9: sudah beres |
 | 9 | Data lama ARKAS menggantung | bagian F butir 12: sudah ditutup |
 | 10 | Comparator golden + inventaris fixture | `RANGKUMAN-RENCANA-KERJA-BERTAHAP`, bagian E: comparator selesai (`PASS bosp-2026-sample`) |
-| 11 | Audit transisi Admin Kecamatan | `SCOPE-VALIDASI-PER-ROLE`, bukti audit A-14 sampai A-17 (12→10 kolom, `fixed`, 1582 px) |
+| 11 | **Pengukuran** audit transisi Admin Kecamatan — sudah selesai (12→10 kolom, `fixed`, 1582 px) | `SCOPE-VALIDASI-PER-ROLE`, bagian A, anak-bagian "Bukti audit A-14 sampai A-17". **Penting: yang beres di sini hanya pengukurannya** — perbaikannya belum: A-14 menunggu keputusan lu (Bagian 5 nomor 10), sedangkan A-15/A-16/A-17 menunggu dikerjakan (Bagian 2 nomor 9) |
 | 12 | Zona beku — sidik jari template + 12/12 region | `audit/AUDIT-GABUNGAN.md` bagian 30 · commit `52b6823`, `2c36aae` |
 | 13 | Reset sandi lewat admin + layanan surel tidak perlu | `CHECKLIST-RILIS` bagian 2.7 — sudah diputuskan 2026-09-12 dan tercentang |
 
 ---
 
-# BAGIAN 2 — sudah lu putuskan, tinggal dikerjakan (13)
+# BAGIAN 2 — sudah lu putuskan, tinggal dikerjakan (12)
 
-Semua baris di bawah **sudah punya keputusan lu**. Yang kurang cuma pengerjaan. Sumber utamanya `SCOPE-VALIDASI-PER-ROLE` bagian G, yang menulis daftar **"yang sudah boleh dikerjakan tanpa keputusan baru"**.
+Semua baris di bawah **sudah punya keputusan lu**. Yang kurang cuma pengerjaan. Sumber utamanya `SCOPE-VALIDASI-PER-ROLE` — baris 1–9 dari **bagian G** (daftar "yang sudah boleh dikerjakan tanpa keputusan baru"), baris 10–12 dari **bagian B, C, dan D** dokumen yang sama (bukan bagian G).
 
 | # | Pekerjaan | Status di dokumen sumber |
 |---|---|---|
@@ -60,10 +60,9 @@ Semua baris di bawah **sudah punya keputusan lu**. Yang kurang cuma pengerjaan. 
 | 7 | Cache endpoint sekolah admin (panggilan ganda) | A-12: bisa dikerjakan, tanpa verifikasi tampilan |
 | 8 | Render tabel besar bertahap — syarat ukuran tidak berubah | A-08/SEK-08: bisa dikerjakan + verifikasi |
 | 9 | Kunci lebar kolom BKU + reset setelah resize | A-15/A-16/A-17: **setelah A-14** disetujui |
-| 10 | Pulihkan tabel Kecamatan + kolom lewat scroll + loading-nya | KEC-02 (setelah KEC-01), KEC-03, KEC-05 |
-| 11 | Pola yang sama untuk Kabupaten/Super Admin | KAB-02, KAB-03, KAB-04 |
-| 12 | BKU sekolah jangan rusak + sidebar sekolah | SEK-02, SEK-06 |
-| 13 | Render tabel bertahap di sisi sekolah | diizinkan asal dimensi, lebar kolom, urutan, dan scroll tidak berubah |
+| 10 | Pulihkan tabel Kecamatan + kolom lewat scroll + loading-nya | `SCOPE-VALIDASI-PER-ROLE` **bagian B** — KEC-02 (baru jalan setelah KEC-01), KEC-03, KEC-05 |
+| 11 | Pola yang sama untuk Kabupaten/Super Admin | bagian **C** — KAB-02, KAB-03, KAB-04 |
+| 12 | BKU sekolah jangan rusak + sidebar sekolah | bagian **D** — SEK-02, SEK-06 |
 
 **Catatan:** `RANGKUMAN-RENCANA-KERJA-BERTAHAP` menaruh seluruh poin ini sebagai 🗄️ **arsip/nonaktif**. Jadi kalau lu ingin ini dikerjakan, itu **keputusan membuka arsip** — bukan keputusan baru soal isinya. Isinya sendiri sudah final.
 
@@ -93,7 +92,9 @@ Bukan keputusan, bukan izin kode — cuma login.
 | 1 | Login/aktifkan **Admin Kabupaten Subang** di Chrome | `SCOPE-VALIDASI-PER-ROLE` bagian G: "bukti akses yang masih diperlukan" |
 | 2 | Login/aktifkan **Super Admin** di Chrome | sama |
 
-Setelah kedua akun aktif: **T-05** (audit transisi Kabupaten & Super Admin) baru bisa dijalankan. Dokumen itu sendiri memperingatkan: *"jangan menyimpulkan dua role tersebut dari hasil Kecamatan."*
+| 3 | Setelah kedua akun aktif — ini lanjutan otomatis, bukan keputusan | **T-05** (audit transisi Kabupaten & Super Admin) plus butir **A-18, KAB-01, KAB-05, KEC-06**, yang di dokumen sumber semuanya berstatus **AUDIT/PENDING AKSES** |
+
+Dokumen `SCOPE-VALIDASI-PER-ROLE` memperingatkan: *"jangan menyimpulkan dua role tersebut dari hasil Kecamatan."*
 
 ---
 
@@ -123,7 +124,7 @@ Setelah kedua akun aktif: **T-05** (audit transisi Kabupaten & Super Admin) baru
 
 ---
 
-# BAGIAN 6 — arsip, bukan antrean (6)
+# BAGIAN 6 — arsip, bukan antrean (7)
 
 Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA-KERJA-BERTAHAP` bagian C dan G.2.
 
@@ -135,10 +136,11 @@ Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA
 | 4 | Fixture pasangan tahun 2025 (golden test) | temuan terbuka, sifat arsip — hanya bila payload 2025 terekonkiliasi |
 | 5 | Performa lanjutan (PAJAK, `editor-dataset`) | temuan audit, arsip |
 | 6 | Penataan dokumen/evidence (TAHAP 6) | 🗄️ arsip/non-aktif |
+| 7 | **A-13** — `/api/settings` membalas 403 untuk admin | status di dokumen sumber: **TIDAK DIKERJAKAN DULU**, dengan syarat buka kembali yang eksplisit: hanya kalau pemilik menetapkan bahwa admin memang harus membaca endpoint itu |
 
 ---
 
-# BAGIAN 7 — dokumen yang bertabrakan, mana yang berlaku (11)
+# BAGIAN 7 — dokumen yang bertabrakan, mana yang berlaku (12)
 
 | # | Hal | Yang bertabrakan | Yang berlaku |
 |---|---|---|---|
@@ -151,7 +153,7 @@ Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA
 | C7 | Render tabel besar | `STATUS-PEKERJAAN` bilang perlu keputusan | **boleh dikerjakan** selama dimensi/lebar/urutan/scroll tidak berubah |
 | C8 | NEXT-01…06 & TAHAP 1–6 | dokumen UI bilang "menunggu validasi" | **arsip/non-aktif** |
 | C9 | ARKAS jalur data per sekolah | `VALIDASI-SCOPE-LAMA` bilang terbuka | **ditunda** sampai data ARKAS 56 sekolah masuk |
-| C10 | Unduh RKAS | §K.7 bilang belum dikerjakan | **§K.9.5** — sudah beres |
+| C10 | Unduh RKAS kosong | §K.7 (judul bagiannya: "BUG BARU: hasil unduh RKAS kosong") vs §K.9.5 | **sudah beres** — buktinya di §K.9.5 (berkas unduhan dari pemilik berisi 3.864 sel di baris data) **dan** di `SCOPE-VALIDASI-PER-ROLE` §F butir 10 ("Bukti unduh RKAS — sudah beres; jangan diminta lagi") |
 | C11 | Audit Kabupaten/Super Admin | dokumen per-role bilang "pending akses"; blueprint bilang audit 4 role selesai | **auditnya selesai; yang kurang akunnya** → Bagian 4 |
 | C12 | **Kartu SALDO & PENERIMAAN untuk admin** | `SCOPE-VALIDASI-PER-ROLE` A-03: "kartu tidak ditampilkan untuk admin", status TIDAK PERLU/DITUTUP — **vs** §K.11 tabel keputusan 2026-09-13: card SALDO & PENERIMAAN **"muncul lagi"** untuk Super Admin, Admin Kabupaten, dan Admin Kecamatan | **perlu lu putuskan** — dua dokumen menyebut hal yang sama dengan kesimpulan berlawanan |
 
@@ -196,6 +198,21 @@ Saran: **(b) dulu**, karena (a) menuntut integrasi pembayaran yang belum ada sam
 14. **Penyimpanan berkas PDF dicatat "dibatalkan"** di versi keenam — padahal §K.6.2 hanya memuat **saran gua** ("saran gua: BATALKAN") dan ditutup dengan "bila pemilik menyetujui…". Statusnya **menunggu persetujuan lu**, bukan sudah dibatalkan. Sudah dipindahkan ke Bagian 5 nomor 15.
 15. **Butir "konfirmasi batas FREE" terlewat sama sekali.** §G.3 mendaftar **tiga** hal yang belum diputuskan pemilik; versi keenam hanya membawa dua. Yang hilang: konfirmasi bahwa batas FREE memang hanya pada unduh template lengkap, sementara unduhan lain (per-sheet, PDF, RKAS) bebas serta unggahan bebas. Sudah jadi Bagian 5 nomor 16.
 16. **Lama masa berlaku PRO nyaris kutulis sebagai "tinggal konfirmasi 12 bulan".** §K.5.2 menulis tegas: "**Belum ditetapkan pemilik.**" — angka 12 bulan itu **bahan penyusunan**, bukan keputusan. Sudah masuk Bagian 5 nomor 5 tanpa menyiratkan apa pun.
+
+**Ditambahkan pada versi kedelapan (2026-09-15, sesudah audit independen):**
+
+Audit itu dijalankan **bukan** oleh penulis halaman ini, dan hasilnya **FAIL** dengan 8 temuan. Semuanya sudah diperbaiki:
+
+17. **Kepala Bagian 7 masih menulis "(11)"** padahal isinya sudah C1–C12. Sudah jadi (12).
+18. **Rujukan "bagian 30" tidak bisa ditemukan** saat dicari di `AUDIT-GABUNGAN.md`, karena judul bagian itu tidak memuat ordinalnya. Diperbaiki dengan menambahkan baris ordinal di kepala bagian tersebut, mengikuti cara rujukan "bagian 28" dan "bagian 29" yang sudah dipakai.
+19. **Baris 11 Bagian 1 mencampur pengukuran dengan perbaikan.** "Bukti audit A-14 sampai A-17" dipakai sebagai bukti *sudah beres*, padahal A-14 masih menunggu keputusan lu (Bagian 5) dan A-15/A-16/A-17 masih menunggu dikerjakan (Bagian 2). Sekarang baris itu menyebut tegas: yang beres hanya **pengukurannya**.
+20. **Baris 13 Bagian 2 adalah duplikat baris 8** — keduanya soal render tabel bertahap. Duplikatnya dibuang, jadi Bagian 2 sekarang **12 baris**.
+21. **Baris 10–12 Bagian 2 tidak menyebut bagian sumbernya.** ID-ID itu ada di **bagian B, C, dan D** dokumen per-role, bukan di bagian G. Sudah ditambahkan.
+22. **A-13 sempat tidak masuk golongan mana pun.** Sekarang ada di Bagian 6 beserta syarat buka kembalinya. Begitu pula **A-18, KAB-01, KAB-05, KEC-06** yang sebelumnya hanya muncul di catatan riwayat — sekarang tercantum di Bagian 4 sebagai lanjutan setelah akun diaktifkan.
+23. **C10 dan baris 7 Bagian 1 menunjuk sumber berbeda** untuk hal yang sama (unduh RKAS). C10 sekarang menyebut kedua sumbernya.
+24. **Urutan baris Changelog blueprint:** entri v7 tercatat **di atas** entri v6 — tidak sengaja. Entri terbaru (v8) sudah diletakkan paling bawah, dan urutan yang benar dicatat di baris itu.
+
+**Akibat ke angka:** yang berlaku sekarang **Bagian 1 = 13 · Bagian 2 = 12 · Bagian 3 = 4 · Bagian 4 = 2 (+1 lanjutan) · Bagian 5 = 16 · Bagian 6 = 7 · Bagian 7 = 12.** Lampiran 2 ini memuat **24 butir koreksi diri**. Angka 43/37/10 (versi kelima) dan 14/11 (versi keenam) **tidak berlaku lagi**.
 
 **Cara ketiganya ketemu:** dari permintaan lu untuk mengulang periksa. Ketiganya ada di `SCOPE-GABUNGAN-BOSP` §G.3 dan Bagian K — bagian yang **belum pernah kubaca langsung** saat menyusun versi kelima dan keenam, hanya lewat lacak otomatis. Jadi ini pola yang sama dengan kesalahan versi kelima, bukan kejadian terpisah.
 

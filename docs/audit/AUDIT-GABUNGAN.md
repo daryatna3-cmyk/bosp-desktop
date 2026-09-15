@@ -3995,6 +3995,8 @@ Kalau salah satu terjadi, sekolah aktif bisa hilang diam-diam dari REKAP, pemili
 
 # AUDIT ZONA BEKU — baseline basi & region "TERKUNCI" yang salah sasaran (2026-09-15)
 
+> **Ini "bagian 30"** dari dokumen audit gabungan. Ordinal dipakai supaya rujukan dari dokumen lain bisa ditemukan: **28** = jalur simpan/unggah BKU, **29** = pemotongan 1000 baris daftar sekolah, **30** = bagian ini.
+
 ## 1. Ringkasan
 
 Dua hal berbeda yang sempat tercampur dalam satu laporan:
