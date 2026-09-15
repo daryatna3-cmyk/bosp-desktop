@@ -123,7 +123,10 @@ begin
   from transaction_datasets
   where school_id = p_school_id and periode_id = p_periode_id and dataset_type = p_dataset_type
   for update;
-  if v_existing_status in ('VERIFIED', 'LOCKED') then
+  -- Hanya LOCKED yang menutup jalur unggah ulang (keputusan pemilik 2026-09-15).
+  -- VERIFIED tetap boleh diperbaiki sekolah; yang terkunci hanya LOCKED, dan
+  -- hanya Super Admin yang boleh menghapusnya.
+  if v_existing_status = 'LOCKED' then
     raise exception 'DATASET_IMMUTABLE';
   end if;
 
@@ -138,10 +141,16 @@ begin
     p_source_hash, p_parser_version, p_uploaded_by, now(), coalesce(p_metadata, '{}'::jsonb)
   )
   on conflict (school_id, periode_id, dataset_type) do update set
-    status = 'SYNCED', source_filename = excluded.source_filename,
+    -- Status TIDAK diturunkan saat sekolah memperbaiki data (keputusan K.3,
+    -- 2026-09-12: status tetap di tingkat tertinggi). Kalau diturunkan ke
+    -- SYNCED, kabupaten kehilangan akses sampai kecamatan meneruskan lagi.
+    status = case when transaction_datasets.status in ('FORWARDED', 'VERIFIED')
+                  then transaction_datasets.status else 'SYNCED' end,
+    source_filename = excluded.source_filename,
     source_hash = excluded.source_hash, parser_version = excluded.parser_version,
     uploaded_by = excluded.uploaded_by, uploaded_at = excluded.uploaded_at,
-    metadata = excluded.metadata, updated_at = now()
+    metadata = excluded.metadata || jsonb_build_object('repair', true, 'repair_at', now()),
+    updated_at = now()
   returning id into v_dataset_id;
 
   if p_dataset_type = 'BKU' then
