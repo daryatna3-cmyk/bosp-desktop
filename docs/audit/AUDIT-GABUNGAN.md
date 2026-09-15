@@ -4000,7 +4000,7 @@ Kalau salah satu terjadi, sekolah aktif bisa hilang diam-diam dari REKAP, pemili
 Dua hal berbeda yang sempat tercampur dalam satu laporan:
 
 1. **Baseline basi — SUDAH DIPERBAIKI 2026-09-15.** Sidik jari `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` di `docs/tests/tools/frozen-zone-baseline.json` diselaraskan. `frozen-zone.js --check` kembali melaporkan **ZONA BEKU UTUH**.
-2. **Temuan baru — BELUM DIPERBAIKI.** Dua region berlabel `TERKUNCI` di `public/app.js` sudah **tidak menunjuk kode sasarannya**, tetapi `--check` tetap melaporkan `OK` untuk keduanya. Jalur unduhan tab UNDUH sisi klien saat ini **tidak benar-benar terjaga**.
+2. **Temuan baru — sudah diperbaiki sebagian 2026-09-15.** Dua region berlabel `TERKUNCI` di `public/app.js` ternyata **tidak lagi menunjuk kode sasarannya**, tetapi `--check` tetap melaporkan `OK` untuk keduanya. Keduanya kini sudah dikembalikan ke kode sasarannya atas izin pemilik dan **tanpa mengubah satu baris pun kode aplikasi** (bagian 6). Pengukuran lanjutan setelahnya menemukan **sembilan region lain** yang rentangnya juga sudah bergeser (bagian 4), beserta sebab strukturalnya: `--check` tidak pernah menguji rentang baris (bagian 7).
 
 ## 2. Yang dikerjakan: sidik jari template diselaraskan
 
@@ -4029,39 +4029,74 @@ Jadi `--init` akan **menolak** dengan `Region SALAH SASARAN` dan tidak menulis a
 
 ## 4. Temuan: region `TERKUNCI` yang tidak lagi menunjuk sasarannya
 
-`--check` membaca `baseline.regions` (`frozen-zone.js:151`) — yaitu **rentang yang tersimpan di baseline**, bukan rentang di tool — lalu membandingkan isi potongan itu dengan sidik jari yang tersimpan. Penjaga karena itu hanya bisa menjawab "isi baris yang terekam masih sama", bukan "region ini masih menunjuk kode yang benar". Dua region lolos lewat celah itu:
+`--check` membaca `baseline.regions` (`frozen-zone.js:151`) — yaitu **rentang yang tersimpan di baseline**, bukan rentang di tool — lalu menguji **apakah teks snippet terekam masih muncul di suatu tempat di berkas** (`current.split(r.snippet).length - 1 >= 1`, `frozen-zone.js:153`). Ia **tidak** memeriksa rentang baris, **tidak** menghitung ulang sidik jari potongan, dan **tidak** memverifikasi penanda `mustInclude`. Penjaga karena itu hanya bisa menjawab "isi baris yang terekam masih sama", bukan "region ini masih menunjuk kode yang benar". Dua region lolos lewat celah itu:
 
 | Region terekam | Label | Penanda wajib | Isi sebenarnya sekarang |
 |---|---|---|---|
 | `public/app.js` 2848-2861 | TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya | `bindTopDownload('#dl-excel'` (baris **2935**) | blok tahapan progres unduhan (`stagedSteps` / `stagedTimer`) — blok yang menurut komentar tool sendiri **sengaja tidak dibekukan** |
 | `public/app.js` 2983-2993 | TERKUNCI — UNDUH card 3: penangan tombol dl-full | `$('#dl-full').addEventListener('click'` (baris **3059**) | pemuatan opsi export admin (`adminExportOptions`, `fillAdminExportSelect`) |
 
-Keduanya masih melaporkan `OK` karena isi baris di rentang terekam memang belum berubah — kode yang seharusnya dijaga hanya **bergeser keluar** dari jendela. Ini persis kegagalan yang sudah diperingatkan di komentar tool: *"region bisa menunjuk kode yang BUKAN tujuannya — dan penjaga akan mengunci kode yang salah tanpa ada yang sadar"*.
+Keduanya masih melaporkan `OK` karena teks snippet-nya masih ada di suatu tempat di berkas (`--check` menguji keberadaan teks, bukan rentang) — kode yang seharusnya dijaga memang **bergeser keluar** dari jendela. Ini persis kegagalan yang sudah diperingatkan di komentar tool: *"region bisa menunjuk kode yang BUKAN tujuannya — dan penjaga akan mengunci kode yang salah tanpa ada yang sadar"*.
 
 Temuan tambahan pada satu region lain:
 
 - `server.js` 2972-3064 berlabel "export routes admin + /api/export-full", padahal blok itu **tidak memuat satu pun pendaftaran rute** (`app.get/post/put/delete`) dan tidak memuat teks `/api/export-full`. Blok itu mulai di tengah komentar soal respons RO (`server.js:2972`) dan berakhir di `function setRowCell` (`server.js:3064`). Isinya stabil (`OK`), tetapi labelnya sudah menyesatkan.
 
-**Yang masih benar:** region `server.js` 3563-3583 (`TERKUNCI` card 3) memang memuat `app.post('/api/export-full'` di baris 3573. Sembilan region lain rentangnya persis sama dengan definisi tool dan isinya tidak berubah.
+**KOREKSI 2026-09-15 — diukur ulang, mengoreksi klaim awal bagian ini.** Klaim awal bahwa *"sembilan region lain isinya tidak berubah"* **salah** dan dicabut. Hasil ukur yang benar:
+
+- region `server.js` 3563-3583 (card 3) memang memuat `app.post('/api/export-full'` di baris 3573 — dan jendelanya juga mencakup rute `/api/admin/export-*` di 3568-3570;
+- **sembilan** rentang terekam lainnya sudah **bergeser** dari kode sasarannya. Teks snippet-nya masih ada utuh di berkas (itulah sebabnya `--check` melaporkan `OK`), hanya pindah baris:
+
+| idx | region terekam | snippet terekam kini mulai di baris | geser |
+|---|---|---|---|
+| 0 | `public/app.js` 564-616 | 617 | +53 |
+| 1 | `public/app.js` 1859-1880 | 1938 | +79 |
+| 2 | `public/app.js` 2259-2290 | 2334 | +75 |
+| 3 | `public/app.js` 2304-2345 | 2379 | +75 |
+| 4 | `public/app.js` 2393-2413 | 2468 | +75 |
+| 5 | `server.js` 2249-2295 | 2254 | +5 |
+| 6 | `server.js` 2972-3064 | 2977 | +5 |
+| 7 | `server.js` 2618-2639 | 2623 | +5 |
+| 8 | `server.js` 2663-2675 | 2668 | +5 |
+
+Dua di antaranya berlabel `TERKUNCI` (idx 7 `/api/export-excel`, idx 8 `/api/export-pdf`): geserannya hanya 5 baris sehingga penandanya masih jatuh **di dalam** jendela terekam — keduanya masih benar-benar terjaga. Untuk idx 0-4 geserannya 53-79 baris, jadi jendelanya **sudah menunjuk blok yang salah** — dan sembilan region itu semuanya tanpa penanda `mustInclude`, sehingga tidak ada pengaman yang bisa menangkapnya.
 
 ## 5. Kenapa ini penting
 
-Tiga card tab UNDUH dikunci 2026-09-12 atas permintaan pemilik ("kalau bisa lu lock jalur itu agar tidak ada yang menyentuhnya lagi"). Fakta terukur sekarang:
+Tiga card tab UNDUH dikunci 2026-09-12 atas permintaan pemilik ("kalau bisa lu lock jalur itu agar tidak ada yang menyentuhnya lagi"). Kondisi **sebelum** perbaikan 2026-09-15:
 
 - sisi **server** terjaga: `/api/export-excel` (2623), `/api/export-pdf` (2668), dan `/api/export-full` (3573) semuanya berada di dalam region terekam;
 - sisi **klien tidak**: penyambungan tombol unduhan (`bindTopDownload`, 2924) dan penangan `#dl-full` (3059) berada **di luar** jendela beku, sehingga perubahan pada dua jalur itu tidak akan menyalakan penjaga meski labelnya menyatakan `TERKUNCI`.
 
-## 6. Saran perbaikan (belum dikerjakan — menunggu keputusan pemilik)
+Akar masalahnya bukan sekadar nomor baris yang basi, melainkan **jenis uji yang dipakai penjaga**: karena `--check` hanya mencari teks snippet di mana saja dalam berkas, sebuah region bisa melaporkan `OK` sambil menunjuk blok yang sama sekali lain — dan itu berlaku untuk **sembilan** region sekaligus (tabel di bagian 4), bukan dua.
 
-1. Selaraskan **tiga** definisi region di `frozen-zone.js` ke baris penanda sebenarnya (3573, 2935, 3059), dengan lebar jendela mengikuti bentuk region lain.
-2. Perbaiki **dua** rentang terekam di baseline (`public/app.js` 2848-2861 dan 2983-2993) agar kembali ke kode sasaran — mis. mengapit definisi `bindTopDownload` (2924, pemasangan 2935 & 2937) dan penangan `#dl-full` (3059-3069).
-3. Tinjau ulang label `server.js` 2972-3064: perbaiki labelnya, atau persempit rentangnya ke kode yang memang dimaksud.
-4. Pertimbangkan pengaman tambahan: pemeriksaan `mustInclude` juga saat `--check` (bukan hanya saat `--init`), supaya pergeseran baris tidak lagi lolos sebagai `OK`.
+## 6. Yang dikerjakan 2026-09-15 (atas izin pemilik, tanpa mengubah perilaku)
 
-Butir 1-3 menyentuh penjaga zona beku dan rentang yang dikunci, jadi **butuh izin pemilik** lebih dulu (aturan E2: perubahan yang menyentuh zona beku hanya dilakukan bila pemilik memintanya).
+Hanya berkas penjaga yang disentuh — `docs/tests/tools/frozen-zone.js` dan `docs/tests/tools/frozen-zone-baseline.json`. **Tidak ada satu baris pun** `server.js` / `public/app.js` yang berubah, jadi hasil unduhan dan tampilan tidak tersentuh.
 
-## 7. Status
+| Region | Sebelum (rekaman) | Sesudah | Alasan |
+|---|---|---|---|
+| `server.js` card 3 | 3563-3583 | **3563-3593** | diperluas sampai `});` penutup handler `/api/export-full` (3593). Jendela lama berhenti di 3583, sehingga kepala respons, `res.send(buf)`, dan blok `catch` tidak ikut terjaga. Rute `/api/admin/export-*` (3568-3570) tetap di dalam jendela — memang itu alasannya jendela dimulai di 3563. Label diperjelas menjadi menyebut rute `/api/admin/export-*`. |
+| `public/app.js` card 1 & 2 | 2848-2861 | **2924-2937** | kembali mengapit `bindTopDownload` — definisi (2924) plus kedua pemasangannya (2935 & 2937) |
+| `public/app.js` card 3 | 2983-2993 | **3059-3069** | kembali ke penangan `#dl-full` (3059) sampai penutupnya (3069) |
 
-- Penyelarasan sidik jari template: **SELESAI 2026-09-15** — `--check` ZONA BEKU UTUH, `--role-audit` LULUS.
-- Pergeseran region `TERKUNCI`: **TEMUAN TERBUKA** — dicatat, belum diperbaiki, menunggu keputusan pemilik.
-- Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau rentang region diselaraskan.
+Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, sehingga `--init` tidak lagi menolak. `FROZEN_REGIONS` hanya dipakai oleh `init()` (tidak dipakai `--check`, `--school-guard`, maupun `--role-audit`), jadi perubahan definisi itu tidak memengaruhi perilaku penjaga yang berjalan.
+
+**Verifikasi:** seluruh 12 region diuji ulang — rentang tool = rentang rekaman, isi potongan = sidik jari tersimpan, dan setiap penanda `mustInclude` benar-benar ada di dalam jendelanya. **12/12 lulus.** `--check` ZONA BEKU UTUH (exit 0).
+
+**Catatan gerbang yang jujur — `--role-audit` tidak dapat dijalankan di lingkungan sesi ini.** `spawnSync('git', …)` yang dipakai `readGitHunks` (`frozen-zone.js:245`) gagal **`EPERM`**. Terukur 2026-09-15: `git diff -U10 -- server.js` lewat CLI → **exit 0, 0 baris** (git sendiri normal); lewat `spawnSync` → **`EPERM`, `status=null`, `stdout` kosong**. Karena itu penjaga melaporkan `AUDIT ROLE TIDAK DISIMPULKAN: 2 file tidak dapat dibaca` dan keluar dengan kode **1**. Hasil "`--role-audit` LULUS" yang sempat tercatat di sesi ini **tidak dapat dipertahankan dan dicabut**. Yang perlu dicatat: pekerjaan ini **tidak mengubah satu baris pun** `server.js` / `public/app.js`, jadi tidak ada hunk yang sebenarnya perlu diaudit — tetapi menurut aturan project gerbang itu tetap wajib lulus, sehingga hal ini dicatat sebagai **gerbang yang belum terpenuhi**, bukan sebagai lulus. Suite `scripts/test-*.js` juga **tidak dijalankan** pada perubahan ini (nol perubahan kode aplikasi).
+
+## 7. Yang masih terbuka
+
+1. **Sembilan region terekam masih bergeser** (tabel bagian 4): idx 0-4 bergeser 53-79 baris sehingga jendelanya menunjuk blok yang salah; idx 5-8 bergeser 5 baris sehingga masih terjaga tetapi rentangnya tidak akurat. Belum diselaraskan. Penyelesaiannya mekanis: teks snippet terekam masih ada utuh, jadi tiap region bisa ditegakkan ulang ke posisi snippet itu sekarang — dengan syarat teksnya muncul tepat sekali di berkas (kalau tidak, harus ditinjau manual).
+2. **Celah uji penjaga belum ditutup.** Selama `--check` masih berupa pencarian teks (`frozen-zone.js:153`), pergeseran baris akan terus lolos sebagai `OK`. Usulan: `--check` juga menghitung ulang sidik jari potongan pada rentang terekam dan memeriksa `mustInclude`. Ini **mengubah perilaku penjaga** — ia bisa mulai menolak perubahan yang sekarang lolos — jadi butuh keputusan pemilik lebih dulu.
+3. **Label `server.js` 2972-3064** (idx 6) masih menyebut "export routes admin + /api/export-full" padahal blok itu tidak memuat rute apa pun; perlu diberi nama sesuai isinya saat region itu diselaraskan.
+
+## 8. Status
+
+- Penyelarasan sidik jari template: **SELESAI 2026-09-15** — `--check` ZONA BEKU UTUH (exit 0).
+- **Gerbang `--role-audit` tidak dapat dijalankan** di lingkungan sesi ini (`spawnSync git` → `EPERM`; git CLI sendiri normal). Setiap catatan 2026-09-15 yang menyebut "`--role-audit` LULUS" **dicabut**. Perlu ditelusuri: kalau lingkungan ini memang konsisten menolak sub-proses, klaim "`--role-audit` LULUS" dari sesi-sesi lain yang berjalan di lingkungan yang sama juga perlu diragukan.
+- Tiga region (dua `TERKUNCI` di klien + satu di server) kembali ke kode sasarannya: **SELESAI 2026-09-15**, 12/12 region lulus uji, tanpa perubahan kode aplikasi.
+- Sembilan region yang rentangnya bergeser: **TEMUAN TERBUKA** — dicatat, belum diperbaiki, menunggu keputusan pemilik.
+- Celah uji `--check` (tidak memeriksa rentang): **TEMUAN TERBUKA** — butuh keputusan pemilik karena mengubah perilaku penjaga.
+- Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau region idx 0-8 diselaraskan.

@@ -79,9 +79,9 @@ const FROZEN_REGIONS = [
   // terkunci sempat menunjuk kode yang bukan sasarannya.
   { path: 'server.js', from: 2618, to: 2639, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
   { path: 'server.js', from: 2663, to: 2675, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
-  { path: 'server.js', from: 2978, to: 2988, label: 'TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
-  { path: 'public/app.js', from: 2843, to: 2856, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
-  { path: 'public/app.js', from: 2983, to: 2993, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
+  { path: 'server.js', from: 3563, to: 3593, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
+  { path: 'public/app.js', from: 2924, to: 2937, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
+  { path: 'public/app.js', from: 3059, to: 3069, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];
 
 function sha256(text) {

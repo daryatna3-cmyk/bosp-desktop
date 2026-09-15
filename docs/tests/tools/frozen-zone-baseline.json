@@ -155,26 +155,26 @@
     {
       "path": "server.js",
       "from": 3563,
-      "to": 3583,
+      "to": 3593,
       "label": "TERKUNCI — UNDUH card 3: /api/export-full (Template Lengkap)",
-      "sha256": "1280a5d5c2b32db3bcfd8df112babb403b97833c4fcd14227b50f9393dd4fb5b",
-      "snippet": "app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const downloadName = schoolFullExportFilename(payload);\n    res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-full]', e.message);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor template lengkap.', code: e.code || 'EXPORT_FULL_FAILED' });\n  }\n});"
+      "sha256": "aa2ecd3107d2e8819fbb71fbb9f6735a302c6eacb27dc2bb9a059d646059ee1a",
+      "snippet": "    return res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor admin.', code: e.code || 'ADMIN_EXPORT_FAILED' });\n  } finally {\n    if (tmpOut) { try { fs.unlinkSync(tmpOut); } catch (_) {} }\n  }\n}\napp.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));\napp.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));\napp.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));\n\n/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */\napp.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const downloadName = schoolFullExportFilename(payload);\n    res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-full]', e.message);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor template lengkap.', code: e.code || 'EXPORT_FULL_FAILED' });\n  }\n});"
     },
     {
       "path": "public/app.js",
-      "from": 2848,
-      "to": 2861,
+      "from": 2924,
+      "to": 2937,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
-      "sha256": "2d21b0fe67528dbeb2173542c82778c4a3e44e4b9e4d4aecfcda1946eca92ee3",
-      "snippet": "  });\n  function bindTopDownload(sel, url, filename) {\n    $(sel).addEventListener('click', async () => {\n      adminExportKind = adminExportKindFromUrl(url);\n      if (isAdminScopedExportUser()) return openAdminExportModal();\n      const btn = $(sel);\n      btn.disabled = true;\n      try { await download(url, filename); }\n      catch (e) { toast(e.message, true); }\n      btn.disabled = false;\n    });\n  }\n  bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');\n  // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama."
+      "sha256": "2c17fe2385da41030ac577c134d59f44df7e57ed63d6dfeeee77588a99e4f0f8",
+      "snippet": "  function bindTopDownload(sel, url, filename) {\n    $(sel).addEventListener('click', async () => {\n      adminExportKind = adminExportKindFromUrl(url);\n      if (isAdminScopedExportUser()) return openAdminExportModal();\n      const btn = $(sel);\n      btn.disabled = true;\n      try { await download(url, filename); }\n      catch (e) { toast(e.message, true); }\n      btn.disabled = false;\n    });\n  }\n  bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');\n  // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.\n  bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');"
     },
     {
       "path": "public/app.js",
-      "from": 2983,
-      "to": 2993,
+      "from": 3059,
+      "to": 3069,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
-      "sha256": "ed0d5671443ac4e4e9bdfb1fc3de0a04fc569f0cbe3c87aba20aa62437b7d769",
-      "snippet": "\n  $('#dl-full').addEventListener('click', async () => {\n    if (isAdminScopedExportUser()) {\n      adminExportKind = 'full';\n      return openAdminExportModal();\n    }\n    const btn = $('#dl-full');\n    btn.disabled = true;\n    try { await download('/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull); }\n    catch (e) { toast(e.message, true); }\n    btn.disabled = false;"
+      "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",
+      "snippet": "  $('#dl-full').addEventListener('click', async () => {\n    if (isAdminScopedExportUser()) {\n      adminExportKind = 'full';\n      return openAdminExportModal();\n    }\n    const btn = $('#dl-full');\n    btn.disabled = true;\n    try { await download('/api/export-full', 'Template Kertas Kerja BOSP Lengkap.xlsx', payloadFull); }\n    catch (e) { toast(e.message, true); }\n    btn.disabled = false;\n  });"
     }
   ]
 }
