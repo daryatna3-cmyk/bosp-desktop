@@ -131,7 +131,7 @@ Method  : POST
 Headers : apikey: <SUPABASE_ANON_KEY>
           Authorization: Bearer <SUPABASE_ANON_KEY>
 Body    : (kosong)
-Jadwal  : setiap 15 menit
+Jadwal  : Kustom "59 7,12,19 * * *"  → 07.59 · 12.59 · 19.59 (3× sehari)
 ```
 
 ### 3.4 Yang **tidak boleh** dilakukan
@@ -140,7 +140,11 @@ Jadwal  : setiap 15 menit
 
 ### 3.5 Jadwal yang disarankan
 
-**Setiap 15 menit.** Patokannya *"a few user requests ... each day"*, jadi 15 menit (96 permintaan/hari, **± 2.880/bulan**) memberi margin yang jauh lebih besar daripada kebutuhan minimum — dan itu memang pengaturan yang sudah terpasang di layarmu. Biaya lalu lintasnya tidak berarti: satu permintaan ≈ 1 KB, jadi **± 3 MB/bulan** dari kuota 5 GB.
+**Yang terpasang: Kustom `59 7,12,19 * * *` — 3× sehari** (07.59, 12.59, 19.59 WIB), diset pemilik 2026-09-15.
+
+Awalnya pemilik menyetel **1× sehari (12.59)**, dan itu **batas paling bawah**, bukan ideal. Kalimat resminya menyebut *"a few user requests ... each day"* — **beberapa**, bukan satu — dan yang lebih penting: **tanpa cadangan**. Kalau satu-satunya permintaan hari itu gagal (cron-job.org ngadat, jaringan putus), hari itu jadi **nol aktivitas**, dan tujuh hari nol berturut-turut berarti proyek dijeda. Tiga kali sehari memberi **dua kesempatan cadangan**.
+
+Biaya lalu lintasnya tetap tidak berarti: 3 permintaan ≈ 3 KB per hari, jadi **± 0,1 MB/bulan** dari kuota 5 GB.
 
 ---
 
