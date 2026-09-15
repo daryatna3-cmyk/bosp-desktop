@@ -81,7 +81,20 @@ app.get('/healthz', (req, res) => {
 
 Isinya hanya membaca **status konfigurasi** (`dbConfigured`), bukan membaca tabel. Jadi kalau cron-job.org diarahkan ke `/healthz` **apa adanya**, tidak ada satu pun kueri ke basis data yang terjadi — **proyek tetap akan dijeda.**
 
-### 3.2 Cara 1 — perpanjang `/healthz` **(rekomendasi gua)**
+### 3.1b KEPUTUSAN — cara mana yang dipakai (2026-09-15)
+
+**Yang dipakai: Cara 2** — fungsi `keepalive` di Supabase, dipanggil cron-job.org memakai **kunci anon**, tiap **15 menit**.
+
+Alasan, berurut menurut bobotnya:
+
+1. **Ia tidak bergantung pada aplikasinya hidup.** Kalau aplikasi sedang tidur, sedang di-deploy, atau sedang error, Cara 1 gagal diam-diam — dan proyek tetap bisa dijeda. Cara 2 langsung menghidupkan **basis datanya**, dan itu sasaran yang sebenarnya.
+2. **Nol perubahan kode.** Tidak menyentuh `server.js`, tidak menyentuh zona beku, tidak perlu deploy, dan **tidak menambah beban pada gerbang rilis**.
+3. **Tidak ada rahasia yang ditaruh di pihak ketiga.** Kunci `anon` memang dirancang publik; `service_role` tetap tinggal di server.
+4. **Bisa dibatalkan satu baris:** `drop function public.keepalive();`
+
+**Koreksi atas saran gua sendiri:** di percakapan sebelumnya gua menyarankan **Cara 1**. Setelah ditimbang ulang, alasan utamanya — *kunci `service_role` tidak keluar dari server* — **tidak lagi berlaku**, karena Cara 2 memakai kunci anon yang memang publik. Sementara kelemahan Cara 1 (bergantung aplikasi hidup) justru serius. Jadi rekomendasinya dibalik, dan Cara 1 turun jadi alternatif.
+
+### 3.2 Cara 1 — perpanjang `/healthz` **(ALTERNATIF — tidak dipakai)**
 
 Tambah pembacaan nyata ke Supabase, tapi **hanya bila diminta** (`?deep=`) dan **dengan token**, supaya pemeriksaan platform hosting tetap ringan dan tidak bisa disalahgunakan orang lain.
 
@@ -89,24 +102,21 @@ Tambah pembacaan nyata ke Supabase, tapi **hanya bila diminta** (`?deep=`) dan *
 - **Keuntungan:** kunci `service_role` **tidak pernah keluar** dari server aplikasi — cron-job.org hanya menyimpan token yang cuma bisa memicu satu pembacaan ringan. Bonus: permintaan ini sekaligus **membangunkan aplikasinya**, bukan cuma basis datanya.
 - **Kekurangan:** perlu ubah kode + deploy.
 
-### 3.3 Cara 2 — tanpa mengubah kode aplikasi
+### 3.3 Cara 2 — tanpa mengubah kode aplikasi **(DIPILIH)**
 
 Buat satu fungsi di Supabase, lalu panggil dari cron-job.org memakai **kunci anon**.
 
 ```sql
--- Opsi 2: tanpa mengubah kode aplikasi.
--- JANGAN jalankan tanpa persetujuan pemilik: ini menulis ke basis data produksi.
+-- Cara yang dipakai. Membaca tabel periode (bukan data sekolah) supaya
+-- benar-benar terhitung sebagai aktivitas basis data, lalu mengembalikan
+-- satu boolean saja sehingga tidak membocorkan isi apa pun.
 create or replace function public.keepalive()
-returns jsonb
+returns boolean
 language sql
 security definer
 set search_path = public
 as $$
-  select jsonb_build_object(
-    'ok', true,
-    'sekolah', (select count(*) from public.schools),
-    'waktu', now()
-  );
+  select exists (select 1 from public.bosp_periods);
 $$;
 
 revoke all on function public.keepalive() from public;
@@ -120,7 +130,8 @@ URL     : https://<project-ref>.supabase.co/rest/v1/rpc/keepalive
 Method  : POST
 Headers : apikey: <SUPABASE_ANON_KEY>
           Authorization: Bearer <SUPABASE_ANON_KEY>
-Jadwal  : setiap 6 jam (4× sehari)
+Body    : (kosong)
+Jadwal  : setiap 15 menit
 ```
 
 ### 3.4 Yang **tidak boleh** dilakukan
@@ -129,7 +140,7 @@ Jadwal  : setiap 6 jam (4× sehari)
 
 ### 3.5 Jadwal yang disarankan
 
-**Setiap 6 jam (4× sehari).** Alasannya: patokannya *"a few user requests ... each day"*, jadi 4× sehari memberi margin jelas (28 permintaan/minggu) tanpa membebani apa pun. Biaya lalu lintasnya tidak berarti — satu permintaan ≈ 1 KB, jadi **± 0,12 MB/bulan** dari kuota 5 GB.
+**Setiap 15 menit.** Patokannya *"a few user requests ... each day"*, jadi 15 menit (96 permintaan/hari, **± 2.880/bulan**) memberi margin yang jauh lebih besar daripada kebutuhan minimum — dan itu memang pengaturan yang sudah terpasang di layarmu. Biaya lalu lintasnya tidak berarti: satu permintaan ≈ 1 KB, jadi **± 3 MB/bulan** dari kuota 5 GB.
 
 ---
 
