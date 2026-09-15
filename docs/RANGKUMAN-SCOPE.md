@@ -175,6 +175,9 @@ Item di bawah ini berasal dari backlog/scope tambahan historis. Tidak dihitung s
 
 ## F.3 Butuh keputusan pemilik dulu
 
+> **Satu pintu validasi.** Seluruh butir keputusan — yang **sudah** diputuskan maupun yang **belum** — kini terpusat di **[DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md](DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md)** (versi kelima, bentuk **Buku Keputusan**). Di sana ada 43 butir yang jejak keputusan pemiliknya sudah ada tetapi masih tercetak menggantung, 37 butir yang belum diputuskan (7 di antaranya menghambat rilis), dan 10 tabrakan antar dokumen.
+> Daftar di bawah ini hanya **ringkas**. Kalau ada perbedaan, **Buku Keputusan yang berlaku.**
+
 - Struktur kolom BKU admin (10 kolom sekolah vs skema sekarang).
 - Apakah tabel sekolah selain BKU juga dikunci lebarnya (SEK-03/SEK-04).
 - Posisi kolom pencarian admin (UI-17).
