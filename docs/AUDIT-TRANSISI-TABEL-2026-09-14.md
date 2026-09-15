@@ -255,6 +255,14 @@ Angka-angka ini adalah **hasil akun sekolah saja**, bukan perbandingan semua rol
 
 ## 7. Yang membutuhkan verifikasi pemilik
 
+> ⚠️ **KOREKSI 2026-09-16 — klaim "12 kolom admin" SALAH LABEL.** Kelima kolom itu (`KdJns`, `ID Barang`, `Qty`, `HARGA SATUAN`, `Realisasi`) adalah **skema modul BHP** (11 field + kolom `NO` = 12), **bukan** skema BKU. Elemen `#data-table` dipakai bersama beberapa modul, sehingga berkas ukur merekam render BHP lalu menandainya `module: "BKU"`.
+>
+> Pengukuran ulang berbasis DOM (bukan screenshot) pada peran **ADMIN KECAMATAN / Purwadadi**, tab BKU, di 1920 / 1366 / 900 / 375: **10 kolom tetap**, tanpa kolom berubah atau tersembunyi, `table-layout: fixed`, inline `width: 1582px`.
+>
+> Ruang kosong **102 px** (butir 4 di bawah) juga **tidak tereproduksi** (wrapper 1582 px = lebar tabel 1582 px → sisa 0 px), tetapi angka itu benar tercatat di berkas mentah 2026-09-14 → belum dapat dipastikan apakah sudah terperbaiki atau hanya keadaan sesaat saat skema berpindah.
+>
+> Bukti: `docs/tests/evidence/audit-ulang-2026-09-16/` · keputusan **59** di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
+
 1. **Konfirmasi struktur BKU admin:** harus sama dengan sekolah 10 kolom, atau ada alasan bisnis mengapa admin memerlukan skema 12 kolom? Data audit menunjukkan skema 12 kolom admin mengandung `KdJns`, `ID Barang`, `Qty`, `HARGA SATUAN`, `Realisasi`, yang bukan struktur BKU sekolah.
 2. **Konfirmasi target lebar:** apakah lebar BKU sekolah saat ini adalah baseline yang harus dipakai semua role? Bukti sekolah: lebar tabel **1582 px**, dengan `URAIAN` **705,44 px**.
 3. **Konfirmasi perilaku saat kecil:** tabel tetap dengan lebar kolom terkunci dan di-scroll horizontal — ini sesuai permintaan lu, tetapi perlu lu cek visual di 375 px.

@@ -73,8 +73,18 @@ Scope ini tidak boleh otomatis diterapkan ke Super Admin/Kabupaten karena perila
 
 | ID | Scope | Status | Keputusan / batasan |
 |---|---|---|---|
-| KEC-01 | Perbaiki skema BKU Admin Kecamatan yang berubah 12→10 | **KEPUTUSAN LU + VERIFIKASI LU** | Konfirmasi bahwa BKU Kecamatan harus memakai 10 kolom baseline sekolah, bukan 12 kolom berisi `KdJns`, `ID Barang`, `Qty`, `HARGA SATUAN`, `Realisasi`. |
-| KEC-02 | Pulihkan tabel setelah turun-naik viewport | **BISA LANGSUNG DIKERJAKAN SETELAH KEC-01** | Setelah 1920→375→1920, struktur dan ukuran harus sama dengan 1920 awal. Tidak boleh tersisa ruang kosong 102 px. |
+| KEC-01 | Perbaiki skema BKU Admin Kecamatan yang berubah 12→10 | ⚠️ **SALAH LABEL — baca catatan koreksi di bawah** | Konfirmasi bahwa BKU Kecamatan harus memakai 10 kolom baseline sekolah, bukan 12 kolom berisi `KdJns`, `ID Barang`, `Qty`, `HARGA SATUAN`, `Realisasi`. |
+| KEC-02 | Pulihkan tabel setelah turun-naik viewport | ⚠️ **PREMIS DIRAGUKAN — baca catatan koreksi di bawah** | Setelah 1920→375→1920, struktur dan ukuran harus sama dengan 1920 awal. Tidak boleh tersisa ruang kosong 102 px. |
+
+> ### ⚠️ CATATAN KOREKSI — 2026-09-16
+>
+> Klaim "BKU Admin Kecamatan **12 kolom**" pada KEC-01 **TIDAK TEREPRODUKSI**. Pengukuran ulang berbasis DOM (bukan screenshot) pada 1920 / 1366 / 900 / 375 menunjukkan BKU Admin Kecamatan = **10 kolom tetap**, tanpa kolom yang berubah atau tersembunyi, `table-layout: fixed`, inline `width: 1582px`.
+>
+> Sebab kekeliruannya sudah terbukti: berkas ukur 2026-09-14 merekam **skema modul BHP** (11 field + kolom `NO` = 12 kolom) pada elemen `#data-table` yang dipakai bersama beberapa modul, lalu memberi label `module: "BKU"` — **salah label**, bukan cacat tampilan.
+>
+> Ruang kosong **102 px** pada KEC-02 juga **tidak tereproduksi** (wrapper 1582 px = lebar tabel 1582 px → sisa 0 px), tetapi angka itu **benar tercatat** di berkas mentah 2026-09-14, sehingga belum dapat dipastikan apakah sudah terperbaiki atau hanya keadaan sesaat saat skema berpindah.
+>
+> Bukti: `docs/tests/evidence/audit-ulang-2026-09-16/` · keputusan **59** di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
 | KEC-03 | Pertahankan kolom BKU yang berada di luar layar melalui scroll | **BISA LANGSUNG DIKERJAKAN + VERIFIKASI LU** | Kolom tidak dihapus ketika layar menyempit. Pengguna menggeser `.table-wrap`, bukan kehilangan kolom. |
 | KEC-04 | Tombol `Ganti PDF` tetap sesuai keputusan lama | **TIDAK PERLU / SUDAH DIPUTUSKAN** | Jangan menghidupkan kembali Review Data atau card unggah yang sudah dibatalkan. Tombol Admin Kecamatan mengikuti putusan fungsi yang sudah ada. |
 | KEC-05 | Loading dataset sekolah terpilih | **BISA LANGSUNG DIKERJAKAN + VERIFIKASI LU** | Admin Kecamatan memakai “Memuat data sekolah terpilih…”, bukan empty-state sekolah. |
