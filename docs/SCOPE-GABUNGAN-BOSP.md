@@ -3551,6 +3551,12 @@ Mencatat **keputusan pemilik yang sebelumnya tidak pernah tercatat dan tidak per
 Ditemukan 2026-09-12 saat menelusuri alur status untuk scope penyimpanan berkas PDF (G.2.4.2).
 **Tidak ada kaitannya dengan LANGGANAN PRO.**
 
+> **Kenapa baru dikerjakan 2026-09-15 — sebabnya dari pemilik.** Keputusannya **sudah valid** sejak
+> 2026-09-12, tetapi waktu itu **didahulukan bug-bug yang ditemukan sesudahnya**. Scope ini
+> **terlewat oleh beberapa bug lalu terlupakan.** Jadi ia menggantung **bukan karena keputusannya
+> belum jelas atau belum diputuskan** — melainkan murni urutan prioritas. Dicatat di sini supaya
+> tidak ada yang menyimpulkan "menggantung karena ambigu" dan mengangkat ulang pertanyaannya.
+
 ## H.1 Apa yang pemilik minta
 
 > Kalau **sekolah sinkron ulang**, **tidak** boleh ada lagi alur kabupaten harus menunggu dari sinkron

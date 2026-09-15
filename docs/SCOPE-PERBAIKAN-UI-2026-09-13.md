@@ -83,7 +83,7 @@ Ini yang paling penting. Termasuk **lima item yang gue sendiri salah ungkit** di
 |---|---|
 | **STEP 9 — rilis, keamanan, cadangan, deployment** | scope lama terakhir, sengaja paling akhir |
 | **TOOLS-CLEAN / C4** — bersih-bersih `docs/tests/tools/` | kecil |
-| **C7 / H.3 / SINKRON-ULANG** — bentuk status "perbaikan" saat sekolah sinkron ulang | bentuk (b) sudah dipilih, belum dikerjakan |
+| **C7 / H.3 / SINKRON-ULANG** — bentuk status "perbaikan" saat sekolah sinkron ulang | bentuk (b) sudah dipilih, belum dikerjakan — **sebabnya (pemilik, 2026-09-15):** keputusannya sudah valid sejak 2026-09-12, tetapi didahulukan bug-bug yang muncul sesudahnya; scope ini terlewat lalu terlupakan, bukan karena ambigu |
 | **PERF-A** — cache server | perlu restart server agar aktif di sesi berjalan |
 | **D.5 / D.6** — uji e2e rekening koran sesi sekolah & verifikasi visual Bagian D | kecil |
 | **E5 (sisa)** — penghubung hak akses PRO untuk unggah banyak berkas | admin kecamatan selain Purwadadi |
