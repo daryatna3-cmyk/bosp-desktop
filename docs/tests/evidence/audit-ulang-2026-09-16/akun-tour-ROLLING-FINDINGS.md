@@ -133,7 +133,7 @@ Diukur: 2026-09-15T21:21:32Z/@1920, 21:20:39Z/@1366, 21:21:00Z/@900, 21:21:16Z/@
 | LAM BA REKON @1920/1366: ruang kosong sisa 898 px / 344 px di kanan wrapper (tabel 684 px di wrapper 1582/1028 px) | Bukan cacat — efek `lam-compact-view` |
 | BKU: h-scroll di dalam wrapper saat viewport < 1480 px (tabel `min-width: 1480px`, `table-layout: fixed`, `overflow-x: auto`) | `auto` yang disengaja |
 | BHP/REKAP BELANJA: `table-layout: auto`, kolom menyusut proporsional (URAIAN 466→420 px) | `auto` yang disengaja |
-| PAJAK: tabel 3409 px > wrapper 1582 px → h-scroll bahkan pada 1920 (lebar kolom identik 1920 vs 375) | **CACAT** (tabel lebih lebar dari viewport desktop sejak awal) |
+| PAJAK: tabel 3409 px > wrapper 1582 px → h-scroll bahkan pada 1920 | **BUKAN CACAT** — dibatalkan pemilik 2026-09-16; Σ `min-width` kolomnya **1745 px** sehingga tidak mungkin muat di 1582 px |
 | Semua tab: jumlah kolom & jumlah baris konstan di semua lebar; tidak ada kolom yang disembunyikan/dihapus | Baik |
 
 ---
@@ -195,7 +195,7 @@ Untuk menutupnya: jalankan ulang sapuan pada akun kabupaten dengan skrip yang ju
 | Temuan | Klasifikasi |
 |---|---|
 | LAM BA REKON @375: kolom TENGAH `NMRO` 401 px → **36 px** | **CACAT** (identik dengan temuan akun sekolah) |
-| REKAP BELANJA: tabel 1726 px tetap 1726 px di 375 (tidak menyusut sama sekali) → h-scroll 349 vs 1726; pada 1920 pun sudah h-scroll (1582 vs 1726) | **CACAT** — lebar tabel tidak responsif |
+| REKAP BELANJA: tabel 1726 px tetap 1726 px di 375 (tidak menyusut sama sekali) | **BUKAN CACAT** — sesuai kebijakan pemilik 2026-09-16: kolom tidak menyusut, tabel digeser |
 | LAM BA REKON @1920: ruang kosong sisa 898 px | Bukan cacat — `lam-compact-view` |
 | BKU: `min-width: 1480px` + `table-wrap { overflow-x: auto }` | `auto` yang disengaja |
 | Siklus 1920→375→1920: tidak ada ruang kosong sisa baru di wrapper | Baik |
@@ -268,10 +268,10 @@ Semua angka lain terukur penuh. **Koreksi 2026-09-16:** klaim "Tidak ada angka y
 
 | # | Akun | Tab | Viewport | Temuan | Bukti angka |
 |---|---|---|---|---|---|
-| C1 | Sekolah | LAM BA REKON | 375 | Kolom TENGAH `NMRO` kolaps 401 px → **36 px** (KDRO tetap 190, JUMLAH tetap 92) | `min-width` NMRO = `0px`; tabel 319 px; wrapper 349/349 (tidak bisa di-scroll) |
+| C1 | Sekolah | LAM BA REKON | 375 | Kolom TENGAH `NMRO` kolaps 401 px → **36 px** (KDRO tetap 190, JUMLAH tetap 92). ✅ **CACAT SAH — dikonfirmasi pemilik 2026-09-16** | `min-width` NMRO = `0px`; tabel 319 px; wrapper 349/349 (tidak bisa di-scroll); sumber: `sekolah-bku-lam-sptjm-375.json` |
 | C2 | Kabupaten | LAM BA REKON | 375 | ⚠️ **DITURUNKAN MENJADI TIDAK TERUKUR** — lebar kolom kabupaten tidak pernah terkumpul; yang dulu tertulis di sini disalin dari akun sekolah. Lihat §2.3 | — |
-| C3 | Sekolah | PAJAK | 1920 **dan** 375 | Tabel 3409 px > wrapper 1582 px → h-scroll bahkan di desktop; lebar kolom identik di 1920 & 375 | wrapper 1582 / 3409 |
-| C4 | Kabupaten | REKAP BELANJA | 375 (juga 1920) | Tabel 1726 px tidak menyusut sama sekali di 375 (1726 px juga) → h-scroll 349 vs 1726; di 1920 pun sudah h-scroll 1582 vs 1726 | tabel 1726 di 1920 & 375 |
+| C3 | Sekolah | PAJAK | 1920 **dan** 375 | ❌ **DIBATALKAN PEMILIK 2026-09-16 — bukan cacat.** Kolom PAJAK **sudah dipadatkan**; Σ `min-width` 11 kolomnya = **1745 px**, jadi bahkan pada pemadatan maksimal pun tabel melebihi area konten 1582 px → geser horizontal **tak terhindarkan**, bukan cacat | `sekolah-alltabs-1920.json`: Σ `min-width` = 69+274+81+109+120+76+668+100+108+70+70 = **1745 px**; Σ lebar render = **3408 px**; `tableClientW` 3409; wrapper 1582 |
+| C4 | Kabupaten | REKAP BELANJA | 375 (juga 1920) | ❌ **DIBATALKAN PEMILIK 2026-09-16 — ini justru perilaku yang DIINGINKAN.** Kebijakan baru: kolom **tidak boleh** menyusut saat layar diperkecil, tabel tetap lebar lalu **digeser**. Tabel tetap 1726 px di 375 adalah **persis** yang diminta | tabel 1726 px di 1920 & 375; sumber: `kabupaten-tabs-1920-before.json`, `kabupaten-tabs-375.json` |
 
 Perilaku `auto` yang DISENGAJA (bukan cacat): BKU (semua akun) — `table-layout: fixed` + `min-width: 1480px` + wrapper `overflow-x: auto`; BHP & REKAP BELANJA akun sekolah — `table-layout: auto` dengan penyusutan kolom proporsional; LAM BA REKON @1920/1366 — ruang kosong 898/344 px akibat `lam-compact-view`.
 
@@ -308,4 +308,20 @@ Verifikasi independen atas laporan ini memutuskan **FAIL** dengan 10 cacat. Semu
 | V10 | §2.2 | "identik byte-per-byte" | Menjadi "identik pada seluruh bidang metrik" |
 
 **Catatan inventaris berkas:** `bku-dom.json`, `bku-1920.png`, `bku-375.png`, dan `_measure.js` di folder ini milik **audit KECAMATAN yang lebih awal** (peran ADMIN KECAMATAN/Purwadadi) dan angka-angkanya **berbeda** (tabel BKU 1582 px di keempat lebar, sisa 0 px @1920) — jangan dicampur dengan angka laporan ini. `kabupaten-tabs-1920-a.json` adalah sapuan ~50 detik lebih awal pada akun yang sama: saat itu BA REKON, SPTJM, LAM BA REKON, dan REKAP BELANJA masih tanpa tabel (`tablesVisible: 0`); berkas itu juga satu-satunya sumber lebar kolom BKU kabupaten dan belum dirujuk di §2.
+
+---
+
+## 9. Keputusan pemilik 2026-09-16 — kebijakan lebar tabel
+
+**Kolom TIDAK BOLEH MENYUSUT saat layar diperkecil.** Tabel tetap lebar, lalu **digeser** di dalam wrapper. Alasannya (kata pemilik): kalau kolom menyusut, data/teksnya menumpuk dan tidak lagi terbaca.
+
+Konsekuensi terhadap daftar cacat di atas:
+
+| # | Sebelumnya | Setelah kebijakan |
+|---|---|---|
+| C1 | CACAT (kolom tengah 36 px) | **Tetap CACAT** — justru inilah pelanggaran kebijakan itu, dan kebijakan ini menghapusnya |
+| C3 | CACAT (PAJAK terlalu lebar) | **Bukan cacat** — kolom sudah dipadatkan; Σ `min-width` 1745 px memang tak bisa muat di 1582 px, jadi geser itu wajar |
+| C4 | CACAT (REKAP BELANJA tidak menyusut) | **Bukan cacat** — tidak menyusut adalah perilaku yang **diminta** |
+
+**Yang masih harus dibuktikan:** apakah mengunci lebar kolom LAM BA REKON benar-benar mengembalikan kolom tengah ke 401 px pada layar 375 — itu perlu diuji setelah perbaikan, bukan diasumsikan.
 
