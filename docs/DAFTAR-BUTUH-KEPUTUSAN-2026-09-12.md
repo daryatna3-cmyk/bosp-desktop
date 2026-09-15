@@ -1,6 +1,6 @@
 # BUKU KEPUTUSAN — satu halaman validasi
 
-Diperbarui: **2026-09-15 (versi keenam)**. Menggantikan versi kelima.
+Diperbarui: **2026-09-15 (versi ketujuh)**. Menggantikan versi keenam.
 Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tidak putus.
 
 > ## Kenapa versi kelima salah
@@ -19,7 +19,7 @@ Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tida
 > - **Bagian 2** — sudah lu putuskan, tinggal dikerjakan. Lu tidak perlu memutuskan apa pun.
 > - **Bagian 3** — cuma butuh izin. Sekali bilang "boleh", selesai.
 > - **Bagian 4** — cuma butuh akun diaktifkan.
-> - **Bagian 5** — **yang benar-benar menunggu keputusan lu.** 14 baris.
+> - **Bagian 5** — **yang benar-benar menunggu keputusan lu.** 16 baris (14 soal arah + 2 tinggal konfirmasi).
 > - **Bagian 6** — arsip, bukan antrean.
 > - **Bagian 7** — dokumen yang saling bertabrakan, mana yang berlaku.
 
@@ -97,7 +97,7 @@ Setelah kedua akun aktif: **T-05** (audit transisi Kabupaten & Super Admin) baru
 
 ---
 
-# BAGIAN 5 — benar-benar menunggu keputusan lu (14 baris)
+# BAGIAN 5 — benar-benar menunggu keputusan lu (16 baris)
 
 | # | Yang ditanyakan | Pilihannya | Sumber |
 |---|---|---|---|
@@ -105,7 +105,7 @@ Setelah kedua akun aktif: **T-05** (audit transisi Kabupaten & Super Admin) baru
 | 2 | Siapa yang mengoperasikan | Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap | bagian 3.3 |
 | 3 | Kalau server mati, janji ke sekolah apa | Berapa lama boleh mati, dan diberitahu bagaimana | bagian 3.3 |
 | 4 | Kebijakan cadangan | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan | bagian 2.4 |
-| 5 | **PRO dijual — rinciannya** (keputusan "PRO: DIJUAL" sudah ada di bagian 3.1) | (a) model penagihan: langganan tahunan atau sekali bayar per periode · (b) harga + batas kuota PRO · (c) cara bayar (transfer/VA, QRIS, e-wallet) + penyedia · (d) aktivasi: otomatis atau admin menandai manual · (e) cara memperbarui & menghentikan · (f) kuitansi/bukti bayar · (g) tampilkan batas kuota & sisa pemakaian · (h) apa yang terjadi kalau kuota habis di tengah periode · (i) kewajiban pajaknya | bagian 3.2 |
+| 5 | **PRO dijual — rinciannya** (keputusan "PRO: DIJUAL" sudah ada di bagian 3.1) | (a) **lama masa berlaku** — dokumen menulis tegas "**Belum ditetapkan pemilik**" · (b) model penagihan: langganan tahunan atau sekali bayar per periode · (c) harga + batas kuota PRO · (d) cara bayar (transfer/VA, QRIS, e-wallet) + penyedia · (e) aktivasi: otomatis atau admin menandai manual · (f) cara memperbarui & menghentikan · (g) kuitansi/bukti bayar · (h) tampilkan batas kuota & sisa pemakaian · (i) apa yang terjadi kalau kuota habis di tengah periode · (j) kewajiban pajaknya · (k) **4 hal yang diminta diputuskan sekalian:** pengingat 30 hari sebelum berakhir · kalau habis **turun ke FREE** dan data tidak pernah dihapus · perpanjangan **manual** · masa tenggang tidak perlu | `CHECKLIST-RILIS` bagian 3.2 · `SCOPE-GABUNGAN-BOSP` §K.5.2 |
 | 6 | Siapa yang memasukkan data awal tiap sekolah | — | bagian 7 |
 | 7 | Siapa yang mengurus pembaruan template setiap periode baru | — | bagian 7 |
 | 8 | Jalur bantuan | Sekolah menghubungi siapa, lewat apa | bagian 7 |
@@ -116,7 +116,10 @@ Setelah kedua akun aktif: **T-05** (audit transisi Kabupaten & Super Admin) baru
 | 13 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | bagian D |
 | 14 | Celah uji penjaga zona beku + label region | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label `server.js` 2972-3064 diperbaiki atau rentangnya dipersempit? | `audit/AUDIT-GABUNGAN.md` bagian 30 |
 
-**Ringkasnya: 13 baris betul-betul soal arah, 1 baris (nomor 1) tinggal dikonfirmasi.** Sisanya di halaman ini bukan keputusan.
+| 15 | **Penyimpanan berkas PDF permanen** — saran gua: **BATALKAN**, biarkan seperti keputusan semula | Setuju → scope-nya tutup dan tinggal STEP 9. Tidak setuju → ia masuk STEP 9 dan menambah kerja (ekspor cadangan berkas terpisah + uji pemulihan) | `SCOPE-GABUNGAN-BOSP` §K.6 dan §K.6.2 — ditutup dengan "bila pemilik menyetujui…", jadi ini **belum** keputusan |
+| 16 | **Konfirmasi batas FREE** | Bahwa batas FREE memang **hanya** pada unduh template lengkap; unduhan lain (per-sheet, PDF, RKAS) **bebas**, dan unggahan **bebas** | `SCOPE-GABUNGAN-BOSP` §G.3 butir 2 — tercatat di sana sebagai "yang belum diputuskan pemilik" |
+
+**Ringkasnya: 14 baris betul-betul soal arah + 2 baris tinggal dikonfirmasi (nomor 1 dan 16).** Sisanya di halaman ini bukan keputusan.
 
 ---
 
@@ -142,7 +145,7 @@ Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA
 | C1 | **Hosting A atau B** | `CHECKLIST-RILIS` bagian 3.3 masih menaruhnya "menunggu keputusan"; `RANGKUMAN-RENCANA-KERJA-BERTAHAP` bagian D mencatat hosting **B** sebagai **sudah diputuskan** | **perlu lu konfirmasi** — kalau benar sudah B, aku pindahkan ke Bagian 1 |
 | C2 | T6a & T6b | header lama bilang "tertahan"; koreksi resmi bilang keliru | **selesai** (`4ccd27d`) — sudah masuk Bagian 1 |
 | C3 | Review Data | §K.10.1 bilang selesai; §K.11 membatalkan | **dibatalkan** |
-| C4 | Penyimpanan berkas PDF permanen | `VALIDASI-SCOPE-LAMA` & §G.2.4 bilang ditetapkan; versi keempat & §K.6 bilang dibatalkan | **dibatalkan** |
+| C4 | Penyimpanan berkas PDF permanen | pemilik **semula** membatalkannya; §G.2.4 (2026-09-12) membuka scope baru; §K.6.2 berisi **saran gua: BATALKAN** | **BELUM diputuskan** — itu saran, bukan keputusan. §K.6.2 ditutup dengan "bila pemilik menyetujui…". Sudah dipindahkan ke **Bagian 5 nomor 15** |
 | C5 | Card unggah banyak berkas Kab/SA | §G.2.2b bilang jadi Review PDF; §K.11 membatalkan | **dibatalkan** |
 | C6 | UI-18 lama (menyamaratakan semua tabel `auto`) | dokumen UI masih menaruhnya butuh keputusan | **diganti T-01…T-05** — jangan dikunci serentak |
 | C7 | Render tabel besar | `STATUS-PEKERJAAN` bilang perlu keputusan | **boleh dikerjakan** selama dimensi/lebar/urutan/scroll tidak berubah |
@@ -150,6 +153,7 @@ Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA
 | C9 | ARKAS jalur data per sekolah | `VALIDASI-SCOPE-LAMA` bilang terbuka | **ditunda** sampai data ARKAS 56 sekolah masuk |
 | C10 | Unduh RKAS | §K.7 bilang belum dikerjakan | **§K.9.5** — sudah beres |
 | C11 | Audit Kabupaten/Super Admin | dokumen per-role bilang "pending akses"; blueprint bilang audit 4 role selesai | **auditnya selesai; yang kurang akunnya** → Bagian 4 |
+| C12 | **Kartu SALDO & PENERIMAAN untuk admin** | `SCOPE-VALIDASI-PER-ROLE` A-03: "kartu tidak ditampilkan untuk admin", status TIDAK PERLU/DITUTUP — **vs** §K.11 tabel keputusan 2026-09-13: card SALDO & PENERIMAAN **"muncul lagi"** untuk Super Admin, Admin Kabupaten, dan Admin Kecamatan | **perlu lu putuskan** — dua dokumen menyebut hal yang sama dengan kesimpulan berlawanan |
 
 ---
 
@@ -187,11 +191,20 @@ Saran: **(b) dulu**, karena (a) menuntut integrasi pembayaran yang belum ada sam
 12. Uji "perubahan nyata" pada penjaga sempat keliru — penjaganya membaca diff dengan benar; string yang dicari memang tidak ada.
 13. **Ditambahkan 2026-09-15:** saat menyelaraskan baseline zona beku, sempat kusebut "semua 12 region bergeser" dan "`--init` bisa diam-diam mengunci kode yang salah". Keduanya **salah** — yang benar 9 region terekam + 3 definisi tool, dan `--init` **gagal tertutup** (menolak, tidak menulis apa pun).
 
+**Ditambahkan pada versi ketujuh (2026-09-15, sesudah membaca Bagian G.3 dan Bagian K langsung):**
+
+14. **Penyimpanan berkas PDF dicatat "dibatalkan"** di versi keenam — padahal §K.6.2 hanya memuat **saran gua** ("saran gua: BATALKAN") dan ditutup dengan "bila pemilik menyetujui…". Statusnya **menunggu persetujuan lu**, bukan sudah dibatalkan. Sudah dipindahkan ke Bagian 5 nomor 15.
+15. **Butir "konfirmasi batas FREE" terlewat sama sekali.** §G.3 mendaftar **tiga** hal yang belum diputuskan pemilik; versi keenam hanya membawa dua. Yang hilang: konfirmasi bahwa batas FREE memang hanya pada unduh template lengkap, sementara unduhan lain (per-sheet, PDF, RKAS) bebas serta unggahan bebas. Sudah jadi Bagian 5 nomor 16.
+16. **Lama masa berlaku PRO nyaris kutulis sebagai "tinggal konfirmasi 12 bulan".** §K.5.2 menulis tegas: "**Belum ditetapkan pemilik.**" — angka 12 bulan itu **bahan penyusunan**, bukan keputusan. Sudah masuk Bagian 5 nomor 5 tanpa menyiratkan apa pun.
+
+**Cara ketiganya ketemu:** dari permintaan lu untuk mengulang periksa. Ketiganya ada di `SCOPE-GABUNGAN-BOSP` §G.3 dan Bagian K — bagian yang **belum pernah kubaca langsung** saat menyusun versi kelima dan keenam, hanya lewat lacak otomatis. Jadi ini pola yang sama dengan kesalahan versi kelima, bukan kejadian terpisah.
+
 ---
 
 # CATATAN METODE
 
-- **Yang belum kuverifikasi sendiri:** status per butir di dalam `SCOPE-GABUNGAN-BOSP` **Bagian K** (keputusan 2026-09-12, butir K.1–K.11) belum kubaca langsung — di halaman ini ia hanya disebut sebagai rujukan, tanpa kustatuskan satu per satu. Kalau lu mau daftar itu ikut di sini, bilang, aku baca Bagian K-nya langsung.
+- **Yang sudah dibaca langsung pada versi ketujuh:** `SCOPE-GABUNGAN-BOSP` §G.3 (daftar "yang belum diputuskan pemilik"), §K.5.2, §K.6 beserta K.6.1/K.6.2, §K.9.5, §K.10.1, §K.10.3, §K.10.4, §K.11, §K.11.1, dan §L.
+- **Yang masih setengah:** untuk §K.1–§K.4, §K.7, §K.8, dan §K.9.1–§K.9.4, baru **judul bagiannya** yang terbaca. Judul itu sendiri sudah menyatakan keputusannya (mis. "K.2 … DITUTUP", "K.8 Bug C-b DITUTUP", "K.9.1 Kuota FREE 3× — SELESAI DI KODE"), tetapi isi penuhnya belum dibaca. Bilang kalau mau butir-butir itu kustatuskan satu per satu.
 - Bagian 1, 2, 3, 4, dan 5 di halaman ini **dibaca langsung dari dokumen sumbernya** pada 2026-09-15: `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md`, `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`, dan `CHECKLIST-RILIS.md`.
 - Lokasi butir ditulis sebagai **nama dokumen + judul bagian**, bukan nomor baris — beberapa dokumen sendiri mencatat nomornya sudah bergeser, dan `RANGKUMAN-RENCANA-KERJA-BERTAHAP` menegaskan: *"yang berlaku adalah potongan kodenya, bukan nomornya"*.
 - Halaman ini tidak menambah scope baru dan tidak menghidupkan kembali scope yang sudah ditutup.

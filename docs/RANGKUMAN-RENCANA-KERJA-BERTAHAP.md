@@ -48,6 +48,7 @@
 2. Audit baru → `docs/audit/AUDIT-GABUNGAN.md`; scope baru → `docs/SCOPE-GABUNGAN-BOSP.md`. **Dilarang** membuat dokumen audit/scope baru terpisah.
 3. Sebelum commit `server.js` atau `public/app.js`: jalankan `frozen-zone.js --check` dan `--role-audit`.
 4. Perubahan yang menyentuh zona beku hanya boleh kalau pemilik memintanya sendiri.
+5. **Aturan penutup scope** (aturan blueprint nomor 15): setiap balasan sesudah mengerjakan sesuatu wajib memuat tiga hal — (a) scope tahap selanjutnya beserta alasannya, (b) daftar keputusan yang belum diputuskan pemilik (sumber: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` Bagian 5), (c) dokumen pegangan yang diperbarui. Balasan yang tidak memuat ketiganya dianggap belum selesai.
 
 ### Satu-satunya status aktif
 
@@ -149,6 +150,7 @@ Ini **bukan tahap baru**, hanya pembacaan ulang dari dokumen rencana di atas sup
 | Urutan | Pekerjaan | Sumber rencana | Status |
 |---|---|---|---|
 | 1 | **STEP 9 — rilis, keamanan, cadangan, deployment** | CANONICAL-PLAN + DEPLOYMENT-CHECKLIST + CHECKLIST-RILIS | **NOT STARTED — satu-satunya pekerjaan aktif** |
+| — | **Langkah berikutnya di dalam STEP 9** | `docs/CHECKLIST-RILIS.md` bagian 3 (3.2 PRO dijual, 3.3 menunggu keputusan) | Lihat urutan rinci di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 5** — 16 baris, 14 di antaranya soal arah |
 
 ## G.2 Arsip / non-aktif di luar STEP 0–9
 

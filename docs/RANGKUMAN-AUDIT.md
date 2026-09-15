@@ -8,6 +8,8 @@
 > Catatan penting: `docs/audit/AUDIT-GABUNGAN.md` adalah kanal resmi penambahan audit baru. Audit yang dibuat setelah 2026-09-10 berada di luar dokumen gabungan itu dan terdaftar di sini sebagai dokumen terpisah.
 >
 > Status aktif project: **hanya STEP 9**. Frasa "masih terbuka" / "temuan" pada dokumen ini berarti **terbuka di dokumen sumber (arsip/non-aktif)**, bukan pekerjaan yang sedang berjalan.
+>
+> **Aturan penutup scope (aturan blueprint nomor 15):** setiap balasan sesudah mengerjakan sesuatu wajib memuat scope tahap selanjutnya, daftar keputusan yang belum diputuskan pemilik, dan dokumen pegangan yang diperbarui.
 
 ## Peta cepat
 
@@ -283,3 +285,4 @@ Dokumen-dokumen ini adalah bahan acuan desain/kontrak yang dipakai saat menilai 
 - [RANGKUMAN-SCOPE.md](RANGKUMAN-SCOPE.md) — pintu masuk seluruh dokumen scope.
 - [RANGKUMAN-RENCANA-KERJA-BERTAHAP.md](RANGKUMAN-RENCANA-KERJA-BERTAHAP.md) — pintu masuk seluruh dokumen rencana + urutan tahap.
 - [docs/README.md](README.md) — peta isi folder `docs/`.
+- [DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md](DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md) — **Buku Keputusan**: satu halaman validasi seluruh butir keputusan, dipisah menjadi sudah beres · sudah diputuskan tinggal dikerjakan · butuh izin · butuh akun · benar-benar menunggu keputusan pemilik · arsip · tabrakan dokumen.
