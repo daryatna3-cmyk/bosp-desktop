@@ -70,9 +70,13 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 48 | **Postur biaya ditunda: pakai Supabase Free** sampai **seluruh kecamatan masuk** — menunda nomor 41, bukan membatalkannya | 2026-09-15 | Free cukup dengan margin besar: 1 kecamatan ≈ **17 MB/semester**, 5 kecamatan ≈ **84 MB/semester**, batas Free **500 MB** |
 | 49 | **Kebijakan cadangan ditunda** — frekuensi · retensi · salinan kedua belum ditetapkan, karena belum pasti semua kecamatan memakai aplikasi. Dibuka lagi bersamaan naik ke Pro | 2026-09-15 | ⚠️ Konsekuensinya: **selama paket Free, data TIDAK punya cadangan sama sekali** |
 | 50 | **Keep-alive basis data lewat penjadwal luar (cron-job.org)** — metode yang dipilih: **fungsi `keepalive` di Supabase, dipanggil cron-job.org 3× sehari (Kustom `59 7,12,19 * * *` → 07.59 · 12.59 · 19.59 WIB) memakai kunci anon** | 2026-09-15 | **bukan** `/healthz` (tidak menyentuh basis data, dan bergantung aplikasi hidup) · **bukan** `service_role` (menembus keamanan). SQL + pengaturan cron-job.org sudah siap di `docs/SUPABASE-FREE-DAN-KEEPALIVE.md` §3.3; **belum dijalankan** |
-| 51 | **Yang boleh memulihkan: akun sekolah**, atas dataset miliknya sendiri, **selama belum dikunci admin** | 2026-09-15 | ⚠️ **Bertentangan dengan kode sekarang** (VERIFIED juga mengunci) — lihat Bagian D nomor 2 |
+| 51 | **Yang boleh memulihkan: akun sekolah**, atas dataset miliknya sendiri, **selama belum dikunci admin** | 2026-09-15 | sudah **tidak bertentangan lagi** — kode diselaraskan lewat `supabase/phase6-verified-boleh-diperbaiki.sql` (VERIFIED boleh diperbaiki; LOCKED hanya SA). **SQL belum dijalankan** |
 | 52 | **Cakupan uji: 1–5 kecamatan.** Akun dibuat **hanya untuk 1 kecamatan**; kecamatan lain masuk lewat **sesi verifikasi** | 2026-09-15 | cocok dengan keadaan basis data: Purwadadi, 34 sekolah berdata |
 | 53 | **Pemakaian aplikasi 2× setahun (per semester)**, paling banyak 4× | 2026-09-15 | dasar kenapa Free cukup, **dan** kenapa keep-alive wajib |
+| 54 | **LAM BA REKON vs REKAP — bukan beda engine.** Sebabnya **kesalahan input**: berkas PDF yang **tidak berurutan menurut bulan** membuat **pendapatan terkalikan**. **Sudah diperbaiki** | 2026-09-15 | menutup temuan `docs/audit/AUDIT-GABUNGAN.md:772-775` yang menandainya PARTIAL/BLOCKER. ⏳ **Verifikasi lapangan belum dilakukan** |
+| 55 | **PRO (b): langganan TAHUNAN per sekolah** · **PRO (c): batas kuota PRO = unduh TANPA BATAS** | 2026-09-15 | dua dari tiga butir PRO yang gua ajukan di giliran pertama |
+| 56 | **PRO (d): cara bayar VA/QRIS lewat Midtrans** — dipakai **untuk uji coba memakai Simulator Midtrans**, bukan transfer bank dulu | 2026-09-15 | konsekuensinya perlu kode pembayaran yang sekarang **tidak ada sama sekali** (`package.json` tanpa stripe/midtrans/xendit) |
+| 57 | **Test `test-bank-recap-propagation` TIDAK perlu dikerjakan** — ternyata **sudah lulus**: `BANK recap propagation tests: PASS` (dijalankan 2026-09-15), berkasnya sudah memakai pola baru `rekap_edits: rawRekapEdits` | 2026-09-15 | temuan *"satu test GAGAL"* di `AUDIT-GABUNGAN.md:786-789` **basi**; yang tersisa cuma membersihkan barisnya |
 
 ---
 
@@ -142,7 +146,7 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 | 9 | ARKAS/BKU/BHP read-only — "DONE" vs "masih bisa disunting" | **benar-benar diperbaiki** | tabel penutupan K14 (`1b905a8`) |
 | 10 | "PENDING VERIFICATION: 0" vs ada 3 butir yang menunggu | **angka 0 hanya untuk STEP 6–8** | tabel penutupan K7 |
 | 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
-| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **BELUM diputuskan.** Dokumen aslinya (`CHECKLIST-RILIS` bagian 1 & 3.3) masih menunggu; yang mencatat "sudah diputuskan" hanya dokumen ringkasan (`RANGKUMAN-RENCANA-KERJA-BERTAHAP`) | rekomendasi gua **B**; lihat Bagian D nomor 1 |
+| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container + satu diska permanen) — keputusan **42**. Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
 | 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
 | 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **bukan pertentangan** — dua pengukuran berbeda pada tanggal berbeda | blueprint mencatat temuan 12→10 "belum direproduksi". Yang perlu keputusanmu bukan angkanya, melainkan **bagian D nomor 10** (A-14) |
 
@@ -158,25 +162,26 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 
 ---
 
-# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (9 baris)
+# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (8 baris)
 
-Hanya bagian ini yang butuh jawabanmu: **sembilan** baris, dan **tiga** di antaranya menghambat rilis. Satu baris lain **ditunda** atas permintaanmu sendiri — lihat D-c.
+Hanya bagian ini yang butuh jawabanmu: **delapan** baris, dan **dua** di antaranya menghambat rilis. Satu baris lain **ditunda** atas permintaanmu sendiri — lihat D-c.
 
-> **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu. **Catatan penomoran:** catatan ini memakai penomoran **sebelum** keputusanmu 2026-09-15 — sesudah D1–D3 dan D5a/D5j kau putuskan, Bagian D menyusut jadi 8 baris; sesudah keputusan 2026-09-15 berikutnya (Free · keep-alive · pemulihan sekolah) ia menjadi **9 baris** dan nomornya bergeser lagi.
+> **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu. **Catatan penomoran:** catatan ini memakai penomoran **sebelum** keputusanmu 2026-09-15 — sesudah D1–D3 dan D5a/D5j kau putuskan, Bagian D menyusut jadi 8 baris; sesudah keputusan 2026-09-15 berikutnya (Free · keep-alive · pemulihan sekolah) ia menjadi **9 baris**; sesudah keputusan giliran pertama (LAM · test · PRO b/c/d) ia menjadi **8 baris** karena *konflik gerbang pemulihan* keluar dari daftar.
 
 | # | Yang ditanyakan | Pilihan | Menghambat rilis? |
 |---|---|---|---|
-| 1 | **Rincian PRO huruf b–i** — pilihan konkret per huruf ada di bawah | (b) model penagihan · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) cara memperbarui & menghentikan · (f) kuitansi · (g) tampilkan batas & sisa kuota · (h) kuota habis · (i) kewajiban pajak | ✅ ya |
-| 2 | **Konflik gerbang pemulihan** — aturanmu *"selama belum dilock admin"* **bertentangan** dengan kode: `replace_transaction_dataset` mengunci juga saat **VERIFIED**, dan **64 dari 68** dataset sekarang VERIFIED | (a) **VERIFIED juga membuka** pemulihan sekolah (berarti kode diubah) · (b) pemulihan sekolah berhenti di **SYNCED** saja, VERIFIED tetap mengunci | ✅ ya |
-| 3 | Kalau server mati, janji ke sekolah apa | Kanalnya **sudah kau putuskan: grup WA**. Yang belum: **berapa lama** boleh mati | ✅ ya |
-| 4 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
-| 5 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
-| 6 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
-| 7 | **UI-17** — kolom pencarian admin | Hanya BKU/BHP atau semua editor admin? Pemilih sekolah ikut pindah? | tidak |
-| 8 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
-| 9 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
+| 1 | **Rincian PRO — sisa huruf f–i** · **(b), (c), (d) sudah diputuskan 2026-09-15** (tahunan per sekolah · unduh tanpa batas · Midtrans VA/QRIS untuk uji coba) | (f) kuitansi · (g) batas & sisa kuota tampil di mana · (h) kuota habis di tengah periode · (i) kewajiban pajak · **plus angka harganya** | ✅ ya |
+| 2 | Kalau server mati, janji ke sekolah apa | Kanalnya **sudah diputuskan: grup WA**. Kau pilih **(b) memberi angka**. Yang belum: **angkanya** — menunggu kau memilih kendala mana yang dijanjikan (error · update sistem · update fitur · proyek dijeda) | ✅ ya |
+| 3 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
+| 4 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
+| 5 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
+| 6 | **UI-17** — kolom pencarian admin (menyertai keputusan UI-03) | (a) untuk admin saja atau semua peran? · (b) hanya pada lebar besar atau semua lebar? · (c) kotak pemilih sekolah ikut pindah atau tidak? | tidak |
+| 7 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
+| 8 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
 
-**Ringkasnya: 3 baris menghambat rilis (nomor 1–3), 6 baris boleh nanti, 1 baris ditunda.**
+**Ringkasnya: 2 baris menghambat rilis (nomor 1–2), 6 baris boleh nanti, 1 baris ditunda.**
+
+**KELUAR dari daftar ini 2026-09-15:** *Konflik gerbang pemulihan* — kau putuskan **VERIFIED masih boleh diperbaiki**, **LOCKED hanya SA**. Dikerjakan di `supabase/phase6-verified-boleh-diperbaiki.sql`.
 
 ## D-a · Saran gua untuk kebijakan cadangan — **DITUNDA** (dipakai kalau nanti dibuka)
 
