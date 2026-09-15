@@ -176,7 +176,7 @@ Item di bawah ini berasal dari backlog/scope tambahan historis. Tidak dihitung s
 ## F.3 Butuh keputusan pemilik dulu
 
 > **Satu pintu validasi.** Seluruh butir keputusan — yang **sudah** diputuskan maupun yang **belum** — kini terpusat di **[DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md](DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md)** (versi ketujuh, bentuk **Buku Keputusan**).
-> Versi ketujuh memisahkan lima keadaan yang sering tercampur: **Bagian 1** sudah beres, jangan ditanya lagi (**14**) · **Bagian 2** sudah diputuskan, tinggal dikerjakan (**12**) · **Bagian 3** cuma butuh izin zona beku (**4**) · **Bagian 4** cuma butuh akun diaktifkan (**2**) · **Bagian 5** benar-benar menunggu keputusan pemilik (**15 baris**) · **Bagian 6** arsip, bukan antrean (**7**) · **Bagian 7** tabrakan dokumen (**12**).
+> **Versi kesepuluh — "DOKUMEN TUNGGAL BOSP".** Dokumen itu sekarang menggantikan seluruh dokumen pintu untuk urusan membaca dan memutuskan. Strukturnya: **A** 40 keputusan yang berlaku · **B** apa yang masih hidup (12 siap dikerjakan · 4 butuh izin · 2 butuh akun · 7 kelompok arsip) · **C** 14 pertentangan (12 sudah beres) · **D** yang benar-benar menunggu keputusanmu (**14 baris**, 5 menghambat rilis) · **E** urutan kerja · **F** dokumen yang boleh dilupakan · **G/H** lampiran.
 > **Aturan blueprint nomor 15:** setiap balasan sesudah mengerjakan sesuatu wajib memuat scope tahap selanjutnya, daftar keputusan yang belum diputuskan pemilik, dan dokumen pegangan yang diperbarui.
 > Daftar di bawah ini hanya **ringkas**. Kalau ada perbedaan, **Buku Keputusan yang berlaku.**
 

@@ -1,232 +1,228 @@
-# BUKU KEPUTUSAN — satu halaman validasi
+# DOKUMEN TUNGGAL BOSP — keputusan · status · urutan
 
-Diperbarui: **2026-09-15 (versi ketujuh)**. Menggantikan versi keenam.
-Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tidak putus.
+Diperbarui: **2026-09-15 (versi kesepuluh)**. Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tidak ada tautan putus dan tidak ada berkas baru.
 
-> ## Kenapa versi kelima salah
-> Versi kelima mengambil hasil **lacak otomatis** lalu menaruh **semua** butir yang tidak ketemu jejak keputusan ke satu keranjang "belum diputuskan". Itu salah: dokumen sumber memakai **lima** keadaan berbeda, dan cuma satu di antaranya yang benar-benar menunggu keputusan lu.
+> ## Cara pakai — cukup halaman ini
+> Dokumen ini **menggantikan semua dokumen pintu** untuk urusan membaca dan memutuskan. Tiga bagian yang perlu kau lihat:
 >
-> | Keadaan sebenarnya | Versi kelima menyebutnya | Yang benar |
-> |---|---|---|
-> | Sudah beres dikerjakan | "belum diputuskan" | tidak perlu apa-apa lagi |
-> | Sudah lu putuskan, pekerjaannya belum jalan | "belum diputuskan" | tinggal dikerjakan |
-> | Butuh **izin** menyentuh berkas beku | "belum diputuskan" | izin ≠ keputusan |
-> | Butuh **akses akun** | "belum diputuskan" | aktifkan akunnya |
-> | Benar-benar belum ada arah | "belum diputuskan" | **ini yang menunggu lu** |
-
-> ## Cara pakai — cukup halaman ini, tidak perlu membuka dokumen lain
-> - **Bagian 1** — sudah beres. **Jangan ditanya lagi.**
-> - **Bagian 2** — sudah lu putuskan, tinggal dikerjakan. Lu tidak perlu memutuskan apa pun.
-> - **Bagian 3** — cuma butuh izin. Sekali bilang "boleh", selesai.
-> - **Bagian 4** — cuma butuh akun diaktifkan.
-> - **Bagian 5** — **yang benar-benar menunggu keputusan lu.** 15 baris (13 soal arah + 2 tinggal konfirmasi).
-> - **Bagian 6** — arsip, bukan antrean.
-> - **Bagian 7** — dokumen yang saling bertabrakan, mana yang berlaku.
+> 1. **Bagian B** — apa yang sebenarnya masih hidup. Item yang sudah mati dikelompokkan, tidak dijelaskan satu per satu.
+> 2. **Bagian D** — **yang benar-benar menunggu keputusanmu.** Ini satu-satunya bagian yang butuh jawabanmu.
+> 3. **Bagian E** — urutan kerja, kalau kau mau lanjut.
+>
+> Kalau ada satu saja kalimat di halaman ini yang menyuruhmu membuka dokumen lain **untuk memutuskan**, itu cacat — bilang saja, aku perbaiki.
+> Rujukan ke dokumen lain di sini hanya sebagai **bukti**, bukan sebagai tempat keputusan.
 
 ---
 
-# BAGIAN 1 — sudah beres, jangan ditanya lagi (14)
+# A. KEPUTUSAN YANG BERLAKU
 
-| # | Pekerjaan | Buktinya |
-|---|---|---|
-| 1 | T6a — kirim nama berkas saat Sinkron | `RANGKUMAN-RENCANA-KERJA-BERTAHAP`, bagian B: Langkah 1 selesai (`4ccd27d`) |
-| 2 | T6b — pesan jujur bila berkas tidak tercatat | bagian B: Langkah 2 selesai (`4ccd27d`) — bagian B juga mencatat header lama yang menyebut keduanya "tertahan" sudah **dinyatakan keliru** |
-| 3 | T2 — pangkas kolom SALDO tengah REKAP BELANJA | bagian B: Langkah 3 selesai (`69550ac`) |
-| 4 | T7 — bersihkan teks bawaan | bagian B: Langkah 4 selesai (`d2972f2`) |
-| 5 | T5 — label ikut gulir | bagian B: Langkah 5 selesai (`f30a3e0`, `dcd4c36`, `62c885c`) |
-| 6 | T3-A — pager tanpa bangun ulang | bagian B: Langkah 6 selesai (`5cc8eab`) |
-| 7 | Bukti unduh RKAS | `SCOPE-VALIDASI-PER-ROLE`, bagian F butir 10: "sudah beres; jangan diminta lagi" |
-| 8 | REKAP BELANJA meluber 10 px | bagian F butir 9: sudah beres |
-| 9 | Data lama ARKAS menggantung | bagian F butir 12: sudah ditutup |
-| 10 | Comparator golden + inventaris fixture | `RANGKUMAN-RENCANA-KERJA-BERTAHAP`, bagian E: comparator selesai (`PASS bosp-2026-sample`) |
-| 11 | **Pengukuran** audit transisi Admin Kecamatan — sudah selesai (12→10 kolom, `fixed`, 1582 px) | `SCOPE-VALIDASI-PER-ROLE`, bagian A, anak-bagian "Bukti audit A-14 sampai A-17". **Penting: yang beres di sini hanya pengukurannya** — perbaikannya belum: A-14 menunggu keputusan lu (Bagian 5 nomor 10), sedangkan A-15/A-16/A-17 menunggu dikerjakan (Bagian 2 nomor 9) |
-| 12 | Zona beku — sidik jari template + 12/12 region | `audit/AUDIT-GABUNGAN.md` bagian 30 · commit `52b6823`, `2c36aae` |
-| 13 | Reset sandi lewat admin + layanan surel tidak perlu | `CHECKLIST-RILIS` bagian 2.7 — sudah diputuskan 2026-09-12 dan tercentang |
-| 14 | **Penyimpanan berkas PDF permanen — DIBATALKAN PERMANEN**, ditegaskan ulang oleh pemilik 2026-09-15 ("tidak butuh penyimpanan berkas PDF"). **Jangan diusulkan lagi.** | Jejaknya berlapis: `VALIDASI-SCOPE-LAMA` (keputusan pemilik: buang scope ini) · blueprint (dicabut 2026-09-12) · `SCOPE-GABUNGAN-BOSP` §K.6 · `SCOPE-PERBAIKAN-UI` bagian 1 ("DIBATALKAN — lu putuskan 2026-09-12") · `docs/README.md` (banding penyimpanan PDF: tidak dipakai). **Satu-satunya syarat buka kembali:** kalau kelak ada permintaan "Kabupaten/Kecamatan mau membuka PDF milik sekolah" (§K.6.2) |
+Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
----
-
-# BAGIAN 2 — sudah lu putuskan, tinggal dikerjakan (12)
-
-Semua baris di bawah **sudah punya keputusan lu**. Yang kurang cuma pengerjaan. Sumber utamanya `SCOPE-VALIDASI-PER-ROLE` — baris 1–9 dari **bagian G** (daftar "yang sudah boleh dikerjakan tanpa keputusan baru"), baris 10–12 dari **bagian B, C, dan D** dokumen yang sama (bukan bagian G).
-
-| # | Pekerjaan | Status di dokumen sumber |
-|---|---|---|
-| 1 | Boot/loading admin — teks disetujui "Memuat data sekolah terpilih…" | A-01/A-02: bisa dikerjakan + verifikasi |
-| 2 | Kartu identitas admin disembunyikan di BKU/BHP | A-04: bisa dikerjakan + verifikasi |
-| 3 | Sidebar label & tooltip layar kecil | A-05/A-06: bisa dikerjakan + verifikasi |
-| 4 | Toolbar/pemilih sekolah tidak melewati tepi ≤600 px | A-07/SEK-05: bisa dikerjakan + verifikasi |
-| 5 | Judul modul aktif & fallback viewer "Sheet" | A-09/A-10: bisa dikerjakan + verifikasi |
-| 6 | Restore tab terakhir setelah reload | A-11/SEK-07: bisa dikerjakan + verifikasi |
-| 7 | Cache endpoint sekolah admin (panggilan ganda) | A-12: bisa dikerjakan, tanpa verifikasi tampilan |
-| 8 | Render tabel besar bertahap — syarat ukuran tidak berubah | A-08/SEK-08: bisa dikerjakan + verifikasi |
-| 9 | Kunci lebar kolom BKU + reset setelah resize | A-15/A-16/A-17: **setelah A-14** disetujui |
-| 10 | Pulihkan tabel Kecamatan + kolom lewat scroll + loading-nya | `SCOPE-VALIDASI-PER-ROLE` **bagian B** — KEC-02 (baru jalan setelah KEC-01), KEC-03, KEC-05 |
-| 11 | Pola yang sama untuk Kabupaten/Super Admin | bagian **C** — KAB-02, KAB-03, KAB-04 |
-| 12 | BKU sekolah jangan rusak + sidebar sekolah | bagian **D** — SEK-02, SEK-06 |
-
-**Catatan:** `RANGKUMAN-RENCANA-KERJA-BERTAHAP` menaruh seluruh poin ini sebagai 🗄️ **arsip/nonaktif**. Jadi kalau lu ingin ini dikerjakan, itu **keputusan membuka arsip** — bukan keputusan baru soal isinya. Isinya sendiri sudah final.
-
----
-
-# BAGIAN 3 — cuma butuh izin, bukan keputusan (4)
-
-Ini **bukan** pertanyaan arah. Semuanya sudah lu putuskan; yang menghalangi cuma satu hal: berkasnya masuk **zona beku**, dan aturan project bilang zona beku hanya dibuka kalau lu memintanya sendiri.
-
-| # | Pekerjaan | Berkas yang perlu dibuka | Cukup bilang |
+| # | Keputusanmu | Tanggal | Akibatnya sekarang |
 |---|---|---|---|
-| 1 | UI-04 kepala halaman melar 589 px | `public/style.css` | "boleh" |
-| 2 | UI-05 kartu identitas admin di BKU/BHP | `public/style.css` | "boleh" |
-| 3 | UI-09 elemen melewati tepi ≤600 px | `public/index.html` | "boleh" |
-| 4 | UI-12 LAM/SPTJM terpotong | `public/style.css` | "boleh" |
-
-Sumber: `RANGKUMAN-RENCANA-KERJA-BERTAHAP`, bagian G.2 baris E — yang mencatat keempatnya sebagai "sisa perbaikan UI yang butuh izin zona beku". Induk scope-nya berstatus arsip, jadi izin saja belum cukup untuk memulai: lu perlu juga **membuka arsipnya**.
+| 1 | PRO menempel ke akun **Admin Kecamatan** atau akun **Sekolah**; Super Admin, Admin Kabupaten, dan Purwadadi terbuka selamanya | 2026-09-12 | kuota hanya berlaku di dua jenis akun itu |
+| 2 | Kuota FREE: unduh **Excel BKU/PAJAK/BHP dibatasi 3× seumur hidup** | 2026-09-12 | kodenya sudah ada (`f9f2452`), tapi **batas ini belum berlaku** — ada dua penghalang: (a) migrasi basis data belum dijalankan, dan (b) **penegakannya masih mati**: tanpa `BOSP_ENFORCE_LIFETIME_QUOTA=true` pungsi kuota melewati pemeriksaan |
+| 3 | Batas FREE **1 unduh template lengkap** seumur akun tetap berlaku berdampingan | 2026-09-12 | dua batas berjalan bersama |
+| 4 | Setelah membayar, akun **otomatis jadi PRO** dan cukup ditandai di tampilan akun | 2026-09-12 | cara naik PRO sudah ditetapkan; yang belum hanya rincian penagihan |
+| 5 | **PRO: DIJUAL** | 2026-09-12 | butuh penagihan; rinciannya belum (Bagian D) |
+| 6 | Reset sandi **lewat persetujuan admin**; layanan surel **tidak perlu** | 2026-09-12 | tidak ada pekerjaan tersisa di sini |
+| 7 | Tambahkan **10 digit NPSN** pada kolom NPSN agar bisa dicari | 2026-09-12 | sudah dikerjakan |
+| 8 | **Rute unduhan admin (BKU & BHP) DITUTUP** — tidak ada lagi jalur unduh di tab itu | 2026-09-14 | sudah dikerjakan (`f30a2c1`) |
+| 9 | **RKAS berhenti di kecamatan** — tidak diteruskan ke Super Admin dan Kabupaten | 2026-09-12 | sudah dikerjakan |
+| 10 | **Tab RKAS disembunyikan untuk Admin Kabupaten** saja — tidak dicabut, tidak diperluas | 2026-09-12 | sudah dikerjakan (`44d9bf3`) |
+| 11 | **Tab RKAS dibiarkan seperti sekarang** — Super Admin tetap melihat, Kabupaten tetap sembunyi, tidak dicabut dan tidak diperluas | 2026-09-12 | ini **penjelas nomor 10**, bukan keputusan yang berbeda |
+| 12 | **Super Admin tidak melihat ARKAS sama sekali** (pilihan b) | 2026-09-12 | keputusannya ada, implementasinya belum |
+| 13 | **Data lama ARKAS yang menggantung DITUTUP** | 2026-09-12 | kau menghapusnya sendiri |
+| 14 | **Jalur data ARKAS per sekolah DITUNDA** sampai pengujian memuat data 56 sekolah | 2026-09-12 | belum dikerjakan, dan itu memang disengaja |
+| 15 | Status "perbaikan" saat sekolah sinkron ulang memakai **kolom penanda terpisah** (pilihan b) | 2026-09-12 | keputusannya ada, implementasinya belum |
+| 16 | **Pilihan sekolah terbawa antar tab bukan cacat** — perilaku sekarang sudah benar | 2026-09-12 | tidak ada pekerjaan |
+| 17 | **Isolasi state antar tab SENGAJA tidak dikerjakan** | 2026-09-12 | bukan tertunda — memang tidak akan dikerjakan |
+| 18 | **Perubahan zona beku disahkan**, dengan aturan mengikat: zona beku hanya dibuka kalau kau memintanya sendiri | 2026-09-12 | berlaku sampai sekarang |
+| 19 | **Pengecualian pagar role disahkan** | 2026-09-12 | berlaku |
+| 20 | **UI-02, UI-05, UI-09, UI-11, UI-12, UI-13, UI-14, UI-15, UI-16 diterima / boleh** | 2026-09-13 | keputusan ada; sebagian implementasinya belum |
+| 21 | **UI-03, UI-08, UI-10, UI-18 (versi lama) ditutup / ditolak / diganti** | 2026-09-13 | UI-18 lama diganti T-01…T-05 |
+| 22 | Tabel **PAJAK bukan cacat** — 28 kolom itu konsekuensi isi | 2026-09-13 | tidak ada pekerjaan |
+| 23 | **A-02** teks memuat disetujui · **A-03** kartu SALDO admin tidak ditampilkan · **A-11** keputusan lama dipertahankan · **A-13** tidak dikerjakan dulu | 2026-09-13 | berlaku |
+| 24 | **KEC-04** tombol "Ganti PDF" sesuai keputusan lama · **KAB-06** ditutup · **KAB-07** tidak dikerjakan dulu · **SEK-01** tidak perlu diubah | 2026-09-13 | berlaku |
+| 25 | **15 butir "jangan diungkit lagi"** (kartu SALDO admin, UI-08, UI-10/T1, Review Data, card unggah Kab/SA, isolasi pilihan sekolah, penyimpanan PDF, elipsis Uraian BHP, overflow REKAP BELANJA, bukti unduh RKAS, kolom BANK, data lama ARKAS, UI-18 lama, kolom AKSI, pangkas kolom BKU) | 2026-09-14 | daftar larangan; jangan dimasukkan lagi ke backlog |
+| 26 | **Review Data DIBATALKAN** — pekerjaan sebelumnya dibuang | 2026-09-13 | membatalkan keputusan Review Data 2026-09-12 |
+| 27 | Card unggah & tombol toolbar per peran — **hanya berlaku tab BKU & BHP** | 2026-09-13 | tab RKAS kembali seperti semula |
+| 28 | **Penyimpanan berkas PDF DIBATALKAN PERMANEN** — *"tidak butuh penyimpanan berkas PDF"* | 2026-09-12, ditegaskan 2026-09-15 | mati. Satu-satunya syarat buka kembali: kalau Kabupaten/Kecamatan perlu membuka PDF milik sekolah |
+| 29 | **Scope "akun sekolah unggah 2 berkas" DIBUANG** | 2026-09-12 | mati |
+| 30 | **Unggah banyak berkas Kabupaten & Super Admin DIBATALKAN** | 2026-09-12 | mati |
+| 31 | **Tab PAJAK lambat: premisnya terbantah** | 2026-09-12 | tidak ada pekerjaan |
+| 32 | **PAJAK-INDEP & RO-INDEP dibatalkan** · **kolom BANK di REKAP BELANJA tidak dikerjakan** | 2026-09-12 | mati |
+| 33 | **Konteks riwayat setelah refresh sudah beres** | 2026-09-12 | tidak ada pekerjaan |
+| 34 | **E3 ditunda** (khusus akun sekolah) · **E4 batal untuk sekolah, tunda untuk admin sampai data 56 sekolah** | 2026-09-12 | berlaku |
+| 35 | **E5**: Purwadadi terbuka permanen; admin kecamatan lain kalau akunnya PRO | 2026-09-12 | dijalankan lewat konsep PRO |
+| 36 | **Bagian L (penataan struktur project) DITUNDA** — tidak boleh dikerjakan sebelum STEP 9 selesai | 2026-09-15 | mati sementara, punya urutan internal sendiri |
+| 37 | **Rencana menghidupkan project lama untuk SMPN DIBATALKAN** | 2026-09-15 | sekolah SMPN ditangani di project ini |
+| 38 | **Zona beku**: baseline + seluruh region diselaraskan; topik region ditutup | 2026-09-15 | 12/12 region menunjuk kode sasarannya |
+| 39 | **Aturan nomor 15** — setiap balasan sesudah mengerjakan sesuatu wajib memuat scope lanjutan, daftar keputusan yang belum diputuskan, dan dokumen yang diperbarui | 2026-09-15 | berlaku untuk semua balasan berikutnya |
+| 40 | Semua keputusan pemilik **terpusat di dokumen ini** | 2026-09-15 | dokumen lain hanya jadi bukti |
 
 ---
 
-# BAGIAN 4 — cuma butuh akun diaktifkan (2)
+# B. APA YANG MASIH HIDUP
 
-Bukan keputusan, bukan izin kode — cuma login.
+## B.1 🔧 Keputusan sudah ada, tinggal dikerjakan (12)
 
-| # | Yang diperlukan | Kenapa |
+| # | Pekerjaan | Dasar keputusan |
 |---|---|---|
-| 1 | Login/aktifkan **Admin Kabupaten Subang** di Chrome | `SCOPE-VALIDASI-PER-ROLE` bagian G: "bukti akses yang masih diperlukan" |
-| 2 | Login/aktifkan **Super Admin** di Chrome | sama |
+| 1 | Boot/loading admin — teks disetujui "Memuat data sekolah terpilih…" | A-01/A-02 |
+| 2 | Kartu identitas admin disembunyikan di BKU/BHP | A-04 |
+| 3 | Sidebar label & tooltip layar kecil | A-05/A-06 |
+| 4 | Toolbar/pemilih sekolah tidak melewati tepi ≤600 px | A-07/SEK-05 |
+| 5 | Judul modul aktif & fallback viewer "Sheet" | A-09/A-10 |
+| 6 | Restore tab terakhir setelah reload | A-11/SEK-07 |
+| 7 | Cache endpoint sekolah admin (panggilan ganda) | A-12 |
+| 8 | Render tabel besar bertahap — syarat ukuran/lebar/urutan/scroll tidak berubah | A-08/SEK-08 |
+| 9 | Kunci lebar kolom BKU + reset setelah resize | A-15/A-16/A-17 — **baru jalan setelah keputusan A-14 di Bagian D nomor 9** |
+| 10 | Pulihkan tabel Kecamatan + kolom lewat scroll + loading-nya | KEC-02, KEC-03, KEC-05 |
+| 11 | Pola yang sama untuk Kabupaten/Super Admin | KAB-02, KAB-03, KAB-04 |
+| 12 | BKU sekolah jangan rusak + sidebar sekolah | SEK-02, SEK-06 |
 
-| 3 | Setelah kedua akun aktif — ini lanjutan otomatis, bukan keputusan | **T-05** (audit transisi Kabupaten & Super Admin) plus butir **A-18, KAB-01, KAB-05, KEC-06**, yang di dokumen sumber semuanya berstatus **AUDIT/PENDING AKSES** |
+**Catatan penting:** keputusan untuk semua poin di atas **sudah ada** — kau tidak perlu memutuskan apa pun. Yang kau perlukan hanya **membuka arsipnya** (memberi izin mulai).
 
-Dokumen `SCOPE-VALIDASI-PER-ROLE` memperingatkan: *"jangan menyimpulkan dua role tersebut dari hasil Kecamatan."*
+**Catatan hitung:** B.1 dan B.2 memuat beberapa pekerjaan yang **sama** — A-04 = UI-05 (kartu identitas admin disembunyikan), dan A-07/SEK-05 = UI-09 (elemen melewati tepi ≤600 px). Jadi angka 12 dan 4 di atas bukan 16 pekerjaan berbeda.
+
+## B.2 🔑 Keputusan sudah ada, cuma butuh izin (4)
+
+| # | Pekerjaan | Berkas yang perlu dibuka |
+|---|---|---|
+| 1 | UI-04 kepala halaman melar 589 px | `public/style.css` |
+| 2 | UI-05 kartu identitas admin di BKU/BHP | `public/style.css` |
+| 3 | UI-09 elemen melewati tepi ≤600 px | `public/index.html` |
+| 4 | UI-12 LAM/SPTJM terpotong | `public/style.css` |
+
+## B.3 👤 Bukan keputusan, cuma butuh akun (2)
+
+| # | Yang diperlukan | Lanjutannya |
+|---|---|---|
+| 1 | Login/aktifkan **Admin Kabupaten Subang** | setelah dua akun aktif: **T-05** + butir A-18, KAB-01, KAB-05, KEC-06 yang semuanya berstatus *audit menunggu akses* |
+| 2 | Login/aktifkan **Super Admin** | idem |
+
+## B.4 ❓ Butuh keputusanmu — lihat Bagian D
+
+Empat belas baris. Itu **satu-satunya** bagian yang butuh jawabanmu, dan hanya **lima** di antaranya yang menghambat rilis.
+
+## B.5 🗄️ Arsip — bukan antrean (7)
+
+TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb04`) · Langkah 7–8 (T3-B) · fixture pasangan tahun 2025 · performa lanjutan (PAJAK, `editor-dataset`) · penataan dokumen/evidence (TAHAP 6) · **A-13** (`/api/settings` 403 — tidak dikerjakan dulu; buka hanya kalau kau menetapkan admin memang harus membaca endpoint itu).
 
 ---
 
-# BAGIAN 5 — benar-benar menunggu keputusan lu (15 baris)
+# C. PERTENTANGAN — SUDAH DISELESAIKAN
 
-| # | Yang ditanyakan | Pilihannya | Sumber |
+Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres** tanpa perlu kau putuskan, **satu masih menunggu** jawabanmu (nomor 12: hosting A/B), dan **satu ternyata bukan pertentangan** melainkan beda cara ukur (nomor 14).
+
+| # | Yang diperebutkan | Yang berlaku | Dasarnya |
 |---|---|---|---|
-| 1 | **Hosting A atau B** | — **(perlu konfirmasi, lihat bagian 7 C1)** | `CHECKLIST-RILIS` bagian 3.3 |
-| 2 | Siapa yang mengoperasikan | Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap | bagian 3.3 |
-| 3 | Kalau server mati, janji ke sekolah apa | Berapa lama boleh mati, dan diberitahu bagaimana | bagian 3.3 |
-| 4 | Kebijakan cadangan | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan | bagian 2.4 |
-| 5 | **PRO dijual — rinciannya** (keputusan "PRO: DIJUAL" sudah ada di bagian 3.1) | (a) **lama masa berlaku** — dokumen menulis tegas "**Belum ditetapkan pemilik**" · (b) model penagihan: langganan tahunan atau sekali bayar per periode · (c) harga + batas kuota PRO · (d) cara bayar (transfer/VA, QRIS, e-wallet) + penyedia · (e) aktivasi: otomatis atau admin menandai manual · (f) cara memperbarui & menghentikan · (g) kuitansi/bukti bayar · (h) tampilkan batas kuota & sisa pemakaian · (i) apa yang terjadi kalau kuota habis di tengah periode · (j) kewajiban pajaknya · (k) **4 hal yang diminta diputuskan sekalian:** pengingat 30 hari sebelum berakhir · kalau habis **turun ke FREE** dan data tidak pernah dihapus · perpanjangan **manual** · masa tenggang tidak perlu | `CHECKLIST-RILIS` bagian 3.2 · `SCOPE-GABUNGAN-BOSP` §K.5.2 |
-| 6 | Siapa yang memasukkan data awal tiap sekolah | — | bagian 7 |
-| 7 | Siapa yang mengurus pembaruan template setiap periode baru | — | bagian 7 |
-| 8 | Jalur bantuan | Sekolah menghubungi siapa, lewat apa | bagian 7 |
-| 9 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan: `NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO`) | `SCOPE-VALIDASI-PER-ROLE` bagian G |
-| 10 | **SEK-03** — tabel sekolah selain BKU | Semua tabel sekolah ikut dikunci lebar kolomnya, atau hanya BKU? | bagian G |
-| 11 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | bagian G |
-| 12 | **UI-17** — kolom pencarian admin | Pindah ke kanan: hanya BKU/BHP atau semua editor admin? Pemilih sekolah ikut pindah? | bagian G |
-| 13 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | bagian D |
-| 14 | Celah uji penjaga zona beku + label region | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label `server.js` 2972-3064 diperbaiki atau rentangnya dipersempit? | `audit/AUDIT-GABUNGAN.md` bagian 30 |
+| 1 | Penyimpanan berkas PDF — "dihidupkan lagi" vs "dibatalkan" | **DIBATALKAN PERMANEN** | keputusanmu, ditegaskan 2026-09-15 |
+| 2 | Review Data — "SELESAI" (2026-09-12) vs "DIBATALKAN" (2026-09-13) | **DIBATALKAN** | bagian yang lebih baru menang |
+| 3 | Konteks riwayat setelah refresh — "belum diperbaiki" vs "BERES" | **BERES** | `STATUS-PEKERJAAN-BOSP` tabel penutupan K3, dan masuk daftar jangan-diungkit |
+| 4 | Jalur data ARKAS per sekolah — "terbuka" vs "ditunda" | **DITUNDA** sampai data 56 sekolah | keputusan lanjutan 2026-09-12 (kedua), sub-bagian **H.1** di `SCOPE-GABUNGAN-BOSP` bagian H |
+| 5 | Performa Tahap D & C.1 — "BELUM" vs "SELESAI" | **Tahap D SELESAI, C.1 DIBATALKAN** | tabel penutupan K1 |
+| 6 | Bug B Fase 6 (isolasi state antar tab) — "PENDING" vs "SENGAJA tidak dikerjakan" | **SENGAJA tidak dikerjakan** | keputusanmu; bukan tertunda |
+| 7 | Template PAJAK — "BLOCKED" vs "terpasang & terverifikasi" | **selesai lewat jalur lain** | tabel penutupan K5 |
+| 8 | Zona beku (C.7) — "SELESAI" vs "perlu konfirmasi user" | **DISAHKAN pemilik** | keputusanmu 2026-09-12 |
+| 9 | ARKAS/BKU/BHP read-only — "DONE" vs "masih bisa disunting" | **benar-benar diperbaiki** | tabel penutupan K14 (`1b905a8`) |
+| 10 | "PENDING VERIFICATION: 0" vs ada 3 butir yang menunggu | **angka 0 hanya untuk STEP 6–8** | tabel penutupan K7 |
+| 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
+| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **belum jelas → masuk Bagian D nomor 1** | dua dokumen, kesimpulan berlawanan |
+| 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
+| 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **bukan pertentangan** — dua pengukuran berbeda pada tanggal berbeda | blueprint mencatat temuan 12→10 "belum direproduksi". Yang perlu keputusanmu bukan angkanya, melainkan **bagian D nomor 10** (A-14) |
 
-| 16 | **Konfirmasi batas FREE** | Bahwa batas FREE memang **hanya** pada unduh template lengkap; unduhan lain (per-sheet, PDF, RKAS) **bebas**, dan unggahan **bebas** | `SCOPE-GABUNGAN-BOSP` §G.3 butir 2 — tercatat di sana sebagai "yang belum diputuskan pemilik" |
+## Beda rinci — bukan pertentangan
 
-**Ringkasnya: 13 baris betul-betul soal arah + 2 baris tinggal dikonfirmasi (nomor 1 dan 16).** Sisanya di halaman ini bukan keputusan.
-
----
-
-# BAGIAN 6 — arsip, bukan antrean (7)
-
-Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA-KERJA-BERTAHAP` bagian C dan G.2.
-
-| # | Isi | Status |
+| Hal | Angka yang berbeda | Penjelasan |
 |---|---|---|
-| 1 | TAHAP 1–6 (UI/responsif) | 🗄️ arsip/non-aktif |
-| 2 | NEXT-01…NEXT-06 — implementasinya ada di `da5cb04` | 🗄️ arsip/non-aktif |
-| 3 | Langkah 7–8 (T3-B + verifikasi opsional) | 🗄️ arsip/non-aktif |
-| 4 | Fixture pasangan tahun 2025 (golden test) | temuan terbuka, sifat arsip — hanya bila payload 2025 terekonkiliasi |
-| 5 | Performa lanjutan (PAJAK, `editor-dataset`) | temuan audit, arsip |
-| 6 | Penataan dokumen/evidence (TAHAP 6) | 🗄️ arsip/non-aktif |
-| 7 | **A-13** — `/api/settings` membalas 403 untuk admin | status di dokumen sumber: **TIDAK DIKERJAKAN DULU**, dengan syarat buka kembali yang eksplisit: hanya kalau pemilik menetapkan bahwa admin memang harus membaca endpoint itu |
+| Jumlah zona beku | 19 berkas + 5/7/12 region | **yang berlaku: 19 berkas + 12 region**, dan seluruh region sudah diselaraskan 2026-09-15 |
+| Jumlah skrip uji yang lulus | 36/37 sampai 61/61 | beda tanggal, bukan bertentangan — jumlah ujinya sendiri bertambah |
+| Tally Buku Keputusan antar versi | Bagian 1 = 13/14 · Bagian 5 = 14/15/16 | riwayat versi; yang berlaku angka di dokumen ini |
+| Tally status scope UI | BERES 104 · DIBATALKAN 20 · DITAHAN 10 · TERBUKA 20 | ringkasan di dokumen UI; bukan pertentangan |
+| Lebar tabel PAJAK | 3923,91 px vs 3409,06 px vs 3982,344 px | beda lebar viewport & beda role saat diukur |
 
 ---
 
-# BAGIAN 7 — dokumen yang bertabrakan, mana yang berlaku (12)
+# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (14 baris)
 
-| # | Hal | Yang bertabrakan | Yang berlaku |
+Hanya bagian ini yang butuh jawabanmu. **Enam** di antaranya menghambat rilis; sepuluh sisanya boleh nanti.
+
+| # | Yang ditanyakan | Pilihan | Menghambat rilis? |
 |---|---|---|---|
-| C1 | **Hosting A atau B** | `CHECKLIST-RILIS` bagian 3.3 masih menaruhnya "menunggu keputusan"; `RANGKUMAN-RENCANA-KERJA-BERTAHAP` bagian D mencatat hosting **B** sebagai **sudah diputuskan** | **perlu lu konfirmasi** — kalau benar sudah B, aku pindahkan ke Bagian 1 |
-| C2 | T6a & T6b | header lama bilang "tertahan"; koreksi resmi bilang keliru | **selesai** (`4ccd27d`) — sudah masuk Bagian 1 |
-| C3 | Review Data | §K.10.1 bilang selesai; §K.11 membatalkan | **dibatalkan** |
-| C4 | Penyimpanan berkas PDF permanen | `VALIDASI-SCOPE-LAMA` bilang "**DIBALIKKAN 2026-09-12**, dihidupkan lagi"; `STATUS-PEKERJAAN-BOSP` bilang "DIHIDUPKAN LAGI"; §G.2.4 membuka scope baru — **vs** blueprint ("**DIBATALKAN 2026-09-12**"), `SCOPE-PERBAIKAN-UI` bagian 1 ("DIBATALKAN — lu putuskan 2026-09-12"), `docs/README.md` ("dibatalkan, tidak dipakai"), dan keputusan pemilik di `VALIDASI-SCOPE-LAMA` ("buang scope penyimpanan berkas PDF permanen") | **DIBATALKAN — selesai.** Pemilik menegaskannya lagi 2026-09-15: *"tidak butuh penyimpanan berkas PDF."* Ini bukan konflik yang menunggu keputusan; ini 4 dokumen yang belum mencatat keputusan yang sudah ada. Sudah masuk **Bagian 1 nomor 14** |
-| C5 | Card unggah banyak berkas Kab/SA | §G.2.2b bilang jadi Review PDF; §K.11 membatalkan | **dibatalkan** |
-| C6 | UI-18 lama (menyamaratakan semua tabel `auto`) | dokumen UI masih menaruhnya butuh keputusan | **diganti T-01…T-05** — jangan dikunci serentak |
-| C7 | Render tabel besar | `STATUS-PEKERJAAN` bilang perlu keputusan | **boleh dikerjakan** selama dimensi/lebar/urutan/scroll tidak berubah |
-| C8 | NEXT-01…06 & TAHAP 1–6 | dokumen UI bilang "menunggu validasi" | **arsip/non-aktif** |
-| C9 | ARKAS jalur data per sekolah | `VALIDASI-SCOPE-LAMA` bilang terbuka | **ditunda** sampai data ARKAS 56 sekolah masuk |
-| C10 | Unduh RKAS kosong | §K.7 (judul bagiannya: "BUG BARU: hasil unduh RKAS kosong") vs §K.9.5 | **sudah beres** — buktinya di §K.9.5 (berkas unduhan dari pemilik berisi 3.864 sel di baris data) **dan** di `SCOPE-VALIDASI-PER-ROLE` §F butir 10 ("Bukti unduh RKAS — sudah beres; jangan diminta lagi") |
-| C11 | Audit Kabupaten/Super Admin | dokumen per-role bilang "pending akses"; blueprint bilang audit 4 role selesai | **auditnya selesai; yang kurang akunnya** → Bagian 4 |
-| C12 | **Kartu SALDO & PENERIMAAN untuk admin** | `SCOPE-VALIDASI-PER-ROLE` A-03: "kartu tidak ditampilkan untuk admin", status TIDAK PERLU/DITUTUP — **vs** §K.11 tabel keputusan 2026-09-13: card SALDO & PENERIMAAN **"muncul lagi"** untuk Super Admin, Admin Kabupaten, dan Admin Kecamatan | **perlu lu putuskan** — dua dokumen menyebut hal yang sama dengan kesimpulan berlawanan |
+| 1 | **Hosting A atau B** | Konfirmasi saja — dokumen 2026-09-14 mencatat hosting **B** sebagai sudah diputuskan, tapi checklist masih menulis menunggu | ✅ ya — menentukan seluruh daftar belanja |
+| 2 | Siapa yang mengoperasikan | Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap | ✅ ya |
+| 3 | Kalau server mati, janji ke sekolah apa | Berapa lama boleh mati, dan diberitahukan bagaimana | ✅ ya |
+| 4 | Kebijakan cadangan | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan | ✅ ya |
+| 5 | **Rincian PRO** (keputusan "PRO: DIJUAL" sudah ada) | (a) **lama masa berlaku** — dokumen menulis tegas *"Belum ditetapkan pemilik"* · (b) model penagihan · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) aktivasi: otomatis atau ditandai admin · (f) cara memperbarui & menghentikan · (g) kuitansi · (h) tampilkan batas & sisa kuota · (i) kuota habis di tengah periode · (j) kewajiban pajak · (k) sekalian: pengingat 30 hari · kalau habis turun ke FREE dan data tidak dihapus · perpanjangan manual · masa tenggang tidak perlu | ✅ ya |
+| 6 | Siapa yang memasukkan data awal tiap sekolah | — | tidak |
+| 7 | Siapa mengurus pembaruan template setiap periode | — | tidak |
+| 8 | Jalur bantuan | Sekolah menghubungi siapa, lewat apa | tidak |
+| 9 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
+| 10 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
+| 11 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
+| 12 | **UI-17** — kolom pencarian admin | Hanya BKU/BHP atau semua editor admin? Pemilih sekolah ikut pindah? | tidak |
+| 13 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
+| 14 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
+
+**Ringkasnya: 13 baris soal arah + 1 tinggal dikonfirmasi (nomor 1: hosting).** Cukup balas: *"Bagian D nomor 1 begini, nomor 5 begini…"*.
 
 ---
 
-# LAMPIRAN 1 — pilihan yang sudah disiapkan
+# E. URUTAN KERJA
 
-**Untuk nomor 5(d) — cara mengaktifkan PRO setelah dibayar** (`CHECKLIST-RILIS` bagian 3.2 menulis dua pilihan):
-
-| | (a) Otomatis | (b) Admin menandai manual |
+| Langkah | Apa | Kenapa di posisi itu |
 |---|---|---|
-| Yang perlu dibangun | integrasi penyedia pembayaran (tidak ada sama sekali di `package.json` sekarang) | tombol admin di `public/index.html` (berkas zona beku) |
-| Risiko | kerja paling besar dari seluruh daftar rilis | membuka berkas beku untuk perubahan tampilan |
-
-Saran: **(b) dulu**, karena (a) menuntut integrasi pembayaran yang belum ada sama sekali. Tapi ini tetap keputusan lu.
-
----
-
-# LAMPIRAN 2 — koreksi gua sendiri
-
-**Dari versi kelima ke keenam (2026-09-15):**
-
-1. **Versi kelima mencampur lima keadaan jadi satu.** Semua butir tanpa jejak keputusan dijejalkan ke "belum diputuskan", padahal dokumen sumber membedakan: sudah beres · sudah diputuskan tapi belum dikerjakan · butuh izin · butuh akses · benar-benar belum ada arah. Akibatnya kelihatan jauh lebih banyak yang menggantung daripada kenyataannya, dan pekerjaan yang sudah beres ikut tercetak sebagai menunggu.
-2. **Hosting A/B ditaruh sebagai penghambat nomor satu** — padahal `RANGKUMAN-RENCANA-KERJA-BERTAHAP` sudah mencatat hosting **B** sebagai **sudah diputuskan**. Sekarang masuk bagian 7 C1 untuk lu konfirmasi.
-3. **T6a/T6b masuk daftar menunggu keputusan** — padahal keduanya **selesai** (`4ccd27d`) dan header lama yang bilang "tertahan" sudah **dinyatakan keliru** secara resmi.
-4. **UI-01/04/06/07 masuk daftar keputusan** — padahal di dokumen sumbernya berstatus **"sudah boleh dikerjakan tanpa keputusan baru"**. Sekarang masuk Bagian 2.
-5. **UI-18 lama masuk daftar keputusan** — padahal sudah **diganti** T-01…T-05 dan masuk daftar "jangan diungkit lagi".
-6. **Butir audit (`AUDIT/PENDING AKSES`: A-18, KAB-01, KAB-05, KEC-06) disebut keputusan** — padahal yang kurang **akun**, bukan keputusan. Sekarang masuk Bagian 4.
-
-**Dipertahankan dari versi keempat:**
-
-7. `lib/supabase.js` **bukan** zona beku — sempat dinyatakan begitu.
-8. B10 keliru — sempat menyamakan E4 (cache pembacaan template) dengan Langkah 7 / T3-B.
-9. Versi pertama terlalu luas — menarik butir dari dokumen scope lama yang catatannya basi.
-10. §4-E ada di `BOSP-PROJECT-CANONICAL-PLAN.md` di akar repo, bukan di `docs/`.
-11. Pemeriksaan pertama berkas RKAS salah — identitas sekolah sebenarnya ada, yang kosong hanya baris datanya (salah hitung sel `<v>` vs *inline string*).
-12. Uji "perubahan nyata" pada penjaga sempat keliru — penjaganya membaca diff dengan benar; string yang dicari memang tidak ada.
-13. **Ditambahkan 2026-09-15:** saat menyelaraskan baseline zona beku, sempat kusebut "semua 12 region bergeser" dan "`--init` bisa diam-diam mengunci kode yang salah". Keduanya **salah** — yang benar 9 region terekam + 3 definisi tool, dan `--init` **gagal tertutup** (menolak, tidak menulis apa pun).
-
-**Ditambahkan pada versi ketujuh (2026-09-15, sesudah membaca Bagian G.3 dan Bagian K langsung):**
-
-14. **Penyimpanan berkas PDF dicatat "dibatalkan"** di versi keenam — padahal §K.6.2 hanya memuat **saran gua** ("saran gua: BATALKAN") dan ditutup dengan "bila pemilik menyetujui…". Statusnya **menunggu persetujuan lu**, bukan sudah dibatalkan. Sudah dipindahkan ke Bagian 5 nomor 15.
-15. **Butir "konfirmasi batas FREE" terlewat sama sekali.** §G.3 mendaftar **tiga** hal yang belum diputuskan pemilik; versi keenam hanya membawa dua. Yang hilang: konfirmasi bahwa batas FREE memang hanya pada unduh template lengkap, sementara unduhan lain (per-sheet, PDF, RKAS) bebas serta unggahan bebas. Sudah jadi Bagian 5 nomor 16.
-16. **Lama masa berlaku PRO nyaris kutulis sebagai "tinggal konfirmasi 12 bulan".** §K.5.2 menulis tegas: "**Belum ditetapkan pemilik.**" — angka 12 bulan itu **bahan penyusunan**, bukan keputusan. Sudah masuk Bagian 5 nomor 5 tanpa menyiratkan apa pun.
-
-**Ditambahkan pada versi kedelapan (2026-09-15, sesudah audit independen):**
-
-Audit itu dijalankan **bukan** oleh penulis halaman ini, dan hasilnya **FAIL** dengan 8 temuan. Semuanya sudah diperbaiki:
-
-17. **Kepala Bagian 7 masih menulis "(11)"** padahal isinya sudah C1–C12. Sudah jadi (12).
-18. **Rujukan "bagian 30" tidak bisa ditemukan** saat dicari di `AUDIT-GABUNGAN.md`, karena judul bagian itu tidak memuat ordinalnya. Diperbaiki dengan menambahkan baris ordinal di kepala bagian tersebut, mengikuti cara rujukan "bagian 28" dan "bagian 29" yang sudah dipakai.
-19. **Baris 11 Bagian 1 mencampur pengukuran dengan perbaikan.** "Bukti audit A-14 sampai A-17" dipakai sebagai bukti *sudah beres*, padahal A-14 masih menunggu keputusan lu (Bagian 5) dan A-15/A-16/A-17 masih menunggu dikerjakan (Bagian 2). Sekarang baris itu menyebut tegas: yang beres hanya **pengukurannya**.
-20. **Baris 13 Bagian 2 adalah duplikat baris 8** — keduanya soal render tabel bertahap. Duplikatnya dibuang, jadi Bagian 2 sekarang **12 baris**.
-21. **Baris 10–12 Bagian 2 tidak menyebut bagian sumbernya.** ID-ID itu ada di **bagian B, C, dan D** dokumen per-role, bukan di bagian G. Sudah ditambahkan.
-22. **A-13 sempat tidak masuk golongan mana pun.** Sekarang ada di Bagian 6 beserta syarat buka kembalinya. Begitu pula **A-18, KAB-01, KAB-05, KEC-06** yang sebelumnya hanya muncul di catatan riwayat — sekarang tercantum di Bagian 4 sebagai lanjutan setelah akun diaktifkan.
-23. **C10 dan baris 7 Bagian 1 menunjuk sumber berbeda** untuk hal yang sama (unduh RKAS). C10 sekarang menyebut kedua sumbernya.
-24. **Urutan baris Changelog blueprint:** entri v7 tercatat **di atas** entri v6 — tidak sengaja. Entri terbaru (v8) sudah diletakkan paling bawah, dan urutan yang benar dicatat di baris itu.
-
-**Akibat ke angka:** yang berlaku sekarang **Bagian 1 = 14 · Bagian 2 = 12 · Bagian 3 = 4 · Bagian 4 = 2 (+1 lanjutan) · Bagian 5 = 15 · Bagian 6 = 7 · Bagian 7 = 12.** Lampiran 2 ini memuat **25 butir koreksi diri**. Angka 43/37/10 (versi kelima) dan 14/11 (versi keenam) **tidak berlaku lagi**.
-
-**Ditambahkan pada versi kesembilan (2026-09-15, sesudah pemilik menegaskan keputusan penyimpanan PDF):**
-
-25. **Penyimpanan berkas PDF masih kutaruh sebagai keputusan yang menunggu** di versi kedelapan (Bagian 5 nomor 15). Itu salah, dan pemilik yang menangkapnya. Keputusannya **sudah ada dan berlapis**: `VALIDASI-SCOPE-LAMA` mencatat *"Keputusan Bapak: buang scope penyimpanan berkas PDF permanen"*, blueprint menandainya **DIBATALKAN 2026-09-12**, `SCOPE-PERBAIKAN-UI` bagian 1 menulis *"DIBATALKAN — lu putuskan 2026-09-12"*, `docs/README.md` menulis *"dibatalkan, tidak dipakai"*. Yang membuatnya **tampak hidup lagi** adalah **empat dokumen yang belum mencatat keputusan itu**: `VALIDASI-SCOPE-LAMA` D1 (*"DIBALIKKAN… dihidupkan lagi"*), `STATUS-PEKERJAAN-BOSP` baris PDF-ORI (*"DIHIDUPKAN LAGI 2026-09-12"*), dan `SCOPE-GABUNGAN-BOSP` §G.2.4 beserta instruksi *"URUTAN PENGERJAAN — JANGAN DIBALIK"* yang menyuruh G.2.4 diselesaikan **lebih dulu**. Keempatnya sudah ditutup 2026-09-15. PDF kini ada di **Bagian 1 nomor 14**, dengan **satu** syarat buka kembali: bila kelak Kabupaten/Kecamatan perlu membuka PDF milik sekolah.
-
-**Cara ketiganya ketemu:** dari permintaan lu untuk mengulang periksa. Ketiganya ada di `SCOPE-GABUNGAN-BOSP` §G.3 dan Bagian K — bagian yang **belum pernah kubaca langsung** saat menyusun versi kelima dan keenam, hanya lewat lacak otomatis. Jadi ini pola yang sama dengan kesalahan versi kelima, bukan kejadian terpisah.
+| 1 | Jawab **Bagian D nomor 1–5** | pilihan hosting menentukan seluruh daftar belanja; keputusan operasional dan rincian PRO menentukan isi langkah 2 |
+| 2 | **STEP 9** — migrasi kuota PRO → 10 variabel lingkungan produksi → cadangan + latihan restore → monitoring → rilis bertahap | `DATABASE_URL` jadi prasyarat skrip cadangan; latihan restore tidak boleh pertama kali saat darurat |
+| 3 | Setelah STEP 9: **Bagian L** (penataan struktur project), urutan internal 1–5 | sudah punya urutannya sendiri, dan sengaja ditaruh paling akhir |
+| — | Bisa jalan **tanpa** keputusan baru kapan saja | hapus `template/backups/` yang berisi sandi sekolah dalam teks biasa · buka arsip B.1 kalau mau 12 pekerjaan itu dikerjakan |
 
 ---
 
-# CATATAN METODE
+# F. DOKUMEN YANG BOLEH DILUPAKAN
 
-- **Yang sudah dibaca langsung pada versi ketujuh:** `SCOPE-GABUNGAN-BOSP` §G.3 (daftar "yang belum diputuskan pemilik"), §K.5.2, §K.6 beserta K.6.1/K.6.2, §K.9.5, §K.10.1, §K.10.3, §K.10.4, §K.11, §K.11.1, dan §L.
-- **Yang masih setengah:** untuk §K.1–§K.4, §K.7, §K.8, dan §K.9.1–§K.9.4, baru **judul bagiannya** yang terbaca. Judul itu sendiri sudah menyatakan keputusannya (mis. "K.2 … DITUTUP", "K.8 Bug C-b DITUTUP", "K.9.1 Kuota FREE 3× — SELESAI DI KODE"), tetapi isi penuhnya belum dibaca. Bilang kalau mau butir-butir itu kustatuskan satu per satu.
-- Bagian 1, 2, 3, 4, dan 5 di halaman ini **dibaca langsung dari dokumen sumbernya** pada 2026-09-15: `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md`, `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`, dan `CHECKLIST-RILIS.md`.
-- Lokasi butir ditulis sebagai **nama dokumen + judul bagian**, bukan nomor baris — beberapa dokumen sendiri mencatat nomornya sudah bergeser, dan `RANGKUMAN-RENCANA-KERJA-BERTAHAP` menegaskan: *"yang berlaku adalah potongan kodenya, bukan nomornya"*.
-- Halaman ini tidak menambah scope baru dan tidak menghidupkan kembali scope yang sudah ditutup.
-- Status resmi tetap di `BOSP-PROJECT-CANONICAL-PLAN.md`; daftar scope resmi tetap `SCOPE-GABUNGAN-BOSP.md`.
+| Dokumen | Status |
+|---|---|
+| `RANGKUMAN-SCOPE.md` · `RANGKUMAN-AUDIT.md` · `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | sudah diserap ke dokumen ini — tidak perlu dibuka untuk memutuskan |
+| `STATUS-PEKERJAAN-BOSP.md` · `VALIDASI-SCOPE-LAMA.md` · `RENCANA-KERJA-BOSP.md` · `SCOPE-PERBAIKAN-UI-2026-09-13.md` · `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md` · `SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` | riwayat; sudah diserap |
+| `BANDING-PENYIMPANAN-PDF.md` | **tidak dipakai** |
+| `docs/arsip/**`, `docs/testing/**`, `docs/analysis/**` | bahan bukti & riwayat |
+| `CHECKLIST-RILIS.md` | **masih berguna** — berisi langkah teknis rilis. Tapi bagian keputusannya sudah tidak berlaku (lihat C nomor 11) |
+| `BOSP-PROJECT-CANONICAL-PLAN.md` (blueprint) dan `SCOPE-GABUNGAN-BOSP.md` | rujukan teknis & riwayat keputusan; **bukan** tempat memutuskan |
+
+---
+
+# G. LAMPIRAN — YANG SUDAH MATI (ringkas, tidak perlu dibuka)
+
+| Kelompok | Jumlah | Keadaan |
+|---|---|---|
+| STEP 0–8 | 8 tahap | DONE 100% |
+| Item UI di dokumen UI 2026-09-13 | 104 | BERES |
+| Item UI yang dibatalkan / diterima apa adanya | 20 + 6 | DIBATALKAN · DIABAIKAN |
+| Scope lama A1–A7 (kecepatan pindah tab, Bug B, test, template PAJAK, zona beku, verifikasi UI, 21 commit) | 7 | selesai / terbukti ada |
+| Bagian C lama (C.1–C.7) | 7 | SELESAI (C.8a dibatalkan) |
+| Bagian D (unggah rekening koran bank) | D.1–D.9 | SELESAI (D.5/D.6 arsip historis, D.9 tidak dikerjakan) |
+| Bagian E (akun sekolah ringan) | E.1–E.5 | SELESAI (E.5 arsip historis) |
+| Bagian F | F.1–F.4 (T2, T7, T5, T3-A) selesai · T6a/T6b selesai (`4ccd27d`) | SELESAI |
+| Bug A · Bug B Fase 3–5 · Tahap A, B, C.2, D | — | SELESAI / TERPASANG |
+| 14 kontradiksi catatan lama (K1–K14) | 14 | ditutup 2026-09-12 |
+
+---
+
+# H. LAMPIRAN KOREKSI DIRI
+
+Dipertahankan supaya kesalahan yang sama tidak terulang.
+
+**Versi kelima (salah pengelompokan):** (1) semua butir tanpa jejak keputusan dijejalkan jadi satu keranjang "belum diputuskan", padahal dokumen sumber membedakan lima keadaan · (2) hosting A/B ditaruh sebagai penghambat nomor satu padahal sudah diputuskan · (3) T6a/T6b dimasukkan sebagai menunggu keputusan padahal sudah selesai · (4) UI-01/04/06/07 dimasukkan sebagai keputusan padahal sudah boleh dikerjakan · (5) UI-18 lama dimasukkan padahal sudah diganti · (6) butir *audit menunggu akses* disebut keputusan padahal yang kurang akun.
+
+**Versi keenam → kesembilan:** (7) penyimpanan PDF masih ditaruh sebagai menunggu keputusan padahal sudah dibatalkan berlapis · (8) butir konfirmasi batas FREE terlewat · (9) lama masa berlaku PRO nyaris ditulis "tinggal konfirmasi 12 bulan" padahal dokumen menulis *"belum ditetapkan pemilik"* · (10) kepala Bagian 7 menulis "(11)" padahal isinya 12 · (11) rujukan "bagian 30" tidak bisa ditemukan · (12) baris "audit transisi" memakai bukti audit sebagai tanda *sudah beres* padahal hanya pengukurannya · (13) satu baris duplikat · (14) A-13 tidak masuk golongan mana pun · (15) entri changelog v7 tercatat di atas v6.
+
+**Dipertahankan dari versi keempat:** (16) `lib/supabase.js` bukan zona beku · (17) E4 pernah disamakan dengan Langkah 7/T3-B · (18) versi pertama terlalu luas, menarik butir dari dokumen scope lama yang catatannya basi · (19) §4-E ada di blueprint akar repo, bukan di `docs/` · (20) pemeriksaan berkas RKAS: identitas sekolah sebenarnya ada · (21) uji "perubahan nyata" pada penjaga: penjaganya membaca diff dengan benar, string yang dicari memang tidak ada · (22) "semua 12 region bergeser" dan "`--init` bisa mengunci kode salah" — keduanya salah; yang benar 9 region + 3 definisi tool, dan `--init` gagal tertutup.
+
+**Versi kesepuluh (dokumen ini):** (23) disusun **sekali** dari tiga penyisiran penuh (keputusan · status scope · pertentangan), bukan ditulis lalu ditemukan bentroknya belakangan · (24) setiap baris "sudah diputuskan" dan "sudah beres" bersumber pada dokumen + judul bagian, bukan pada nomor baris · (25) dua pertentangan yang ternyata hanya beda cara ukur (BKU 12→10, PAJAK 11 vs 28 kolom) sengaja **tidak** dinaikkan jadi pertanyaan keputusan.
+
+**Batas yang kuakui:** dokumen ini kususun dari tiga penyisiran yang dijalankan pencari terpisah, jadi **verifikasi independen dijalankan sebelum dokumen ini diserahkan** kepadamu. Verifikasi pertama mengembalikan **FAIL dengan 16 temuan** — termasuk dua pertanyaan palsu, satu tanggal salah, dan beberapa angka yang bertabrakan. Semuanya sudah diperbaiki dan dicatat di commit yang sama. Rinciannya di butir (26) di bawah.
+
+**Versi kesepuluh, hasil verifikasi:** (26) Bagian D sempat memuat **dua pertanyaan palsu** — kartu SALDO admin (padahal sudah kau putuskan: tidak ditampilkan) dan konfirmasi batas FREE (padahal sudah ditetapkan di K.5.1: dua batas berdampingan). Keduanya sudah dibuang · (27) tanggal SMPN dikoreksi 2026-09-14 → **2026-09-15** · (28) akibat keputusan kuota 3× dilengkapi: **dua** penghalang, bukan satu (migrasi + penegakan masih mati) · (29) label region `server.js` dikoreksi dari 2972-3064 ke rentang yang benar **2977-3069** · (30) angka Bagian D, B.4, B.5, dan rujukan silang dirapikan (14 baris · 5 penghambat · 7 kelompok arsip) · (31) catatan penghitungan ganda B.1/B.2 ditambahkan · (32) rujukan "H.1" dan "D.1–D.9" diperjelas.
