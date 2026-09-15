@@ -60,6 +60,7 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 38 | **Zona beku**: baseline + seluruh region diselaraskan; topik region ditutup | 2026-09-15 | 12/12 region menunjuk kode sasarannya |
 | 39 | **Aturan nomor 15** — setiap balasan sesudah mengerjakan sesuatu wajib memuat scope lanjutan, daftar keputusan yang belum diputuskan, dan dokumen yang diperbarui | 2026-09-15 | berlaku untuk semua balasan berikutnya |
 | 40 | Semua keputusan pemilik **terpusat di dokumen ini** | 2026-09-15 | dokumen lain hanya jadi bukti |
+| 41 | **Supabase Pro wajib** — bukan demi ruang, tapi demi **cadangan**; paket Free tidak punya cadangan otomatis sama sekali | 2026-09-12 | menambah satu pos biaya tetap di daftar belanja |
 
 ---
 
@@ -129,7 +130,7 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 | 9 | ARKAS/BKU/BHP read-only — "DONE" vs "masih bisa disunting" | **benar-benar diperbaiki** | tabel penutupan K14 (`1b905a8`) |
 | 10 | "PENDING VERIFICATION: 0" vs ada 3 butir yang menunggu | **angka 0 hanya untuk STEP 6–8** | tabel penutupan K7 |
 | 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
-| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **belum jelas → masuk Bagian D nomor 1** | dua dokumen, kesimpulan berlawanan |
+| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **BELUM diputuskan.** Dokumen aslinya (`CHECKLIST-RILIS` bagian 1 & 3.3) masih menunggu; yang mencatat "sudah diputuskan" hanya dokumen ringkasan (`RANGKUMAN-RENCANA-KERJA-BERTAHAP`) | rekomendasi gua **B**; lihat Bagian D nomor 1 |
 | 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
 | 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **bukan pertentangan** — dua pengukuran berbeda pada tanggal berbeda | blueprint mencatat temuan 12→10 "belum direproduksi". Yang perlu keputusanmu bukan angkanya, melainkan **bagian D nomor 10** (A-14) |
 
@@ -147,15 +148,17 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 
 # D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (14 baris)
 
-Hanya bagian ini yang butuh jawabanmu. **Enam** di antaranya menghambat rilis; sepuluh sisanya boleh nanti.
+Hanya bagian ini yang butuh jawabanmu. **Lima** di antaranya menghambat rilis; sembilan sisanya boleh nanti.
+
+> **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu.
 
 | # | Yang ditanyakan | Pilihan | Menghambat rilis? |
 |---|---|---|---|
-| 1 | **Hosting A atau B** | Konfirmasi saja — dokumen 2026-09-14 mencatat hosting **B** sebagai sudah diputuskan, tapi checklist masih menulis menunggu | ✅ ya — menentukan seluruh daftar belanja |
+| 1 | **Hosting A atau B** | Dokumen **aslinya** (`CHECKLIST-RILIS` bagian 1) masih menulis *"Tentukan pilihan A atau B"* **belum dicentang**, dan bagian 3.3 menaruhnya di daftar *"masih menunggu keputusan"*. **Rekomendasi gua: B** (platform terkelola, satu container, satu diska permanen) — harga lengkap di bagian 9 | ✅ ya — menentukan seluruh daftar belanja |
 | 2 | Siapa yang mengoperasikan | Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap | ✅ ya |
 | 3 | Kalau server mati, janji ke sekolah apa | Berapa lama boleh mati, dan diberitahukan bagaimana | ✅ ya |
 | 4 | Kebijakan cadangan | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan | ✅ ya |
-| 5 | **Rincian PRO** (keputusan "PRO: DIJUAL" sudah ada) | (a) **lama masa berlaku** — dokumen menulis tegas *"Belum ditetapkan pemilik"* · (b) model penagihan · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) aktivasi: otomatis atau ditandai admin · (f) cara memperbarui & menghentikan · (g) kuitansi · (h) tampilkan batas & sisa kuota · (i) kuota habis di tengah periode · (j) kewajiban pajak · (k) sekalian: pengingat 30 hari · kalau habis turun ke FREE dan data tidak dihapus · perpanjangan manual · masa tenggang tidak perlu | ✅ ya |
+| 5 | **Rincian PRO** — "PRO: DIJUAL" dan "naik PRO otomatis" **sudah diputuskan** (Bagian A nomor 4 & 5) | (a) **lama masa berlaku** — dokumen menulis tegas *"Belum ditetapkan pemilik"*; saran gua **12 bulan** · (b) model penagihan: langganan tahunan atau sekali bayar per periode · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) cara memperbarui & menghentikan · (f) kuitansi · (g) tampilkan batas & sisa kuota · (h) kuota habis di tengah periode · (i) kewajiban pajak · (j) sekalian 4 hal: pengingat 30 hari · kalau habis turun ke FREE dan data tidak dihapus · perpanjangan manual · masa tenggang tidak perlu | ✅ ya |
 | 6 | Siapa yang memasukkan data awal tiap sekolah | — | tidak |
 | 7 | Siapa mengurus pembaruan template setiap periode | — | tidak |
 | 8 | Jalur bantuan | Sekolah menghubungi siapa, lewat apa | tidak |
