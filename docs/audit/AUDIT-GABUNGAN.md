@@ -4061,6 +4061,8 @@ Temuan tambahan pada satu region lain:
 
 Dua di antaranya berlabel `TERKUNCI` (idx 7 `/api/export-excel`, idx 8 `/api/export-pdf`): geserannya hanya 5 baris sehingga penandanya masih jatuh **di dalam** jendela terekam — keduanya masih benar-benar terjaga. Untuk idx 0-4 geserannya 53-79 baris, jadi jendelanya **sudah menunjuk blok yang salah** — dan sembilan region itu semuanya tanpa penanda `mustInclude`, sehingga tidak ada pengaman yang bisa menangkapnya.
 
+**Kesembilan region itu sudah ditegakkan ulang pada sesi lanjutan 2026-09-15** (rincian di bagian 7 dan 8): `public/app.js` idx 0 → 617-669 (+53), idx 1 → 1938-1959 (+79), idx 2 → 2334-2365 (+75), idx 3 → 2379-2420 (+75), idx 4 → 2468-2488 (+75); `server.js` idx 5 → 2254-2300 (+5), idx 6 → 2977-3069 (+5), idx 7 → 2623-2644 (+5), idx 8 → 2668-2680 (+5). Lebar setiap jendela dipertahankan.
+
 ## 5. Kenapa ini penting
 
 Tiga card tab UNDUH dikunci 2026-09-12 atas permintaan pemilik ("kalau bisa lu lock jalur itu agar tidak ada yang menyentuhnya lagi"). Kondisi **sebelum** perbaikan 2026-09-15:
@@ -4088,7 +4090,7 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 
 ## 7. Yang masih terbuka
 
-1. **Sembilan region terekam masih bergeser** (tabel bagian 4): idx 0-4 bergeser 53-79 baris sehingga jendelanya menunjuk blok yang salah; idx 5-8 bergeser 5 baris sehingga masih terjaga tetapi rentangnya tidak akurat. Belum diselaraskan. Penyelesaiannya mekanis: teks snippet terekam masih ada utuh, jadi tiap region bisa ditegakkan ulang ke posisi snippet itu sekarang — dengan syarat teksnya muncul tepat sekali di berkas (kalau tidak, harus ditinjau manual).
+1. ~~Sembilan region terekam masih bergeser~~ — **SELESAI 2026-09-15 (sesi lanjutan).** Kesembilan region ditegakkan ulang ke posisi snippet terekamnya dengan lebar jendela dipertahankan. Pengaman yang dipakai: sebuah region hanya ditegakkan bila teks snippet-nya muncul **tepat sekali** di berkas; kalau tidak, ia dilewati dan dilaporkan — bukan ditebak. Hasilnya **9/9 memenuhi syarat, tidak ada yang dilewati** (tabel hasil ada di bagian 4).
 2. **Celah uji penjaga belum ditutup.** Selama `--check` masih berupa pencarian teks (`frozen-zone.js:153`), pergeseran baris akan terus lolos sebagai `OK`. Usulan: `--check` juga menghitung ulang sidik jari potongan pada rentang terekam dan memeriksa `mustInclude`. Ini **mengubah perilaku penjaga** — ia bisa mulai menolak perubahan yang sekarang lolos — jadi butuh keputusan pemilik lebih dulu.
 3. **Label `server.js` 2972-3064** (idx 6) masih menyebut "export routes admin + /api/export-full" padahal blok itu tidak memuat rute apa pun; perlu diberi nama sesuai isinya saat region itu diselaraskan.
 
@@ -4097,6 +4099,6 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 - Penyelarasan sidik jari template: **SELESAI 2026-09-15** — `--check` ZONA BEKU UTUH (exit 0).
 - **Gerbang `--role-audit` tidak dapat dijalankan** di lingkungan sesi ini (`spawnSync git` → `EPERM`; git CLI sendiri normal). Setiap catatan 2026-09-15 yang menyebut "`--role-audit` LULUS" **dicabut**. Perlu ditelusuri: kalau lingkungan ini memang konsisten menolak sub-proses, klaim "`--role-audit` LULUS" dari sesi-sesi lain yang berjalan di lingkungan yang sama juga perlu diragukan.
 - Tiga region (dua `TERKUNCI` di klien + satu di server) kembali ke kode sasarannya: **SELESAI 2026-09-15**, 12/12 region lulus uji, tanpa perubahan kode aplikasi.
-- Sembilan region yang rentangnya bergeser: **TEMUAN TERBUKA** — dicatat, belum diperbaiki, menunggu keputusan pemilik.
+- Sembilan region yang rentangnya bergeser: **SELESAI 2026-09-15** — ditegakkan ulang (9/9, tanpa yang dilewati), 12/12 region lulus uji ulang, `--check` ZONA BEKU UTUH, dan **nol perubahan kode aplikasi** (hanya `frozen-zone.js` + baseline).
 - Celah uji `--check` (tidak memeriksa rentang): **TEMUAN TERBUKA** — butuh keputusan pemilik karena mengubah perilaku penjaga.
 - Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau region idx 0-8 diselaraskan.

@@ -51,17 +51,17 @@ const FROZEN_FILES = [
 
 // ---- Potongan kritis di dalam file yang akan diedit ----
 const FROZEN_REGIONS = [
-  { path: 'public/app.js', from: 564, to: 616, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)' },
-  { path: 'public/app.js', from: 1859, to: 1880, label: 'render sel tabel (cell renderer)' },
+  { path: 'public/app.js', from: 617, to: 669, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)' },
+  { path: 'public/app.js', from: 1938, to: 1959, label: 'render sel tabel (cell renderer)' },
   // Jalur download/export sisi client dipecah menjadi tiga wilayah supaya blok
   // TAHAPAN PROGRES (indikator UI yang boleh disetel) tidak ikut beku, sementara
   // bagian yang menentukan HASIL unduhan tetap terkunci.
   // Blok tahapan progres sengaja TIDAK dibekukan: rentang 2291-2303 pada app.js.
-  { path: 'public/app.js', from: 2259, to: 2290, label: 'payload export + header download (isi yang dikirim)' },
-  { path: 'public/app.js', from: 2304, to: 2345, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)' },
-  { path: 'public/app.js', from: 2393, to: 2413, label: 'updateDownloadProgress: persentase ke lebar bar' },
-  { path: 'server.js', from: 2249, to: 2295, label: 'export routes akun sekolah' },
-  { path: 'server.js', from: 2972, to: 3064, label: 'export routes admin + /api/export-full' },
+  { path: 'public/app.js', from: 2334, to: 2365, label: 'payload export + header download (isi yang dikirim)' },
+  { path: 'public/app.js', from: 2379, to: 2420, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)' },
+  { path: 'public/app.js', from: 2468, to: 2488, label: 'updateDownloadProgress: persentase ke lebar bar' },
+  { path: 'server.js', from: 2254, to: 2300, label: 'export routes akun sekolah' },
+  { path: 'server.js', from: 2977, to: 3069, label: 'export routes admin + /api/export-full' },
 
   // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
   //
@@ -77,8 +77,8 @@ const FROZEN_REGIONS = [
   // sehingga region menunjuk kode yang SALAH, --init akan MENOLAK merekamnya. Ini ditambahkan
   // setelah kejadian nyata: perubahan kuota menggeser baris server.js sebanyak 27, dan region
   // terkunci sempat menunjuk kode yang bukan sasarannya.
-  { path: 'server.js', from: 2618, to: 2639, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
-  { path: 'server.js', from: 2663, to: 2675, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
+  { path: 'server.js', from: 2623, to: 2644, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
+  { path: 'server.js', from: 2668, to: 2680, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
   { path: 'server.js', from: 3563, to: 3593, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
   { path: 'public/app.js', from: 2924, to: 2937, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
   { path: 'public/app.js', from: 3059, to: 3069, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
