@@ -1,0 +1,197 @@
+{
+  "results": {
+    "BKU": {
+      "click": "clicked",
+      "m": {
+        "banner": "Kertas Kerja 2026 Semester I SD NEGERI BALEWINAYA 19",
+        "computedMinWidth": "1480px",
+        "computedWidth": "1480px",
+        "docClientW": 900,
+        "docScrollW": 900,
+        "fs": "12.5px",
+        "headWidths": [
+          {
+            "minw": "44px",
+            "s": "width: 44px; min-width: 44px; max-width: 44px;",
+            "t": "NO",
+            "w": 74
+          },
+          {
+            "minw": "79px",
+            "s": "width: 79px; min-width: 79px; max-width: 79px;",
+            "t": "NPSN",
+            "w": 133
+          },
+          {
+            "minw": "92px",
+            "s": "width: 92px; min-width: 92px; max-width: 92px;",
+            "t": "TANGGAL",
+            "w": 155
+          },
+          {
+            "minw": "84px",
+            "s": "width: 84px; min-width: 84px; max-width: 84px;",
+            "t": "KODE KEGIATAN",
+            "w": 141
+          },
+          {
+            "minw": "92px",
+            "s": "width: 92px; min-width: 92px; max-width: 92px;",
+            "t": "KODE REKENING",
+            "w": 155
+          },
+          {
+            "minw": "80px",
+            "s": "width: 80px; min-width: 80px; max-width: 80px;",
+            "t": "NOMOR BUKTI",
+            "w": 135
+          },
+          {
+            "minw": "110px",
+            "s": "width: 110px; min-width: 110px; max-width: 110px; word-break: break-word;",
+            "t": "URAIAN",
+            "w": 185
+          },
+          {
+            "minw": "96px",
+            "s": "width: 96px; min-width: 96px; max-width: 96px;",
+            "t": "PENERIMAAN",
+            "w": 162
+          },
+          {
+            "minw": "106px",
+            "s": "width: 106px; min-width: 106px; max-width: 106px;",
+            "t": "PENGELUARAN",
+            "w": 178
+          },
+          {
+            "minw": "96px",
+            "s": "width: 96px; min-width: 96px; max-width: 96px;",
+            "t": "SALDO",
+            "w": 162
+          }
+        ],
+        "headings": [
+          "BUKU KAS UMUM (BKU)"
+        ],
+        "inlineStyle": "table-layout: fixed; width: 802px;",
+        "mainTextLen": 42690,
+        "mainTextSample": "BUKU KAS UMUM (BKU) Periode Januari s/d Juni 2026 SD NEGERI BALEWINAYA NPSN: 20232585 Kec. Purwadadi Kab. Subang, Prov. Jawa Barat KABUPATEN / KOTA Subang SUMBER DANA BOSP Reguler SALDO 14.714.000 PENERIMAAN 65.550.000 SDN BALEWINAYA BHP.pdf 309 baris PDF telah diimpor ke tabel Ganti PDF Data BKU 309 baris Review PDF NO NPSN TANGGAL KODE KEGIATAN KODE REKENING NOMOR BUKTI URAIAN PENERIMAAN PENGELUARAN SALDO 1 20232585 2026-01-01 4.1.4.17.002 Saldo Bank Bulan Desember 2025 2 20232585 2026-01-01 4",
+        "pageHScroll": false,
+        "rowCount": 309,
+        "tableClientW": 1480,
+        "tableLayout": "fixed",
+        "tableRect": 1480,
+        "tablesVisible": 1,
+        "thCount": 10,
+        "thTexts": [
+          "NO",
+          "NPSN",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN",
+          "PENERIMAAN",
+          "PENGELUARAN",
+          "SALDO"
+        ],
+        "transform": "none",
+        "ts": "2026-09-15T21:21:00.215Z",
+        "vh": 900,
+        "visibleElsInMain": 3791,
+        "vw": 900,
+        "wrapClientW": 802,
+        "wrapCls": "table-wrap",
+        "wrapFs": "16px",
+        "wrapHScroll": true,
+        "wrapScrollW": 1480,
+        "wrapTransform": "none",
+        "wrapZoom": "1",
+        "zoom": "1"
+      }
+    },
+    "LAM BA REKON": {
+      "click": "clicked",
+      "m": {
+        "banner": "Kertas Kerja 2026 Semester I SD NEGERI BALEWINAYA 19",
+        "computedMinWidth": "100%",
+        "computedWidth": "748px",
+        "docClientW": 900,
+        "docScrollW": 900,
+        "fs": "12px",
+        "headWidths": [
+          {
+            "minw": "190px",
+            "s": "",
+            "t": "KDRO",
+            "w": 190
+          },
+          {
+            "minw": "0px",
+            "s": "",
+            "t": "NMRO",
+            "w": 465
+          },
+          {
+            "minw": "92px",
+            "s": "",
+            "t": "JUMLAH",
+            "w": 92
+          }
+        ],
+        "headings": [
+          "LAM BA REKON"
+        ],
+        "inlineStyle": null,
+        "mainTextLen": 20936,
+        "mainTextSample": "LAM BA REKON Tampilan Cetak REKAPITULASI REALISASI BOS REGULER SEMESTER I TAHUN 2026 JENJANG PENDIDIKAN SEKOLAH DASAR Nama Satuan Pendidikan SD NEGERI BALEWINAYA KodeOrganisasi 20232585 Alamat/Kecamatan Purwadadi KDRO NMRO JUMLAH 4.1.4.17 PENDAPATAN DANA BOS - 4.2.01.01.04.001 Pendapatan Dana BOS Tahun Berjalan - 4.1.4.17.002 Pendapatan Dana BOS Saldo Tahun Lalu - 4.1.04.05.04.001 Pendapatan Dana BOS Bunga Bank - 5.1.02 BELANJA BARANG DAN JASA - 5.1.02.01.01.0001 Belanja Bahan-Bahan Bangunan dan",
+        "pageHScroll": false,
+        "rowCount": 286,
+        "tableClientW": 748,
+        "tableLayout": "fixed",
+        "tableRect": 748,
+        "tablesVisible": 1,
+        "thCount": 3,
+        "thTexts": [
+          "KDRO",
+          "NMRO",
+          "JUMLAH"
+        ],
+        "transform": "none",
+        "ts": "2026-09-15T21:21:01.770Z",
+        "vh": 900,
+        "visibleElsInMain": 4887,
+        "vw": 900,
+        "wrapClientW": 802,
+        "wrapCls": "table-wrap wide lam-compact-view",
+        "wrapFs": "16px",
+        "wrapHScroll": false,
+        "wrapScrollW": 802,
+        "wrapTransform": "none",
+        "wrapZoom": "1",
+        "zoom": "1"
+      }
+    },
+    "SPTJM": {
+      "click": "clicked",
+      "m": {
+        "banner": "Kertas Kerja 2026 Semester I SD NEGERI BALEWINAYA 19",
+        "docClientW": 900,
+        "docScrollW": 900,
+        "headings": [
+          "SPTJM"
+        ],
+        "mainTextLen": 1523,
+        "mainTextSample": "SPTJM Tampilan Cetak SURAT PERNYATAAN TANGGUNG JAWAB MUTLAK Nomor : 800.1.11.1/026-SDN.Balewinaya.Purwadadi Nama Satuan Pendidikan : SD NEGERI BALEWINAYA KodeOrganisasi : 20232585 Nomor/tanggal DPA-SKPD : Sub Kegiatan Dana BOS : 1.01.02.2.02.29 Pengelolaan Dana BOS Sekolah Dasar Saya yang bertanda tangan dibawah ini menyatakan bahwa bertanggung Jawab secara formal dan material atas kebenaran realisasi penerimaan dan pengeluaran Dana BOS serta kebenaran perhitungan dan setoran pajak yang telah di",
+        "pageHScroll": false,
+        "tablesVisible": 0,
+        "ts": "2026-09-15T21:21:03.298Z",
+        "vh": 900,
+        "visibleElsInMain": 3791,
+        "vw": 900
+      }
+    }
+  },
+  "vw": 900
+}

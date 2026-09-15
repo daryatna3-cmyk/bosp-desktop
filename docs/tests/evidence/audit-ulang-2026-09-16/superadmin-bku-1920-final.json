@@ -1,0 +1,29 @@
+{
+  "computedMinWidth": "1480px",
+  "headerText": "SUPER ADMIN Wilayah kecamatan",
+  "heading": "BUKU KAS UMUM (BKU)",
+  "inlineStyle": "table-layout: fixed; width: 1582px;",
+  "pageHScroll": false,
+  "rowCount": 309,
+  "tableClientW": 1582,
+  "tableLayout": "fixed",
+  "thCount": 10,
+  "thTexts": [
+    "NO",
+    "NPSN",
+    "TANGGAL",
+    "KODE KEGIATAN",
+    "KODE REKENING",
+    "NOMOR BUKTI",
+    "URAIAN",
+    "PENERIMAAN",
+    "PENGELUARAN",
+    "SALDO"
+  ],
+  "ts": "2026-09-15T21:31:49.539Z",
+  "vh": 1080,
+  "vw": 1920,
+  "wrapClientW": 1582,
+  "wrapHScroll": false,
+  "wrapScrollW": 1582
+}

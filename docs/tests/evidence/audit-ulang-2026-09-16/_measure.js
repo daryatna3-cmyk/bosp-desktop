@@ -1,72 +1,73 @@
-(function () {
-  window.__audit = window.__audit || [];
-
-  window.__measure = function () {
-    const t = document.getElementById('data-table');
-    if (!t) return { error: 'data-table NOT FOUND' };
-    const ths = Array.from(t.querySelectorAll('th'));
-
-    let wrap = document.querySelector('.table-wrap');
-    if (!wrap) {
-      let p = t.parentElement;
-      while (p && p !== document.body) {
-        if (p.classList && p.classList.contains('table-wrap')) { wrap = p; break; }
-        p = p.parentElement;
-      }
-    }
-
-    const sc = document.scrollingElement;
-    const now = new Date();
-    const roleEl = Array.from(document.querySelectorAll('body *')).find(function (e) {
-      return e.children.length === 0 && /^(ADMIN KECAMATAN|ADMIN KABUPATEN|ADMIN SEKOLAH)$/.test((e.textContent || '').trim());
-    });
-    const scopeMatch = (document.body.innerText.match(/ADMIN (KECAMATAN|KABUPATEN|SEKOLAH)[^A-Za-z]*([A-Za-z ]+)/) || []);
-    const tableW = +t.getBoundingClientRect().width.toFixed(2);
-
-    return {
-      ts_local: now.toString(),
-      ts_iso: now.toISOString(),
-      viewport_w: window.innerWidth,
-      viewport_h: window.innerHeight,
-      dpr: window.devicePixelRatio,
-      role_text: roleEl ? roleEl.textContent.trim() : null,
-      role_scope_from_body: scopeMatch[2] ? scopeMatch[2].trim() : null,
-      th_count: ths.length,
-      th_texts: ths.map(function (th) { return th.innerText.trim(); }),
-      th_widths_rect: ths.map(function (th) { return +th.getBoundingClientRect().width.toFixed(2); }),
-      th_widths_computed: ths.map(function (th) { return getComputedStyle(th).width; }),
-      th_display: ths.map(function (th) { return getComputedStyle(th).display; }),
-      th_hidden_count: ths.filter(function (th) {
-        const r = th.getBoundingClientRect();
-        const s = getComputedStyle(th);
-        return r.width === 0 || s.display === 'none' || s.visibility === 'hidden';
-      }).length,
-      table_layout: getComputedStyle(t).tableLayout,
-      table_style_attr: t.getAttribute('style'),
-      table_inline_width: t.style.width || null,
-      table_computed_width: getComputedStyle(t).width,
-      table_min_width_css: getComputedStyle(t).minWidth,
-      table_rect_w: tableW,
-      table_rect_h: +t.getBoundingClientRect().height.toFixed(2),
-      colgroup_cols: Array.from(t.querySelectorAll('colgroup col')).map(function (c) {
-        return { style: c.getAttribute('style'), w: +c.getBoundingClientRect().width.toFixed(2), computed: getComputedStyle(c).width };
-      }),
-      wrapper_found: !!wrap,
-      wrapper_selector: wrap ? (wrap.id ? ('#' + wrap.id) : ('.' + String(wrap.className).trim().replace(/\s+/g, '.'))) : 'NOT_FOUND',
-      wrapper_clientWidth: wrap ? wrap.clientWidth : null,
-      wrapper_scrollWidth: wrap ? wrap.scrollWidth : null,
-      wrapper_offsetWidth: wrap ? wrap.offsetWidth : null,
-      wrapper_overflow_x: wrap ? getComputedStyle(wrap).overflowX : null,
-      wrapper_has_h_scroll: wrap ? (wrap.scrollWidth > wrap.clientWidth) : null,
-      wrapper_leftover_space_px: wrap ? +(wrap.clientWidth - tableW).toFixed(2) : null,
-      doc_scrollWidth: sc.scrollWidth,
-      doc_clientWidth: sc.clientWidth,
-      thead_rows_cells: Array.from(t.querySelectorAll('thead tr')).map(function (tr) {
-        return Array.from(tr.children).map(function (c) { return c.innerText.trim(); });
-      }),
-      tbody_row_count: t.querySelectorAll('tbody tr').length
-    };
+(() => {
+  const vis = el => {
+    if (!el) return false;
+    if (el.clientWidth === 0 && el.clientHeight === 0) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    return true;
   };
+  const out = { ts: new Date().toISOString(), vw: window.innerWidth, vh: window.innerHeight };
 
-  return 'measure-defined';
+  const banner = document.querySelector('header.banner') || document.querySelector('header') || document.querySelector('.banner');
+  out.bannerText = banner ? (banner.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 400) : null;
+
+  // visible headings
+  out.headings = Array.from(document.querySelectorAll('main h1,main h2,main h3'))
+    .filter(vis).map(e => e.innerText.replace(/\s+/g, ' ').trim()).slice(0, 6);
+
+  const allTables = Array.from(document.querySelectorAll('table'));
+  const tables = allTables.filter(vis);
+  out.tableTotal = allTables.length;
+  out.tableVisible = tables.length;
+
+  let best = null, bestN = -1;
+  tables.forEach(t => { const n = t.querySelectorAll('th').length; if (n > bestN) { bestN = n; best = t; } });
+
+  if (best) {
+    const cs = getComputedStyle(best);
+    out.table = {
+      thCount: bestN,
+      thTexts: Array.from(best.querySelectorAll('th')).map(e => e.innerText.replace(/\s+/g, ' ').trim()),
+      layout: cs.tableLayout,
+      inlineWidth: best.getAttribute('width'),
+      inlineStyle: best.getAttribute('style'),
+      clientWidth: best.clientWidth,
+      offsetWidth: best.offsetWidth,
+      scrollWidth: best.scrollWidth,
+      rowCount: best.querySelectorAll('tbody tr').length,
+      rectW: Math.round(best.getBoundingClientRect().width)
+    };
+    let p = best.parentElement, w = null;
+    while (p && p !== document.body) {
+      const pcs = getComputedStyle(p);
+      if (pcs.overflowX === 'auto' || pcs.overflowX === 'scroll' || p.scrollWidth > p.clientWidth + 1) { w = p; break; }
+      p = p.parentElement;
+    }
+    if (!w) w = best.parentElement;
+    const wcs = getComputedStyle(w);
+    out.wrapper = {
+      tag: w.tagName,
+      cls: (w.className && w.className.toString ? w.className.toString() : '').slice(0, 120),
+      clientWidth: w.clientWidth,
+      scrollWidth: w.scrollWidth,
+      hasHScroll: w.scrollWidth > w.clientWidth + 1,
+      overflowX: wcs.overflowX,
+      inlineStyle: w.getAttribute ? w.getAttribute('style') : null
+    };
+    out.doc = {
+      docClientWidth: document.documentElement.clientWidth,
+      docScrollWidth: document.documentElement.scrollWidth,
+      bodyScrollWidth: document.body.scrollWidth,
+      pageHScroll: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    };
+    const firstRow = best.querySelector('tbody tr');
+    if (firstRow) {
+      out.colWidths = Array.from(firstRow.children).map(c => ({
+        t: (c.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 20),
+        w: Math.round(c.getBoundingClientRect().width),
+        sw: c.getAttribute('width'), s: c.getAttribute('style')
+      }));
+    }
+  }
+  return out;
 })()

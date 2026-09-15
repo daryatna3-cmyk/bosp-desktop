@@ -1,0 +1,214 @@
+{
+  "results": {
+    "BA REKON": {
+      "click": "clicked",
+      "m": {
+        "docClientW": 1920,
+        "docScrollW": 1920,
+        "headerText": "ADMIN KABUPATEN Kabupaten Subang 2 Semester I 2026",
+        "headings": [
+          "BA REKON SD NEGERI BALEWINAYA"
+        ],
+        "mainTextLen": 61,
+        "pageHScroll": false,
+        "sidebarText": "APLIKASI KERTAS KERJA TAHUN ANGGARAN 2026 MENU UTAMA BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+        "tablesVisible": 0,
+        "ts": "2026-09-15T21:23:39.643Z",
+        "vh": 1080,
+        "vw": 1920
+      }
+    },
+    "BKU": {
+      "click": "clicked",
+      "m": {
+        "computedMinWidth": "1480px",
+        "docClientW": 1920,
+        "docScrollW": 1920,
+        "headWidths": [
+          {
+            "s": "width: 44px; min-width: 44px; max-width: 44px;",
+            "t": "NO",
+            "w": 44
+          },
+          {
+            "s": "width: 79px; min-width: 79px; max-width: 79px;",
+            "t": "NPSN",
+            "w": 79
+          },
+          {
+            "s": "width: 92px; min-width: 92px; max-width: 92px;",
+            "t": "TANGGAL",
+            "w": 92
+          },
+          {
+            "s": "width: 119px; min-width: 119px; max-width: 119px;",
+            "t": "KODE KEGIATAN",
+            "w": 119
+          },
+          {
+            "s": "width: 124px; min-width: 124px; max-width: 124px;",
+            "t": "KODE REKENING",
+            "w": 124
+          },
+          {
+            "s": "width: 119px; min-width: 119px; max-width: 119px;",
+            "t": "NOMOR BUKTI",
+            "w": 119
+          },
+          {
+            "s": "width: 705px; min-width: 705px; max-width: 705px; word-break: break-word;",
+            "t": "URAIAN",
+            "w": 705
+          },
+          {
+            "s": "width: 96px; min-width: 96px; max-width: 96px;",
+            "t": "PENERIMAAN",
+            "w": 96
+          },
+          {
+            "s": "width: 106px; min-width: 106px; max-width: 106px;",
+            "t": "PENGELUARAN",
+            "w": 106
+          },
+          {
+            "s": "width: 96px; min-width: 96px; max-width: 96px;",
+            "t": "SALDO",
+            "w": 96
+          }
+        ],
+        "headerText": "ADMIN KABUPATEN Kabupaten Subang 2 Semester I 2026",
+        "headings": [
+          "BUKU KAS UMUM (BKU)"
+        ],
+        "inlineStyle": "table-layout: fixed; width: 1582px;",
+        "mainTextLen": 42450,
+        "pageHScroll": false,
+        "row0Widths": [
+          {
+            "t": "1",
+            "w": 44
+          },
+          {
+            "t": "20232585",
+            "w": 79
+          },
+          {
+            "t": "2026-01-01",
+            "w": 92
+          },
+          {
+            "t": "",
+            "w": 119
+          },
+          {
+            "t": "4.1.4.17.002",
+            "w": 124
+          },
+          {
+            "t": "",
+            "w": 119
+          },
+          {
+            "t": "Saldo Bank Bulan D",
+            "w": 705
+          },
+          {
+            "t": "",
+            "w": 96
+          },
+          {
+            "t": "",
+            "w": 106
+          },
+          {
+            "t": "",
+            "w": 96
+          }
+        ],
+        "rowCount": 309,
+        "sidebarText": "APLIKASI KERTAS KERJA TAHUN ANGGARAN 2026 MENU UTAMA BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+        "tableClientW": 1582,
+        "tableLayout": "fixed",
+        "tableRect": 1582,
+        "tablesVisible": 1,
+        "thCount": 10,
+        "thTexts": [
+          "NO",
+          "NPSN",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN",
+          "PENERIMAAN",
+          "PENGELUARAN",
+          "SALDO"
+        ],
+        "ts": "2026-09-15T21:23:38.101Z",
+        "vh": 1080,
+        "vw": 1920,
+        "widthAttr": null,
+        "wrapClientW": 1582,
+        "wrapCls": "table-wrap",
+        "wrapHScroll": false,
+        "wrapLeftoverPx": 0,
+        "wrapScrollW": 1582
+      }
+    },
+    "LAM BA REKON": {
+      "click": "clicked",
+      "m": {
+        "docClientW": 1920,
+        "docScrollW": 1920,
+        "headerText": "ADMIN KABUPATEN Kabupaten Subang 2 Semester I 2026",
+        "headings": [
+          "LAM BA REKON SD NEGERI BALEWINAYA"
+        ],
+        "mainTextLen": 69,
+        "pageHScroll": false,
+        "sidebarText": "APLIKASI KERTAS KERJA TAHUN ANGGARAN 2026 MENU UTAMA BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+        "tablesVisible": 0,
+        "ts": "2026-09-15T21:23:42.668Z",
+        "vh": 1080,
+        "vw": 1920
+      }
+    },
+    "REKAP BELANJA": {
+      "click": "clicked",
+      "m": {
+        "docClientW": 1920,
+        "docScrollW": 1920,
+        "headerText": "ADMIN KABUPATEN Kabupaten Subang 2 Semester I 2026",
+        "headings": [
+          "REKAP BELANJA SD NEGERI BALEWINAYA"
+        ],
+        "mainTextLen": 71,
+        "pageHScroll": false,
+        "sidebarText": "APLIKASI KERTAS KERJA TAHUN ANGGARAN 2026 MENU UTAMA BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+        "tablesVisible": 0,
+        "ts": "2026-09-15T21:23:44.195Z",
+        "vh": 1080,
+        "vw": 1920
+      }
+    },
+    "SPTJM": {
+      "click": "clicked",
+      "m": {
+        "docClientW": 1920,
+        "docScrollW": 1920,
+        "headerText": "ADMIN KABUPATEN Kabupaten Subang 2 Semester I 2026",
+        "headings": [
+          "SPTJM SD NEGERI BALEWINAYA"
+        ],
+        "mainTextLen": 55,
+        "pageHScroll": false,
+        "sidebarText": "APLIKASI KERTAS KERJA TAHUN ANGGARAN 2026 MENU UTAMA BKU PAJAK REKAP SEMESTER RO REKAP BELANJA BA REKON LAM BA REKON SPTJM BHP UNDUH RESET EMAIL PENGATURAN",
+        "tablesVisible": 0,
+        "ts": "2026-09-15T21:23:41.159Z",
+        "vh": 1080,
+        "vw": 1920
+      }
+    }
+  },
+  "vw": 1920
+}
