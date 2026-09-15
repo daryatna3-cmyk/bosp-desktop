@@ -3329,9 +3329,12 @@ lagi memakai jalur unggah sama sekali.
 > hanya milik sesi pengunggah) atau dari berkas yang sudah ada di folder `Contoh File Pdf` / `sample`
 > di disk (`server.js:2456-2474`). Selama G.2.4 belum dikerjakan, card Review PDF untuk kedua role
 > itu praktis hanya bisa membuka berkas contoh yang kebetulan ada di disk.
-> **URUTAN PENGERJAAN — JANGAN DIBALIK.** **G.2.4 (penyimpanan berkas PDF) diselesaikan lebih
+> ~~**URUTAN PENGERJAAN — JANGAN DIBALIK.** **G.2.4 (penyimpanan berkas PDF) diselesaikan lebih
 > dulu**, baru keputusan **(b)** dikerjakan. Keputusan (b) tidak boleh dimulai sebelum penyimpanan
-> berkas PDF selesai.
+> berkas PDF selesai.~~ **BATAL 2026-09-15.** G.2.4 **tidak dikerjakan** — pemilik memutuskan
+> *"tidak butuh penyimpanan berkas PDF"*. Keputusan **(b)** karena itu **tidak lagi menunggu** apa pun
+> dari G.2.4 dan boleh dikerjakan langsung. Rujukan yang berlaku:
+> `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` Bagian 1 nomor 14.
 
 ## G.2.3 Temuan 2026-09-12 — ke mana hasil unggah pergi & kenapa tabel tidak terisi
 
@@ -3410,6 +3413,8 @@ server**, bukan hasil unggahan yang masih staged. Jadi begitu tab BKU/BHP aktif,
 yang belum disinkronkan tertimpa dan hilang dari layar**, walaupun unggahannya sebenarnya berhasil.
 
 ## G.2.4 Scope baru 2026-09-12 — penyimpanan berkas PDF utuh
+
+> **DITUTUP 2026-09-15 — JANGAN DIKERJAKAN.** Keputusan pemilik: *"tidak butuh penyimpanan berkas PDF"*. Seluruh isi G.2.4, G.2.4.1, dan G.2.4.2 disimpan sebagai **riwayat pertimbangan** saja. Rujukan yang berlaku: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14**.
 
 **DITETAPKAN PEMILIK, BELUM DIKERJAKAN.**
 
@@ -3977,7 +3982,9 @@ sederhana.
                               akses yang tidak dibayar
 ```
 
-## K.6 Tempat penyimpanan berkas PDF — saran gua: **BATALKAN** (lihat K.6.2)
+## K.6 Tempat penyimpanan berkas PDF — **DITUTUP: DIBATALKAN** (ditegaskan 2026-09-15)
+
+> Keputusan pemilik: *"tidak butuh penyimpanan berkas PDF"* — ditegaskan kembali 2026-09-15. Saran di **K.6.2 disetujui dan sudah berlaku**; `docs/BANDING-PENYIMPANAN-PDF.md` berstatus bahan pertimbangan yang **tidak dipakai**. Akibatnya **scope lama kini tinggal STEP 9 saja**. Rujukan yang berlaku: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14**.
 
 Permintaan pemilik: *"minta saran mana yang aman dan jelaskan perbandingan keduanya"*.
 Sudah dijawab dengan dokumen tersendiri: **`docs/BANDING-PENYIMPANAN-PDF.md`**.

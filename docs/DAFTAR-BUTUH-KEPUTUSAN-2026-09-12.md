@@ -14,18 +14,18 @@ Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tida
 > | Butuh **akses akun** | "belum diputuskan" | aktifkan akunnya |
 > | Benar-benar belum ada arah | "belum diputuskan" | **ini yang menunggu lu** |
 
-> ## Cara pakai
+> ## Cara pakai — cukup halaman ini, tidak perlu membuka dokumen lain
 > - **Bagian 1** — sudah beres. **Jangan ditanya lagi.**
 > - **Bagian 2** — sudah lu putuskan, tinggal dikerjakan. Lu tidak perlu memutuskan apa pun.
 > - **Bagian 3** — cuma butuh izin. Sekali bilang "boleh", selesai.
 > - **Bagian 4** — cuma butuh akun diaktifkan.
-> - **Bagian 5** — **yang benar-benar menunggu keputusan lu.** 16 baris (14 soal arah + 2 tinggal konfirmasi).
+> - **Bagian 5** — **yang benar-benar menunggu keputusan lu.** 15 baris (13 soal arah + 2 tinggal konfirmasi).
 > - **Bagian 6** — arsip, bukan antrean.
 > - **Bagian 7** — dokumen yang saling bertabrakan, mana yang berlaku.
 
 ---
 
-# BAGIAN 1 — sudah beres, jangan ditanya lagi (13)
+# BAGIAN 1 — sudah beres, jangan ditanya lagi (14)
 
 | # | Pekerjaan | Buktinya |
 |---|---|---|
@@ -42,6 +42,7 @@ Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tautan lama tida
 | 11 | **Pengukuran** audit transisi Admin Kecamatan — sudah selesai (12→10 kolom, `fixed`, 1582 px) | `SCOPE-VALIDASI-PER-ROLE`, bagian A, anak-bagian "Bukti audit A-14 sampai A-17". **Penting: yang beres di sini hanya pengukurannya** — perbaikannya belum: A-14 menunggu keputusan lu (Bagian 5 nomor 10), sedangkan A-15/A-16/A-17 menunggu dikerjakan (Bagian 2 nomor 9) |
 | 12 | Zona beku — sidik jari template + 12/12 region | `audit/AUDIT-GABUNGAN.md` bagian 30 · commit `52b6823`, `2c36aae` |
 | 13 | Reset sandi lewat admin + layanan surel tidak perlu | `CHECKLIST-RILIS` bagian 2.7 — sudah diputuskan 2026-09-12 dan tercentang |
+| 14 | **Penyimpanan berkas PDF permanen — DIBATALKAN PERMANEN**, ditegaskan ulang oleh pemilik 2026-09-15 ("tidak butuh penyimpanan berkas PDF"). **Jangan diusulkan lagi.** | Jejaknya berlapis: `VALIDASI-SCOPE-LAMA` (keputusan pemilik: buang scope ini) · blueprint (dicabut 2026-09-12) · `SCOPE-GABUNGAN-BOSP` §K.6 · `SCOPE-PERBAIKAN-UI` bagian 1 ("DIBATALKAN — lu putuskan 2026-09-12") · `docs/README.md` (banding penyimpanan PDF: tidak dipakai). **Satu-satunya syarat buka kembali:** kalau kelak ada permintaan "Kabupaten/Kecamatan mau membuka PDF milik sekolah" (§K.6.2) |
 
 ---
 
@@ -98,7 +99,7 @@ Dokumen `SCOPE-VALIDASI-PER-ROLE` memperingatkan: *"jangan menyimpulkan dua role
 
 ---
 
-# BAGIAN 5 — benar-benar menunggu keputusan lu (16 baris)
+# BAGIAN 5 — benar-benar menunggu keputusan lu (15 baris)
 
 | # | Yang ditanyakan | Pilihannya | Sumber |
 |---|---|---|---|
@@ -117,10 +118,9 @@ Dokumen `SCOPE-VALIDASI-PER-ROLE` memperingatkan: *"jangan menyimpulkan dua role
 | 13 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | bagian D |
 | 14 | Celah uji penjaga zona beku + label region | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label `server.js` 2972-3064 diperbaiki atau rentangnya dipersempit? | `audit/AUDIT-GABUNGAN.md` bagian 30 |
 
-| 15 | **Penyimpanan berkas PDF permanen** — saran gua: **BATALKAN**, biarkan seperti keputusan semula | Setuju → scope-nya tutup dan tinggal STEP 9. Tidak setuju → ia masuk STEP 9 dan menambah kerja (ekspor cadangan berkas terpisah + uji pemulihan) | `SCOPE-GABUNGAN-BOSP` §K.6 dan §K.6.2 — ditutup dengan "bila pemilik menyetujui…", jadi ini **belum** keputusan |
 | 16 | **Konfirmasi batas FREE** | Bahwa batas FREE memang **hanya** pada unduh template lengkap; unduhan lain (per-sheet, PDF, RKAS) **bebas**, dan unggahan **bebas** | `SCOPE-GABUNGAN-BOSP` §G.3 butir 2 — tercatat di sana sebagai "yang belum diputuskan pemilik" |
 
-**Ringkasnya: 14 baris betul-betul soal arah + 2 baris tinggal dikonfirmasi (nomor 1 dan 16).** Sisanya di halaman ini bukan keputusan.
+**Ringkasnya: 13 baris betul-betul soal arah + 2 baris tinggal dikonfirmasi (nomor 1 dan 16).** Sisanya di halaman ini bukan keputusan.
 
 ---
 
@@ -147,7 +147,7 @@ Tidak dibuka kecuali lu memberi validasi eksplisit. Sumbernya `RANGKUMAN-RENCANA
 | C1 | **Hosting A atau B** | `CHECKLIST-RILIS` bagian 3.3 masih menaruhnya "menunggu keputusan"; `RANGKUMAN-RENCANA-KERJA-BERTAHAP` bagian D mencatat hosting **B** sebagai **sudah diputuskan** | **perlu lu konfirmasi** — kalau benar sudah B, aku pindahkan ke Bagian 1 |
 | C2 | T6a & T6b | header lama bilang "tertahan"; koreksi resmi bilang keliru | **selesai** (`4ccd27d`) — sudah masuk Bagian 1 |
 | C3 | Review Data | §K.10.1 bilang selesai; §K.11 membatalkan | **dibatalkan** |
-| C4 | Penyimpanan berkas PDF permanen | pemilik **semula** membatalkannya; §G.2.4 (2026-09-12) membuka scope baru; §K.6.2 berisi **saran gua: BATALKAN** | **BELUM diputuskan** — itu saran, bukan keputusan. §K.6.2 ditutup dengan "bila pemilik menyetujui…". Sudah dipindahkan ke **Bagian 5 nomor 15** |
+| C4 | Penyimpanan berkas PDF permanen | `VALIDASI-SCOPE-LAMA` bilang "**DIBALIKKAN 2026-09-12**, dihidupkan lagi"; `STATUS-PEKERJAAN-BOSP` bilang "DIHIDUPKAN LAGI"; §G.2.4 membuka scope baru — **vs** blueprint ("**DIBATALKAN 2026-09-12**"), `SCOPE-PERBAIKAN-UI` bagian 1 ("DIBATALKAN — lu putuskan 2026-09-12"), `docs/README.md` ("dibatalkan, tidak dipakai"), dan keputusan pemilik di `VALIDASI-SCOPE-LAMA` ("buang scope penyimpanan berkas PDF permanen") | **DIBATALKAN — selesai.** Pemilik menegaskannya lagi 2026-09-15: *"tidak butuh penyimpanan berkas PDF."* Ini bukan konflik yang menunggu keputusan; ini 4 dokumen yang belum mencatat keputusan yang sudah ada. Sudah masuk **Bagian 1 nomor 14** |
 | C5 | Card unggah banyak berkas Kab/SA | §G.2.2b bilang jadi Review PDF; §K.11 membatalkan | **dibatalkan** |
 | C6 | UI-18 lama (menyamaratakan semua tabel `auto`) | dokumen UI masih menaruhnya butuh keputusan | **diganti T-01…T-05** — jangan dikunci serentak |
 | C7 | Render tabel besar | `STATUS-PEKERJAAN` bilang perlu keputusan | **boleh dikerjakan** selama dimensi/lebar/urutan/scroll tidak berubah |
@@ -212,7 +212,11 @@ Audit itu dijalankan **bukan** oleh penulis halaman ini, dan hasilnya **FAIL** d
 23. **C10 dan baris 7 Bagian 1 menunjuk sumber berbeda** untuk hal yang sama (unduh RKAS). C10 sekarang menyebut kedua sumbernya.
 24. **Urutan baris Changelog blueprint:** entri v7 tercatat **di atas** entri v6 — tidak sengaja. Entri terbaru (v8) sudah diletakkan paling bawah, dan urutan yang benar dicatat di baris itu.
 
-**Akibat ke angka:** yang berlaku sekarang **Bagian 1 = 13 · Bagian 2 = 12 · Bagian 3 = 4 · Bagian 4 = 2 (+1 lanjutan) · Bagian 5 = 16 · Bagian 6 = 7 · Bagian 7 = 12.** Lampiran 2 ini memuat **24 butir koreksi diri**. Angka 43/37/10 (versi kelima) dan 14/11 (versi keenam) **tidak berlaku lagi**.
+**Akibat ke angka:** yang berlaku sekarang **Bagian 1 = 14 · Bagian 2 = 12 · Bagian 3 = 4 · Bagian 4 = 2 (+1 lanjutan) · Bagian 5 = 15 · Bagian 6 = 7 · Bagian 7 = 12.** Lampiran 2 ini memuat **25 butir koreksi diri**. Angka 43/37/10 (versi kelima) dan 14/11 (versi keenam) **tidak berlaku lagi**.
+
+**Ditambahkan pada versi kesembilan (2026-09-15, sesudah pemilik menegaskan keputusan penyimpanan PDF):**
+
+25. **Penyimpanan berkas PDF masih kutaruh sebagai keputusan yang menunggu** di versi kedelapan (Bagian 5 nomor 15). Itu salah, dan pemilik yang menangkapnya. Keputusannya **sudah ada dan berlapis**: `VALIDASI-SCOPE-LAMA` mencatat *"Keputusan Bapak: buang scope penyimpanan berkas PDF permanen"*, blueprint menandainya **DIBATALKAN 2026-09-12**, `SCOPE-PERBAIKAN-UI` bagian 1 menulis *"DIBATALKAN — lu putuskan 2026-09-12"*, `docs/README.md` menulis *"dibatalkan, tidak dipakai"*. Yang membuatnya **tampak hidup lagi** adalah **empat dokumen yang belum mencatat keputusan itu**: `VALIDASI-SCOPE-LAMA` D1 (*"DIBALIKKAN… dihidupkan lagi"*), `STATUS-PEKERJAAN-BOSP` baris PDF-ORI (*"DIHIDUPKAN LAGI 2026-09-12"*), dan `SCOPE-GABUNGAN-BOSP` §G.2.4 beserta instruksi *"URUTAN PENGERJAAN — JANGAN DIBALIK"* yang menyuruh G.2.4 diselesaikan **lebih dulu**. Keempatnya sudah ditutup 2026-09-15. PDF kini ada di **Bagian 1 nomor 14**, dengan **satu** syarat buka kembali: bila kelak Kabupaten/Kecamatan perlu membuka PDF milik sekolah.
 
 **Cara ketiganya ketemu:** dari permintaan lu untuk mengulang periksa. Ketiganya ada di `SCOPE-GABUNGAN-BOSP` §G.3 dan Bagian K — bagian yang **belum pernah kubaca langsung** saat menyusun versi kelima dan keenam, hanya lewat lacak otomatis. Jadi ini pola yang sama dengan kesalahan versi kelima, bukan kejadian terpisah.
 

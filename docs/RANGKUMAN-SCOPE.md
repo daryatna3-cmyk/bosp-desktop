@@ -34,7 +34,7 @@
 - **Status aktif project:** STEP 0–8 sudah DONE 100%; hanya STEP 9 yang tersisa. Item tambahan di bawah adalah arsip/nonaktif sampai pemilik membuka scope baru.
 - **Kutipan aturan penting:**
   - "Ini satu-satunya dokumen scope. Scope baru ditambahkan sebagai bagian baru di sini, bukan sebagai file terpisah."
-  - Scope lama **tinggal dua**: (1) STEP 9, (2) menghidupkan kembali scope yang pernah dibatalkan yaitu tempat penyimpanan berkas PDF. Selain dua itu scope lama beres.
+  - Scope lama **tinggal satu: STEP 9**. Scope penyimpanan berkas PDF **DIBATALKAN PERMANEN** (ditegaskan pemilik 2026-09-15: *"tidak butuh penyimpanan berkas PDF"*) — jangan diusulkan lagi. Selain itu scope lama beres.
 - **Status:** kanal scope aktif.
 
 ---
@@ -62,7 +62,7 @@
 ## [docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md](DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md)
 
 - **Judul:** DAFTAR YANG MENUNGGU KEPUTUSAN / IZIN PEMILIK (versi keempat)
-- **Tally:** masih menunggu **3** (1.1, 1.2, 1.3); sudah diputuskan & dikerjakan **10**; scope lama **2** (1 belum dikerjakan = STEP 9, 1 dibatalkan = penyimpanan PDF); lampiran koreksi **6**.
+- **Tally:** masih menunggu **3** (1.1, 1.2, 1.3); sudah diputuskan & dikerjakan **10**; scope lama **1** (belum dikerjakan = STEP 9; penyimpanan berkas PDF sudah dibatalkan permanen 2026-09-15); lampiran koreksi **6**.
 - **Menunggu pemilik (arsip/non-aktif — bukan antrean STEP 9):**
   - **1.1** Card unggah di akun Super Admin & Admin Kabupaten — butuh rencana, bukan keputusan.
   - **1.2** Menjalankan migrasi `supabase/phase6-free-excel-quota-pro.sql` dan menyalakan `BOSP_ENFORCE_LIFETIME_QUOTA=true`, plus cara mencatat pembayaran PRO.
@@ -176,7 +176,7 @@ Item di bawah ini berasal dari backlog/scope tambahan historis. Tidak dihitung s
 ## F.3 Butuh keputusan pemilik dulu
 
 > **Satu pintu validasi.** Seluruh butir keputusan — yang **sudah** diputuskan maupun yang **belum** — kini terpusat di **[DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md](DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md)** (versi ketujuh, bentuk **Buku Keputusan**).
-> Versi ketujuh memisahkan lima keadaan yang sering tercampur: **Bagian 1** sudah beres, jangan ditanya lagi (**13**) · **Bagian 2** sudah diputuskan, tinggal dikerjakan (**12**) · **Bagian 3** cuma butuh izin zona beku (**4**) · **Bagian 4** cuma butuh akun diaktifkan (**2**) · **Bagian 5** benar-benar menunggu keputusan pemilik (**16 baris**) · **Bagian 6** arsip, bukan antrean (**7**) · **Bagian 7** tabrakan dokumen (**12**).
+> Versi ketujuh memisahkan lima keadaan yang sering tercampur: **Bagian 1** sudah beres, jangan ditanya lagi (**14**) · **Bagian 2** sudah diputuskan, tinggal dikerjakan (**12**) · **Bagian 3** cuma butuh izin zona beku (**4**) · **Bagian 4** cuma butuh akun diaktifkan (**2**) · **Bagian 5** benar-benar menunggu keputusan pemilik (**15 baris**) · **Bagian 6** arsip, bukan antrean (**7**) · **Bagian 7** tabrakan dokumen (**12**).
 > **Aturan blueprint nomor 15:** setiap balasan sesudah mengerjakan sesuatu wajib memuat scope tahap selanjutnya, daftar keputusan yang belum diputuskan pemilik, dan dokumen pegangan yang diperbarui.
 > Daftar di bawah ini hanya **ringkas**. Kalau ada perbedaan, **Buku Keputusan yang berlaku.**
 

@@ -552,7 +552,7 @@ browser di Bagian 1. `✓` = ya, ada di Bagian 1. `–` = tidak berlaku (urusan 
 
 | # | Asal | Apa yang terhalang | Penyebab pasti | Kondisi sekarang |
 |---|---|---|---|---|
-| 72 | PDF-ORI — **DIHIDUPKAN LAGI 2026-09-12** (sempat dicabut pagi hari, lalu pemilik menetapkan scope baru) | PDF asli yang diunggah tidak tersimpan permanen | Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` di server.js hanya di memori | menjadi **scope baru**: PDF disimpan utuh agar semua akun bisa membukanya — lihat SCOPE-GABUNGAN-BOSP.md G.2.4 |
+| 72 | PDF-ORI — **DITUTUP PERMANEN 2026-09-15** (dicabut 2026-09-12 pagi, dihidupkan lagi 2026-09-12, lalu pemilik menegaskan *"tidak butuh penyimpanan berkas PDF"*) | PDF asli yang diunggah tidak tersimpan permanen | Supabase hanya menyimpan `source_filename` + `source_hash`; `pdfReviewStore` di server.js hanya di memori | ~~menjadi scope baru~~ **DIBATALKAN.** Rujukan `SCOPE-GABUNGAN-BOSP.md` G.2.4 **tidak berlaku lagi**; yang berlaku `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14** |
 | 73 | TPL-PAJAK | Template PAJAK dari user | `fullExport()` mewajibkan sheet BKU ada | **sudah selesai lewat jalur lain** — lihat K5 |
 | 74 | PV-SA — **DIBATALKAN 2026-09-12** | Fitur batch multi-file untuk Super Admin | `requireRegionalUpload` menolak peran di luar `ADMIN_KECAMATAN` (HTTP 403) | **tidak dikerjakan**: card unggah Super Admin & Admin Kabupaten diganti pungsi Review PDF — lihat SCOPE-GABUNGAN-BOSP.md G.2.2b |
 

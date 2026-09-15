@@ -1,5 +1,7 @@
 # PENYIMPANAN BERKAS PDF — BANDING DAN SARAN
 
+> **TIDAK DIPAKAI.** Pemilik sudah memutuskan: **tidak butuh penyimpanan berkas PDF**. Keputusan ditegaskan ulang **2026-09-15** dan ditutup di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14**. Dokumen ini disimpan **hanya sebagai riwayat pertimbangan** — jangan dijadikan dasar mengusulkan scope ini lagi.
+
 Disusun: **2026-09-12**. Menjawab permintaan pemilik: *"minta saran mana yang aman dan jelaskan
 perbandingan keduanya"*.
 

@@ -622,7 +622,7 @@ Kalau Bapak setuju semua saran gua, cukup bilang **"setuju semua"**, dan gua aka
 | C1 | mulai STEP 9 setelah E1 dikerjakan |
 | C3 | kerjakan perbaikan konteks riwayat (kecil) |
 | C6 | ukur dulu penyebab lambatnya PAJAK |
-| D1 | perlu keputusan terpisah: mau dibuatkan penyimpanan berkas permanen atau tidak → **dijawab 2026-09-12: dibuat** (lihat D1 dan SCOPE-GABUNGAN-BOSP.md G.2.4) |
+| D1 | perlu keputusan terpisah: mau dibuatkan penyimpanan berkas permanen atau tidak → **dijawab: JANGAN dibuat**, ditegaskan lagi **2026-09-15** dengan *"tidak butuh penyimpanan berkas PDF"* |
 
 Kalau ada yang mau Bapak ubah, sebut saja nomornya.
 
@@ -666,7 +666,7 @@ Selain itu, supaya scope asli tidak bercampur dengan perbaikan kecil:
 | **C1** | Kerjakan setelah E1 beres dan ada hasil audit E5 | Syaratnya **sudah terpenuhi** — E1 ditutup, audit E5 ada di G.3 |
 | **C3** | Kerjakan perbaikan konteks riwayat | **Ditahan sebentar** — hasil pemisahan bug ada di G.6, mohon satu konfirmasi |
 | **C6** | Audit dulu | Audit selesai (lihat G.4) — **premisnya terbantah** |
-| **D1** | ~~Buang scope PDF/penyimpanan berkas permanen~~ — **DIBALIKKAN 2026-09-12**: pemilik menetapkan **berkas PDF disimpan utuh** agar bisa dibuka akun | **Dihidupkan lagi** (lihat D1 dan SCOPE-GABUNGAN-BOSP.md G.2.4) |
+| **D1** | ~~Buang scope PDF/penyimpanan berkas permanen~~ — **DIBALIKKAN 2026-09-12**, lalu **DIBATALKAN LAGI dan DITUTUP 2026-09-15**: pemilik menegaskan *"tidak butuh penyimpanan berkas PDF"* | **DIBATALKAN — DITUTUP.** Rujukan ke `SCOPE-GABUNGAN-BOSP.md` G.2.4 di kolom sebelumnya **tidak berlaku lagi**. Yang berlaku: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14** |
 
 ### G.1.1 Aturan baru yang mengikat
 
