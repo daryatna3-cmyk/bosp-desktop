@@ -61,6 +61,12 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 39 | **Aturan nomor 15** — setiap balasan sesudah mengerjakan sesuatu wajib memuat scope lanjutan, daftar keputusan yang belum diputuskan, dan dokumen yang diperbarui | 2026-09-15 | berlaku untuk semua balasan berikutnya |
 | 40 | Semua keputusan pemilik **terpusat di dokumen ini** | 2026-09-15 | dokumen lain hanya jadi bukti |
 | 41 | **Supabase Pro wajib** — bukan demi ruang, tapi demi **cadangan**; paket Free tidak punya cadangan otomatis sama sekali | 2026-09-12 | menambah satu pos biaya tetap di daftar belanja |
+| 42 | **Hosting: pilihan B** — platform terkelola, **satu container + satu diska permanen**. Catatan yang menyertai: **tidak butuh penyimpanan berkas PDF** | 2026-09-15 | daftar belanja rilis mengikuti B. Syarat teknis yang ikut mengikat: instance dikunci **satu**, dan **bukan** layanan berbasis fungsi |
+| 43 | **Pengelolaan sistem hanya oleh admin** — **jam kesiapan tidak perlu ditetapkan**; sekolah yang lupa email atau sandi menghubungi **adminnya masing-masing** | 2026-09-15 | menutup pertanyaan "siapa mengoperasikan", **dan** menghapus kebutuhan janji jam layanan |
+| 44 | **Pemberitahuan gangguan lewat grup WA** | 2026-09-15 | jalur pemberitahuan resmi kalau server bermasalah |
+| 45 | **Lama masa berlaku PRO: 12 bulan** | 2026-09-15 | dihitung dari tanggal pembayaran; penandanya wajib terlihat di akun sekolah **dan** layar admin |
+| 46 | **Empat hal susulan rincian PRO disetujui** — pengingat 30 hari sebelum berakhir · kalau habis turun ke FREE dan data tidak pernah dihapus · perpanjangan manual · masa tenggang tidak perlu | 2026-09-15 | jadi pedoman; tidak perlu dibahas lagi |
+| 47 | **Konsekuensi dari nomor 43:** memasukkan data awal tiap sekolah, memperbarui template setiap periode, dan jalur bantuan sekolah — **semuanya dijalankan admin**; sekolah tidak menghubungi pusat | 2026-09-15 | menutup tiga butir yang sebelumnya berdiri sendiri. Kalau ada yang tidak sesuai maksudmu, sebut saja |
 
 ---
 
@@ -105,7 +111,7 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 ## B.4 ❓ Butuh keputusanmu — lihat Bagian D
 
-Empat belas baris. Itu **satu-satunya** bagian yang butuh jawabanmu, dan hanya **lima** di antaranya yang menghambat rilis.
+Delapan baris. Itu **satu-satunya** bagian yang butuh jawabanmu, dan hanya **dua** di antaranya yang menghambat rilis.
 
 ## B.5 🗄️ Arsip — bukan antrean (7)
 
@@ -146,30 +152,63 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Dua belas sudah beres*
 
 ---
 
-# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (14 baris)
+# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (8 baris)
 
 Hanya bagian ini yang butuh jawabanmu. **Lima** di antaranya menghambat rilis; sembilan sisanya boleh nanti.
 
-> **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu.
+> **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu. **Catatan penomoran:** catatan ini memakai penomoran **sebelum** keputusanmu 2026-09-15 — sesudah D1–D3 dan D5a/D5j kau putuskan, Bagian D tinggal 8 baris dan nomornya bergeser.
 
 | # | Yang ditanyakan | Pilihan | Menghambat rilis? |
 |---|---|---|---|
-| 1 | **Hosting A atau B** | Dokumen **aslinya** (`CHECKLIST-RILIS` bagian 1) masih menulis *"Tentukan pilihan A atau B"* **belum dicentang**, dan bagian 3.3 menaruhnya di daftar *"masih menunggu keputusan"*. **Rekomendasi gua: B** (platform terkelola, satu container, satu diska permanen) — harga lengkap di bagian 9 | ✅ ya — menentukan seluruh daftar belanja |
-| 2 | Siapa yang mengoperasikan | Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap | ✅ ya |
+| 1 | **Kebijakan cadangan** — menunggu pilihanmu atas **saran gua di bawah** | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan · (d) di mana salinan kedua disimpan | ✅ ya |
+| 2 | **Rincian PRO huruf b–i** — pilihan konkret per huruf ada di bawah | (b) model penagihan · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) cara memperbarui & menghentikan · (f) kuitansi · (g) tampilkan batas & sisa kuota · (h) kuota habis · (i) kewajiban pajak | ✅ ya |
 | 3 | Kalau server mati, janji ke sekolah apa | Berapa lama boleh mati, dan diberitahukan bagaimana | ✅ ya |
 | 4 | Kebijakan cadangan | (a) berapa sering · (b) berapa lama disimpan · (c) siapa saja yang boleh memulihkan | ✅ ya |
 | 5 | **Rincian PRO** — "PRO: DIJUAL" dan "naik PRO otomatis" **sudah diputuskan** (Bagian A nomor 4 & 5) | (a) **lama masa berlaku** — dokumen menulis tegas *"Belum ditetapkan pemilik"*; saran gua **12 bulan** · (b) model penagihan: langganan tahunan atau sekali bayar per periode · (c) harga + batas kuota PRO · (d) cara bayar + penyedia · (e) cara memperbarui & menghentikan · (f) kuitansi · (g) tampilkan batas & sisa kuota · (h) kuota habis di tengah periode · (i) kewajiban pajak · (j) sekalian 4 hal: pengingat 30 hari · kalau habis turun ke FREE dan data tidak dihapus · perpanjangan manual · masa tenggang tidak perlu | ✅ ya |
-| 6 | Siapa yang memasukkan data awal tiap sekolah | — | tidak |
-| 7 | Siapa mengurus pembaruan template setiap periode | — | tidak |
-| 8 | Jalur bantuan | Sekolah menghubungi siapa, lewat apa | tidak |
-| 9 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
-| 10 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
-| 11 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
-| 12 | **UI-17** — kolom pencarian admin | Hanya BKU/BHP atau semua editor admin? Pemilih sekolah ikut pindah? | tidak |
-| 13 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
-| 14 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
+| 3 | **A-14 / KEC-01** — struktur BKU admin | Semua role admin wajib 10 kolom seperti baseline sekolah? (usulan kolom: NO, NPSN, TANGGAL, KODE KEGIATAN, KODE REKENING, NOMOR BUKTI, URAIAN, PENERIMAAN, PENGELUARAN, SALDO) | tidak |
+| 4 | **SEK-03** — tabel sekolah selain BKU | Semua tabel ikut dikunci lebarnya, atau hanya BKU? | tidak |
+| 5 | **SEK-04** — LAM BA REKON kolom tengah | Dikunci + scroll, atau dibiarkan? | tidak |
+| 6 | **UI-17** — kolom pencarian admin | Hanya BKU/BHP atau semua editor admin? Pemilih sekolah ikut pindah? | tidak |
+| 7 | **SEK-09** — bentuk akhir SPTJM/LAM | Melipat/menyempit tanpa isi yang hilang | tidak |
+| 8 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
 
-**Ringkasnya: 13 baris soal arah + 1 tinggal dikonfirmasi (nomor 1: hosting).** Cukup balas: *"Bagian D nomor 1 begini, nomor 5 begini…"*.
+**Ringkasnya: 2 baris menghambat rilis (nomor 1 dan 2), 6 baris boleh nanti.**
+
+## D-a · Saran gua untuk kebijakan cadangan (nomor 1)
+
+Fakta resmi dari Supabase, dibaca 2026-09-15 dari halaman *Database Backups* di `supabase.com/docs/guides/platform/backups`:
+
+- cadangan harian **otomatis** untuk Pro, Team, dan Enterprise;
+- **Pro hanya menyimpan 7 hari** · Team 14 hari · Enterprise sampai 30 hari;
+- Point-in-Time Recovery (PITR) itu tambahan berbayar: 7 hari **≈ US$100/bulan**, 14 hari ≈ US$200, 28 hari ≈ US$400;
+- saat pemulihan dijalankan, **project tidak bisa diakses** — jadi downtime harus direncanakan, dan lamanya tergantung ukuran basis data;
+- paket Free **tidak punya** cadangan otomatis sama sekali.
+
+**Saran gua:**
+
+| Hal | Saran | Alasan |
+|---|---|---|
+| (a) berapa sering | **harian**, satu kali di jam sepi (mis. 02.00 WIB), **plus sekali sebelum setiap perubahan besar** | Supabase Pro cuma menyimpan 7 hari, jadi cadangan sendiri yang menentukan seberapa jauh bisa mundur. Cadangan sebelum perubahan besar karena migrasi & rilis itulah yang paling sering merusak |
+| (b) berapa lama disimpan | **30 hari** | menutup kasus "kerusakan baru ketahuan berminggu-minggu". Data 56 sekolah kecil, jadi biaya penyimpanannya kecil |
+| (c) siapa boleh memulihkan | **satu orang saja: lu.** Kalau perlu orang kedua, ditunjuk tertulis | pemulihan **menimpa** data — dokumen aslinya sendiri menulis *"jangan sembarang orang"* |
+| (d) salinan kedua | **wajib di luar server aplikasi** (object storage) | kalau server aplikasinya yang rusak atau hilang, cadangan di server yang sama ikut hilang |
+| tambahan | **latihan memulihkan sekali sebelum rilis**, lalu diulang tiap 3 bulan | supaya tidak pertama kali mencoba saat sedang darurat |
+| PITR | **saran gua: jangan dulu** | US$100/bulan untuk 7 hari lebih besar dari seluruh biaya layanan lain. Kehilangan maksimal 1 hari data BOS masih bisa diterima. Bisa ditinjau kalau nanti ada kebutuhan nyata |
+
+**Satu hal yang harus diingat:** aplikasinya **tidak punya penjadwal sendiri** (tidak ada cron/`setInterval`), jadi penjadwal cadangan harus dari luar — dari platform tempatnya ditaruh atau layanan penjadwal.
+
+## D-b · Pilihan konkret untuk rincian PRO huruf b–i (nomor 2)
+
+| Huruf | Pertanyaannya | Pilihan | Saran gua |
+|---|---|---|---|
+| b | Bagaimana menagihnya? | (1) **langganan tahunan** per sekolah · (2) sekali bayar per periode sekolah · (3) bulanan | **(1)** — ikut tahun anggaran, dan 56 transaksi setahun, bukan 672 |
+| c | Harga + batas kuota PRO | (1) **PRO = unduh tanpa batas** · (2) PRO = kuota besar (mis. 100×/tahun) | **(1)** — paling gampang dijelaskan ke sekolah, dan tidak perlu penegakan kuota baru |
+| d | Cara bayar + penyedia | (1) **transfer bank manual + bukti** · (2) VA/QRIS lewat penyedia (Midtrans/Xendit) · (3) tunai lewat kecamatan | **(1)** dulu — kodenya belum punya pembayaran sama sekali, dan volumenya kecil |
+| e | Cara memperbarui & menghentikan | (1) **perpanjangan manual oleh admin saat dibayar** · (2) perpanjangan otomatis | **(1)** — konsisten dengan keputusan "naik PRO otomatis setelah ditandai" |
+| f | Kuitansi | (1) **kuitansi bernomor dari admin** (PDF/Excel) · (2) tanpa kuitansi | **(1)** — sekolah butuh bukti untuk laporan |
+| g | Tampilkan batas & sisa kuota | (1) **di akun sekolah + layar admin** · (2) hanya layar admin | **(1)** — ini sudah **diwajibkan** keputusanmu (§K.5.1: penanda masa berlaku wajib terlihat) |
+| h | Kalau kuota habis | (1) **tombol unduh jadi nonaktif + ajakan naik PRO** · (2) tombol tetap aktif, baru ditolak saat diklik | **(1)** — lebih jujur, sekolah tidak merasa dikelabui |
+| i | Kewajiban pajak | (1) **tulis "belum termasuk pajak" di kuitansi** · (2) abaikan dulu | **(1)** — murah, dan mencegah salah tulis di dokumen resmi |
 
 ---
 
@@ -177,7 +216,7 @@ Hanya bagian ini yang butuh jawabanmu. **Lima** di antaranya menghambat rilis; s
 
 | Langkah | Apa | Kenapa di posisi itu |
 |---|---|---|
-| 1 | Jawab **Bagian D nomor 1–5** | pilihan hosting menentukan seluruh daftar belanja; keputusan operasional dan rincian PRO menentukan isi langkah 2 |
+| 1 | Jawab **Bagian D nomor 1–2** — kebijakan cadangan & rincian PRO; saran gua sudah tersedia di **D-a** dan **D-b** | keduanya menentukan isi langkah 2: `DATABASE_URL` + penjadwal untuk cadangan, dan cara pembayaran menentukan apakah perlu kode pembayaran baru |
 | 2 | **STEP 9** — migrasi kuota PRO → 10 variabel lingkungan produksi → cadangan + latihan restore → monitoring → rilis bertahap | `DATABASE_URL` jadi prasyarat skrip cadangan; latihan restore tidak boleh pertama kali saat darurat |
 | 3 | Setelah STEP 9: **Bagian L** (penataan struktur project), urutan internal 1–5 | sudah punya urutannya sendiri, dan sengaja ditaruh paling akhir |
 | — | Bisa jalan **tanpa** keputusan baru kapan saja | hapus `template/backups/` yang berisi sandi sekolah dalam teks biasa · buka arsip B.1 kalau mau 12 pekerjaan itu dikerjakan |
