@@ -174,7 +174,10 @@ Dan risikonya kini **naik**, karena keputusan nomor 4 membuka pemulihan bagi aku
 
 Aplikasi **sudah punya skrip cadangan**: `scripts/backup-restore.js` (memakai `pg_dump`/`psql`, ada checksum, wajib `--confirm`). Ini bukan kebijakan cadangan — ini cuma jaring pengaman manual.
 
-**Tapi skrip itu belum bisa jalan.** `DATABASE_URL` **tidak ada** di `.env` — isinya hanya 6 kunci: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+**Tapi skrip itu belum bisa jalan — dan ada DUA penghalang, bukan satu.**
+
+1. `DATABASE_URL` **tidak ada** di `.env` — isinya hanya 6 kunci: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+2. **`pg_dump` dan `psql` TIDAK terpasang di laptop ini.** Diperiksa 2026-09-15: keduanya menjawab `CommandNotFoundException`. Skrip itu memang memanggil keduanya lewat `spawnSync` (`scripts/backup-restore.js:34` untuk dump skema, `:35` untuk dump data, `:68` dan `:69` untuk restore). Jadi **mengisi `DATABASE_URL` saja tidak cukup** — alat Postgres-nya harus dipasang dulu, atau dipakai jalur lain seperti Supabase CLI `db dump`.
 
 Jadi langkah paling murah yang bisa diambil: **ambil connection string dari Supabase Dashboard → Settings → Database, isi `DATABASE_URL`, lalu jalankan satu dump manual** sebelum setiap unggahan massal per semester. Ukurannya cuma ± 20 MB, dan itu sudah memenuhi saran resmi Supabase untuk paket Free.
 

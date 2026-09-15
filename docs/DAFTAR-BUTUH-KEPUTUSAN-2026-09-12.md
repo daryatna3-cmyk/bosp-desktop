@@ -220,7 +220,7 @@ Fakta resmi dari Supabase, dibaca 2026-09-15 dari halaman *Database Backups* di 
 |---|---|
 | **Kebijakan cadangan** — (a) berapa sering · (b) berapa lama disimpan · (c) salinan kedua di mana | **Ditunda 2026-09-15** karena belum pasti semua kecamatan memakai aplikasi. Yang **sudah** kau putuskan hanya satu: **siapa boleh memulihkan** → Bagian A nomor 51. Dibuka kembali bersamaan naik ke Pro |
 
-**Yang berlaku selama ditunda:** data **tidak punya cadangan sama sekali** (paket Free). Jaring pengaman termurah tanpa membuat kebijakan: isi `DATABASE_URL` di `.env` (**belum ada** — isinya baru 6 kunci), lalu jalankan `scripts/backup-restore.js` manual sebelum tiap unggahan massal. Rinciannya di `docs/SUPABASE-FREE-DAN-KEEPALIVE.md`.
+**Yang berlaku selama ditunda:** data **tidak punya cadangan sama sekali** (paket Free). Jaring pengaman termurah tanpa membuat kebijakan: jalankan `scripts/backup-restore.js` manual sebelum tiap unggahan massal. **Dua penghalang terukur (2026-09-15):** `DATABASE_URL` **belum ada** di `.env` (isinya baru 6 kunci), **dan** `pg_dump`/`psql` **tidak terpasang** di laptop ini — jadi mengisi `DATABASE_URL` saja **tidak cukup**. Rinciannya di `docs/SUPABASE-FREE-DAN-KEEPALIVE.md` §5.2.
 
 ---
 
