@@ -1,24 +1,33 @@
 -- BOSP PDF Mapper — Fase 6: VERIFIED boleh diperbaiki sekolah, hanya LOCKED yang terkunci
 --
 -- Keputusan pemilik 2026-09-15:
---   * Status VERIFIED  -> sekolah MASIH BOLEH memulihkan / mengunggah ulang datanya.
---   * Status LOCKED    -> terkunci. Hanya Super Admin yang boleh MENGHAPUS datasetnya,
---                         dan setelah terhapus sekolah bisa mengunggah ulang.
+--   * Status VERIFIED -> sekolah MASIH BOLEH memulihkan / mengunggah ulang datanya.
+--   * Status LOCKED   -> terkunci. Hanya Super Admin yang boleh MENGHAPUS datasetnya,
+--                        dan setelah terhapus sekolah bisa mengunggah ulang.
 --
--- Sekaligus menutup tabrakan dengan keputusan K.3 (2026-09-12):
---   status TIDAK diturunkan ke SYNCED saat sekolah memperbaiki data. Kalau diturunkan,
---   kabupaten kehilangan akses sampai kecamatan meneruskan lagi — justru hal yang
---   pemilik minta dihilangkan. Status tetap di tingkat tertinggi yang sudah dicapai,
---   dan perbaikannya ditandai lewat metadata.repair + metadata.repair_at.
+-- Bentuk penanda perbaikan mengikuti keputusan H.3 / K.3 (2026-09-12) pilihan (b):
+--   status TETAP pada tingkat tertinggi yang sudah dicapai + penanda perbaikan di
+--   KOLOM TERPISAH. Di H.3 nama kolomnya disebut sebagai contoh:
+--     "mis. correction_state, corrected_at, corrected_by"
+--   Ketiga nama itu yang dipakai di berkas ini.
 --
--- Yang berubah dibanding versi sebelumnya hanya dua hal di dalam fungsi ini:
---   1. gerbang:  in ('VERIFIED', 'LOCKED')  ->  = 'LOCKED'
---   2. on conflict: status tidak lagi dipaksa 'SYNCED', dan metadata diberi penanda perbaikan
+-- Isi berkas ini:
+--   1. menambah tiga kolom penanda perbaikan pada public.transaction_datasets
+--   2. mengganti fungsi public.replace_transaction_dataset
+--        - gerbang   : in ('VERIFIED','LOCKED')  ->  = 'LOCKED'
+--        - on conflict: status tidak lagi dipaksa 'SYNCED' bila sudah pernah naik
+--                       ke FORWARDED/VERIFIED, dan kolom penanda perbaikan diisi
 --
--- Aman dijalankan berulang kali (create or replace). Tidak mengubah tabel, tidak
--- menghapus data, tidak menyentuh baris di luar dataset yang sedang diganti.
+-- Menggantikan penegakan aturan di phase3b-rpc-fix.sql. Aman dijalankan berulang kali
+-- (add column if not exists + create or replace). Tidak menghapus data, dan tidak
+-- menyentuh baris di luar dataset yang sedang diganti.
 
 begin;
+
+alter table public.transaction_datasets
+  add column if not exists correction_state text not null default 'NONE',
+  add column if not exists corrected_at timestamptz,
+  add column if not exists corrected_by uuid;
 
 create or replace function public.replace_transaction_dataset(
   p_school_id uuid,
@@ -55,19 +64,25 @@ begin
 
   insert into public.transaction_datasets (
     school_id, periode_id, dataset_type, status, source_filename,
-    source_hash, parser_version, uploaded_by, uploaded_at, metadata
+    source_hash, parser_version, uploaded_by, uploaded_at, metadata,
+    correction_state, corrected_at, corrected_by
   ) values (
     p_school_id, p_periode_id, p_dataset_type, 'SYNCED', p_source_filename,
-    p_source_hash, p_parser_version, p_uploaded_by, now(), coalesce(p_metadata, '{}'::jsonb)
+    p_source_hash, p_parser_version, p_uploaded_by, now(), coalesce(p_metadata, '{}'::jsonb),
+    'NONE', null, null
   )
   on conflict (school_id, periode_id, dataset_type) do update set
+    -- Status TIDAK diturunkan ke SYNCED bila sudah pernah naik (keputusan H.3/K.3).
+    -- Kalau diturunkan, kabupaten kehilangan akses sampai kecamatan meneruskan lagi.
     status = case when transaction_datasets.status in ('FORWARDED', 'VERIFIED')
                   then transaction_datasets.status else 'SYNCED' end,
+    correction_state = 'CORRECTED',
+    corrected_at = now(),
+    corrected_by = p_uploaded_by,
     source_filename = excluded.source_filename,
     source_hash = excluded.source_hash, parser_version = excluded.parser_version,
     uploaded_by = excluded.uploaded_by, uploaded_at = excluded.uploaded_at,
-    metadata = excluded.metadata || jsonb_build_object('repair', true, 'repair_at', now()),
-    updated_at = now()
+    metadata = excluded.metadata, updated_at = now()
   returning id into v_dataset_id;
 
   if p_dataset_type = 'BKU' then
