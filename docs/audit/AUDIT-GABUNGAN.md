@@ -3992,3 +3992,76 @@ Kalau salah satu terjadi, sekolah aktif bisa hilang diam-diam dari REKAP, pemili
 **TEMUAN DICATAT 2026-09-14 — belum perlu diperbaiki untuk sekarang** (dampak hari ini nol). Buka kembali bila salah satu pemicu di bagian 6 terjadi. Bukan temuan terbuka dari bagian 28.
 
 ---
+
+# AUDIT ZONA BEKU — baseline basi & region "TERKUNCI" yang salah sasaran (2026-09-15)
+
+## 1. Ringkasan
+
+Dua hal berbeda yang sempat tercampur dalam satu laporan:
+
+1. **Baseline basi — SUDAH DIPERBAIKI 2026-09-15.** Sidik jari `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` di `docs/tests/tools/frozen-zone-baseline.json` diselaraskan. `frozen-zone.js --check` kembali melaporkan **ZONA BEKU UTUH**.
+2. **Temuan baru — BELUM DIPERBAIKI.** Dua region berlabel `TERKUNCI` di `public/app.js` sudah **tidak menunjuk kode sasarannya**, tetapi `--check` tetap melaporkan `OK` untuk keduanya. Jalur unduhan tab UNDUH sisi klien saat ini **tidak benar-benar terjaga**.
+
+## 2. Yang dikerjakan: sidik jari template diselaraskan
+
+| Item | Nilai |
+|---|---|
+| Berkas | `docs/tests/tools/frozen-zone-baseline.json` |
+| Entri | `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` |
+| sha256 sebelum | `267af2bc0f646bff1b79aab5ed0498fb3463947c3559cf96511a34708c63c5e8` |
+| sha256 sesudah | `e33224afe592738c96731abf4a07ae88c9f74fcafe14c6007066b7a6563d1191` |
+
+Sebab baseline basi: template itu diubah pemilik pada `f30a2c1` (2026-09-14, kapasitas PAJAK 1503 → 5646 baris), sedangkan baseline terakhir direkam `2026-09-12T18:25:42.596Z`. Saat diperiksa, berkas di disk **identik dengan HEAD** — jadi ini baseline basi, bukan perubahan liar.
+
+Ruang lingkup perubahan dijaga sekecil mungkin: **hanya satu baris berubah**, dari 19 berkas + 12 region yang terekam. `createdAt` tidak disentuh, urutan entri tidak disentuh, dan akhir baris berkas tetap LF (28.476 byte sebelum dan sesudah). **Region tidak direkam ulang.**
+
+## 3. Kenapa `--init` tidak dipakai
+
+`--init` memetakan `FROZEN_REGIONS` di dalam tool dan menolak merekam bila sebuah region berlabel `mustInclude` tidak lagi memuat penanda wajibnya (`frozen-zone.js:113`). Saat ini **tiga** definisi region di tool sudah bergeser dari sasarannya:
+
+| Region di tool | Penanda wajib | Baris penanda sebenarnya |
+|---|---|---|
+| `server.js` 2978-2988 | `app.post('/api/export-full'` | **3573** |
+| `public/app.js` 2843-2856 | `bindTopDownload('#dl-excel'` | **2935** |
+| `public/app.js` 2983-2993 | `$('#dl-full').addEventListener('click'` | **3059** |
+
+Jadi `--init` akan **menolak** dengan `Region SALAH SASARAN` dan tidak menulis apa pun. Penolakan itu sendiri benar (gagal tertutup), tetapi artinya `--init` tidak bisa dipakai untuk menyegarkan baseline selama rentang region belum diperbaiki. Karena itu penyelarasan dilakukan langsung pada satu nilai sidik jari.
+
+## 4. Temuan: region `TERKUNCI` yang tidak lagi menunjuk sasarannya
+
+`--check` membaca `baseline.regions` (`frozen-zone.js:151`) — yaitu **rentang yang tersimpan di baseline**, bukan rentang di tool — lalu membandingkan isi potongan itu dengan sidik jari yang tersimpan. Penjaga karena itu hanya bisa menjawab "isi baris yang terekam masih sama", bukan "region ini masih menunjuk kode yang benar". Dua region lolos lewat celah itu:
+
+| Region terekam | Label | Penanda wajib | Isi sebenarnya sekarang |
+|---|---|---|---|
+| `public/app.js` 2848-2861 | TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya | `bindTopDownload('#dl-excel'` (baris **2935**) | blok tahapan progres unduhan (`stagedSteps` / `stagedTimer`) — blok yang menurut komentar tool sendiri **sengaja tidak dibekukan** |
+| `public/app.js` 2983-2993 | TERKUNCI — UNDUH card 3: penangan tombol dl-full | `$('#dl-full').addEventListener('click'` (baris **3059**) | pemuatan opsi export admin (`adminExportOptions`, `fillAdminExportSelect`) |
+
+Keduanya masih melaporkan `OK` karena isi baris di rentang terekam memang belum berubah — kode yang seharusnya dijaga hanya **bergeser keluar** dari jendela. Ini persis kegagalan yang sudah diperingatkan di komentar tool: *"region bisa menunjuk kode yang BUKAN tujuannya — dan penjaga akan mengunci kode yang salah tanpa ada yang sadar"*.
+
+Temuan tambahan pada satu region lain:
+
+- `server.js` 2972-3064 berlabel "export routes admin + /api/export-full", padahal blok itu **tidak memuat satu pun pendaftaran rute** (`app.get/post/put/delete`) dan tidak memuat teks `/api/export-full`. Blok itu mulai di tengah komentar soal respons RO (`server.js:2972`) dan berakhir di `function setRowCell` (`server.js:3064`). Isinya stabil (`OK`), tetapi labelnya sudah menyesatkan.
+
+**Yang masih benar:** region `server.js` 3563-3583 (`TERKUNCI` card 3) memang memuat `app.post('/api/export-full'` di baris 3573. Sembilan region lain rentangnya persis sama dengan definisi tool dan isinya tidak berubah.
+
+## 5. Kenapa ini penting
+
+Tiga card tab UNDUH dikunci 2026-09-12 atas permintaan pemilik ("kalau bisa lu lock jalur itu agar tidak ada yang menyentuhnya lagi"). Fakta terukur sekarang:
+
+- sisi **server** terjaga: `/api/export-excel` (2623), `/api/export-pdf` (2668), dan `/api/export-full` (3573) semuanya berada di dalam region terekam;
+- sisi **klien tidak**: penyambungan tombol unduhan (`bindTopDownload`, 2924) dan penangan `#dl-full` (3059) berada **di luar** jendela beku, sehingga perubahan pada dua jalur itu tidak akan menyalakan penjaga meski labelnya menyatakan `TERKUNCI`.
+
+## 6. Saran perbaikan (belum dikerjakan — menunggu keputusan pemilik)
+
+1. Selaraskan **tiga** definisi region di `frozen-zone.js` ke baris penanda sebenarnya (3573, 2935, 3059), dengan lebar jendela mengikuti bentuk region lain.
+2. Perbaiki **dua** rentang terekam di baseline (`public/app.js` 2848-2861 dan 2983-2993) agar kembali ke kode sasaran — mis. mengapit definisi `bindTopDownload` (2924, pemasangan 2935 & 2937) dan penangan `#dl-full` (3059-3069).
+3. Tinjau ulang label `server.js` 2972-3064: perbaiki labelnya, atau persempit rentangnya ke kode yang memang dimaksud.
+4. Pertimbangkan pengaman tambahan: pemeriksaan `mustInclude` juga saat `--check` (bukan hanya saat `--init`), supaya pergeseran baris tidak lagi lolos sebagai `OK`.
+
+Butir 1-3 menyentuh penjaga zona beku dan rentang yang dikunci, jadi **butuh izin pemilik** lebih dulu (aturan E2: perubahan yang menyentuh zona beku hanya dilakukan bila pemilik memintanya).
+
+## 7. Status
+
+- Penyelarasan sidik jari template: **SELESAI 2026-09-15** — `--check` ZONA BEKU UTUH, `--role-audit` LULUS.
+- Pergeseran region `TERKUNCI`: **TEMUAN TERBUKA** — dicatat, belum diperbaiki, menunggu keputusan pemilik.
+- Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau rentang region diselaraskan.
