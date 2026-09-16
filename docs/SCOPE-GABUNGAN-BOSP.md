@@ -4638,7 +4638,7 @@ Bagian ini menambal kekeliruan yang membuat kesimpulan di dokumen lain lari ke *
 | | Cakupan | Retensi | Hasil |
 |---|---|---|---|
 | Yang **dipakai dokumen** | seluruh kabupaten, 1.058 sekolah | **1 tahun / 2 semester** | ± 1.000 MB → "tidak muat di Free" |
-| Yang **benar untuk pemilik** | uji **1–3 kecamatan**; **akun hanya 1 kecamatan** | **1 semester** | lihat N.2 |
+| Yang **benar untuk pemilik** | takaran **1–5 kecamatan** (keputusan 75); **yang benar-benar diuji hanya 1 kecamatan**; akun hanya 1 kecamatan | **1 semester** | lihat N.2 |
 
 Pemilik tidak mau langsung full kabupaten karena ingin **menakar sampai mana Free cukup** — akun dibuat hanya untuk 1 kecamatan, kecamatan lain masuk lewat **login Google + sesi verifikasi**, sehingga **pertumbuhan pengguna terukur**.
 
@@ -4771,3 +4771,99 @@ Pemilik menolak usulan tadi: *"mending ga usah saja bro kalau resikonya besar ke
 
 **Yang penting dicatat supaya tidak terulang:** usulan pemindahan ini **datang dari gua, bukan dari pemilik**. Ia masuk daftar arsip Bagian B.5 keputusan **74** — **bukan antrean pekerjaan**, dan **jangan diungkit lagi sebagai tawaran.**
 
+
+---
+
+# Bagian Q — Ukuran server: 1–5 kecamatan vs 1 kabupaten (riset 2026-09-16)
+
+Permintaan pemilik: *"untuk Ukuran server coba lu cek dulu project ini sebenarnya harus yang kaya gimana biar stabil. lu cek 1-5 kecamatan lalu 1 kabupaten biar gua bisa membandingkan."*
+
+> ⚠️ **Cara membacanya — penting.** **Puncak RAM proyek ini belum pernah diukur** (Bagian M.8: pencarian `memoryUsage`/`heapUsed`/`rss` → nihil). Semua angka **memori** di bawah adalah **perkiraan yang diturunkan dari angka terukur**, bukan hasil ukur. Yang **terukur** ditandai ✅. Yang hasil hitungan ditandai ≈.
+>
+> Yang **tidak** mengejutkan: **ukuran server tidak ditentukan oleh besarnya data di Supabase.** Data itu ada di server Supabase. Yang menentukan memori aplikasi adalah **cakupan** — lihat Q.2.
+
+## Q.1 — Fakta terukur yang jadi dasar
+
+| Fakta | Angka | Sumber |
+|---|---|---|
+| Sekolah berdata | **34** (Purwadadi) | ✅ `HITUNGAN-UKURAN-DATA-SUPABASE.md` §2.1 |
+| Baris BKU per sekolah | **383,6** (13.043 ÷ 34) | ✅ §2.2, dibagi ulang |
+| Baris BHP per sekolah | **161,7** (5.498 ÷ 34) | ✅ §2.2, dibagi ulang |
+| Ukuran satu baris (bentuk JSON) | BKU **643,7 B** · BHP **663,0 B** | ✅ §2 |
+| Master sekolah | **1.058** baris — sudah seluruh Subang | ✅ §2 & §5 |
+| Cakupan sekolah per peran (terukur) | ADMIN_KECAMATAN **839** · ADMIN_KABUPATEN **915** | ✅ `BOSP-PROJECT-CANONICAL-PLAN.md:1186` |
+| Penyimpanan per sekolah per semester | **≈ 0,4 MB** — *perkiraan, bukan pengukuran* | ≈ HITUNGAN §3.1 + §5 nomor 4 |
+| Snapshot turunan | **38.828 B** per dataset | ✅ HITUNGAN §4 |
+| Batas unggah | sekolah **30 MB** · template **60 MB**, keduanya di memori | ✅ `BANDING-PENYIMPANAN-PDF.md:21` |
+| Ekspor 1 kecamatan (diverifikasi pemilik) | 11 sheet: BKU **31.413** · PAJAK **5.646** · RO **16.133** · BHP **26.631** | ✅ `README.md:36` |
+| Waktu API terberat | **10,7 detik** (diukur di laptop, bukan di hosting) | ✅ Bagian M.8 |
+
+**Batas 50.000 baris** ✅ — `lib/supabase.js:777` `REST_MAX_ROWS = 50000`; kalau tercapai, pembaca **berhenti dan hanya menulis peringatan**, sisanya tidak dibaca (`:808-811`). Pembacaan baris dibagi per **kelompok 100 id sekolah** (`scripts/test-forward-regional-batching-contract.js:127-131`).
+
+## Q.2 — Yang benar-benar memakan memori
+
+Yang **bukan** penyebab: ukuran data di Supabase — itu di server Supabase, bukan di server aplikasi.
+
+Yang **menentukan**, semuanya di memori proses aplikasi:
+
+| # | Penyimpanan | Isi | Umur | Bukti |
+|---|---|---|---|---|
+| 1 | `payloadStore` | payload + `engineCache` + snapshot turunan, kunci `sekolah\|periode\|pemilik` | **24 jam** | `server.js:105-107` |
+| 2 | `regionalCache` | hasil `listRegionalTransactionPayloads` untuk **SEMUA sekolah dalam cakupan** | **5 menit** | `lib/regional-cache.js:26-28` |
+| 3 | `pdfReviewStore` | buffer PDF yang baru diunggah sekolah | sampai sesi hilang | `server.js:107` |
+| 4 | Ekspor | seluruh workbook dibangun di memori | per permintaan | `lib/xlsx-ops.js:486`, `:791`, `:898` |
+| 5 | Singgahan sheet | hasil baca template — berkasnya **8,84 MB** | **TTL 30 menit** (`server.js:300`, `:625`) | `server.js:623`, `server.js:313` |
+
+**Kalimat kuncinya:** cakupan menentukan memori **bukan** karena datanya besar di Supabase, melainkan karena **satu permintaan admin menarik seluruh baris transaksi semua sekolah dalam cakupannya ke memori**, lalu menulis entri per sekolah ke `payloadStore` — dan itu terjadi **setiap kali pindah tab** (`SCOPE-GABUNGAN-BOSP.md:1946-1947`).
+
+## Q.3 — Tiga skala berdampingan
+
+| Ukuran | ✅ 1 kecamatan (keadaan sekarang) | ≈ 1–5 kecamatan (rencana uji pemilik) | ≈ 1 kabupaten (pembanding) |
+|---|---|---|---|
+| Sekolah | ✅ 34 | 34 → **170** | ✅ 1.058 di master · 915 dalam cakupan |
+| Baris BKU | ✅ 13.043 | ≈ **65.212** | ≈ **351.000 – 406.000** |
+| Baris BHP | ✅ 5.498 | ≈ **27.489** | ≈ **148.000 – 171.000** |
+| Total baris | ✅ 18.541 | ≈ **92.701** | ≈ **499.000 – 577.000** |
+| **Lantai memori** (ukuran JSON terukur) | ≈ 12 MB | ≈ **60 MB** | ≈ **324 – 375 MB** |
+| **Perkiraan memori hidup** (1,5–2,5× lantai) | ≈ **18–30 MB** | ≈ **90 – 150 MB** | ≈ **0,49 – 0,94 GB** |
+| Snapshot turunan ikut termemori | ≈ 2,6 MB | ≈ **13 MB** | ≈ **71 – 82 MB** |
+| Supabase / semester | ≈ **13,6 MB** (34 × 0,4) | ≈ **68–85 MB** *(dua dokumen lama menyebut 70 MB dan 84 MB — selisihnya asumsi jumlah sekolah per kecamatan)* | ≈ **366 – 423 MB** (dokumen lain menyebut ≈ 500 MB dengan overhead) |
+| Muat Supabase Free (500 MB)? | ✅ lega | ✅ **lega** | ⚠️ **tepat di garis** (`HITUNGAN` §6; Bagian N.3) |
+| **RAM server yang gua sarankan** | **1 GB** (cukup) | **2 GB** (nyaman) | **4 GB minimum · 8 GB kalau ekspor kabupaten dijalankan** |
+| vCPU | 1 | 2 | 2 |
+| Diska | 10 GB | 20 GB | 20–40 GB |
+| Batas yang menghadang | — | — | ⚠️ **dua dinding non-server** — lihat Q.4 |
+
+## Q.4 — Dua dinding yang **tidak** bisa diselesaikan dengan membesarkan server
+
+Ini temuan gua yang paling penting di bagian ini, dan keduanya **bukan** soal RAM:
+
+**1. Plafon 50.000 baris per kelompok baca — masih lolos, tapi mepet.**
+Satu kelompok = 100 sekolah → BKU ≈ **38.360 baris** (100 × 383,6). Plafon **50.000**. Jadi **masih lolos dengan margin ≈ 23%**. Tapi begitu rata-rata satu sekolah melewati **≈ 500 baris BKU**, satu kelompok menembus plafon dan **barisnya terpotong diam-diam** — hanya muncul peringatan di log. Nilai sekarang 383,6 baris/sekolah. **Ini risiko laten, bukan kegagalan sekarang.**
+
+**2. Kapasitas baris template — untuk 1 kabupaten ini yang paling berat.**
+Sheet `PAJAK` pada `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` berhenti di baris **5.646** ✅ (`AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md:22`). Dan hasil unduhan yang diverifikasi pemilik untuk **satu kecamatan** sudah memakai **5.646** (`README.md:36`) — artinya untuk 34 sekolah sheet itu **sudah menyentuh langit-langitnya**. Kalau agregat kabupaten (± 27× lebih banyak sekolah) butuh ≈ 150.000 baris, **tidak muat di template sekarang**. Hal serupa pada BKU: sampai **baris** 31.413 untuk 34 sekolah — data mulai baris 12, jadi ≈ **923,6 baris/sekolah** (`README.md:36`; `AUDIT-GABUNGAN.md:2267`), termasuk seluruh periode tersimpan → 1 kabupaten ≈ **845.000 baris**, mendekati batas Excel **1.048.576**.
+
+⚠️ **Status temuan ini:** kesimpulan gua dari angka terukur, **belum diuji langsung**. Tidak ada uji ekspor skala kabupaten yang pernah dijalankan — dan kelihatannya memang tidak bisa dijalankan tanpa menyiapkan template lain lebih dulu.
+
+## Q.5 — Saran ukuran, dan harga yang sudah terverifikasi
+
+| Skala | RAM | vCPU | Harga terverifikasi |
+|---|---|---|---|
+| **1 kecamatan** (keadaan sekarang) | 1 GB | 1 | — *(harga 1 GB belum pernah dicari)* |
+| **1–5 kecamatan** (rencana uji pemilik) | **2 GB** | 2 | ⚠️ **belum ada harga 2 GB yang terverifikasi.** Yang sudah terverifikasi hanya kelas 4 GB: **US$4,54/bulan** sewa sendiri (OVHcloud, komitmen 12 bulan) dan **US$21,40/bulan** platform terkelola (Fly.io `shared-cpu-2x` 4 GB) + diska US$0,15/GB — `CHECKLIST-RILIS.md` §9.1–9.3, riset 12 September 2026 |
+| **1 kabupaten** | **4 GB** min · 8 GB kalau ekspor kabupaten dipakai | 2 | idem |
+
+**Catatan supaya tidak salah baca:** kolom **1 kabupaten** itu **bahan pembanding, bukan rencana pembelian.** Keputusan 73 menyebut **tidak mau langganan bulanan**, dan keputusan 75 menyebut **yang benar-benar diuji hanya 1 kecamatan**. Jadi yang perlu kau putuskan sekarang cukup satu: **ukuran untuk 1–5 kecamatan = 2 GB RAM / 2 vCPU.** Kolom 1 kabupaten tetap ada supaya kau bisa melihat **seberapa jauh** jaraknya — bukan supaya dibeli.
+
+**Alasan angkanya, supaya bisa kau bantah:** batas unggah **60 MB di memori** + buffer PDF **30 MB di memori** + singgahan template (≈ 10 MB berkas, lebih besar saat diurai) + kelompok baca 100 sekolah. Untuk 1–5 kecamatan, itu sudah lebih dari 1 GB hanya untuk satu permintaan bersamaan → karena itu **2 GB**, bukan 1 GB, untuk 5 kecamatan. Untuk 1 kabupaten, memori hidup ≈ 0,5–0,9 GB per permintaan regional, dan admin kabupaten bisa membuka lebih dari satu permintaan bersamaan → **4 GB**, dan **8 GB** kalau ekspor kabupaten benar-benar dijalankan.
+
+**Yang tetap berlaku dari riset sebelumnya (jangan diulang):** satu instance **dikunci**, **bukan** layanan berbasis fungsi, **diska permanen wajib** (keputusan 42 + 72), **`min 0`/scale-to-zero jangan** (Bagian M.5), dan `CHECKLIST-RILIS` §9.2 tetap rujukan harga yang sah.
+
+## Q.6 — Yang **belum** kuukur (jangan dianggap selesai)
+
+1. **Puncak RAM sebenarnya.** Belum pernah diukur. Bisa diukur dari laptop dengan mengirim permintaan regional sambil membaca `process.memoryUsage().rss` — belum dijalankan untuk pekerjaan ini.
+2. **Lama ekspor penuh.** `scripts/e2e-test.js:107-111` mengunduh `/api/export-full` **tanpa mencatat waktunya** (Bagian M.8) — jadi untuk 1 kabupaten tidak ada dasar sama sekali.
+3. **Apakah ekspor skala kabupaten benar-benar mentok** di plafon 50.000 baris atau di kapasitas template (Q.4 nomor 2). Belum diuji.
+4. **Lama cold start** di platform hosting.
+5. **Harga RAM 2 GB** di penyedia mana pun — belum dicari.
