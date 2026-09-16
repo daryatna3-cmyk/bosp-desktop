@@ -4626,3 +4626,51 @@ Pemilik menyatakan PDF tidak disimpan, hanya data nilai mapping di Supabase. **K
 - **Lama cold start** container — tidak bisa diukur dari laptop.
 
 **Untuk anggaran waktu permintaan:** angka terberat yang pernah tercatat ≈ **10,7 detik**, jauh di bawah batas bawaan platform (300 detik). Jadi untuk sumbu ini tidak ada masalah — **tetapi** angka-angka itu dari **laptop lokal**, bukan dari server hosting.
+
+---
+
+# Bagian N — Skala uji, retensi 1 semester, dan takaran Free → Pro (2026-09-16)
+
+Bagian ini menambal kekeliruan yang membuat kesimpulan di dokumen lain lari ke **skala kabupaten penuh**. Dasarnya **keputusan 73**.
+
+## N.1 — Dua hal yang selama ini dicampur
+
+| | Cakupan | Retensi | Hasil |
+|---|---|---|---|
+| Yang **dipakai dokumen** | seluruh kabupaten, 1.058 sekolah | **1 tahun / 2 semester** | ± 1.000 MB → "tidak muat di Free" |
+| Yang **benar untuk pemilik** | uji **1–3 kecamatan**; **akun hanya 1 kecamatan** | **1 semester** | lihat N.2 |
+
+Pemilik tidak mau langsung full kabupaten karena ingin **menakar sampai mana Free cukup** — akun dibuat hanya untuk 1 kecamatan, kecamatan lain masuk lewat **login Google + sesi verifikasi**, sehingga **pertumbuhan pengguna terukur**.
+
+## N.2 — Takaran menurut retensi 1 semester
+
+Dari laju dokumen `HITUNGAN-UKURAN-DATA-SUPABASE.md:78` (**0,4 MB/sekolah/semester**) dan ekstrapolasi dokumen yang sama (`:106`):
+
+| Skenario | Sekolah | 1 semester | Muat Free (500 MB)? |
+|---|---|---|---|
+| 1 kecamatan (Purwadadi) | 34 | **≈ 14 MB** | **ya, sangat lega** |
+| 3 kecamatan | ≈ 105 | **≈ 42 MB** | ya |
+| 5 kecamatan | ≈ 175 | **≈ 70 MB** | ya |
+| **Seluruh kabupaten** | 1.058 | **≈ 500 MB** | **TEPAT DI GARIS BATAS** |
+
+## N.3 — Klaim pemilik "Free cukup untuk 1 kabupaten": **hampir benar, tapi tepat di garis**
+
+- **Benar** bahwa setahun tidak perlu — retensi 1 semester memotong separuhnya. `:106` memberi seluruh kabupaten **1 semester ± 500 MB** vs batas Free **500 MB**.
+- **Tapi marginnya NOL.** Dan `:72` memperingatkan Supabase akan melaporkan angka **lebih besar** dari perkiraan ini karena WAL, indeks internal, dan overhead halaman.
+- **Syarat mutlaknya:** data semester lama **benar-benar dihapus/diarsipkan** tiap semester. Kalau tidak, tahun berikutnya langsung ±1 GB dan lewat batas.
+- ⚠️ **Belum diperiksa:** apakah fitur hapus/arsip **per semester** sudah ada di aplikasi. Tanpa itu, retensi 1 semester hanya niat.
+
+## N.4 — Yang sebenarnya menahan Free bukan ruang
+
+`HITUNGAN-UKURAN-DATA-SUPABASE.md:128` sudah menuliskannya: **yang membuat Free tidak dipakai bukan ruang, melainkan tidak adanya cadangan otomatis** (keputusan Bagian A nomor 41). Jadi pemicu naik Pro yang jujur adalah **cadangan**, bukan takaran MB. Ini justru mendukung strategi bertahap: **uji di 1–3 kecamatan bisa berjalan lama di Free**.
+
+## N.5 — Soal "5 bulan menganggur" (pemilik menolak langganan bulanan)
+
+| Bentuk penagihan | Cocok dengan pola 2× setahun? |
+|---|---|
+| **Ditagih per detik selama berjalan** + diska tetap tersimpan saat mesin dimatikan | **Cocok** — mesin dinyalakan saat semester, dimatikan di bulan menganggur; yang tetap ditagih hanya diskanya |
+| **Langganan bulanan tetap** (mis. Supabase Pro US$25/bulan) | **Tidak cocok** — 5 bulan terbayar tanpa dipakai |
+
+⚠️ **Belum kuverifikasi, dan dua hal ini menentukan apakah rencana bertahapnya benar-benar hemat:**
+1. Apakah diska pada platform seperti itu **benar-benar tetap ada dan tetap ditagih** saat mesin dimatikan.
+2. Apakah **Supabase mengizinkan naik/turun paket** mengikuti musim pemakaian.

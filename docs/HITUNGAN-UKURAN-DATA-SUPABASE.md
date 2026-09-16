@@ -128,4 +128,6 @@ Untuk 35 sekolah ini **tidak masalah sama sekali** (14 MB). Tapi kalau nanti nai
 - **35 sekolah (Purwadadi): 14 MB** → muat di paket **Free** dengan sangat lega. Yang membuat Free tidak dipakai **bukan ruang**, melainkan **cadangan otomatis yang tidak ada** (keputusan Bagian A nomor 41).
 - **Seluruh Subang, 1 tahun (± 1 GB)** → **tidak muat** di Free (500 MB), muat nyaman di **Pro (8 GB)**.
 
+> ⚠️ **Konteks yang harus dibaca bersama (2026-09-16, keputusan 73).** Baris di atas adalah skenario **kabupaten penuh SETAHUN (2 semester)**. **Retensi pemilik = 1 semester**, jadi batas atas yang benar-benar relevan adalah **± 500 MB per semester** — yaitu **tepat di garis batas Free**, bukan "tidak muat". Dan menurut baris §6 sebelumnya, yang menahan pemilik dari Free **bukan ruang**, melainkan **cadangan otomatis**. Rincian per skenario ada di `SCOPE-GABUNGAN-BOSP` **Bagian N**.
+
 Jadi keputusan **Supabase Pro wajib** tetap berdiri pada alasannya yang lama: **cadangan**, bukan ruang.
