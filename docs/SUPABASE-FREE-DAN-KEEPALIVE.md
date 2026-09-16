@@ -83,7 +83,9 @@ Isinya hanya membaca **status konfigurasi** (`dbConfigured`), bukan membaca tabe
 
 ### 3.1b KEPUTUSAN — cara mana yang dipakai (2026-09-15)
 
-**Yang dipakai: Cara 2** — fungsi `keepalive` di Supabase, dipanggil cron-job.org memakai **kunci anon**, tiap **15 menit**.
+**Yang dipakai: Cara 2** — fungsi `keepalive` di Supabase, dipanggil cron-job.org memakai **kunci anon**, tiap **3× sehari**.
+
+> ⚠️ **KOREKSI 2026-09-16:** baris ini semula menulis **"tiap 15 menit"** — **itu salah** dan bertabrakan dengan **§3.5** di dokumen ini serta dengan **keputusan 50**. Jadwal yang berlaku: **Kustom `59 7,12,19 * * *` → 07.59 · 12.59 · 19.59 WIB.**
 
 Alasan, berurut menurut bobotnya:
 
