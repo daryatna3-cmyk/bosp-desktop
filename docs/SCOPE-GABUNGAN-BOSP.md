@@ -4944,3 +4944,75 @@ Karena itu **belum boleh dikerjakan tanpa izinmu** — dan kau sendiri bilang fi
 | Yang menaikkan **puncak** RAM | **jumlah permintaan bersamaan** (banyak sekolah mengunggah/mengunduh pada saat yang sama) — bukan jumlah kecamatan |
 | Yang menaikkan **memori yang menetap** | **jumlah sekolah/kecamatan yang disentuh dalam masa TTL** — `payloadStore` menyimpan entri per sekolah **24 jam** (`server.js:105-107`), `regionalCache` menyimpan per cakupan **5 menit** (`lib/regional-cache.js:26-28`, dipakai `server.js:1779`, `:2736`). Jadi membuka banyak kecamatan **tetap** menambah memori — hanya saja tidak sebesar satu permintaan agregat |
 | Berlaku sejak kapan | **sejak awal** — tabel di **Q.5 digantikan seluruhnya** oleh baris ini, termasuk saran 1 GB untuk keadaan sekarang, supaya ukuran tidak perlu dinaikkan lagi nanti |
+
+---
+
+# Bagian R — Pilihan layanan untuk 2 GB / 2 vCPU / diska 20 GB (riset 2026-09-16)
+
+Keputusan pemilik **77** mengunci speknya. Pertanyaan yang dijawab di sini: **layanan apa**, dan berapa harganya.
+
+> Semua angka di bawah **dibaca langsung dari halaman resmi masing-masing penyedia pada 16 September 2026** — dan setiap angka sudah **diverifikasi ulang oleh pemeriksa independen** yang membuka halamannya sendiri. Yang tidak bisa dipastikan **ditandai jujur**, bukan ditebak.
+
+## R.0 — KOREKSI: angka "Singapura" yang beredar selama ini **SALAH**
+
+Ini temuan paling penting, dan bukan soal pilihan layanan — soal **harga yang salah**.
+
+Halaman harga Fly.io memuat **matriks per region**, dan region yang tampil sebagai bawaan adalah **`iad` (Washington, AS)**. Harga **Singapura (`sin`) lebih tinggi ≈ 26,9%**:
+
+| Mesin Fly.io | `iad` (AS) — angka yang beredar | **`sin` (Singapura) — yang benar** |
+|---|---|---|
+| `shared-cpu-1x` + 2 GB | US$10,70 | **US$13,58** |
+| `shared-cpu-2x` + 2 GB | US$11,39 | **US$14,46** |
+| `shared-cpu-2x` + 4 GB | **US$21,40** | **US$27,16** |
+
+**Akibatnya:** `CHECKLIST-RILIS` §9.2 mencatat *"Fly.io `shared-cpu-2x` 4 GB = US$21,40/bulan"* **tanpa menyebut region** — dan angka itu **harga AS, bukan Singapura.** Sudah kububuhkan catatan koreksi di berkas itu. Catatan lama itu sempat menulis *"daftar per-region tidak dirinci di halaman itu"* — ternyata **bisa** dirinci.
+
+## R.1 — Rekomendasi gua: **Fly.io**, region **Singapura (`sin`)**
+
+| Pos | Angka (terverifikasi dari halaman resmi, 16 Sep 2026) |
+|---|---|
+| Mesin `shared-cpu-2x` + **2 GB** | **US$14,46/bulan** |
+| Diska **20 GB** | 20 × US$0,15 = **US$3,00/bulan** |
+| **Total saat aplikasi JALAN** | **≈ US$17,46/bulan** |
+| Snapshot volume (kalau dibiarkan hidup) | US$0,08/GB/bulan, **10 GB pertama gratis** → ≈ **US$0,80/bulan** |
+| **Total saat mesin DIMATIKAN** | **≈ US$3,00/bulan** (+ rootfs US$0,15 per GB per 30 hari) |
+
+**Kenapa Fly.io — dan ini alasan yang menentukan, bukan selera:**
+
+1. **Satu-satunya yang memenuhi SEMUA syarat sekaligus** — 2 GB, 2 vCPU, diska 20 GB, region Singapura, proses hidup terus (bukan berbasis fungsi).
+2. **Yang paling penting untukmu:** halamannya menulis hitam-putih — *"You'll be charged for volumes that you create, whether they are attached to a Machine or not, **including when an attached Machine is stopped**"*. Artinya **bulan menganggur (keputusan 73 nomor 4) cuma ditagih diskanya** ≈ US$3/bulan, bukan tarif penuh.
+3. **Yang dimatikan cuma ditagih rootfs** — *"For stopped Machines we charge only for the root file system (rootfs)… Each 1GB of rootfs for a Machine stopped for 30 days is $0.15."*
+4. Region **`sin` = "Singapore, Singapore"** ada di daftar region halaman itu.
+
+⚠️ **Satu hal yang belum bisa kupastikan:** kalimat resmi bahwa jumlah mesin bisa **dikunci tepat satu**. Secara praktik `fly scale count`, dan tidak ada autoscaler yang perlu dinyalakan — **tapi** kalimatnya belum kutemukan di halaman resmi. Ini **wajib dipastikan sebelum dipakai**, karena aplikasi ini tidak boleh jalan di dua instance.
+
+## R.2 — Yang gugur, dan alasannya (bukan pendapat)
+
+| Layanan | Kenapa |
+|---|---|
+| **Koyeb** | ❌ **Gugur: diska 20 GB tidak mungkin.** *"volumes must be between 1 and 10 Gigabytes in size"*, dan volumenya **hanya** di Washington (`was`) & Frankfurt (`fra`) — **bukan Singapura**. `medium` 2 vCPU/2 GB US$21,43 memang punya "20 GB SSD", tapi itu **diska lokal yang hilang** — *"Local storage is ephemeral"* |
+| **UpCloud** | ❌ **Gugur karena angkanya salah:** halaman menulis **€8/bulan** (Starter 2 GB / 2 core / 30 GB), bukan US$10. Region Singapura belum terbukti |
+| **Render** | ⚠️ Syarat diskanya **memenuhi** — `1c-2g` US$25 + diska US$0,25/GB = **≈ US$30/bulan**, dan terbukti *"Services with an attached persistent disk **cannot** scale to multiple instances"* — **tapi** hanya **1 vCPU** di 2 GB, dan region Singapura + perilaku saat dihentikan **belum terbukti** |
+| **Northflank** | ⚠️ Sama seperti catatan lama: kira-kira **2× Fly**. Harga `nf-compute-100-2` (US$24) **tidak bisa dipastikan** kali ini; yang terkonfirmasi hanya diskanya US$0,15/GB |
+| **Railway · Zeabur** | ⚠️ Harga & perilaku saat dihentikan **tidak bisa dipastikan** — halaman harganya dirender di browser |
+| **IDCloudHost (Jakarta)** | ⚠️ Speknya **cocok persis** (2 core / 2 GB / 20 GB, Rp87.000/bln) dan **Jakarta** — tapi halamannya tidak bisa dibaca ulang untuk kukonfirmasi, **dan** ini **VPS, bukan platform terkelola** (keputusan 42 = pilihan B) |
+
+## R.3 — Pembanding: sewa sendiri (untuk pertimbangan, bukan rekomendasi)
+
+| Penyedia | Spek terdekat | Harga | Catatan |
+|---|---|---|---|
+| **Biznet Gio** (Jakarta) | 2 core / 2 GB / 60 GB | **Rp109.000/bulan** ✅ | region Jakarta-nya belum terbukti dari halaman |
+| **Akamai/Linode** (Jakarta) | 2 GB / 1 CPU / 50 GB | US$14,40/bulan (angka riset, **belum bisa kupastikan ulang**) | Jakarta ada |
+| **Hetzner** (Singapura) | 2 vCPU / 4 GB / 40 GB | €5,99–6,49/bulan | VPS, langganan bulanan |
+| **OVHcloud** (Singapura) | 2 vCore / 4 GB / 40 GB | US$4,54/bulan (komitmen 12 bulan) | cadangan harian termasuk |
+
+**Beda yang harus kau lihat sebelum memilih:** VPS itu **langganan bulanan tetap** — bulan menganggur **tetap dibayar penuh**. Fly.io hanya menagih **diskanya** saat mesin dimatikan.
+
+## R.4 — Yang **belum** bisa dipastikan (jangan dianggap selesai)
+
+1. **Kepastian "tepat satu instance" di Fly.io** — ini yang paling penting dari daftar ini.
+2. Region Singapura untuk **Render** dan **UpCloud**.
+3. Perilaku volume **saat dihentikan** untuk **Railway, Render, Northflank**.
+4. Harga `nf-compute-100-2` Northflank; harga volume Koyeb per GB.
+5. Harga & spek VPS Indonesia dari halaman resminya (IDCloudHost, Linode Jakarta) — halamannya dirender di browser.
+6. **Kurs USD→IDR belum kucek** — jadi rupiahnya belum kuberani tulis.

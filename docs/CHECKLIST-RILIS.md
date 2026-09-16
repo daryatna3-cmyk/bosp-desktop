@@ -266,7 +266,7 @@ situ cukup besar dibanding beda harganya.
 
 | Platform | Paket 2 vCPU / 4 GB | Model | Diska permanen? | Harga diska | Harga paket (asli) | Region Asia dekat Indonesia |
 |---|---|---|---|---|---|---|
-| **Fly.io** | `shared-cpu-2x` 4 GB | container | **ADA** | **US$0,15/GB/bln** | **US$21,40/bln** (per jam US$0,0297) | bisa pilih region (daftar per-region tidak dirinci di halaman itu) |
+| **Fly.io** | `shared-cpu-2x` 4 GB | container | **ADA** | **US$0,15/GB/bln** | ~~US$21,40/bln~~ ⚠️ **KOREKSI 2026-09-16: US$21,40 adalah harga region AS (`iad`), bukan Singapura. Region Singapura (`sin`) = US$27,16/bln.** Untuk spek yang dipakai proyek (2 GB) harga Singapura = **US$14,46/bln** — lihat `SCOPE-GABUNGAN-BOSP` **Bagian R.0** | bisa pilih region — **dan ternyata bisa dirinci per region** |
 | **Northflank** | `nf-compute-200` | container | **ADA** | US$0,15/GB/bln | **US$48,00/bln** | **Asia East tersedia** |
 | **Railway** | Hobby/Pro (usage-based) | container | **ADA** (Volumes) | ≈US$0,156/GB/bln | Hobby **US$5/bln** min. spend; Pro **US$20/bln** min. spend. Hitungan dari tarif resmi untuk 2 vCPU/4 GB ≈ **US$80/bln** | "Global regions" (tidak dirinci) |
 | **Render** | Web Service 2 CPU / 4 GB | container | **ADA** | **US$0,25/GB/bln** | **US$85,00/bln** | "Global regions & CDN" (tidak dirinci) |
