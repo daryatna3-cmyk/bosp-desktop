@@ -61,7 +61,7 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 39 | **Aturan nomor 15** — setiap balasan sesudah mengerjakan sesuatu wajib memuat scope lanjutan, daftar keputusan yang belum diputuskan, dan dokumen yang diperbarui | 2026-09-15 | berlaku untuk semua balasan berikutnya |
 | 40 | Semua keputusan pemilik **terpusat di dokumen ini** | 2026-09-15 | dokumen lain hanya jadi bukti |
 | 41 | **Supabase Pro wajib** — bukan demi ruang, tapi demi **cadangan**; paket Free tidak punya cadangan otomatis sama sekali | 2026-09-12 | ⚠️ **DITUNDA 2026-09-15 oleh nomor 48.** Berlaku lagi begitu seluruh kecamatan memakai aplikasi |
-| 42 | **Hosting: pilihan B** — platform terkelola, **satu container + satu diska permanen**. Catatan yang menyertai: **tidak butuh penyimpanan berkas PDF** | 2026-09-15 | daftar belanja rilis mengikuti B. Syarat teknis yang ikut mengikat: instance dikunci **satu**, dan **bukan** layanan berbasis fungsi |
+| 42 | **Hosting: pilihan B** — platform terkelola, satu container. ~~satu diska permanen~~ → **SYARAT DISKA DICABUT 2026-09-16 (keputusan 67)**: pemilik menegaskan tidak butuh diska, PDF tidak disimpan, hanya data nilai mapping di Supabase. Catatan yang menyertai: **tidak butuh penyimpanan berkas PDF** | 2026-09-15 | daftar belanja rilis mengikuti B. Syarat teknis yang ikut mengikat: instance dikunci **satu** — dan itu **keharusan teknis, bukan pilihan gaya** (keputusan 67, Bagian M.5) — serta **bukan** layanan berbasis fungsi |
 | 43 | **Pengelolaan sistem hanya oleh admin** — **jam kesiapan tidak perlu ditetapkan**; sekolah yang lupa email atau sandi menghubungi **adminnya masing-masing** | 2026-09-15 | menutup pertanyaan "siapa mengoperasikan", **dan** menghapus kebutuhan janji jam layanan |
 | 44 | **Pemberitahuan gangguan lewat grup WA** | 2026-09-15 | jalur pemberitahuan resmi kalau server bermasalah |
 | 45 | **Lama masa berlaku PRO: 12 bulan** | 2026-09-15 | dihitung dari tanggal pembayaran; penandanya wajib terlihat di akun sekolah **dan** layar admin |
@@ -88,7 +88,7 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 ---
 
-## B.1 🔧 Keputusan sudah ada, tinggal dikerjakan (15)
+## B.1 🔧 Keputusan sudah ada, tinggal dikerjakan (16)
 
 | # | Pekerjaan | Dasar keputusan |
 |---|---|---|
@@ -106,7 +106,8 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 12 | BKU sekolah jangan rusak + sidebar sekolah | SEK-02, SEK-06 |
 | 13 | Kolom pencarian admin dipindah dari kiri ke kanan; saat mobile turun ke bawah dan **judul halaman tidak boleh menumpuk** | keputusan **63**. ⚠️ Butuh **`public/app.js`**, bukan cuma CSS — aturan responsif baris judul itu disuntik dari `public/app.js:94-104`, dan berkas itu memuat region **zona beku** |
 | 14 | Kotak pemilih sekolah dipindah ke kanan di tab **BA REKON, LAM BA REKON, SPTJM** | keputusan **64**. Berkas: `public/index.html` (`#regional-school-select`) + `public/app.js`/CSS |
-| 15 | Tombol **"Tampilan Cetak" dihapus**; fungsinya lewat **Ctrl+P** | keputusan **65**. Berkas: `public/index.html:557` + `public/app.js:810-830` |
+| 15 | Tombol **"Tampilan Cetak" dihapus**; fungsinya lewat **Ctrl+P** — **hanya BA REKON dan SPTJM**; LAM BA REKON dikecualikan karena cuma tercetak 1 halaman | keputusan **65** + **66**. Berkas: `public/index.html:557` + `public/app.js:810-830` |
+| 16 | Penjaga zona beku **diperketat** (periksa rentang terekam + `mustInclude`) · **label region** `server.js` 2977-3069 diperbaiki | keputusan **69**. Berkas: `docs/tests/tools/frozen-zone.js` |
 
 **Catatan penting:** keputusan untuk semua poin di atas **sudah ada** — kau tidak perlu memutuskan apa pun. Yang kau perlukan hanya **membuka arsipnya** (memberi izin mulai).
 
@@ -155,7 +156,7 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Tiga belas sudah beres
 | 9 | ARKAS/BKU/BHP read-only — "DONE" vs "masih bisa disunting" | **benar-benar diperbaiki** | tabel penutupan K14 (`1b905a8`) |
 | 10 | "PENDING VERIFICATION: 0" vs ada 3 butir yang menunggu | **angka 0 hanya untuk STEP 6–8** | tabel penutupan K7 |
 | 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
-| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container + satu diska permanen) — keputusan **42**. Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
+| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container) — keputusan **42**, dengan **syarat diska permanen dicabut 2026-09-16** (keputusan 67). Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
 | 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
 | 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **PEMILIK BENAR; angka lama salah ukur, dan sebabnya sudah terbukti (2026-09-16).** Berkas ukur 2026-09-14 merekam **skema modul BHP** — 11 field + kolom `NO` = **12 kolom** — pada elemen `#data-table` yang dipakai bersama beberapa modul, lalu diberi label `module: "BKU"`. Pengukuran ulang: **BKU = 10 kolom** di 1920/1366/900/375 | bukan lagi pertanyaan. Sisa satu mata rantai: apakah label `module` itu di-hardcode di `audit-lib.js` |
 
@@ -171,24 +172,24 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Tiga belas sudah beres
 
 ---
 
-# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (3 baris)
+# D. YANG BENAR-BENAR MENUNGGU KEPUTUSANMU (1 baris — dan itu pun bukan keputusan)
 
-Hanya bagian ini yang butuh jawabanmu: **tiga** baris, dan **dua** di antaranya menghambat rilis. **Nomor baris sengaja TIDAK digeser** supaya rujukan lama tetap sah: nomor **3, 4, 5, 6, dan 7 sudah tertutup 2026-09-16** (ditandai ✅) dan tidak dihitung lagi. Satu baris lain **ditunda** atas permintaanmu sendiri — lihat D-c.
+Tinggal **satu** baris di bawah ini, dan itu pun **bukan keputusan** — ia menunggu **pertanyaanmu**, bukan jawabanmu. **Nomor baris sengaja TIDAK digeser** supaya rujukan lama tetap sah: nomor **1, 3, 4, 5, 6, 7, dan 8 sudah tertutup 2026-09-16** (ditandai ✅). **Tidak ada lagi keputusan yang menghambat rilis.**
 
 > **Yang sempat keliru:** nomor 5 versi sebelumnya menanyakan *"aktivasi PRO: otomatis atau ditandai admin"* — padahal itu **sudah kau putuskan** 2026-09-12 (`SCOPE-GABUNGAN-BOSP` §K.5.1: *"setelah membayar, akun OTOMATIS menjadi PRO, dan cukup ditandai di tampilan akun"*). Pertanyaan itu sudah dibuang. Sebaliknya nomor 1 **bukan** "tinggal konfirmasi": dokumen aslinya memang masih menunggu. **Catatan penomoran:** catatan ini memakai penomoran **sebelum** keputusanmu 2026-09-15 — sesudah D1–D3 dan D5a/D5j kau putuskan, Bagian D menyusut jadi 8 baris; sesudah keputusan 2026-09-15 berikutnya (Free · keep-alive · pemulihan sekolah) ia menjadi **9 baris**; sesudah keputusan giliran pertama (LAM · test · PRO b/c/d) ia menjadi **8 baris** karena *konflik gerbang pemulihan* keluar dari daftar.
 
 | # | Yang ditanyakan | Pilihan | Menghambat rilis? |
 |---|---|---|---|
-| 1 | **Rincian PRO — sisa yang belum diputuskan** | Yang **sudah** kau putuskan: **(b)** langganan tahunan per sekolah (55) · kuota unduh tanpa batas (55) · **(d)** VA/QRIS Midtrans (56). **(c) angka harga DITAHAN** sampai pembahasan pilihan layanan server (keputusan 62). **Masih kosong: (e) (f) (g) (h) (i)** — usulan gua untuk kelimanya sudah disampaikan 2026-09-16 | ✅ ya |
+| 1 | ~~**Rincian PRO — sisa (e)(f)(g)(h)(i)**~~ | ✅ **SUDAH KAU PUTUSKAN 2026-09-16 → keputusan 68.** Kelimanya mengikuti usulan gua. Harga **(c)** tetap ditahan sampai pembahasan layanan server (keputusan 62) | ✅ ya |
 | 2 | **Angka janji kalau server mati** | ⚠️ **Ini BUKAN menunggu keputusanmu.** Kerangkanya sudah kau setujui (keputusan 58) dan kau sudah bilang: angka untuk kendala **1–3 kau tanyakan ke gua**, sedangkan **4–6 kau urus sendiri**. Jadi baris ini **menunggu pertanyaanmu**, bukan menunggumu memutuskan. Tiga angka usulanku sudah kusampaikan 2026-09-16 — setujui atau ubah | ✅ ya |
 | 3 | ~~**A-14 / KEC-01** — BKU admin semua role wajib 10 kolom?~~ | ✅ **TERTUTUP 2026-09-16 — tidak butuh keputusanmu lagi.** Pengukuran: BKU = **10 kolom** di **keempat peran**, tidak ada kolom berubah atau tersembunyi di lebar mana pun → **tidak ada cacat**. Sekaligus menutup **KEC-02** | tidak |
 | 4 | ~~**SEK-03** — semua tabel sekolah dikunci, atau hanya BKU?~~ | ✅ **SUDAH KAU PUTUSKAN 2026-09-16 → keputusan 61: SEMUA tabel, kolom tidak menyusut.** Jadi pilihan (a). Tidak butuh keputusan lagi | tidak |
 | 5 | ~~**SEK-04** — LAM BA REKON kolom tengah~~ | ✅ **SUDAH KAU PUTUSKAN 2026-09-16 → keputusan 61.** Cacatnya sah dan terukur: `NMRO` menyusut **401 px → 36 px** pada 375 (`KDRO` tetap 190, `JUMLAH` tetap 92; wrapper 349/349 sehingga tidak bisa digeser). Dengan kebijakan 61 kolom itu tidak menyusut lagi, jadi cacatnya hilang tanpa perbaikan khusus | tidak |
 | 6 | ~~**UI-17** — kolom pencarian admin~~ | ✅ **SUDAH KAU PUTUSKAN 2026-09-16 → keputusan 63, 64, dan 65.** (a) admin saja · (b) pindah dari kiri ke **kanan**, dan saat layar diperkecil **turun ke bawah** dengan judul halaman **tidak boleh menumpuk** · (c) ⚠️ **premis audit DICABUT** — tidak ada kotak pemilih sekolah di tab BKU/BHP. Ditambah dua scope baru: pemilih sekolah di BA REKON/LAM BA REKON/SPTJM ikut ke kanan, dan tombol "Tampilan Cetak" dihapus diganti Ctrl+P | tidak |
 | 7 | ~~**SEK-09** — bentuk akhir SPTJM/LAM~~ | ✅ **TERTUTUP 2026-09-16 — tidak butuh keputusan lagi.** SPTJM tidak memuat tabel dan teks panelnya **identik 1.523 karakter** di keempat lebar (halaman tidak pernah melebar) → tidak ada isi yang hilang. LAM BA REKON juga identik 20.936 karakter; satu-satunya masalahnya kolom 36 px, dan itu sudah tertutup lewat **keputusan 61** | tidak |
-| 8 | **Celah uji penjaga zona beku + label region** | (a) `--check` juga diperiksa rentangnya (mengubah perilaku penjaga), atau dibiarkan? · (b) label region `server.js` **2977-3069** diperbaiki atau rentangnya dipersempit? | tidak |
+| 8 | ~~**Celah uji penjaga zona beku + label region**~~ | ✅ **SUDAH KAU PUTUSKAN 2026-09-16 → keputusan 69.** (a) penjaga diperketat (periksa rentang + `mustInclude`) · (b) label region `server.js` 2977-3069 diperbaiki | tidak |
 
-**Ringkasnya: 2 baris menghambat rilis (nomor 1 dan 2) dan 1 baris boleh nanti (nomor 8). Nomor 3, 4, 5, 6, dan 7 tertutup 2026-09-16.**
+**Ringkasnya: tidak ada lagi keputusan yang menunggumu di Bagian D.** Satu baris tersisa (nomor 2) menunggu **pertanyaanmu**. Yang masih menahan pekerjaan sekarang bukan keputusan, melainkan **izin membuka berkas** — Bagian B.2 dan B.1 nomor 13.
 
 **KELUAR dari daftar ini 2026-09-15:** *Konflik gerbang pemulihan* — kau putuskan **VERIFIED masih boleh diperbaiki**, **LOCKED hanya SA**. Dikerjakan di `supabase/phase6-verified-boleh-diperbaiki.sql`.
 

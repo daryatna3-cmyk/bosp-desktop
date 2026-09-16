@@ -4496,3 +4496,34 @@ Syarat yang kupakai untuk menyaring: **satu container**, bukan layanan berbasis 
 - [ ] Konfirmasi tarif Fly.io / Render / Railway dari halaman resmi (bukan artikel pihak ketiga).
 - [ ] Apakah aplikasi perlu selalu hidup. Catatan: keputusan 50 (keep-alive) menyangkut **Supabase**, bukan aplikasinya — jadi keduanya bisa diputuskan terpisah.
 - [ ] Kalau syarat "diska permanen" dicabut, **keputusan 42 perlu diperbarui** dan angka harga PRO (keputusan 62) baru bisa dihitung.
+
+## M.5 — Jawaban: Cloud Run `min instance 0` **TIDAK lancar** untuk project ini apa adanya
+
+Sebabnya bukan Cloud Run, melainkan **aplikasimu menyimpan keadaan di memori proses**. Diperiksa 2026-09-16:
+
+| Simpanan di memori | Isi | Bukti |
+|---|---|---|
+| `sessions` | token sesi login + data pengguna | `server.js:93` |
+| `activeSessions` | penjaga satu sesi per akun | `server.js:94` |
+| `payloadStore` | payload kerja per sekolah/periode/pemilik (kadaluarsa **24 jam**) | `server.js:106` |
+| `pdfReviewStore` | **buffer PDF** yang diunggah untuk ditinjau | `server.js:107` |
+| `rateBuckets`, `pendingGoogleSession` | pembatas laju + handoff login Google | `server.js:95`, `:96` |
+
+Akibatnya, berurutan dari ringan ke berat:
+
+1. **Cold start = semua orang terlempar keluar.** Cookie `bosp_session` masih ada di peramban, tapi tokennya tidak dikenal instance baru → `getSession` mengembalikan null (`server.js:556-571`) → semua rute berbalas `AUTH_REQUIRED` (`server.js:1970-1974`). Pengguna harus login ulang.
+2. **Payload kerja hilang.** Data yang sudah diunggah tapi belum tersimpan hilang dari `payloadStore`, termasuk **buffer PDF** di `pdfReviewStore`.
+3. **Ini yang paling serius: kalau Cloud Run menjalankan lebih dari satu instance, keadaan terpecah.** Pengguna bisa acak-acakan kena "Sesi login tidak ditemukan" hanya karena permintaannya mendarat di instance lain; dan penjaga satu-sesi malah menolak login yang sah (`ACCOUNT_ALREADY_ACTIVE`, `server.js:572-579`). Karena itu yang menahan bukan `min instance`, melainkan **`max instance` harus 1**.
+4. Menahan `max instance = 1` berarti ketersediaan bergantung pada **satu** instance. Setiap rilis baru atau restart menghapus semua sesi.
+
+### Tiga jalan
+
+| Jalan | Biaya | Untung | Rugi |
+|---|---|---|---|
+| **(i) Selalu hidup, satu instance** (`min 1`, `max 1`) | **≈ US$9,9/bulan** | sesi bertahan selama tidak ada rilis/restart · tidak ada cold start · **tidak ada perubahan kode** | rilis = semua orang login ulang · satu instance = satu titik |
+| **(ii) Pindahkan sesi + payload ke Supabase** | pekerjaan tersendiri | boleh scale-to-zero dan multi-instance; cold start hanya soal kecepatan | menyentuh `server.js`, yang memuat region **zona beku** |
+| **(iii) Terima logout tiap cold start** (`min 0`) | ≈ US$0 | paling murah | tiap kali menganggur, semua pengguna terlempar keluar — buruk untuk sekolah |
+
+**Rekomendasi gua: (i) untuk rilis pertama**, dan **(ii) dicatat sebagai pekerjaan lanjutan** bila pemakaian makin ramai. Alasannya: keputusan 42 sudah mengunci satu instance, aplikasi dipakai 2× setahun (keputusan 53), dan (i) **tidak menuntut perubahan kode sama sekali** — sedangkan (ii) berarti membuka zona beku.
+
+⚠️ **Yang belum kuukur:** lama cold start Node.js di Cloud Run (belum diuji sama sekali) dan apakah batas memori instance cukup menampung buffer PDF di `pdfReviewStore`. Catatan: keep-alive **keputusan 50** menyasar **Supabase** — kalau benar begitu, ia **tidak** menahan instance aplikasi tetap hangat, sehingga `min instance 0` akan benar-benar dingin.
