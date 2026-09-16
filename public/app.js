@@ -1601,7 +1601,7 @@
       punya: [
         'Unggah PDF tanpa batas',
         'Unduh Excel & template tanpa batas',
-        'Berlaku 12 bulan sejak diaktifkan'
+        'Ditagih Rp14.900 setiap bulan'
       ],
       tombol: PRO_CTA,
       aktif: false
@@ -1613,8 +1613,8 @@
       tanda: 'Paling hemat \u2014 hemat 2 bulan',
       punya: [
         'Semua yang ada di PRO Bulanan',
-        'Setara Rp12.492 per bulan',
-        'Satu pembayaran untuk satu tahun'
+        'Sekali bayar untuk 12 bulan',
+        'Setara Rp12.492 per bulan'
       ],
       tombol: PRO_CTA,
       aktif: false
