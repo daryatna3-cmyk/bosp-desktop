@@ -4670,7 +4670,7 @@ Dari laju dokumen `HITUNGAN-UKURAN-DATA-SUPABASE.md:78` (**0,4 MB/sekolah/semest
 
 | Bentuk penagihan | Cocok dengan pola 2× setahun? |
 |---|---|
-| **Ditagih per detik selama berjalan** + diska tetap tersimpan saat mesin dimatikan | **Cocok** — mesin dinyalakan saat semester, dimatikan di bulan menganggur; yang tetap ditagih hanya diskanya |
+| **Ditagih per detik selama berjalan** + diska tetap tersimpan saat mesin dimatikan | ⚠️ **Tidak berlaku lagi** — penyedia terpilih (**Biznet Gio**, keputusan 84) menjawab resmi bahwa **tagihan mengikuti billing cycle** dan **tidak ada skema per jam** (keputusan 88). Jadi syarat ini **gugur bersama pola liburnya** |
 | **Langganan bulanan tetap** (mis. Supabase Pro US$25/bulan) | **Tidak cocok** — 10 bulan terbayar tanpa dipakai (keputusan 82) |
 
 ⚠️ **Belum kuverifikasi, dan dua hal ini menentukan apakah rencana bertahapnya benar-benar hemat:**
@@ -5067,6 +5067,8 @@ Kau tanya: *"project ini harus langganan penyedia layanan apa saja? contoh: supa
 
 ⚠️ **Koreksi gua sendiri.** Di pesan sebelumnya gua menulis *"7 bulan jalan + 5 bulan mati"*. Itu **salah** — gua memakai `SCOPE` Bagian N.5 yang masih berbunyi *"5 bulan menganggur"*. Katamu benar: **yang jalan hanya bulan akhir semester, jadi 2 bulan jalan + 10 bulan mati per tahun** (dicatat sebagai **keputusan 82**).
 
+> ⚠️ **PENTING — hitungan di bawah ini memakai Fly.io, dan Fly.io BUKAN penyedia yang dipilih.** Pemilik memilih **Biznet Gio** (keputusan 84), dan Biznet Gio **sudah menjawab resmi bahwa tagihan mengikuti billing cycle** — jadi **angka "2 bulan jalan + 10 bulan mati" TIDAK berlaku di sana**; yang berlaku adalah **selalu hidup** (keputusan 88: Rp1.308.000/tahun bulanan, ± Rp1.177.200/tahun dengan diskon). Angka Fly.io di bawah **disimpan hanya sebagai jejak riset**.
+
 | | Fly.io Singapura (angka terverifikasi Bagian R) |
 |---|---|
 | Saat jalan (2 bulan) | 2 × US$17,46 = **US$34,92** |
@@ -5078,7 +5080,7 @@ Bandingkan dengan **langganan bulanan tetap** (VPS): dihitung **12 bulan penuh w
 
 ## S.4 — Penyedia Indonesia: **risetnya BELUM selesai**
 
-> ✅ **SUDAH DIPUTUSKAN 2026-09-16 (keputusan 84):** pemilik memilih **Biznet Gio NEO Lite `SS 2.2`** — 2 core / 2 GB / 60 GB SSD, **Rp109.000/bulan** — daripada melanjutkan perbandingan. Riset penyedia lain **dihentikan**. **Dua pertanyaan yang tetap wajib ditanyakan langsung ke Biznet Gio:** (1) ada **tagihan per jam**? (2) **saat server dimatikan, apakah tetap ditagih dan diskanya tetap tersimpan?** — jawaban keduanya menentukan untung-rugi pola 10 bulan mati (keputusan 82). Perlu dicatat juga: **NEO Lite itu VPS sewa sendiri (pilihan A)**, sedangkan keputusan 42 memilih **B (platform terkelola)**.
+> ✅ **SUDAH DIPUTUSKAN 2026-09-16 (keputusan 84):** pemilik memilih **Biznet Gio NEO Lite `SS 2.2`** — 2 core / 2 GB / 60 GB SSD, **Rp109.000/bulan** — daripada melanjutkan perbandingan. Riset penyedia lain **dihentikan**. ✅ **KEDUA PERTANYAAN ITU SUDAH DIJAWAB RESMI oleh Biznet Gio 2026-09-16** (keputusan **88**): *"untuk NEO Lite akan terdapat tagihan sesuai dengan billing cycle yang digunakan ya Pak, bulanan atau tahunan"* → **mematikan server tidak menghentikan tagihan**, dan **tidak ada skema per jam**. **Pola "10 bulan mati" resmi tidak berlaku** di penyedia ini. Perlu dicatat juga: **NEO Lite itu VPS sewa sendiri (pilihan A)**, sedangkan keputusan 42 memilih **B (platform terkelola)**.
 
 Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **tidak akan gua sajikan setengah-setengah**. Status yang ada:
 
@@ -5088,9 +5090,9 @@ Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **t
 | **IDCloudHost** — Cloud VPS eXtreme | **2 core / 2 GB / 20 GB (cocok persis)** | Rp87.000/bulan (juga tertulis Rp120/jam) | ⚠️ **belum bisa kupastikan ulang** — halamannya dirender di browser. Halaman itu juga sempat menulis *"harga yang tampil adalah simulasi"* |
 | Penyedia Indonesia lain | — | — | ❌ **belum diperiksa:** Rumahweb, Dewaweb, Qwords, Jagoan Hosting/Cloud, Niagahoster, Hostinger ID, DomaiNesia, CloudKilat |
 
-**Dua hal yang harus kau tanyakan ke penyedia Indonesia mana pun** (ini yang menentukan untung-ruginya pola 10 bulan mati):
-1. **Ada tagihan per jam?** Kalau ada, 2 bulan jalan = 1.440 jam — jauh lebih murah daripada 12 bulan langganan.
-2. **Saat servernya dimatikan, apakah tetap ditagih? Dan apakah diskanya tetap tersimpan?** Kalau server mati tetap ditagih penuh, pola 10 bulan mati **tidak dapat untung** di sana.
+**Dua hal yang harus kau tanyakan ke penyedia Indonesia mana pun** (ini yang menentukan untung-ruginya pola 10 bulan mati). ✅ **Untuk Biznet Gio keduanya sudah terjawab resmi 2026-09-16 — keputusan 88: tagihan mengikuti billing cycle, dan tidak ada per jam.**
+1. **Ada tagihan per jam?** Kalau ada, 2 bulan jalan = 1.440 jam — jauh lebih murah daripada 12 bulan langganan. *(Biznet Gio: **tidak ada** untuk NEO Lite.)*
+2. **Saat servernya dimatikan, apakah tetap ditagih? Dan apakah diskanya tetap tersimpan?** Kalau server mati tetap ditagih penuh, pola 10 bulan mati **tidak dapat untung** di sana. *(Biznet Gio: **tetap ditagih** — jadi tidak dapat untung.)*
 
 ### S.4b — HASIL risetnya (16 Sep 2026, halaman resmi)
 
@@ -5104,7 +5106,7 @@ Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **t
 
 **Kesimpulan yang harus kau pegang:**
 
-1. **Pola "10 bulan mati = Rp0" TIDAK TERBUKTI di penyedia mana pun.** Tidak ada satu pun yang menyatakan resmi bahwa mematikan server menghentikan tagihan.
+1. **Pola "10 bulan mati = Rp0" TIDAK TERBUKTI di penyedia mana pun** — dan untuk **Biznet Gio** sekarang **terjawab RESMI: tidak berlaku** (keputusan **88**). Untuk penyedia lain, masih tidak ada yang menyatakan resmi bahwa mematikan server menghentikan tagihan.
 2. Yang **hitam-putih** justru **kebalikannya**: **Nevacloud** menulis sendiri bahwa instance yang di-**Power Off tetap ditagih** — dengan alasan yang masuk akal dan berlaku umum: **diska dan IP-nya tetap dipakai**. Itu pola yang wajar ditiru penyedia lain.
 3. Untuk **Biznet Gio**, cara resmi berhenti ditagih menurut mereka adalah **delete permanen** — dan itu **menghapus data**. Jadi "matikan 10 bulan" **bukan** fitur yang mereka janjikan.
 4. **Yang benar-benar ada per jam:** IDCloudHost (Rp120/jam) dan DewaVPS. Tapi keduanya **tidak menyatakan** apa yang terjadi saat mesin dimatikan — jadi belum bisa dipakai untuk menghitung penghematan.
@@ -5113,10 +5115,10 @@ Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **t
 1. **NEO Lite TIDAK punya tagihan per jam.** Halaman harganya hanya mencetak **"Harga/Bulan"**, dan artikel KB mereka soal **mengganti siklus tagihan NEO Lite / NEO Lite Pro** menyebut pilihannya hanya **"Monthly atau Annualy"**. Halaman legal yang menyebut skema *Hourly* itu **berlaku umum untuk semua layanan mereka**, bukan janji untuk NEO Lite. → **Pertanyaan 1 terjawab: tidak ada per jam.**
 2. **Pilihan paket NEO Lite (harga bulanan, terverifikasi dari halaman mereka):** XS 1.1 (1 core / 1 GB / 60 GB) **Rp59.000** · SS 2.1 (1 core / 2 GB / 60 GB) **Rp80.000** · **SS 2.2 (2 core / 2 GB / 60 GB) Rp109.000** ← pilihan kita · MS 4.2 (2 core / 4 GB) Rp139.000 · MS 4.4 (4 core / 4 GB) Rp179.000 · MM 8.4 (4 core / 8 GB) Rp399.000 → Rp269.000 · LL 16.8 (8 core / 16 GB) Rp839.000 → Rp459.000. Tambahan: diska tambahan **Rp1.650/GB/bulan**, snapshot **Rp1.500**.
 3. **Ada diskon tahunan 10%** (promo mereka, kode **DISKON10**) → **12 × Rp109.000 = Rp1.308.000 → ± Rp1.177.200/tahun (≈ Rp98.100/bulan)**. **Itu angka pasti untuk rencana "selalu hidup"**, dan satu-satunya penghematan yang **terbukti** — bukan harapan.
-4. **Tidak ada pernyataan resmi dari Biznet Gio** bahwa mematikan server menghentikan tagihan. **Jadi jangan menghitung penghematan dari mematikan server** sampai ada jawaban tertulis dari mereka. Pertanyaan ke mereka jadi lebih tajam sekarang: *"Ada tagihan per jam untuk SS 2.2? Kalau instance saya power-off 10 bulan, apakah tagihan tetap jalan dan diska 60 GB tetap ada?"*
+4. ✅ **SUDAH DIJAWAB RESMI Biznet Gio 2026-09-16** (keputusan 88): *"untuk NEO Lite akan terdapat tagihan sesuai dengan billing cycle yang digunakan ya Pak, bulanan atau tahunan"* → **tagihan jalan terus walau server dimatikan.** Jadi **jangan menghitung penghematan apa pun dari mematikan server** — yang ada hanya penghematan dari **diskon tahunan**.
 5. **Temuan penting:** satu-satunya penyedia yang bicara **hitam-putih** soal ini justru menyatakan **tagihan tetap berjalan saat `Power Off`/`Suspended`** (Nevacloud), alasannya **diska + IP tetap terpakai** — dan alasan itu berlaku umum. **Tapi untuk Biznet Gio itu masih dugaan, bukan fakta.**
 
-6. **Karena itu:** minta **jawaban tertulis** dari Biznet Gio (support@biznetgio.com atau live chat) dengan satu pertanyaan: *"Untuk NEO Lite `SS 2.2`, apakah tersedia flavor per jam, dan kalau instance saya power-off 10 bulan, apakah tagihan tetap berjalan serta apakah disk 60 GB tetap ada?"* — jawaban tertulis itu menutup kedua pertanyaan sekaligus, dan lebih kuat daripada halaman publik mana pun.
+6. ✅ **JAWABANNYA SUDAH TURUN** (keputusan 88) — jadi tidak perlu bertanya lagi. **Yang berlaku: SELALU HIDUP.** Biayanya **bulanan Rp1.308.000/tahun**, atau **tahunan dengan kode promo `DISKON10` ± Rp1.177.200/tahun (± Rp98.100/bulan)** — **ambil yang tahunan**, karena tagihan jalan terus dan itu satu-satunya penghematan yang terbukti (hemat ± **Rp130.800/tahun**).
 
 ## S.5 — Yang belum kupastikan (jangan dianggap selesai)
 
