@@ -4449,9 +4449,11 @@ Hasil penelusuran struktur internal (2026-09-14):
 
 Riset ini dibuat karena **keputusan 62 menahan angka harga PRO** sampai pilihan layanan server ditetapkan, dan karena ada yang menyarankan **Google Cloud Run + Cloud Storage/Filestore volume mount**. Semua angka biaya di bawah disertai sumbernya; yang berasal dari artikel pihak ketiga **ditandai tegas** karena belum dikonfirmasi ke halaman resmi.
 
-## M.1 — Pertanyaan yang harus dijawab LEBIH DULU: apakah aplikasi butuh diska permanen?
+## M.1 — ❌ **SALAH — DIBATALKAN 2026-09-16. BACA M.7.**
 
-**Keputusan 42 menyebut "satu container + satu diska permanen". Kode menunjukkan syarat itu kemungkinan besar tidak perlu.**
+> ⚠️ **Bagian ini keliru; disimpan hanya sebagai jejak.** Aplikasi ini **BUTUH diska permanen** — bukan untuk PDF, melainkan untuk berkas kerja `template/current.xlsx` dan versi template admin. Buktinya di **M.7**.
+>
+> Isi aslinya: *"Keputusan 42 menyebut 'satu container + satu diska permanen'. Kode menunjukkan syarat itu kemungkinan besar tidak perlu."* — **itu tidak benar.**
 
 Hasil pemeriksaan `server.js`:
 
@@ -4461,15 +4463,21 @@ Hasil pemeriksaan `server.js`:
 | Unggahan berkas | **Semua di memori** — tidak ada yang ditulis ke diska | `multer({ storage: multer.memoryStorage() })` di `server.js:2097`, `:2101`, `:2259`, `:2403` |
 | Berkas yang dibaca permanen | Hanya **template** yang ikut di dalam image | `path.join(__dirname, 'template', 'template RKAS.xlsx')` (`server.js:2652`) dan `CURRENT_XLSX` (`:3581`) |
 
-**Kesimpulan:** aplikasi **tidak menyimpan keadaan apa pun di diska**. Yang dibutuhkan hanya **(i) direktori sementara yang bisa ditulis**, dan **(ii) berkas template di dalam image**.
+**Kesimpulan:** ❌ **SALAH — DICABUT.** Yang benar: aplikasi **menulis** `template/current.xlsx`, **versi template admin**, dan **registry** ke diska (`server.js:286-288`, `:693`, `:932`, `:1125`, `:1952`; `lib/template-registry.js:77-81`, `:204`; `lib/xlsx-ops.js:486`, `:791`, `:898`).
 
-**Artinya:** kalau kau setuju, syarat "satu diska permanen" di **keputusan 42 bisa dicabut** — dan itu membuka pilihan yang jauh lebih murah serta menghapus seluruh kerumitan volume mount.
+~~aplikasi tidak menyimpan keadaan apa pun di diska~~
+
+~~Artinya: syarat "satu diska permanen" di keputusan 42 bisa dicabut~~ → **keputusan 67 DIBATALKAN oleh keputusan 72; syarat diska di keputusan 42 PULIH.**
 
 ⚠️ **Yang belum kupastikan:** seberapa besar `/tmp` yang disediakan Cloud Run dan apakah cukup. Hasil ekspor penuh berukuran **>5 MB** (`scripts/e2e-test.js:111` memeriksa `fullBuf.length > 5000000`). Ini **belum kuverifikasi** ke dokumen resmi Cloud Run.
 
-## M.2 — Opsi yang dibandingkan
+## M.2 — ❌ **TIDAK SAH — JANGAN DIPAKAI**
 
-Syarat yang kupakai untuk menyaring: **satu container**, bukan layanan berbasis fungsi, region dekat Indonesia, dan tidak butuh diska permanen (per M.1).
+> ⚠️ **Tabel di bawah memakai syarat yang salah** ("tidak butuh diska permanen" — lihat M.7) dan **angkanya dari artikel pihak ketiga dengan ukuran paket yang tidak sebanding** (mis. Render $7 itu 512 MB, bukan 2 vCPU / 4 GB).
+>
+> **Perbandingan yang SAH sudah ada sejak 12 September 2026 di `docs/CHECKLIST-RILIS.md` bagian 8 dan 9** — di sana semua angka berasal dari **halaman harga resmi** yang URL-nya dicantumkan, memakai ukuran paket yang setara (2 vCPU / 4 GB), dan **sudah mempertimbangkan syarat diska permanen**.
+>
+> **Cukup baca satu tempat: `CHECKLIST-RILIS.md` bagian 9.**
 
 | # | Opsi | Bentuk | Perkiraan biaya | Ketentuan & risiko |
 |---|---|---|---|---|
