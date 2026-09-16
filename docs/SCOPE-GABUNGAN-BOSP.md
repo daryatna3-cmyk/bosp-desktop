@@ -4818,35 +4818,45 @@ Yang **menentukan**, semuanya di memori proses aplikasi:
 
 ## Q.3 — Tiga skala berdampingan
 
+> ⚠️ **Dua kolom kanan tabel ini harus dibaca lewat Q.7.** Pemilik meluruskan bahwa cakupan **per permintaan selalu 1 kecamatan** (kabupaten hanya bekerja 1 kecamatan per waktu). Jadi:
+> - kolom **1 kecamatan** — ✅ tetap sah **untuk baris data** (sekolah · baris · Supabase); baris **RAM / vCPU / diska** digantikan **Q.7.5**;
+> - kolom **1–5 kecamatan** — ✅ tetap sah **untuk baris data tersimpan**; ❌ **tidak berlaku** untuk baris memori;
+> - kolom **1 kabupaten** — ❌ **batal** sebagai cakupan permintaan & memori; baris **data tersimpan** (Supabase + baris BKU/BHP) tetap **angka bersyarat** (Q.7.2);
+> - sel yang batal pada baris **memori dan RAM** sudah ditandai ❌ satu per satu dengan penunjuk ke Q.7.2 / Q.7.5.
+
 | Ukuran | ✅ 1 kecamatan (keadaan sekarang) | ≈ 1–5 kecamatan (rencana uji pemilik) | ≈ 1 kabupaten (pembanding) |
 |---|---|---|---|
-| Sekolah | ✅ 34 | 34 → **170** | ✅ 1.058 di master · 915 dalam cakupan |
+| Sekolah | ✅ 34 | 34 → **170** | ✅ 1.058 di master (tetap) · 915 = keadaan kode hari ini (Q.7.3) — ❌ bukan cakupan rancangan (Q.7.2) |
 | Baris BKU | ✅ 13.043 | ≈ **65.212** | ≈ **351.000 – 406.000** |
 | Baris BHP | ✅ 5.498 | ≈ **27.489** | ≈ **148.000 – 171.000** |
 | Total baris | ✅ 18.541 | ≈ **92.701** | ≈ **499.000 – 577.000** |
-| **Lantai memori** (ukuran JSON terukur) | ≈ 12 MB | ≈ **60 MB** | ≈ **324 – 375 MB** |
-| **Perkiraan memori hidup** (1,5–2,5× lantai) | ≈ **18–30 MB** | ≈ **90 – 150 MB** | ≈ **0,49 – 0,94 GB** |
-| Snapshot turunan ikut termemori | ≈ 2,6 MB | ≈ **13 MB** | ≈ **71 – 82 MB** |
+| **Lantai memori** — *per permintaan* | ≈ 12 MB | ≈ **12 MB** — ❌ angka 60 MB batal (Q.7.2); itu jumlah 5 kecamatan, dan tak ada permintaan yang memuatnya | ❌ batal (Q.7.2) |
+| **Perkiraan memori hidup** — *per permintaan* (1,5–2,5× lantai) | ≈ **18–30 MB** | ≈ **18–30 MB** — ❌ angka 90–150 MB batal (Q.7.2) | ❌ batal (Q.7.2) |
+| **Memori yang MENETAP** (bukan per permintaan) | ≈ 12–30 MB — sebatas sekolah yang disentuh dalam masa TTL | ≈ **naik mengikuti jumlah sekolah/kecamatan yang disentuh** — `payloadStore` menyimpan **24 jam**, `regionalCache` **5 menit** | ❌ batal (Q.7.2) |
+| Snapshot turunan ikut termemori — *per permintaan* | ≈ 2,6 MB | ≈ **2,6 MB** — ❌ angka 13 MB batal: itu total tersimpan, bukan yang termemori | ❌ batal (Q.7.2) |
 | Supabase / semester | ≈ **13,6 MB** (34 × 0,4) | ≈ **68–85 MB** *(dua dokumen lama menyebut 70 MB dan 84 MB — selisihnya asumsi jumlah sekolah per kecamatan)* | ≈ **366 – 423 MB** (dokumen lain menyebut ≈ 500 MB dengan overhead) |
 | Muat Supabase Free (500 MB)? | ✅ lega | ✅ **lega** | ⚠️ **tepat di garis** (`HITUNGAN` §6; Bagian N.3) |
-| **RAM server yang gua sarankan** | **1 GB** (cukup) | **2 GB** (nyaman) | **4 GB minimum · 8 GB kalau ekspor kabupaten dijalankan** |
-| vCPU | 1 | 2 | 2 |
-| Diska | 10 GB | 20 GB | 20–40 GB |
-| Batas yang menghadang | — | — | ⚠️ **dua dinding non-server** — lihat Q.4 |
+| **RAM server** | **2 GB** — ❌ diganti dari 1 GB, lihat **Q.7.5** | **2 GB** — alasannya **bukan** cakupan, lihat **Q.7.5** | ❌ batal (Q.7.2) |
+| vCPU · diska | **2 · 20 GB** (Q.7.5) | **2 · 20 GB** (Q.7.5) | ❌ batal (Q.7.2) |
+| Batas yang menghadang | — | — | ⚠️ **dinding 2 batal**; **dinding 1 tetap risiko laten** — lihat Q.4 & Q.7.2 |
 
 ## Q.4 — Dua dinding yang **tidak** bisa diselesaikan dengan membesarkan server
+
+> ⚠️ **Dinding nomor 2 BATAL** untuk rancangan yang benar (kabupaten = 1 kecamatan per waktu). **Dinding nomor 1 TETAP risiko laten** — tidak tersentuh pada cakupan 1 kecamatan, tetapi **jalur agregatnya masih hidup di kode hari ini**, jadi ia masih bisa tersentuh selama kode itu belum dirapikan. Baca **Q.7**.
 
 Ini temuan gua yang paling penting di bagian ini, dan keduanya **bukan** soal RAM:
 
 **1. Plafon 50.000 baris per kelompok baca — masih lolos, tapi mepet.**
 Satu kelompok = 100 sekolah → BKU ≈ **38.360 baris** (100 × 383,6). Plafon **50.000**. Jadi **masih lolos dengan margin ≈ 23%**. Tapi begitu rata-rata satu sekolah melewati **≈ 500 baris BKU**, satu kelompok menembus plafon dan **barisnya terpotong diam-diam** — hanya muncul peringatan di log. Nilai sekarang 383,6 baris/sekolah. **Ini risiko laten, bukan kegagalan sekarang.**
 
-**2. Kapasitas baris template — untuk 1 kabupaten ini yang paling berat.**
+**2. Kapasitas baris template — untuk 1 kabupaten ini yang paling berat.** ❌ **BATAL untuk rancangan yang benar (Q.7.2)** — ekspor kabupaten tidak ada; **tetapi margin 1 kecamatan = nol.**
 Sheet `PAJAK` pada `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` berhenti di baris **5.646** ✅ (`AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md:22`). Dan hasil unduhan yang diverifikasi pemilik untuk **satu kecamatan** sudah memakai **5.646** (`README.md:36`) — artinya untuk 34 sekolah sheet itu **sudah menyentuh langit-langitnya**. Kalau agregat kabupaten (± 27× lebih banyak sekolah) butuh ≈ 150.000 baris, **tidak muat di template sekarang**. Hal serupa pada BKU: sampai **baris** 31.413 untuk 34 sekolah — data mulai baris 12, jadi ≈ **923,6 baris/sekolah** (`README.md:36`; `AUDIT-GABUNGAN.md:2267`), termasuk seluruh periode tersimpan → 1 kabupaten ≈ **845.000 baris**, mendekati batas Excel **1.048.576**.
 
 ⚠️ **Status temuan ini:** kesimpulan gua dari angka terukur, **belum diuji langsung**. Tidak ada uji ekspor skala kabupaten yang pernah dijalankan — dan kelihatannya memang tidak bisa dijalankan tanpa menyiapkan template lain lebih dulu.
 
 ## Q.5 — Saran ukuran, dan harga yang sudah terverifikasi
+
+> ⚠️ **SELURUH tabel di bawah sudah DIGANTIKAN oleh Q.7.5: 2 GB RAM · 2 vCPU · diska 20 GB, untuk semua peran, sejak awal.** Tabel ini disimpan hanya sebagai jejak riset harga.
 
 | Skala | RAM | vCPU | Harga terverifikasi |
 |---|---|---|---|
@@ -4854,16 +4864,83 @@ Sheet `PAJAK` pada `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` berh
 | **1–5 kecamatan** (rencana uji pemilik) | **2 GB** | 2 | ⚠️ **belum ada harga 2 GB yang terverifikasi.** Yang sudah terverifikasi hanya kelas 4 GB: **US$4,54/bulan** sewa sendiri (OVHcloud, komitmen 12 bulan) dan **US$21,40/bulan** platform terkelola (Fly.io `shared-cpu-2x` 4 GB) + diska US$0,15/GB — `CHECKLIST-RILIS.md` §9.1–9.3, riset 12 September 2026 |
 | **1 kabupaten** | **4 GB** min · 8 GB kalau ekspor kabupaten dipakai | 2 | idem |
 
-**Catatan supaya tidak salah baca:** kolom **1 kabupaten** itu **bahan pembanding, bukan rencana pembelian.** Keputusan 73 menyebut **tidak mau langganan bulanan**, dan keputusan 75 menyebut **yang benar-benar diuji hanya 1 kecamatan**. Jadi yang perlu kau putuskan sekarang cukup satu: **ukuran untuk 1–5 kecamatan = 2 GB RAM / 2 vCPU.** Kolom 1 kabupaten tetap ada supaya kau bisa melihat **seberapa jauh** jaraknya — bukan supaya dibeli.
+**Catatan supaya tidak salah baca:** kolom **1 kabupaten** itu **bahan pembanding, bukan rencana pembelian** (keputusan 73: tidak mau langganan bulanan; keputusan 75: yang benar-benar diuji hanya 1 kecamatan). Ukuran yang berlaku **2 GB RAM / 2 vCPU / diska 20 GB** — dan itu berlaku **untuk semua peran sejak awal**, lihat **Q.7.5**.
 
-**Alasan angkanya, supaya bisa kau bantah:** batas unggah **60 MB di memori** + buffer PDF **30 MB di memori** + singgahan template (≈ 10 MB berkas, lebih besar saat diurai) + kelompok baca 100 sekolah. Untuk 1–5 kecamatan, itu sudah lebih dari 1 GB hanya untuk satu permintaan bersamaan → karena itu **2 GB**, bukan 1 GB, untuk 5 kecamatan. Untuk 1 kabupaten, memori hidup ≈ 0,5–0,9 GB per permintaan regional, dan admin kabupaten bisa membuka lebih dari satu permintaan bersamaan → **4 GB**, dan **8 GB** kalau ekspor kabupaten benar-benar dijalankan.
+**Alasan angkanya, supaya bisa kau bantah:** batas unggah **60 MB di memori** + buffer PDF **30 MB di memori** + singgahan template (≈ 10 MB berkas, lebih besar saat diurai). Satu permintaan di jalur **unggah/ekspor** puncaknya **beberapa ratus MB — masih di bawah 1 GB** (jalur **baca regional** tetap ≈ 18–30 MB, lihat Q.3); jadi **2 GB** dipilih untuk **ruang cadangan + beberapa permintaan bersamaan**, bukan karena satu permintaan butuh 2 GB. ❌ Kalimat versi lama — *"untuk 1 kabupaten, memori hidup ≈ 0,5–0,9 GB per permintaan regional → 4 GB, dan 8 GB kalau ekspor kabupaten dijalankan"* — **BATAL**: tidak ada permintaan sekabupaten dalam rancangan yang benar (Q.7.2).
 
 **Yang tetap berlaku dari riset sebelumnya (jangan diulang):** satu instance **dikunci**, **bukan** layanan berbasis fungsi, **diska permanen wajib** (keputusan 42 + 72), **`min 0`/scale-to-zero jangan** (Bagian M.5), dan `CHECKLIST-RILIS` §9.2 tetap rujukan harga yang sah.
 
 ## Q.6 — Yang **belum** kuukur (jangan dianggap selesai)
 
 1. **Puncak RAM sebenarnya.** Belum pernah diukur. Bisa diukur dari laptop dengan mengirim permintaan regional sambil membaca `process.memoryUsage().rss` — belum dijalankan untuk pekerjaan ini.
-2. **Lama ekspor penuh.** `scripts/e2e-test.js:107-111` mengunduh `/api/export-full` **tanpa mencatat waktunya** (Bagian M.8) — jadi untuk 1 kabupaten tidak ada dasar sama sekali.
-3. **Apakah ekspor skala kabupaten benar-benar mentok** di plafon 50.000 baris atau di kapasitas template (Q.4 nomor 2). Belum diuji.
+2. **Lama ekspor penuh.** `scripts/e2e-test.js:107-111` mengunduh `/api/export-full` **tanpa mencatat waktunya** (Bagian M.8) — jadi **untuk 1 kecamatan pun tidak ada dasar**. (Untuk kabupaten: tidak relevan lagi, Q.7.2.)
+3. **Apakah ekspor skala kabupaten benar-benar mentok** di plafon 50.000 baris atau di kapasitas template (Q.4 nomor 2). **Relevan hanya selama mode `KABUPATEN` masih ada di kode** (Q.7.3) — setelah dirapikan, pertanyaan ini hilang. Belum diuji.
 4. **Lama cold start** di platform hosting.
 5. **Harga RAM 2 GB** di penyedia mana pun — belum dicari.
+
+## Q.7 — KOREKSI 2026-09-16: kolom "1 kabupaten" **salah asumsi**
+
+Pemilik meluruskan:
+
+> *"kabupaten jalur unduh hanya perkecamatan jadi kalau diproject masih ada jalur unduh 1 kabupaten itu kesalahan gua yang memaksa membuat jalur itu padahal kabupaten hanya perlu data unduhan perkecamatan. dan untuk tampilan kabupaten harusnya cuma menampilkan 1 kecamatan yang dipilih saja tidak memuat semua sekolah. contohnya gini bro, kabupaten login klik folder riwayat/pilihan kecamatan pilih 1 kecamatan nah itu lah yang ditampilkan jadi kaya mengakses akun perkecamatan. cuma pitur itu belum gua terapkan karena pokus di akun sekolah dan kecamatan dulu agar nanti akun kabupaten dan SA tinggal comot akses akun perkecamatan. dengan catatan bukan login perkecamatan tapi aksesnya yang dia pake."*
+
+### Q.7.1 — Rancangan yang benar
+
+| Peran | Cakupan **tampilan** | Cakupan **unduhan** |
+|---|---|---|
+| Sekolah | 1 sekolah | 1 sekolah |
+| Admin Kecamatan | 1 kecamatan (34 sekolah) | per sekolah · **1 kecamatan** |
+| **Admin Kabupaten** | **1 kecamatan yang dipilih** — *bukan* seluruh kabupaten | **1 kecamatan** saja |
+| Super Admin | sama — 1 kecamatan yang dipilih | sama |
+
+Kabupaten & Super Admin memakai **akses** kecamatan (**bukan login** kecamatan).
+
+### Q.7.2 — Yang berubah dari hitungan gua di Q.3–Q.5
+
+| Yang gua tulis | Statusnya sekarang |
+|---|---|
+| Kolom **"1 kabupaten"** di Q.3 (915–1.058 sekolah · 0,49–0,94 GB) | ❌ **tidak berlaku** — cakupan maksimum **selalu 1 kecamatan** |
+| Baris **memori hidup** di kolom "1–5 kecamatan" (≈90–150 MB) | ❌ **tidak berlaku** — per permintaan tetap **≈18–30 MB** (satu kecamatan). Yang bertambah hanya **data tersimpan** di Supabase, **jumlah permintaan bersamaan**, dan **memori yang menetap** (sekolah/kecamatan yang disentuh dalam masa TTL — Q.7.5) |
+| Saran **2 GB / 2 vCPU / diska 20 GB** | ✅ **tetap** — dan berlaku **untuk semua peran sejak awal** (Q.7.5), bukan hanya kolom "1–5 kecamatan". Alasannya **bukan** cakupan, melainkan beban satu permintaan (unggah 60 MB + PDF 30 MB di memori + singgahan template) + ruang cadangan + jumlah permintaan bersamaan |
+| Saran RAM **4 GB / 8 GB** di Q.5 | ❌ **batal** |
+| **Dinding nomor 2** (kapasitas template PAJAK 5.646) di Q.4 | ❌ **batal** — ekspor kabupaten tidak pernah ada; ekspor tetap 1 kecamatan. **Tapi jangan dibaca sebagai kelonggaran:** unduhan 1 kecamatan yang kau verifikasi sudah menyentuh **5.646**, jadi kapasitas itu **cukup dengan margin nol** — menambah sekolah dalam satu kecamatan akan melewatinya |
+| **Dinding nomor 1** (plafon 50.000 baris) di Q.4 | ⚠️ **TETAP risiko laten — bukan batal.** Pada cakupan 1 kecamatan: **13.043 baris BKU = 26,1%** plafon, jauh di bawah. Tetapi plafon dihitung **per permintaan**, dan **jalur agregat kabupaten masih hidup di kode hari ini** (Q.7.3) — jadi ia baru benar-benar aman setelah kode itu dirapikan |
+| Q.3 kiri ("1 kecamatan") · Q.2 (sumber memori) · Q.1 (fakta terukur) | ✅ **tetap sah** — tidak bergantung pada asumsi kabupaten |
+| Q.6 (yang belum diukur) | ✅ tetap sah, **kecuali nomor 2 dan 3** yang jadi **bersyarat** — lihat penanda di Q.6 |
+
+**Perhatikan:** angka **Supabase per semester** tetap sah apa adanya — itu soal **data yang tersimpan**, bukan memori per permintaan. Jadi baris "1–5 kecamatan ≈ 68–85 MB/semester" tetap jadi patokan, dan baris kabupaten hanya relevan **kalau suatu hari seluruh kabupaten ikut** — dan itu memang ditunda.
+
+### Q.7.3 — Tapi kode **sekarang** masih melakukan yang agregat
+
+Ini temuan, bukan pendapat — semuanya terbaca di kode hari ini:
+
+| Lokasi | Isinya sekarang |
+|---|---|
+| `server.js:1273-1278` | `adminExportModesForRole` → **ADMIN_KABUPATEN = `['KECAMATAN','KABUPATEN']`** — mode **1 kabupaten tersedia** |
+| `server.js:1390-1395` | mode `KABUPATEN` mengambil `catalog.schools` = **seluruh sekolah kabupaten** |
+| `server.js:1152-1156` | `regionScopeFor(ADMIN_KABUPATEN)` = `{ kabupatenId }` → **tampilan tab akun kabupaten memuat seluruh kabupaten** |
+| `public/app.js:2993-2994` | pemilih **kecamatan dan kabupaten** dua-duanya sudah ada di modal unduhan |
+
+**Artinya: rancangan yang benar ≠ keadaan kode sekarang.** Selama akun kabupaten belum dipakai, tidak ada dampak apa pun. Begitu dipakai untuk melihat atau mengunduh, **jalur berat itulah yang jalan** — dan pemilik sendiri menyebut jalur itu **kesalahan dirinya**.
+
+### Q.7.4 — Kalau nanti dirapikan, apa yang akan tersentuh (dan kenapa belum gua kerjakan)
+
+Menghapus mode 1 kabupaten dan mengganti cakupan tampilan kabupaten menyentuh:
+
+- **jalur unduhan yang kau pagari keputusan 70** — `sendAdminExport` (`server.js:3492`), rute `/api/admin/export-excel` (`server.js:3568`)
+- **dua region zona beku** — `server.js:2977-3069` (blok export routes admin + `/api/export-full`) **dan** `server.js:3563-3593` (**TERKUNCI** — rute `/api/admin/export-*` + `/api/export-full`)
+
+Karena itu **belum boleh dikerjakan tanpa izinmu** — dan kau sendiri bilang fiturnya **ditunda** sampai akun sekolah & kecamatan beres.
+
+### Q.7.5 — Kesimpulan ukuran server (menggantikan Q.5)
+
+| | |
+|---|---|
+| **RAM** | **2 GB** |
+| **vCPU** | 2 |
+| **Diska** | 20 GB |
+| Untuk peran mana | **semua peran, sama** — karena cakupan per permintaan selalu **1 kecamatan** |
+| Kalau jumlah kecamatan yang ikut uji bertambah | RAM **tidak** perlu ditambah — yang bertambah cuma data tersimpan di Supabase, bukan memori per permintaan |
+| Yang menaikkan **puncak** RAM | **jumlah permintaan bersamaan** (banyak sekolah mengunggah/mengunduh pada saat yang sama) — bukan jumlah kecamatan |
+| Yang menaikkan **memori yang menetap** | **jumlah sekolah/kecamatan yang disentuh dalam masa TTL** — `payloadStore` menyimpan entri per sekolah **24 jam** (`server.js:105-107`), `regionalCache` menyimpan per cakupan **5 menit** (`lib/regional-cache.js:26-28`, dipakai `server.js:1779`, `:2736`). Jadi membuka banyak kecamatan **tetap** menambah memori — hanya saja tidak sebesar satu permintaan agregat |
+| Berlaku sejak kapan | **sejak awal** — tabel di **Q.5 digantikan seluruhnya** oleh baris ini, termasuk saran 1 GB untuk keadaan sekarang, supaya ukuran tidak perlu dinaikkan lagi nanti |
