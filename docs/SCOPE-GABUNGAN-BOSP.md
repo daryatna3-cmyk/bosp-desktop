@@ -4576,3 +4576,45 @@ Karena itu yang cocok bukan platform yang dirancang untuk **menyalin instance ba
 - Puncak pemakaian RAM sebenarnya (baru patokan dari batas unggah).
 - Lama cold start Node di platform mana pun.
 - Tarif VM mana pun — **belum kuverifikasi** di riset ini, jadi usulan VM di M.6.3 belum punya angka biaya.
+
+## M.7 — KOREKSI 2026-09-16: **M.1 SALAH — aplikasi ini BUTUH diska permanen**
+
+Pemilik menyatakan PDF tidak disimpan, hanya data nilai mapping di Supabase. **Keterangan itu benar.** Yang salah adalah **inferensi gua** — "PDF tidak disimpan" **tidak berarti** "tidak ada yang ditulis ke diska". Setelah jalur penulisan berkas diperiksa:
+
+| Berkas yang ditulis | Isi | Bukti |
+|---|---|---|
+| `template/current.xlsx` | **berkas kerja admin** — DAFTAR SEKOLAH & KODE REKENING. Dibuat dari template bila belum ada, lalu **ditulis berulang** | dibuat `server.js:286-288` · dibaca `:291-294` · ditulis `:693` (migrasi sandi), `:932` (pendaftaran sekolah), `:1125` (setujui reset email), `:1952` (pendaftaran Google) |
+| `<VERSIONS_DIR>/<templateId>.xlsx` | **versi template yang diunggah admin** — "versi baru selalu berkas baru" | `lib/template-registry.js:204` |
+| `<REGISTRY_PATH>` | daftar versi template (JSON) | `lib/template-registry.js:77-81` |
+| `template/backups/…` | cadangan sebelum migrasi | `scripts/migrate-passwords.js:43-45` |
+| `outPath` xlsx | penulisan workbook | `lib/xlsx-ops.js:486`, `:791`, `:898` |
+
+**Yang tetap benar dari M.1:** berkas **sementara** memang ke `os.tmpdir()` (`server.js:2632`, `:2651`, `:3501`, `:3580`) dan unggahan memang di memori (`multer.memoryStorage()`). Itu menjelaskan bagian sementaranya — **tidak menghapus** kebutuhan diska.
+
+**Akibat koreksi ini:**
+- **Syarat "satu diska permanen" di keputusan 42 PULIH.** Diskanya bukan untuk PDF, melainkan untuk **berkas kerja `current.xlsx`** dan **versi template admin**.
+- **`docs/CHECKLIST-RILIS.md:34` adalah yang benar**: *"Berkas template 8,84 MB harus ada di diska … Butuh diska permanen"*.
+- **Rekomendasi di M.2 dan M.6.3 menjadi TIDAK SAH.** Cloud Run **tanpa volume** akan kehilangan berkas kerja admin setiap kali instance dibuat ulang — jadi **tidak boleh dipakai**.
+- Platform yang diskanya **hilang saat aplikasi dijalankan ulang** tetap gugur, seperti sudah ditulis di `CHECKLIST-RILIS`.
+
+**Perbandingan hosting yang sudah ada — jangan diulang.** `docs/CHECKLIST-RILIS.md` bagian 8–9 (dibuka **12 September 2026**, bersumber halaman harga resmi) sudah memuat perbandingan lengkap: Fly.io `shared-cpu-2x` 4 GB **US$21,40/bulan** + diska US$0,15/GB · Northflank US$48 · Railway ≈US$80 · Render US$85 + diska US$0,25/GB · Zeabur US$19 · Koyeb dan DigitalOcean App Platform **sudah digugurkan** · tolok ukur sewa sendiri OVHcloud **US$4,54/bulan**. **Itu rujukan yang sah.** Tabel di M.2 memakai ukuran paket yang berbeda (mis. Render $7 untuk 512 MB) sehingga **tidak sebanding** — jangan dipakai.
+
+**Celah yang mungkin menutup kebutuhan diska:** ada jalur **DB-first** (`scripts/test-db-first-loader.js`, `test-db-first-contract.js`) yang mungkin sudah memindahkan DAFTAR SEKOLAH & KODE REKENING ke Supabase. Kalau benar, ketergantungan pada `current.xlsx` bisa dicabut — dan **baru setelah itu** diska permanen mungkin tidak lagi wajib. **Belum kuverifikasi.**
+
+## M.8 — Jejak pengukuran yang SUDAH ADA (jangan diukur ulang)
+
+| Yang diukur | Angka | Sumber |
+|---|---|---|
+| Waktu pindah tab (hangat) | BHP 254 ms · BKU 598 ms · PAJAK 846 ms · RO 896 ms · BA REKON 441 ms · LAM 617 ms · SPTJM 347 ms · REKAP/UNDUH <710 ms | `docs/tests/evidence/pager-semua-tab-2026-09-10/FINDINGS.md:165` |
+| Kunjungan paling dingin (server baru restart) | `sheet/PAJAK` **6.410 ms** | sama, baris 165 |
+| Durasi API (audit responsif) | 10.682,5 / 7.264,0 / 9.568,1 ms | `docs/AUDIT-RESPONSIF-2026-09-13.md:536` |
+| Parse template vs salin | parse **36–188 ms** vs salin **0,2–37 ms** | `docs/SCOPE-GABUNGAN-BOSP.md:77` (Tahap C.1 dibatalkan karena ini) |
+| Penanda "Memuat" saat pindah tab | muncul 29 ms, hilang 143 ms (≈115 ms) | `docs/VALIDASI-SCOPE-LAMA.md:169` |
+| Cache konteks sekolah | 4.449 ms → 0 ms | `docs/SCOPE-GABUNGAN-BOSP.md:52` |
+
+**Yang MASIH belum ada jejaknya — ini yang benar-benar perlu diukur:**
+- **Puncak RAM** — tidak ada satu pun pengukuran memori di dokumen maupun skrip (pencarian `memoryUsage`/`heapUsed`/`rss` → nihil).
+- **Lama ekspor penuh** — `scripts/e2e-test.js:107-111` mengunduh `/api/export-full` lalu menulis hasilnya, tetapi **tidak pernah mencatat waktunya**.
+- **Lama cold start** container — tidak bisa diukur dari laptop.
+
+**Untuk anggaran waktu permintaan:** angka terberat yang pernah tercatat ≈ **10,7 detik**, jauh di bawah batas bawaan platform (300 detik). Jadi untuk sumbu ini tidak ada masalah — **tetapi** angka-angka itu dari **laptop lokal**, bukan dari server hosting.
