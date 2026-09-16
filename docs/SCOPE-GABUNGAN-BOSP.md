@@ -4527,3 +4527,52 @@ Akibatnya, berurutan dari ringan ke berat:
 **Rekomendasi gua: (i) untuk rilis pertama**, dan **(ii) dicatat sebagai pekerjaan lanjutan** bila pemakaian makin ramai. Alasannya: keputusan 42 sudah mengunci satu instance, aplikasi dipakai 2× setahun (keputusan 53), dan (i) **tidak menuntut perubahan kode sama sekali** — sedangkan (ii) berarti membuka zona beku.
 
 ⚠️ **Yang belum kuukur:** lama cold start Node.js di Cloud Run (belum diuji sama sekali) dan apakah batas memori instance cukup menampung buffer PDF di `pdfReviewStore`. Catatan: keep-alive **keputusan 50** menyasar **Supabase** — kalau benar begitu, ia **tidak** menahan instance aplikasi tetap hangat, sehingga `min instance 0` akan benar-benar dingin.
+
+## M.6 — Kebutuhan aplikasi pada layanan server, dan bentuk server yang cocok
+
+### M.6.1 — Apa yang aplikasi ini WAJIB dapat dari servernya
+
+Semua baris di bawah **terukur dari kode 2026-09-16**, kecuali yang ditandai belum.
+
+| # | Kebutuhan | Kenapa | Bukti |
+|---|---|---|---|
+| 1 | **Proses Node tunggal, umur panjang, maksimum SATU instance** | keadaan disimpan di memori proses | `server.js:93`, `:94`, `:106`, `:107` |
+| 2 | Menghormati variabel `PORT` | port diberikan oleh layanan | `server.js:352`, `:3666` |
+| 3 | **RAM untuk unggahan di memori** — batas berkas **60 MB** (template), **30 MB** (PDF sekolah & regional), **20 MB** (rekening koran) | semuanya `multer.memoryStorage()` | `server.js:2098`, `:2102`, `:2260`, `:2404` |
+| 4 | Direktori sementara yang bisa ditulis | semua berkas sementara ke `os.tmpdir()`; ekspor penuh **>5 MB** | `server.js:2632`, `:2651`, `:3501`, `:3580`; `scripts/e2e-test.js:111` |
+| 5 | **Domain tetap + HTTPS** | Google OAuth dan cookie aman | `BASE_URL` (`server.js:360`); `COOKIE_SECURE` otomatis aktif bila `BASE_URL` mulai `https://` (`:98-99`) |
+| 6 | Berkas template ikut **di dalam image** — termasuk `template/template RKAS.xlsx` yang **tidak bisa dialihkan lewat env** | dibaca dari `__dirname` | `server.js:2652`; tiga template lain bisa lewat `BOSP_CURRENT_XLSX`, `BOSP_ADMIN_XLSX`, `BOSP_ADMIN_SCHOOL_XLSX` (`:85-87`) |
+| 7 | Kredensial lewat variabel lingkungan | — | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (`:358-359`), `BASE_URL` (`:360`), `PORT` (`:352`), `COOKIE_SECURE` (`:98`), `BOSP_ENFORCE_LIFETIME_QUOTA` (`:975`), `BOSP_TEST_MODE` (`:407`, `:1237`, `:2363`), `BOSP_CURRENT_XLSX`/`BOSP_ADMIN_XLSX`/`BOSP_ADMIN_SCHOOL_XLSX` (`:85-87`), plus kredensial Supabase (nama variabelnya di `lib/supabase.js` — belum kuperiksa) |
+| 8 | Egress HTTPS ke Supabase | aplikasi memanggil Supabase REST | — |
+| 9 | Batas waktu permintaan yang cukup untuk parse PDF + ekspor | pekerjaan berat per permintaan | ⚠️ **belum kuukur** |
+| 10 | Log untuk penelusuran | — | — |
+| 11 | Keep-alive **terpisah** untuk Supabase (keputusan 50) | di luar server aplikasi | — |
+
+**Tambahan yang perlu kau putuskan sendiri:** versi Node **belum dipatok** — `package.json` tidak memuat `engines`, jadi versinya ditentukan di image. Dependensinya berat (exceljs, pdfjs-dist, pdfmake), jadi versi Node dan ukuran image akan menentukan lama cold start.
+
+### M.6.2 — Bentuk server yang cocok
+
+**Kalimat kuncinya: aplikasi ini BUKAN aplikasi tanpa keadaan.** Ia satu proses Node yang berumur panjang dan menyimpan keadaan di memorinya.
+
+Karena itu yang cocok bukan platform yang dirancang untuk **menyalin instance banyak-banyak lalu mematikan yang menganggur**, melainkan layanan yang **secara bawaan** memberi satu proses yang selalu hidup.
+
+| Bentuk | Cocok? | Kenapa |
+|---|---|---|
+| Platform tanpa server (salin banyak, matikan saat menganggur) | **Tidak — kecuali dikunci `max 1` + `min 1`** | kalau tidak dikunci, keadaan terpecah. Dan tiap rilis bertahap berpotensi membuat dua revisi hidup bersamaan → pengguna terlempar acak. ⚠️ Ini penalaran cara kerja platform, **bukan hasil ukurku** |
+| **Satu VM kecil yang selalu hidup** | **Paling cocok** | satu proses memang bawaannya; restart bersih dan bisa diprediksi; template gampang dititipkan; biaya tetap |
+| **Satu mesin di PaaS** (mis. Fly.io dengan tepat 1 machine) | **Cocok** | terkelola, tapi tetap satu mesin — tidak ada penyalinan instance |
+| Cloud Run `min 1` + `max 1` | **Bisa, dengan syarat** | hemat & terkelola, tapi harus ingat mengunci keduanya dan menerima risiko tumpang-tindih saat rilis |
+
+### M.6.3 — Rekomendasi akhir
+
+1. **Paling sedikit risiko: satu VM kecil yang selalu hidup** + Docker + Caddy untuk HTTPS otomatis. Patokan RAM: batas unggah **60 MB di memori** menuntut RAM berlebih — **aku sarankan minimal 2 GB**. Ini usulan, **bukan hasil ukur**.
+2. **Kalau tidak mau mengurus OS: satu mesin di PaaS** (Fly.io tepat 1 machine).
+3. **Cloud Run `min 1` + `max 1`** boleh dipakai untuk mulai — **≈ US$9,9/bulan** (hitungan dari tarif resmi, M.2) — dengan mata terbuka pada risiko rilis di atas.
+4. **`min 0` / scale-to-zero: jangan**, sesuai M.5.
+
+### M.6.4 — Yang belum kuukur (jangan dianggap selesai)
+
+- Lama respons untuk parse PDF dan ekspor penuh — **belum pernah kuukur**; ini yang menentukan apakah batas waktu permintaan layanan cukup.
+- Puncak pemakaian RAM sebenarnya (baru patokan dari batas unggah).
+- Lama cold start Node di platform mana pun.
+- Tarif VM mana pun — **belum kuverifikasi** di riset ini, jadi usulan VM di M.6.3 belum punya angka biaya.
