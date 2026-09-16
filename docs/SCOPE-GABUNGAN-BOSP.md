@@ -4605,7 +4605,7 @@ Pemilik menyatakan PDF tidak disimpan, hanya data nilai mapping di Supabase. **K
 - **Rekomendasi di M.2 dan M.6.3 menjadi TIDAK SAH.** Cloud Run **tanpa volume** akan kehilangan berkas kerja admin setiap kali instance dibuat ulang — jadi **tidak boleh dipakai**.
 - Platform yang diskanya **hilang saat aplikasi dijalankan ulang** tetap gugur, seperti sudah ditulis di `CHECKLIST-RILIS`.
 
-**Perbandingan hosting yang sudah ada — jangan diulang.** `docs/CHECKLIST-RILIS.md` bagian 8–9 (dibuka **12 September 2026**, bersumber halaman harga resmi) sudah memuat perbandingan lengkap: Fly.io `shared-cpu-2x` 4 GB **US$21,40/bulan** + diska US$0,15/GB · Northflank US$48 · Railway ≈US$80 · Render US$85 + diska US$0,25/GB · Zeabur US$19 · Koyeb dan DigitalOcean App Platform **sudah digugurkan** · tolok ukur sewa sendiri OVHcloud **US$4,54/bulan**. **Itu rujukan yang sah.** Tabel di M.2 memakai ukuran paket yang berbeda (mis. Render $7 untuk 512 MB) sehingga **tidak sebanding** — jangan dipakai.
+**Perbandingan hosting yang sudah ada — jangan diulang.** `docs/CHECKLIST-RILIS.md` bagian 8–9 (dibuka **12 September 2026**, bersumber halaman harga resmi) sudah memuat perbandingan lengkap: Fly.io `shared-cpu-2x` 4 GB **US$21,40/bulan** + diska US$0,15/GB · Northflank US$48 · Railway ≈US$80 · Render US$85 + diska US$0,25/GB · Zeabur US$19 · Koyeb dan DigitalOcean App Platform **sudah digugurkan** · tolok ukur sewa sendiri OVHcloud **US$4,54/bulan**. **Itu rujukan yang sah.** Tabel di M.2 memakai ukuran paket yang berbeda (mis. Render $7 untuk 512 MB) sehingga **tidak sebanding** — jangan dipakai. ⚠️ **KOREKSI 2026-09-16 (Bagian R.0):** angka Fly.io di rujukan itu — termasuk **US$21,40** — adalah **harga region AS (`iad`)**, **bukan Singapura**. Region **Singapura (`sin`)** = **US$27,16** untuk 4 GB dan **US$14,46** untuk 2 GB.
 
 **Celah yang mungkin menutup kebutuhan diska:** ada jalur **DB-first** (`scripts/test-db-first-loader.js`, `test-db-first-contract.js`) yang mungkin sudah memindahkan DAFTAR SEKOLAH & KODE REKENING ke Supabase. Kalau benar, ketergantungan pada `current.xlsx` bisa dicabut — dan **baru setelah itu** diska permanen mungkin tidak lagi wajib. **Belum kuverifikasi.**
 
@@ -4664,12 +4664,14 @@ Dari laju dokumen `HITUNGAN-UKURAN-DATA-SUPABASE.md:78` (**0,4 MB/sekolah/semest
 
 `HITUNGAN-UKURAN-DATA-SUPABASE.md:128` sudah menuliskannya: **yang membuat Free tidak dipakai bukan ruang, melainkan tidak adanya cadangan otomatis** (keputusan Bagian A nomor 41). Jadi pemicu naik Pro yang jujur adalah **cadangan**, bukan takaran MB. Ini justru mendukung strategi bertahap: **uji di 1–3 kecamatan bisa berjalan lama di Free**.
 
-## N.5 — Soal "5 bulan menganggur" (pemilik menolak langganan bulanan)
+## N.5 — Soal bulan menganggur (pemilik menolak langganan bulanan)
+
+> ⚠️ **KOREKSI 2026-09-16 (keputusan 82):** judul & isi bagian ini semula berbunyi **"5 bulan menganggur"**. Yang benar: **2 bulan jalan + 10 bulan mati per tahun** (yang jalan hanya bulan akhir semester). Angka biaya yang memakai 5/7 bulan **sudah diperbaiki di Bagian S.3**.
 
 | Bentuk penagihan | Cocok dengan pola 2× setahun? |
 |---|---|
 | **Ditagih per detik selama berjalan** + diska tetap tersimpan saat mesin dimatikan | **Cocok** — mesin dinyalakan saat semester, dimatikan di bulan menganggur; yang tetap ditagih hanya diskanya |
-| **Langganan bulanan tetap** (mis. Supabase Pro US$25/bulan) | **Tidak cocok** — 5 bulan terbayar tanpa dipakai |
+| **Langganan bulanan tetap** (mis. Supabase Pro US$25/bulan) | **Tidak cocok** — 10 bulan terbayar tanpa dipakai (keputusan 82) |
 
 ⚠️ **Belum kuverifikasi, dan dua hal ini menentukan apakah rencana bertahapnya benar-benar hemat:**
 1. Apakah diska pada platform seperti itu **benar-benar tetap ada dan tetap ditagih** saat mesin dimatikan.
@@ -4861,7 +4863,7 @@ Sheet `PAJAK` pada `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx` berh
 | Skala | RAM | vCPU | Harga terverifikasi |
 |---|---|---|---|
 | **1 kecamatan** (keadaan sekarang) | 1 GB | 1 | — *(harga 1 GB belum pernah dicari)* |
-| **1–5 kecamatan** (rencana uji pemilik) | **2 GB** | 2 | ⚠️ **belum ada harga 2 GB yang terverifikasi.** Yang sudah terverifikasi hanya kelas 4 GB: **US$4,54/bulan** sewa sendiri (OVHcloud, komitmen 12 bulan) dan **US$21,40/bulan** platform terkelola (Fly.io `shared-cpu-2x` 4 GB) + diska US$0,15/GB — `CHECKLIST-RILIS.md` §9.1–9.3, riset 12 September 2026 |
+| **1–5 kecamatan** (rencana uji pemilik) | **2 GB** | 2 | ⚠️ **belum ada harga 2 GB yang terverifikasi.** Yang sudah terverifikasi hanya kelas 4 GB: **US$4,54/bulan** sewa sendiri (OVHcloud, komitmen 12 bulan) dan **US$21,40/bulan** platform terkelola (Fly.io `shared-cpu-2x` 4 GB) + diska US$0,15/GB — `CHECKLIST-RILIS.md` §9.1–9.3, riset 12 September 2026. ⚠️ **KOREKSI 2026-09-16: harga 2 GB SUDAH terverifikasi → Bagian R** (Fly.io Singapura `shared-cpu-2x` 2 GB = **US$14,46/bulan**; diska 20 GB = **US$3,00/bulan**). Dan **US$21,40 itu harga region AS** — Singapura `sin` = **US$27,16** (Bagian **R.0**) |
 | **1 kabupaten** | **4 GB** min · 8 GB kalau ekspor kabupaten dipakai | 2 | idem |
 
 **Catatan supaya tidak salah baca:** kolom **1 kabupaten** itu **bahan pembanding, bukan rencana pembelian** (keputusan 73: tidak mau langganan bulanan; keputusan 75: yang benar-benar diuji hanya 1 kecamatan). Ukuran yang berlaku **2 GB RAM / 2 vCPU / diska 20 GB** — dan itu berlaku **untuk semua peran sejak awal**, lihat **Q.7.5**.
@@ -5016,3 +5018,78 @@ Halaman harga Fly.io memuat **matriks per region**, dan region yang tampil sebag
 4. Harga `nf-compute-100-2` Northflank; harga volume Koyeb per GB.
 5. Harga & spek VPS Indonesia dari halaman resminya (IDCloudHost, Linode Jakarta) — halamannya dirender di browser.
 6. **Kurs USD→IDR belum kucek** — jadi rupiahnya belum kuberani tulis.
+
+---
+
+# Bagian S — Daftar layanan yang harus dilanggan + spek pasti (2026-09-16)
+
+Kau tanya: *"project ini harus langganan penyedia layanan apa saja? contoh: supabase, server dan diska itu 2 dua layanan apa 3 layanan"* — dan minta spek pastinya supaya bisa kau cari penyedia sendiri.
+
+## S.1 — Jawabannya: **2 layanan wajib**, bukan 3
+
+| | Layanan | Untuk apa | Wajib? |
+|---|---|---|---|
+| **1** | **Supabase** | **Basis data** (Postgres) tempat semua nilai mapping, master wilayah, akun, dan log tersimpan. Sekaligus gerbang login Google. | **WAJIB** |
+| **2** | **Server aplikasi + diska** | Menjalankan proses Node.js-nya, **dan** menyimpan `current.xlsx` (buku identitas + akun) di diska. | **WAJIB** |
+| 3 | **Nama domain** | Alamat tetap yang bisa diingat sekolah. | **TIDAK wajib** — alamat bawaan penyedia (mis. `xxx.fly.dev`) sudah jalan dan sudah HTTPS. Baru perlu kalau kau mau alamat sendiri |
+
+**Soal "server dan diska itu 2 layanan?"** — **beda vendor, tidak.** Diskanya **bagian dari layanan server**; hanya saja di platform bayar-per-detik ia **ditulis sebagai pos terpisah di tagihan** (di VPS ia sudah termasuk dalam harga paket). Jadi yang kau cari: **satu penyedia server yang menyediakan diska permanen**, bukan dua vendor.
+
+**Yang TIDAK perlu dilanggan** (ini penting, supaya kau tidak membayar yang tidak dipakai):
+
+- **Layanan surel/SMTP: tidak ada.** Aplikasi ini **tidak mengirim surel sama sekali** — tidak ada `nodemailer`/`sendgrid` di dependensinya (`package.json`), dan `CHECKLIST-RILIS.md:122` mencatatnya tegas.
+- **Penyimpanan berkas/objek (S3 dsb): tidak ada.** PDF **tidak disimpan** (keputusan 14).
+- **Cache/queue terpisah: tidak ada.** Semua singgahan di dalam proses.
+- **CDN: tidak perlu.**
+
+## S.2 — Spek pasti yang harus kau cari (bawa daftar ini ke penyedia mana pun)
+
+| Pos | Patokan pasti | Kenapa |
+|---|---|---|
+| **RAM** | **2 GB** | Keputusan 77 |
+| **vCPU** | **2** | Keputusan 77 |
+| **Diska permanen** | **≥ 20 GB**, **harus tetap ada saat server dimatikan** | `current.xlsx` (buku identitas + akun) **tidak tercadangkan Supabase** — kalau diskanya hilang, daftar akun ikut hilang (Bagian P) |
+| **Jenis proses** | **Proses yang hidup terus.** **BUKAN** berbasis permintaan/fungsi (bukan serverless) | Sesi login disimpan **di memori** — kalau proses mati tiap menganggur, semua pengguna terlempar keluar |
+| **Jumlah instance** | **Harus bisa dikunci TEPAT SATU** | Dua instance = dua versi buku identitas + pengguna terlempar acak (keputusan 42, Bagian M.5) |
+| **Runtime** | Bisa menjalankan **Node.js modern**. Versi **tidak dipatok** di `package.json` (tidak ada `engines`) — kalau penyedia minta angka, tanyakan dulu, jangan tebak | `start` = `node server.js`; dependensi: express 4, exceljs 4.4, jszip, multer, passport-google-oauth20, pdfjs-dist 4, pdfmake |
+| **Port & alamat** | Satu port HTTP, **alamat publik tetap (HTTPS)** | Aplikasi pakai `PORT`, `BASE_URL`, `COOKIE_SECURE` |
+| **HTTPS/TLS** | **Gratis** dari penyedia (atau Let's Encrypt) | Tidak perlu sertifikat berbayar |
+| **Wilayah** | **Jakarta** atau **Singapura** | Penggunanya sekolah di Subang |
+| **Keluar ke internet** | Bisa HTTPS keluar ke Supabase | Wajib, tiap permintaan baca/tulis basis data |
+| **Transfer bulanan** | Berkas terbesarnya: **PDF sekolah sampai 30 MB**, **template 9,66 MB** — jadi kebutuhannya rendah. **Angka pastinya belum kuukur**; minta kuota bulanan yang wajar (puluhan GB) | Ukuran berkas dari pencatatan proyek |
+| **Cadangan diska** | Opsional. Di Fly.io: snapshot **US$0,08/GB/bulan**, **10 GB pertama gratis** | Tanpa ini, `current.xlsx` tanpa cadangan otomatis |
+
+**Tiga kredensial yang harus ada saat pasang** (dari `SUPABASE-FREE-DAN-KEEPALIVE.md:183`): `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` — plus `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (gratis, dari Google Cloud Console), dan `BASE_URL` (alamat publik yang kau sewa). Tidak ada `DATABASE_URL` — akses basis data lewat REST.
+
+## S.3 — Hitungan biaya yang BENAR: **2 bulan jalan + 10 bulan mati**
+
+⚠️ **Koreksi gua sendiri.** Di pesan sebelumnya gua menulis *"7 bulan jalan + 5 bulan mati"*. Itu **salah** — gua memakai `SCOPE` Bagian N.5 yang masih berbunyi *"5 bulan menganggur"*. Katamu benar: **yang jalan hanya bulan akhir semester, jadi 2 bulan jalan + 10 bulan mati per tahun** (dicatat sebagai **keputusan 82**).
+
+| | Fly.io Singapura (angka terverifikasi Bagian R) |
+|---|---|
+| Saat jalan (2 bulan) | 2 × US$17,46 = **US$34,92** |
+| Saat mati (10 bulan) | 10 × US$3,00 = **US$30,00** |
+| Snapshot kalau dibiarkan hidup (12 bulan) | ≈ 12 × US$0,80 = **≈ US$9,60** |
+| **Total setahun** | **≈ US$64,92** tanpa snapshot · **≈ US$74,52** dengan snapshot |
+
+Bandingkan dengan **langganan bulanan tetap** (VPS): dihitung **12 bulan penuh walau cuma dipakai 2 bulan** — contoh terverifikasi: **Biznet Gio Rp109.000 × 12 = Rp1.308.000**. Itulah bedanya yang membuat pola "bayar saat jalan" cocok untukmu.
+
+## S.4 — Penyedia Indonesia: **risetnya BELUM selesai**
+
+Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **tidak akan gua sajikan setengah-setengah**. Status yang ada:
+
+| Penyedia | Spek | Harga | Status |
+|---|---|---|---|
+| **Biznet Gio** — VPS NEO Lite SS 2.2 | 2 core / 2 GB / 60 GB SSD | **Rp109.000/bulan** | ✅ **harga terkonfirmasi** dari halaman resmi (region Jakarta belum terbukti) |
+| **IDCloudHost** — Cloud VPS eXtreme | **2 core / 2 GB / 20 GB (cocok persis)** | Rp87.000/bulan (juga tertulis Rp120/jam) | ⚠️ **belum bisa kupastikan ulang** — halamannya dirender di browser. Halaman itu juga sempat menulis *"harga yang tampil adalah simulasi"* |
+| Penyedia Indonesia lain | — | — | ❌ **belum diperiksa:** Rumahweb, Dewaweb, Qwords, Jagoan Hosting/Cloud, Niagahoster, Hostinger ID, DomaiNesia, CloudKilat |
+
+**Dua hal yang harus kau tanyakan ke penyedia Indonesia mana pun** (ini yang menentukan untung-ruginya pola 10 bulan mati):
+1. **Ada tagihan per jam?** Kalau ada, 2 bulan jalan = 1.440 jam — jauh lebih murah daripada 12 bulan langganan.
+2. **Saat servernya dimatikan, apakah tetap ditagih? Dan apakah diskanya tetap tersimpan?** Kalau server mati tetap ditagih penuh, pola 10 bulan mati **tidak dapat untung** di sana.
+
+## S.5 — Yang belum kupastikan (jangan dianggap selesai)
+
+1. **Syarat "tepat satu instance" di Fly.io** — belum kutemukan kalimat resminya (Bagian R.4). Ini yang paling penting sebelum memakai.
+2. **Daftar penyedia Indonesia yang lengkap** — risetnya belum selesai (S.4).
+3. Harga 2 GB dari penyedia selain Fly.io (Render/Northflank/Railway/Zeabur) — tidak bisa dipastikan dari halaman resminya.
