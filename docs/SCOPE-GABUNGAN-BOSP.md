@@ -5092,6 +5092,24 @@ Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **t
 1. **Ada tagihan per jam?** Kalau ada, 2 bulan jalan = 1.440 jam — jauh lebih murah daripada 12 bulan langganan.
 2. **Saat servernya dimatikan, apakah tetap ditagih? Dan apakah diskanya tetap tersimpan?** Kalau server mati tetap ditagih penuh, pola 10 bulan mati **tidak dapat untung** di sana.
 
+### S.4b — HASIL risetnya (16 Sep 2026, halaman resmi)
+
+| Penyedia | Paket | Harga tercetak | Ada harga per jam? | Ditagih saat dimatikan? |
+|---|---|---|---|---|
+| **Biznet Gio NEO Lite** | `SS 2.2` · 2 core / 2 GB / 60 GB | **Rp109.000/bulan** | **Tidak tercetak** untuk NEO Lite. Halaman legal memang menyebut skema *Hourly* "sesuai jenis produk di portal" — **tapi harga/jamnya tidak dipublikasikan** | **Tidak disebutkan.** Sinyal terdekat: cara resmi menghentikan tagihan menurut pusat bantuan mereka adalah **delete** — *"layanan yang sudah di lakukan delete tidak bisa di kembalikan kembali dan tidak bisa di lakukan refund"*, dan datanya *"dihapus secara PERMANEN"* |
+| **IDCloudHost** | Cloud VPS eXtreme · 2 core / 2 GB / 20 GB | **Rp87.000/bulan** | **Ya — Rp120/jam** (tercetak) | **Tidak bisa dipastikan** — halaman S&K-nya dirender di browser |
+| **DewaVPS** | konfigurator 1 core / 1 GB | Rp85.000 | **Ada** — *"Billing dihitung per jam sesuai pemakaian"* | **Tidak disebutkan** |
+| **Qwords** · **Rumahweb** · **CloudKilat** | bermacam | Rp120.000 – Rp195.000/bulan | **Tidak ada** penyebutan | **Tidak disebutkan** |
+| *Pembanding — Nevacloud* | Pay as You Go | mulai **Rp72/jam** | Ada | **YA, eksplisit:** *"Tagihan layanan tetap berjalan meskipun dengan status Power Off (OFF) dan Suspended"* — alasannya *"tetap menggunakan sumber daya berupa storage dan IP"*. Berhenti total hanya dengan **Destroy** |
+
+**Kesimpulan yang harus kau pegang:**
+
+1. **Pola "10 bulan mati = Rp0" TIDAK TERBUKTI di penyedia mana pun.** Tidak ada satu pun yang menyatakan resmi bahwa mematikan server menghentikan tagihan.
+2. Yang **hitam-putih** justru **kebalikannya**: **Nevacloud** menulis sendiri bahwa instance yang di-**Power Off tetap ditagih** — dengan alasan yang masuk akal dan berlaku umum: **diska dan IP-nya tetap dipakai**. Itu pola yang wajar ditiru penyedia lain.
+3. Untuk **Biznet Gio**, cara resmi berhenti ditagih menurut mereka adalah **delete permanen** — dan itu **menghapus data**. Jadi "matikan 10 bulan" **bukan** fitur yang mereka janjikan.
+4. **Yang benar-benar ada per jam:** IDCloudHost (Rp120/jam) dan DewaVPS. Tapi keduanya **tidak menyatakan** apa yang terjadi saat mesin dimatikan — jadi belum bisa dipakai untuk menghitung penghematan.
+5. **Karena itu:** minta **jawaban tertulis** dari Biznet Gio (support@biznetgio.com atau live chat) dengan satu pertanyaan: *"Untuk NEO Lite `SS 2.2`, apakah tersedia flavor per jam, dan kalau instance saya power-off 10 bulan, apakah tagihan tetap berjalan serta apakah disk 60 GB tetap ada?"* — jawaban tertulis itu menutup kedua pertanyaan sekaligus, dan lebih kuat daripada halaman publik mana pun.
+
 ## S.5 — Yang belum kupastikan (jangan dianggap selesai)
 
 1. **Syarat "tepat satu instance" di Fly.io** — belum kutemukan kalimat resminya (Bagian R.4). Ini yang paling penting sebelum memakai.
