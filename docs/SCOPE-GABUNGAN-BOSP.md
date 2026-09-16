@@ -4716,3 +4716,45 @@ Bukan berkas sementara. Isinya `template/current.xlsx`, dan komentar di kodenya 
 **Tapi ini BUKAN pekerjaan kecil, dan gua tidak menyarankannya tanpa persetujuan.** Ia menyentuh `server.js` — yang memuat region **zona beku** — dan **minimal empat kontrak uji** yang mengunci perilaku berkas ini: `test-db-first-contract`, `test-school-hydration-contract`, `test-bku-fit-and-school-cache-contract`, `test-school-profile-contract`.
 
 **Yang belum gua verifikasi, dan ini menentukan apakah sarannya bisa jalan:** sudah ada jalur **DB-first** di kode — kode galat `DB_FIRST_UNAVAILABLE` (`server.js:1181`) dan `test-db-first-loader`/`test-db-first-contract` tercatat **PASS** (`docs/audit/AUDIT-GABUNGAN.md:103`). **Tapi** `viewFile()` (`server.js:290-294`) masih mengembalikan `current.xlsx` untuk DAFTAR SEKOLAH & KODE REKENING. Jadi **sejauh pembacaan ini, buku identitas masih dari berkas** — seberapa jauh jalur DB-first sudah menggantikannya **belum diperiksa**.
+
+---
+
+# Bagian P — Risiko terbesar usulan arsitektur (dijawab 2026-09-16)
+
+## P.1 — Risiko terbesarnya: **TERKUNCI TOTAL**
+
+Kolom **P (username)**, **Q (hash sandi)**, **R (role)** ada di `current.xlsx` (`server.js:356`; `scripts/test-isolation.js:117-119`). Kalau pemindahan ke Supabase salah atau tidak lengkap, **tidak ada seorang pun yang bisa masuk** — termasuk admin dan Super Admin — sementara **cadangan Supabase tidak mencakup berkas itu** (keputusan 41 hanya mencakup basis data).
+
+| # | Risiko | Kenapa nyata |
+|---|---|---|
+| 1 | **Terkunci total saat potong pindah** | akun login ada di berkas; tidak ada cadangan otomatis untuk berkas itu |
+| 2 | **Menyentuh jalur unduhan yang kau pagari** | `sendAdminExport` membaca workbook DAFTAR SEKOLAH — `scripts/test-admin-export-sheet-cache.js:6-10` mencatat nasib singgahan `getStrings()` = *"DAFTAR SEKOLAH / current.xlsx di dalam sendAdminExport"*. Jadi memindahkan lembar ini **wajib menyentuh jalur unduhan** → bertabrakan dengan pagar **keputusan 70** |
+| 3 | **Hilangnya kemampuan jalan tanpa Supabase** | sekarang daftar sekolah + akun dibaca dari berkas (`server.js:290-294`). Setelah dipindah, Supabase mati = **identitas tidak ada sama sekali**; jalur DB-first memang sudah gagal keras (`DB_FIRST_UNAVAILABLE`, 503, `server.js:1181`) |
+| 4 | **Zona beku + 4 kontrak uji** | menyentuh `server.js` (region zona beku) dan `test-db-first-contract`, `test-school-hydration-contract`, `test-bku-fit-and-school-cache-contract`, `test-school-profile-contract` |
+| 5 | **Singgahan identitas bisa jadi salah** | kunci singgahan sekarang memakai **mtime berkas** (`server.js:623`); bila diganti kueri basis data, invalidasi harus dirancang ulang — persis jenis kutu yang dulu melahirkan kontrak uji di nomor 4 |
+
+## P.2 — Cara menekan risiko nomor 1 (yang paling penting)
+
+**Jangan matikan berkasnya dulu.** Tulis ganda: setiap penulisan tetap **juga** ditulis ke `current.xlsx` selama **satu semester penuh**; berkas baru dilepas setelah satu semester bersih. Dengan begitu tidak ada satu titik pun di mana kegagalan berarti terkunci.
+
+Ditambah:
+
+1. **Salinan berkas identitas yang berversi + checksum, di luar container**, sebelum apa pun dimulai. Sekarang memang ada satu salinan manual `_private/backup-current.xlsx` — berguna, tapi ia satu berkas lokal, tanpa checksum, tanpa tanggal versi, dan `_private/` tidak masuk git.
+2. **Akun darurat lewat variabel lingkungan** yang tidak bergantung pada data yang dipindah.
+3. **Urutan bertahap:** `KODE REKENING` dulu (tidak menyentuh login) → kolom identitas → **kolom akun (P/Q/R) paling akhir**.
+4. **Selesaikan dulu soal pagar jalur unduhan** (risiko 2). Kalau tidak, perubahan ini **tidak boleh dikerjakan sama sekali**.
+
+## P.3 — Soal dokumen perbandingan "project lama"
+
+**Tidak ada dokumen perbandingannya.** Yang ada hanya **catatan pembatalan**, di tiga tempat:
+
+| Lokasi | Isi |
+|---|---|
+| Keputusan **37** (`docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md:59`) | *"Rencana menghidupkan project lama untuk SMPN **DIBATALKAN**"* |
+| `docs/SCOPE-GABUNGAN-BOSP.md:4441-4443` (Bagian L.4) | Alasan: dua codebase = dua kali perawatan untuk mesin yang sama; **project lama tidak punya folder test sama sekali** (18 skrip uji tersebar di akar) → **tidak ada jaring pengaman**, dan itu akar masalah *"restore mundur jauh ke belakang"* yang pernah terjadi di sana |
+| `docs/RANGKUMAN-SCOPE.md:174` | Ringkasannya + penegasan kebutuhan SMPN ditangani **di project ini**: peran sudah menerima `smp negeri`, dan master sudah memuat **76 SMP Negeri** |
+
+`BOSP-PROJECT-CANONICAL-PLAN.md:897` menaruhnya di daftar **"DITUTUP — jangan diungkit lagi"**.
+
+**Perbandingan berdampingan tidak pernah ditulis** — yang ditulis hanya putusannya. Dan berkas project lama **tidak ada di dalam `D:\tes`** (isi akar hanya memuat project ini). Kalau memang diinginkan, pemilik perlu menunjukkan di mana project laman
+
