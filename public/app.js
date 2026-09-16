@@ -1077,12 +1077,13 @@
     if (systemSettings) systemSettings.classList.toggle('hidden', !admin);
     // Keputusan pemilik 2026-09-12: tab RKAS TIDAK ditampilkan untuk ADMIN_KABUPATEN,
     // karena data RKAS sudah bisa dilihat dari markas — tabnya hanya membingungkan.
-    // Cakupan role: HANYA ADMIN_KABUPATEN. Role lain tetap melihat tab ini seperti
-    // sebelumnya: akun sekolah sendiri (USER / SEKOLAH), ADMIN_KECAMATAN, dan
-    // SUPER_ADMIN tidak terpengaruh. Hanya tampilan menu — data, perhitungan, hasil
-    // unduhan, dan hak akses tidak berubah.
+    // Keputusan 83 (2026-09-16) MEMPERLUAS ini: SUPER_ADMIN juga disembunyikan.
+    // Cakupan role: hanya tabnya yang disembunyikan. Akun sekolah sendiri (USER /
+    // SEKOLAH) dan ADMIN_KECAMATAN tidak terpengaruh, dan data, perhitungan, hasil
+    // unduhan, serta hak akses tidak berubah.
+    // Ditempel dari JS supaya public/index.html (zona beku) tidak perlu disentuh.
     const arkasTab = document.querySelector('.nav-item[data-module="arkas"]');
-    if (arkasTab) arkasTab.classList.toggle('hidden', user.role === 'ADMIN_KABUPATEN');
+    if (arkasTab) arkasTab.classList.toggle('hidden', user.role === 'ADMIN_KABUPATEN' || user.role === 'SUPER_ADMIN');
     if (admin) {
       installAdminBootState();
       state.regionalSelectedNpsn = null;
@@ -3027,6 +3028,17 @@
   $('#btn-excel').addEventListener('click', async () => {
     // Tombol ini tetap dipakai untuk RKAS; BKU/BHP diarahkan ke tab UNDUH.
     if (state.current === 'bku' || state.current === 'bhp') return;
+    // Keputusan pemilik 2026-09-17 (keputusan 83): UNDUHAN RKAS ADMIN KECAMATAN
+    // DIMATIKAN. Tab RKAS-nya tetap ada seperti sebelumnya — yang dimatikan hanya
+    // jalur unduhnya, dan hanya untuk role itu.
+    // SENGAJA tidak menghapus rute /api/export-arkas maupun baris pemanggilnya di
+    // bawah: dua berkas uji mengunci keberadaannya
+    // (scripts/test-rkas-export-payload-contract.js dan
+    // scripts/test-editor-readonly-and-rkas-naming-contract.js).
+    if (state.current === 'arkas' && state.currentUser?.role === 'ADMIN_KECAMATAN') {
+      toast('Unduhan RKAS dimatikan untuk akun Admin Kecamatan.', true);
+      return;
+    }
     const btn = $('#btn-excel'); btn.disabled = true;
     try {
       // Nama berkas RKAS mengikuti sekolah yang mengunduh (permintaan pemilik 2026-09-12),

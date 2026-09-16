@@ -1271,9 +1271,15 @@ function schoolFullExportFilename(payload = {}) {
   }
 
 function adminExportModesForRole(role) {
+  // Keputusan pemilik 2026-09-17 (keputusan 79): mode unduh "1 KABUPATEN" DIHAPUS.
+  // Tombolnya dibangun di sisi browser dari daftar ini (public/app.js:3112), jadi
+  // menghapusnya di sini cukup untuk menghilangkan tombolnya — tanpa menyentuh
+  // berkas maupun region zona beku, dan TANPA mengubah hasil unduhan yang berlaku.
+  // Mode "1 KECAMATAN" tetap ada untuk Admin Kecamatan dan Admin Kabupaten.
+  // Cakupan kabupaten "1 kecamatan per waktu" (keputusan 76) tetap DITUNDA.
   if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];
-  if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];
-  if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];
+  if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN'];
+  if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN'];
   return [];
 }
 

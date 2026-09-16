@@ -10,6 +10,52 @@
 --
 -- Tidak menghapus dan tidak mereset data akun yang sudah ada. Semua akun lama tetap FREE
 -- dengan hitungan 0, dan kolom baru terisi bawaan yang aman.
+--
+-- ⚠️ DIPERBAIKI 2026-09-17 — percobaan jalan yang PERTAMA GAGAL, dan sebabnya di sini:
+--      ERROR: 42703: column "subscription_plan" does not exist
+--      LINE 39: where upper(coalesce(subscription_plan, 'FREE')) = 'PRO'
+--    Sebabnya: berkas ini semula MENGANDAIKAN supabase/lifetime-quota.sql sudah dijalankan,
+--    padahal BELUM. Akibatnya `subscription_plan`, `free_upload_used`, dan
+--    `free_download_used` tidak ada di tabel users — padahal bagian 2, 4, dan seluruh isi
+--    berkas ini memakainya. Bagian 0 di bawah menutup celah itu.
+--    Seluruh berkas ini sekarang bisa dijalankan SENDIRI, dan AMAN DIULANG.
+
+-- ---------------------------------------------------------------------------
+-- 0. KOLOM DASAR — diambil dari supabase/lifetime-quota.sql
+--    Ditulis ulang di sini supaya berkas ini TIDAK bergantung pada berkas lain.
+--    Semua memakai "if not exists" dan "drop constraint if exists", jadi aman
+--    dijalankan berkali-kali, dan TIDAK menghapus isi kolom yang sudah ada.
+-- ---------------------------------------------------------------------------
+
+alter table public.users
+  add column if not exists subscription_plan text not null default 'FREE';
+
+alter table public.users
+  add column if not exists free_upload_used integer not null default 0;
+
+alter table public.users
+  add column if not exists free_download_used integer not null default 0;
+
+alter table public.users
+  drop constraint if exists users_subscription_plan_check;
+
+alter table public.users
+  add constraint users_subscription_plan_check
+  check (upper(subscription_plan) in ('FREE', 'PRO'));
+
+alter table public.users
+  drop constraint if exists users_free_upload_used_check;
+
+alter table public.users
+  add constraint users_free_upload_used_check
+  check (free_upload_used >= 0 and free_upload_used <= 1);
+
+alter table public.users
+  drop constraint if exists users_free_download_used_check;
+
+alter table public.users
+  add constraint users_free_download_used_check
+  check (free_download_used >= 0 and free_download_used <= 1);
 
 -- ---------------------------------------------------------------------------
 -- 1. Jatah baru untuk Excel BKU/PAJAK/BHP (berdampingan, bukan menggantikan)

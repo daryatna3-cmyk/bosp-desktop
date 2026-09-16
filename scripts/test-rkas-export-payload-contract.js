@@ -146,7 +146,10 @@ assert.ok(
 for (const label of [
   'UNDUH card 1: /api/export-excel',
   'UNDUH card 2: /api/export-pdf',
-  'UNDUH card 3: /api/export-full',
+  // Label region ini pernah diperluas menjadi 'rute /api/admin/export-* + /api/export-full'
+  // ketika wilayah terkuncinya dilebarkan, tapi harapan tes ini tidak ikut diperbarui —
+  // sehingga tes gagal terus walau penjaganya memang sudah benar. Dibetulkan 2026-09-17.
+  'UNDUH card 3: rute /api/admin/export-* + /api/export-full',
   'UNDUH card 1 & 2: bindTopDownload',
   'UNDUH card 3: penangan tombol dl-full'
 ]) {
