@@ -4441,3 +4441,58 @@ Hasil penelusuran struktur internal (2026-09-14):
 - **Rencana menghidupkan project lama untuk sekolah SMPN — DIBATALKAN.** Fokus hanya di project ini.
 - Alasan: dua codebase berarti dua kali perawatan untuk mesin yang sama, sementara project lama **tidak punya folder test sama sekali** (18 skrip uji tersebar di akar), sehingga tidak ada jaring pengaman untuk mengetahui modul mana yang masih jalan — itu akar masalah "restore mundur jauh ke belakang" yang pernah terjadi di sana.
 - Kebutuhan SMPN ditangani **di project ini**: model peran sudah menerima `smp negeri` untuk **ADMIN_KABUPATEN** dan **SUPER_ADMIN** (yang disaring hanya di level kecamatan, SD saja), dan master sekolah sudah memuat **76 SMP Negeri**. Yang perlu disiapkan untuk SMPN hanya **template khusus + aturan sinkronnya** — bukan mesin baru.
+
+
+---
+
+# Bagian M — Pilihan Layanan Server (riset 2026-09-16)
+
+Riset ini dibuat karena **keputusan 62 menahan angka harga PRO** sampai pilihan layanan server ditetapkan, dan karena ada yang menyarankan **Google Cloud Run + Cloud Storage/Filestore volume mount**. Semua angka biaya di bawah disertai sumbernya; yang berasal dari artikel pihak ketiga **ditandai tegas** karena belum dikonfirmasi ke halaman resmi.
+
+## M.1 — Pertanyaan yang harus dijawab LEBIH DULU: apakah aplikasi butuh diska permanen?
+
+**Keputusan 42 menyebut "satu container + satu diska permanen". Kode menunjukkan syarat itu kemungkinan besar tidak perlu.**
+
+Hasil pemeriksaan `server.js`:
+
+| Yang diperiksa | Temuan | Bukti |
+|---|---|---|
+| Berkas sementara | Semuanya ke **`os.tmpdir()`**, lalu dibaca, lalu dihapus | `server.js:2632` + `:2634-2635` · `:2651` + `:2653-2654` · `:3501` + `:3544` · `:3580` + `:3582-3583` · `:3565` (`unlinkSync` di `finally`) |
+| Unggahan berkas | **Semua di memori** — tidak ada yang ditulis ke diska | `multer({ storage: multer.memoryStorage() })` di `server.js:2097`, `:2101`, `:2259`, `:2403` |
+| Berkas yang dibaca permanen | Hanya **template** yang ikut di dalam image | `path.join(__dirname, 'template', 'template RKAS.xlsx')` (`server.js:2652`) dan `CURRENT_XLSX` (`:3581`) |
+
+**Kesimpulan:** aplikasi **tidak menyimpan keadaan apa pun di diska**. Yang dibutuhkan hanya **(i) direktori sementara yang bisa ditulis**, dan **(ii) berkas template di dalam image**.
+
+**Artinya:** kalau kau setuju, syarat "satu diska permanen" di **keputusan 42 bisa dicabut** — dan itu membuka pilihan yang jauh lebih murah serta menghapus seluruh kerumitan volume mount.
+
+⚠️ **Yang belum kupastikan:** seberapa besar `/tmp` yang disediakan Cloud Run dan apakah cukup. Hasil ekspor penuh berukuran **>5 MB** (`scripts/e2e-test.js:111` memeriksa `fullBuf.length > 5000000`). Ini **belum kuverifikasi** ke dokumen resmi Cloud Run.
+
+## M.2 — Opsi yang dibandingkan
+
+Syarat yang kupakai untuk menyaring: **satu container**, bukan layanan berbasis fungsi, region dekat Indonesia, dan tidak butuh diska permanen (per M.1).
+
+| # | Opsi | Bentuk | Perkiraan biaya | Ketentuan & risiko |
+|---|---|---|---|---|
+| 1 | **Cloud Run — tanpa volume, min instance 0** | container, skala ke nol | **≈ US$0/bulan** — lalu lintas sangat rendah, masih di dalam free tier | **Ada cold start**: permintaan pertama setelah menganggur jadi lambat. Free tier request-based: 180.000 vCPU-detik, 360.000 GiB-detik, 2 juta permintaan per bulan |
+| 2 | **Cloud Run — min instance 1** | container, selalu hangat | **≈ US$9,9/bulan** (hitungan gua dari tarif resmi: 1 vCPU + 512 MiB, 730 jam × (1 × $0,0000025 + 0,5 × $0,0000025)) | Instance hangat **selalu ditagih** walau tanpa permintaan — tercatat resmi sebagai *idle min instance*. **Instance-based billing jauh lebih mahal: ≈ US$49,9/bulan** (730 jam × 1 vCPU × $0,000018 + RAM) |
+| 3 | **Cloud Run + Cloud Storage (GCS) volume mount** | container + ember GCS | penyimpanan kecil, murah | ⚠️ Menurut artikel pembanding (Medium): *eventually consistent*, **tanpa penguncian berkas, tulisan terakhir menang** — **belum kuverifikasi ke dokumen resmi**. Dan karena aplikasi **tidak butuh diska** (M.1), volume ini tidak ada gunanya |
+| 4 | **Cloud Run + Filestore (volume NFS)** — inilah usulan "Cloud Run + Cloud Storage/Filestore volume mount" | container + NFS | **≈ US$163,84/bulan** — 1 TiB × $0,16/GiB-bulan (tarif resmi Basic HDD: $0,000219178/GiB-jam × 730 jam) | **Filestore Basic HDD di bawah 1 TiB hanya tersedia untuk pengguna GKE** (catatan resmi), jadi lewat Cloud Run kau memesan **1 TiB penuh**. Ditagih **berdasarkan kapasitas yang dipesan**, bukan yang dipakai. **Plus VPC connector**, dan halaman harga Cloud Run menyatakan *Serverless VPC Access connector juga menagih komputasinya*. **Untuk aplikasi ini: tidak masuk akal** — kau membayar ~US$164/bulan untuk diska yang tidak dipakai |
+| 5 | **Fly.io (Machines + Fly Volume)** | container + volume lokal | volume **$0,15/GB-bulan**; komputasi ditagih per detik selama Machine berjalan ⚠️ *angka volume dari artikel pembanding pihak ketiga* | Bentuknya paling pas kalau kau memang mau satu container + satu volume. Region terdekat: Singapura |
+| 6 | **Render** | container + volume | **Starter $7/bulan per service** selalu hidup (shared CPU); volume $0,15/GB-bulan; Pro $25/bulan + komputasi ⚠️ *angka dari artikel pembanding pihak ketiga* | Perlu dicek: apakah Render mendukung region Singapura dan apakah $7 sudah termasuk yang kau butuh |
+| 7 | **Railway** | container + volume | Hobby **$5/bulan** termasuk $5 pemakaian; Pro $20/bulan per seat; volume $0,15/GB-bulan; satu pembanding menyebut **≈$30/bulan** untuk 1 vCPU + 1 GB selalu hidup ⚠️ *angka dari artikel pembanding pihak ketiga* | Model tagihan per menit CPU/memori — bisa melonjak kalau aplikasi selalu hidup |
+
+**Sumber resmi yang kupakai (dibaca 2026-09-16):** `cloud.google.com/run/pricing` (tarif + free tier Cloud Run) dan `cloud.google.com/filestore/pricing` (tarif + catatan kapasitas minimum Filestore). Untuk baris 5, 6, 7 angkanya berasal dari artikel pembanding pihak ketiga — **wajib dikonfirmasi di halaman resmi masing-masing sebelum dipakai menghitung harga PRO**.
+
+## M.3 — Rekomendasi gua
+
+1. **Kalau cold start bisa ditoleransi → Cloud Run tanpa volume, min instance 0.** Biayanya nyaris nol, dan itu cocok dengan postur biaya yang sudah kau pilih (keputusan 48: pakai Free sampai seluruh kecamatan masuk).
+2. **Kalau cold start tidak bisa ditoleransi → Cloud Run min instance 1, ≈ US$9,9/bulan.** Ini masih di bawah harga Supabase Pro, dan jauh lebih murah dari Filestore.
+3. **Jangan pakai "Cloud Run + Filestore".** ≈ US$163,84/bulan untuk diska yang menurut kode tidak kau butuhkan.
+4. **Kalau kau tetap mau diska permanen betulan** (mis. untuk berkas yang tidak masuk basis data), pilih **Fly.io** atau **Render** — berkisar $7/bulan sampai belasan dolar, bukan ratusan.
+
+## M.4 — Yang harus dipastikan sebelum keputusan 42 diubah
+
+- [ ] Ukuran `/tmp` di Cloud Run, dan apakah cukup untuk ekspor >5 MB.
+- [ ] Konfirmasi tarif Fly.io / Render / Railway dari halaman resmi (bukan artikel pihak ketiga).
+- [ ] Apakah aplikasi perlu selalu hidup. Catatan: keputusan 50 (keep-alive) menyangkut **Supabase**, bukan aplikasinya — jadi keduanya bisa diputuskan terpisah.
+- [ ] Kalau syarat "diska permanen" dicabut, **keputusan 42 perlu diperbarui** dan angka harga PRO (keputusan 62) baru bisa dihitung.

@@ -84,9 +84,9 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 | 62 | **PRO (c) — ANGKA HARGA DITAHAN.** Pemilik mau membahas **pilihan layanan server** lebih dulu, karena harga bergantung pada biaya hosting yang belum ditetapkan | 2026-09-16 | menahan **bagian harga saja**. Yang sudah beres: (b) tahunan per sekolah (55) · kuota unduh tanpa batas (55) · (d) VA/QRIS Midtrans (56). Yang masih kosong: (e) (f)
 <omitted chars="2412" />
 
----
+| 66 | **Ctrl+P DIPERSEMPIT: hanya BA REKON dan SPTJM.** **LAM BA REKON TIDAK** — pencetakannya hanya menghasilkan **1 halaman**, tidak semua baris terbawa (temuan pemilik 2026-09-16) | 2026-09-16 | melengkapi keputusan 65. ⚠️ **Sebab LAM hanya 1 halaman belum diketahui** — perlu diperiksa. Kemungkinan bersinggungan dengan **UI-12 "LAM/SPTJM terpotong"** (B.2 nomor 4), tetapi **belum dibuktikan** |
 
-# B. APA YANG MASIH HIDUP
+---
 
 ## B.1 🔧 Keputusan sudah ada, tinggal dikerjakan (15)
 
