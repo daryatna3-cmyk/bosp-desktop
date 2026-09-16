@@ -1,4 +1,4 @@
-# RANGKUMAN AUDIT — SEMUA DOKUMEN AUDIT BOSP
+﻿# RANGKUMAN AUDIT — SEMUA DOKUMEN AUDIT BOSP
 
 - **Dibuat:** 2026-09-14
 - **Fungsi:** satu halaman masuk ke seluruh dokumen audit project, supaya tidak perlu membuka folder satu per satu.
@@ -43,7 +43,7 @@
 
 ---
 
-## [docs/AUDIT-RESPONSIF-2026-09-13.md](AUDIT-RESPONSIF-2026-09-13.md)
+## [docs/arsip/AUDIT-RESPONSIF-2026-09-13.md](AUDIT-RESPONSIF-2026-09-13.md)
 
 - **Judul:** Audit Tata Letak Responsif — Temuan 2026-09-13
 - **Cakupan:** sweep viewport 375–1920 px untuk akun Sekolah dan Admin Kecamatan (18 lebar BKU, 7 lebar BHP), plus sweep sidebar & seluruh tab.
@@ -57,7 +57,7 @@
 
 ---
 
-## [docs/AUDIT-TRANSISI-TABEL-2026-09-14.md](AUDIT-TRANSISI-TABEL-2026-09-14.md)
+## [docs/arsip/AUDIT-TRANSISI-TABEL-2026-09-14.md](AUDIT-TRANSISI-TABEL-2026-09-14.md)
 
 - **Judul:** AUDIT TRANSISI TABEL — 2026-09-14
 - **Cakupan:** viewport diturunkan lalu dinaikkan kembali; fokus perubahan lebar kolom, perubahan jumlah kolom, dan pemulihan layout.
@@ -93,13 +93,13 @@
 
 # B. AUDIT TERTUTUP — SUDAH DIVERIFIKASI BERES
 
-## [docs/AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md](AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md)
+## [docs/arsip/AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md](AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md)
 
 - **Isi inti:** urutan blok sekolah pada hasil unduhan Admin Kecamatan dibuat alfabetis; dataset terbaru tetap dipilih per sekolah.
 - **Penutupan:** commit `f30a2c1` — `server.js`, `template/Template Kertas Kerja BOSP Admin Lengkap.xlsx`, dan guard `scripts/test-admin-export-order-contract.js`.
 - **Status:** **DITUTUP**. Jangan diungkit lagi.
 
-## [docs/AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md](AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md)
+## [docs/arsip/AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md](AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md)
 
 - **Isi inti:** perubahan template Admin Lengkap (PAJAK lebih panjang, border BHP) memang terbawa ke unduhan berikutnya; file `(7)` dibuat sebelum template diperbarui.
 - **Bukti kunci:** file (7) PAJAK berhenti di baris 1503; template Admin Lengkap PAJAK sampai baris 5646.

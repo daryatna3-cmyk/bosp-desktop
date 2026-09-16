@@ -1,4 +1,4 @@
-# Rolling Findings — Verifikasi Tata Letak Responsif (localhost:3000)
+﻿# Rolling Findings — Verifikasi Tata Letak Responsif (localhost:3000)
 
 Folder: `docs/tests/evidence/responsif-tab-lain-2026-09-13`
 Sesi: 2026-09-13 · Tab kerja: `tab-vtab-58411365` (Chrome milik pengguna; built-in browser DILARANG untuk tugas ini)
@@ -167,7 +167,7 @@ sudah selesai: **132 rekaman angka** (48 + 44 + 40) + 51 screenshot, semuanya di
 
 Temuan dari ketiga sapuan sudah dikonsolidasikan dan ditulis berdiri sendiri di:
 
-**`docs/AUDIT-RESPONSIF-2026-09-13.md`** → **§11.2** (peta cakupan) dan **§11.3** (temuan **G1–G10**).
+**`docs/arsip/AUDIT-RESPONSIF-2026-09-13.md`** → **§11.2** (peta cakupan) dan **§11.3** (temuan **G1–G10**).
 
 Ringkas **G1–G10**:
 

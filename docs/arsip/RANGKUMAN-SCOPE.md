@@ -1,4 +1,4 @@
-# RANGKUMAN SCOPE — SEMUA DOKUMEN SCOPE BOSP
+﻿# RANGKUMAN SCOPE — SEMUA DOKUMEN SCOPE BOSP
 
 - **Dibuat:** 2026-09-14
 - **Fungsi:** satu halaman masuk ke seluruh dokumen scope project, supaya tidak perlu membuka folder satu per satu.
@@ -41,7 +41,7 @@
 
 # B. DOKUMEN STATUS DAN VALIDASI SCOPE
 
-## [docs/STATUS-PEKERJAAN-BOSP.md](STATUS-PEKERJAAN-BOSP.md)
+## [docs/arsip/STATUS-PEKERJAAN-BOSP.md](STATUS-PEKERJAAN-BOSP.md)
 
 - **Judul:** AUDIT STATUS PEKERJAAN BOSP (audit 2026-09-11, diperbarui sampai 2026-09-12; HEAD `a6d099a`)
 - **Isi:** temuan langsung di web T1–T7, 14 kontradiksi dokumen K1–K14, audit banding role, dan catatan perbaikan kecil 2026-09-11/12.
@@ -50,7 +50,7 @@
 - **Status aktif project:** hanya STEP 9 yang tersisa. Semua item lain yang masih tertulis sebagai terbuka pada dokumen historis ini diberi perlakuan arsip/nonaktif dan tidak dihitung sebagai pekerjaan aktif STEP 0–9.
 - **Kutipan aturan:** "tiap butir ditelusuri ke kode, riwayat Git, atau pengukuran — bukan ditebak".
 
-## [docs/VALIDASI-SCOPE-LAMA.md](VALIDASI-SCOPE-LAMA.md)
+## [docs/arsip/VALIDASI-SCOPE-LAMA.md](VALIDASI-SCOPE-LAMA.md)
 
 - **Judul:** VALIDASI SCOPE LAMA (2026-09-12; kode terakhir `d180516`)
 - **Tally:** sudah selesai (status dokumen usang) **7**; selesai bukti tipis **6**; benar-benar belum dikerjakan **5**; terhalang **1**; butuh keputusan **4**; ditutup 2026-09-12 **2**; total audit awal **25** + tambahan **1** = **26**.
@@ -73,20 +73,20 @@
 
 # C. SCOPE PERBAIKAN UI
 
-## [docs/SCOPE-PERBAIKAN-UI-2026-09-13.md](SCOPE-PERBAIKAN-UI-2026-09-13.md)
+## [docs/arsip/SCOPE-PERBAIKAN-UI-2026-09-13.md](SCOPE-PERBAIKAN-UI-2026-09-13.md)
 
 - **Isi:** daftar UI-01…UI-18 dengan penanda keputusan (**[KEPUTUSAN LU]**, **[VERIFIKASI LU]**, **[BUTUH IZIN ZONA BEKU]**, **[DITUTUP]**), plus §1 status seluruh scope (BERES 104 · DIBATALKAN 20 · DIABAIKAN 6 · DITAHAN 10 · TERBUKA 20 · MENUNGGU KEPUTUSAN 3).
 - **Temuan terbuka pada dokumen (arsip/non-aktif):** UI-04 (kepala halaman melar 589 px), UI-05 (kartu identitas admin), UI-06 (label sidebar), UI-07 (label RESET EMAIL/PENGATURAN), UI-09 (elemen melewati tepi ≤600 px), UI-11 (render bertahap), UI-12 (SPTJM/LAM), UI-13/UI-14/UI-16 (judul & tab terakhir), UI-15a (endpoint ganda), UI-17 (pindah kolom pencarian — butuh keputusan), UI-18 (samakan tabel).
 - **Sudah ditutup:** UI-03 (kartu SALDO/PENERIMAAN admin), UI-08 (ukuran target sentuh), UI-10 (pangkas kolom PAJAK).
 - **Zona beku:** sebagian item butuh izin karena menyentuh `public/style.css`.
 
-## [docs/SCOPE-VALIDASI-PER-ROLE-2026-09-14.md](SCOPE-VALIDASI-PER-ROLE-2026-09-14.md)
+## [docs/arsip/SCOPE-VALIDASI-PER-ROLE-2026-09-14.md](SCOPE-VALIDASI-PER-ROLE-2026-09-14.md)
 
 - **Isi:** scope dipisah supaya bisa divalidasi per role: **A** semua admin (A-01…A-18), **B** hanya Admin Kecamatan (KEC-01…KEC-06), **C** hanya Super Admin + Admin Kabupaten (KAB-01…KAB-07), **D** hanya akun Sekolah (SEK-01…SEK-09), **E** scope lintas role, **F** daftar jangan diungkit lagi, **G** validasi yang diminta.
 - **Temuan terbuka pada dokumen (arsip/non-aktif):** A-14/KEC-01 (struktur BKU 12→10), A-15/A-16/A-17 (kunci lebar kolom, reset inline width), A-08 render bertahap, KAB-01/KAB-05 (audit Kabupaten & Super Admin), SEK-03/SEK-04 (tabel sekolah lain & LAM).
 - **Tidak dikerjakan/ditutup:** A-03, A-13, KAB-06, KEC-04, SEK-01, dan 15 butir di §F.
 
-## [docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md)
+## [docs/arsip/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md)
 
 - **Isi:** penggabungan `NEXT-01`…`NEXT-06` dengan dokumen & evidence UI lama agar tidak dikerjakan dua kali; memuat inventaris untracked (213 file: 204 UI/responsive + 8 audit unduhan tertutup + 1 audit template tertutup) dan pembagian **TAHAP 1…TAHAP 6**.
 - **Status NEXT-01…NEXT-06:** implementasi ada di commit `da5cb04`, tetapi scope ini sekarang **ARSIP / NON-AKTIF** di luar STEP 0–9. Tidak dihitung sebagai `PENDING VERIFICATION` project.
@@ -97,7 +97,7 @@
 
 # D. SCOPE YANG SUDAH DIPERBAIKI
 
-## [docs/BUG-UNDUH-RKAS-KOSONG.md](BUG-UNDUH-RKAS-KOSONG.md)
+## [docs/arsip/BUG-UNDUH-RKAS-KOSONG.md](BUG-UNDUH-RKAS-KOSONG.md)
 
 - **Isi:** diagnosis hasil unduh RKAS kosong sampai tingkat sel; akar masalah: baris RKAS tidak pernah ditulis ke template.
 - **Status:** **SUDAH DIPERBAIKI** pada commit `d9a9964` (`forRkasExport`); cacat C6 Alamat ikut diperbaiki pada commit yang sama.
@@ -108,7 +108,7 @@
 
 # E. SCOPE YANG DIBATALKAN / TIDAK DIPAKAI
 
-## [docs/BANDING-PENYIMPANAN-PDF.md](BANDING-PENYIMPANAN-PDF.md)
+## [docs/arsip/BANDING-PENYIMPANAN-PDF.md](BANDING-PENYIMPANAN-PDF.md)
 
 - **Isi:** banding Supabase Storage vs disk server sendiri, 6 syarat wajib, 4 butir keputusan; angka dari 101 berkas PDF (rata-rata 1,64 MB).
 - **Status:** penyimpanan permanen PDF **DIBATALKAN** (keputusan 2026-09-12). Dokumen ini berubah status menjadi bahan pertimbangan yang tidak dipakai.

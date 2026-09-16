@@ -1,4 +1,4 @@
-# RANGKUMAN RENCANA KERJA BERTAHAP — BOSP
+﻿# RANGKUMAN RENCANA KERJA BERTAHAP — BOSP
 
 - **Dibuat:** 2026-09-14
 - **Fungsi:** satu halaman masuk ke seluruh dokumen rencana pekerjaan bertahap, plus satu tampilan gabungan urutan tahap yang bisa dipakai untuk memutuskan langkah berikutnya.
@@ -10,8 +10,8 @@
 | Dokumen | Bentuk rencana | Status dominan |
 |---|---|---|
 | [BOSP-PROJECT-CANONICAL-PLAN.md](../BOSP-PROJECT-CANONICAL-PLAN.md) | STEP 0–9 (roadmap induk) | STEP 0–8 selesai, STEP 9 belum |
-| [docs/RENCANA-KERJA-BOSP.md](RENCANA-KERJA-BOSP.md) | Langkah 0–8 (perbaikan temuan) | hampir seluruhnya selesai |
-| [docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md) | TAHAP 1–6 (UI/responsif) | 🗄️ arsip/nonaktif di luar STEP 0–9 |
+| [docs/arsip/RENCANA-KERJA-BOSP.md](RENCANA-KERJA-BOSP.md) | Langkah 0–8 (perbaikan temuan) | hampir seluruhnya selesai |
+| [docs/arsip/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md) | TAHAP 1–6 (UI/responsif) | 🗄️ arsip/nonaktif di luar STEP 0–9 |
 | [docs/analysis/DEPLOYMENT-CHECKLIST.md](analysis/DEPLOYMENT-CHECKLIST.md) | Gate staging & production | belum ada yang tercentang |
 | [docs/tests/GOLDEN-TEST-BASELINE-2026-08-28.md](tests/GOLDEN-TEST-BASELINE-2026-08-28.md) | Baseline pengujian engine | selesai |
 | [docs/CHECKLIST-RILIS.md](CHECKLIST-RILIS.md) | Daftar periksa rilis | 75 belum, 5 sudah |
@@ -60,10 +60,10 @@ Bug, performa, ARKAS, Tier 3, dan catatan tambahan lain yang tertulis di dokumen
 
 # B. RENCANA PERBAIKAN TEMUAN — LANGKAH 0 s/d 8
 
-## [docs/RENCANA-KERJA-BOSP.md](RENCANA-KERJA-BOSP.md)
+## [docs/arsip/RENCANA-KERJA-BOSP.md](RENCANA-KERJA-BOSP.md)
 
 - **Judul:** RENCANA KERJA PERBAIKAN BOSP
-- **Sifat:** **bukan scope baru** — hanya cara mengerjakan temuan yang sudah tercatat di `docs/STATUS-PEKERJAAN-BOSP.md`.
+- **Sifat:** **bukan scope baru** — hanya cara mengerjakan temuan yang sudah tercatat di `docs/arsip/STATUS-PEKERJAAN-BOSP.md`.
 - **Prinsip urutan (§A):** risiko terkecil dulu; satu langkah = satu commit; tiap langkah punya uji kontrak sendiri; tiap langkah lulus tiga penjaga (`--check`, `--school-guard`, `--role-audit`); langkah yang menunggu keputusan ditandai **BUTUH KEPUTUSAN** dan dilewati.
 
 | Langkah | Isi | Status |
@@ -85,7 +85,7 @@ Bug, performa, ARKAS, Tier 3, dan catatan tambahan lain yang tertulis di dokumen
 
 # C. RENCANA UI/RESPONSIF — TAHAP 1 s/d 6
 
-## [docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md)
+## [docs/arsip/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md](SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md)
 
 - **Sifat:** menggabungkan `NEXT-01`…`NEXT-06` dengan dokumen & evidence UI lama supaya **tidak dikerjakan dua kali**.
 - **Aturan tahap:** tahap berikutnya tidak dimulai sebelum tahap sebelumnya divalidasi pemilik.

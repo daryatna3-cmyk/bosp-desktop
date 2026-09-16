@@ -1,4 +1,4 @@
-# SCOPE GABUNGAN — BOSP PDF Mapper
+﻿# SCOPE GABUNGAN — BOSP PDF Mapper
 
 **Satu dokumen scope untuk seluruh rencana project.**
 
@@ -2854,7 +2854,7 @@ kembali **UTUH**.
    dilakukan** (kolom URAIAN, hilangnya kolom AKSI, sel read-only); sisa: tab TEMPLATE dan modal
    unggah template (khusus admin)
 8. Fitur batch aktif untuk Super Admin. — **diperbarui 2026-09-12: berubah dari "ditunda" menjadi
-   butir keputusan** (bukan lagi sekadar menunggu): lihat `docs/VALIDASI-SCOPE-LAMA.md` C5 dan E5
+   butir keputusan** (bukan lagi sekadar menunggu): lihat `docs/arsip/VALIDASI-SCOPE-LAMA.md` C5 dan E5
 
 ---
 
@@ -3113,12 +3113,12 @@ merekam ulang baseline zona beku.
 > T6 nama berkas, T7 teks bawaan, T3-A klik pager. Tidak ada kaitannya dengan scope asli, dan
 > sengaja dipisah supaya tidak mengaburkan penilaian.
 >
-> **Untuk memvalidasi scope lama, pakai `docs/VALIDASI-SCOPE-LAMA.md`** — di situ seluruh item
+> **Untuk memvalidasi scope lama, pakai `docs/arsip/VALIDASI-SCOPE-LAMA.md`** — di situ seluruh item
 > lama dikumpulkan, diputuskan, dan diberi bukti, tanpa tercampur perbaikan kecil.
 
 Bagian ini mencatat **scope tambahan** yang lahir dari audit status pekerjaan. Rincian temuan dan
-bukti ada di `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerjanya di
-`docs/RENCANA-KERJA-BOSP.md`.
+bukti ada di `docs/arsip/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana kerjanya di
+`docs/arsip/RENCANA-KERJA-BOSP.md`.
 
 ## F.1 Daftar scope
 
@@ -3990,10 +3990,10 @@ sederhana.
 
 ## K.6 Tempat penyimpanan berkas PDF — **DITUTUP: DIBATALKAN** (ditegaskan 2026-09-15)
 
-> Keputusan pemilik: *"tidak butuh penyimpanan berkas PDF"* — ditegaskan kembali 2026-09-15. Saran di **K.6.2 disetujui dan sudah berlaku**; `docs/BANDING-PENYIMPANAN-PDF.md` berstatus bahan pertimbangan yang **tidak dipakai**. Akibatnya **scope lama kini tinggal STEP 9 saja**. Rujukan yang berlaku: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14**.
+> Keputusan pemilik: *"tidak butuh penyimpanan berkas PDF"* — ditegaskan kembali 2026-09-15. Saran di **K.6.2 disetujui dan sudah berlaku**; `docs/arsip/BANDING-PENYIMPANAN-PDF.md` berstatus bahan pertimbangan yang **tidak dipakai**. Akibatnya **scope lama kini tinggal STEP 9 saja**. Rujukan yang berlaku: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian 1 nomor 14**.
 
 Permintaan pemilik: *"minta saran mana yang aman dan jelaskan perbandingan keduanya"*.
-Sudah dijawab dengan dokumen tersendiri: **`docs/BANDING-PENYIMPANAN-PDF.md`**.
+Sudah dijawab dengan dokumen tersendiri: **`docs/arsip/BANDING-PENYIMPANAN-PDF.md`**.
 
 Ringkasnya: gua menyarankan **Supabase Storage, bucket TERTUTUP + URL bertanda tangan**, dengan alasan
 utama **ia tidak bergantung pada keputusan hosting A/B yang belum diambil**. Syarat wajibnya (bucket
@@ -4056,7 +4056,7 @@ Alasan:
 membuka PDF milik sekolah", maka **itu** yang menghidupkan scope ini — bukan Review PDF. Selama tidak
 ada permintaan itu, scope penyimpanan **tetap dibatalkan**.
 
-**Akibat ke dokumen lain:** bila pemilik menyetujui, maka **`docs/BANDING-PENYIMPANAN-PDF.md` berubah
+**Akibat ke dokumen lain:** bila pemilik menyetujui, maka **`docs/arsip/BANDING-PENYIMPANAN-PDF.md` berubah
 status menjadi bahan pertimbangan yang tidak dipakai** — dan **scope lama kembali tinggal STEP 9 saja**.
 
 ## K.7 BUG BARU: hasil unduh RKAS kosong — sebabnya sudah ditemukan
@@ -4064,7 +4064,7 @@ status menjadi bahan pertimbangan yang tidak dipakai** — dan **scope lama kemb
 Dilaporkan pemilik 2026-09-12: *"kenapa sekarang hasil unduh RKAS tidak ada datanya"*. Berkas bukti
 `RKAS_Hasil_Mapping (4).xlsx` ikut diperiksa sampai tingkat sel.
 
-Diagnosis lengkap ada di dokumen tersendiri: **`docs/BUG-UNDUH-RKAS-KOSONG.md`**. Ringkasnya:
+Diagnosis lengkap ada di dokumen tersendiri: **`docs/arsip/BUG-UNDUH-RKAS-KOSONG.md`**. Ringkasnya:
 
 ```text
 Berkas hasil unduh  : blok identitas TERISI (NPSN, nama sekolah, kabupaten, provinsi, triwulan),
@@ -4615,9 +4615,9 @@ Pemilik menyatakan PDF tidak disimpan, hanya data nilai mapping di Supabase. **K
 |---|---|---|
 | Waktu pindah tab (hangat) | BHP 254 ms · BKU 598 ms · PAJAK 846 ms · RO 896 ms · BA REKON 441 ms · LAM 617 ms · SPTJM 347 ms · REKAP/UNDUH <710 ms | `docs/tests/evidence/pager-semua-tab-2026-09-10/FINDINGS.md:165` |
 | Kunjungan paling dingin (server baru restart) | `sheet/PAJAK` **6.410 ms** | sama, baris 165 |
-| Durasi API (audit responsif) | 10.682,5 / 7.264,0 / 9.568,1 ms | `docs/AUDIT-RESPONSIF-2026-09-13.md:536` |
+| Durasi API (audit responsif) | 10.682,5 / 7.264,0 / 9.568,1 ms | `docs/arsip/AUDIT-RESPONSIF-2026-09-13.md:536` |
 | Parse template vs salin | parse **36–188 ms** vs salin **0,2–37 ms** | `docs/SCOPE-GABUNGAN-BOSP.md:77` (Tahap C.1 dibatalkan karena ini) |
-| Penanda "Memuat" saat pindah tab | muncul 29 ms, hilang 143 ms (≈115 ms) | `docs/VALIDASI-SCOPE-LAMA.md:169` |
+| Penanda "Memuat" saat pindah tab | muncul 29 ms, hilang 143 ms (≈115 ms) | `docs/arsip/VALIDASI-SCOPE-LAMA.md:169` |
 | Cache konteks sekolah | 4.449 ms → 0 ms | `docs/SCOPE-GABUNGAN-BOSP.md:52` |
 
 **Yang MASIH belum ada jejaknya — ini yang benar-benar perlu diukur:**
@@ -4754,7 +4754,7 @@ Ditambah:
 |---|---|
 | Keputusan **37** (`docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md:59`) | *"Rencana menghidupkan project lama untuk SMPN **DIBATALKAN**"* |
 | `docs/SCOPE-GABUNGAN-BOSP.md:4441-4443` (Bagian L.4) | Alasan: dua codebase = dua kali perawatan untuk mesin yang sama; **project lama tidak punya folder test sama sekali** (18 skrip uji tersebar di akar) → **tidak ada jaring pengaman**, dan itu akar masalah *"restore mundur jauh ke belakang"* yang pernah terjadi di sana |
-| `docs/RANGKUMAN-SCOPE.md:174` | Ringkasannya + penegasan kebutuhan SMPN ditangani **di project ini**: peran sudah menerima `smp negeri`, dan master sudah memuat **76 SMP Negeri** |
+| `docs/arsip/RANGKUMAN-SCOPE.md:174` | Ringkasannya + penegasan kebutuhan SMPN ditangani **di project ini**: peran sudah menerima `smp negeri`, dan master sudah memuat **76 SMP Negeri** |
 
 `BOSP-PROJECT-CANONICAL-PLAN.md:897` menaruhnya di daftar **"DITUTUP — jangan diungkit lagi"**.
 

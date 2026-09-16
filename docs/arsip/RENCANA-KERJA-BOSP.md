@@ -1,4 +1,4 @@
-# RENCANA KERJA PERBAIKAN BOSP
+﻿# RENCANA KERJA PERBAIKAN BOSP
 
 > **Status arsip per 2026-09-14:** rencana ini **sudah tidak berjalan**. Langkah 0–6 selesai; Langkah 7–8 berstatus arsip/non-aktif. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`).
 
@@ -29,7 +29,7 @@ belum perlu, Langkah 8 sedang ditutup.
 | 7 — T3-B simpan hasil ukur | **diusulkan belum perlu** — lihat `STATUS-PEKERJAAN-BOSP.md` 9.3 |
 | 8 — verifikasi & dokumentasi | sedang ditutup |
 
-Sumber temuan: `docs/STATUS-PEKERJAAN-BOSP.md` (Bagian 1.9, 1.10, dan 8).
+Sumber temuan: `docs/arsip/STATUS-PEKERJAAN-BOSP.md` (Bagian 1.9, 1.10, dan 8).
 Rencana ini **bukan scope baru** — isinya cara mengerjakan temuan yang sudah tercatat di sana.
 
 ---
@@ -310,7 +310,7 @@ sama persis dengan cara lama.
 2. Jalankan ketiga penjaga: `--check`, `--school-guard`, `--role-audit`.
 3. Audit browser lintas role untuk tab yang terdampak — minimal satu akun sekolah dan satu akun
    admin kecamatan.
-4. Perbarui `docs/STATUS-PEKERJAAN-BOSP.md`: pindahkan item yang selesai dari rencana ke
+4. Perbarui `docs/arsip/STATUS-PEKERJAAN-BOSP.md`: pindahkan item yang selesai dari rencana ke
    daftar selesai, lengkap dengan buktinya.
 5. Catat keputusan pemilik di aturan izin perubahan (§4-E) — khususnya pengecualian pagar role
    untuk Langkah 5 dan pilihan cara untuk Langkah 4.

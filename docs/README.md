@@ -1,112 +1,114 @@
 # Dokumentasi Project BOSP
 
-- **Status aktif project:** STEP 0–8 = `DONE 100%`; **hanya STEP 9** (release, security, backup, deployment) yang tersisa. Sumber resmi: `../BOSP-PROJECT-CANONICAL-PLAN.md`.
-- **Cara baca label status:** label `IN PROGRESS` / `PENDING VERIFICATION` / `BLOCKED` yang tersisa di dokumen bertanggal lama adalah **arsip historis**, bukan pekerjaan yang sedang berjalan.
+> **Dirapikan 2026-09-16.** Halaman depan `docs/` sekarang **6 berkas** (sebelumnya 23). Semua dokumen historis **dipindahkan** ke `arsip/` — tidak ada yang dihapus, jadi jejak buktinya masih utuh.
 
-## Dokumen root (hanya dua)
+---
 
-- `../BOSP-PROJECT-CANONICAL-PLAN.md` — **single source of truth**: status, roadmap, acceptance, next action, changelog.
-- `../README.md` — pengantar teknis dan cara menjalankan project.
+## 1. Chat/akun baru? Buka SATU berkas ini saja
 
-## Kanal resmi (hanya dua)
+**`DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`** — **DOKUMEN TUNGGAL BOSP**.
 
-- `SCOPE-GABUNGAN-BOSP.md` — **seluruh dokumen scope jadi satu** (konsep/arsitektur + perbaikan/performa/pager). Scope baru ditambahkan sebagai bagian baru di sini.
-- `audit/AUDIT-GABUNGAN.md` — **seluruh riwayat audit jadi satu** (kronologis, isi apa adanya). Audit baru ditambahkan di sini.
+Strukturnya A–H: **A** keputusan yang masih berlaku · **B** yang masih hidup (siap dikerjakan / butuh izin / butuh akun / arsip) · **C** kontradiksi antar-dokumen · **D** butir yang menunggu keputusan pemilik · **E** urutan kerja · **F** dokumen yang aman diabaikan · **G–H** lampiran.
 
-## Dokumen pintu masuk (indeks + ringkasan, bukan kanal baru)
+**Tidak ada satu kalimat pun di dokumen itu yang menyuruhmu membuka berkas lain untuk memutuskan.** Kalau kamu merasa harus mencari ke tempat lain, itu cacat dokumen — laporkan, jangan ikuti.
 
-| Dokumen | Fungsi |
-|---|---|
-| `RANGKUMAN-AUDIT.md` | Ringkasan seluruh dokumen audit + tautan ke dokumen aslinya |
-| `RANGKUMAN-SCOPE.md` | Ringkasan seluruh dokumen scope + daftar tertutup / aktif / arsip / butuh keputusan |
-| `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | Ringkasan seluruh dokumen rencana + urutan tahap (aktif vs arsip) |
+---
 
-## Dokumen status, scope, dan audit per topik
+## 2. Tiga kanal resmi — hanya ini yang boleh ditambahi isi baru
 
-| Dokumen | Isi | Status dominan |
+| Kanal | Isi | Aturan |
 |---|---|---|
-| `STATUS-PEKERJAAN-BOSP.md` | Audit status pekerjaan; temuan web T1–T7, 14 kontradiksi dokumen K1–K14 (seluruhnya ditutup) | arsip historis |
-| `VALIDASI-SCOPE-LAMA.md` | Validasi 26 butir scope lama | mayoritas beres |
-| `RENCANA-KERJA-BOSP.md` | Rencana perbaikan temuan, Langkah 0–8 | selesai (arsip) |
-| `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | Butir yang menunggu keputusan/izin pemilik | sebagian sudah diputuskan |
-| `CHECKLIST-RILIS.md` | Daftar periksa kesiapan rilis | 75 belum, 5 sudah — seluruhnya bagian STEP 9 |
-| `BUG-UNDUH-RKAS-KOSONG.md` | Diagnosis unduh RKAS kosong | sudah diperbaiki |
-| `BANDING-PENYIMPANAN-PDF.md` | Banding penyimpanan PDF | dibatalkan, tidak dipakai |
-| `SCOPE-PERBAIKAN-UI-2026-09-13.md` | Scope UI terperinci UI-01…UI-18 | arsip/non-aktif |
-| `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md` | Scope dipisah per role (A / KEC / KAB / SEK) | arsip/non-aktif |
-| `SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` | Gabungan NEXT-01…06 + evidence UI lama, TAHAP 1–6 | arsip/non-aktif di luar STEP 0–9 |
-| `AUDIT-RESPONSIF-2026-09-13.md` | Audit tata letak responsif 375–1920 px | temuan audit (arsip) |
-| `AUDIT-TRANSISI-TABEL-2026-09-14.md` | Audit transisi lebar/jumlah kolom tabel | temuan audit (arsip) |
-| `AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md` | Audit urutan blok sekolah pada unduhan admin | **ditutup** (`f30a2c1`) |
-| `AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md` | Audit template Admin Lengkap (PAJAK/BHP) | **ditutup** |
+| `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | Keputusan, status, kontradiksi, urutan kerja | **Ini dokumen tunggal untuk membaca & memutuskan** |
+| `SCOPE-GABUNGAN-BOSP.md` | Seluruh scope jadi satu (konsep/arsitektur + perbaikan/performa/pager) | Scope baru **ditambahkan sebagai bagian baru di sini**, bukan berkas baru |
+| `audit/AUDIT-GABUNGAN.md` | Seluruh riwayat audit jadi satu (kronologis, isi apa adanya) | Audit baru **ditambahkan di sini**, bukan berkas baru |
 
-> Catatan struktur: beberapa dokumen di atas dibuat sebelum aturan konsolidasi berlaku sehingga berdiri sebagai file terpisah di `docs/`. Semuanya sudah terdaftar di `RANGKUMAN-AUDIT.md` / `RANGKUMAN-SCOPE.md`. Isinya **tidak dihapus** karena masih menjadi jejak bukti.
+Dokumen teknis di root project: `../BOSP-PROJECT-CANONICAL-PLAN.md` (roadmap/status per tahap) dan `../README.md` (pengantar teknis + cara menjalankan).
 
-## Peta berkas di sub-folder (per berkas, bukan per direktori)
+---
 
-### `arsip/` — 1 dokumen
+## 3. Dokumen pendukung yang masih aktif
 
-- `arsip/PEMBERSIHAN-2026-09-10.md` — catatan 169 item yang dipindahkan ke Recycle Bin.
-
-### `analysis/` — 7 dokumen
-
-- `analysis/ANALISIS-STYLE-REFERENSI-ARKAS.md` — analisis style/warna referensi ARKAS.
-- `analysis/DEPLOYMENT-CHECKLIST.md` — gate staging & production + prosedur rollback (bagian STEP 9).
-- `analysis/LAPORAN-GAP-SKIN-STEP7-11-TAB-2026-09-04.md` — gap skin tema gelap per 11 tab.
-- `analysis/STEP7-DARK-THEME-CONTRACT-2026-09-04.md` — kontrak tema gelap STEP 7.
-- `analysis/reference/audit-report.md` — audit acuan desain.
-- `analysis/reference/ui-design-spec.md` — spesifikasi desain acuan.
-- `analysis/reference/ui-diff-report.md` — laporan beda tampilan vs referensi.
-
-### `audit/` — 1 dokumen
-
-- `audit/AUDIT-GABUNGAN.md` — kanal audit resmi.
-
-### `tests/` — laporan uji (3 dokumen)
-
-- `tests/GOLDEN-TEST-BASELINE-2026-08-28.md` — baseline regression parser/engine.
-- `tests/REPORT-CEK-BLANK-SCREEN.md` — diagnosis blank screen (Cacat A & B).
-- `tests/verification-popup-period/FINDINGS-2026-09-01.md` — temuan popup Atur Periode.
-
-### `tests/evidence/` — bukti per topik (30 dokumen)
-
-| Topik | Berkas |
+| Dokumen | Isi |
 |---|---|
-| Audit transisi role (versi awal) | `audit-transisi-role-2026-09-14/ROLLING-FINDINGS.md` |
-| Audit transisi 4 role (final) | `audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md`, `REPORT.md`, `sekolah-transisi-report.md`, `kabupaten-report.md`, `superadmin-report.md` |
-| Pager ARKAS | `pager-arkas-fix-2026-09-10/FINDINGS.md` |
-| Pager Fase 3–4 | `pager-fase34-2026-09-10/FINDINGS.md` |
-| Pager semua tab | `pager-semua-tab-2026-09-10/FINDINGS.md`, `CHECKPOINT.md` |
-| Unduhan PAJAK | `pajak-unduh-2026-09-11/FINDINGS.md` |
-| Perbandingan tabel | `perbandingan-tabel-2026-09-13/ROLLING-FINDINGS.md` |
-| Perbandingan tabel semua lebar | `perbandingan-tabel-semua-lebar-2026-09-13/LAPORAN-PERBANDINGAN-TABEL.md`, `ROLLING-FINDINGS.md` |
-| Performa tab | `perf-tab-2026-09-10/FINDINGS.md`, `perf-tab-2026-09-10b/perf-report.md`, `perf-tab-2026-09-10c/FINDINGS.md` |
-| Responsif akun sekolah & admin | `responsif-2026-09-13/ROLLING-FINDINGS.md`, `responsif-2026-09-13/BLOCKED__builtin-browser-disabled.md` |
-| Boot admin | `responsif-boot-admin-2026-09-13/ROLLING-FINDINGS.md` |
-| Tab lain pada lebar kecil | `responsif-tab-lain-2026-09-13/ROLLING-FINDINGS.md` |
-| Jalur riwayat | `riwayat-verify-2026-09-10/FINDINGS.md`, `riwayat-verify-2026-09-10b/FINDINGS.md` |
-| Kartu peran | `shots/peran-card/laporan.md`, `shots/peran-card-2/laporan-peran-card-2.md`, `shots/peran-card-3/report.md` |
-| STEP 3 findings | `shots/STEP3-findings-2026-09-03.md` |
-| Teks sisa pager | `teks-sisa-fix-2026-09-10/FINDINGS.md` |
-| Judul & pemilih sekolah | `title-scope-2026-09-10/FINDINGS.md`, `ROLLING.md` |
+| `CHECKLIST-RILIS.md` | Daftar periksa kesiapan rilis — seluruhnya bagian STEP 9 |
+| `HITUNGAN-UKURAN-DATA-SUPABASE.md` | Hitungan ukuran data + batas Free |
+| `SUPABASE-FREE-DAN-KEEPALIVE.md` | Soal kuota Free dan penjaga agar project tidak dijedah |
+| `analysis/DEPLOYMENT-CHECKLIST.md` | Gate staging & production + prosedur rollback (bagian STEP 9) |
+| `analysis/ANALISIS-STYLE-REFERENSI-ARKAS.md` | Analisis style/warna referensi ARKAS |
+| `analysis/STEP7-DARK-THEME-CONTRACT-2026-09-04.md` | Kontrak tema gelap STEP 7 |
+| `analysis/LAPORAN-GAP-SKIN-STEP7-11-TAB-2026-09-04.md` | Gap skin tema gelap per 11 tab |
+| `analysis/reference/` (3 berkas) | Acuan desain: `ui-design-spec.md`, `ui-diff-report.md`, `audit-report.md` |
+| `tests/` | Laporan uji, bukti mentah (screenshot/JSON), dan alat penjaga |
 
-> Selain berkas `.md` di atas, folder `tests/evidence/` juga menyimpan **bukti mentah**: screenshot `.png`, hasil ukur `.json`, dan skrip probe sekali pakai `.js`. Bukti mentah bukan laporan; yang menjadi rujukan resmi adalah berkas `.md`-nya.
+---
 
-### `tests/tools/` — alat penjaga
+## 4. `arsip/` — jejak sejarah, **JANGAN** dibaca untuk memutuskan
 
-- `tests/tools/frozen-zone.js` — zona beku + batas role (`--check`, `--role-audit`, `--school-guard`, `--init`).
-- `tests/tools/frozen-zone-baseline.json` — baseline hash 19 berkas + 12 region.
+Semuanya sudah tidak berlaku. Isinya disimpan supaya jejak bukti tidak hilang — **jangan dikutip sebagai keadaan sekarang**.
 
-## Aturan penyimpanan
+**Laporan status & rencana lama** (semua sudah ditutup, biasanya masih memuat label `IN PROGRESS`/`PENDING` — itu arsip, bukan pekerjaan):
 
-1. Jangan membuat dokumen status baru di root.
-2. **Audit baru ditambahkan ke `audit/AUDIT-GABUNGAN.md`**, bukan sebagai file baru.
-3. **Scope baru ditambahkan ke `SCOPE-GABUNGAN-BOSP.md`**, bukan sebagai file baru.
-4. Analisa/kontrak/checklist yang berdiri sendiri (bukan audit, bukan scope) masuk `analysis/`.
-5. Fixture, screenshot, JSON probe, dan script test masuk `tests/`.
-6. Aset yang dibaca runtime tetap berada di `sample/`, `template/`, `Contoh File Pdf/`, `public/`, atau folder source terkait.
-7. Artefak sementara, log, script debug sekali pakai, dan screenshot duplikat dikirim ke **Recycle Bin**, bukan dihapus permanen.
+- `STATUS-PEKERJAAN-BOSP.md` · `VALIDASI-SCOPE-LAMA.md` · `RENCANA-KERJA-BOSP.md` · `PEMBERSIHAN-2026-09-10.md`
+
+**Indeks lama — bukan kanal, bukan pintu masuk:**
+
+- `RANGKUMAN-AUDIT.md` · `RANGKUMAN-SCOPE.md` · `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`
+- ⚠️ Ketiganya hanya **menyalin angka** dari dokumen sumber. Frasa *"masih terbuka"* / *"menunggu keputusan"* di dalamnya **BUKAN pekerjaan yang sedang berjalan** — itu penyebab utama kebingungan. Jangan dipakai menghitung sisa pekerjaan.
+
+**Audit yang sudah ditutup:**
+
+- `AUDIT-RESPONSIF-2026-09-13.md` (tata letak 375–1920 px) · `AUDIT-TRANSISI-TABEL-2026-09-14.md` (transisi lebar/kolom) · `AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md` (ditutup `f30a2c1`) · `AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md` (ditutup) · `BUG-UNDUH-RKAS-KOSONG.md` (sudah diperbaiki)
+
+**Scope yang sudah ditutup/dibatalkan:**
+
+- `SCOPE-PERBAIKAN-UI-2026-09-13.md` (UI-01…UI-18) · `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md` (A/KEC/KAB/SEK) · `SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` (NEXT-01…06 + TAHAP 1–6)
+- `BANDING-PENYIMPANAN-PDF.md` — **penyimpanan berkas PDF mati permanen** (keputusan pemilik, ditegaskan 2026-09-15). Catatan resminya ada di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` Bagian 1 nomor 14. **Jangan usulkan lagi.**
+
+**Riset harga hosting (bahan mentah, sudah diolah):**
+
+- `HARGA-HOSTING-RISET-2026-09-16.md` — 6 penyedia terkelola (Fly.io, Northflank, Railway, Render, Zeabur, Koyeb)
+- `HARGA-PENYEDIA-INDONESIA-2026-09-16.md` — penyedia Indonesia (Biznet Gio, IDCloudHost, DewaVPS, Qwords, Rumahweb, CloudKilat, Nevacloud)
+- ⚠️ Penyedia yang **sudah dipilih**: **Biznet Gio NEO Lite `SS 2.2`** — ringkasannya di `SCOPE-GABUNGAN-BOSP.md` Bagian **S.4b** dan **S.4c**. Angka di berkas arsip ini masih ada yang memakai asumsi lama (*"5 bulan menganggur"*) — **jangan dikutip**; yang berlaku **selalu hidup**.
+
+> Tautan antar-berkas di dalam `arsip/` **masih berfungsi** karena semuanya dipindahkan bersama. Tautan dari luar `arsip/` yang menunjuk berkas lama perlu awalan `arsip/` — sudah diperbaiki 2026-09-16.
+
+---
+
+## 5. `tests/` — laporan uji, bukti, dan alat penjaga
+
+| Isi | Keterangan |
+|---|---|
+| `tests/GOLDEN-TEST-BASELINE-2026-08-28.md` | Baseline regression parser/engine |
+| `tests/REPORT-CEK-BLANK-SCREEN.md` | Diagnosis blank screen (Cacat A & B) |
+| `tests/verification-popup-period/FINDINGS-2026-09-01.md` | Temuan popup Atur Periode |
+| `tests/evidence/` | Bukti per topik: laporan `.md` + bukti mentah `.png`/`.json` + skrip probe sekali pakai |
+| `tests/tools/frozen-zone.js` | Penjaga zona beku + batas role (`--check`, `--role-audit`, `--school-guard`, `--init`) |
+| `tests/tools/frozen-zone-baseline.json` | Baseline hash berkas + region |
+
+> Bukti mentah (screenshot, hasil ukur, skrip probe) **bukan laporan** — yang jadi rujukan resmi adalah berkas `.md`-nya.
+>
+> ⚠️ Pasangan berkas `*-down` dan `*-up` di bukti transisi **identik byte-per-byte justru karena itu yang dibuktikan tesnya** (tidak ada histeresis). Itu bukan duplikat — jangan dibersihkan.
+
+---
+
+## 6. Aturan penyimpanan
+
+1. **Jangan membuat dokumen status baru.** Status hidup di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
+2. **Audit baru → `audit/AUDIT-GABUNGAN.md`.** Bukan berkas baru.
+3. **Scope baru → `SCOPE-GABUNGAN-BOSP.md`.** Bukan berkas baru.
+4. Analisa/kontrak/checklist mandiri (bukan audit, bukan scope) → `analysis/`.
+5. Fixture, screenshot, JSON probe, skrip test → `tests/`.
+6. Aset yang dibaca runtime tetap di `sample/`, `template/`, `Contoh File Pdf/`, `public/`, atau folder sumber terkait.
+7. Artefak sementara, log, skrip debug sekali pakai, dan screenshot duplikat → **Recycle Bin**, bukan hapus permanen.
 8. Setiap perubahan yang sudah dikerjakan wajib memperbarui status di `../BOSP-PROJECT-CANONICAL-PLAN.md` pada commit yang sama.
-9. Dokumen `RANGKUMAN-*.md` hanya **indeks + ringkasan**. Temuan baru tetap masuk `audit/AUDIT-GABUNGAN.md`, dan scope baru tetap masuk `SCOPE-GABUNGAN-BOSP.md` — bukan ke dokumen rangkuman.
-10. **Tautan di dalam dokumen `docs/` harus relatif terhadap folder dokumen itu sendiri** (mis. `audit/AUDIT-GABUNGAN.md`, bukan `docs/audit/AUDIT-GABUNGAN.md`), dan ke berkas root memakai `../`. Ini pernah membuat seluruh tautan dokumen pintu masuk rusak.
+9. **Dokumen yang sudah tidak berlaku dipindahkan ke `arsip/`** — jangan dibiarkan di halaman depan, dan jangan dihapus selama isinya belum ada di kanal resmi.
+10. **Tautan di dalam `docs/` harus relatif terhadap folder dokumen itu sendiri** (mis. `audit/AUDIT-GABUNGAN.md`, bukan `docs/audit/AUDIT-GABUNGAN.md`), dan ke berkas root memakai `../`. Ini pernah membuat seluruh tautan dokumen pintu masuk rusak.
 11. **Label status hanya memakai nilai resmi** (`LOCKED`, `DONE 100%`, `IN PROGRESS`, `PENDING VERIFICATION`, `NOT STARTED`, `BLOCKED`). Pada dokumen bertanggal lama, label aktif wajib diberi penanda **arsip** supaya tidak terbaca sebagai pekerjaan yang sedang berjalan.
+
+---
+
+## 7. Kenapa strukturnya begini (2026-09-16)
+
+Sebelum dirapikan, `docs/` berisi 23 berkas di halaman depan dan tiga dokumen saling mengklaim sebagai pintu masuk — `RANGKUMAN-SCOPE` / `RANGKUMAN-AUDIT` / `RANGKUMAN-RENCANA-KERJA-BERTAHAP` di satu sisi, dan `../BOSP-PROJECT-CANONICAL-PLAN.md` di sisi lain — sementara `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` sudah menjadi dokumen tunggal sejak commit `34395ff`. Akibatnya pembaca baru tersesat dan angka *"masih terbuka"* dari indeks lama terbaca sebagai pekerjaan.
+
+Yang dikerjakan: **17 dokumen historis dipindahkan ke `arsip/`**, dan peta ini dijadikan **satu-satunya pintu masuk**. Tidak ada isi dokumen yang dihapus.

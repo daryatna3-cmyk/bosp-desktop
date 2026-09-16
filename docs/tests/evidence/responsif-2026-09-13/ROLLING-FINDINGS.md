@@ -1,4 +1,4 @@
-# Rolling Findings — Verifikasi Tata Letak Responsif (localhost:3000)
+﻿# Rolling Findings — Verifikasi Tata Letak Responsif (localhost:3000)
 
 Updated: 2026-09-13 · Tab: `tab-vtab-58411422` (user Chrome, built-in disabled per user override)
 
@@ -126,7 +126,7 @@ Kartu tetap tidak tampak meskipun dataset sekolah sudah berisi 309 baris.
 
 Analisis lanjutan atas seluruh bukti di folder ini sudah selesai dan ditulis berdiri sendiri di:
 
-**`docs/AUDIT-RESPONSIF-2026-09-13.md`**
+**`docs/arsip/AUDIT-RESPONSIF-2026-09-13.md`**
 
 Ringkas hasil lanjutan (rincian + bukti angka + baris kode ada di dokumen itu):
 
@@ -162,7 +162,7 @@ Satu-satunya butir soal ponsel di seluruh dokumen proyek — `docs/CHECKLIST-RIL
 ("Uji dari **telepon** — banyak sekolah akan memakai ponsel") — masih **belum dicentang** dan tanpa kriteria.
 
 Empat temuan sidebar (**G1–G4**) sudah bisa dibuktikan **dari kode tanpa browser**, jadi sudah ditulis
-di `docs/AUDIT-RESPONSIF-2026-09-13.md` **§11** bersama peta cakupan tab × lebar dan daftar ukur yang
+di `docs/arsip/AUDIT-RESPONSIF-2026-09-13.md` **§11** bersama peta cakupan tab × lebar dan daftar ukur yang
 siap dijalankan. Yang paling tajam: mulai ≤900 px label menu hilang (`style.css:1700`, `1702`) sementara
 **tidak satu pun** dari 13 tombol menu punya atribut `title` (`index.html:309-323`) — dan RKAS serta
 LAM BA REKON memakai simbol ikon yang **sama persis** (`#i-file`, `index.html:18`), sehingga keduanya

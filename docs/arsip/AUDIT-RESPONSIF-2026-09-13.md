@@ -1,4 +1,4 @@
-# Audit Tata Letak Responsif — Temuan 2026-09-13
+﻿# Audit Tata Letak Responsif — Temuan 2026-09-13
 
 > **Status arsip per 2026-09-14:** temuan audit ini **bukan pekerjaan aktif** dan tidak dihitung sebagai status STEP 0–9. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa. Lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`.
 
@@ -516,7 +516,7 @@ Catatan: `first-paint` / `first-contentful-paint` hanya **128 ms** (kecamatan) d
 6. **Beri `title`/`aria-label`** pada 13 tombol menu (temuan G1 §11.3) — dipasang **dari `public/app.js`**, bukan dengan mengedit `public/index.html`.
    - **KOREKSI atas ucapan gua sebelumnya:** gua sempat bilang "cukup edit `index.html`, jadi tidak perlu membuka zona beku". Itu **salah** — `public/index.html` juga **dikunci seluruh-berkas** (lihat `files` di `frozen-zone-baseline.json`). Yang benar: memasang `title`/`aria-label` dari `app.js` **bisa** dilakukan **tanpa** membuka kunci apa pun, dan pola itu sudah dipakai proyek ini untuk penggantian nama ARKAS→RKAS (penyesuaian di lapisan tampilan). Memori proyek juga sudah mencatat pengecualian yang disetujui pemilik: menambah `title` untuk tooltip tidak mengubah tampilan sebelum di-hover.
 
-Poin 1 adalah yang paling langsung menjawab keluhan pemilik; poin 2 melengkapinya. **Tidak ada satu pun poin di atas yang butuh membuka kunci** — poin 1, 2, 3, 4, dan 6 semuanya lewat `public/app.js`/`server.js` di luar region yang dikunci. Yang **benar-benar** butuh kunci `public/style.css` adalah perbaikan tata letak F2/F3/G5 (lihat `docs/SCOPE-PERBAIKAN-UI-2026-09-13.md` UI-04, UI-05, UI-07).
+Poin 1 adalah yang paling langsung menjawab keluhan pemilik; poin 2 melengkapinya. **Tidak ada satu pun poin di atas yang butuh membuka kunci** — poin 1, 2, 3, 4, dan 6 semuanya lewat `public/app.js`/`server.js` di luar region yang dikunci. Yang **benar-benar** butuh kunci `public/style.css` adalah perbaikan tata letak F2/F3/G5 (lihat `docs/arsip/SCOPE-PERBAIKAN-UI-2026-09-13.md` UI-04, UI-05, UI-07).
 
 ### 12.7 Bukti & cara memeriksa ulang
 

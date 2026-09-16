@@ -1,4 +1,4 @@
-# SCOPE PERBAIKAN UI/TAMPILAN — 2026-09-13 (versi 2, setelah keputusan pemilik)
+﻿# SCOPE PERBAIKAN UI/TAMPILAN — 2026-09-13 (versi 2, setelah keputusan pemilik)
 
 > **Status arsip per 2026-09-14:** dokumen ini adalah jejak scope, **bukan pekerjaan aktif**. Status aktif project: STEP 0–8 = `DONE 100%`, hanya **STEP 9** yang tersisa (lihat `../BOSP-PROJECT-CANONICAL-PLAN.md`). Frasa "masih terbuka / menunggu / belum dikerjakan" di bawah berarti terbuka **di dokumen ini**, dan hanya dibuka kembali bila pemilik memberi keputusan eksplisit.
 
@@ -26,7 +26,7 @@
 
 ## 1. STATUS SELURUH SCOPE — mana yang sudah beres / dibatalkan / diabaikan
 
-Disusun dari penyisiran: `docs/STATUS-PEKERJAAN-BOSP.md` (bagian 1.4, 1.9, 1.10, BAGIAN 2, 3, 3B, 4, 6.1), `docs/VALIDASI-SCOPE-LAMA.md` (A–G), `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`, `docs/RENCANA-KERJA-BOSP.md`, `docs/CHECKLIST-RILIS.md`, `docs/SCOPE-GABUNGAN-BOSP.md` (keputusan K.x/J.x), `docs/arsip/PEMBERSIHAN-2026-09-10.md`, `BOSP-PROJECT-CANONICAL-PLAN.md`.
+Disusun dari penyisiran: `docs/arsip/STATUS-PEKERJAAN-BOSP.md` (bagian 1.4, 1.9, 1.10, BAGIAN 2, 3, 3B, 4, 6.1), `docs/arsip/VALIDASI-SCOPE-LAMA.md` (A–G), `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`, `docs/arsip/RENCANA-KERJA-BOSP.md`, `docs/CHECKLIST-RILIS.md`, `docs/SCOPE-GABUNGAN-BOSP.md` (keputusan K.x/J.x), `docs/arsip/PEMBERSIHAN-2026-09-10.md`, `BOSP-PROJECT-CANONICAL-PLAN.md`.
 Jumlah per status: **BERES 104 · DIBATALKAN 20 · DIABAIKAN/DITERIMA 6 · DITAHAN 10 · TERBUKA 20 · MENUNGGU KEPUTUSAN 3.**
 
 ### 1.1 DITUTUP — jangan diungkit lagi (beserta bunyi putusannya)
@@ -317,7 +317,7 @@ Ini yang paling penting. Termasuk **lima item yang gue sendiri salah ungkit** di
 
 | Isi | Lokasi |
 |---|---|
-| Audit tata letak + waktu boot (F, G, S + §11, §12) | `docs/AUDIT-RESPONSIF-2026-09-13.md` |
+| Audit tata letak + waktu boot (F, G, S + §11, §12) | `docs/arsip/AUDIT-RESPONSIF-2026-09-13.md` |
 | Sapuan sidebar + semua tab (3 akun, 132 rekaman, 51 screenshot) | `docs/tests/evidence/responsif-tab-lain-2026-09-13/` |
 | Audit waktu boot (timeline 50 ms + jaringan) | `docs/tests/evidence/responsif-boot-admin-2026-09-13/` |
 | Perbandingan tabel (admin @1920, 8 tabel + 8 screenshot) | `docs/tests/evidence/perbandingan-tabel-2026-09-13/` |

@@ -1,4 +1,4 @@
-# AUDIT STATUS PEKERJAAN BOSP
+﻿# AUDIT STATUS PEKERJAAN BOSP
 
 Tanggal audit asli: 2026-09-11 (diperbarui sampai 2026-09-12)
 **Status aktif project per 2026-09-14:** STEP 0–8 = **DONE 100%**; hanya STEP 9 = **NOT STARTED**.
@@ -12,7 +12,7 @@ HEAD saat audit asli: `a6d099a`
 > | **1–7** | Hasil audit status: temuan T1–T7 dan 14 kontradiksi dokumen | Penjelasan kenapa status di dokumen banyak yang bertentangan |
 > | **8–11** | **TAMBAHAN** — pekerjaan perbaikan kecil 2026-09-11/12: T2, T5, T6, T7, T3-A | Catatan teknis perbaikan; **bukan** bagian dari scope asli |
 >
-> **Untuk memvalidasi scope lama, pakai `docs/VALIDASI-SCOPE-LAMA.md`.** Dokumen itu memuat
+> **Untuk memvalidasi scope lama, pakai `docs/arsip/VALIDASI-SCOPE-LAMA.md`.** Dokumen itu memuat
 > seluruh item lama (25 butir) yang sudah diputuskan satu per satu beserta buktinya, tanpa
 > tercampur perbaikan kecil. Bagian 1–7 di dokumen ini boleh dibaca sebagai latar belakangnya;
 > Bagian 8–11 tidak perlu dibaca saat memvalidasi scope lama.

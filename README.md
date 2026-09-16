@@ -1,10 +1,14 @@
-# BOSP PDF Mapper
+﻿# BOSP PDF Mapper
 
 Aplikasi web lokal untuk memetakan PDF Kertas Kerja BOSP ke template Excel, mengolah BKU/BHP, dan menghasilkan sheet turunan seperti PAJAK, RO, rekap, BA Rekon, LAM BA Rekon, SPTJM, serta export Excel/PDF.
 
 ## Status saat ini
 
-> **Dokumen resmi tunggal project adalah `BOSP-PROJECT-CANONICAL-PLAN.md`** (blueprint: roadmap, status per tahap, current phase/sprint, lock history, evidence, dan next action). README ini hanya pengantar teknis dan dapat tertinggal dari blueprint. Dokumen status lama (`PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-*.md`) sudah tidak dipakai/dihapus.
+> **Dua dokumen resmi, pembagiannya jelas:**
+> - `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` — **DOKUMEN TUNGGAL untuk membaca & memutuskan** (keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik, urutan kerja). Buka ini dulu.
+> - `BOSP-PROJECT-CANONICAL-PLAN.md` — blueprint teknis (roadmap, status per tahap, current phase/sprint, lock history, evidence, next action).
+>
+> README ini hanya pengantar teknis dan dapat tertinggal dari keduanya. Dokumen status lama (`PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-*.md`) sudah tidak dipakai/dihapus.
 
 Project masih **pilot/fondasi** dan belum public-ready.
 
@@ -31,13 +35,20 @@ Yang belum final untuk production:
 - Backup otomatis dan restore test.
 - Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
 
+### Perapian dokumen & sampah (2026-09-16)
+
+- **`docs/` dirapikan: halaman depan dari 23 berkas menjadi 6.** 17 dokumen historis dipindahkan ke `docs/arsip/` — **tidak ada isi yang dihapus**.
+- **Pintu masuk sekarang satu:** `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`. Indeks lama `RANGKUMAN-AUDIT` / `RANGKUMAN-SCOPE` / `RANGKUMAN-RENCANA-KERJA-BERTAHAP` ikut diarsipkan karena hanya menyalin angka dari dokumen sumber.
+- **Artefak lokal dibuang ke Recycle Bin.** Hampir semuanya berkas yang belum pernah masuk repo atau sudah ditandai `.gitignore`: `fz1`–`fz9`, `fza`, `fzm.txt` (9 di antaranya identik byte-per-byte), `cov.js`, `gd.txt`, artefak `$null`, log `bosp-serve.log`, dan cache `node-compile-cache/` (551 berkas). **Satu berkas yang ternyata sempat masuk repo juga dibuang:** `image_generate/canvas-delivery-ledger-*.json` — sisa artefak plugin lain, dan **masih bisa dipulihkan dari riwayat git** bila ternyata dibutuhkan.
+- **Sengaja TIDAK dibuang:** `backup/` (3 dump SQL), `_private/`, `shots/`, dan 651 berkas bukti mentah di `docs/tests/`.
+
 ### Update terakhir (2026-09-14)
 
 - **Jalur unduhan Admin Kecamatan: selesai dan ditutup.** Urutan blok sekolah pada hasil unduhan kini alfabetis mengikuti urutan master yang sama dengan UI, dan template Admin Lengkap terbaru benar-benar terbawa. Commit `f30a2c1` (hanya `server.js` + template + satu guard test). Hasil unduhan akhir diverifikasi pemilik: 11 sheet, BKU sampai baris 31413, PAJAK 5646, RO 16133, BHP 26631. **Scope ini tidak akan diungkit lagi.**
 - **Audit transisi viewport 4 role: selesai (read-only).** Keempat role (Sekolah, Admin Kecamatan Purwadadi, Admin Kabupaten Subang, Super Admin) diukur pada urutan turun 1920→375 lalu naik 480→1920. Hasilnya: tidak ada histeresis, kondisi 1920 akhir identik dengan awal, tidak ada overflow horizontal halaman, dan jumlah kolom tidak pernah berubah. BKU memakai `table-layout: fixed` dengan inline `1582px` di keempat role. Laporan: `docs/tests/evidence/audit-transisi-semua-role-2026-09-14/AUDIT-FINAL-4-ROLE.md`.
-- **Perbaikan UI NEXT-01…NEXT-06: ada di kode, belum divalidasi pemilik.** Commit `da5cb04` menyentuh `public/app.js` saja; `public/index.html`, `public/style.css`, dan `public/account-settings.css` tidak disentuh. Pemilik baru memeriksa NEXT-02 dan NEXT-03. Tahap validasi berikutnya ada di `docs/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md`.
-- **Tiga dokumen pintu masuk dibuat:** `docs/RANGKUMAN-AUDIT.md`, `docs/RANGKUMAN-SCOPE.md`, `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`.
-- **Catatan tahan-uji:** temuan BKU 12→10 kolom (dari `docs/AUDIT-TRANSISI-TABEL-2026-09-14.md`) **belum direproduksi** pada audit 4 role 2026-09-14. Jangan dikutip sebagai kondisi sekarang tanpa pengukuran baru.
+- **Perbaikan UI NEXT-01…NEXT-06: ada di kode, belum divalidasi pemilik.** Commit `da5cb04` menyentuh `public/app.js` saja; `public/index.html`, `public/style.css`, dan `public/account-settings.css` tidak disentuh. Pemilik baru memeriksa NEXT-02 dan NEXT-03. Tahap validasi berikutnya ada di `docs/arsip/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md`.
+- **Tiga dokumen pintu masuk dibuat:** `docs/arsip/RANGKUMAN-AUDIT.md`, `docs/arsip/RANGKUMAN-SCOPE.md`, `docs/arsip/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md`.
+- **Catatan tahan-uji:** temuan BKU 12→10 kolom (dari `docs/arsip/AUDIT-TRANSISI-TABEL-2026-09-14.md`) **belum direproduksi** pada audit 4 role 2026-09-14. Jangan dikutip sebagai kondisi sekarang tanpa pengukuran baru.
 
 Status resmi, roadmap, dan next action tetap di `BOSP-PROJECT-CANONICAL-PLAN.md` (§4 dan §7 "JEJAK 2026-09-14").
 
@@ -53,19 +64,18 @@ Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana k
 
 ## Dokumen project
 
-Hanya ada **tujuh** tempat dokumen yang perlu dibuka. Jangan membuat dokumen audit atau scope baru yang terpisah.
+**Kalau cuma mau memutuskan sesuatu, buka satu berkas saja: `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.** Tidak ada kalimat di dalamnya yang menyuruh membuka berkas lain.
 
 | Dokumen | Isi |
 |---|---|
-| `BOSP-PROJECT-CANONICAL-PLAN.md` | **Single source of truth.** Roadmap, status per tahap, current phase, lock history, evidence register, aturan dokumentasi, changelog. |
-| `docs/SCOPE-GABUNGAN-BOSP.md` | Seluruh dokumen scope jadi satu: konsep & arsitektur + perbaikan/performa/pager. |
-| `docs/audit/AUDIT-GABUNGAN.md` | Seluruh riwayat audit jadi satu (kronologis, isi apa adanya). |
-| `docs/RANGKUMAN-AUDIT.md` | **Pintu masuk** ke seluruh dokumen audit: ringkasan per dokumen + tautan ke dokumen aslinya. |
-| `docs/RANGKUMAN-SCOPE.md` | **Pintu masuk** ke seluruh dokumen scope + daftar tertutup / terbuka / butuh keputusan. |
-| `docs/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | **Pintu masuk** ke seluruh dokumen rencana + tampilan gabungan urutan tahap. |
-| `docs/README.md` | Peta isi folder `docs/`. |
+| `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | **DOKUMEN TUNGGAL (A–H).** Keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik, urutan kerja |
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | Blueprint teknis: roadmap, status per tahap, lock history, changelog |
+| `docs/SCOPE-GABUNGAN-BOSP.md` | **Kanal scope resmi.** Scope baru ditambahkan sebagai bagian baru di sini |
+| `docs/audit/AUDIT-GABUNGAN.md` | **Kanal audit resmi.** Audit baru ditambahkan di sini |
+| `docs/README.md` | Peta isi folder `docs/` |
+| `docs/arsip/` | 18 dokumen historis. **Jangan dibaca untuk memutuskan** |
 
-Tiga dokumen `RANGKUMAN-*` adalah **indeks + ringkasan**, bukan kanal baru: audit baru tetap masuk `docs/audit/AUDIT-GABUNGAN.md` dan scope baru tetap masuk `docs/SCOPE-GABUNGAN-BOSP.md`.
+Indeks lama `docs/arsip/RANGKUMAN-AUDIT.md`, `docs/arsip/RANGKUMAN-SCOPE.md`, dan `docs/arsip/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` **dipindahkan ke `docs/arsip/` pada 2026-09-16** — ketiganya hanya menyalin angka dari dokumen sumber, dan frasa *"masih terbuka"* di dalamnya bukan pekerjaan yang sedang berjalan.
 
 ### Aturan dokumentasi yang mengikat
 

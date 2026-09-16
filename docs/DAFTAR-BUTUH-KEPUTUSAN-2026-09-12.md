@@ -295,10 +295,10 @@ Fakta resmi dari Supabase, dibaca 2026-09-15 dari halaman *Database Backups* di 
 
 | Dokumen | Status |
 |---|---|
-| `RANGKUMAN-SCOPE.md` · `RANGKUMAN-AUDIT.md` · `RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | sudah diserap ke dokumen ini — tidak perlu dibuka untuk memutuskan |
-| `STATUS-PEKERJAAN-BOSP.md` · `VALIDASI-SCOPE-LAMA.md` · `RENCANA-KERJA-BOSP.md` · `SCOPE-PERBAIKAN-UI-2026-09-13.md` · `SCOPE-VALIDASI-PER-ROLE-2026-09-14.md` · `SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` | riwayat; sudah diserap |
-| `BANDING-PENYIMPANAN-PDF.md` | **tidak dipakai** |
-| `docs/arsip/**`, `docs/testing/**`, `docs/analysis/**` | bahan bukti & riwayat |
+| `arsip/RANGKUMAN-SCOPE.md` · `arsip/RANGKUMAN-AUDIT.md` · `arsip/RANGKUMAN-RENCANA-KERJA-BERTAHAP.md` | sudah diserap ke dokumen ini — tidak perlu dibuka untuk memutuskan. ⚠️ Hanya menyalin angka dari dokumen sumber; frasa *"masih terbuka"* di dalamnya **bukan** pekerjaan yang sedang berjalan |
+| `arsip/STATUS-PEKERJAAN-BOSP.md` · `arsip/VALIDASI-SCOPE-LAMA.md` · `arsip/RENCANA-KERJA-BOSP.md` · `arsip/SCOPE-PERBAIKAN-UI-2026-09-13.md` · `arsip/SCOPE-VALIDASI-PER-ROLE-2026-09-14.md` · `arsip/SCOPE-GABUNGAN-UI-RESPONSIF-BERTAHAP-2026-09-14.md` · `arsip/AUDIT-RESPONSIF-2026-09-13.md` · `arsip/AUDIT-TRANSISI-TABEL-2026-09-14.md` · `arsip/AUDIT-URUTAN-UNDUH-ADMIN-KECAMATAN-2026-09-14.md` · `arsip/AUDIT-TEMPLATE-ADMIN-PAJAK-BHP-2026-09-14.md` · `arsip/BUG-UNDUH-RKAS-KOSONG.md` | riwayat; sudah diserap. Dipindahkan ke `arsip/` 2026-09-16 |
+| `arsip/BANDING-PENYIMPANAN-PDF.md` | **tidak dipakai** — penyimpanan PDF mati permanen (keputusan Bagian 1 nomor 14) |
+| `docs/arsip/**`, `docs/tests/**`, `docs/analysis/**` | bahan bukti & riwayat. Peta lengkapnya di `docs/README.md` |
 | `CHECKLIST-RILIS.md` | **masih berguna** — berisi langkah teknis rilis. Tapi bagian keputusannya sudah tidak berlaku (lihat C nomor 11) |
 | `BOSP-PROJECT-CANONICAL-PLAN.md` (blueprint) dan `SCOPE-GABUNGAN-BOSP.md` | rujukan teknis & riwayat keputusan; **bukan** tempat memutuskan |
 
@@ -336,3 +336,29 @@ Dipertahankan supaya kesalahan yang sama tidak terulang.
 **Batas yang kuakui:** dokumen ini kususun dari tiga penyisiran yang dijalankan pencari terpisah, jadi **verifikasi independen dijalankan sebelum dokumen ini diserahkan** kepadamu. Verifikasi pertama mengembalikan **FAIL dengan 16 temuan** — termasuk dua pertanyaan palsu, satu tanggal salah, dan beberapa angka yang bertabrakan. Semuanya sudah diperbaiki dan dicatat di commit yang sama. Rinciannya di butir (26) di bawah.
 
 **Versi kesepuluh, hasil verifikasi:** (26) Bagian D sempat memuat **dua pertanyaan palsu** — kartu SALDO admin (padahal sudah kau putuskan: tidak ditampilkan) dan konfirmasi batas FREE (padahal sudah ditetapkan di K.5.1: dua batas berdampingan). Keduanya sudah dibuang · (27) tanggal SMPN dikoreksi 2026-09-14 → **2026-09-15** · (28) akibat keputusan kuota 3× dilengkapi: **dua** penghalang, bukan satu (migrasi + penegakan masih mati) · (29) label region `server.js` dikoreksi dari 2972-3064 ke rentang yang benar **2977-3069** · (30) angka Bagian D, B.4, B.5, dan rujukan silang dirapikan (14 baris · 5 penghambat · 7 kelompok arsip) · (31) catatan penghitungan ganda B.1/B.2 ditambahkan · (32) rujukan "H.1" dan "D.1–D.9" diperjelas.
+
+---
+
+# H.1 — CATATAN PERAPIAN DOKUMEN & SAMPAH (2026-09-16)
+
+Dibuat supaya chat/akun baru tahu **apa yang berubah dan kenapa**, tanpa perlu menggali riwayat git.
+
+| Yang dikerjakan | Rincian |
+|---|---|
+| **Halaman depan `docs/`** | **23 berkas → 6 berkas**: `README.md`, `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` (dokumen ini), `SCOPE-GABUNGAN-BOSP.md`, `CHECKLIST-RILIS.md`, `HITUNGAN-UKURAN-DATA-SUPABASE.md`, `SUPABASE-FREE-DAN-KEEPALIVE.md` |
+| **Dipindahkan ke `docs/arsip/`** | 17 dokumen historis + 1 yang sudah ada di sana. Daftar lengkapnya di `README.md` bagian 4 |
+| **Pintu masuk sekarang satu** | dokumen ini. Indeks lama `RANGKUMAN-AUDIT` / `RANGKUMAN-SCOPE` / `RANGKUMAN-RENCANA-KERJA-BERTAHAP` **ikut diarsipkan** karena hanya menyalin angka dari dokumen sumber — frasa *"masih terbuka"* di dalamnya **bukan** pekerjaan yang sedang berjalan |
+| **Dibuang ke Recycle Bin** | `fz1`–`fz9`, `fza`, `fzm.txt` (11 berkas keluaran cek zona beku; **9 di antaranya identik byte-per-byte**) · `cov.js` · `gd.txt` · artefak `$null` · log `bosp-serve.log` · cache `node-compile-cache/` (551 berkas) · `image_generate/canvas-delivery-ledger-*.json` |
+| ⚠️ **Koreksi penting** | Semua yang dibuang itu **kecuali satu** adalah berkas yang belum pernah masuk repo atau sudah ditandai `.gitignore`. **`image_generate/canvas-delivery-ledger-*.json` ternyata sempat masuk repo** — jadi penghapusannya adalah perubahan repo yang nyata. Masih bisa dipulihkan dari riwayat git |
+| **Sengaja TIDAK dibuang** | `backup/` (3 dump SQL 2026-08-23) · `_private/` (kredensial + data pribadi) · `shots/` (20 screenshot) · 651 berkas bukti mentah di `docs/tests/` |
+| **Rujukan diperbaiki** | 5 berkas kanal diperbarui (`SCOPE-GABUNGAN-BOSP.md`, dokumen ini, `README.md` ×2, `BOSP-PROJECT-CANONICAL-PLAN.md`) + tautan internal `arsip/`. Pemeriksaan akhir: **nol rujukan basi** |
+
+## Kenapa dokumen historis TIDAK dihapus, hanya dipindah
+
+Syarat yang dipakai pemilik: hapus kalau **isinya sama dengan dokumen lain** dan **tidak diperlukan lagi**. Waktu diperiksa, syarat itu **tidak terpenuhi**:
+
+- `SCOPE-GABUNGAN-BOSP.md` **nol kali** menyebut `SCOPE-PERBAIKAN-UI` / `SCOPE-VALIDASI-PER-ROLE` / `SCOPE-GABUNGAN-UI-RESPONSIF`.
+- `audit/AUDIT-GABUNGAN.md` **tidak punya bagian** untuk `AUDIT-RESPONSIF`, `AUDIT-TRANSISI-TABEL`, `AUDIT-URUTAN-UNDUH`, `AUDIT-TEMPLATE-ADMIN`, atau `BUG-UNDUH-RKAS-KOSONG`.
+- Dua berkas riset harga hosting juga **bukan kembar**: `Render` dan `Koyeb` hanya ada di berkas riset, tidak di dokumen scope.
+
+Artinya isi berkas-berkas itu **belum ada di kanal resmi** — menghapusnya berarti **kehilangan isi**, bukan merapikan. Karena itu dipindah, bukan dihapus. Kalau nanti isinya sudah diserap ke kanal resmi dan pemilik tetap ingin berkasnya hilang, `docs/arsip/` boleh dikosongkan kapan saja.

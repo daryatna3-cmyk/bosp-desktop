@@ -1,4 +1,4 @@
-# VALIDASI SCOPE LAMA — dokumen mandiri
+﻿# VALIDASI SCOPE LAMA — dokumen mandiri
 
 Tanggal: 2026-09-12 · Kode terakhir: `d180516`
 
@@ -647,7 +647,7 @@ Selain itu, supaya scope asli tidak bercampur dengan perbaikan kecil:
 
 - `docs/SCOPE-GABUNGAN-BOSP.md` **Bagian F** diberi penanda tegas: **TAMBAHAN — bukan bagian dari
   scope asli, lewati saat memvalidasi scope lama.**
-- `docs/STATUS-PEKERJAAN-BOSP.md` Bagian 8–11 ditandai **TAMBAHAN**; Bagian 1–7 adalah latar audit.
+- `docs/arsip/STATUS-PEKERJAAN-BOSP.md` Bagian 8–11 ditandai **TAMBAHAN**; Bagian 1–7 adalah latar audit.
 - **Dokumen ini** adalah tempat validasi scope lama. Tidak perlu membuka yang lain.
 
 ---
