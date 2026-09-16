@@ -4674,3 +4674,45 @@ Dari laju dokumen `HITUNGAN-UKURAN-DATA-SUPABASE.md:78` (**0,4 MB/sekolah/semest
 ⚠️ **Belum kuverifikasi, dan dua hal ini menentukan apakah rencana bertahapnya benar-benar hemat:**
 1. Apakah diska pada platform seperti itu **benar-benar tetap ada dan tetap ditagih** saat mesin dimatikan.
 2. Apakah **Supabase mengizinkan naik/turun paket** mengikuti musim pemakaian.
+
+---
+
+# Bagian O — Untuk apa diskanya (jawaban lugas), dan penilaian gua
+
+## O.1 — Isinya satu berkas Excel yang dibaca-dan-ditulis di tempat
+
+Bukan berkas sementara. Isinya `template/current.xlsx`, dan komentar di kodenya menyebutnya apa adanya: **"File kerja admin (DAFTAR SEKOLAH & KODE REKENING)"** (`server.js:83-85`).
+
+| Yang disimpan | Isi | Bukti |
+|---|---|---|
+| Sheet **DAFTAR SEKOLAH** | identitas sekolah (B = NPSN, C = nama, F = kecamatan, L/M = kepala + NIP, N/O = bendahara + NIP) **dan akun login**: kolom **P = username**, **Q = hash sandi**, **R = role** | `server.js:356` — *"Email Google harus cocok dengan kolom AKUN SEKOLAH (kolom P) di DAFTAR SEKOLAH"* · `scripts/test-isolation.js:117-119` — `applyEdits('DAFTAR SEKOLAH', {P…: username, Q…: hash, R…: 'USER'})` · ditulis di `server.js:932` (profil sekolah), `:1125` (setujui reset email), `:1952` (pendaftaran Google), `:693` (migrasi sandi) |
+| Sheet **KODE REKENING** | daftar kode rekening | `server.js:291` |
+| Versi template admin + registry | "versi baru selalu berkas baru" | `lib/template-registry.js:77-81`, `:204` |
+| Cadangan sebelum migrasi | `template/backups/…` | `scripts/migrate-passwords.js:43-45` |
+
+**Yang TIDAK di diska:** seluruh sheet lain (BKU, BHP, PAJAK, RO, REKAP, BA REKON, LAM, SPTJM) dibaca dari **template tetap di dalam image** (`server.js:290-294` → `TEMPLATE_SRC`), dan berkas sementara pergi ke `os.tmpdir()` lalu dihapus.
+
+**Dalam bahasa sederhana:** Supabase menyimpan **data transaksi** — nilai mapping per sekolah per periode. Diska menyimpan **buku identitas**: sekolah mana yang mana, dan **siapa saja yang boleh masuk**. Buku itu masih berupa Excel yang diedit di tempat.
+
+## O.2 — Akibatnya, dan ini bukan hal kecil
+
+1. **Diska permanen wajib** → pilihan platform menyempit: tidak boleh scale-to-zero, tidak boleh banyak instance.
+2. **Instance wajib satu** — dan bukan cuma karena sesi di memori. Dua instance menulis buku yang sama = dua versi buku.
+3. **Tidak ada cadangan otomatis untuk buku itu.** Cadangan Supabase (keputusan 41) **tidak mencakup** `current.xlsx`. Kalau diskanya hilang, **daftar akun dan identitas sekolah hilang.**
+4. **Rilis terikat data** — container tidak bisa dibangun ulang tanpa membawa diskanya.
+5. Cache memakai **mtime berkas** sebagai kunci (`server.js:623`; `scripts/test-bku-fit-and-school-cache-contract.js:75-77`) — tanda berkas ini memang sumber kebenaran.
+
+## O.3 — Penilaian gua (pemilik meminta gua yang menimbang)
+
+**Ini kelemahan arsitektur terbesar proyek ini, dan sekaligus akar dari kebingungan hosting/biaya yang berulang.** Selama buku identitas tinggal di berkas, seluruh pertanyaan hosting jadi sempit dan mahal tanpa perlu — dan yang paling serius: **daftar akun tidak punya cadangan otomatis.**
+
+**Perubahan paling bernilai menurut gua:** pindahkan **DAFTAR SEKOLAH (identitas + akun)** dan **KODE REKENING** ke tabel Supabase, lalu lepaskan `current.xlsx`. Hasilnya berantai:
+
+- diska permanen tidak lagi wajib → opsi hosting jauh lebih murah dan lebar (bahkan scale-to-zero masuk akal)
+- daftar akun **ikut tercadangkan** bersama basis data
+- identitas aman dari dua instance
+- retensi 1 semester (keputusan 73) lebih mudah ditegakkan
+
+**Tapi ini BUKAN pekerjaan kecil, dan gua tidak menyarankannya tanpa persetujuan.** Ia menyentuh `server.js` — yang memuat region **zona beku** — dan **minimal empat kontrak uji** yang mengunci perilaku berkas ini: `test-db-first-contract`, `test-school-hydration-contract`, `test-bku-fit-and-school-cache-contract`, `test-school-profile-contract`.
+
+**Yang belum gua verifikasi, dan ini menentukan apakah sarannya bisa jalan:** sudah ada jalur **DB-first** di kode — kode galat `DB_FIRST_UNAVAILABLE` (`server.js:1181`) dan `test-db-first-loader`/`test-db-first-contract` tercatat **PASS** (`docs/audit/AUDIT-GABUNGAN.md:103`). **Tapi** `viewFile()` (`server.js:290-294`) masih mengembalikan `current.xlsx` untuk DAFTAR SEKOLAH & KODE REKENING. Jadi **sejauh pembacaan ini, buku identitas masih dari berkas** — seberapa jauh jalur DB-first sudah menggantikannya **belum diperiksa**.
