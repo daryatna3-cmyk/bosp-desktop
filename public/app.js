@@ -1564,10 +1564,131 @@
       : '<svg class="ico-sm"><use href="#i-eye-off"/></svg>';
     btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
   }));
+  /* ---------- Kartu pembanding paket (keputusan 86) ----------
+   * Ditempel dari JS supaya public/index.html DAN public/style.css — keduanya masuk
+   * zona beku — tidak perlu disentuh sama sekali. Pola modalnya mengikuti
+   * openSchoolProfile() di atas, memakai kelas history-modal yang sudah ada.
+   *
+   * Angka batas FREE diambil dari lib/lifetime-quota-contract.js (jangan dikira-kira):
+   *   UPLOAD         -> free_upload_used         batas 1
+   *   DOWNLOAD       -> free_download_used       batas 1   (template lengkap)
+   *   DOWNLOAD_EXCEL -> free_excel_download_used batas 3   (Excel BKU / PAJAK / BHP)
+   *
+   * Harga: keputusan 86 — PRO bulanan Rp14.900 · PRO tahunan Rp149.900.
+   * CTA sengaja jujur: pembayaran Midtrans masih tahap simulator, jadi BELUM ada
+   * tombol bayar yang bisa diklik. Bila pembayaran sudah aktif, cukup ganti PRO_CTA.
+   */
+  const PRO_CTA = 'Ajukan lewat admin kecamatan';
+  const PRO_PLAN_CARDS = [
+    {
+      nama: 'FREE',
+      harga: 'Rp0',
+      satuan: 'tanpa batas waktu',
+      tanda: '',
+      punya: [
+        'Unggah PDF 1\u00d7 seumur hidup',
+        'Unduh Excel BKU / PAJAK / BHP 3\u00d7 seumur hidup',
+        'Unduh template lengkap 1\u00d7 seumur hidup'
+      ],
+      tombol: 'Paket yang kamu pakai',
+      aktif: true
+    },
+    {
+      nama: 'PRO Bulanan',
+      harga: 'Rp14.900',
+      satuan: 'per bulan',
+      tanda: '',
+      punya: [
+        'Unggah PDF tanpa batas',
+        'Unduh Excel & template tanpa batas',
+        'Berlaku 12 bulan sejak diaktifkan'
+      ],
+      tombol: PRO_CTA,
+      aktif: false
+    },
+    {
+      nama: 'PRO Tahunan',
+      harga: 'Rp149.900',
+      satuan: 'per tahun',
+      tanda: 'Paling hemat \u2014 hemat 2 bulan',
+      punya: [
+        'Semua yang ada di PRO Bulanan',
+        'Setara Rp12.492 per bulan',
+        'Satu pembayaran untuk satu tahun'
+      ],
+      tombol: PRO_CTA,
+      aktif: false
+    }
+  ];
+
+  function installProPlansStyles() {
+    if (document.getElementById('bosp-pro-plans-style')) return;
+    const style = document.createElement('style');
+    style.id = 'bosp-pro-plans-style';
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(760px,calc(100vw - 32px))}'
+      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
+      + '.pro-plan{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}'
+      + '.pro-plan-utama{border-color:#125bd3;background:#fff;box-shadow:0 10px 24px rgba(18,91,211,.16)}'
+      + '.pro-plan-nama{font-size:13px;font-weight:800;color:#173b78}'
+      + '.pro-plan-harga{font-size:22px;font-weight:900;color:#173b78;line-height:1.1}'
+      + '.pro-plan-satuan{font-size:11px;color:var(--muted);margin-top:2px}'
+      + '.pro-plan-tanda{align-self:flex-start;font-size:10px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:3px 8px}'
+      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#3c4a60}'
+      + '.pro-plan-punya li{position:relative;padding-left:16px;line-height:1.45}'
+      + '.pro-plan-punya li:before{content:"\\2713";position:absolute;left:0;color:#125bd3;font-weight:900}'
+      + '.pro-plan-tombol{margin-top:auto;height:32px;border:1px solid #125bd3;border-radius:7px;background:#fff;color:#125bd3;font-size:11px;font-weight:800;cursor:pointer}'
+      + '.pro-plan-tombol[disabled]{border-color:var(--line);background:#f4f7fb;color:var(--muted);cursor:default}'
+      + '.pro-plan-catatan{margin:12px 2px 0;font-size:11px;line-height:1.55;color:var(--muted)}'
+      + '@media (max-width:700px){.pro-plans-grid{grid-template-columns:1fr}}'
+      + 'body[data-theme="dark"] .pro-plan{background:#16233c;border-color:#2a3d5e}'
+      + 'body[data-theme="dark"] .pro-plan-utama{background:#1a2a47}'
+      + 'body[data-theme="dark"] .pro-plan-nama,body[data-theme="dark"] .pro-plan-harga{color:#e5edf9}'
+      + 'body[data-theme="dark"] .pro-plan-punya{color:#b9c7dc}'
+      + 'body[data-theme="dark"] .pro-plan-tombol{background:transparent;border-color:#3f5c8c;color:#cfe0f8}'
+      + 'body[data-theme="dark"] .pro-plan-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}';
+    document.head.appendChild(style);
+  }
+
+  function openProPlans() {
+    installProPlansStyles();
+    document.getElementById('pro-plans-modal')?.remove();
+    const isiKartu = PRO_PLAN_CARDS.map(p =>
+      '<div class="pro-plan' + (p.tanda ? ' pro-plan-utama' : '') + '">'
+      + (p.tanda ? '<span class="pro-plan-tanda">' + p.tanda + '</span>' : '')
+      + '<div class="pro-plan-nama">' + p.nama + '</div>'
+      + '<div><span class="pro-plan-harga">' + p.harga + '</span>'
+      + '<div class="pro-plan-satuan">' + p.satuan + '</div></div>'
+      + '<ul class="pro-plan-punya">' + p.punya.map(t => '<li>' + t + '</li>').join('') + '</ul>'
+      + '<button type="button" class="pro-plan-tombol"'
+      + (p.aktif ? ' disabled' : ' data-plan="' + p.nama + '"') + '>' + p.tombol + '</button>'
+      + '</div>'
+    ).join('');
+    const wrap = document.createElement('div');
+    wrap.id = 'pro-plans-modal';
+    wrap.className = 'history-modal';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-label', 'Paket langganan');
+    wrap.innerHTML = '<div class="history-modal-card">'
+      + '<div class="history-modal-head"><div><h3>Paket langganan</h3>'
+      + '<p>Semua akun mulai dari FREE. Naik ke PRO kapan saja.</p></div>'
+      + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
+      + '<div class="history-modal-body"><div class="pro-plans-grid">' + isiKartu + '</div>'
+      + '<p class="pro-plan-catatan">Pembayaran <b>belum aktif</b> di aplikasi ini. Untuk naik ke PRO, hubungi admin '
+      + 'kecamatan. Masa berlaku PRO 12 bulan sejak diaktifkan, dan perpanjangan menambah dari tanggal berakhir yang '
+      + 'masih berlaku \u2014 bukan dari hari pembayaran.</p>'
+      + '</div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
+    document.getElementById('pro-plans-close').addEventListener('click', () => wrap.remove());
+    wrap.querySelectorAll('.pro-plan-tombol[data-plan]').forEach(btn => {
+      btn.addEventListener('click', () => toast('Paket ' + btn.dataset.plan + ' belum bisa dibeli dari sini \u2014 hubungi admin kecamatan.'));
+    });
+  }
+
   $('#account-upgrade')?.addEventListener('click', () => {
-    toast('Sesi pilihan paket Pro siap dibuat.');
     $('#account-menu')?.classList.add('hidden');
     $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
+    openProPlans();
   });
   $('#account-theme-toggle')?.addEventListener('click', () => {
     const sub = $('#theme-menu');
