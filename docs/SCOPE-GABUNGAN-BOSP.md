@@ -5035,6 +5035,8 @@ Kau tanya: *"project ini harus langganan penyedia layanan apa saja? contoh: supa
 
 **Soal "server dan diska itu 2 layanan?"** — **beda vendor, tidak.** Diskanya **bagian dari layanan server**; hanya saja di platform bayar-per-detik ia **ditulis sebagai pos terpisah di tagihan** (di VPS ia sudah termasuk dalam harga paket). Jadi yang kau cari: **satu penyedia server yang menyediakan diska permanen**, bukan dua vendor.
 
+> ⚠️ **Tambahan 2026-09-16:** kalau **penjualan PRO dijalankan**, muncul **layanan ke-3: gerbang pembayaran Midtrans** (VA/QRIS — keputusan 56). Ia **belum perlu sekarang** karena kode pembayarannya belum ada sama sekali, **dan biaya transaksinya belum kucek** — jadi jangan dihitung dulu ke dalam harga PRO. Rincian kartu harga PRO: **Bagian U**.
+
 **Yang TIDAK perlu dilanggan** (ini penting, supaya kau tidak membayar yang tidak dipakai):
 
 - **Layanan surel/SMTP: tidak ada.** Aplikasi ini **tidak mengirim surel sama sekali** — tidak ada `nodemailer`/`sendgrid` di dependensinya (`package.json`), dan `CHECKLIST-RILIS.md:122` mencatatnya tegas.
@@ -5151,3 +5153,60 @@ Jadi "stateless" itu **bukan sekadar memindahkan satu berkas** — yang harus di
 ## T.5 — Kesimpulan
 
 **Jangan jalankan usulan itu.** Untuk tujuan yang sama — tidak membayar saat menganggur — ada jalan **tanpa risiko**: pastikan **pola tagihan penyedia**, bukan mengubah arsitektur. Perubahan arsitektur yang diusulkan menyentuh **buku login**, dan itu satu-satunya aset yang kalau rusak **tidak bisa dipulihkan**.
+
+---
+
+# Bagian U — Pembanding harga PRO untuk pengguna (2026-09-16)
+
+Keputusan pemilik: tampilkan **pembanding 3 kartu** untuk pengguna, dengan ketentuan **PRO/bulan Rp14.900** dan **PRO/tahun Rp149.900**.
+
+## U.1 — Angka yang dikunci pemilik
+
+| Paket | Harga | Catatan gua |
+|---|---|---|
+| **FREE** | Rp0 | batasnya sudah kau putuskan (keputusan 2 & 3, tertulis di `supabase/phase6-free-excel-quota-pro.sql`) |
+| **PRO bulanan** | **Rp14.900/bulan** | — |
+| **PRO tahunan** | **Rp149.900/tahun** | **≈ hemat 2 bulan**: 12 × 14.900 = Rp178.800, jadi hemat **Rp28.900 (16,2%)**. Dihitung: 149.900 ÷ 14.900 = **10,06 bulan** — pembulatan yang bagus, gampang dijelaskan |
+
+## U.2 — Isi tiap kartu (draf, dari ketentuan yang SUDAH ada)
+
+| | **FREE** | **PRO bulanan** | **PRO tahunan** |
+|---|---|---|---|
+| Harga | **Rp0** | **Rp14.900** / bulan | **Rp149.900** / tahun |
+| Unduh Excel BKU · PAJAK · BHP | **3× seumur hidup** | **tanpa batas** selagi PRO aktif | **tanpa batas** selagi PRO aktif |
+| Unduh template lengkap · PDF | **1× seumur hidup** | **tanpa batas** | **tanpa batas** |
+| Unggah berkas | **1×** | **tanpa batas** | **tanpa batas** |
+| Masa berlaku | — | mengikuti `pro_until` (1 bulan per pembelian) | mengikuti `pro_until` (12 bulan per pembelian) |
+| Penanda | — | tanda **PRO** di tampilan akun | tanda **PRO** di tampilan akun |
+| Tombol | "Mulai gratis" | "Pilih bulanan" | **"Pilih tahunan — paling hemat"** |
+
+Dasar batas FREE itu bukan karangan: **3× / 1× / 1×** adalah yang tertulis di `supabase/phase6-free-excel-quota-pro.sql`, dan "tanpa batas selama `pro_until` belum lewat" adalah cara kerja fungsi kuotanya.
+
+## U.3 — Di mana kartu itu ditaruh (sudah ada tempatnya)
+
+**Tempatnya sudah tersedia di aplikasi, dan masih kosong:**
+
+- tombol **"Upgrade to Pro"** sudah ada di menu akun: `public/index.html:373-375` (`id="account-upgrade"`), lengkap dengan ikon dan gayanya di `public/style.css:319-320` + tema gelap `:2446-2447`;
+- **pengendali kliknya masih placeholder** — `public/app.js:1567-1568` cuma memunculkan pesan *"Sesi pilihan paket Pro siap dibuat."*
+
+Jadi pembanding 3 kartu ini **menggantikan placeholder itu** — bukan membangun dari nol. Dan untuk menampilkan **tanda PRO** di akun, medan `subscription_plan` + `pro_until` harus dibaca saat login (sudah tercatat di `SCOPE` **:4161**).
+
+## U.4 — Hitungan untung-rugi (aritmetika gua, dari angka yang sudah ada)
+
+| | |
+|---|---|
+| 1 langganan **tahunan** | Rp149.900 |
+| Biaya VPS Biznet Gio (keputusan 84) | **Rp109.000/bulan** |
+| 1 langganan tahunan menutup | **≈ 1,4 bulan** biaya VPS |
+| Untuk menutup VPS **setahun penuh** | **≈ 9 langganan tahunan** (1.308.000 ÷ 149.900 = 8,73) |
+
+Artinya: **dengan ~9 sekolah berlangganan tahunan, biaya server tertutup.** Belum termasuk kalau nanti pindah ke Supabase Pro (US$25/bulan — ditunda, keputusan 41).
+
+## U.5 — Yang belum ada, dan harus kau tentukan sebelum kartunya dibuat
+
+⚠️ **Koreksi gua sendiri:** di draf pertama gua menulis "cara bayarnya belum ditetapkan". **Salah** — sudah ditetapkan. Yang benar:
+
+1. **Cara bayarnya SUDAH ditetapkan: VA/QRIS lewat Midtrans**, dan untuk uji coba memakai **Simulator Midtrans** (keputusan **56**) — bukan transfer bank. Yang belum ada: **kodenya**. `package.json` **tidak memuat stripe/midtrans/xendit sama sekali** (`CHECKLIST-RILIS.md:142` menegaskan hal yang sama). Jadi kartunya bisa dibuat sekarang, **tetapi tombolnya belum bisa benar-benar menerima uang** sampai integrasi Midtrans dibuat.
+2. **Siapa yang menyalakan PRO-nya?** Fungsi `activate_pro` sudah ada di `supabase/phase6-free-excel-quota-pro.sql`, tapi **migrasi itu belum dijalankan di mana pun** (keputusan 50 & 41) — jadi **penandaan PRO belum bisa jalan** walau kartunya sudah tampil.
+3. **Kartu FREE menampilkan batas 3× / 1× / 1×?** Gua sarankan **ya** — itu yang membedakan, dan jujur ke pengguna.
+4. Karena dua hal di atas belum ada, CTA kartu untuk sementara sebaiknya **jujur**: misalnya *"segera"* atau **menghubungi admin kecamatan** — bukan tombol yang berpura-pura bisa membayar.
