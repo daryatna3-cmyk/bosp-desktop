@@ -86,7 +86,13 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 | 66 | **Ctrl+P DIPERSEMPIT: hanya BA REKON dan SPTJM.** **LAM BA REKON TIDAK** — pencetakannya hanya menghasilkan **1 halaman**, tidak semua baris terbawa (temuan pemilik 2026-09-16) | 2026-09-16 | melengkapi keputusan 65. ⚠️ **Sebab LAM hanya 1 halaman belum diketahui** — perlu diperiksa. Kemungkinan bersinggungan dengan **UI-12 "LAM/SPTJM terpotong"** (B.2 nomor 4), tetapi **belum dibuktikan** |
 
+| 67 | **M.1 — SYARAT "SATU DISKA PERMANEN" DICABUT dari keputusan 42.** Pemilik: tidak butuh diska — berkas PDF tidak disimpan, yang disimpan hanya **data nilai mapping** di Supabase. Diperkuat temuan kode: seluruh berkas sementara pergi ke `os.tmpdir()` lalu dihapus (`server.js:2632`, `:2651`, `:3501`, `:3580` + `unlinkSync` di `:2635`, `:2654`, `:3565`, `:3583`), dan semua unggahan di memori (`multer.memoryStorage()` di `:2097`, `:2101`, `:2259`, `:2403`) | 2026-09-16 | keputusan 42 diperbarui. ⚠️ **"Instance dikunci satu" ternyata keharusan teknis, bukan pilihan gaya:** sesi login dan payload kerja disimpan di **memori proses** (`server.js:93`, `:94`, `:106`, `:107`). Rinciannya di `SCOPE-GABUNGAN-BOSP` **Bagian M.5** |
+| 68 | **D1 (e) (f) (g) (h) (i) DISETUJUI — mengikuti usulan gua 2026-09-16.** (e) tidak ada tombol berhenti, berhenti = tidak memperpanjang · (f) kuitansi otomatis saat PAID: nomor · sekolah · NPSN · kecamatan · periode · nominal · tanggal · LUNAS · (g) tampilkan **masa berlaku**, bukan bar kuota (PRO tak terbatas); sisa kuota hanya untuk FREE · (h) yang habis hanya masa berlaku → turun FREE, data tidak dihapus, plus **unduhan darurat 1× per periode** · (i) aplikasi **tidak** menghitung/melaporkan pajak; kalau nanti perlu PPN, satu angka di Pengaturan yang dicetak di kuitansi | 2026-09-16 | **menutup Bagian D nomor 1.** Pekerjaannya masuk ruang lingkup PRO (Bagian G). ⚠️ Dua hal yang menyertai dan **belum** diputuskan: (1) penegakan kuota FREE masih **mati** (`BOSP_ENFORCE_LIFETIME_QUOTA`) sehingga PRO belum punya gigi; (2) harga **(c)** tetap ditahan (keputusan 62) |
+| 69 | **D8 DISETUJUI — mengikuti usulan gua 2026-09-16.** (a) **penjaga `--check` diperketat**: selain mencari teks, juga memeriksa rentang terekam dan penanda `mustInclude` · (b) **label region `server.js` 2977-3069 diperbaiki** sesuai isinya (blok itu tidak memuat satu pun pendaftaran rute) | 2026-09-16 | menutup Bagian D nomor 8. ⚠️ Memperketat penjaga **mengubah perilakunya** — ia bisa mulai menolak perubahan yang sekarang lolos. Dan `--role-audit` tetap **tidak bisa dijalankan** di lingkungan ini (EPERM), jadi gerbang itu belum tertutup |
+
 ---
+
+# B. APA YANG MASIH HIDUP
 
 ## B.1 🔧 Keputusan sudah ada, tinggal dikerjakan (16)
 
