@@ -1,6 +1,6 @@
 # DOKUMEN TUNGGAL BOSP — keputusan · status · urutan
 
-Diperbarui: **2026-09-15 (versi kesepuluh)**. Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tidak ada tautan putus dan tidak ada berkas baru.
+Diperbarui: **2026-09-16 (versi kesebelas)**. Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tidak ada tautan putus dan tidak ada berkas baru.
 
 > ## Cara pakai — cukup halaman ini
 > Dokumen ini **menggantikan semua dokumen pintu** untuk urusan membaca dan memutuskan. Tiga bagian yang perlu kau lihat:
@@ -98,6 +98,8 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 | 73 | **STRATEGI LAYANAN BERTAHAP (Free → Pro) — niat pemilik, dicatat apa adanya.** (1) Layanan dinaikkan **hanya kalau Free sudah tidak memungkinkan**, bukan dari awal. (2) **Hanya 1 kecamatan yang dibuatkan akun**; sekolah di luar itu masuk lewat **login Google + sesi verifikasi** — supaya pemilik bisa **mengukur pertumbuhan pengguna** dan tahu sampai mana takaran Free. (3) **Data tidak menumpuk: cukup 1 semester** — yang dibutuhkan hanya **berkas Excel hasil per semester**. (4) **Tidak mau langganan bulanan** karena **5 bulan akan menganggur** dan tidak terpakai | 2026-09-16 | ⚠️ **Konsekuensi yang wajib diikuti dokumen:** setiap perhitungan/kesimpulan yang memakai **seluruh kabupaten SETAHUN penuh** (mis. "±1 GB/tahun tidak muat di Free") **bukan kebutuhan uji dan bukan kebutuhan pemilik** — ia mencampur **retensi** (2 semester) dengan **cakupan**. Beban yang benar = **1 semester saja**. Rincian angka ulangnya di `SCOPE-GABUNGAN-BOSP` Bagian N |
 
+| 74 | **PEMINDAHAN BUKU IDENTITAS KE SUPABASE — DIBATALKAN.** Usulan gua: pindahkan **DAFTAR SEKOLAH (identitas + akun: kolom P/Q/R)** dan **KODE REKENING** dari `template/current.xlsx` ke tabel Supabase lalu lepaskan berkasnya, supaya diska permanen tidak lagi wajib. **Kau tolak karena risikonya besar** (*"mending ga usah saja bro kalau resikonya besar ke gitu"*). **Catatan: usulan ini datang dari gua, bukan dari pemilik — jadi jangan diungkit lagi sebagai antrean** | 2026-09-16 | **Keputusan 42 dan 72 tetap berlaku apa adanya: diska permanen TETAP wajib, instance TETAP satu.** Dua alasan penolakan yang tercatat: (1) risiko **terkunci total** — akun login ada di dalam berkas, dan cadangan Supabase **tidak** mencakup berkas itu; (2) usulan itu **menuntut menyentuh jalur unduhan** yang dilarang keputusan **70**. Rincian risiko, cara menekannya, dan urutan bertahapnya **tetap tersimpan** di `SCOPE-GABUNGAN-BOSP` **Bagian P** sebagai catatan — **bukan** sebagai antrean pekerjaan |
+
 ---
 
 # B. APA YANG MASIH HIDUP
@@ -147,9 +149,9 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 Tiga baris. Itu **satu-satunya** bagian yang butuh jawabanmu, dan hanya **dua** di antaranya yang menghambat rilis. Satu baris lain **ditunda** atas permintaanmu sendiri.
 
-## B.5 🗄️ Arsip — bukan antrean (7)
+## B.5 🗄️ Arsip — bukan antrean (8)
 
-TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb04`) · Langkah 7–8 (T3-B) · fixture pasangan tahun 2025 · performa lanjutan (PAJAK, `editor-dataset`) · penataan dokumen/evidence (TAHAP 6) · **A-13** (`/api/settings` 403 — tidak dikerjakan dulu; buka hanya kalau kau menetapkan admin memang harus membaca endpoint itu).
+TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb04`) · Langkah 7–8 (T3-B) · fixture pasangan tahun 2025 · performa lanjutan (PAJAK, `editor-dataset`) · penataan dokumen/evidence (TAHAP 6) · **A-13** (`/api/settings` 403 — tidak dikerjakan dulu; buka hanya kalau kau menetapkan admin memang harus membaca endpoint itu) · **pemindahan buku identitas ke Supabase** (keputusan **74** — usulan gua, kau tolak karena risikonya besar; **jangan diungkit lagi**).
 
 ---
 
@@ -170,7 +172,7 @@ Empat belas pasangan dokumen pernah saling bertabrakan. **Tiga belas sudah beres
 | 9 | ARKAS/BKU/BHP read-only — "DONE" vs "masih bisa disunting" | **benar-benar diperbaiki** | tabel penutupan K14 (`1b905a8`) |
 | 10 | "PENDING VERIFICATION: 0" vs ada 3 butir yang menunggu | **angka 0 hanya untuk STEP 6–8** | tabel penutupan K7 |
 | 11 | Reset sandi & PRO dijual — "sudah diputuskan" vs "masih menunggu" | **SUDAH DIPUTUSKAN** (2026-09-12) — bagian yang bilang menunggu itu stale | `CHECKLIST-RILIS` bagian 3.1 |
-| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container) — keputusan **42**, dengan **syarat diska permanen dicabut 2026-09-16** (keputusan 67). Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
+| 12 | Hosting A/B — "menunggu keputusan" vs "sudah diputuskan" | **SUDAH DIPUTUSKAN: B** (platform terkelola, satu container) — keputusan **42**, dengan **syarat diska permanen DIPULIHKAN 2026-09-16** (keputusan **72**; pencabutan lewat keputusan 67 **dibatalkan**). Yang keliru adalah catatan lama di baris ini: dokumen ringkasannya benar, dan **penanda di `CHECKLIST-RILIS` bagian 1 & 3.3 yang masih basi** | bukan lagi pertanyaan. Penanda basinya dibersihkan 2026-09-15 |
 | 13 | **Kartu SALDO & PENERIMAAN untuk admin** — "tidak ditampilkan" (2026-09-14) vs "muncul lagi" (2026-09-13) | **TIDAK DITAMPILKAN** — dan jangan dihidupkan lagi | `SCOPE-VALIDASI-PER-ROLE` baris A-03 (*"kartu tidak ditampilkan untuk admin"*) + §F nomor 1; juga sudah masuk daftar 15 butir jangan-diungkit. Keputusanmu sudah ada, jadi ini **bukan** pertanyaan |
 | 14 | **BKU 12→10 kolom** vs "tidak pernah berubah, tetap 10 kolom"; dan **PAJAK 11 vs 28 kolom** | **PEMILIK BENAR; angka lama salah ukur, dan sebabnya sudah terbukti (2026-09-16).** Berkas ukur 2026-09-14 merekam **skema modul BHP** — 11 field + kolom `NO` = **12 kolom** — pada elemen `#data-table` yang dipakai bersama beberapa modul, lalu diberi label `module: "BKU"`. Pengukuran ulang: **BKU = 10 kolom** di 1920/1366/900/375 | bukan lagi pertanyaan. Sisa satu mata rantai: apakah label `module` itu di-hardcode di `audit-lib.js` |
 

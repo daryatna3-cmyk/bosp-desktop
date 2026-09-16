@@ -4756,5 +4756,18 @@ Ditambah:
 
 `BOSP-PROJECT-CANONICAL-PLAN.md:897` menaruhnya di daftar **"DITUTUP — jangan diungkit lagi"**.
 
-**Perbandingan berdampingan tidak pernah ditulis** — yang ditulis hanya putusannya. Dan berkas project lama **tidak ada di dalam `D:\tes`** (isi akar hanya memuat project ini). Kalau memang diinginkan, pemilik perlu menunjukkan di mana project laman
+**Perbandingan berdampingan tidak pernah ditulis** — yang ditulis hanya putusannya. Dan berkas project lama **tidak ada di dalam `D:\tes`** (isi akar hanya memuat project ini). Kalau memang diinginkan, pemilik perlu menunjukkan di mana project lamanya berada.
+
+## P.4 — STATUS: **DITUTUP 2026-09-16** (keputusan 74)
+
+Pemilik menolak usulan tadi: *"mending ga usah saja bro kalau resikonya besar ke gitu."* **Jadi bagian ini berhenti sebagai catatan.**
+
+| Yang berlaku sekarang | |
+|---|---|
+| Diska permanen | **TETAP WAJIB** (keputusan 42, dipulihkan keputusan 72) |
+| Jumlah instance | **TETAP satu** |
+| Urutan bertahap di P.2 | **tidak dijalankan** — disimpan hanya sebagai bahan kalau topik ini suatu hari dibuka lagi |
+| Soal dokumen perbandingan project lama | **Pemilik sudah menerima bahwa dokumennya tidak ada** (*"ga papa bro kalau ga ada"*). Topik ikut ditutup |
+
+**Yang penting dicatat supaya tidak terulang:** usulan pemindahan ini **datang dari gua, bukan dari pemilik**. Ia masuk daftar arsip Bagian B.5 keputusan **74** — **bukan antrean pekerjaan**, dan **jangan diungkit lagi sebagai tawaran.**
 
