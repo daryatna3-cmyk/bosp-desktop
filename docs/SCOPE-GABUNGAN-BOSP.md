@@ -5076,6 +5076,8 @@ Bandingkan dengan **langganan bulanan tetap** (VPS): dihitung **12 bulan penuh w
 
 ## S.4 — Penyedia Indonesia: **risetnya BELUM selesai**
 
+> ✅ **SUDAH DIPUTUSKAN 2026-09-16 (keputusan 84):** pemilik memilih **Biznet Gio NEO Lite `SS 2.2`** — 2 core / 2 GB / 60 GB SSD, **Rp109.000/bulan** — daripada melanjutkan perbandingan. Riset penyedia lain **dihentikan**. **Dua pertanyaan yang tetap wajib ditanyakan langsung ke Biznet Gio:** (1) ada **tagihan per jam**? (2) **saat server dimatikan, apakah tetap ditagih dan diskanya tetap tersimpan?** — jawaban keduanya menentukan untung-rugi pola 10 bulan mati (keputusan 82). Perlu dicatat juga: **NEO Lite itu VPS sewa sendiri (pilihan A)**, sedangkan keputusan 42 memilih **B (platform terkelola)**.
+
 Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **tidak akan gua sajikan setengah-setengah**. Status yang ada:
 
 | Penyedia | Spek | Harga | Status |
@@ -5093,3 +5095,59 @@ Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **t
 1. **Syarat "tepat satu instance" di Fly.io** — belum kutemukan kalimat resminya (Bagian R.4). Ini yang paling penting sebelum memakai.
 2. **Daftar penyedia Indonesia yang lengkap** — risetnya belum selesai (S.4).
 3. Harga 2 GB dari penyedia selain Fly.io (Render/Northflank/Railway/Zeabur) — tidak bisa dipastikan dari halaman resminya.
+
+---
+
+# Bagian T — Penilaian usulan "serverless + Google Drive" (2026-09-16)
+
+Usulan yang kau bawa (dari sumber luar):
+
+> *"Ubah arsitektur jadi stateless: jangan simpan `current.xlsx` di server lokal, simpan di Google Drive atau Supabase Storage. Tiap user membuka aplikasi, backend mengunduh → mengisi → mengunggah kembali. Server jadi stateless, bisa ditaruh di Vercel/Railway paket gratis. 10 bulan mati = Rp 0."*
+
+**Putusan gua: JANGAN dijalankan.** Bukan karena gua tidak suka idenya, tapi karena **premis utamanya salah untuk aplikasi ini**, dan karena ia **mengulang usulan yang sudah kau tolak**.
+
+## T.1 — Klaim intinya salah: aplikasi ini **tidak** jadi stateless hanya karena berkasnya dipindah
+
+Kalimat *"server backend lu sekarang menjadi stateless (tidak punya beban memori jangka panjang)"* **tidak berlaku di proyek ini**, dan buktinya ada di kode:
+
+| Yang tersimpan | Di mana | Bukti |
+|---|---|---|
+| Sesi login | **di memori** | `const sessions = new Map();` |
+| **Sesi aktif per akun** (aturan "satu akun satu perangkat") | **di memori** | `const activeSessions = new Map();` |
+| Sesi pendaftaran Google yang belum selesai | **di memori** | `const pendingGoogleSession = new Map();` |
+| Penghitung batas laju login | **di memori** | `const rateBuckets = new Map();` |
+
+Keempatnya di [server.js:93-96](server.js:93). Artinya:
+
+1. **`current.xlsx` bukan satu-satunya penopang state.** Memindahkannya **tidak** membuat server bisa dimatikan-hidupkan dengan bebas. Selama keempat peta itu di memori, **proses mati = semua pengguna terlempar keluar** — dan itu sudah tertulis sebagai akibat paling buruk di **Bagian M.4 pilihan (iii)**: *"tiap kali menganggur, semua pengguna terlempar keluar — buruk untuk sekolah"*.
+2. **Lebih parah lagi di platform yang menyalin instance:** aturan *"satu akun hanya satu sesi aktif"* ditegakkan lewat `activeSessions` **di memori tiap instance**. Dengan dua instance, **masing-masing punya peta sendiri** → aturan itu **jebol diam-diam**, dua orang bisa memakai satu akun bersamaan tanpa ada yang menolak. Ini bukan teori: **Bagian M.5 sudah menilai opsi ini** dan jawabannya *"Tidak — kecuali dikunci `max 1` + `min 1`"*.
+
+Jadi "stateless" itu **bukan sekadar memindahkan satu berkas** — yang harus dipindah lebih dulu justru **sesi**-nya, dan itu perubahan yang jauh lebih besar daripada yang disarankan.
+
+## T.2 — Usulan ini **mengulang** yang sudah kau putuskan
+
+| Keputusanmu | Isinya | Tabrakan dengan usulan |
+|---|---|---|
+| **74** | *"PEMINDAHAN BUKU IDENTITAS KE SUPABASE — DIBATALKAN"* — kau tolak karena **risiko terkunci total** | Usulan ini **kelasnya sama**: memindahkan buku identitas + akun keluar dari diska. **Tujuan simpannya beda (Drive, bukan tabel), risikonya identik** |
+| **42 + 72** | Diska permanen **wajib**; instance **satu** | Usulan ini justru meniadakan kedua syarat itu |
+| **Bagian M.5** | Opsi "platform tanpa server (salin banyak, matikan saat menganggur)" dinilai **Tidak** | Usulan ini **adalah** opsi itu |
+| **14** | Penyimpanan berkas **mati** — jangan diusulkan lagi | Usulan membawa **Supabase Storage** kembali ke meja |
+
+**Ini alasan terkuat kenapa gua menolak: yang baru diusulkan itu bukan gagasan baru — itu gagasan yang sudah kau kunci jawabannya.**
+
+## T.3 — Risiko yang khusus proyek ini (bukan risiko umum)
+
+1. **Buku login bisa saling menimpa.** `current.xlsx` **ditulis berkali-kali saat aplikasi dipakai** — **sekurang-kurangnya tujuh titik penulisan langsung**, semuanya ke berkas yang sama: migrasi sandi ([:693](server.js:693)), profil sekolah ([:932](server.js:932)), setujui reset email ([:1125](server.js:1125)), pendaftaran Google ([:1952](server.js:1952)), **email akun sekolah ([:2068](server.js:2068))**, **editor sel admin ([:3436](server.js:3436))** — bisa menulis **sel atau baris apa pun di kedua lembar admin** (DAFTAR SEKOLAH & KODE REKENING), dan **penulisan sel DAFTAR SEKOLAH ([:3653](server.js:3653))**. Berkasnya juga **dibuat** lewat salinan di [:287](server.js:287) dan **dibaca** sebagai sumber ekspor di [:3581](server.js:3581). ⚠️ **Editor sel admin** itulah yang membuat risikonya paling lebar — urutan penulisannya tidak dijamin, dan ia menyentuh lembar yang memuat akun. (Catatan tepatnya: editor itu khusus **Super Admin** dan terbatas pada kedua lembar admin — [:3429-3434](server.js:3429) — jadi yang berisiko bukan "siapa pun", melainkan **beberapa penulisan bersamaan dari jalur yang berbeda**.) Di diska lokal, penulisan itu **berurutan dalam satu proses**. Kalau berkasnya pindah ke Drive lewat jaringan, **dua penulisan bersamaan bisa saling menimpa** — dan yang ada di dalam berkas itu adalah **username, hash sandi, dan peran**. Satu penimpaan = **satu akun hilang**. Ini jenis kerusakan yang tidak ada obatnya.
+2. **Login jadi bergantung pada layanan ketiga lagi.** Login sekarang butuh Supabase **dan** Google OAuth. Usulan ini menambah **Google Drive** sebagai layanan ketiga — dan buku akun ada di sana. Artinya: **satu token/izin Drive bermasalah → tidak ada yang bisa masuk.**
+3. **Excel-nya bukan berkas biasa — formatnya itu produknya.** Aplikasi ini menjual template berformula (lihat `test-download-formula-safety.js` di `package.json`, dan kapasitas baris template `PAJAK` 5.646 di Bagian Q.4). Kalau berkasnya bolak-balik lewat **Google Sheets API**, ada risiko **formula/gabungan sel/format rusak**. **Gua belum mengujinya** — tapi justru itu masalahnya: **risiko ini harus dibuktikan tidak merusak dulu**, dan kalau ternyata merusak, seluruh inti produk yang kena.
+4. **Beban terberat tetap harus jalan di server.** Satu permintaan API terberat terukur **10,7 detik** (Bagian M.8), dan ada unggahan **PDF sekolah sampai 30 MB** serta **template sampai 60 MB** — semuanya diurai **di memori**. Paket gratis platform berbasis permintaan biasanya punya **batas waktu dan batas memori**. Jadi "Rp 0" itu berisiko **gagal tepat di pekerjaan terberat** — saat sekolah sedang diburu waktu tutup semester. **Batas tiap platform belum kucek**, dan itu harus kucek sebelum dipakai.
+5. **Supabase Free tetap perlu keepalive.** Basis datanya tetap di Supabase, dan Free **pause kalau menganggur** — jadi "Rp 0 tanpa diurus" tetap butuh penjaga yang hidup di suatu tempat. (Penjaga itu sudah ada di proyek ini: `docs/SUPABASE-FREE-DAN-KEEPALIVE.md`.)
+
+## T.4 — Yang layak diambil dari usulan itu (dua hal, dan keduanya kecil)
+
+1. **Simpan SALINAN `current.xlsx` di luar server** — bukan sebagai sumber hidup, tetapi sebagai **cadangan**. Ini menambal lubang yang sudah gua tandai di Bagian P: **Supabase tidak mencadangkan berkas itu**. Menaruh salinannya di Supabase Storage/S3 adalah **penambahan yang aman dan murah**. **Salinan ≠ sumber hidup** — bedanya itu yang menentukan.
+2. **Pertanyaan yang benar bukan "bagaimana jadi stateless", tapi "apakah penyedia menagih saat server dimatikan".** Itu jawaban untuk 10 bulan mati, dan **tidak perlu menulis ulang apa pun**.
+
+## T.5 — Kesimpulan
+
+**Jangan jalankan usulan itu.** Untuk tujuan yang sama — tidak membayar saat menganggur — ada jalan **tanpa risiko**: pastikan **pola tagihan penyedia**, bukan mengubah arsitektur. Perubahan arsitektur yang diusulkan menyentuh **buku login**, dan itu satu-satunya aset yang kalau rusak **tidak bisa dipulihkan**.
