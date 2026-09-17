@@ -89,6 +89,7 @@ Posisi tepatnya di dalam fase itu **belum ada di berkas mana pun**, jadi jangan 
 | `validate-history-readonly.sql` | **hanya SELECT.** Aman dijalankan berulang. |
 | `check-google-linked-accounts.sql` | **hanya SELECT.** Audit akun yang sudah ditautkan ke Google. |
 | `backup-cadangan.sql` | **hanya membaca.** Kueri cadangan manual untuk paket Free. |
+| `verify-row-counts.sql` | **hanya SELECT.** Daftar tabel yang ada, jumlah baris per tabel, dan rincian peran + paket + kuota akun. |
 
 ## Cadangan & pemulihan
 
@@ -103,6 +104,18 @@ node scripts/backup-restore.js rehearsal --confirm
 `rehearsal` = cadangkan → verifikasi checksum → pulihkan ke basis data **target terpisah**,
 lalu cadangannya ditinggal di diska. Sengaja begitu supaya terbukti cadangannya benar-benar
 bisa dipulihkan **sebelum** dipakai sungguhan.
+
+**Target latihan harus dibiarkan KOSONG** — jangan jalankan berkas SQL apa pun di sana lebih
+dulu. `psql` yang membangun semuanya dari cadangan. Tujuan `RESTORE_DATABASE_URL` diambil dari
+`.env`, jadi `--target` tidak perlu ditulis di perintah.
+
+> ⚠️ **Satu baris `ERROR: schema "public" already exists` itu WAJAR.** `schema.sql` memuat
+> `CREATE SCHEMA public;`, sedangkan `public` sudah ada di setiap project Supabase. `psql`
+> tetap lanjut dan seluruh tabel serta data terpasang. Sudah diuji 2026-09-17: pemulihan
+> selesai penuh dengan 12 dari 12 tabel berjumlah baris identik dengan sumber.
+
+**Jalankan di terminal biasa**, bukan lewat perintah berbatas waktu — pemulihan penuh lebih
+lama dari 5 menit.
 
 ## Catatan keamanan
 
