@@ -63,8 +63,18 @@ function backup(outputDir = path.join(BACKUP_ROOT, timestamp)) {
   fs.mkdirSync(outputDir, { recursive: true });
   const schema = path.join(outputDir, 'schema.sql');
   const data = path.join(outputDir, 'data.sql');
-  run('pg_dump', ['--dbname', databaseUrl, '--schema-only', '--no-owner', '--no-privileges', '--file', schema]);
-  run('pg_dump', ['--dbname', databaseUrl, '--data-only', '--no-owner', '--no-privileges', '--file', data]);
+  /*
+   * `--schema=public` WAJIB. Ditemukan dari latihan pulih 2026-09-17: tanpa ini
+   * pg_dump menyertakan 8 skema internal Supabase — auth, extensions, graphql,
+   * graphql_public, pgbouncer, realtime, storage, vault — dan SEMUANYA sudah ada
+   * di setiap project Supabase. Akibatnya `psql` gagal dengan "schema ... already
+   * exists", lalu tidak ada satu pun tabel aplikasi yang terpasang di target:
+   * latihan pulih melaporkan 0 tabel di `public`. Aplikasi ini hanya memiliki
+   * skema `public`, jadi hanya itu yang perlu dicadangkan. Sampingannya: cadangan
+   * jadi lebih kecil, dan tabel auth milik Supabase tidak ikut tercadang.
+   */
+  run('pg_dump', ['--dbname', databaseUrl, '--schema-only', '--schema=public', '--no-owner', '--no-privileges', '--file', schema]);
+  run('pg_dump', ['--dbname', databaseUrl, '--data-only', '--schema=public', '--no-owner', '--no-privileges', '--file', data]);
   const manifest = {
     created_at: new Date().toISOString(),
     source: 'DATABASE_URL',
