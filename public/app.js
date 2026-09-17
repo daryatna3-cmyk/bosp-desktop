@@ -1668,9 +1668,16 @@
     // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
     // .modal-tengah: kartu modal diletakkan di TENGAH layar (aslinya .history-modal
     // menempel ke kanan) dan dibuat lebih pendek — sama seperti panel PENGATURAN AKUN.
-    // Lebar kartu 760px — dinaikkan dari 620px karena pemilik menilai kartunya
-    // masih terlalu kecil (2026-09-17). Satu angka ini mengatur keduanya.
-    style.textContent = '#pro-plans-modal .history-modal-card,#school-profile-modal .history-modal-card{width:min(760px,calc(100vw - 32px))}'
+    // Lebar kartu diambil dari panel PENGATURAN AKUN (.account-settings-card,
+    // public/account-settings.css:3 -> max-width 920px). Permintaan pemilik 2026-09-17:
+    //   920px  = ruang untuk 2 kartu  (FREE + PRO Bulanan)
+    // + 460px  = setengahnya, ruang untuk kartu ke-3 (PRO Tahunan)
+    // = 1380px isi  ->  + 24px padding badan modal  =  1404px lebar kartu modal.
+    // Dibagi 3 kolom: tiap kartu +-460px, jadi FREE + PRO Bulanan = 920px,
+    // persis selebar panel pengaturan akun.
+    // Kartu profil sekolah cukup selebar panel pengaturan akun (920px).
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1404px,calc(100vw - 32px))}'
+      + '#school-profile-modal .history-modal-card{width:min(920px,calc(100vw - 32px))}'
       + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
       + '.modal-tengah .history-modal-card{max-height:calc(100vh - 44px)}'
       + '.modal-tengah .history-modal-body{max-height:calc(100vh - 150px)}'
