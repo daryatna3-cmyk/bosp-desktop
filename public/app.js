@@ -927,7 +927,10 @@
       if (lama) lama.remove();
       const wrap = document.createElement('div');
       wrap.id = 'school-profile-modal';
-      wrap.className = 'history-modal';
+      // Ditengahkan seperti panel PENGATURAN AKUN, dan kartunya dibuat lebih pendek
+      // (permintaan pemilik 2026-09-17). Gaya .modal-tengah disuntik dari bawah,
+      // jadi public/style.css tidak perlu disentuh.
+      wrap.className = 'history-modal modal-tengah';
       wrap.setAttribute('role', 'dialog');
       wrap.innerHTML = '<div class="history-modal-card">'
         + '<div class="history-modal-header"><b>Profil Sekolah</b>'
@@ -1663,7 +1666,13 @@
     // jadi tidak ada satu pun aturan yang ditulis dua kali untuk latar, sudut, dan kilau.
     // Hanya bayangan "kaki" 3D-nya yang perlu ditambah, karena aslinya berasal dari
     // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
-    style.textContent = '#pro-plans-modal .history-modal-card{width:min(780px,calc(100vw - 32px))}'
+    // .modal-tengah: kartu modal diletakkan di TENGAH layar (aslinya .history-modal
+    // menempel ke kanan) dan dibuat lebih pendek — sama seperti panel PENGATURAN AKUN.
+    // Angka lebarnya 620px; kalau masih terasa panjang, tinggal ubah satu angka ini.
+    style.textContent = '#pro-plans-modal .history-modal-card,#school-profile-modal .history-modal-card{width:min(620px,calc(100vw - 32px))}'
+      + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
+      + '.modal-tengah .history-modal-card{max-height:calc(100vh - 44px)}'
+      + '.modal-tengah .history-modal-body{max-height:calc(100vh - 150px)}'
       + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}'
       + '.pro-plan{display:flex;flex-direction:column;gap:10px;'
       + 'box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
@@ -1709,7 +1718,9 @@
     ).join('');
     const wrap = document.createElement('div');
     wrap.id = 'pro-plans-modal';
-    wrap.className = 'history-modal';
+    // Ditengahkan seperti panel PENGATURAN AKUN + kartu lebih pendek
+    // (permintaan pemilik 2026-09-17).
+    wrap.className = 'history-modal modal-tengah';
     wrap.setAttribute('role', 'dialog');
     wrap.setAttribute('aria-label', 'Paket langganan');
     wrap.innerHTML = '<div class="history-modal-card">'
