@@ -13,12 +13,36 @@ function usage() {
   console.log('Usage: node scripts/backup-restore.js backup [output-dir]');
   console.log('       node scripts/backup-restore.js verify <backup-dir>');
   console.log('       node scripts/backup-restore.js restore <backup-dir> --confirm --target <RESTORE_DATABASE_URL>');
+  console.log('       node scripts/backup-restore.js rehearsal --confirm --target <RESTORE_DATABASE_URL>');
 }
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 }
+/*
+ * pg_dump/psql tidak selalu ada di PATH. Di Windows, PostgreSQL terpasang di
+ * foldernya sendiri (C:\Program Files\PostgreSQL\<versi>\bin) dan PATH baru
+ * terbaca oleh proses yang dibuka SESUDAH diubah — jadi terminal yang sudah
+ * terbuka sejak sebelum perubahan tetap gagal. Karena itu jalur bakunya
+ * dicoba lebih dulu, supaya skrip ini jalan tanpa mengubah lingkungan.
+ * Bisa juga dipaksa lewat BOSP_PG_BIN.
+ */
+function jalurBiner(command) {
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  const dirs = [
+    process.env.BOSP_PG_BIN,
+    process.platform === 'win32' ? 'C:\\Program Files\\PostgreSQL\\18\\bin' : null,
+    '/usr/bin',
+    '/usr/local/bin',
+    '/opt/homebrew/bin'
+  ].filter(Boolean);
+  for (const dir of dirs) {
+    const full = path.join(dir, command + ext);
+    if (fs.existsSync(full)) return full;
+  }
+  return command;
+}
 function run(command, args, env = {}) {
-  const result = spawnSync(command, args, { stdio: 'inherit', env: { ...process.env, ...env }, shell: false });
+  const result = spawnSync(jalurBiner(command), args, { stdio: 'inherit', env: { ...process.env, ...env }, shell: false });
   if (result.error) throw result.error;
   if (result.status !== 0) throw new Error(`${command} gagal dengan exit code ${result.status}`);
 }
@@ -70,11 +94,37 @@ function restore(inputDir, targetUrl, confirmed) {
   console.log(`Restore selesai ke target terpisah: ${targetUrl.replace(/\/\/[^@]+@/, '//***@')}`);
 }
 
+/*
+ * Latihan pulih (keputusan 97): cadangkan -> verifikasi -> pulihkan ke basis data
+ * target yang TERPISAH. Gunanya membuktikan cadangan benar-benar bisa dipulihkan
+ * SEBELUM dipakai sungguhan. Cadangannya sengaja ditinggal di diska supaya bisa
+ * diperiksa ulang.
+ */
+function rehearsal(targetUrl, confirmed) {
+  if (!confirmed) throw new Error('Latihan pulih memerlukan --confirm.');
+  if (!targetUrl) throw new Error('Latihan pulih memerlukan --target RESTORE_DATABASE_URL.');
+  const sourceUrl = process.env.DATABASE_URL || '';
+  if (!sourceUrl) throw new Error('DATABASE_URL belum diisi — tidak ada yang bisa dicadangkan.');
+  if (targetUrl === sourceUrl) throw new Error('Target latihan tidak boleh sama dengan DATABASE_URL sumber.');
+  const dir = path.join(BACKUP_ROOT, `latihan-${timestamp}`);
+  console.log('1/3 Mencadangkan basis data sumber ...');
+  backup(dir);
+  console.log('2/3 Memverifikasi checksum ...');
+  verify(dir);
+  console.log('3/3 Memulihkan ke target terpisah ...');
+  restore(dir, targetUrl, true);
+  console.log(`Latihan pulih SELESAI. Cadangan tersimpan di: ${dir}`);
+}
+
 const [action, input, ...flags] = process.argv.slice(2);
 try {
   if (action === 'backup') backup(input || undefined);
   else if (action === 'verify') verify(input);
   else if (action === 'restore') restore(input, flags[flags.indexOf('--target') + 1], flags.includes('--confirm'));
+  else if (action === 'rehearsal') {
+    const ti = process.argv.indexOf('--target');
+    rehearsal(ti > -1 ? process.argv[ti + 1] : undefined, process.argv.includes('--confirm'));
+  }
   else { usage(); process.exitCode = 2; }
 } catch (error) {
   console.error(`backup-restore: ${error.message}`);
