@@ -1623,7 +1623,8 @@
       punya: [
         'Unggah PDF 1\u00d7 seumur hidup',
         'Unduh Excel BKU / PAJAK / BHP 3\u00d7 seumur hidup',
-        'Unduh template lengkap 1\u00d7 seumur hidup'
+        'Unduh template lengkap 1\u00d7 seumur hidup',
+        'Tiap jatah dihitung sendiri, tidak saling mengurangi'
       ],
       tombol: 'Paket yang kamu pakai',
       aktif: true
@@ -1633,9 +1634,14 @@
       harga: 'Rp14.900',
       satuan: 'per bulan',
       tanda: '',
+      // Sejajar dengan TIGA jenis jatah FREE (lib/lifetime-quota-contract.js:11-14:
+      // UPLOAD, DOWNLOAD, DOWNLOAD_EXCEL). PRO membuat ketiganya tanpa batas —
+      // dasarnya canConsume() baris 68 mengembalikan true begitu paketnya PRO.
+      // Tidak ada janji baru yang dikarang di sini.
       punya: [
         'Unggah PDF tanpa batas',
-        'Unduh Excel & template tanpa batas',
+        'Unduh Excel BKU / PAJAK / BHP tanpa batas',
+        'Unduh template lengkap tanpa batas',
         'Ditagih Rp14.900 setiap bulan'
       ],
       tombol: PRO_CTA,
@@ -1648,6 +1654,7 @@
       tanda: 'Paling hemat \u2014 hemat 2 bulan',
       punya: [
         'Semua yang ada di PRO Bulanan',
+        'Unggah, unduh Excel & template tanpa batas',
         'Sekali bayar untuk 12 bulan',
         'Setara Rp12.492 per bulan'
       ],
@@ -1683,15 +1690,20 @@
        + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
        + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
        + '.modal-tengah .history-modal-head{flex:0 0 auto}'
-       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}'
-      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}'
+       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column}'
+      // `.pro-plans-grid` flex:1 -> baris kartu MENGISI tinggi kartu modal, supaya
+      // sisa ruang tidak menggantung di dasar. Sisa itu diserap oleh daftar fitur
+      // di dalam tiap kartu (lihat `.pro-plan-punya` di bawah), bukan dibiarkan kosong.
+      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;flex:1 1 auto}'
       + '.pro-plan{display:flex;flex-direction:column;gap:10px;'
       + 'box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
       + '.pro-plan-utama{border-color:#bcd4f7}'
       + '.pro-plan-harga{font-size:22px;font-weight:800;color:#16264c;line-height:1.1;letter-spacing:-.02em}'
       + '.pro-plan-satuan{color:#647087;font-size:11px;font-weight:600}'
       + '.pro-plan-tanda{align-self:flex-start;font-size:10px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:3px 8px}'
-      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#536078;line-height:1.5}'
+      // flex:1 + justify-content:center -> daftar fitur mengambil sisa tinggi kartu
+      // dan isinya ditengahkan, jadi tidak ada blok kosong di bawah tombol.
+      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#536078;line-height:1.5;flex:1 1 auto;justify-content:center}'
       + '.pro-plan-punya li{position:relative;padding-left:15px}'
       + '.pro-plan-punya li:before{content:"\\2713";position:absolute;left:0;color:#125bd3;font-weight:900}'
       + '.pro-plan-tombol{margin-top:auto;white-space:normal;height:auto;min-height:32px;padding:7px 12px;line-height:1.3}'
@@ -1739,9 +1751,14 @@
       + '<p>Semua akun mulai dari FREE. Naik ke PRO kapan saja.</p></div>'
       + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
       + '<div class="history-modal-body"><div class="pro-plans-grid">' + isiKartu + '</div>'
+      // Isi catatan ini = keputusan 45 (masa berlaku 12 bulan) + keputusan 46
+      // (pengingat 30 hari · habis turun ke FREE tanpa menghapus data ·
+      // perpanjangan manual · masa tenggang tidak perlu). Semuanya sudah kau putuskan.
       + '<p class="pro-plan-catatan">Pembayaran <b>belum aktif</b> di aplikasi ini. Untuk naik ke PRO, hubungi admin '
       + 'kecamatan. Masa berlaku PRO 12 bulan sejak diaktifkan, dan perpanjangan menambah dari tanggal berakhir yang '
-      + 'masih berlaku \u2014 bukan dari hari pembayaran.</p>'
+      + 'masih berlaku \u2014 bukan dari hari pembayaran. Ada pengingat <b>30 hari</b> sebelum masa berakhir. Kalau masa '
+      + 'PRO habis, akun <b>turun ke FREE</b> dan <b>data tidak pernah dihapus</b>. Perpanjangan dilakukan manual oleh '
+      + 'admin, dan tidak ada masa tenggang yang perlu diurus.</p>'
       + '</div></div>';
     document.body.appendChild(wrap);
     wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
