@@ -571,6 +571,14 @@ body[data-theme="dark"] #view-wrap tr.rekap-selected-school td {
 @media (max-width: 900px) {
   .editor-head-row { align-items: stretch; flex-direction: column; }
   #editor-import-slot { min-width: 0; flex-basis: auto; }
+  /* UI-04. Mode ringkas (baris 569) memakai 2 id + 1 kelas sehingga MENGALAHKAN aturan
+     `#editor-import-slot` di atas yang hanya 1 id. Karena itu `flex-basis: 520px` tetap
+     menang — dan setelah `.editor-head-row` jadi kolom, flex-basis berlaku pada sumbu
+     utama yang kini VERTIKAL, sehingga 520px berubah arti menjadi TINGGI.
+     Angka cocok persis dengan temuan audit: 520 + 18 (gap) + 51 = 589 px.
+     Aturan ini memakai selektor yang SAMA PERSIS dengan baris 569 supaya kekuatannya
+     seimbang, lalu menang lewat urutan sumber. Tidak ada ukuran baru yang ditambahkan. */
+  #panel-editor.regional-editor-compact #editor-import-slot { flex: 0 1 auto; min-width: 0; }
   .editor-title-row { align-items: flex-start; flex-wrap: wrap; }
   #editor-regional-school-select { min-width: min(300px, 100%); max-width: 100%; }
 }
@@ -5482,4 +5490,26 @@ body.school-rekap-layout #view-chart .school-donut::before {
 @media (max-width: 600px) {
   body.school-rekap-layout #view-chart { margin-top: 24px !important; }
 }
+
+/* ============================================================================
+   UI-05 — kartu identitas sekolah TIDAK BOLEH tampil untuk akun admin di tab BKU & BHP.
+   Keputusan pemilik 2026-09-13: "batasi aturan pemunculan kembali baris atas agar tidak
+   berlaku untuk peran admin pada tab BKU/BHP."
+
+   Kondisi admin ditandai kelas `regional-editor-compact` pada #panel-editor, yang dipasang
+   di public/app.js:2312 dari syarat di public/app.js:2302:
+       regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp')
+   Jadi syarat UI-05 PERSIS sama dengan syarat kelas itu.
+
+   Kenapa perlu aturan baru: baris 565-567 sudah menyembunyikan `.regional-editor-compact
+   .top-row`, TETAPI di berkas ini ada 15 blok `@media (min-width: 761px) and (max-width:
+   1100px)` yang menulis `.top-row { display: grid !important; ... }` tanpa mengecualikan
+   kasus admin. Karena dua-duanya memakai `!important`, pemenangnya ditentukan kekhususan:
+   `.top-row` (0,0,1,0) kalah dari selektor di bawah (0,2,1,0). Ditaruh paling akhir supaya
+   juga menang lewat urutan sumber.
+
+   Akun sekolah TIDAK terkena: mereka tidak pernah mendapat kelas `regional-editor-compact`,
+   jadi kartu identitasnya tetap tampil.
+   ============================================================================ */
+#panel-editor.regional-editor-compact .top-row { display: none !important; }
 
