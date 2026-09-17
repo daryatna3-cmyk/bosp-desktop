@@ -1668,8 +1668,9 @@
     // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
     // .modal-tengah: kartu modal diletakkan di TENGAH layar (aslinya .history-modal
     // menempel ke kanan) dan dibuat lebih pendek — sama seperti panel PENGATURAN AKUN.
-    // Angka lebarnya 620px; kalau masih terasa panjang, tinggal ubah satu angka ini.
-    style.textContent = '#pro-plans-modal .history-modal-card,#school-profile-modal .history-modal-card{width:min(620px,calc(100vw - 32px))}'
+    // Lebar kartu 760px — dinaikkan dari 620px karena pemilik menilai kartunya
+    // masih terlalu kecil (2026-09-17). Satu angka ini mengatur keduanya.
+    style.textContent = '#pro-plans-modal .history-modal-card,#school-profile-modal .history-modal-card{width:min(760px,calc(100vw - 32px))}'
       + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
       + '.modal-tengah .history-modal-card{max-height:calc(100vh - 44px)}'
       + '.modal-tengah .history-modal-body{max-height:calc(100vh - 150px)}'
