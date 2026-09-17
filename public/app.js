@@ -1668,19 +1668,22 @@
     // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
     // .modal-tengah: kartu modal diletakkan di TENGAH layar (aslinya .history-modal
     // menempel ke kanan) dan dibuat lebih pendek — sama seperti panel PENGATURAN AKUN.
-    // Lebar kartu diambil dari panel PENGATURAN AKUN (.account-settings-card,
-    // public/account-settings.css:3 -> max-width 920px). Permintaan pemilik 2026-09-17:
-    //   920px  = ruang untuk 2 kartu  (FREE + PRO Bulanan)
-    // + 460px  = setengahnya, ruang untuk kartu ke-3 (PRO Tahunan)
-    // = 1380px isi  ->  + 24px padding badan modal  =  1404px lebar kartu modal.
-    // Dibagi 3 kolom: tiap kartu +-460px, jadi FREE + PRO Bulanan = 920px,
-    // persis selebar panel pengaturan akun.
-    // Kartu profil sekolah cukup selebar panel pengaturan akun (920px).
-    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1404px,calc(100vw - 32px))}'
-      + '#school-profile-modal .history-modal-card{width:min(920px,calc(100vw - 32px))}'
-      + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
-      + '.modal-tengah .history-modal-card{max-height:calc(100vh - 44px)}'
-      + '.modal-tengah .history-modal-body{max-height:calc(100vh - 150px)}'
+     // Ukuran kartu disamakan dengan panel PENGATURAN AKUN (.account-settings-card).
+     // Ukuran panel itu TERUKUR, bukan perkiraan — ada di
+     // docs/tests/evidence/shots/step7/eyes-chain.json: w=920, h=679.
+     // Permintaan pemilik 2026-09-17 (kedua): lebar -> 1050px, dan yang sejak awal
+     // dikeluhkan adalah TINGGINYA yang kesempitan, bukan lebarnya.
+     //   lebar  : 1050px  (dari 1404px)
+     //   tinggi : 679px   (persis setinggi kartu pengaturan akun)
+     // Kartu dibuat flex-kolom supaya tinggi 679px itu PASTI tercapai, dan yang
+     // menggulir adalah ISI di dalamnya — bukan kartunya yang dipotong.
+     // Kartu profil sekolah tetap selebar panel pengaturan akun (920px), tinggi sama.
+     style.textContent = '#pro-plans-modal .history-modal-card{width:min(1050px,calc(100vw - 32px))}'
+       + '#school-profile-modal .history-modal-card{width:min(920px,calc(100vw - 32px))}'
+       + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
+       + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
+       + '.modal-tengah .history-modal-head{flex:0 0 auto}'
+       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto}'
       + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}'
       + '.pro-plan{display:flex;flex-direction:column;gap:10px;'
       + 'box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
