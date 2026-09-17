@@ -944,19 +944,50 @@
           const s = data.school || {};
           const body = document.getElementById('school-profile-body');
           if (!body) return;
+          // Gaya kartunya disamakan dengan kartu sesi verifikasi (permintaan pemilik
+          // 2026-09-17): memakai kelas `verif-card` + `verif-card-heading` +
+          // `verif-card-icon` + `verif-section-title` yang SUDAH ADA di public/style.css,
+          // supaya kesan 3D-nya sama tanpa menulis ulang aturannya. public/style.css
+          // sendiri tidak disentuh karena berkas itu zona beku.
+          installProPlansStyles();
           body.innerHTML =
-            '<p>Perbarui data kepala sekolah atau bendahara bila terjadi pergantian, misalnya karena pensiun. '
-            + 'Kolom identitas sekolah tidak dapat diubah dari sini.</p>'
+            '<div class="sp-stack">'
+            + '<div class="verif-card">'
+            + '<div class="verif-card-heading">'
+            + '<div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></div>'
+            + '<div><div class="verif-section-title">Identitas Sekolah</div>'
+            + '<p class="verif-section-sub">Kolom identitas sekolah tidak dapat diubah dari sini.</p></div>'
+            + '</div>'
             + '<div class="form-group"><label>NPSN</label><input value="' + amanHtml(s.npsn) + '" readonly /></div>'
             + '<div class="form-group"><label>Nama Sekolah</label><input value="' + amanHtml(s.namaSekolah) + '" readonly /></div>'
             + '<div class="form-group"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
-            + '<div class="verif-section-title">Kepala Sekolah</div>'
+            + '</div>'
+            + '<div class="verif-card">'
+            + '<div class="verif-card-heading">'
+            + '<div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-user"/></svg></div>'
+            + '<div><div class="verif-section-title">Kepala Sekolah</div>'
+            + '<p class="verif-section-sub">Perbarui bila terjadi pergantian, misalnya karena pensiun.</p></div>'
+            + '</div>'
             + '<div class="form-group"><label>Nama Kepala Sekolah</label><input id="sp-kepala" value="' + amanHtml(s.kepalaSekolah) + '" /></div>'
             + '<div class="form-group"><label>NIP Kepala Sekolah</label><input id="sp-nip-kepala" value="' + amanHtml(s.nipKepala) + '" /></div>'
-            + '<div class="verif-section-title">Bendahara Sekolah</div>'
+            + '</div>'
+            + '<div class="verif-card">'
+            + '<div class="verif-card-heading">'
+            + '<div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-file"/></svg></div>'
+            + '<div><div class="verif-section-title">Bendahara Sekolah</div>'
+            + '<p class="verif-section-sub">Perbarui bila terjadi pergantian, misalnya karena pensiun.</p></div>'
+            + '</div>'
             + '<div class="form-group"><label>Nama Bendahara</label><input id="sp-bendahara" value="' + amanHtml(s.bendahara) + '" /></div>'
             + '<div class="form-group"><label>NIP Bendahara</label><input id="sp-nip-bendahara" value="' + amanHtml(s.nipBendahara) + '" /></div>'
-            + '<button type="button" id="sp-save" class="btn-blue-action">Simpan Perubahan</button>';
+            + '</div>'
+            + '<div class="verif-card verif-note-card">'
+            + '<div class="verif-note-content">'
+            + '<div class="icb-title">Simpan perubahan</div>'
+            + '<p>Perubahan langsung berlaku setelah disimpan.</p>'
+            + '</div>'
+            + '<button type="button" id="sp-save" class="btn-blue-action">Simpan Perubahan</button>'
+            + '</div>'
+            + '</div>';
           document.getElementById('sp-save').addEventListener('click', async () => {
             const btn = document.getElementById('sp-save');
             if (btn) btn.disabled = true;
@@ -1626,41 +1657,53 @@
     if (document.getElementById('bosp-pro-plans-style')) return;
     const style = document.createElement('style');
     style.id = 'bosp-pro-plans-style';
-    style.textContent = '#pro-plans-modal .history-modal-card{width:min(760px,calc(100vw - 32px))}'
-      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}'
-      + '.pro-plan{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}'
-      + '.pro-plan-utama{border-color:#125bd3;background:#fff;box-shadow:0 10px 24px rgba(18,91,211,.16)}'
-      + '.pro-plan-nama{font-size:13px;font-weight:800;color:#173b78}'
-      + '.pro-plan-harga{font-size:22px;font-weight:900;color:#173b78;line-height:1.1}'
-      + '.pro-plan-satuan{font-size:11px;color:var(--muted);margin-top:2px}'
+    // Gaya di bawah ini SENGAJA disalin dari kartu sesi verifikasi (public/style.css:2142
+    // .verif-card + :2150 ::before + :1601 .verif-col) supaya kesan 3D-nya sama persis.
+    // Selain itu, elemennya juga diberi kelas `verif-card` yang sudah ada di style.css —
+    // jadi tidak ada satu pun aturan yang ditulis dua kali untuk latar, sudut, dan kilau.
+    // Hanya bayangan "kaki" 3D-nya yang perlu ditambah, karena aslinya berasal dari
+    // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(780px,calc(100vw - 32px))}'
+      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch}'
+      + '.pro-plan{display:flex;flex-direction:column;gap:10px;'
+      + 'box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
+      + '.pro-plan-utama{border-color:#bcd4f7}'
+      + '.pro-plan-harga{font-size:22px;font-weight:800;color:#16264c;line-height:1.1;letter-spacing:-.02em}'
+      + '.pro-plan-satuan{color:#647087;font-size:11px;font-weight:600}'
       + '.pro-plan-tanda{align-self:flex-start;font-size:10px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:3px 8px}'
-      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:12px;color:#3c4a60}'
-      + '.pro-plan-punya li{position:relative;padding-left:16px;line-height:1.45}'
+      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#536078;line-height:1.5}'
+      + '.pro-plan-punya li{position:relative;padding-left:15px}'
       + '.pro-plan-punya li:before{content:"\\2713";position:absolute;left:0;color:#125bd3;font-weight:900}'
-      + '.pro-plan-tombol{margin-top:auto;height:32px;border:1px solid #125bd3;border-radius:7px;background:#fff;color:#125bd3;font-size:11px;font-weight:800;cursor:pointer}'
-      + '.pro-plan-tombol[disabled]{border-color:var(--line);background:#f4f7fb;color:var(--muted);cursor:default}'
-      + '.pro-plan-catatan{margin:12px 2px 0;font-size:11px;line-height:1.55;color:var(--muted)}'
+      + '.pro-plan-tombol{margin-top:auto;white-space:normal;height:auto;min-height:32px;padding:7px 12px;line-height:1.3}'
+      + '.pro-plan-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
+      + '.pro-plan-catatan{margin:12px 2px 0;font-size:11px;line-height:1.55;color:#647087}'
+      + '.sp-stack{display:flex;flex-direction:column;gap:12px}'
+      + '.sp-stack .verif-card{box-shadow:0 14px 22px rgba(29,52,89,.14),0 4px 0 rgba(119,157,214,.25),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.08)}'
       + '@media (max-width:700px){.pro-plans-grid{grid-template-columns:1fr}}'
-      + 'body[data-theme="dark"] .pro-plan{background:#16233c;border-color:#2a3d5e}'
-      + 'body[data-theme="dark"] .pro-plan-utama{background:#1a2a47}'
-      + 'body[data-theme="dark"] .pro-plan-nama,body[data-theme="dark"] .pro-plan-harga{color:#e5edf9}'
-      + 'body[data-theme="dark"] .pro-plan-punya{color:#b9c7dc}'
-      + 'body[data-theme="dark"] .pro-plan-tombol{background:transparent;border-color:#3f5c8c;color:#cfe0f8}'
-      + 'body[data-theme="dark"] .pro-plan-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}';
+      + 'body[data-theme="dark"] .pro-plan{background:linear-gradient(145deg,#152340,#111c33);border-color:#2a3d5e;'
+      + 'box-shadow:0 14px 22px rgba(0,0,0,.35),0 4px 0 rgba(50,88,143,.35),inset 0 2px 0 rgba(143,177,230,.12)}'
+      + 'body[data-theme="dark"] .pro-plan-utama{border-color:#3f5c8c}'
+      + 'body[data-theme="dark"] .pro-plan-harga{color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-plan-satuan,body[data-theme="dark"] .pro-plan-punya,body[data-theme="dark"] .pro-plan-catatan{color:#91a2bd}'
+      + 'body[data-theme="dark"] .pro-plan-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}'
+      + 'body[data-theme="dark"] .sp-stack .verif-card{background:linear-gradient(145deg,#152340,#111c33);'
+      + 'box-shadow:0 14px 22px rgba(0,0,0,.35),0 4px 0 rgba(50,88,143,.35),inset 0 2px 0 rgba(143,177,230,.12)}';
     document.head.appendChild(style);
   }
 
   function openProPlans() {
     installProPlansStyles();
     document.getElementById('pro-plans-modal')?.remove();
+    // `verif-card` + `verif-section-title` dipakai langsung dari public/style.css supaya
+    // tampilannya sama dengan kartu sesi verifikasi, termasuk kilau 3D-nya.
     const isiKartu = PRO_PLAN_CARDS.map(p =>
-      '<div class="pro-plan' + (p.tanda ? ' pro-plan-utama' : '') + '">'
+      '<div class="verif-card pro-plan' + (p.tanda ? ' pro-plan-utama' : '') + '">'
       + (p.tanda ? '<span class="pro-plan-tanda">' + p.tanda + '</span>' : '')
-      + '<div class="pro-plan-nama">' + p.nama + '</div>'
+      + '<div class="verif-section-title">' + p.nama + '</div>'
       + '<div><span class="pro-plan-harga">' + p.harga + '</span>'
       + '<div class="pro-plan-satuan">' + p.satuan + '</div></div>'
       + '<ul class="pro-plan-punya">' + p.punya.map(t => '<li>' + t + '</li>').join('') + '</ul>'
-      + '<button type="button" class="pro-plan-tombol"'
+      + '<button type="button" class="btn-blue-action pro-plan-tombol"'
       + (p.aktif ? ' disabled' : ' data-plan="' + p.nama + '"') + '>' + p.tombol + '</button>'
       + '</div>'
     ).join('');
