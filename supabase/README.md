@@ -23,26 +23,28 @@
 |---|---|---|
 | 1 | `schema.sql` | — · baris 1: `Fase 1 Supabase schema` |
 | 2 | `grants-service-role-readonly.sql` | setelah no. 1 |
-| 3 | `seed-all-schools.sql` | setelah no. 2 |
-| 4 | `grants-school-auto-account.sql` | **baris 2:** *"Jalankan setelah grants-service-role-readonly.sql."* |
-| 5 | `constraints-school-account.sql` | **baris 2:** *"Jalankan setelah akun lama diverifikasi tidak memiliki duplikat."* |
-| 6 | `email-reset-requests.sql` | setelah no. 4 |
+| 3 | `seed-purwadadi.sql` | **baris 4:** *"Jalankan setelah schema.sql di Supabase SQL Editor."* |
+| 4 | `seed-all-schools.sql` | **baris 3:** *"Jalankan setelah schema.sql dan seed-purwadadi.sql (aman diulang)."* → jadi **sesudah** no. 3, bukan penggantinya |
+| 5 | `grants-school-auto-account.sql` | **baris 2:** *"Jalankan setelah grants-service-role-readonly.sql."* |
+| 6 | `admin-account-columns.sql` | tidak dinyatakan di berkasnya. **Batch git 2026-08-21** — sama dengan `schema.sql`; butuh `public.users` dari no. 1 |
+| 7 | `constraints-school-account.sql` | **baris 2:** *"Jalankan setelah akun lama diverifikasi tidak memiliki duplikat."* |
+| 8 | `email-reset-requests.sql` | setelah no. 6 |
 
-### Penambahan kolom akun
-
-| # | Berkas | Prasyarat |
-|---|---|---|
-| 7 | `admin-account-columns.sql` | ⚠️ **urutan tidak dinyatakan di berkasnya** (menambah `must_change_password`, `google_email`) |
-| 8 | `lifetime-quota.sql` | ⚠️ **urutan tidak dinyatakan di berkasnya** (menambah `subscription_plan` + penghitung kuota) |
+> **`seed-*.sql` tidak ada di git — dan itu SENGAJA.** `.gitignore` memuat `supabase/seed-*.sql`
+> dengan alasan **"generated PII seed output"**, dan alasannya benar: `seed-purwadadi.sql` memuat
+> **nama kepala sekolah, NIP, dan nama bendahara**. **Konsekuensinya yang perlu diingat:** hasil
+> `git clone` **tidak** memuat master wilayah, jadi untuk membangunnya ulang diperlukan
+> `template/current.xlsx`.
 
 ### Fase 3 — periode & dataset transaksi
 
 | # | Berkas | Prasyarat — **kutipan sumbernya** |
 |---|---|---|
-| 9 | `phase3a-period-dataset.sql` | ⚠️ tidak dinyatakan. **baris 2:** *"Jalankan hanya setelah review."* |
-| 10 | `phase3b-schema-fix.sql` | ⚠️ tidak dinyatakan (ditambahkan 25-08-2026 dari hasil audit) |
-| 11 | `phase3b-deploy-grants.sql` | ⚠️ tidak dinyatakan. **baris 2:** *"Jalankan … sebelum memakai upload multi-file/persistence."* |
+| 9 | `phase3a-period-dataset.sql` | tidak dinyatakan. **baris 2:** *"Jalankan hanya setelah review."* |
+| 10 | `phase3b-schema-fix.sql` | tidak dinyatakan di berkasnya. **Dibutuhkan oleh no. 18** — `phase6-verified-boleh-diperbaiki.sql` baris 91 dan 95 memakai `kode_kegiatan` + `nomor_bukti` pada `INSERT` ke `bku`. **Batch git 2026-08-27** |
+| 11 | `phase3b-deploy-grants.sql` | tidak dinyatakan. **baris 2:** *"Jalankan … sebelum memakai upload multi-file/persistence."* |
 | 12 | `phase3b-rpc-fix.sql` | **baris 2:** *"Jalankan setelah phase3b-deploy-grants.sql."* |
+| 13 | `lifetime-quota.sql` | tidak dinyatakan di berkasnya. **Harus sebelum no. 17**, yang baris 4-nya menyatakan *"Melanjutkan supabase/lifetime-quota.sql"*. **Batch git 2026-08-27** |
 
 > **Kenapa no. 10 ada.** `phase3b-schema-fix.sql` menambah `kode_kegiatan` + `nomor_bukti` ke `bku`.
 > Header-nya (baris 8) mencatat sebabnya: `/api/sync-payload` — tombol **Sinkron sekolah** — gagal dengan
@@ -53,34 +55,34 @@
 
 | # | Berkas | Prasyarat — **kutipan sumbernya** |
 |---|---|---|
-| 13 | `phase4-admin-active-period.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql."* |
-| 14 | `phase4-workflow-forwarded.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql dan phase4-admin-active-period.sql."* |
+| 14 | `phase4-admin-active-period.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql."* |
+| 15 | `phase4-workflow-forwarded.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql dan phase4-admin-active-period.sql."* |
 
 ### Fase 5 — ARKAS
 
 | # | Berkas | Prasyarat — **kutipan sumbernya** |
 |---|---|---|
-| 15 | `phase5-arkas-dataset.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql pada environment staging/live."* |
+| 16 | `phase5-arkas-dataset.sql` | **baris 2:** *"Jalankan setelah phase3a-period-dataset.sql pada environment staging/live."* |
 
 ### Fase 6 — perbaikan & kuota
 
 | # | Berkas | Prasyarat — **kutipan sumbernya** |
 |---|---|---|
-| 16 | `phase6-verified-boleh-diperbaiki.sql` | ⚠️ urutan tidak dinyatakan di berkasnya |
-| 17 | `phase6-free-excel-quota-pro.sql` | **baris 4:** *"Melanjutkan supabase/lifetime-quota.sql"* → jadi harus **setelah no. 8**. ⚠️ **baris 2:** *"berkas ini belum dijalankan di mana pun"* |
+| 17 | `phase6-free-excel-quota-pro.sql` | **baris 4:** *"Melanjutkan supabase/lifetime-quota.sql"* → jadi harus **setelah no. 13**. ⚠️ **baris 2:** *"berkas ini belum dijalankan di mana pun"* |
+| 18 | `phase6-verified-boleh-diperbaiki.sql` | **baris 21:** *"Menggantikan penegakan aturan di phase3b-rpc-fix.sql."* → jadi harus **setelah no. 12**. **Berkas termuda di git (2026-09-15)**, ditambahkan sesudah no. 17 (2026-09-12) |
 
-## ⚠️ Berkas yang urutannya BELUM tertulis — perlu keputusan pemilik
+## Sumber urutan ini — bagaimana angka-angkanya ditentukan
 
-Angka di kolom "nomor" **tidak dikarang**: saya hanya menaruhnya di fase yang sesuai namanya.
-Posisi tepatnya di dalam fase itu **belum ada di berkas mana pun**, jadi jangan dianggap final.
+Setiap baris di atas berdiri di atas salah satu dari tiga bukti:
 
-| Berkas | Yang belum jelas |
-|---|---|
-| `admin-account-columns.sql` (no. 7) | sebelum atau sesudah `lifetime-quota.sql`? |
-| `lifetime-quota.sql` (no. 8) | sebelum atau sesudah fase 3? |
-| `phase3b-schema-fix.sql` (no. 10) | sebelum atau sesudah `phase3b-deploy-grants.sql`? |
-| `phase6-verified-boleh-diperbaiki.sql` (no. 16) | sebelum atau sesudah `phase6-free-excel-quota-pro.sql`? |
-| `seed-purwadadi.sql` | seed pilot — dipakai **sebagai ganti** `seed-all-schools.sql`, atau **sesudahnya**? |
+1. **Pernyataan di dalam berkasnya sendiri** — dikutip beserta nomor barisnya.
+2. **Ketergantungan objek** — berkas B memakai kolom atau fungsi yang dibuat berkas A.
+3. **Tanggal penambahan berkas di git** — untuk berkas yang tidak menyatakan apa pun.
+   Diperoleh dari `git log --diff-filter=A --name-only --date=short -- supabase/`.
+
+⚠️ **Batas kejujuran:** untuk berkas yang **tidak menyatakan urutannya**, posisinya **diturunkan**
+dari bukti 2 dan 3 — **bukan dikutip**. Buktinya ikut ditulis di tabel, jadi kalau ada yang terasa
+janggal, bisa dibantah dengan dasar.
 
 ## Berkas perkakas — bukan migration, tidak mengubah data
 
