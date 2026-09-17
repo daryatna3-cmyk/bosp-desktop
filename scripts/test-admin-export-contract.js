@@ -45,8 +45,12 @@ assert.ok(xlsxOps.includes('exportPeriodLabel(payload)'), 'export period formatt
 assert.ok(xlsxOps.includes("['I', 'J', 'K', 'O', 'P']"), 'admin recap mapping must be limited to I/J/K/O/P');
 assert.ok(server.includes('recapBySchool'), 'admin recap mapping payload missing');
 assert.ok(server.includes("if (role === 'ADMIN_KECAMATAN') return ['SCHOOL', 'KECAMATAN'];"), 'Admin Kecamatan mode matrix missing');
-assert.ok(server.includes("if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN', 'KABUPATEN'];"), 'Admin Kabupaten mode matrix missing');
-assert.ok(server.includes("if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN', 'KABUPATEN'];"), 'Super Admin mode matrix missing');
+// Keputusan pemilik 79 (2026-09-17): mode unduh `KABUPATEN` DIHAPUS, jadi kontrak
+// lamanya sengaja tidak berlaku lagi. Yang dijaga sekarang: mode `KABUPATEN` TIDAK
+// boleh muncul kembali untuk role mana pun. Hasil unduhan yang berlaku tidak berubah.
+assert.ok(server.includes("if (role === 'ADMIN_KABUPATEN') return ['KECAMATAN'];"), 'Admin Kabupaten mode matrix missing');
+assert.ok(server.includes("if (role === 'SUPER_ADMIN') return ['SCHOOL', 'KECAMATAN'];"), 'Super Admin mode matrix missing');
+assert.ok(!/return \[[^\]]*'KABUPATEN'[^\]]*\]/.test(server), 'mode unduh KABUPATEN harus tetap terhapus (keputusan 79)');
 assert.ok(server.includes('schools: selectedSchools.map(school => ({'), 'selected schools must be passed to admin exporter');
 assert.ok(server.includes("app.post('/api/export-excel', requireSchoolPayloadSelf"), 'school Excel route changed');
 assert.ok(server.includes("app.post('/api/export-pdf', requireSchoolPayloadSelf"), 'school PDF route changed');
