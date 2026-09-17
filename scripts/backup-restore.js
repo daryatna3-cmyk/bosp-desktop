@@ -5,6 +5,13 @@ const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
+/*
+ * Memuat .env seperti skrip lain di proyek ini (verify-supabase.js, provision-admins.js,
+ * verify-admins.js, server.js). Tanpa baris ini DATABASE_URL tidak pernah terbaca, dan
+ * perintah apa pun gagal dengan "DATABASE_URL wajib diisi" walau .env sudah terisi.
+ */
+require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
+
 const ROOT = path.join(__dirname, '..');
 const BACKUP_ROOT = path.resolve(process.env.BOSP_BACKUP_DIR || path.join(ROOT, 'backup', 'database'));
 const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14);
@@ -14,6 +21,7 @@ function usage() {
   console.log('       node scripts/backup-restore.js verify <backup-dir>');
   console.log('       node scripts/backup-restore.js restore <backup-dir> --confirm --target <RESTORE_DATABASE_URL>');
   console.log('       node scripts/backup-restore.js rehearsal --confirm --target <RESTORE_DATABASE_URL>');
+  console.log('  --target boleh dilewati bila RESTORE_DATABASE_URL sudah ada di .env.');
 }
 function sha256(file) {
   return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -120,10 +128,10 @@ const [action, input, ...flags] = process.argv.slice(2);
 try {
   if (action === 'backup') backup(input || undefined);
   else if (action === 'verify') verify(input);
-  else if (action === 'restore') restore(input, flags[flags.indexOf('--target') + 1], flags.includes('--confirm'));
+  else if (action === 'restore') restore(input, flags[flags.indexOf('--target') + 1] || process.env.RESTORE_DATABASE_URL, flags.includes('--confirm'));
   else if (action === 'rehearsal') {
     const ti = process.argv.indexOf('--target');
-    rehearsal(ti > -1 ? process.argv[ti + 1] : undefined, process.argv.includes('--confirm'));
+    rehearsal(ti > -1 ? process.argv[ti + 1] : process.env.RESTORE_DATABASE_URL, process.argv.includes('--confirm'));
   }
   else { usage(); process.exitCode = 2; }
 } catch (error) {
