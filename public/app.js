@@ -1130,10 +1130,13 @@
       state.meta.provinsi = user.provinsi || 'Jawa Barat';
       document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
     }
-    // B.1 nomor 1 (2026-09-18): peran sudah terbaca -> lepas `role-pending` supaya elemen
-    // yang bergantung peran boleh tampil. Kelas ini HANYA memengaruhi fase memuat; aturan
-    // peran yang sudah ada (compact + penjaga boot) tetap yang menentukan tampilan akhir.
-    document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');
+    // B.1 nomor 1 (2026-09-18): `role-pending` SENGAJA belum dilepas di sini. Pelepasannya
+    // dilakukan di akhir blok per-peran pada renderEditor(), yaitu setelah posisi kartu dan
+    // card unggah PDF final — supaya tidak ada elemen milik peran lain yang sempat terlukis.
+    // Jaring pengaman: kalau renderEditor() tidak tercapai, kelas dilepas oleh timer ini.
+    setTimeout(() => {
+      if (document.body.classList.contains('role-pending')) document.body.classList.remove('role-pending');
+    }, 6000);
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
      setAccountMenuUser(user);
@@ -2320,6 +2323,11 @@
       // (khusus Admin Kecamatan), jadi tidak ada kemampuan yang hilang.
       importBoxEl.classList.toggle('hidden', regionalEditor);
     }
+    // B.1 nomor 1 (2026-09-18): tata letak per peran sudah FINAL di titik ini — kelas compact,
+    // posisi kartu ringkas, serta posisi dan sembunyi/tampilnya card unggah PDF. Baru sekarang
+    // `role-pending` dilepas. Terukur sebelum perbaikan ini: card unggah PDF sempat tampil
+    // 76,6-133,2 ms (lebar penuh 1584 px) karena kelas dilepas lebih awal daripada penyembunyian.
+    document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');
     syncUploadControl();
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
     const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;

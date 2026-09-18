@@ -55,6 +55,11 @@ if (!styleSource.includes('.role-pending #panel-editor .top-row,')) {
 if (!source.includes("document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');")) {
   throw new Error('NEXT-12: app.js tidak melepas kelas role-pending setelah peran terbaca');
 }
+// Pelepasan harus terjadi SETELAH tata letak per peran final (di renderEditor), bukan di boot,
+// dan wajib punya jaring pengaman bila renderEditor tidak tercapai.
+if (!source.includes("document.body.classList.contains('role-pending')")) {
+  throw new Error('NEXT-12: jaring pengaman pelepasan role-pending hilang dari app.js');
+}
 if (!source.includes('Memuat data sekolah terpilih')) {
   throw new Error('NEXT-12: teks memuat yang disetujui (A-02) hilang dari app.js');
 }
