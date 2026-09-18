@@ -94,4 +94,16 @@ if (source.includes("$('#nav-email-reset-admin')")) {
   throw new Error('NEXT-15: masih ada rujukan ke menu RESET EMAIL lama di app.js');
 }
 
-console.log('NEXT-01..NEXT-15 admin UI contract: PASS');
+// A-11/SEK-07 (scope B.1 nomor 6): modul tersimpan wajib dipakai untuk SEMUA peran,
+// bukan hanya jalur admin - akun sekolah juga harus kembali ke tab terakhir setelah reload.
+if (!/adminMode\s*\?\s*\(allowedInitialModule \|\| 'bku'\)\s*:\s*\(allowedInitialModule \|\|/.test(source)) {
+  throw new Error('NEXT-16: jalur non-admin tidak memakai allowedInitialModule (SEK-07 belum jalan)');
+}
+
+// A-11 (scope B.1 nomor 6): pemaksaan ke PENGATURAN AKUN tidak boleh mengotori modul
+// terakhir pengguna (kalau dikotori, "kembali ke tab terakhir" tak pernah berlaku lagi).
+if (!source.includes('if (keepModule) saveLastModule(data.user, keepModule);')) {
+  throw new Error('NEXT-17: pemaksaan PENGATURAN AKUN masih menimpa modul terakhir pengguna');
+}
+
+console.log('NEXT-01..NEXT-17 admin UI contract: PASS');

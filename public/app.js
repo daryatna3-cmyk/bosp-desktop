@@ -4969,7 +4969,14 @@ const viewLoading = new Set();
     } catch (e) { /* abaikan */ }
     const savedModule = readLastModule(state.currentUser);
     const allowedInitialModule = savedModule === 'arkas' && state.currentUser?.role === 'ADMIN_KABUPATEN' ? 'bku' : savedModule;
-    const initialModule = adminMode ? (allowedInitialModule || 'bku') : (hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku'));
+    // A-11 / SEK-07 (scope B.1 nomor 6) — perbaikan 2026-09-18:
+    // Sebelumnya modul tersimpan hanya dipakai untuk jalur ADMIN (`adminMode`); akun sekolah
+    // selalu mendarat di bku/bhp/arkas, sehingga "tab terakhir setelah reload" TIDAK pernah
+    // dipulihkan untuk mereka (itu yang diminta SEK-07). Sekarang keduanya memakai modul
+    // tersimpan lebih dulu, dan baru jatuh ke logika lama bila tidak ada/ tidak sah.
+    const initialModule = adminMode
+      ? (allowedInitialModule || 'bku')
+      : (allowedInitialModule || (hasSavedWorkbook ? (['bku', 'bhp', 'arkas'].includes(state.current) ? state.current : 'bku') : (hasSavedSchoolArkas ? 'arkas' : 'bku')));
     switchModule(initialModule);
     if (restoreNotice && !schoolSession) {
       toast('Workbook terakhir dipulihkan dari penyimpanan lokal');
@@ -5021,11 +5028,24 @@ const viewLoading = new Set();
         const data = await res.json();
       showLoggedIn(data.user);
       await bootApplication(true, isAdminUser(data.user));
-      if (isAdminUser(data.user) && (data.user.mustChangePassword || adminGoogleLinked)) switchModule('admin-account');
+      if (isAdminUser(data.user) && (data.user.mustChangePassword || adminGoogleLinked)) {
+        // A-11 (scope B.1 nomor 6): pemaksaan ke PENGATURAN AKUN TIDAK BOLEH menimpa modul
+        // terakhir milik pengguna. Tanpa ini, nilai tersimpan berubah jadi 'admin-account'
+        // sehingga "kembali ke tab terakhir setelah reload" tak pernah bisa berlaku lagi.
+        const keepModule = readLastModule(data.user);
+        switchModule('admin-account');
+        if (keepModule) saveLastModule(data.user, keepModule);
+      }
       if (adminGoogleLinked) toast(`Email Google berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`);
       if (adminGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
       if (adminGoogleUpdateFailed) toast('Email Google dipilih, tetapi penyimpanan akun gagal. Email login belum berubah.', true);
-      if (schoolGoogleLinked) { switchModule('admin-account'); toast(`Email Google sekolah berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`); }
+      if (schoolGoogleLinked) {
+        // Sama seperti di atas: pemaksaan sesaat jangan mengotori modul terakhir pengguna.
+        const keepModule = readLastModule(data.user);
+        switchModule('admin-account');
+        if (keepModule) saveLastModule(data.user, keepModule);
+        toast(`Email Google sekolah berhasil ditautkan: ${data.user.googleEmail || 'email tersimpan'}.`);
+      }
       if (schoolGoogleConflict) toast('Email Google sudah digunakan akun lain.', true);
       if (schoolGoogleUpdateFailed) toast('Email Google dipilih, tetapi akun sekolah gagal diperbarui.', true);
       if (schoolGoogleInvalid) toast('Sesi akun sekolah tidak valid. Silakan login ulang.', true);
