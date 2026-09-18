@@ -1713,6 +1713,27 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
    tinggi 72px = ukuran alaminya yang sudah terukur (390x72 pada 1920 px). */
 #panel-editor #school-import-slot .import-box { height: 72px; min-height: 72px; flex: 0 0 auto; }
 
+/* ============================================================================
+   A-06 (scope B.1 nomor 3) — tombol setelan sidebar di lebar sangat sempit.
+   Terukur pada 375 px: tombol RESET EMAIL & PENGATURAN berada di left 339 → right 383,
+   sedangkan rel sidebar berakhir di 375 → keluar 8 px DAN keluar viewport, lalu terpotong
+   oleh `overflow: hidden` (sidebar juga tidak bisa digulir: scrollWidth 481 vs clientWidth 375).
+   Perbaikan: di lebar sempit rel boleh membungkus, dan blok setelan memakai satu baris penuh
+   sehingga tombolnya tidak pernah keluar rel. Lebar 600/760/900/1024 px tidak berubah.
+   ============================================================================ */
+@media (max-width: 430px) {
+  .sidebar { flex-wrap: wrap; }
+  .sidebar-settings {
+    width: 100%;
+    margin-top: 0;
+    padding-top: 6px;
+    border-top: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
 @container (max-width: 1100px) {
   .school-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .school-chart-panel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1135,7 +1135,9 @@
     // card unggah PDF final — supaya tidak ada elemen milik peran lain yang sempat terlukis.
     // Jaring pengaman: kalau renderEditor() tidak tercapai, kelas dilepas oleh timer ini.
     setTimeout(() => {
-      if (document.body.classList.contains('role-pending')) document.body.classList.remove('role-pending');
+      if (document.body.classList.contains('role-pending')) {
+        document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');
+      }
     }, 6000);
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');

@@ -319,7 +319,10 @@
         <button class="nav-item" data-module="ro"><svg class="nav-ico"><use href="#i-clipboard"/></svg>RO</button>
         <button class="nav-item" data-module="belanja"><svg class="nav-ico"><use href="#i-bag"/></svg>REKAP BELANJA</button>
         <button class="nav-item" data-module="barekon"><svg class="nav-ico"><use href="#i-filesearch"/></svg>BA REKON</button>
-        <button class="nav-item" data-module="lam"><svg class="nav-ico"><use href="#i-file"/></svg>LAM BA REKON</button>
+        <!-- A-05 (scope B.1 nomor 3): ikon LAM BA REKON dulu SAMA dengan RKAS (#i-file),
+             sehingga dua menu kembar sulit dibedakan saat labelnya disembunyikan di lebar
+             kecil. Diganti ke #i-clock (laporan periodik) tanpa mengubah fungsi menu. -->
+        <button class="nav-item" data-module="lam"><svg class="nav-ico"><use href="#i-clock"/></svg>LAM BA REKON</button>
         <button class="nav-item" data-module="sptjm"><svg class="nav-ico"><use href="#i-pencil"/></svg>SPTJM</button>
         <button class="nav-item" data-module="bhp"><svg class="nav-ico"><use href="#i-box"/></svg>BHP</button>
         <button class="nav-item" data-module="unduh"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>

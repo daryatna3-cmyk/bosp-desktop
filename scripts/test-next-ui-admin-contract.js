@@ -68,4 +68,12 @@ if (!styleSource.includes('#panel-editor #school-import-slot .import-box { heigh
   throw new Error('NEXT-13: ukuran card unggah PDF akun sekolah belum dikunci di public/style.css');
 }
 
-console.log('NEXT-01..NEXT-13 admin UI contract: PASS');
+// A-05/A-06 (scope B.1 nomor 3): ikon kembar RKAS/LAM dibedakan; sidebar sempit tidak meluber.
+if (!htmlSource.includes('<use href="#i-clock"/></svg>LAM BA REKON')) {
+  throw new Error('NEXT-14 A-05: ikon LAM BA REKON harus berbeda dari RKAS (#i-file) - pakai #i-clock');
+}
+if (!styleSource.includes('@media (max-width: 430px) {')) {
+  throw new Error('NEXT-14 A-06: aturan sidebar lebar sempit (<=430px) hilang dari public/style.css');
+}
+
+console.log('NEXT-01..NEXT-14 admin UI contract: PASS');
