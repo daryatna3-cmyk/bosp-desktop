@@ -9,7 +9,13 @@
   <link rel="stylesheet" href="style.css?v=60" />
   <link rel="stylesheet" href="account-settings.css?v=1" />
 </head>
-<body>
+<body class="role-pending">
+  <!-- `role-pending` = peran BELUM diketahui saat paint pertama (B.1 nomor 1, 2026-09-18).
+       CSS memakainya untuk menahan elemen yang bergantung peran — kartu identitas sekolah,
+       kolom ringkasan SALDO/PENERIMAAN, dan card unggah PDF — supaya tidak berkedip di akun
+       admin saat memuat data. app.js melepas kelas ini menjadi `role-admin` atau
+       `role-school` begitu perannya terbaca. -->
+
   <!-- Sprite ikon SVG (gaya line-art, currentColor) -->
   <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
     <symbol id="i-folder" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></symbol>

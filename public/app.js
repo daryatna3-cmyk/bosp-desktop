@@ -107,16 +107,22 @@
     if (!document.getElementById('bosp-admin-boot-state')) {
       const style = document.createElement('style');
       style.id = 'bosp-admin-boot-state';
-      style.textContent = '#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748b;font-size:13px;font-weight:700;text-align:center}';
+      // Kartu identitas sekolah (`.school-info`) memang disembunyikan untuk peran admin
+      // lewat `#panel-editor.regional-editor-compact .school-info`, TETAPI kelas itu baru
+      // dipasang setelah peran selesai dibaca — jadi selama "Menyiapkan ruang admin..."
+      // kartunya sempat terlihat (kedip). Dipadamkan di sini selagi boot berjalan;
+      // begitu peran siap, aturan compact di public/style.css yang mengambil alih.
+      style.textContent = '#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748b;font-size:13px;font-weight:700;text-align:center}'
+        + '#panel-editor .school-info,#panel-editor .cards-row,#panel-editor .top-row{display:none!important}';
       document.head.appendChild(style);
     }
     const panel = $('#panel-editor');
     if (!panel || panel.dataset.adminBootReady === 'true') return;
     panel.dataset.adminBootReady = 'false';
     const body = $('#table-body');
-    if (body) body.innerHTML = '<tr><td colspan="12" class="empty-note">Menyiapkan ruang admin...</td></tr>';
+    if (body) body.innerHTML = '<tr><td colspan="12" class="empty-note">Memuat data sekolah terpilih...</td></tr>';
     const view = $('#view-wrap');
-    if (view) view.innerHTML = '<div id="bosp-admin-boot-state">Menyiapkan ruang admin...</div>';
+    if (view) view.innerHTML = '<div id="bosp-admin-boot-state">Memuat data sekolah terpilih...</div>';
   }
   function releaseAdminBootState() {
     const panel = $('#panel-editor');
@@ -1124,6 +1130,10 @@
       state.meta.provinsi = user.provinsi || 'Jawa Barat';
       document.querySelectorAll('[data-school]').forEach(el => { el.textContent = user.namaSekolah || el.textContent; });
     }
+    // B.1 nomor 1 (2026-09-18): peran sudah terbaca -> lepas `role-pending` supaya elemen
+    // yang bergantung peran boleh tampil. Kelas ini HANYA memengaruhi fase memuat; aturan
+    // peran yang sudah ada (compact + penjaga boot) tetap yang menentukan tampilan akhir.
+    document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');
     $('#login-screen').classList.add('hidden');
     $('#app-shell').classList.remove('hidden');
      setAccountMenuUser(user);

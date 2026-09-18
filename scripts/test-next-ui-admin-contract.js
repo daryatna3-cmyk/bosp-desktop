@@ -7,7 +7,7 @@ const source = fs.readFileSync(path.join(__dirname, '..', 'public', 'app.js'), '
 const styleSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
 
 const checks = [
-  ['NEXT-01 admin boot state', "installAdminBootState();", "releaseAdminBootState();", 'Menyiapkan ruang admin'],
+  ['NEXT-01 admin boot state', "installAdminBootState();", "releaseAdminBootState();", 'Memuat data sekolah terpilih'],
   ['NEXT-02 sidebar labels', 'function applySidebarTooltips()', 'setAttribute(\'aria-label\', label)', 'button.dataset.tooltip = label'],
   ['NEXT-03 sidebar settings overflow guard', '.sidebar-settings .nav-item{overflow:visible;font-size:0;gap:0}', 'nav-item[data-tooltip]::after'],
    ['NEXT-04 narrow toolbar guard', '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select{max-width:100%;min-width:0', '.viewer-title-row .search-input{flex:1 1 180px;width:auto}', '} @media (max-width: 600px)', '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select{width:100%;flex-basis:100%}'],
@@ -44,4 +44,23 @@ if (/<div class="editor-title-row">[\s\S]{0,400}?editor-regional-school-select/.
 if (source.includes('btn-print-document')) throw new Error('NEXT-10: tombol "Tampilan Cetak" seharusnya sudah dihapus (keputusan 65 + 66)');
 if (fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8').includes('btn-print-document')) throw new Error('NEXT-11: markup tombol "Tampilan Cetak" masih ada di public/index.html');
 
-console.log('NEXT-01..NEXT-11 admin UI contract: PASS');
+// B.1 nomor 1 (A-01/A-02): fase "peran belum diketahui" tidak boleh membocorkan elemen
+// milik peran lain. Markup menandai `role-pending`, CSS menahannya, app.js melepasnya.
+if (!htmlSource.includes('<body class="role-pending">')) {
+  throw new Error('NEXT-12: <body> harus memakai kelas role-pending di public/index.html');
+}
+if (!styleSource.includes('.role-pending #panel-editor .top-row,')) {
+  throw new Error('NEXT-12: aturan penahan fase memuat (.role-pending ... .top-row) hilang dari public/style.css');
+}
+if (!source.includes("document.body.classList.replace('role-pending', admin ? 'role-admin' : 'role-school');")) {
+  throw new Error('NEXT-12: app.js tidak melepas kelas role-pending setelah peran terbaca');
+}
+if (!source.includes('Memuat data sekolah terpilih')) {
+  throw new Error('NEXT-12: teks memuat yang disetujui (A-02) hilang dari app.js');
+}
+// Catatan pemilik 2026-09-18: ukuran card unggah PDF akun sekolah dikunci.
+if (!styleSource.includes('#panel-editor #school-import-slot .import-box { height: 72px; min-height: 72px; flex: 0 0 auto; }')) {
+  throw new Error('NEXT-13: ukuran card unggah PDF akun sekolah belum dikunci di public/style.css');
+}
+
+console.log('NEXT-01..NEXT-13 admin UI contract: PASS');

@@ -1682,11 +1682,36 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
 
 /* Laptop kecil / tablet lanskap */
 @media (max-width: 1200px) {
-  .sidebar { width: 280px; }
-  .content { padding: 18px 20px 40px; }
-  .summary-col { width: 320px; }
-  .search-pill { max-width: 260px; }
+  .editor-head-row { flex-wrap: wrap; }
 }
+
+/* ============================================================================
+   B.1 nomor 1 (A-01/A-02) — boot/loading admin, dan catatan pemilik 2026-09-18:
+   "kartu identitas, saldo, penerimaan, dan upload pdf untuk akun sekolah muncul di
+   akun admin saat memuat data".
+
+   Sebabnya: keempat elemen itu ada di `public/index.html` sejak awal (markup statis),
+   jadi mereka dilukis pada paint PERTAMA — sementara penyembunyiannya baru datang
+   belakangan: kelas `regional-editor-compact` dipasang di app.js:2301 dan penjaga
+   boot disuntik di app.js:1111, keduanya SETELAH peran terbaca.
+
+   Perbaikan: selagi peran belum diketahui, <body> memakai kelas `role-pending`
+   (dipasang di markup), dan CSS ini menahan elemen yang bergantung peran. app.js
+   melepas kelas itu menjadi `role-admin` / `role-school` begitu peran terbaca,
+   sehingga tampilan akhir untuk kedua peran TIDAK berubah sama sekali.
+
+   Catatan penting: kartu SALDO & PENERIMAAN (`#card-1`/`#card-2`) sengaja TIDAK
+   diatur di sini — perilakunya sudah ditetapkan keputusan pemilik 2026-09-13
+   (lihat SCOPE-GABUNGAN-BOSP Bagian K.11) dan tidak disentuh oleh perbaikan ini.
+   ============================================================================ */
+.role-pending #panel-editor .top-row,
+.role-pending #panel-editor #import-box { display: none !important; }
+
+/* Card unggah PDF milik AKUN SEKOLAH: ukurannya dikunci supaya tidak "turun ke baris
+   bawah lalu memanjang" selagi data dimuat. Slotnya memakai `display: contents`
+   (public/style.css:435), jadi kotak ini adalah anak langsung kolom ringkasan —
+   tinggi 72px = ukuran alaminya yang sudah terukur (390x72 pada 1920 px). */
+#panel-editor #school-import-slot .import-box { height: 72px; min-height: 72px; flex: 0 0 auto; }
 
 @container (max-width: 1100px) {
   .school-metric-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -5548,7 +5573,11 @@ body.school-rekap-layout #view-chart .school-donut::before {
    ============================================================================ */
 #panel-editor.regional-editor-compact #editor-import-slot { flex: 0 1 auto; min-width: 0; }
 
-@media (max-width: 1200px) {
-  .editor-head-row { flex-wrap: wrap; }
-}
+/* Kotak pencarian TURUN KE BARIS BAWAH pada saat judul halaman dan kotak itu memang
+   TIDAK MUAT berdampingan — jadi patokannya "muat atau tidak", bukan ambang lebar tetap.
+   (Menggantikan aturan `@media (max-width:1200px)` versi pertama, atas permintaan pemilik
+   2026-09-18.) `.editor-head-copy` dibuat TIDAK BOLEH MENYUSUT supaya judul tidak pernah
+   terhimpit: begitu ruang tidak cukup, kotak pencariannya yang pindah baris. */
+.editor-head-row { flex-wrap: wrap; }
+.editor-head-copy { flex: 1 0 auto; }
 
