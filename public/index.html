@@ -467,11 +467,16 @@
             <div class="editor-head-copy">
               <div class="editor-title-row">
                 <h2 id="page-title">BUKU KAS UMUM (BKU)</h2>
-                <input id="editor-regional-school-select" class="search-input hidden" type="search" placeholder="Cari nama sekolah / NPSN..." aria-label="Cari sekolah tersinkron" autocomplete="off" />
               </div>
               <p id="page-subtitle" class="period">Periode Januari s/d Juni 2026</p>
             </div>
             <div id="editor-import-slot"></div>
+            <!-- UI-17 (keputusan 63): kolom pencarian admin adalah anak TERAKHIR
+                 .editor-head-row, supaya sisi kanannya benar-benar tepi kanan kepala
+                 halaman (sejajar kolom pencarian/pemilih di tab viewer). Sebelumnya ia
+                 berada di dalam .editor-title-row, dan baris itu hanya selebar blok judul
+                 sehingga kotaknya berhenti di tengah halaman. -->
+            <input id="editor-regional-school-select" class="search-input hidden" type="search" placeholder="Cari nama sekolah / NPSN..." aria-label="Cari sekolah tersinkron" autocomplete="off" />
           </div>
         </div>
 

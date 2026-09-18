@@ -22,12 +22,22 @@ for (const [label, ...needles] of checks) {
   }
 }
 
-// UI-17 (keputusan 63) + nomor 14 (keputusan 64): dua aturan tunggal di public/style.css.
-for (const [label, needle] of [
-  ['NEXT-08 UI-17 kolom pencarian admin di kanan', '.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; justify-content: space-between; }'],
-  ['NEXT-09 nomor 14 pemilih sekolah di kanan', '#regional-school-select { margin-left: auto; }']
-]) {
-  if (!styleSource.includes(needle)) throw new Error(`${label}: missing ${needle}`);
+// Nomor 14 (keputusan 64): pemilih sekolah berdiri di kanan baris judul viewer.
+if (!styleSource.includes('#regional-school-select { margin-left: auto; }')) {
+  throw new Error('NEXT-09 nomor 14: aturan #regional-school-select { margin-left: auto; } hilang dari public/style.css');
+}
+
+// UI-17 (keputusan 63): kolom pencarian admin harus anak LANGSUNG .editor-head-row,
+// yaitu SESUDAH #editor-import-slot. Kalau ia berada di dalam .editor-title-row,
+// sisi kanannya hanya tepi blok judul → secara visual berhenti di tengah halaman.
+const htmlSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+const slotIdx = htmlSource.indexOf('<div id="editor-import-slot"></div>');
+const inputIdx = htmlSource.indexOf('id="editor-regional-school-select"');
+if (slotIdx === -1 || inputIdx === -1 || inputIdx < slotIdx) {
+  throw new Error('NEXT-08 UI-17: #editor-regional-school-select harus berada SETELAH #editor-import-slot di dalam .editor-head-row');
+}
+if (/<div class="editor-title-row">[\s\S]{0,400}?editor-regional-school-select/.test(htmlSource)) {
+  throw new Error('NEXT-08 UI-17: kolom pencarian admin masih berada di dalam .editor-title-row');
 }
 
 // Keputusan 65 + 66: tombol "Tampilan Cetak" dihapus, fungsinya lewat Ctrl+P.

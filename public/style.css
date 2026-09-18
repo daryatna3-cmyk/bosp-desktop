@@ -419,10 +419,13 @@ body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
 .panel { display: none; }
 .panel.active { display: block; }
 .page-head { margin-bottom: 16px; }
-/* UI-17 (keputusan 63): kolom pencarian admin berdiri di SISI KANAN judul.
-   Saat layar sempit ia turun ke barisnya sendiri (aturan responsif di public/app.js),
-   dan judul tidak menumpuk karena h2 boleh menyusut lalu membungkus teksnya. */
-.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; justify-content: space-between; }
+/* UI-17 (keputusan 63): kolom pencarian admin berdiri di SISI KANAN KEPALA HALAMAN,
+   sejajar dengan kolom pencarian/pemilih di tab viewer. Karena itu ia anak LANGSUNG
+   .editor-head-row (anak terakhir) — kalau ia duduk di dalam .editor-title-row, sisi
+   kanannya hanya tepi blok judul dan kotaknya berhenti di tengah halaman.
+   Saat layar <=900 px kepala halaman menjadi kolom, jadi ia turun ke barisnya sendiri
+   (aturan responsif tambahan di public/app.js untuk <=600 px). */
+.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .editor-title-row h2 { min-width: 0; }
 .editor-head-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .editor-head-copy { min-width: 0; flex: 1 1 auto; }
