@@ -5524,3 +5524,31 @@ body.school-rekap-layout #view-chart .school-donut::before {
    ============================================================================ */
 #panel-editor.regional-editor-compact .top-row { display: none !important; }
 
+/* ============================================================================
+   UI-17 lanjutan (keputusan 63) — "judul halaman TIDAK BOLEH MENUMPUK saat layar
+   diperkecil perlahan sampai ukuran mobile".
+   Ditemukan pemilik 2026-09-18: pada lebar menengah (layar dibagi dua, sekitar 960 px,
+   lalu bertahap sampai mobile) judul halaman masih terhimpit lalu bertumpuk.
+
+   Sebabnya BUKAN posisi kotak pencarian, melainkan SLOT UNGGAH PDF YANG KOSONG pada
+   editor ringkas (akun kecamatan): ia tetap memesan ruang — `min-width: 360px` dari
+   aturan dasar `#editor-import-slot`, dengan basis 520px — sedangkan aturan pelepasannya
+   hanya berada di dalam `@media (max-width: 900px)`. Pada 960 px slot itu memakan
+   360-520 px sehingga judul hanya kebagian sekitar 260 px, lalu terhimpit dan bertumpuk.
+
+   Perbaikan:
+   (1) slot yang kosong tidak lagi memesan ruang di lebar mana pun;
+   (2) di <=1200 px kepala halaman boleh membungkus, jadi kotak pencarian turun ke
+       barisnya sendiri ketika memang tidak muat — sejalan dengan "turun ke bawah"
+       milik keputusan 63.
+
+   Akun sekolah tidak terpengaruh: mereka tidak pernah mendapat kelas
+   `regional-editor-compact`, dan `flex: 0 1 auto` membuat slot yang ADA ISINYA tetap
+   selebar isinya.
+   ============================================================================ */
+#panel-editor.regional-editor-compact #editor-import-slot { flex: 0 1 auto; min-width: 0; }
+
+@media (max-width: 1200px) {
+  .editor-head-row { flex-wrap: wrap; }
+}
+
