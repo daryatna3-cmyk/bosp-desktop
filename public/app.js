@@ -93,14 +93,13 @@
       + '.nav-item[data-tooltip]:hover::after,.nav-item[data-tooltip]:focus-visible::after{display:block}'
       + '.sidebar-settings{min-width:0}.sidebar-settings .nav-item{overflow:visible;font-size:0;gap:0}'
       + '.content{min-width:0}.editor-head-row,.viewer-title-row{min-width:0;max-width:100%}'
-      + '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select,#btn-print-document{max-width:100%;min-width:0;box-sizing:border-box}'
+      + '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select{max-width:100%;min-width:0;box-sizing:border-box}'
       + '.editor-title-row,.viewer-title-row{flex-wrap:wrap;align-items:flex-start}'
       + '.viewer-title-row .search-input{flex:1 1 180px;width:auto}'
-      + '#btn-print-document{flex:0 1 auto;white-space:normal}'
       + '} @media (max-width: 600px) {'
       + '.sidebar-settings{overflow:visible}.sidebar-settings .nav-item{max-width:44px}'
       + '.editor-title-row,.viewer-title-row{width:100%;gap:8px}'
-      + '#editor-import-slot,#view-search,#regional-school-select,#btn-print-document{width:100%;flex-basis:100%}'
+      + '#editor-import-slot,#editor-regional-school-select,#view-search,#regional-school-select{width:100%;flex-basis:100%}'
       + '}';
     document.head.appendChild(style);
   }
@@ -807,28 +806,12 @@
    * hasil mapping, yang memang tersimpan di basis data dan selalu ada.
    * Isinya: identitas, ringkasan angka, berkas sumber, dan kelengkapan tiap kolom.
    */
-  function openDocumentPrintTab() {
-    const sheet = document.querySelector('#view-wrap .doc-sheet');
-    const printButton = $('#btn-print-document');
-    if (!sheet) return toast('Dokumen belum selesai dimuat.', true);
-    // Jangan memakai fitur noopener di sini: beberapa browser mengembalikan null
-    // walaupun tab sudah terbuka, sehingga document.write tidak pernah dijalankan.
-    const printTab = window.open('', '_blank');
-    if (!printTab) {
-      toast('Tab tampilan cetak diblokir browser. Izinkan pop-up untuk localhost.', true);
-      return;
-    }
-    const title = $('#view-title')?.textContent || 'Dokumen BOSP';
-    const moduleName = document.body.dataset.module || '';
-    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(link => '<link rel="stylesheet" href="' + link.href + '">').join('');
-    printTab.document.open();
-    printTab.document.write('<!doctype html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + esc(title) + ' — Tampilan Cetak</title>' + styles + '<style>html,body{min-width:0;max-width:100%;overflow-x:hidden}body{display:block!important;margin:0;padding:24px;background:#e5e7eb;color:#111827;font-family:Arial,sans-serif}.print-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 auto 18px;padding:12px 16px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(15,23,42,.12)}.print-toolbar h1{margin:0;font-size:14px}.print-toolbar button{border:0;border-radius:7px;padding:8px 14px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}.print-page{box-sizing:border-box;width:100%;max-width:960px;margin:0 auto;padding:24px;background:#fff;box-shadow:0 8px 24px rgba(15,23,42,.14)}@media (max-width:900px){body{padding:10px}.print-page{width:100%;max-width:none;overflow-x:auto;padding:12px}.print-page .doc-sheet{width:794px;max-width:none;margin:0}}@media print{html,body{overflow:visible}body{padding:0;background:#fff}.print-toolbar{display:none!important}.print-page{width:100%;max-width:none;overflow:visible;margin:0;padding:0;box-shadow:none}.print-page .doc-sheet{width:100%;max-width:none;margin:0;padding:0;border:0;box-shadow:none}}</style></head><body data-module="' + escAttr(moduleName) + '"><div class="print-toolbar"><h1>' + esc(title) + ' — Tampilan Cetak</h1><button type="button" onclick="window.print()">Cetak</button></div><main class="print-page">' + sheet.outerHTML + '</main></body></html>');
-    printTab.document.close();
-    printTab.focus();
-    if (printButton) printButton.blur();
-  }
-  $('#btn-print-document')?.addEventListener('click', openDocumentPrintTab);
-  const notificationToggle = $('#notification-toggle');
+  /* Tombol "Tampilan Cetak" + openDocumentPrintTab() DIHAPUS 2026-09-18
+     (keputusan 65 + 66). Mencetak dokumen sekarang lewat Ctrl+P pada halamannya
+     sendiri: aturan @media print di public/style.css sudah menyiapkan BA REKON
+     dan SPTJM (judul panel tidak ikut tercetak, .doc-sheet lebar penuh).
+     LAM BA REKON sengaja dikecualikan — pencetakannya hanya 1 halaman
+     (sebabnya belum diketahui, keputusan 66). */  const notificationToggle = $('#notification-toggle');
   const notificationPanel = $('#notification-panel');
   notificationToggle?.addEventListener('click', event => { event.stopPropagation(); const open = notificationPanel?.classList.toggle('hidden') === false; notificationToggle.setAttribute('aria-expanded', String(open)); if (open) markNotificationsRead(); });
   $('#notification-close')?.addEventListener('click', () => { notificationPanel?.classList.add('hidden'); notificationToggle?.setAttribute('aria-expanded', 'false'); });
@@ -3573,8 +3556,9 @@ const viewLoading = new Set();
     const regionalViewer = Boolean(state.currentUser && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(state.currentUser.role));
     wrap.classList.toggle('lam-compact-view', (schoolViewer || regionalViewer) && sheetName === 'LAM BA REKON');
     const schoolCompactRekap = schoolViewer && sheetName === 'Rekap_Semester I';
-    const printDocumentButton = $('#btn-print-document');
-    if (printDocumentButton) printDocumentButton.classList.toggle('hidden', !DOC_SHEETS.has(sheetName));
+    /* Tombol "Tampilan Cetak" sudah dihapus 2026-09-18 (keputusan 65 + 66),
+       jadi tidak ada lagi yang perlu ditampilkan atau disembunyikan di sini.
+       DOC_SHEETS tetap dipakai untuk kebutuhan lain di berkas ini. */
     // Kolom tanpa nilai tampilan yang disembunyikan per sheet (hanya tampilan):
     // Rekap_Semester I: D (Status), E (Alamat), N (spasi sebelum grup Tunai)
     // REKAP BELANJA: K, L (spasi antar grup SALDO dan PENDAPATAN)

@@ -40,11 +40,11 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "e9b11c9905bac5fe8fc492ca17a8a35c5e23fd70379983feafa6d5cf63b8f653"
+      "sha256": "5733e1e59f258366ee82925e80e5e8cde4fb0b5c89715092679c8f843877a15f"
     },
     {
       "path": "public/style.css",
-      "sha256": "87883f0896a7bc030aa4d6f8921891692e6d85efa80ec9b3bd504798431bcbe9"
+      "sha256": "289cf6208ff18fb4e737b16d3caf6ebe749dabc24b5ae14b0b4d40bc77f3bcf4"
     },
     {
       "path": "public/account-settings.css",

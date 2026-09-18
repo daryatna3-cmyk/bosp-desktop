@@ -419,7 +419,11 @@ body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
 .panel { display: none; }
 .panel.active { display: block; }
 .page-head { margin-bottom: 16px; }
-.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; }
+/* UI-17 (keputusan 63): kolom pencarian admin berdiri di SISI KANAN judul.
+   Saat layar sempit ia turun ke barisnya sendiri (aturan responsif di public/app.js),
+   dan judul tidak menumpuk karena h2 boleh menyusut lalu membungkus teksnya. */
+.editor-title-row { display: flex; align-items: center; gap: 16px; min-width: 0; justify-content: space-between; }
+.editor-title-row h2 { min-width: 0; }
 .editor-head-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
 .editor-head-copy { min-width: 0; flex: 1 1 auto; }
 #editor-regional-school-select { min-width: 300px; max-width: 420px; }
@@ -431,6 +435,10 @@ body[data-theme="dark"] .validation-menu-item:hover { background: #1c3152; }
 
 /* Viewer: pencarian REKAP TRIWULAN berada di sisi kanan judul tanpa mengubah layout umum. */
 .viewer-title-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* Nomor 14 (keputusan 64): kotak pemilih sekolah berdiri di sisi KANAN judul
+   di tab BA REKON, LAM BA REKON, dan SPTJM — sebaris dengan posisi kolom
+   pencarian milik admin. */
+#regional-school-select { margin-left: auto; }
 .viewer-title-row .search-input { flex: 0 0 280px; }
 .viewer-title-row .search-input.hidden { display: none; }
 
