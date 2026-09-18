@@ -191,7 +191,7 @@ Satu hal yang **perlu kau cek sendiri** saat mengisi `DATABASE_URL`: jenis konek
 
 ---
 
-## 6. Konflik yang butuh keputusanmu
+## 6. Konflik VERIFIED vs LOCKED — ✅ **jawabannya sudah ada di aturanmu (keputusan 51)**
 
 **Aturanmu: sekolah boleh memulihkan "selama belum dilock admin". Kode yang ada sekarang lebih ketat.**
 
@@ -209,7 +209,7 @@ Artinya menurut kode yang ada, akun sekolah hanya bisa memulihkan **2 dataset** 
 
 **Pertanyaan yang perlu kau jawab:** apakah **VERIFIED juga membuka** pemulihan untuk sekolah (berarti kode harus diubah), atau pemulihan sekolah berhenti di **SYNCED saja** dan VERIFIED tetap mengunci?
 
-Ini **belum kuubah di kode** — itu perubahan perilaku, jadi kutunggu keputusanmu.
+✅ **Jawabannya sudah ada di aturanmu sendiri** — keputusan **51**: sekolah boleh memulihkan *"selama belum dikunci admin"*, dan yang mengunci itu **`LOCKED`**, bukan `VERIFIED`. Jadi baris ini **bukan** keputusan yang menunggumu; yang tertinggal hanya **penyelarasan kode** (pekerjaan, belum dikerjakan). Dicatat di **B.6** Buku Keputusan. *(Koreksi 2026-09-18: kalimat aslinya berbunyi "jadi kutunggu keputusanmu".)*
 
 ---
 

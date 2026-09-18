@@ -5,7 +5,7 @@ Aplikasi web lokal untuk memetakan PDF Kertas Kerja BOSP ke template Excel, meng
 ## Status saat ini
 
 > **Dua dokumen resmi, pembagiannya jelas:**
-> - `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` — **DOKUMEN TUNGGAL untuk membaca & memutuskan** (keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik, urutan kerja). Buka ini dulu.
+> - `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` — **DOKUMEN TUNGGAL untuk membaca & memutuskan** (keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik (✅ **kini nol baris**), urutan kerja). Buka ini dulu.
 > - `BOSP-PROJECT-CANONICAL-PLAN.md` — blueprint teknis (roadmap, status per tahap, current phase/sprint, lock history, evidence, next action).
 >
 > README ini hanya pengantar teknis dan dapat tertinggal dari keduanya. Dokumen status lama (`PROJECT-STATUS-AKTUAL.md`, `HANDOVER.md`, `STATUS-COMPARE-*.md`) sudah tidak dipakai/dihapus.
@@ -68,7 +68,7 @@ Baca `BOSP-PROJECT-CANONICAL-PLAN.md` untuk status resmi, roadmap, dan rencana k
 
 | Dokumen | Isi |
 |---|---|
-| `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | **DOKUMEN TUNGGAL (A–H).** Keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik, urutan kerja |
+| `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | **DOKUMEN TUNGGAL (A–H).** Keputusan yang berlaku, yang masih hidup, kontradiksi, butir yang menunggu keputusan pemilik (✅ **kini nol baris**), urutan kerja |
 | `BOSP-PROJECT-CANONICAL-PLAN.md` | Blueprint teknis: roadmap, status per tahap, lock history, changelog |
 | `docs/SCOPE-GABUNGAN-BOSP.md` | **Kanal scope resmi.** Scope baru ditambahkan sebagai bagian baru di sini |
 | `docs/audit/AUDIT-GABUNGAN.md` | **Kanal audit resmi.** Audit baru ditambahkan di sini |

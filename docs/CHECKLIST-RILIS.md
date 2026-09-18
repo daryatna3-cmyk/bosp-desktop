@@ -161,7 +161,7 @@ tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru di
 - [x] **Kalau kuota/masa berlaku habis** — keputusan **68(h)**: akun **turun ke FREE**, **data tidak dihapus**, plus **unduhan darurat 1× per periode**
 - [x] **Catatan hukum / pajak** — keputusan **68(i)**: aplikasi **tidak** menghitung atau melaporkan pajak. Kalau nanti perlu PPN, cukup satu angka di Pengaturan yang dicetak di kuitansi
 
-## 3.3 Masih menunggu keputusan
+## 3.3 Dulu menunggu keputusan — sudah terjawab semua (2026-09-18)
 
 ✅ **Sudah tidak ada yang menunggu di bagian ini.**
 
@@ -238,7 +238,7 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 ---
 
-# YANG MASIH MENUNGGU KEPUTUSAN LU
+# YANG DULU MASIH MENUNGGU KEPUTUSAN LU — sekarang sudah terjawab semua
 
 ✅ **Ketiganya sudah dijawab** (diperbarui 2026-09-18) — tidak ada lagi yang menggantung di sini:
 
@@ -248,9 +248,13 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 3. PRO dijual atau tidak?               -> keputusan 5 (DIJUAL), harga di keputusan 86
 ```
 
-Yang **benar-benar** masih menunggu keputusan pemilik tinggal **satu**, dan itu bukan di berkas ini:
-**angka janji layanan untuk jenis kendala 1–3** (keputusan 80; kerangkanya sudah disetujui di
-keputusan 58 + 71). Daftar lengkapnya selalu di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
+**Tidak ada satu pun keputusan yang tertunda di berkas ini.** Di seluruh dokumen, tinggal **satu**
+butir yang belum ditetapkan pemilik: **angka janji layanan untuk jenis kendala 1–3** (keputusan 80,
+kerangkanya sudah disetujui di keputusan 58 + 71) — dan pemilik sendiri yang menetapkan untuk
+menanyakannya langsung, jadi **tidak menghambat pekerjaan apa pun**.
+
+Satu hal lain **bukan keputusan, melainkan izin**: membuka **zona beku** untuk pekerjaan UI di **B.1**
+(`DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`) — aturannya, zona beku hanya dibuka kalau pemilik memintanya.
 
 Sisa daftar di berkas ini sekarang **seluruhnya pekerjaan teknis** — bisa dikerjakan berurutan tanpa
 ada yang menggantung.

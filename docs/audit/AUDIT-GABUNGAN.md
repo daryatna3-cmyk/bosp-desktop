@@ -769,7 +769,9 @@ Saya parse `sample/BKU KORANJI.pdf` (544 baris, SD NEGERI KORANJI, NPSN 20232932
 - Jalur yang benar-benar menyuntik periode aktif untuk dokumen sekolah ada di `server.js` ±1934–1937, dan itu **hanya untuk sheet regional single-school saat Supabase terkonfigurasi** — bukan jaminan untuk semua jalur tampilan sebelum Sinkron.
 - Kesimpulan: perubahan app.js saja **tidak menyelesaikan** "teks periode otomatis langsung aktif setelah upload, sebelum klik Sinkron". Perlu backend ikut menyimpan `adminPeriod` pada stage/sync payload (dan/atau render selalu memakai `activePeriodForSchool` untuk dokumen sekolah), lalu test + commit.
 
-#### 3.3 LAM BA REKON tidak konsisten dengan REKAP/BA/SPTJM — belum ada keputusan
+#### 3.3 LAM BA REKON tidak konsisten dengan REKAP/BA/SPTJM — ✅ **SUDAH ADA KEPUTUSANNYA (keputusan 54)**
+
+> **Koreksi 2026-09-18:** judul aslinya berbunyi *"belum ada keputusan"* — **itu tidak lagi benar.** Pemilik sudah memutuskan: **bukan beda engine**, sebabnya **kesalahan input** (berkas PDF yang tidak berkode) — lihat `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **keputusan 54**. Teks di bawah dipertahankan apa adanya sebagai jejak temuan.
 - `LAM BA REKON` diisi dari agregat `byKode` (kode rekening pada baris BKU), sedangkan REKAP/BA REKON/SPTJM memakai belanja "koreksi akuntansi": `totalBelanja = max(terklasifikasi, saldoAwal + jmlSalur − saldoAkhir)`, dan selisihnya dibuang ke kolom Barjas.
 - Pada KORANJI: belanja terklasifikasi = BBJ 41.171.382 + BMM 3.660.000 + BMA 14.826.800 = 59.658.182 → ini yang muncul di LAM; REKAP/BA menampilkan 130.433.182 (111.946.382 BBJ). Selisih ~70.775.000 berasal dari baris tanpa/berbeda kode yang "dinaikkan" ke BBJ oleh engine.
 - Perlu keputusan: LAM ikut engine yang sama (agar satu sumber angka), atau status bisnis LAM memang berbeda dan didokumentasikan. Chat menandainya PARTIAL/BLOCKER — masih berlaku.
@@ -2063,7 +2065,9 @@ STEP 0–8 dinyatakan DONE 100% (dengan user acceptance 2026-09-07). **STEP 9 (s
 
 ---
 
-### 8. Rekomendasi (BELUM dieksekusi — menunggu keputusan user)
+### 8. Rekomendasi (status per 2026-09-18: sebagian sudah dieksekusi)
+
+> **Koreksi 2026-09-18:** judul aslinya berbunyi *"BELUM dieksekusi — menunggu keputusan user"*. Sebagian rekomendasi di bawah **sudah dikerjakan**: perbaikan pager sekolah → keputusan **76** dan **B.1 nomor 10 & 11**; sinkronisasi blueprint → dikerjakan berkala (terakhir 2026-09-18); verifikasi browser bug riwayat → sudah dijalankan (§9). Teks di bawah dipertahankan sebagai jejak.
 
 1. ~~**Verifikasi browser** untuk bug riwayat BHP/BKU + pager sekolah~~ → **SUDAH DIJALANKAN 2026-09-10 (§9)**; hasil: Bug A & Bug B masih ada, Bug C (tabel kosong) hilang. Langkah berikutnya: **perbaiki di lapisan yang benar** — normalisasi row di `GET /api/admin/region/editor-dataset` (atau di `loadRegionalEditorDataset()` sebelum masuk state), lalu ulangi verifikasi browser yang sama sebagai gate.
 2. **Perbaiki pager sekolah** — pertahankan daftar sekolah penuh saat satu sekolah dipilih, jangan biarkan pilihan pager menimpa kolom pencarian, dan pastikan state pager tidak bocor antar tab (PAJAK/RO ikut terpengaruh).
@@ -4093,7 +4097,7 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 ## 7. Yang masih terbuka
 
 1. ~~Sembilan region terekam masih bergeser~~ — **SELESAI 2026-09-15 (sesi lanjutan).** Kesembilan region ditegakkan ulang ke posisi snippet terekamnya dengan lebar jendela dipertahankan. Pengaman yang dipakai: sebuah region hanya ditegakkan bila teks snippet-nya muncul **tepat sekali** di berkas; kalau tidak, ia dilewati dan dilaporkan — bukan ditebak. Hasilnya **9/9 memenuhi syarat, tidak ada yang dilewati** (tabel hasil ada di bagian 4).
-2. **Celah uji penjaga belum ditutup.** Selama `--check` masih berupa pencarian teks (`frozen-zone.js:153`), pergeseran baris akan terus lolos sebagai `OK`. Usulan: `--check` juga menghitung ulang sidik jari potongan pada rentang terekam dan memeriksa `mustInclude`. Ini **mengubah perilaku penjaga** — ia bisa mulai menolak perubahan yang sekarang lolos — jadi butuh keputusan pemilik lebih dulu.
+2. **Celah uji penjaga belum ditutup.** Selama `--check` masih berupa pencarian teks (`frozen-zone.js:153`), pergeseran baris akan terus lolos sebagai `OK`. Usulan: `--check` juga menghitung ulang sidik jari potongan pada rentang terekam dan memeriksa `mustInclude`. Ini **mengubah perilaku penjaga** — ia bisa mulai menolak perubahan yang sekarang lolos — jadi butuh keputusan pemilik lebih dulu. ✅ **Keputusannya SUDAH ADA (2026-09-16) → keputusan 69 / D8: penjaga diperketat — DISETUJUI.** Statusnya kini **pekerjaan yang belum dikerjakan** (Buku Keputusan **B.1 nomor 16**), **bukan** menunggu keputusan.
 3. **Label `server.js` 2972-3064** (idx 6) masih menyebut "export routes admin + /api/export-full" padahal blok itu tidak memuat rute apa pun; perlu diberi nama sesuai isinya saat region itu diselaraskan.
 
 ## 8. Status
@@ -4102,5 +4106,5 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 - **Gerbang `--role-audit` tidak dapat dijalankan** di lingkungan sesi ini (`spawnSync git` → `EPERM`; git CLI sendiri normal). Setiap catatan 2026-09-15 yang menyebut "`--role-audit` LULUS" **dicabut**. Perlu ditelusuri: kalau lingkungan ini memang konsisten menolak sub-proses, klaim "`--role-audit` LULUS" dari sesi-sesi lain yang berjalan di lingkungan yang sama juga perlu diragukan.
 - Tiga region (dua `TERKUNCI` di klien + satu di server) kembali ke kode sasarannya: **SELESAI 2026-09-15**, 12/12 region lulus uji, tanpa perubahan kode aplikasi.
 - Sembilan region yang rentangnya bergeser: **SELESAI 2026-09-15** — ditegakkan ulang (9/9, tanpa yang dilewati), 12/12 region lulus uji ulang, `--check` ZONA BEKU UTUH, dan **nol perubahan kode aplikasi** (hanya `frozen-zone.js` + baseline).
-- Celah uji `--check` (tidak memeriksa rentang): **TEMUAN TERBUKA** — butuh keputusan pemilik karena mengubah perilaku penjaga.
+- Celah uji `--check` (tidak memeriksa rentang): **✅ DIPUTUSKAN 2026-09-16 (keputusan 69 / D8 — penjaga diperketat)** — kini statusnya **pekerjaan belum dikerjakan** (Buku Keputusan **B.1 nomor 16**), bukan menunggu keputusan pemilik.
 - Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau region idx 0-8 diselaraskan.

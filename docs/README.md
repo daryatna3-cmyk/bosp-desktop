@@ -8,7 +8,7 @@
 
 **`DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`** — **DOKUMEN TUNGGAL BOSP**.
 
-Strukturnya A–H: **A** keputusan yang masih berlaku · **B** yang masih hidup (siap dikerjakan / butuh izin / butuh akun / arsip) · **C** kontradiksi antar-dokumen · **D** butir yang menunggu keputusan pemilik · **E** urutan kerja · **F** dokumen yang aman diabaikan · **G–H** lampiran.
+Strukturnya A–H: **A** keputusan yang masih berlaku · **B** yang masih hidup (siap dikerjakan / butuh izin / butuh akun / arsip) · **C** kontradiksi antar-dokumen · **D** butir yang menunggu keputusan pemilik — **✅ kini nol baris (2026-09-18)** · **E** urutan kerja · **F** dokumen yang aman diabaikan · **G–H** lampiran.
 
 **Tidak ada satu kalimat pun di dokumen itu yang menyuruhmu membuka berkas lain untuk memutuskan.** Kalau kamu merasa harus mencari ke tempat lain, itu cacat dokumen — laporkan, jangan ikuti.
 

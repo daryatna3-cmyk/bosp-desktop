@@ -13,6 +13,8 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 **STEP 0–8 = DONE 100%. STEP 9 = NOT STARTED — satu-satunya tahap yang tersisa.**
 
 > **KOREKSI 2026-09-18:** STEP 9 kini **IN PROGRESS** — dua langkah pertamanya sudah selesai (migrasi kuota PRO dijalankan & diverifikasi · cadangan pertama + latihan pulih 12/12 tabel cocok). Sisa: 10 variabel lingkungan produksi · pemantauan · rilis bertahap. Berlaku yang di `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+>
+> **Tambahan 2026-09-18 — soal label di dalam berkas ini.** Semua frasa *"menunggu keputusan"*, *"menunggu izin"*, *"butuh keputusan lu"* di bagian **historis** berkas ini (rencana Tahap A–E, draf scope, catatan sesi lama) **bukan pekerjaan aktif**. Daftar keputusan yang sah hanya di `../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` — dan di sana pun **Bagian D sudah nol baris**. Yang benar-benar masih menunggu **izin** (bukan keputusan): membuka **zona beku** untuk pekerjaan UI di **B.1**, dan perbaikan `/api/export-arkas` + `C6` yang mengubah hasil unduhan (aturan §4-E).
 
 Semua tabel status historis di bawah tetap dipertahankan sebagai jejak scope, tetapi label BELUM/PENDING/BACKLOG/IN PROGRESS di dalam bagian historis **bukan pekerjaan aktif**. Status aktif dan keputusan terbaru mengacu ke `../BOSP-PROJECT-CANONICAL-PLAN.md`.
 
@@ -3142,7 +3144,7 @@ bukti ada di `docs/arsip/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana
 | F.2 T7 | `d2972f2` | **SELESAI** — label kosong saat pager sekolah dipakai |
 | F.3 T5 | `f30a3e0`, `dcd4c36`, `62c885c` | **SELESAI** — label berubah saat digulir, berakhir `529 - 544 dari 544` |
 | F.4 T3-A | `5cc8eab` | **SELESAI** — pohon tabel terbukti tidak dibongkar |
-| F.5 T6a | `4ccd27d` | **SELESAI (kode)** — `sourceFiles` ikut dikirim pada Sinkron akun sekolah. Bukti tulis ke basis data masih menunggu izin pemilik |
+| F.5 T6a | `4ccd27d` | **SELESAI (kode)** — `sourceFiles` ikut dikirim pada Sinkron akun sekolah. Bukti tulis ke basis data **tidak dilanjutkan** — statusnya 🗄️ arsip/nonaktif (blueprint §7) |
 | F.6 T6b | `4ccd27d` | **SELESAI** — tabel berisi data tidak lagi mengaku belum pernah ada berkas |
 | F.7 T3-B | — | **DIUSULKAN BELUM PERLU** — lihat `STATUS-PEKERJAAN-BOSP.md` 9.3 |
 
@@ -3177,7 +3179,7 @@ bukti ada di `docs/arsip/STATUS-PEKERJAAN-BOSP.md` (Bagian 1, 8, dan 9); rencana
 3. Label besar halaman berubah saat tabel digulir dan konsisten setelah tombol pager ditekan.
    (selesai)
 4. Menekan tombol pager tidak membongkar tabel; perilaku pindah tab tidak berubah. (selesai)
-5. Nama berkas PDF tercatat saat Sinkron. (kode selesai; pembuktian tulis ke basis data menunggu izin)
+5. Nama berkas PDF tercatat saat Sinkron. (kode selesai; pembuktian tulis ke basis data **tidak dilanjutkan** — arsip/nonaktif)
 6. Tabel berisi data berhenti mengaku belum pernah ada berkas. (selesai — lihat F.6)
 7. Zona beku utuh dan ketiga penjaga lulus di setiap commit. (selesai)
 
@@ -4092,7 +4094,7 @@ sheet RKAS**.
 **Sekalian ketemu:** `C6` (Alamat) selalu kosong pada unduhan jalur basis data, karena `alamat` tidak
 pernah diikutkan ke `meta` — padahal kolomnya **ada** di master sekolah.
 
-**Status: perbaikan BELUM dikerjakan.** Menunggu izin pemilik, karena meski **tidak ada satu pun**
+**Status: perbaikan BELUM dikerjakan.** Menunggu **izin** pemilik — **bukan** menunggu keputusan (usulan + rencana ujinya sudah lengkap; yang kurang hanya izin, karena perubahan ini menyentuh **hasil unduhan** → aturan §4-E). Alasannya, meski **tidak ada satu pun**
 region zona beku yang disentuh (region beku `server.js` ada di 2249-2295 dan 2972-3064; perbaikan ini
 di sekitar 1174-1190 dan 2589), §4-E mewajibkan konfirmasi lebih dulu untuk apa pun yang **mengubah
 hasil unduhan**. Usulan perbaikan dan rencana ujinya sudah tertulis lengkap di dokumen bug.
@@ -4428,7 +4430,7 @@ Hasil penelusuran struktur internal (2026-09-14):
 | 2 | **Pecah mapping per jenis data** (`bku-mapping`, `bhp-mapping`, `pajak-mapping`) | `lib/engine.js` **bukan** berkas zona beku | mengubah berkas yang dipakai engine → wajib lulus seluruh test dulu |
 | 3 | **Konvensi nama berkas menerangkan peran** (mis. `pdf-validation-gate.js`) | murni penamaan, tanpa perubahan perilaku | lebih baik dikerjakan sekalian dengan nomor 1–2 supaya tidak dua kali sentuh |
 | 4 | **Kelompokkan `scripts/` jadi subfolder** (`tests/`, `verify/`, `ops/`, `fixtures/`) | tidak mengubah isi, hanya lokasi | 61 test + 10 verify dirujuk banyak dokumen → referensinya harus diperbarui serentak |
-| 5 | **Aturan retensi bukti** di `docs/tests/evidence/` | risiko rendah; berkas yang dirujuk dokumen tetap disimpan | butuh keputusan pemilik: mana bukti yang masih jadi rujukan resmi |
+| 5 | **Aturan retensi bukti** di `docs/tests/evidence/` | risiko rendah; berkas yang dirujuk dokumen tetap disimpan | butuh keputusan pemilik: mana bukti yang masih jadi rujukan resmi — ⏸️ **ditunda bersama Bagian L** (penataan struktur dikerjakan **setelah STEP 9**); pertanyaan folder `docs/evidence/` dicatat di **B.6** Buku Keputusan |
 
 ## L.3 Pagar bila nanti dikerjakan
 
