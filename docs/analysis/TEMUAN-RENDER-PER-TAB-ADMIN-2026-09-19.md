@@ -81,3 +81,58 @@ Yang **tidak** disentuh: jalur akun sekolah (`public/app.js` tidak berubah sama 
 2. **BKU 1.004 baris** — 1.085 ms, 55.957 node DOM, longtask 399 ms. Kandidat berikutnya untuk `A-08`, dan sekarang jadi tabel admin terberat yang tersisa.
 3. REKAP SEMESTER / RO / REKAP BELANJA — kisaran 0,9–1,3 detik, tanpa longtask besar.
 4. BHP / LAM BA REKON / SPTJM / BA REKON — di bawah 1 detik; kemungkinan tidak perlu diprioritaskan.
+
+---
+
+# TAMBAHAN (2026-09-19, malam) — BEBAN MUAT PERTAMA, inilah masalah sebenarnya
+
+Pemilik mengoreksi arah: yang dirasa berat **bukan** tabel BKU 1.004 baris, melainkan **lamanya data tampil pada muat pertama setelah masuk (login) dan setelah refresh**. Bagian ini menjawab itu.
+**Peran:** hanya ADMIN_KECAMATAN (akun `kec.purwadadi@domain.com`, cakupan Purwadadi). SUPER_ADMIN dan ADMIN_KABUPATEN **jalur tampilannya berbeda** — belum diukur dan tidak dicampur ke sini.
+
+## Keadaan pengukuran
+- Server **dimuat ulang** lebih dulu supaya cache-nya **dingin** (menyerupai keadaan setelah login baru). Login memakai isian tersimpan di peramban — tanpa menebak sandi.
+- Dicatat dari Navigation/Resource Timing, ms sejak navigation start.
+
+## Hasil
+
+**Muat ulang (boot):** shell/sidebar tampil cepat, tapi data tabel pertama baru muncul jauh kemudian.
+
+| Peristiwa | ms sejak mulai navigasi |
+|---|---|
+| domContentLoaded | 160 |
+| first-contentful-paint / shell terlihat | 200–260 |
+| **baris placeholder** | ~5.850 |
+| **data tabel pertama (309 baris) tampil** | **~9.341** |
+
+Penyebab tunggalnya: **`/api/admin/region/editor-schools` = 9.048 ms** (berjalan solo, jadi angka ini murni — bukan efek tumpang tindih). Setelah itu `editor-dataset?npsn=20232585` hanya 25 ms.
+
+**Klik-pertama tiap tab (tab dingin, server dingin) — panggilan `/api/` terberat:**
+
+| Endpoint | Durasi dingin |
+|---|---|
+| `/api/sheet/RO?max=5000&npsn=20232585` | **13.015 ms** |
+| `/api/sheet/Rekap_Semester I?max=3000` | **12.546 ms** |
+| `/api/sheet/REKAP BELANJA?max=3000` | **12.216 ms** |
+| `/api/sheet/PAJAK?max=200&npsn=20232585` | **9.977 ms** |
+| `/api/admin/region/editor-schools` | **9.048 ms** |
+| `/api/sheet/SPTJM` · `/api/sheet/BA REKON` · `/api/sheet/LAM BA REKON` | 942 · 857 · 805 ms |
+
+**Setelah server panas (permintaan ulang):** endpoint yang sama kembali dalam **20–594 ms**, dan seluruh tab selesai **486–1.065 ms**.
+
+## Kesimpulan: kelambatan ada di SERVER, bukan di render tabel
+
+- Selisih antara waktu-tampil-total dan durasi panggilan API hanya ~460–620 ms untuk 38–309 baris → **render tabel sendiri di bawah ~200 ms**.
+- Bukti server meng-cache sangat jelas: `PAJAK` 9.977 ms → **39 ms** saat diulang; `RO` 13.015 ms → **39 ms**.
+- Artinya begitu data tersedia, UI responsif. Yang mahal adalah **biaya hitung/parse PERTAMA di server** (pembangunan cache `editor-schools` + perhitungan sheet PAJAK/RO/Rekap Semester/Rekap Belanja).
+
+## Batas yang belum terverifikasi
+- Angka dingin `RO`, `Rekap_Semester I`, `REKAP BELANJA`, dan `PAJAK` diambil saat beberapa permintaan **berjalan tumpang tindih**, sehingga bisa **terinflasi** oleh saling-rebut. Yang benar-benar solo hanya `editor-schools` (9.048 ms). Untuk angka dingin solo tiap endpoint sheet, pengukuran harus diulang satu per satu dari server yang baru dinyalakan.
+- **Belum** diukur untuk peran SUPER_ADMIN dan ADMIN_KABUPATEN (jalur berbeda, ada scope sendiri).
+- Belum ada pengukuran ulang BKU 1.004 baris (sengaja diturunkan prioritasnya oleh pemilik).
+- `BA REKON` dan `SPTJM` menampilkan pemilih sekolah (bukan tabel), jadi kolom "jumlah baris" tidak berlaku.
+
+## Urutan prioritas baru (menggantikan urutan lama)
+
+1. **`/api/admin/region/editor-schools` (9,0 detik)** — ini yang menahan data pertama saat boot; muncul di setiap login/refresh.
+2. **`/api/sheet/RO` · `/api/sheet/Rekap_Semester I` · `/api/sheet/REKAP BELANJA` · `/api/sheet/PAJAK`** (10–13 detik dingin) — ini yang menahan klik-pertama tiap tab.
+3. Tabel BKU 1.004 baris — **diturunkan**, bukan sasaran sekarang.
