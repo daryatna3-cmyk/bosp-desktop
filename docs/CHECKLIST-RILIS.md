@@ -4,6 +4,15 @@ Tanggal: 2026-09-12
 Cara pakai: ubah `- [ ]` jadi `- [x]` begitu selesai. Berkas ini **berdiri sendiri** — tidak perlu
 membuka dokumen lain.
 
+> **Pembaruan 2026-09-18 — bagian KEPUTUSAN sudah dijawab semua; bagian TEKNIS belum.**
+> Seluruh butir keputusan di berkas ini sudah diputuskan pemilik. Rujukan resmi:
+> `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`. Ringkasannya — **tempat menaruh aplikasi**: keputusan **42**
+> (platform terkelola) lalu **84** (**Biznet Gio NEO Lite `SS 2.2`**, Rp109.000/bln; VPS, jadi OS/HTTPS/
+> restart jadi tanggungan kita) · **reset sandi**: keputusan **6** · **PRO dijual**: keputusan **5**, harga
+> **86** (Rp14.900/bln · Rp149.900/thn) · **siapa mengoperasikan**: keputusan **43** · **janji saat server
+> mati**: keputusan **58** + **71** · **rincian penagihan PRO**: keputusan **68**.
+> Yang **belum** dari berkas ini adalah **pekerjaan teknisnya** (Bagian 2, 4, 5, 6, 7, 8) — itulah isi STEP 9.
+
 Seluruh isinya diambil dari keadaan aplikasi yang sudah diperiksa langsung (berkas `.env`, kode
 `server.js`, skrip `scripts/deployment-check.js`, `scripts/backup-restore.js`, dan
 `docs/analysis/DEPLOYMENT-CHECKLIST.md`). Bukan daftar karangan.
@@ -56,9 +65,9 @@ ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
 > **Harga terkini sudah dicari** — lihat **BAGIAN 9** di bawah berkas ini. Semua angkanya dari
 > halaman harga resmi masing-masing penyedia, diambil 12 September 2026, lengkap dengan URL.
 
-- [ ] Tentukan pilihan A atau B
-- [ ] Kalau B: pastikan penyedianya memberi **diska permanen** dan **bukan** layanan berbasis fungsi
-- [ ] Kalau B: pastikan jumlah instance dikunci **satu**
+- [x] **Tentukan pilihan A atau B — SUDAH DIPUTUSKAN:** keputusan **42** (platform terkelola) → **84** (**Biznet Gio NEO Lite `SS 2.2`**, VPS, Rp109.000/bln). Konsekuensinya dicatat: OS, HTTPS, pengelola proses, dan deploy jadi tanggungan kita. Diambil **1 bulan dulu** untuk uji 1 kecamatan (keputusan 89)
+- [x] Diska permanen — **wajib**; keharusan ini sempat tercabut lalu **dipulihkan keputusan 72**. NEO Lite memberi **60 GB SSD**
+- [x] Jumlah instance dikunci **satu** — keharusan teknis, bukan pilihan: sesi login dan muatan unggahan disimpan di memori proses (`server.js:93`, `:94`, `:106`, `:107`)
 
 ---
 
@@ -95,13 +104,13 @@ ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
 Skripnya **sudah ada** (`scripts/backup-restore.js`, memakai `pg_dump`/`psql`, ada checksum,
 wajib `--confirm`, menolak memulihkan ke sumber yang sama). Yang belum ada:
 
-- [ ] `DATABASE_URL` diisi di `.env` *(belum ada sekarang — tanpa ini skrip cadangan tidak bisa jalan)*
+- [x] `DATABASE_URL` diisi di `.env` — **sudah terisi 2026-09-17** (keputusan 98/99)
 - [ ] **Penjadwal** yang menjalankan cadangan berkala
       *(aplikasi sama sekali tidak punya cron/setInterval — jadi ini harus dari luar)*
-- [ ] Tentukan **berapa sering** dan **berapa lama cadangan disimpan**
-- [ ] Tentukan **siapa saja yang boleh memulihkan** *(pemulihan menimpa data — jangan sembarang orang)*
+- [ ] Tentukan **berapa sering** dan **berapa lama cadangan disimpan** — sementara ini **sengaja ditunda** (keputusan 49): belum pasti semua kecamatan memakai aplikasi
+- [x] Tentukan **siapa saja yang boleh memulihkan** — keputusan **51**: **akun sekolah**, atas datasetnya sendiri, selama belum dikunci admin *(pemulihan menimpa data — jangan sembarang orang)*
 - [ ] Simpan salinan cadangan **di tempat lain**, bukan hanya di server yang sama
-- [ ] **Latihan memulihkan** sekali sebelum rilis — jangan pertama kali saat sedang darurat
+- [x] **Latihan memulihkan** — **sudah dilakukan 2026-09-17**: pemulihan penuh ke project kedua, **12 dari 12 tabel** berjumlah baris identik dengan sumber (keputusan 99). Jangan menunggu darurat sungguhan
 
 ## 2.5 Pemantauan dan pemberitahuan
 
@@ -138,27 +147,27 @@ Bagian ini bukan belanja, tapi **menentukan** belanjanya.
 ## 3.2 PRO dijual — yang harus disiapkan
 
 **Keadaan sekarang:** konsep FREE/PRO **sudah ada** di kode (`lib/lifetime-quota-contract.js`,
-`supabase/lifetime-quota.sql`, fungsi `consume_lifetime_quota`), **tetapi hanya sebagai batas
-pemakaian. Tidak ada kode pembayaran sama sekali** — tidak ada stripe/midtrans/xendit di
-`package.json`.
+`supabase/lifetime-quota.sql`, fungsi `consume_lifetime_quota`). **Kode pembayaran masih belum ada** —
+tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru diisi di `.env`
+(keputusan 96e). Migrasi kuota PRO **sudah dijalankan** 2026-09-17 (keputusan 94/95).
 
-- [ ] Tentukan **model penagihan**: langganan tahunan per sekolah, atau sekali bayar per periode?
-- [ ] Tentukan **harga** dan **apa yang didapat** saat PRO (batas kuota berapa)
-- [ ] Pilih **cara pembayaran** yang masuk akal untuk sekolah di Indonesia (transfer bank/VA,
-      QRIS, e-wallet) beserta penyedianya
-- [ ] Cara **mengaktifkan PRO setelah dibayar** — otomatis, atau admin menandai manual
-- [ ] Cara **memperbarui dan menghentikan** langganan
-- [ ] **Kuitansi/bukti bayar** untuk sekolah *(banyak sekolah butuh untuk pertanggungjawaban)*
-- [ ] Tampilkan **batas kuota dan sisa pemakaian** di dalam aplikasi, supaya sekolah tidak kaget
-- [ ] Tentukan apa yang terjadi kalau kuota habis di tengah periode kerja
-- [ ] **Catatan hukum:** kalau sekolah membayar, ini jadi transaksi usaha — perlu dipastikan
-      kewajiban pajaknya
+- [x] **Model penagihan** — keputusan **55**: **tahunan per sekolah**, kuota unduh tanpa batas
+- [x] **Harga & isi PRO** — keputusan **86**: **Rp14.900/bln · Rp149.900/thn**; PRO = kuota unduh Excel tanpa batas (keputusan 55)
+- [x] **Cara pembayaran** — keputusan **56** & **90**: **VA/QRIS lewat Midtrans**. Kode pembayarannya sendiri **belum ditulis**; sandbox sudah terisi (keputusan 96e)
+- [x] **Aktivasi setelah dibayar** — keputusan **4**: **otomatis**, dan cukup ditandai di tampilan akun. ⚠️ Penegakan kuota FREE masih **mati** (`BOSP_ENFORCE_LIFETIME_QUOTA`) sehingga PRO belum punya gigi (keputusan 68)
+- [x] **Memperbarui & menghentikan** — keputusan **68(e)(f)**: **tidak ada tombol berhenti**; berhenti = tidak memperpanjang. Perpanjangan manual (keputusan 46)
+- [x] **Kuitansi/bukti bayar** — keputusan **68(f)**: otomatis saat status PAID — nomor · sekolah · NPSN · kecamatan · periode · nominal · tanggal · **LUNAS**
+- [x] **Tampilkan batas & sisa** — keputusan **68(g)**: tampilkan **masa berlaku**, **bukan** bar kuota (PRO tak terbatas); sisa kuota hanya untuk FREE
+- [x] **Kalau kuota/masa berlaku habis** — keputusan **68(h)**: akun **turun ke FREE**, **data tidak dihapus**, plus **unduhan darurat 1× per periode**
+- [x] **Catatan hukum / pajak** — keputusan **68(i)**: aplikasi **tidak** menghitung atau melaporkan pajak. Kalau nanti perlu PPN, cukup satu angka di Pengaturan yang dicetak di kuitansi
 
 ## 3.3 Masih menunggu keputusan
 
-- [ ] **Siapa yang mengoperasikan?** Siapa menyetujui reset, siapa menjawab sekolah, jam berapa siap
-- [ ] **Kalau server mati, janji ke sekolah apa?** Berapa lama boleh mati, dan diberitahu bagaimana
-- [ ] **Pilihan A atau B** (Bagian 1) — harga lengkapnya ada di Bagian 9
+✅ **Sudah tidak ada yang menunggu di bagian ini.**
+
+- [x] **Siapa yang mengoperasikan?** — keputusan **43**: **hanya admin**; jam kesiapan **tidak perlu** ditetapkan; sekolah menghubungi adminnya masing-masing. Konsekuensinya (input data awal, pembaruan template tiap periode, jalur bantuan) juga di admin (keputusan 47)
+- [x] **Kalau server mati, janji ke sekolah apa?** — keputusan **58** + **71**: kerangkanya disetujui, **enam jenis kendala** dibedakan; angka dijanjikan **hanya untuk jenis 1–3**. ⚠️ **Angka 1–3 itu sendiri belum ditetapkan** (keputusan 80) — satu-satunya butir keputusan yang benar-benar masih menggantung
+- [x] **Pilihan A atau B** — sudah diputuskan: keputusan **42** → **84** (Biznet Gio NEO Lite `SS 2.2`)
 
 ---
 
@@ -177,8 +186,10 @@ Pemeriksa rilis **menolak jalan** di mode produksi kalau ini tidak lengkap.
 - [ ] `DATABASE_URL` — untuk cadangan
 - [ ] `PORT` — kalau tidak memakai bawaan
 
-*Catatan: `.env.example` yang ada sekarang belum memuat `COOKIE_SECURE`, `BOSP_ENFORCE_LIFETIME_QUOTA`,
-`BOSP_TEST_MODE`, maupun `DATABASE_URL`. Jadi jangan hanya menyalin dari situ.*
+*Catatan (diperbarui 2026-09-17): `.env.example` **sudah dilengkapi** `COOKIE_SECURE`,
+`BOSP_ENFORCE_LIFETIME_QUOTA`, `BOSP_TEST_MODE`, dan `DATABASE_URL` — plus contoh kunci Midtrans
+(keputusan 95c). Tetap **jangan hanya menyalin dari situ**: nilai produksinya harus yang sebenarnya,
+terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 ---
 
@@ -196,9 +207,9 @@ Pemeriksa rilis **menolak jalan** di mode produksi kalau ini tidak lengkap.
 
 # BAGIAN 6 — PENGUJIAN SEBELUM RILIS
 
-- [ ] Jalankan `node scripts/deployment-check.js` — **wajib lulus** dengan env produksi
-- [ ] Jalankan seluruh skrip uji di `scripts/` — catat lulus/gagal
-- [ ] **Uji cadangan sungguhan:** buat cadangan → pulihkan ke basis data lain → pastikan isinya utuh
+- [ ] Jalankan `node scripts/deployment-check.js` — **wajib lulus** dengan env produksi *(belum bisa: menunggu 10 variabel Bagian 4 terisi)*
+- [x] Jalankan seluruh skrip uji di `scripts/` — **61 dari 61 lulus** (2026-09-17, keputusan 95b)
+- [x] **Uji cadangan sungguhan:** buat cadangan → pulihkan ke basis data lain → pastikan isinya utuh — **sudah** 2026-09-17: **12 dari 12 tabel** berjumlah baris identik, `verify` PASS (keputusan 98/99)
 - [ ] **Uji satu sekolah dari awal sampai selesai** di lingkungan produksi: login → unggah PDF →
       render ke tab yang benar → Sinkron → periksa tersimpan di basis data
 - [ ] Uji **login Google** memakai domain produksi
@@ -229,15 +240,20 @@ Pemeriksa rilis **menolak jalan** di mode produksi kalau ini tidak lengkap.
 
 # YANG MASIH MENUNGGU KEPUTUSAN LU
 
-Tiga hal ini yang paling menentukan bentuk rilisnya:
+✅ **Ketiganya sudah dijawab** (diperbarui 2026-09-18) — tidak ada lagi yang menggantung di sini:
 
 ```text
-1. Pilihan A atau B (Bagian 1)
-2. Reset sandi: lewat persetujuan admin, atau otomatis lewat surel?
-3. PRO dijual atau tidak?
+1. Pilihan A atau B (Bagian 1)          -> keputusan 42, lalu 84 (Biznet Gio NEO Lite SS 2.2)
+2. Reset sandi                          -> keputusan 6 (lewat persetujuan admin, tanpa surel)
+3. PRO dijual atau tidak?               -> keputusan 5 (DIJUAL), harga di keputusan 86
 ```
 
-Begitu ketiganya dijawab, sisa daftar ini bisa dikerjakan berurutan tanpa ada yang menggantung.
+Yang **benar-benar** masih menunggu keputusan pemilik tinggal **satu**, dan itu bukan di berkas ini:
+**angka janji layanan untuk jenis kendala 1–3** (keputusan 80; kerangkanya sudah disetujui di
+keputusan 58 + 71). Daftar lengkapnya selalu di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
+
+Sisa daftar di berkas ini sekarang **seluruhnya pekerjaan teknis** — bisa dikerjakan berurutan tanpa
+ada yang menggantung.
 
 ---
 
@@ -246,6 +262,12 @@ Begitu ketiganya dijawab, sisa daftar ini bisa dikerjakan berurutan tanpa ada ya
 Semua angka di bagian ini berasal dari **halaman harga resmi** masing-masing penyedia yang dibuka
 pada **12 September 2026**, URL dicantumkan. Yang tidak tertulis jelas ditandai **"tidak bisa
 dipastikan"** — bukan ditebak. **Harga bisa berubah**, jadi periksa ulang sebelum memutuskan.
+
+> **Pembaruan 2026-09-18:** riset ini **sudah dipakai** dan penyedianya **sudah dipilih** —
+> **Biznet Gio NEO Lite `SS 2.2`** (2 core / 2 GB / 60 GB SSD) **Rp109.000/bln** (keputusan **84** & **88**;
+> diambil **1 bulan dulu** untuk uji 1 kecamatan, keputusan **89**). Jadi Bagian 9 kini **jejak riset**, bukan
+> daftar pilihan yang masih terbuka. Dua catatan yang tetap berlaku: (1) **Supabase Pro tetap kewajiban**
+> (keputusan 41) — bukan demi ruang, tapi demi cadangan; (2) **harga bisa berubah**, periksa ulang sebelum bayar.
 
 ## 9.1 Jawaban singkat untuk pertanyaan "harga vs keribetan"
 

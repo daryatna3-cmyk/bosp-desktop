@@ -12,6 +12,8 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 
 **STEP 0–8 = DONE 100%. STEP 9 = NOT STARTED — satu-satunya tahap yang tersisa.**
 
+> **KOREKSI 2026-09-18:** STEP 9 kini **IN PROGRESS** — dua langkah pertamanya sudah selesai (migrasi kuota PRO dijalankan & diverifikasi · cadangan pertama + latihan pulih 12/12 tabel cocok). Sisa: 10 variabel lingkungan produksi · pemantauan · rilis bertahap. Berlaku yang di `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+
 Semua tabel status historis di bawah tetap dipertahankan sebagai jejak scope, tetapi label BELUM/PENDING/BACKLOG/IN PROGRESS di dalam bagian historis **bukan pekerjaan aktif**. Status aktif dan keputusan terbaru mengacu ke `../BOSP-PROJECT-CANONICAL-PLAN.md`.
 
 ## Status eksekusi historis per 2026-09-11

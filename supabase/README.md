@@ -68,7 +68,7 @@
 
 | # | Berkas | Prasyarat — **kutipan sumbernya** |
 |---|---|---|
-| 17 | `phase6-free-excel-quota-pro.sql` | **baris 4:** *"Melanjutkan supabase/lifetime-quota.sql"* → jadi harus **setelah no. 13**. ⚠️ **baris 2:** *"berkas ini belum dijalankan di mana pun"* |
+| 17 | `phase6-free-excel-quota-pro.sql` | **baris 4:** *"Melanjutkan supabase/lifetime-quota.sql"* → jadi harus **setelah no. 13**. ✅ **SUDAH DIJALANKAN 2026-09-17** (keputusan 94 & 95) — kolom `subscription_plan`, `pro_until`, `free_upload_used`, `free_download_used`, `free_excel_download_used` terverifikasi ada dan terisi bawaan aman. Catatan lama *"berkas ini belum dijalankan di mana pun"* di baris 2 berkasnya kini **basi** dan sudah diperbaiki |
 | 18 | `phase6-verified-boleh-diperbaiki.sql` | **baris 21:** *"Menggantikan penegakan aturan di phase3b-rpc-fix.sql."* → jadi harus **setelah no. 12**. **Berkas termuda di git (2026-09-15)**, ditambahkan sesudah no. 17 (2026-09-12) |
 
 ## Sumber urutan ini — bagaimana angka-angkanya ditentukan

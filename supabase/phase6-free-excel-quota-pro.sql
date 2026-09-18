@@ -1,5 +1,7 @@
 -- BOSP PDF Mapper — kuota Excel 3x seumur hidup + masa berlaku PRO
--- Migration lokal; REVIEW SEBELUM DIJALANKAN. Berkas ini belum dijalankan di mana pun.
+-- Migration lokal. ✅ SUDAH DIJALANKAN 2026-09-17 di project Supabase (keputusan 94 & 95) —
+-- kolom subscription_plan, pro_until, free_upload_used, free_download_used, free_excel_download_used
+-- terverifikasi ada dan terisi bawaan aman. Semua perintah if not exists → aman diulang.
 --
 -- Melanjutkan supabase/lifetime-quota.sql (jangan diubah lagi — berkas ini menggantikan RPC-nya).
 --

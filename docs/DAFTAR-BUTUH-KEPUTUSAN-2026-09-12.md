@@ -1,6 +1,8 @@
 # DOKUMEN TUNGGAL BOSP — keputusan · status · urutan
 
-Diperbarui: **2026-09-16 (versi kesebelas)**. Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tidak ada tautan putus dan tidak ada berkas baru.
+Diperbarui: **2026-09-18 (versi kedua belas)**. Nama berkas tetap `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` supaya tidak ada tautan putus dan tidak ada berkas baru.
+
+> **Versi kedua belas (2026-09-18) — apa yang berubah, dan kenapa.** Pekerjaan sesi 17–18 Sep sudah tercatat di **keputusan 92–99**, tetapi **Bagian B belum ikut bergerak** selama dua sesi itu — akibatnya pekerjaan yang **sudah selesai** masih terbaca sebagai antrean. Yang diperbaiki di versi ini: **B.2** diberi status per baris (UI-04 & UI-05 **selesai** di commit `2a8cdae`, UI-09 **tervalidasi tanpa perubahan kode**, UI-12 **belum**), **B.1** diberi catatan bahwa izinnya **sudah diberikan** lewat **keputusan 96(d)** sehingga yang tersisa benar-benar hanya pengerjaan, **B.5** menandai pembersihan keputusan 79 & 83 sebagai **sudah dikerjakan** (`69b0990`), dan **Bagian E langkah 1** ditandai **sudah terpenuhi** (Bagian D kini nol baris). **Tidak ada keputusan baru** yang ditambahkan di versi ini.
 
 > ## Cara pakai — cukup halaman ini
 > Dokumen ini **menggantikan semua dokumen pintu** untuk urusan membaca dan memutuskan. Tiga bagian yang perlu kau lihat:
@@ -171,16 +173,20 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 **Catatan penting:** keputusan untuk semua poin di atas **sudah ada** — kau tidak perlu memutuskan apa pun. Yang kau perlukan hanya **membuka arsipnya** (memberi izin mulai).
 
+**Pembaruan 2026-09-18:** izin itu **sudah kau berikan** lewat **keputusan 96(d)** (17 Sep) — jadi untuk nomor 13, 14, dan 15 tidak ada lagi yang menunggu. Yang **sudah berjalan**: nomor 2 (A-04, = UI-05) **selesai** `2a8cdae`; nomor 4 (A-07/SEK-05, = UI-09) **tervalidasi — tidak perlu diubah**. Urutan berikutnya yang paling masuk akal: **nomor 13** (UI-17, kolom pencarian) lalu **nomor 14 & 15** (satu rangkaian baris judul, keputusan 64–66).
+
 **Catatan hitung:** B.1 dan B.2 memuat beberapa pekerjaan yang **sama** — A-04 = UI-05 (kartu identitas admin disembunyikan), dan A-07/SEK-05 = UI-09 (elemen melewati tepi ≤600 px). Jadi angka 12 dan 4 di atas bukan 16 pekerjaan berbeda.
 
-## B.2 🔑 Keputusan sudah ada, cuma butuh izin (4)
+## B.2 🔑 Keputusan sudah ada, cuma butuh izin (4) — **izin SUDAH diberikan 2026-09-17 (keputusan 96d)**
 
-| # | Pekerjaan | Berkas yang perlu dibuka |
-|---|---|---|
-| 1 | UI-04 kepala halaman melar 589 px | `public/style.css` |
-| 2 | UI-05 kartu identitas admin di BKU/BHP | `public/style.css` |
-| 3 | UI-09 elemen melewati tepi ≤600 px | `public/index.html` |
-| 4 | UI-12 LAM/SPTJM terpotong | `public/style.css` |
+> **Status per 2026-09-18:** 2 dari 4 **selesai**, 1 **tervalidasi tanpa perlu perubahan kode**, 1 **belum**. Izinnya sudah ada, jadi yang tersisa benar-benar hanya pengerjaan.
+
+| # | Pekerjaan | Berkas | Status |
+|---|---|---|---|
+| 1 | UI-04 kepala halaman melar 589 px | `public/style.css` | ✅ **SELESAI 2026-09-18** — commit `2a8cdae`; tinggi kepala halaman 589 px → **69,0 px**; zona beku UTUH (baseline disegarkan lewat **satu nilai `sha256`**, bukan `--init`) |
+| 2 | UI-05 kartu identitas admin di BKU/BHP | `public/style.css` | ✅ **SELESAI 2026-09-18** — commit `2a8cdae`; `.top-row` & `#school-info` tidak lagi terlihat untuk admin di BKU/BHP; pemilik mengonfirmasi sudah benar |
+| 3 | UI-09 elemen melewati tepi ≤600 px | `public/index.html` | ✅ **TERVALIDASI 2026-09-17 — tidak perlu diubah.** Di 600 px & 375 px `scrollWidth` = `clientWidth`; 3 elemen yang disebut audit bersih. Temuan baru **di luar scope**: `#nav-email-reset-admin` **+7 px** @375 · `#data-table` **1480 px** (di dalam `.table-wrap` ber-`overflow-x: auto`, jadi masih bisa digeser) |
+| 4 | UI-12 LAM/SPTJM terpotong | `public/style.css` | ⏳ **BELUM DIKERJAKAN** — satu-satunya sisa B.2. ⚠️ Kemungkinan satu akar dengan **keputusan 66** (LAM BA REKON hanya tercetak 1 halaman), tetapi **belum dibuktikan** |
 
 ## B.3 👤 Bukan keputusan, cuma butuh akun (2)
 
@@ -191,11 +197,11 @@ Semua baris di bawah **sudah kau putuskan**. Tidak perlu ditanyakan lagi.
 
 ## B.4 ❓ Butuh keputusanmu — lihat Bagian D
 
-Tiga baris. Itu **satu-satunya** bagian yang butuh jawabanmu, dan hanya **dua** di antaranya yang menghambat rilis. Satu baris lain **ditunda** atas permintaanmu sendiri.
+✅ **NOL BARIS (diperbarui 2026-09-18).** Tidak ada lagi yang menunggu jawabanmu: **Bagian D sudah dikosongkan** — rincian PRO ditutup keputusan **68** & **86**, dan kebijakan cadangan **ditunda atas permintaanmu sendiri** (keputusan **49**, lihat D-c). Satu-satunya butir keputusan yang **benar-benar** masih menggantung ada di **keputusan 80** (angka janji layanan untuk jenis kendala 1–3) — dan itu sudah kau tetapkan untuk ditanyakan langsung, jadi tidak perlu masuk antrean.
 
 ## B.5 🗄️ Arsip — bukan antrean (10)
 
-TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb04`) · Langkah 7–8 (T3-B) · fixture pasangan tahun 2025 · performa lanjutan (PAJAK, `editor-dataset`) · penataan dokumen/evidence (TAHAP 6) · **A-13** (`/api/settings` 403 — tidak dikerjakan dulu; buka hanya kalau kau menetapkan admin memang harus membaca endpoint itu) · **pemindahan buku identitas ke Supabase** (keputusan **74** — usulan gua, kau tolak karena risikonya besar; **jangan diungkit lagi**) · **cakupan kabupaten = 1 kecamatan per waktu** (keputusan **76** — ditunda pemilik sampai akun sekolah & kecamatan beres; pembersihan jalur unduhan butuh izinmu lebih dulu) · **hapus mode unduh `KABUPATEN`** (keputusan **79**) · **tab RKAS Super Admin disembunyikan + unduhan RKAS Admin Kecamatan dimatikan** (keputusan **83**) — tiga terakhir ini **dikerjakan sekaligus saat pembersihan**, dan **butuh izinmu** karena menyentuh jalur unduhan (keputusan 70) + region beku.
+TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb04`) · Langkah 7–8 (T3-B) · fixture pasangan tahun 2025 · performa lanjutan (PAJAK, `editor-dataset`) · penataan dokumen/evidence (TAHAP 6) · **A-13** (`/api/settings` 403 — tidak dikerjakan dulu; buka hanya kalau kau menetapkan admin memang harus membaca endpoint itu) · **pemindahan buku identitas ke Supabase** (keputusan **74** — usulan gua, kau tolak karena risikonya besar; **jangan diungkit lagi**) · **cakupan kabupaten = 1 kecamatan per waktu** (keputusan **76** — ditunda pemilik sampai akun sekolah & kecamatan beres; pembersihan jalur unduhan butuh izinmu lebih dulu) · **hapus mode unduh `KABUPATEN`** (keputusan **79**) · **tab RKAS Super Admin disembunyikan + unduhan RKAS Admin Kecamatan dimatikan** (keputusan **83**) — ✅ **SUDAH DIKERJAKAN 2026-09-17** (izin lewat keputusan **91**, commit **`69b0990`**). Berkas yang disentuh bukan berkas zona beku, jadi penjaga `--check` tetap UTUH; jalur unduhan tidak berubah perilakunya.
 
 ---
 
@@ -306,7 +312,7 @@ Fakta resmi dari Supabase, dibaca 2026-09-15 dari halaman *Database Backups* di 
 
 | Langkah | Apa | Kenapa di posisi itu |
 |---|---|---|
-| 1 | Jawab **Bagian D nomor 1–2** — kebijakan cadangan & rincian PRO; saran gua sudah tersedia di **D-a** dan **D-b** | keduanya menentukan isi langkah 2: `DATABASE_URL` + penjadwal untuk cadangan, dan cara pembayaran menentukan apakah perlu kode pembayaran baru |
+| 1 | ~~Jawab **Bagian D nomor 1–2**~~ ✅ **SUDAH TERPENUHI** — Bagian D kini **nol baris**: rincian PRO ditutup keputusan **68** & **86**, dan kebijakan cadangan **sengaja ditunda** (keputusan **49** / D-c) | syarat yang diminta langkah ini sudah nyata: `DATABASE_URL` **sudah terisi** (keputusan 98/99) dan cara bayar **sudah ditetapkan** VA/QRIS Midtrans (keputusan 56/90) |
 | 2 | **STEP 9** — migrasi kuota PRO → 10 variabel lingkungan produksi → cadangan + latihan restore → monitoring → rilis bertahap | `DATABASE_URL` jadi prasyarat skrip cadangan; latihan restore tidak boleh pertama kali saat darurat |
 | 3 | Setelah STEP 9: **Bagian L** (penataan struktur project), urutan internal 1–5 | sudah punya urutannya sendiri, dan sengaja ditaruh paling akhir |
 | — | Bisa jalan **tanpa** keputusan baru kapan saja | hapus `template/backups/` yang berisi sandi sekolah dalam teks biasa · buka arsip B.1 kalau mau 12 pekerjaan itu dikerjakan |
