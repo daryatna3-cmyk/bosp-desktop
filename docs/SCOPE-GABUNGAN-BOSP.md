@@ -667,7 +667,7 @@ Perubahan template binary `Admin Lengkap.xlsx` yang sudah ada sebelumnya tidak d
 
 ### 14. Hal yang masih perlu dikunci sebelum implementasi arsitektur baru
 
-Bagian berikut belum diputuskan secara eksplisit dan sebaiknya dikunci sebelum coding:
+Bagian berikut belum diputuskan secara eksplisit dan sebaiknya dikunci sebelum coding — **catatan 2026-09-18: daftar ini milik rencana arsitektur baru yang belum masuk roadmap (tahap tersisa hanya STEP 9), jadi ia bukan antrean aktif dan bukan sesuatu yang menunggu keputusan sekarang.** Empat hal yang perlu dikunci saat arsitekturnya nanti dikerjakan:
 
 1. Admin mana saja yang boleh upload template: Admin Kecamatan, Admin Kabupaten, Super Admin, atau seluruh role admin.
 2. Apakah template yang di-upload admin langsung aktif atau harus disetujui Super Admin.
