@@ -3203,7 +3203,7 @@ PRO menempel ke **akun ADMIN KECAMATAN** atau **akun SEKOLAH**, dengan alur berb
 | **Admin Kecamatan Purwadadi** | **terbuka selamanya**, tidak perlu PRO | — |
 
 - **Batas FREE: 1 unduh template lengkap seumur akun.** (Unggahan tidak dibatasi.)
-- **PRO berlangganan** — ada masa berlaku. **Lamanya belum ditetapkan pemilik.**
+- **PRO berlangganan** — ada masa berlaku. **Lamanya sudah ditetapkan: 12 bulan** (keputusan 45).
 
 > **Catatan 2026-09-12 (lihat G.2.2b).** "terbuka selamanya" pada tabel di atas berarti **tidak
 > butuh PRO**, **bukan** berarti memakai jalur unggah. Untuk **Super Admin** dan **Admin Kabupaten**,
@@ -3540,12 +3540,11 @@ berjalan (hasil pembacaan kode sampai SQL), dan terapan langsungnya ke berkas PD
 > kriteria penerimaan. Kalau lu mau berkas diperlakukan berbeda di titik ini, bilang — itu satu-satunya
 > titik di mana alur berkas tidak identik dengan alur data.
 
-## G.3 Yang belum diputuskan pemilik
+## G.3 Yang dulu belum diputuskan pemilik — ✅ SUDAH DIPUTUSKAN SEMUA (koreksi 2026-09-18)
 
-1. **Lama masa berlaku PRO** — belum ditetapkan (pemilik sudah menyatakan belum menentukan).
-2. **Konfirmasi butir G.2 nomor 1 dan 2** — bahwa batas FREE memang **hanya** pada unduh template
-   lengkap, dan **unduhan lain (per-sheet, PDF, RKAS) bebas** serta **unggahan bebas**.
-3. Cara naik PRO setelah membayar: otomatis atau ditandai admin (masuk scope penagihan).
+1. **Lama masa berlaku PRO** — ✅ **sudah ditetapkan: 12 bulan**, dihitung dari tanggal pembayaran; penandanya wajib terlihat di akun sekolah **dan** layar admin (`../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **keputusan 45**).
+2. **Konfirmasi butir G.2 nomor 1 dan 2** — ✅ **sudah dikonfirmasi**: batas FREE **hanya** pada unduhan (template lengkap + Excel BKU/PAJAK/BHP, **3× seumur hidup**) — **keputusan 2**; sisa kuota ditampilkan **hanya untuk FREE**, PRO memakai **masa berlaku** — **keputusan 68(g)(h)**.
+3. Cara naik PRO setelah membayar — ✅ **otomatis**, dan cukup ditandai di tampilan akun (**keputusan 4**).
 
 ---
 
@@ -3948,9 +3947,9 @@ Gua catat satu hal pelaksanaan supaya tidak jadi masalah nanti: kalau naiknya ot
 supaya jelas kapan PRO-nya berakhir. Tanpa itu, pihak yang mengoperasikan tidak punya cara menjawab
 sekolah yang bertanya "PRO saya sampai kapan?".
 
-### K.5.2 Lama masa berlaku PRO — DASAR PENYUSUNAN
+### K.5.2 Lama masa berlaku PRO — ✅ SUDAH DITETAPKAN: 12 BULAN
 
-**Belum ditetapkan pemilik.** Pemilik meminta saran, dengan bahan dari dirinya sendiri:
+> **Koreksi 2026-09-18:** bagian ini dulu berjudul *"DASAR PENYUSUNAN"* dan menulis *"Belum ditetapkan pemilik"*. **Sudah ditetapkan** di `../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **keputusan 45**: **12 bulan** dihitung dari tanggal pembayaran. Tabel bahan penyusunan di bawah dipertahankan sebagai jejak.
 
 | Kebutuhan | Frekuensi menurut pemilik |
 |---|---|

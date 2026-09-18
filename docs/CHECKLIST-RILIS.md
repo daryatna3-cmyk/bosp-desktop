@@ -166,7 +166,7 @@ tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru di
 ✅ **Sudah tidak ada yang menunggu di bagian ini.**
 
 - [x] **Siapa yang mengoperasikan?** — keputusan **43**: **hanya admin**; jam kesiapan **tidak perlu** ditetapkan; sekolah menghubungi adminnya masing-masing. Konsekuensinya (input data awal, pembaruan template tiap periode, jalur bantuan) juga di admin (keputusan 47)
-- [x] **Kalau server mati, janji ke sekolah apa?** — keputusan **58** + **71**: kerangkanya disetujui, **enam jenis kendala** dibedakan; angka dijanjikan **hanya untuk jenis 1–3**. ⚠️ **Angka 1–3 itu sendiri belum ditetapkan** (keputusan 80) — satu-satunya butir keputusan yang benar-benar masih menggantung
+- [x] **Kalau server mati, janji ke sekolah apa?** — keputusan **58** + **71**: kerangkanya disetujui, **enam jenis kendala** dibedakan. **Bukan angka, tapi aturan tetap:** kendala **1–3 ditanyakan langsung ke pelaksana saat kejadian** — pelaksana yang memastikan perbaikannya butuh berapa jam/hari — dan **4–6 diurus pemilik sendiri** (keputusan 80, ditegaskan ulang 2026-09-17). Jadi **tidak ada** butir yang menggantung
 - [x] **Pilihan A atau B** — sudah diputuskan: keputusan **42** → **84** (Biznet Gio NEO Lite `SS 2.2`)
 
 ---
@@ -248,13 +248,14 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 3. PRO dijual atau tidak?               -> keputusan 5 (DIJUAL), harga di keputusan 86
 ```
 
-**Tidak ada satu pun keputusan yang tertunda di berkas ini.** Di seluruh dokumen, tinggal **satu**
-butir yang belum ditetapkan pemilik: **angka janji layanan untuk jenis kendala 1–3** (keputusan 80,
-kerangkanya sudah disetujui di keputusan 58 + 71) — dan pemilik sendiri yang menetapkan untuk
-menanyakannya langsung, jadi **tidak menghambat pekerjaan apa pun**.
+**Tidak ada satu pun keputusan yang tertunda — di berkas ini maupun di seluruh dokumen.**
 
-Satu hal lain **bukan keputusan, melainkan izin**: membuka **zona beku** untuk pekerjaan UI di **B.1**
-(`DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`) — aturannya, zona beku hanya dibuka kalau pemilik memintanya.
+Soal **angka janji layanan**: itu **aturan tetap, bukan keputusan** — kendala jenis **1–3 ditanyakan
+langsung ke pelaksana saat kejadian** (pelaksana yang memastikan perbaikannya butuh berapa jam/hari),
+dan **4–6 diurus pemilik sendiri** (keputusan 58 + 71 + 80).
+
+Begitu pula **izin zona beku**: **diberikan pemilik pada saat scope-nya dikerjakan** — bukan izin yang
+harus ditagih lebih dulu, dan tidak perlu diungkit.
 
 Sisa daftar di berkas ini sekarang **seluruhnya pekerjaan teknis** — bisa dikerjakan berurutan tanpa
 ada yang menggantung.
