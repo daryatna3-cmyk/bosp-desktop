@@ -328,7 +328,9 @@
         <button class="nav-item" data-module="unduh"><svg class="nav-ico"><use href="#i-download"/></svg>UNDUH</button>
       </nav>
       <div class="sidebar-settings">
-        <button class="nav-item hidden" id="nav-email-reset-admin" data-module="email-reset-admin"><svg class="nav-ico"><use href="#i-mail"/></svg>RESET EMAIL</button>
+        <!-- RESET EMAIL dipindah ke DALAM tab PENGATURAN (permintaan pemilik 2026-09-18 —
+             di luar scope mana pun). Tombol menu tersendiri di sidebar dihapus; isinya kini
+             sub-tab "RESET EMAIL" di dalam #panel-settings. -->
         <button class="nav-item" data-module="pengaturan"><svg class="nav-ico"><use href="#i-gear"/></svg>PENGATURAN</button>
       </div>
     </aside>
@@ -586,18 +588,6 @@
         <div id="view-chart" class="hidden school-chart-shell" aria-live="polite" aria-label="Grafik rekap akun sekolah"></div>
       </section>
 
-      <!-- ===== Review reset email (admin only) ===== -->
-      <section id="panel-email-reset-admin" class="panel hidden">
-        <div class="page-head">
-          <h2>PENGAJUAN RESET EMAIL</h2>
-          <p class="period">Verifikasi data sekolah sebelum menyetujui perubahan email.</p>
-        </div>
-        <div class="table-card">
-          <div class="table-toolbar"><div class="toolbar-left"><span>Request pending sesuai wilayah admin</span></div><div class="toolbar-right"><button class="btn-green" id="email-reset-refresh">Muat ulang</button></div></div>
-          <div class="table-wrap"><table class="editable" id="email-reset-table"><thead><tr><th>NPSN</th><th>Email Baru</th><th>Kepala</th><th>NIP Kepala</th><th>Bendahara</th><th>NIP Bendahara</th><th>Dibuat</th><th>Aksi</th></tr></thead><tbody></tbody></table></div>
-        </div>
-      </section>
-
       <!-- ===== Pengaturan akun admin ===== -->
       <section id="panel-admin-account" class="panel hidden">
         <div class="account-settings-card">
@@ -637,6 +627,8 @@
           <button class="tab active" data-stab="kode"><span id="stab-kode-count">KODE REKENING</span></button>
           <button class="tab" data-stab="sekolah">DAFTAR SEKOLAH</button>
           <button class="tab" data-stab="template">TEMPLATE</button>
+          <!-- Dulu menu terpisah di sidebar; kini sub-tab di sini (hanya tampil untuk admin). -->
+          <button class="tab hidden" data-stab="reset-email" id="stab-reset-email-btn">RESET EMAIL</button>
         </div>
 
         <div id="stab-kode" class="spanel active">
@@ -691,6 +683,24 @@
             <div class="table-wrap">
               <table class="editable" id="tpl-table">
                 <thead><tr><th>TEMPLATE</th><th>JENIS</th><th>PERIODE</th><th>STATUS</th><th>SHEET</th><th>DIUNGGAH</th><th>AKSI</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reset email — dulu menu tersendiri di sidebar, kini sub-tab di dalam PENGATURAN
+             (permintaan pemilik 2026-09-18). Id `email-reset-refresh` dan `email-reset-table`
+             dipertahankan supaya seluruh logika yang sudah ada tetap bekerja tanpa perubahan. -->
+        <div id="stab-reset-email" class="spanel">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left"><span>Pengajuan reset email — verifikasi data sekolah sebelum menyetujui perubahan email</span></div>
+              <div class="toolbar-right"><button class="btn-green" id="email-reset-refresh">Muat ulang</button></div>
+            </div>
+            <div class="table-wrap">
+              <table class="editable" id="email-reset-table">
+                <thead><tr><th>NPSN</th><th>Email Baru</th><th>Kepala</th><th>NIP Kepala</th><th>Bendahara</th><th>NIP Bendahara</th><th>Dibuat</th><th>AKSI</th></tr></thead>
                 <tbody></tbody>
               </table>
             </div>

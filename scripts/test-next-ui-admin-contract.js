@@ -76,4 +76,22 @@ if (!styleSource.includes('@media (max-width: 430px) {')) {
   throw new Error('NEXT-14 A-06: aturan sidebar lebar sempit (<=430px) hilang dari public/style.css');
 }
 
-console.log('NEXT-01..NEXT-14 admin UI contract: PASS');
+// Permintaan pemilik 2026-09-18 (di luar scope mana pun): RESET EMAIL pindah ke dalam
+// tab PENGATURAN sebagai sub-tab; menu tersendiri di sidebar dihapus.
+if (htmlSource.includes('data-module="email-reset-admin"') || htmlSource.includes('nav-email-reset-admin')) {
+  throw new Error('NEXT-15: menu RESET EMAIL yang berdiri sendiri harus sudah dihapus dari sidebar');
+}
+if (!htmlSource.includes('data-stab="reset-email"') || !htmlSource.includes('id="stab-reset-email"')) {
+  throw new Error('NEXT-15: sub-tab RESET EMAIL tidak ada di dalam #panel-settings');
+}
+if (!htmlSource.includes('id="email-reset-table"')) {
+  throw new Error('NEXT-15: id email-reset-table harus dipertahankan agar logika lama tetap bekerja');
+}
+if (!source.includes("btn.dataset.stab === 'reset-email'")) {
+  throw new Error('NEXT-15: app.js tidak memuat data reset email saat sub-tab dibuka');
+}
+if (source.includes("$('#nav-email-reset-admin')")) {
+  throw new Error('NEXT-15: masih ada rujukan ke menu RESET EMAIL lama di app.js');
+}
+
+console.log('NEXT-01..NEXT-15 admin UI contract: PASS');

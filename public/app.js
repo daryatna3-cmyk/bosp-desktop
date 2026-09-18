@@ -77,7 +77,7 @@
   function readLastModule(user) {
     try {
       const saved = localStorage.getItem(lastModuleStorageKey(user));
-      return saved && (MODULES[saved] || SHEET_MODULES[saved] || ['pengaturan', 'email-reset-admin', 'admin-account', 'unduh'].includes(saved)) ? saved : null;
+      return saved && (MODULES[saved] || SHEET_MODULES[saved] || ['pengaturan', 'admin-account', 'unduh'].includes(saved)) ? saved : null;
     } catch (_) { return null; }
   }
   function saveLastModule(user, module) {
@@ -1053,7 +1053,7 @@
     const labels = {
       arkas: 'RKAS', bku: 'BKU', pajak: 'PAJAK', rekap: 'REKAP SEMESTER', ro: 'RO',
       belanja: 'REKAP BELANJA', barekon: 'BA REKON', lam: 'LAM BA REKON', sptjm: 'SPTJM',
-      bhp: 'BHP', unduh: 'UNDUH', 'email-reset-admin': 'RESET EMAIL', pengaturan: 'PENGATURAN'
+      bhp: 'BHP', unduh: 'UNDUH', pengaturan: 'PENGATURAN'
     };
     document.querySelectorAll('.nav-item[data-module]').forEach(button => {
       const label = labels[button.dataset.module] || button.textContent.trim();
@@ -1090,9 +1090,11 @@
       $('#admin-validation-menu')?.classList.add('hidden');
       $('#btn-validation')?.setAttribute('aria-expanded', 'false');
     }
-    const adminNav = $('#nav-email-reset-admin');
+    // RESET EMAIL kini sub-tab DI DALAM PENGATURAN (permintaan pemilik 2026-09-18) — tombol
+    // menu tersendiri di sidebar sudah dihapus, jadi yang di-toggle adalah tombol sub-tabnya.
+    const adminResetTab = $('#stab-reset-email-btn');
     const adminSettings = $('#account-admin-settings');
-    if (adminNav) adminNav.classList.toggle('hidden', !admin);
+    if (adminResetTab) adminResetTab.classList.toggle('hidden', !admin);
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
     // Tab PENGATURAN diaktifkan kembali untuk seluruh role admin. Di dalamnya ada
     // referensi KODE REKENING / DAFTAR SEKOLAH dan unggah template Kertas Kerja.
@@ -1865,9 +1867,12 @@
       $('#panel-settings').classList.add('active');
       loadSettings();
     } else if (mod === 'email-reset-admin') {
-      $('#panel-email-reset-admin').classList.remove('hidden');
-      $('#panel-email-reset-admin').classList.add('active');
-      loadEmailResetRequests();
+      // Modul ini dihapus 2026-09-18 (permintaan pemilik): RESET EMAIL kini sub-tab di dalam
+      // PENGATURAN. Cabang ini cuma jaring pengaman bila localStorage masih menyimpan nama
+      // lama — daftar modul yang sah sudah tidak memuatnya, jadi normalnya tak pernah tercapai.
+      $('#panel-settings').classList.remove('hidden');
+      $('#panel-settings').classList.add('active');
+      loadSettings();
     } else if (mod === 'admin-account') {
       $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
@@ -4568,6 +4573,7 @@ const viewLoading = new Set();
       btn.classList.add('active');
       $('#stab-' + btn.dataset.stab).classList.add('active');
       if (btn.dataset.stab === 'template') loadTemplates();
+      if (btn.dataset.stab === 'reset-email') loadEmailResetRequests();
     });
   });
 
