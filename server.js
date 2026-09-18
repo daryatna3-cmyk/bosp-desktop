@@ -2973,6 +2973,19 @@ app.get('/api/sheet/:name', requireScopedSheetViewer, async (req, res) => {
           }
           out.regionalSelectedNpsn = String(npsn);
         }
+        /* Keputusan pemilik 2026-09-19 — HANYA jalur ADMIN (regionalViewer):
+           tab PAJAK harus benar-benar MENYARING satu sekolah yang dipilih, mengikuti
+           perilaku tab BKU/BHP. Sebelum ini, baris sekolah terpilih yang sudah
+           diterapkan di atas langsung ditimpa blok `entries` di bawah yang menerapkan
+           SELURUH sekolah tersinkron, sehingga memilih sekolah tidak berpengaruh sama
+           sekali pada isi tabel PAJAK (hanya judulnya yang berubah).
+           Yang TIDAK disentuh: jalur akun sekolah (schoolViewer) dan rute unduhan —
+           rute export membaca datanya lewat jalurnya masing-masing, jadi hasil
+           unduhan tetap sama. */
+        if (regionalViewer && sheetUpper === 'PAJAK' && npsn) {
+          attachRegionalSchools(out, regionalSchools, regionalPayloadByNpsn);
+          return res.json(out);
+        }
         if (sheetUpper === 'RO' && npsn) {
           // Jalur RO keluar lebih awal dari pengisian daftar sekolah regional di
           // bawah, sehingga respons RO tidak membawa regionalSchools /
