@@ -10,7 +10,7 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 
 ## Status aktif project per 2026-09-14
 
-**STEP 0–8 = DONE 100%. STEP 9 = NOT STARTED — satu-satunya tahap yang tersisa.**
+**STEP 0–8 = DONE 100%. STEP 9 = 🟡 IN PROGRESS — satu-satunya tahap yang tersisa.** (baris ini dulu berbunyi *"NOT STARTED"*; yang berlaku adalah koreksi tepat di bawahnya)
 
 > **KOREKSI 2026-09-18:** STEP 9 kini **IN PROGRESS** — dua langkah pertamanya sudah selesai (migrasi kuota PRO dijalankan & diverifikasi · cadangan pertama + latihan pulih 12/12 tabel cocok). Sisa: 10 variabel lingkungan produksi · pemantauan · rilis bertahap. Berlaku yang di `../BOSP-PROJECT-CANONICAL-PLAN.md`.
 >
@@ -91,7 +91,7 @@ Ringkasan pekerjaan Bagian A & B (dipertahankan apa adanya):
 | **RO diperlakukan sama seperti PAJAK** | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
 | Bersih-bersih `docs/tests/tools/` | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
 | `test-stage1-ro-aggregate-contract` | 🗄️ **ARSIP HISTORIS** | Test lama sudah lulus pada 2026-09-12; tidak menjadi pekerjaan tertinggal |
-| STEP 9 release/security (blueprint) | **NOT STARTED — STATUS AKTIF** | Satu-satunya tahap yang tersisa |
+| STEP 9 release/security (blueprint) | **🟡 IN PROGRESS — STATUS AKTIF** | Satu-satunya tahap yang tersisa. Rincian **per baris** (20 baris): 5 selesai · 1 sebagian · 1 ditunda pemilik · 12 belum · 1 belum bisa dipastikan dari repo — di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7** |
 
 Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya role admin. Yang sudah terpasang seluruhnya kategori R1.
 
