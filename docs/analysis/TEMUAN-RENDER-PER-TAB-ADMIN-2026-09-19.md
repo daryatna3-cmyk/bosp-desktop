@@ -207,3 +207,69 @@ Tambahkan opsi `includeRows` (bawaan **true**) pada `listRegionalTransactionPayl
 - Angka probe (23,7 s) dan angka browser (9,0 s) **berbeda** karena kondisi beban saat pengukuran tidak sama (probe berjalan bersamaan dengan server aktif). Yang dapat diandalkan adalah **porsinya**: ~70 unduhan baris = ~90% biaya.
 - Perkiraan "≈2,5 s" **belum diukur** — itu hitungan dari komponen (2,4 s + 0,135 s), bukan hasil setelah perbaikan.
 - `listSchoolsInScope` 2,4 s untuk 1 query belum ditelusuri lebih dalam (kenapa satu query bisa 2,4 s).
+
+---
+
+# PERBAIKAN DILAKSANAKAN: `editor-schools` pakai `includeRows: false` (2026-09-19)
+
+Perubahan: `lib/supabase.js` — `listRegionalTransactionPayloads` menerima opsi **`includeRows` (bawaan `true`)**; `server.js` — rute `/api/admin/region/editor-schools` memanggilnya dengan **`includeRows: false`**. Hanya satu titik pemanggil yang memakai `false`.
+
+## Bukti jawabannya TIDAK berubah (uji setara, filter periode sama seperti produksi)
+
+Diuji dengan `periodeId = 8bdef28b-13cc-48d2-8a69-895db94bf9ba` (periode aktif admin, diambil lewat `getActiveAdminPeriod` — jalur yang sama dengan endpoint):
+
+| Cara | ms | permintaan | data | baris diunduh | NPSN tersinkron |
+|---|---|---|---|---|---|
+| LAMA (`includeRows: true`) | 10.158 | 72 | 15,00 MB | 18.853 | **35** |
+| BARU (`includeRows: false`) | **1.791** | **1** | 3,08 MB | **0** | **35** |
+
+```text
+NPSN hanya di cara LAMA : tidak ada
+NPSN hanya di cara BARU : tidak ada
+=> IDENTIK — jawaban endpoint tidak berubah.  (82% lebih cepat, 11,92 MB tidak lagi diunduh)
+```
+
+## Hasil sesudah dipasang (diukur di peramban, server dingin, akun Purwadadi)
+
+| Yang diukur | Sebelum | Sesudah | Hasil |
+|---|---|---|---|
+| `/api/admin/region/editor-schools` | 9.048 ms | **1.522 ms** | **−83% (~5,9× lebih cepat)** ✅ |
+| Jumlah sekolah tersinkron (pager BKU) | 35 | **35** | tidak berubah ✅ |
+| SD NEGERI MITRABAKTI (20233023), BKU | 1.004 baris | **1.004 baris** | tidak berubah ✅ |
+| **Waktu DATA TABEL PERTAMA tampil** | ~9.341 ms | **10.126 ms** | ❌ **BELUM membaik** |
+
+## Temuan terpenting: bebannya PINDAH, bukan hilang
+
+Perbaikan ini berhasil untuk endpoint-nya, **tetapi belum terasa oleh pemakai** — karena ~9 detik itu **berpindah** ke panggilan berikutnya di rantai boot:
+
+```text
+/api/admin/region/editor-dataset?npsn=20232585  →  8.161 ms   ← bottleneck baru
+```
+
+`editor-dataset` memang perlu data, tapi ia juga memuat payload **seluruh sekolah** dalam cakupan, dan cache-nya (`regionalCache`) masih **dingin** saat muat pertama — jadi ia membayar beban yang sama (15 MB / ~70 permintaan) yang baru saja saya keluarkan dari `editor-schools`.
+
+**Kesimpulan jujur: A-08 belum selesai.** Sasaran berikutnya = `editor-dataset` saat muat pertama (dan setelah itu panggilan `/api/sheet/*`). `editor-schools` sendiri sudah tidak lagi jadi masalah.
+
+## Waktu per tab sesudah perbaikan (sekolah terpilih = Mitrabakti)
+
+| Tab | ms sampai stabil | baris |
+|---|---|---|
+| BKU | 983 | 1.004 |
+| BHP | 988 | 535 |
+| PAJAK | 1.221 | 130 |
+| REKAP SEMESTER | 2.558 | 38 |
+| RO | 1.506 | 285 |
+| REKAP BELANJA | 1.465 | 38 |
+| BA REKON | 1.001 | dokumen (bukan tabel) |
+| LAM BA REKON | 1.052 | 286 |
+| SPTJM | 905 | dokumen (bukan tabel) |
+
+Tidak ada tab yang error atau kosong.
+
+## Penjaga (semua hijau)
+`ZONA BEKU UTUH` · penjaga role: 1 hunk, ter-gate admin, **`public/app.js` nol perubahan** · **61/61 tes lulus** · `node --check` lolos untuk kedua berkas.
+
+## Batas yang belum terverifikasi
+- Pengukuran "shell terlihat" pada run sesudah tidak tertangkap probe (jatuh ke FCP 212 ms) — angka 10.126 ms tetap sah karena terjadi setelah probe aktif.
+- Angka 10.126 vs 9.341 ms berada dalam rentang variasi; **klaim yang aman: belum ada perbaikan yang terasa**, bukan "menjadi lebih lambat".
+- Beban tiap endpoint sheet saat **dingin solo** masih belum terukur bersih (masih tumpang tindih).

@@ -1748,7 +1748,12 @@ app.get('/api/admin/region/editor-schools', requireRegionalRead, async (req, res
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
     const activePeriod = await activePeriodForAdmin(req.currentUser);
     const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
+    // A-08 (peran admin, 2026-09-19): endpoint ini HANYA perlu tahu sekolah mana yang
+    // sudah tersinkron, lalu membuang seluruh barisnya. Dulu ia memakai pemanggilan
+    // bawaan sehingga ikut mengunduh ~18.853 baris / ~15 MB lewat ~70 permintaan,
+    // dan itu penyebab utama data pertama lama tampil setelah masuk/refresh.
+    // includeRows:false = cukup metadata dataset; himpunan NPSN yang dihasilkan sama.
+    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role, includeRows: false });
     const synced = new Set(payloads.map(item => {
       const school = schools.find(s => String(s.id) === String(item.schoolId));
       return school ? String(school.npsn || '').trim() : '';
