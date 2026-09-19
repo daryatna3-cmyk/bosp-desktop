@@ -136,3 +136,74 @@ Penyebab tunggalnya: **`/api/admin/region/editor-schools` = 9.048 ms** (berjalan
 1. **`/api/admin/region/editor-schools` (9,0 detik)** — ini yang menahan data pertama saat boot; muncul di setiap login/refresh.
 2. **`/api/sheet/RO` · `/api/sheet/Rekap_Semester I` · `/api/sheet/REKAP BELANJA` · `/api/sheet/PAJAK`** (10–13 detik dingin) — ini yang menahan klik-pertama tiap tab.
 3. Tabel BKU 1.004 baris — **diturunkan**, bukan sasaran sekarang.
+
+---
+
+# BEDAH `/api/admin/region/editor-schools` — apa yang mahal, dan apa yang akan disentuh
+
+Ditelusuri 2026-09-19 (peran ADMIN, akun Purwadadi). **Belum ada perubahan kode** — ini pembedahan dan usulan.
+
+## Cara kerja endpoint sekarang (`server.js:1746–1768`)
+
+Tiga langkah:
+
+| Langkah | Hasil ukur (probe read-only) | Catatan |
+|---|---|---|
+| 1. `activePeriodForAdmin(user)` | **0 ms**, 0 permintaan | bukan masalah |
+| 2. `listSchoolsInScope(...)` | **2.398 ms**, **1** permintaan, 18 KB | satu query, tapi mahal di sisi basis data |
+| 3. `listRegionalTransactionPayloads(...)` | **21.308 ms**, **72** permintaan, **18.853 baris**, **15,02 MB** | ← inilah biayanya |
+| **Total** | **~23,7 s** (probe) / **9,0 s** (browser, permintaan solo) | angka mutlak berubah-ubah; porsinya yang penting |
+
+## Akar masalahnya: 18.853 baris diunduh, lalu dibuang
+
+`listRegionalTransactionPayloads` (`lib/supabase.js:380–425`) mengerjakan **jauh lebih banyak** daripada yang dibutuhkan:
+
+1. Ambil daftar dataset dari `transaction_datasets` — **1 permintaan, murah**.
+2. Lalu, **untuk setiap dataset**: panggil `requestAllRows('bku'|'bhp', { dataset_id })` dan susun payload lengkap **setiap baris** (`lib/supabase.js:405–423`).
+
+Dengan 35 sekolah × BKU+BHP ≈ **70 dataset** → ~70 unduhan baris → **18.853 baris / 15,02 MB**. Itu ~90% dari seluruh waktu.
+
+**Tetapi endpoint ini tidak butuh satu baris pun.** Lihat `server.js:1752–1755`: hasilnya cuma dipakai untuk membentuk himpunan NPSN yang **sudah tersinkron**, lalu seluruh baris dibuang. Respons akhirnya hanya `{sekolah: npsn, nama, kecamatan, kabupaten}`.
+
+## Jalur ringan yang menjawab pertanyaan yang sama
+
+Query metadata saja (tanpa mengambil baris), diukur dari probe:
+
+```text
+135 ms · 1 permintaan · 70 baris dataset (transaction_datasets, status SYNCED/FORWARDED/VERIFIED/LOCKED)
+```
+
+Jadi 18.853 baris yang tidak terpakai itu bisa hilang seluruhnya tanpa mengubah jawabannya.
+
+## Perbaikan yang diusulkan (belum dikerjakan)
+
+Tambahkan opsi `includeRows` (bawaan **true**) pada `listRegionalTransactionPayloads`, lalu endpoint ini memanggilnya dengan `includeRows: false` sehingga cukup berhenti setelah langkah daftar dataset. Cara ini dipilih karena **menjamin semantik himpunan "tersinkron" identik** — query, penyaring status, dan aturan "dataset terbaru per sekolah" tetap sama persis; yang dilewati hanya pengambilan baris.
+
+**Perkiraan dampak:** 9,0 s → **≈2,5 s** (≈72% lebih cepat), dan **15 MB transfer hilang**. Sisa ~2,4 s adalah `listSchoolsInScope` (satu query) — itu **di luar** usulan ini dan akan menjadi sasaran berikutnya.
+
+## Jalur yang DISENTUH
+
+| Berkas | Bagian | Di zona beku? |
+|---|---|---|
+| `server.js` | hanya di dalam rute `/api/admin/region/editor-schools` (~baris 1751–1755) | **Tidak.** Region terjaga di `server.js` = 2254–2300, 2623–2644, 2668–2680, 2977–3069, 3563–3593 — semuanya jauh di bawah/atas baris ini |
+| `lib/supabase.js` | hanya menambah parameter `includeRows` (bawaan `true`) pada `listRegionalTransactionPayloads` | **Tidak.** `lib/supabase.js` **bukan** salah satu dari 19 berkas terjaga (yang terjaga: `lib/engine.js`, `lib/xlsx-ops.js`, `lib/exporter.js`, `lib/admin-exporter.js`, `lib/parser.js`, `lib/sync-period-gate.js`, `lib/transaction-dataset-contract.js`, `lib/regional-upload-contract.js`, `lib/lifetime-quota-contract.js`, `public/index.html`, `public/style.css`, `public/account-settings.css`, `public/periode-resolver.js`, + 5 template) |
+
+## Jalur yang TIDAK disentuh (sengaja)
+
+- **`public/app.js` — nol perubahan.** Bentuk respons tetap `{schools:[{npsn, nama, kecamatan, kabupaten}]}`, jadi sisi tampilan tidak perlu ikut berubah. Ini juga yang menjaga **jalur akun sekolah tetap utuh**.
+- **`listRegionalTransactionPayloads` tetap utuh untuk pemakai lain** yang memang butuh barisnya: `server.js:1370`, `server.js:1405`, `server.js:1788/1789` (editor-dataset), `server.js:2745/2750` (sheet). Bawaannya `true` supaya semuanya tidak berubah.
+- **Rute unduhan/ekspor** (`/api/export-excel`, `/api/export-pdf`, `/api/export-full`, `export routes admin`) — tidak menyentuh endpoint ini.
+- **`lib/engine.js`** (perhitungan sheet) — tidak perlu, karena endpoint ini tidak menghitung sheet.
+- **Akun sekolah** — endpoint ini hanya dipakai jalur admin.
+
+## Risiko semantik yang harus dijaga saat mengeksekusi
+
+1. **Penyaring status per peran wajib sama.** `listRegionalTransactionPayloads` memilih status menurut `regionalRole` (`ADMIN_KABUPATEN` → `FORWARDED,VERIFIED,LOCKED`; selain itu → `SYNCED,FORWARDED,VERIFIED,LOCKED`). Perbaikan harus mempertahankannya.
+2. **Jangan memakai `listDatasetHistory` mentah-mentah sebagai gantinya**: fungsi itu juga membaca `arkas_datasets` (`lib/supabase.js:314–331`), yang akan **menambah** sekolah ke himpunan tersinkron — itu mengubah perilaku. Karena itu opsinya adalah `includeRows: false` pada fungsi yang sudah dipakai, bukan mengganti fungsi.
+3. **Uji yang harus lulus:** himpunan sekolah tersinkron hasil perbaikan = hasil sebelumnya (bandingkan daftar NPSN sebelum vs sesudah), 61/61 tes lulus, penjaga zona beku **UTUH**, penjaga peran lolos tanpa perubahan di `public/app.js`, dan **hasil unduhan tidak berubah**.
+
+## Batas yang belum terverifikasi
+
+- Angka probe (23,7 s) dan angka browser (9,0 s) **berbeda** karena kondisi beban saat pengukuran tidak sama (probe berjalan bersamaan dengan server aktif). Yang dapat diandalkan adalah **porsinya**: ~70 unduhan baris = ~90% biaya.
+- Perkiraan "≈2,5 s" **belum diukur** — itu hitungan dari komponen (2,4 s + 0,135 s), bukan hasil setelah perbaikan.
+- `listSchoolsInScope` 2,4 s untuk 1 query belum ditelusuri lebih dalam (kenapa satu query bisa 2,4 s).
