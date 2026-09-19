@@ -206,26 +206,62 @@ Harus muncul dua baris: **`bosp_vps`** (±444 byte) dan **`bosp_vps.pub`** (±91
 
 ### 0c. Alamat balikan Google OAuth
 
-**Kabar baik: kau TIDAK perlu membuat OAuth baru.** `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` **sudah ada** di `.env` lokalmu. Yang perlu dilakukan cuma **menambahkan alamat produksi** ke client yang sudah ada.
+> ### ⛔ PRASYARAT — jangan dikerjakan sebelum domain sudah dibeli
+> Langkah ini **butuh domain**, karena alamat yang harus didaftarkan berbentuk `https://<domainmu>/auth/google/callback`. **Kalau domainnya belum ada, langkah ini belum bisa dikerjakan** — dan tidak ada cara mengakalinya: dokumentasi resmi Google menyatakan ujung domain (TLD) harus terdaftar di *Public Suffix List*, dan **alamat IP mentah tidak diterima** (hanya `localhost` yang dikecualikan).
+>
+> **Inilah sebab sebenarnya 0c terasa memusingkan:** langkahnya sendiri cuma 5–6 klik, tapi `<domainmu>` belum bisa diisi. **Urutan yang benar: 0b (beli domain) dulu → baru 0c.**
 
-1. Buka **console.cloud.google.com** → masuk dengan akun Google yang membuat client itu.
-2. **APIs & Services → Credentials** → di bagian **OAuth 2.0 Client IDs**, klik client bertipe **Web application** yang Client ID-nya **sama** dengan isi `GOOGLE_CLIENT_ID` di `.env`.
-3. Di **Authorized redirect URIs** → **ADD URI** → isi **tepat** seperti ini (ganti bagian domainnya):
+**Kabar baik: kau TIDAK perlu membuat OAuth baru.** `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` **sudah ada** di `.env` lokalmu *(diperiksa 2026-09-20: Client ID 72 karakter, milik proyek Google nomor **308805121802**)*. Yang perlu dilakukan hanya **menambahkan satu alamat** ke client yang sudah ada.
+
+#### Nama menu di konsol Google sudah berubah — ini yang bikin tersesat
+
+Sejak 2024 halaman **OAuth consent screen** tidak ada lagi, digantikan **Google Auth platform**. Nama lama yang tertulis di panduan-panduan lama **tidak akan kau temukan**:
+
+| Nama lama (sudah tidak ada) | Nama sekarang | Tautan langsung |
+|---|---|---|
+| APIs & Services → **Credentials** | **Google Auth platform → Clients** | `https://console.developers.google.com/auth/clients` |
+| APIs & Services → **OAuth consent screen** | **Google Auth platform → Branding · Audience · Data Access** | `.../auth/branding` · `.../auth/audience` · `.../auth/scopes` |
+
+*(Sumber: panduan resmi Google "Manage OAuth Clients" & "Configure the OAuth consent screen", diambil 2026-09-20.)*
+
+#### 0c-1 · Buka client yang benar
+
+1. Buka **`https://console.developers.google.com/auth/clients`**
+2. **Pastikan proyeknya benar.** Di bar paling atas konsol, pilih proyek yang nomornya sama dengan **angka di depan `GOOGLE_CLIENT_ID` di `.env`-mu** — untuk proyek ini: **`308805121802`**. *(Nomor proyek bukan rahasia; ia memang terlihat di setiap alamat login Google.)*
+3. Klik client bertipe **Web application** — **bukan** Android/iOS/Desktop.
+
+#### 0c-2 · Tambahkan alamat balikan — INI SATU-SATUNYA YANG WAJIB
+
+4. Di halaman detail client, cari **Authorized redirect URIs** → klik **ADD URI**
+5. Isi **tepat** begini, ganti `namadomainmu` dengan domain yang kau beli:
 
 ```
-https://<domainmu>/auth/google/callback
+https://namadomainmu/auth/google/callback
 ```
 
-   *(jalur ini dari kode: `server.js:2118` menyusun `BASE_URL + '/auth/google/callback'`)*
+   - Jalur `/auth/google/callback` diambil dari kode: `server.js:2118` → `BASE_URL + '/auth/google/callback'`.
+   - **Tanpa** spasi, **tanpa** garis miring di belakang, dan **jangan** menambahkan `www` kalau domainmu memang tanpa `www`. Alamat yang didaftarkan harus **sama persis** dengan yang dipakai aplikasi, atau Google menolak dengan galat `redirect_uri_mismatch`.
+6. Klik **SAVE**.
 
-4. Di **Authorized JavaScript origins** → **ADD URI** → isi `https://<domainmu>`
-5. **Save.**
+> ✅ **"Authorized JavaScript origins" TIDAK perlu diisi — lewati saja.** Diperiksa `2026-09-20`: aplikasimu **tidak memakai JavaScript Google di sisi browser** (tidak ada `accounts.google.com`, `gsi/client`, maupun `client_id` di folder `public/`). Alurnya murni *server-side redirect* (passport-google-oauth20, `server.js:2148`). Mengisi kolom itu tidak merusak apa pun, tapi **tidak diperlukan** — dan kolom yang tidak perlu itu salah satu sebab langkah ini terasa bertele-tele.
 
-**Tiga hal yang sering bikin gagal:**
+#### 0c-3 · Pastikan aplikasinya boleh dipakai semua sekolah — bukan "Testing"
 
-- **Boleh dikerjakan begitu domain dibeli** — Google **tidak** memeriksa apakah alamat itu sudah hidup. Jadi tidak perlu menunggu DNS selesai.
-- ⚠️ **Periksa status OAuth consent screen.** Kalau masih **Testing**, maka **hanya akun yang terdaftar sebagai test user yang bisa login**. Untuk dipakai 34 sekolah, statusnya harus **In production** (APIs & Services → **OAuth consent screen**). Kesalahan ini baru ketahuan saat sekolah pertama mencoba login.
-- **Jangan membuat OAuth client baru.** Kalau dibuat baru, Client ID/Secret berubah dan `.env` lokalmu yang sudah jalan ikut rusak.
+7. Buka **`https://console.developers.google.com/auth/audience`**
+8. Periksa **Publishing status**:
+   - **Testing** → hanya akun yang kau daftarkan di **Test users** yang bisa login. Jumlah test user terbatas, jadi **tidak cukup untuk 34 sekolah**. Tekan **PUBLISH APP**.
+   - **In production** → beres, lanjut.
+
+**Dan ini kabar bagusnya:** aplikasimu hanya memakai scope **`profile`** dan **`email`** (`server.js:2148`) — dua-duanya **non-sensitif**. Menurut panduan resmi Google, aplikasi yang hanya memakai scope non-sensitif **tidak memerlukan peninjauan/verifikasi** dan **langsung terbit** begitu tombol **Publish app** ditekan. *(Status "In production" muncul setelah menekan tombol itu — sumber: "Manage App Audience", diambil 2026-09-20.)*
+
+> Kalau halaman itu masih berkata **"Google Auth platform not configured yet"**, ikuti wizard **GET STARTED**: App name → User support email → Audience → Contact Information → setujui kebijakan → **Create**.
+
+#### Dua hal yang bikin "sudah disimpan tapi masih gagal"
+
+- ⏳ **Perubahan perlu waktu.** Dokumentasi resmi Google: perubahan setelan ini bisa berlaku **5 menit sampai beberapa jam**. Jadi kalau langsung gagal, **tunggu dulu** — belum tentu salah.
+- 📏 **Aturan alamat yang sah** (dokumentasi resmi): wajib `https://` (`localhost` dikecualikan), **tidak boleh alamat IP mentah**, tidak boleh wildcard `*`, tidak boleh fragmen `#`, ujung domain harus ada di *Public Suffix List* — **`.my.id` memenuhi itu**.
+
+> ⚠️ **Risiko khusus untuk model hemat biaya ini — jangan diabaikan.** Dokumentasi resmi Google menyatakan **client OAuth yang tidak dipakai selama 6 bulan akan dihapus otomatis** (email peringatan dikirim **30 hari sebelumnya**). Kalau server ditidurkan lama dan **tidak ada login sama sekali dalam 6 bulan**, client-nya bisa hilang — dan seluruh login sekolah berhenti. Jadi: **jangan abaikan email peringatan dari Google**, atau jadwalkan login percobaan secara berkala. *(Ini persis jenis hal yang baru ketahuan saat sekolah pertama gagal login.)*
 
 ### 0d. Perluasan cadangan `current.xlsx` — ini pekerjaan SAYA
 
@@ -713,6 +749,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
+| 2026-09-20 | **0c ditulis ulang — nama menu Google sudah usang + prasyarat domain dinyatakan di depan.** Pemicu: pemilik berkata *"didokumen ga jelas bro gua ikutin caranya malah bikin pusing"*. **Dua sebab keseleo:** (1) prasyaratnya tidak pernah dinyatakan — 0c **butuh domain** (`https://<domainmu>/auth/google/callback`), jadi selama domain belum dibeli langkahnya **mustahil diselesaikan**; (2) nama menu yang tertulis **sudah tidak ada lagi** sejak 2024 — "APIs & Services → Credentials" dan "OAuth consent screen" kini **Google Auth platform → Clients / Branding / Audience / Data Access**, jadi pemilik mencari menu yang tidak eksis. **Diperbaiki:** blok ⛔ prasyarat di kepala 0c · tabel nama-lama→nama-baru beserta tautan langsung · nomor proyek **308805121802** (dari `.env`) supaya proyeknya tidak salah pilih · **langkah "Authorized JavaScript origins" DILEWATI** karena diperiksa tidak dipakai (nol kemunculan `accounts.google.com`/`gsi/client`/`client_id` di `public/`; alurnya server-side murni, `server.js:2148`) · status publikasi dipindah ke **Audience** + tombol **Publish app** · **kepastian scope non-sensitif** (`profile`+`email`) → **tanpa peninjauan Google, langsung terbit** (panduan resmi) · catatan **5 menit–beberapa jam** sampai setelan berlaku · aturan alamat sah (https, tanpa IP mentah/wildcard/fragmen) · **peringatan baru: client OAuth yang tidak dipakai 6 bulan dihapus otomatis** — berbahaya untuk model server ditidurkan. Semua klaim bersumber panduan resmi Google, diambil **2026-09-20** |
 | 2026-09-20 | **KOREKSI KESALAHAN SAYA — klaim “salinan pemilik terpotong” dicabut.** Pemilik menolak klaim itu dan meminta bukti. Buktinya membenarkan pemilik: saya ekstrak langsung dari **catatan percakapan yang tersimpan** (berkas tool-result `sessions_history`), dan pesan pemilik (role `user`) memuat base64 **68 karakter → biner 51 byte → kunci 32 byte → sisa 0** → **SAH**, identik dengan berkas `C:\Users\USER\.ssh\bosp_vps.pub`. **Akar kesalahan:** saya **mengetik ulang** string itu ke dalam skrip pemeriksa dan kehilangan satu karakter saat mengetik (`5`), lalu memverifikasi hasil ketikan saya sendiri — bukan pesan aslinya. Pemeriksaannya tidak independen. **Diperbaiki:** klaim keliru dicabut dari 0a-5 dan status 0a; ditambahkan aturan **“jangan mengetik ulang artefak untuk memeriksanya — ekstrak langsung dari sumbernya”**. Anjuran `Set-Clipboard` tetap dipertahankan (berguna), tapi alasan “terbukti dari salinan pemilik” **dihapus** karena terbukti tidak benar |
 | 2026-09-19 | **Langkah 0 diperluas jadi 0a–0f (panduan pemula) + harga domain akhirnya dicantumkan.** Pemicu: pemilik bertanya *"B Siapkan di laptop: kunci SSH, domain, Google OAuth, + pekerjaan kode gimana bro gua kaga ngerti"* — tahap B tidak cukup jelas untuk dijalankan sendiri. Yang berubah: (a) tabel 0a–0f dengan kolom **"Siapa"**, supaya jelas mana pekerjaan pemilik dan mana pekerjaan agen — **0d (pekerjaan kode) pekerjaan agen, bukan pemilik**; (b) **0a** dijelaskan sebagai "kunci rumah" (privat vs publik, jangan diunggah); (c) **0b** ditambah **harga domain** (halaman domain, 2026-09-19; kolom *daftar* dipisah dari *perpanjangan*) + **syarat dokumen** (panduan resmi 30 Juli 2026): `.id`/`.biz.id`/`.web.id` tanpa dokumen, `.sch.id` perlu surat kepala sekolah + KTP, dan **`.my.id` tidak disebut** sehingga wajib dikonfirmasi ke support; ditegaskan **DNS diarahkan nanti** karena butuh IP dari tahap D; (d) **0c** ditulis sebagai penambahan alamat balikan ke client yang **sudah ada**, plus peringatan status consent screen **Testing vs In production**; (e) catatan sumber angka diperbaiki — sebelumnya menulis "harga domain tidak dicantumkan", padahal sekarang dicantumkan |
 | 2026-09-19 | **0a dipecah jadi langkah bernomor 0a-1…0a-5 + aturan "satu baris = satu perintah" ditambahkan.** Pemicu: pemilik bertanya *"perintah PowerShell nya bisa step by step ga gua bingung apakah perintah itu semua langsung dijalankan bersamaan apa bertahap"* — kode blok dua-baris dengan komentar `#` sebelumya menyesatkan. Yang berubah: (a) blok aturan baca perintah ditaruh sebelum 0a — **satu baris satu perintah**, tanda selesai = prompt `PS C:\Users\USER>` kembali, dan **baris berawalan `#` bukan perintah**; (b) 0a jadi **5 tahap bernomor 12 langkah**: buka PowerShell (Win+X) → perintah ke-1 → pertanyaan passphrase (termasuk catatan layar **tidak menampilkan apa pun** saat mengetik) → perintah ke-2 → salin/simpan kunci publik → perintah ke-3 memeriksa hasil; (c) ditambah peringatan **`Overwrite (y/n)?`**; (d) ditambah tabel **berkas mana boleh dibagikan** (privat ❌ / publik ✅). **Diperiksa langsung di laptop pemilik:** `ssh-keygen` ada di `C:\WINDOWS\System32\OpenSSH\`, dan `C:\Users\USER\.ssh` **belum ada** sehingga ini kunci pertama tanpa risiko menimpa |
