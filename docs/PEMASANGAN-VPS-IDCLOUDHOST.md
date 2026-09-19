@@ -15,10 +15,16 @@
 | # | Tahap | Bayar? | Keterangan |
 |---|---|---|---|
 | **A** | **Daftar akun + verifikasi email** | **Gratis** | `console.idcloudhost.com` → **Sign Up** → klik tautan verifikasi di email |
-| **B** | **Kesiapan di laptop** — kunci SSH, domain, Google OAuth, **pekerjaan kode** | **Gratis** *(kecuali domain)* | Bisa dikerjakan **sekarang**, tanpa VPS sama sekali |
-| **C** | **Isi saldo (top up)** | **Bayar** | Min. **Rp55.000** untuk syarat **FREE CREDIT** — isi **Campaign Code** dari halaman promo resmi |
+| **B** | **Kesiapan di laptop** — kunci SSH, **domain**, **pekerjaan kode** | **Gratis** *(kecuali domain)* | Bisa dikerjakan **sekarang**, tanpa VPS sama sekali. **Google OAuth TIDAK di sini** |
+| **C** | **Isi saldo (top up)** | **Bayar** | Min. **Rp55.000** untuk syarat **FREE CREDIT** — isi **Campaign Code** dari halaman promo resmi. **Ini bukan pembelian domain** |
 | **D** | **Deploy VM** — inilah "langganan"-nya | Saldo terpotong sesuai pemakaian | Pilih OS, region **South-JKT**, prosesor Intel/AMD → dapat IP publik |
-| **E** | **Pemasangan** (Langkah 2–11 di bawah) | Saldo berjalan | Dikerjakan lewat SSH setelah VM hidup |
+| **E** | **Pemasangan** (Langkah 2–11 di bawah) — **termasuk Google OAuth di Langkah 8** | Saldo berjalan | Dikerjakan lewat SSH setelah VM hidup |
+
+> ### ⚠️ Koreksi urutan (2026-09-20) — Google OAuth bukan urusan tahap B
+>
+> Sebelumnya dokumen ini menaruh **Google OAuth di tahap B, dan itu keliru** — justru itulah yang membuat pemilik **mandeg**: saat mengisi **Branding**, Google meminta alamat halaman utama, kebijakan privasi, dan syarat layanan, yang **belum ada** sebelum server hidup. Menaruhnya terlalu awal = dinding buntu.
+>
+> **Sekarang Google OAuth hanya ada di SATU tempat: Langkah 8** — setelah domain menunjuk ke server dan halamannya bisa dibuka. Penjelasan rincinya tetap di **0c**, tapi **0c dikerjakan saat Langkah 8, bukan sekarang.** Jadi kau **tidak akan lagi dilempar ke Google di tengah jalan.**
 
 **Kerjakan A dan B lebih dulu** — keduanya gratis, dan B-lah yang menentukan apakah pemasangan nanti lancar sekali jalan atau tersendat. **Jangan deploy (D) lalu ditinggal berhari-hari**, walau biayanya kecil (≈ Rp120/jam); deploy saat kau memang siap mengerjakan E.
 
@@ -36,12 +42,12 @@ Enam butir, dan **siapa mengerjakan apa** sengaja ditulis supaya jelas — baca 
 |---|---|---|---|---|
 | **0a** | Kunci SSH (ed25519) | Gratis | **Kamu** | Tidak |
 | **0b** | Domain | Bayar | **Kamu** | Tidak |
-| **0c** | Alamat balikan Google OAuth | Gratis | **Kamu** | Tidak |
-| **0d** | Perluasan cadangan `template/current.xlsx` | Gratis | **SAYA** | Tidak |
+| **0c** | Alamat balikan Google OAuth | Gratis | **Kamu** | ⏭️ **BUKAN SEKARANG** — dikerjakan di **Langkah 8** |
+| **0d** | **Dua pekerjaan kode**: halaman `/privacy` + `/terms`, dan perluasan cadangan `template/current.xlsx` | Gratis | **SAYA** | Tidak |
 | **0e** | Saldo IDCloudhost | Bayar | **Kamu** | — (tahap C) |
 | **0f** | Akun admin 1 kecamatan untuk uji beban | Gratis | **Kamu** | — |
 
-**Empat butir pekerjaanmu, dan dua di antaranya cuma klik di web. Satu butir (0d) pekerjaan saya.**
+**Yang bisa kau kerjakan SEKARANG: 0a (kunci SSH), 0b (beli domain), 0e (saldo), 0f (akun uji).** 0c **belum — itu nanti di Langkah 8.** 0d pekerjaan saya.
 
 > ### Cara membaca semua perintah di dokumen ini
 >
@@ -205,6 +211,12 @@ Harus muncul dua baris: **`bosp_vps`** (±444 byte) dan **`bosp_vps.pub`** (±91
 **Tambah anggaran:** domain menambah biaya tahunan di luar hosting — `.my.id` ≈ **Rp30.000/tahun** saat perpanjangan.
 
 ### 0c. Alamat balikan Google OAuth
+
+> ### ⏭️ JANGAN DIKERJAKAN SEKARANG — ini pekerjaan **Langkah 8**
+>
+> Bagian ini **dipindahkan urutannya pada 2026-09-20**. Alasannya: saat mengisi **Branding**, Google meminta halaman utama, kebijakan privasi, dan syarat layanan — dan itu **baru ada setelah server hidup**. Dikerjakan terlalu awal = **dinding buntu**, bukan sekadar bertele-tele.
+>
+> **Kapan dikerjakan:** setelah **Langkah 8** (domain menunjuk ke server + HTTPS aktif + halaman `/privacy` dan `/terms` sudah bisa dibuka). **Yang dilakukan sekarang hanya 0a (kunci SSH) dan 0b (beli domain).**
 
 > ### ⛔ PRASYARAT — jangan dikerjakan sebelum domain sudah dibeli
 > Langkah ini **butuh domain**, karena alamat yang harus didaftarkan berbentuk `https://<domainmu>/auth/google/callback`. **Kalau domainnya belum ada, langkah ini belum bisa dikerjakan** — dan tidak ada cara mengakalinya: dokumentasi resmi Google menyatakan ujung domain (TLD) harus terdaftar di *Public Suffix List*, dan **alamat IP mentah tidak diterima** (hanya `localhost` yang dikecualikan).
@@ -605,10 +617,11 @@ sudo certbot renew --dry-run     # pastikan pembaruan otomatis bekerja
 sudo systemctl restart bosp
 ```
 
-4. **Google Cloud Console → APIs & Services → Credentials → OAuth client (Web application):**
+4. **Google Cloud Console — kerjakan seluruhnya di sini, sekarang (bukan lebih awal).** Panduan rinci beserta nama menu yang benar ada di **0c**: `0c-1` buka client · `0c-2` tambah `https://<domain>/auth/google/callback` · `0c-3` isi Branding (4 kolom) · `0c-4` **PUBLISH APP**. Ringkasnya:
    - **Authorized redirect URI:** `https://<domain>/auth/google/callback`
      *(jalur ini dari kode: `server.js:2118` menyusun `BASE_URL + '/auth/google/callback'`)*
-   - **Authorized JavaScript origins:** `https://<domain>`
+   - **Authorized JavaScript origins:** **tidak perlu diisi** — aplikasi ini tidak memakai JavaScript Google di sisi browser *(diperiksa 2026-09-20: nol kemunculan `accounts.google.com`/`gsi/client`/`client_id` di `public/`)*
+   - **Menu lama sudah tidak ada:** `APIs & Services → Credentials` kini **Google Auth platform → Clients**; `OAuth consent screen` kini **Branding / Audience / Data Access**
 
    Tanpa langkah ini, login Google **gagal di produksi** — dan ini kesalahan yang baru ketahuan saat pengguna pertama mencoba login.
 
@@ -778,6 +791,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
+| 2026-09-20 | **CACAT URUTAN DIPERBAIKI — Google OAuth dikeluarkan dari tahap B, dikumpulkan jadi satu di Langkah 8.** Pemicu: pemilik *"lu suruh gua beli domain di idcloudhost... nah kelanjutan nya mana? ini malah loncat ke Google ya stres lah gua disana"*. **Dua cacat nyata di dokumen ini:** (1) Google OAuth muncul **DUA KALI** — di tahap B (0c) dan lagi di Langkah 8 dengan panduan **berbeda**; (2) menaruhnya di tahap B bikin **dinding buntu**, karena Branding meminta halaman utama/privacy/terms yang **belum ada sebelum server hidup**. **Diperbaiki:** tabel urutan A–E — Google dikeluarkan dari baris **B**, ditandai berada di dalam **E (Langkah 8)**, plus baris **C** diberi penegasan **"Rp55.000 itu saldo, BUKAN pembelian domain"** (pemilik sempat mencampur keduanya) · tabel 0a–0f: baris **0c** ditandai **⏭️ BUKAN SEKARANG — dikerjakan di Langkah 8**, baris **0d** diperbarui jadi dua pekerjaan kode · blok **koreksi urutan** ditambahkan · **banner ⏭️ di kepala 0c** · **Langkah 8 poin 4** diarahkan ke 0c, memakai nama menu baru, dan **langkah JavaScript origins dibatalkan** karena tidak dipakai |
 | 2026-09-20 | **0c-3 "Branding" ditambahkan + 0d diperluas jadi dua pekerjaan kode.** Pemicu: pemilik membuka Audience dan **mandeg** karena Google menahan di **Branding** yang meminta `Application home page`, `Application privacy policy link`, dan `Application terms of service link`. Diperiksa: aplikasimu **tidak punya rute `/privacy` maupun `/terms`** — jadi dua alamat yang diminta Google **akan 404**. **Ditambahkan:** tabel **0c-3** berisi isian yang benar untuk keempat kolom (home page · privacy · terms · **Authorized domains** yang harus **tanpa** `https://` dan tanpa jalur) + peringatan bahwa halaman itu belum ada + kejujuran bahwa **apakah Google memeriksa halaman sudah hidup belum bisa dipastikan**, sehingga urutan amannya: buat halaman dulu, baru daftarkan. **0c-4** (publish) dinomori ulang jadi langkah 10–11. **0d** dipecah jadi **0d-1** (halaman `/privacy` + `/terms`, draf harus disetujui pemilik) dan **0d-2** (perluasan cadangan, B.7 nomor 7) |
 | 2026-09-20 | **0c ditulis ulang — nama menu Google sudah usang + prasyarat domain dinyatakan di depan.** Pemicu: pemilik berkata *"didokumen ga jelas bro gua ikutin caranya malah bikin pusing"*. **Dua sebab keseleo:** (1) prasyaratnya tidak pernah dinyatakan — 0c **butuh domain** (`https://<domainmu>/auth/google/callback`), jadi selama domain belum dibeli langkahnya **mustahil diselesaikan**; (2) nama menu yang tertulis **sudah tidak ada lagi** sejak 2024 — "APIs & Services → Credentials" dan "OAuth consent screen" kini **Google Auth platform → Clients / Branding / Audience / Data Access**, jadi pemilik mencari menu yang tidak eksis. **Diperbaiki:** blok ⛔ prasyarat di kepala 0c · tabel nama-lama→nama-baru beserta tautan langsung · nomor proyek **308805121802** (dari `.env`) supaya proyeknya tidak salah pilih · **langkah "Authorized JavaScript origins" DILEWATI** karena diperiksa tidak dipakai (nol kemunculan `accounts.google.com`/`gsi/client`/`client_id` di `public/`; alurnya server-side murni, `server.js:2148`) · status publikasi dipindah ke **Audience** + tombol **Publish app** · **kepastian scope non-sensitif** (`profile`+`email`) → **tanpa peninjauan Google, langsung terbit** (panduan resmi) · catatan **5 menit–beberapa jam** sampai setelan berlaku · aturan alamat sah (https, tanpa IP mentah/wildcard/fragmen) · **peringatan baru: client OAuth yang tidak dipakai 6 bulan dihapus otomatis** — berbahaya untuk model server ditidurkan. Semua klaim bersumber panduan resmi Google, diambil **2026-09-20** |
 | 2026-09-20 | **KOREKSI KESALAHAN SAYA — klaim “salinan pemilik terpotong” dicabut.** Pemilik menolak klaim itu dan meminta bukti. Buktinya membenarkan pemilik: saya ekstrak langsung dari **catatan percakapan yang tersimpan** (berkas tool-result `sessions_history`), dan pesan pemilik (role `user`) memuat base64 **68 karakter → biner 51 byte → kunci 32 byte → sisa 0** → **SAH**, identik dengan berkas `C:\Users\USER\.ssh\bosp_vps.pub`. **Akar kesalahan:** saya **mengetik ulang** string itu ke dalam skrip pemeriksa dan kehilangan satu karakter saat mengetik (`5`), lalu memverifikasi hasil ketikan saya sendiri — bukan pesan aslinya. Pemeriksaannya tidak independen. **Diperbaiki:** klaim keliru dicabut dari 0a-5 dan status 0a; ditambahkan aturan **“jangan mengetik ulang artefak untuk memeriksanya — ekstrak langsung dari sumbernya”**. Anjuran `Set-Clipboard` tetap dipertahankan (berguna), tapi alasan “terbukti dari salinan pemilik” **dihapus** karena terbukti tidak benar |
