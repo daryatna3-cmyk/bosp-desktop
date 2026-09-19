@@ -1,0 +1,477 @@
+# Pemasangan VPS IDCloudhost — dari nol sampai aplikasi jalan
+
+**Target:** Project BOSP PDF Mapper jalan di internet, siap untuk **uji beban 1 kecamatan (Purwadadi, 34 sekolah)**.
+**Penyedia & paket (keputusan pemilik 2026-09-19):** **IDCloudhost — Cloud VPS eXtreme "Basic Standard", 2 Core / 2 GB / 20 GB**, lokasi **Jakarta**.
+**OS:** **Ubuntu 24.04 LTS** (64-bit) — bukan Windows Server.
+**Status dokumen ini:** ⏳ **RENCANA YANG BELUM DIUJI.** Ditulis tanpa akses ke VPS mana pun. Setiap langkah harus diverifikasi saat dijalankan.
+
+> **Catatan sumber angka.** Harga paket (Rp87.000/bulan, Rp120/jam) dibaca dari halaman harga resmi IDCloudhost 2026-09-19. Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain tidak dicantumkan** di dokumen ini karena belum diverifikasi.
+
+---
+
+## Langkah 0 — Yang harus disiapkan lebih dulu
+
+| # | Persiapan | Kenapa perlu |
+|---|---|---|
+| 1 | **Domain** yang bisa diarahkan ke IP VPS | `BASE_URL` produksi **wajib `https://`** (`scripts/deployment-check.js`), dan HTTPS butuh domain. Tanpa itu `npm run deployment-check` **menolak jalan** |
+| 2 | **Akun Google Cloud Console** — OAuth Client (Client ID + Secret) | Login Google sekolah. Nilainya sudah ada di `.env` lokalmu |
+| 3 | **Kunci SSH** (ed25519) | Dibuat sekali di laptop, ditempel saat memesan VPS |
+| 4 | **Saldo IDCloudhost** | Tagihan per jam/bulan dipotong dari saldo; **saldo habis → terminated** (jawaban support) |
+| 5 | Akun admin 1 kecamatan yang siap dipakai uji | Target uji beban |
+
+**Buat kunci SSH di laptop (sekali saja):**
+
+```powershell
+ssh-keygen -t ed25519 -C "bosp-vps" -f $env:USERPROFILE\.ssh\bosp_vps
+# lalu tampilkan kunci PUBLIK untuk ditempel di panel:
+Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub
+```
+
+### Yang TIDAK boleh ikut diunggah ke server
+
+Diukur 2026-09-19 — ini yang membuang ruang diska tanpa guna:
+
+| Folder | Ukuran | Alasan |
+|---|---|---|
+| `.git/` | **416,7 MB** | riwayat git, tidak dibutuhkan untuk menjalankan aplikasi |
+| `docs/` | **170,4 MB** | dokumen kerja, bukan bagian aplikasi |
+| `node_modules/` | **176,8 MB** | dipasang ulang di server (`npm ci`) |
+| `_private/` | **29,1 MB** | berkas privat lokal |
+| `backup/` | **69,5 MB** | cadangan lokal |
+| `template/backups/` | **8,34 MB** | sisa migrasi sandi — **memuat sandi sekolah dalam teks biasa**, jangan disebar |
+
+Yang **harus** ikut: `server.js`, `lib/`, `scripts/`, `public/`, `package.json`, `package-lock.json`, dan **`template/` (7 berkas, 49,2 MB)**.
+
+---
+
+## Langkah 1 — Pesan VPS
+
+1. Masuk ke **console.idcloudhost.com** (alamat ini tercantum di halaman panduan resmi mereka).
+2. Menu **COMPUTE → Cloud VPS → deploy/buat baru**.
+3. Pilih lini **Cloud VPS eXtreme**, paket **Basic Standard**: **2 Core / 2 GB RAM / 20 GB storage** — **Rp87.000/bulan** (atau **Rp120/jam** kalau mau ditagih per jam).
+4. Lokasi: **Jakarta** (dekat pemakainya, dan sesuai keputusan penyedia).
+5. Sistem operasi: **Ubuntu 24.04 LTS**.
+6. Tempel **kunci SSH publik** (isi `bosp_vps.pub`). Kalau panel memaksa kata sandi root, isi yang kuat dan segera ganti ke kunci setelah masuk.
+7. Setelah selesai, **catat alamat IP publiknya**. IP ini **tidak akan lepas atau berubah saat VM di-stop** (jawaban support 2026-09-19) — jadi DNS cukup disetel **sekali**.
+
+> **Ingat bedanya:** **Stop** = mesin mati, diska tetap ada, tagihan hanya penyimpanan. **Delete** = permanen, data hilang. Untuk hemat biaya, selalu **Stop**.
+
+---
+
+## Langkah 2 — Masuk pertama & pengerasan dasar
+
+```bash
+ssh -i ~/.ssh/bosp_vps root@<IP_VPS>
+
+# 1) Perbarui sistem
+apt-get update && apt-get upgrade -y
+
+# 2) Zona waktu
+timedatectl set-timezone Asia/Jakarta
+
+# 3) Pengguna non-root untuk jalankan aplikasi
+adduser bosp
+usermod -aG sudo bosp
+
+# 4) Pindahkan kunci SSH ke pengguna bosp (jalankan sebagai root)
+mkdir -p /home/bosp/.ssh
+cp ~/.ssh/authorized_keys /home/bosp/.ssh/authorized_keys   # kalau kunci sudah ada di root
+chown -R bosp:bosp /home/bosp/.ssh
+chmod 700 /home/bosp/.ssh && chmod 600 /home/bosp/.ssh/authorized_keys
+
+# 5) Tembok api
+ufw allow OpenSSH
+ufw allow 80
+ufw allow 443
+ufw --force enable
+ufw status
+```
+
+**Swap 2 GB — wajib, bukan kemewahan.** RAM-nya cuma 2 GB, dan aplikasi ini **menahan unggahan di memori** (`multer.memoryStorage()` di `server.js:2213, 2217, 2375, 2519`; batas berkas 30 MB / 60 MB / 20 MB) plus `express.json({ limit: '25mb' })` di `server.js:431`. Tanpa swap, satu unggahan besar bisa mematikan prosesnya.
+
+```bash
+fallocate -l 2G /swapfile
+chmod 600 /swapfile
+mkswap /swapfile
+swapon /swapfile
+echo '/swapfile none swap sw 0 0' >> /etc/fstab
+sysctl -w vm.swappiness=10
+echo 'vm.swappiness=10' >> /etc/sysctl.conf
+free -m   # pastikan baris Swap sudah 2047
+```
+
+---
+
+## Langkah 3 — Pasang runtime & alat
+
+```bash
+apt-get install -y ca-certificates curl gnupg nginx postgresql-client
+
+# Node.js 22 LTS (lokalmu jalan di v22.23.2 — samakan versinya)
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+apt-get install -y nodejs
+
+node -v    # harus v22.x
+npm -v
+pg_dump --version   # wajib ada — dipakai scripts/backup-restore.js
+```
+
+| Alat | Kenapa wajib |
+|---|---|
+| **Node.js 22 LTS** | `package.json` tidak mengunci `engines`, dan laptopmu di v22.23.2 — menyamakan versi menghindari beda perilaku |
+| **`postgresql-client`** | `scripts/backup-restore.js` memanggil **`pg_dump`** dan **`psql`** (baris 76–77, 110–111). Tanpa ini cadangan & latihan pulih **gagal total** |
+| **nginx** | pintu masuk HTTPS + penerus ke aplikasi |
+| **`ca-certificates`/`curl`/`gnupg`** | untuk pemasangan Node dari repositori NodeSource |
+
+**Catatan Certbot:** pasang lewat paket distro (`apt-get install -y certbot python3-certbot-nginx`) **atau** lewat snap seperti panduan resmi di **certbot.eff.org**. Pakai salah satu, jangan dua-duanya.
+
+---
+
+## Langkah 4 — Unggah kode ke server
+
+**Penting:** proyek ini **tidak punya `git remote`** (diperiksa 2026-09-19: `git remote -v` kosong). Jadi **tidak bisa `git clone`** — kode diunggah langsung dari laptop.
+
+### 4a. Bungkus di laptop (PowerShell, dari `D:\tes`)
+
+```powershell
+tar --exclude=.git --exclude=docs --exclude=node_modules --exclude=_private `
+    --exclude=backup --exclude=template/backups --exclude=.env `
+    -czf bosp-deploy.tar.gz .
+
+scp bosp-deploy.tar.gz bosp@<IP_VPS>:/tmp/
+```
+
+*(Altérnatif kalau kau punya `rsync` di Git Bash: `rsync -avz --delete --exclude='.git' --exclude='docs' --exclude='node_modules' --exclude='_private' --exclude='backup' --exclude='template/backups' --exclude='.env' ./ bosp@<IP_VPS>:/srv/bosp/`)*
+
+### 4b. Buka di server
+
+```bash
+sudo mkdir -p /srv/bosp && sudo chown bosp:bosp /srv/bosp
+tar -xzf /tmp/bosp-deploy.tar.gz -C /srv/bosp
+cd /srv/bosp && npm ci --omit=dev
+ls template/    # harus ada current.xlsx + 6 template lain; TIDAK ada folder backups/
+rm /tmp/bosp-deploy.tar.gz
+```
+
+**Unggah `.env` secara terpisah** (jangan pernah masuk tarball, jangan pernah masuk git):
+
+```bash
+# dari laptop:
+scp .env bosp@<IP_VPS>:/tmp/bosp.env
+
+# di server:
+sudo mv /tmp/bosp.env /srv/bosp/.env
+sudo chown bosp:bosp /srv/bosp/.env
+chmod 600 /srv/bosp/.env      # rahasia: Google secret, Supabase service role, Midtrans server key
+```
+
+---
+
+## Langkah 5 — Setel `.env` untuk produksi
+
+Kunci yang dipakai proyek (dari `.env.example` + `.env` yang ada): `GOOGLE_CLIENT_ID` · `GOOGLE_CLIENT_SECRET` · `BASE_URL` · `SUPABASE_URL` · `SUPABASE_ANON_KEY` · `SUPABASE_SERVICE_ROLE_KEY` · `COOKIE_SECURE` · `BOSP_TEST_MODE` · `BOSP_ENFORCE_LIFETIME_QUOTA` · `DATABASE_URL` · `MIDTRANS_MODE` · `MIDTRANS_MERCHANT_ID` · `MIDTRANS_CLIENT_KEY` · `MIDTRANS_SERVER_KEY` · `RESTORE_DATABASE_URL` *(khusus latihan pulih)* · `PORT` *(opsional)* · `BOSP_BACKUP_DIR` *(opsional)* · `NODE_ENV`.
+
+**Nilai yang WAJIB untuk produksi** — semuanya dituntut `scripts/deployment-check.js`:
+
+| Kunci | Nilai | Kalau salah |
+|---|---|---|
+| `NODE_ENV` | `production` | pemeriksaan produksi **tidak berjalan sama sekali** |
+| `BASE_URL` | `https://<domain>` | gagal: *"BASE_URL production harus HTTPS"* |
+| `COOKIE_SECURE` | `true` | gagal: *"COOKIE_SECURE production harus true"* |
+| `BOSP_ENFORCE_LIFETIME_QUOTA` | `true` | gagal: *"BOSP_ENFORCE_LIFETIME_QUOTA production harus true"* |
+| `BOSP_TEST_MODE` | `false` | gagal: *"BOSP_TEST_MODE tidak boleh true di production"* |
+| `PORT` | `3000` | tanpa ini pun jalan (default 3000 di `server.js:352`) |
+| `BOSP_BACKUP_DIR` | `/srv/bosp-backup` | **disarankan** — cadangan di luar folder aplikasi, supaya tidak ikut tertimpa saat unggah ulang |
+| `SUPABASE_URL` · `SUPABASE_SERVICE_ROLE_KEY` | dari `.env` lokal | wajib (diminta `deployment-check.js`) |
+
+Tentang `COOKIE_SECURE`: di `server.js:98` nilainya **otomatis menyala** kalau `BASE_URL` diawali `https://`, dan saat menyala aplikasi mengirim header **HSTS** (`server.js:402`) serta menandai cookie sesi `Secure` (`server.js:595`). Jadi begitu HTTPS aktif, tandai `true` secara eksplisit **dan** biarkan `BASE_URL` https — dua-duanya.
+
+**Verifikasi env (perhatikan caranya):**
+
+```bash
+cd /srv/bosp
+set -a; . ./.env; set +a
+NODE_ENV=production npm run deployment-check      # harus keluar: Deployment env check PASS (production)
+```
+
+⚠️ **`deployment-check.js` TIDAK membaca `.env` sendiri** (tidak ada `dotenv` di berkas itu — sudah saya periksa). Karena itu baris `set -a; . ./.env; set +a` **wajib**; tanpa itu ia melapor "belum lengkap" padahal `.env` sudah benar.
+
+---
+
+## Langkah 6 — Jalankan sebagai layanan (systemd)
+
+```bash
+sudo mkdir -p /srv/bosp-tmp && sudo chown bosp:bosp /srv/bosp-tmp
+sudo nano /etc/systemd/system/bosp.service
+```
+
+```ini
+[Unit]
+Description=BOSP PDF Mapper
+After=network.target
+
+[Service]
+Type=simple
+User=bosp
+WorkingDirectory=/srv/bosp
+EnvironmentFile=/srv/bosp/.env
+Environment=NODE_ENV=production
+Environment=TMPDIR=/srv/bosp-tmp
+ExecStart=/usr/bin/node server.js
+Restart=always
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now bosp
+systemctl status bosp --no-pager
+journalctl -u bosp -n 40 --no-pager
+curl -s http://127.0.0.1:3000/healthz
+```
+
+Dua hal yang sengaja diatur seperti ini:
+
+1. **Satu instance saja.** `Type=simple` menjalankan **satu** proses. **Jangan** pakai mode cluster (`pm2 -i` atau sejenisnya) — sesi login dan aturan "satu akun satu sesi" disimpan **di memori** (`server.js:93-96`), jadi dua proses akan saling melempar sesi dan pengguna ter-logout acak.
+2. **`TMPDIR` diarahkan ke diska.** Empat tempat menulis berkas sementara ke `os.tmpdir()` (`server.js:2748, 2767, 3630, 3709`). Pada sebagian image Ubuntu `/tmp` itu **RAM-backed**, dan dengan RAM 2 GB itu berbahaya. Menyetel `TMPDIR=/srv/bosp-tmp` memindahkannya ke diska 20 GB yang lega.
+
+---
+
+## Langkah 7 — nginx sebagai pintu masuk
+
+```bash
+sudo nano /etc/nginx/sites-available/bosp
+```
+
+```nginx
+server {
+    listen 80;
+    server_name <domain>;
+
+    # WAJIB. Bawaan nginx cuma 1 MB — unggahan template 60 MB & unggahan biasa 30 MB akan ditolak 413.
+    client_max_body_size 70m;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        # WAJIB: server.js:408 membaca x-forwarded-for untuk alamat IP pengguna.
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Ekspor buku kerja besar butuh waktu
+        proxy_read_timeout 300s;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/bosp /etc/nginx/sites-enabled/bosp
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+| Setelan | Kenapa persis begitu |
+|---|---|
+| `client_max_body_size 70m` | batas di aplikasi: **60 MB** (unggahan template, `server.js:2376`), **30 MB** (unggahan utama & regional, `server.js:2214, 2218`), **20 MB** (rekening koran, `server.js:2520`), `express.json` **25 MB** (`server.js:431`) |
+| `X-Forwarded-For` | `server.js:408` memakainya untuk mengenali IP pengguna |
+| `proxy_read_timeout 300s` | ekspor besar; bawaan nginx 60 detik bisa memutus di tengah |
+
+*Catatan teknis:* aplikasi **tidak** menyetel `trust proxy` (sudah diperiksa). Untuk cookie ini tidak masalah — `Secure` dipasang eksplisit (`server.js:595`), bukan disimpulkan dari protokol koneksi.
+
+---
+
+## Langkah 8 — Domain, HTTPS, dan alamat balikan Google
+
+1. **DNS:** buat record **A** untuk `<domain>` (atau subdomain, mis. `bosp.<domain>`) menunjuk ke **IP VPS**. Tunggu sampai menyebar (`nslookup <domain>`).
+2. **Sertifikat:** ikuti panduan resmi **certbot.eff.org**, atau cara distro:
+
+```bash
+sudo certbot --nginx -d <domain>
+sudo certbot renew --dry-run     # pastikan pembaruan otomatis bekerja
+```
+
+3. **Setelah HTTPS aktif**, pastikan di `.env`: `BASE_URL=https://<domain>` dan `COOKIE_SECURE=true`, lalu:
+
+```bash
+sudo systemctl restart bosp
+```
+
+4. **Google Cloud Console → APIs & Services → Credentials → OAuth client (Web application):**
+   - **Authorized redirect URI:** `https://<domain>/auth/google/callback`
+     *(jalur ini dari kode: `server.js:2118` menyusun `BASE_URL + '/auth/google/callback'`)*
+   - **Authorized JavaScript origins:** `https://<domain>`
+
+   Tanpa langkah ini, login Google **gagal di produksi** — dan ini kesalahan yang baru ketahuan saat pengguna pertama mencoba login.
+
+---
+
+## Langkah 9 — Hak akses berkas & kebersihan template
+
+```bash
+sudo chown -R bosp:bosp /srv/bosp
+ls -l /srv/bosp/template/current.xlsx    # harus dimiliki bosp dan bisa ditulis
+```
+
+**Kenapa ini penting:** `template/current.xlsx` bukan berkas pasif — ia **buku akun** (username, hash sandi, peran) dan **ditulis ulang** aplikasi di 10 titik (login yang memigrasi sandi, suntingan admin, ganti email, suntingan massal). Kalau pemiliknya salah, semua suntingan admin **gagal senyap** dan perubahannya hilang saat layanan di-restart.
+
+Kalau berkasnya belum ada saat boot pertama, `server.js:287` menyalinnya dari `template/Template Kertas Kerja BOSP.xlsx`. Pastikan folder `template/` **bisa ditulis**, bukan cuma berkasnya.
+
+```bash
+# pastikan tidak ada folder backups yang ikut terunggah
+ls /srv/bosp/template/backups 2>/dev/null && echo "ADA — hapus (memuat sandi teks biasa)" || echo "bersih"
+```
+
+---
+
+## Langkah 10 — Penjadwal: cadangan & pemantauan
+
+```bash
+sudo mkdir -p /srv/bosp-backup && sudo chown bosp:bosp /srv/bosp-backup
+crontab -u bosp -e
+```
+
+```cron
+# Cadangan database harian 01:30 WIB ke /srv/bosp-backup (dari BOSP_BACKUP_DIR)
+30 1 * * * cd /srv/bosp && set -a && . ./.env && set +a && /usr/bin/node scripts/backup-restore.js >> /srv/bosp-backup/cron.log 2>&1
+
+# Pemantauan: panggil /healthz tiap 5 menit, catat ke log sistem kalau gagal
+*/5 * * * * curl -fsS -m 10 http://127.0.0.1:3000/healthz > /dev/null || logger -t bosp-healthz "healthz GAGAL"
+
+# Retensi cadangan — MASIH DITUNDA (keputusan 49). Aktifkan hanya setelah kau memutuskan umur simpannya.
+# find /srv/bosp-backup -maxdepth 1 -type d -mtime +30 -exec rm -rf {} +
+```
+
+Tiga catatan yang menentukan berhasil-tidaknya:
+
+1. **`set -a; . ./.env; set +a` wajib** — sama seperti `deployment-check`, skrip cadangan butuh `DATABASE_URL` dan `BOSP_BACKUP_DIR` dari `.env`.
+2. **Keep-alive Supabase TIDAK dipasang di server ini.** Menurut `docs/SUPABASE-FREE-DAN-KEEPALIVE.md`, penjaganya adalah **cron-job.org (layanan luar)** yang memanggil fungsi `keepalive` di Supabase 3× sehari. **Jangan arahkan cron-job.org ke `/healthz`** — endpoint itu hanya membaca status konfigurasi, **tidak menyentuh tabel**, jadi tidak akan mencegah proyek Free dijeda. Konsekuensi bagusnya: **VM boleh tidur 10 bulan tanpa Supabase dijeda.**
+3. **Retensi sengaja non-aktif.** Baris `find ... -mtime +30 -exec rm -rf` itu **menghapus permanen** — karena kebijakan retensi masih ditunda (keputusan 49), biarkan non-aktif sampai kau memutuskannya. Untuk gambaran ruang: satu set cadangan ≈ **13,8 MB** (data 13,57 MB + skema 0,19 MB).
+
+**Latihan pulih — jangan ditunda.** Cadangan yang belum pernah diuji-pulih bukan cadangan:
+
+```bash
+cd /srv/bosp
+set -a; . ./.env; set +a
+node scripts/backup-restore.js rehearsal --confirm --target "<RESTORE_DATABASE_URL>"
+```
+
+Skrip menolak kalau targetnya sama dengan `DATABASE_URL` sumber (baris 107) — jadi siapkan database latih terpisah.
+
+---
+
+## Langkah 11 — Uji terima (jalankan semuanya sebelum bilang "jadi")
+
+| # | Uji | Cara | Harapan |
+|---|---|---|---|
+| 1 | Layanan hidup | `systemctl is-active bosp` | `active` |
+| 2 | Aplikasi menjawab | `curl -s http://127.0.0.1:3000/healthz` | JSON sehat, **tanpa keterangan sensitif** |
+| 3 | Env produksi | `set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check` | `Deployment env check PASS (production)` |
+| 4 | HTTPS | `curl -I https://<domain>` | `200`, ada header `Strict-Transport-Security` |
+| 5 | Cookie | login admin di browser → DevTools → Cookies | cookie sesi ada dan **`Secure`** |
+| 6 | Unggah 30 MB | unggah berkas ±30 MB | **tidak** `413` |
+| 7 | Unggah template 60 MB | menu pengaturan template | **tidak** `413` |
+| 8 | Ekspor | ekspor 1 xlsx + 1 PDF | berkas jadi, tidak terputus |
+| 9 | Login Google | login pakai akun Google sekolah | berhasil (kalau gagal → cek Langkah 8 poin 4) |
+| 10 | Cadangan | jalankan perintah cron manual | set baru muncul di `/srv/bosp-backup` |
+| 11 | Latihan pulih | perintah `rehearsal` di Langkah 10 | selesai tanpa galat |
+| 12 | Restart | `sudo systemctl restart bosp` | naik sendiri; **pengguna yang sedang login ter-logout** (sesi di memori — B.7 nomor 15) |
+| 13 | Memori | `free -m` saat beban uji | sisa RAM aman, swap tidak habis |
+
+**Lakukan 12 dan 13 di luar jam sekolah.** Restart memutus sesi yang sedang berjalan (`CHECKLIST-RILIS` 9.2).
+
+---
+
+## Langkah 12 — Prosedur hemat biaya (inilah alasan pindah penyedia)
+
+**Siklus:** 2 bulan jalan + 10 bulan menganggur (pola keputusan 82).
+
+| Momen | Yang dilakukan | Biaya |
+|---|---|---|
+| 2 bulan pemakaian | VM **Start** | Rp87.000/bulan · atau Rp120/jam |
+| 10 bulan menganggur | VM **Stop** dari panel — **jangan Delete** | hanya penyimpanan, **perkiraan Rp6.250–12.500/bulan** untuk disk 20 GB *(dari jawaban support; satuan per-GiB belum dikonfirmasi tertulis — cek di panel)* |
+| Sewaktu-waktu butuh sehari | **Start**, pakai, **Stop** lagi | ± Rp120/jam → **± Rp2.880/hari** |
+
+**Yang membuat ini aman (jawaban support 2026-09-19):**
+- VM **boleh** menganggur lama dalam keadaan stop — *"bisa saja kak di usahakan saldo anda cukup agar tidak terjadi terminated pada vm anda"*.
+- **IP publik tidak lepas dan tidak berubah saat stop** — *"saat stop ip public tidak akan lepas atau berubah kak"*. DNS dan alamat balikan Google **cukup disetel sekali**.
+
+**Satu-satunya risiko: saldo.** Jaga saldo selalu di atas perkiraan tagihan penyimpanan (≈ Rp12.500/bulan → ≈ Rp125.000 untuk 10 bulan), dan ingat S&K mereka: *"VPS akan dilakukan SUSPENDED apabila sampai jatuh tempo tidak melunasi pembayaran."*
+
+### Kapan naik ke RAM lebih besar
+
+Naik paket **hanya kalau datanya menuntut** — jangan menebak. Pemicunya:
+- `free -m` menunjukkan swap terpakai besar saat uji beban, **atau**
+- ada `413`/kegagalan di unggahan bertumpuk (batas unggahan ditahan di RAM), **atau**
+- ekspor besar memutus koneksi.
+
+Lini yang sama menyediakan **2 Core / 4 GB / 60 GB = Rp225.000/bulan** (dibaca dari halaman harga mereka 2026-09-19). Walaupun dinaikkan, dengan pola tidur setahunnya masih jauh di bawah penyedia sebelumnya.
+
+**Diska bukan pemicu.** Diukur 2026-09-19: aplikasi + dependensi + template cuma **0,23 GB**, dan OS ≈3–4 GB *(estimasi)* — dari 20 GB tersisa **≈ 15 GB bebas**.
+
+---
+
+## Batas jujur dokumen ini
+
+1. **Belum pernah dijalankan.** Ditulis tanpa akses ke VPS mana pun. Semua langkah harus diverifikasi saat eksekusi.
+2. **Tarif penyimpanan saat stop belum tertulis jelas.** Angka Rp0,856/jam ≈ Rp625/bulan berasal dari jawaban support; halaman publik mereka tidak mencetaknya. Perkiraan 20 GB: **Rp6.250–12.500/bulan** (tergantung dibaca per GiB atau flat) — **konfirmasikan di panel**.
+3. **Harga domain tidak dicantumkan** karena belum diverifikasi — cek sendiri di panel.
+4. **Ukuran OS (≈3–4 GB) adalah estimasi**, bukan hasil ukur mesin ini.
+5. **Retensi cadangan masih ditunda** (keputusan 49) — baris penghapusan otomatis sengaja non-aktif.
+6. **Yang belum ditutup dan bisa menghapus akun:** buku akun `template/current.xlsx` (8,63 MB) **belum ikut tercadang** — masuk `.gitignore` dan tidak disentuh `scripts/backup-restore.js`. Selama saldo VM diandalkan, berkas ini **harus** punya salinan di luar server (B.7 nomor 7).
+7. **RAM belum terbukti cukup.** Diska terbukti lega; RAM hanya bisa dibuktikan oleh uji beban 1 kecamatan (nomor 18) — dan itulah gunanya langganan 1 bulan (keputusan 89).
+
+---
+
+## Lampiran — urutan perintah ringkas
+
+```bash
+# 1. Tembok api & dasar
+ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw --force enable
+timedatectl set-timezone Asia/Jakarta
+# (+ swapfile 2 GB)
+
+# 2. Runtime
+apt-get install -y nginx postgresql-client ca-certificates curl gnupg
+curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt-get install -y nodejs
+
+# 3. Kode
+sudo mkdir -p /srv/bosp && sudo chown bosp:bosp /srv/bosp
+tar -xzf /tmp/bosp-deploy.tar.gz -C /srv/bosp && cd /srv/bosp && npm ci --omit=dev
+# .env: chmod 600
+
+# 4. Layanan
+sudo systemctl daemon-reload && sudo systemctl enable --now bosp
+
+# 5. nginx + HTTPS
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d <domain>
+
+# 6. Penjadwal
+crontab -u bosp -e   # cadangan 01:30 + healthz */5
+
+# 7. Verifikasi
+set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
+```
+
+| Kebutuhan | Tempat |
+|---|---|
+| Panel/console VPS, start/stop, saldo | `console.idcloudhost.com` |
+| Panduan start/stop/restart resmi | halaman panduan IDCloudhost (kutipan biaya penyimpanan diambil dari sini) |
+| Sertifikat SSL | `certbot.eff.org` |
+| Node.js | `deb.nodesource.com` |
+| Keep-alive Supabase | cron-job.org (luar server) — lihat `docs/SUPABASE-FREE-DAN-KEEPALIVE.md` |
+
+---
+
+## Riwayat dokumen
+
+| Tanggal | Perubahan |
+|---|---|
+| 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
