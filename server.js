@@ -1743,17 +1743,73 @@ app.get('/api/admin/region/schools', requireRegionalRead, async (req, res) => {
     res.status(502).json({ error: 'Daftar sekolah wilayah tidak dapat dimuat.' });
   }
 });
+// --- A-08 (peran admin, 2026-09-19): kunci & pembacaan bersama jalur editor ---
+// Kunci cache scope akun regional. /editor-schools dan /editor-dataset memakai kunci
+// yang SAMA supaya pembacaan daftar sekolah, periode aktif, dan daftar dataset
+// tersinkron tidak dibayar dua kali pada muat pertama setelah masuk/refresh.
+function regionalEditorScopeKey(user) {
+  return regionalCache.scopeKey(['regional', user.role, user.kecamatanId || '', user.kabupatenId || '']);
+}
+
+// Daftar dataset tersinkron dalam scope — cukup dari METADATA dataset (includeRows:false),
+// tanpa mengunduh baris bku/bhp. Dipakai untuk menyusun daftar sekolah tersinkron
+// (/editor-schools) dan ringkasan pager (/editor-dataset).
+async function editorSyncedDatasetsStrict(user, schoolIds, periodeId) {
+  const key = regionalEditorScopeKey(user) + ':editor-synced:' + regionalCache.scopeKey([periodeId]);
+  return regionalCache.wrap(key, () => listRegionalTransactionPayloads({
+    schoolIds, periodeId, regionalRole: user.role, includeRows: false
+  }));
+}
+
+// Varian dengan fallback periode untuk ADMIN_KECAMATAN. Fallback HANYA dijalankan bila
+// daftar tegas benar-benar kosong, jadi perilaku lama tidak berubah; pada kasus normal
+// (daftar tegas tidak kosong) hasilnya sama persis dengan pembacaan tegas.
+async function editorSyncedDatasetsForEditor(user, schoolIds, periodeId, historyPeriodId) {
+  const strict = await editorSyncedDatasetsStrict(user, schoolIds, periodeId);
+  if (strict.length || user.role !== 'ADMIN_KECAMATAN') return strict;
+  const key = regionalEditorScopeKey(user) + ':editor-synced-fallback:' + regionalCache.scopeKey([periodeId]);
+  return regionalCache.wrap(key, () => listRegionalTransactionPayloads({
+    schoolIds, periodeId: historyPeriodId || null, regionalRole: user.role, includeRows: false
+  }));
+}
+
+// Pramuat latar payload editor SELURUH cakupan (dengan baris). Dipanggil SETELAH respons
+// satu sekolah dikirim, supaya muat pertama tidak menunggu sisa cakupan tetapi cache
+// tetap terisi seperti perilaku sebelumnya (pindah sekolah berikutnya jadi instan).
+// Dua penjaga: (1) tidak ada pramuat ganda untuk kunci yang sama; (2) hasil pramuat
+// dibuang bila cache dibersihkan di tengah jalan (data berubah saat pramuat berjalan)
+// sehingga data basi tidak pernah ditulis balik ke cache.
+const editorPayloadWarmInFlight = new Set();
+function warmEditorPayloads(key, loader) {
+  if (regionalCache.get(key) !== undefined) return;
+  if (editorPayloadWarmInFlight.has(key)) return;
+  const invalidationMark = regionalCache.stats().invalidations;
+  editorPayloadWarmInFlight.add(key);
+  Promise.resolve()
+    .then(loader)
+    .then(rows => {
+      if (regionalCache.stats().invalidations !== invalidationMark) return;
+      regionalCache.set(key, rows);
+    })
+    .catch(e => { console.error('[admin/region/editor-dataset] pramuat latar gagal:', e.message); })
+    .finally(() => { editorPayloadWarmInFlight.delete(key); });
+}
+
 app.get('/api/admin/region/editor-schools', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
-    const activePeriod = await activePeriodForAdmin(req.currentUser);
-    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    const editorScopeKey = regionalEditorScopeKey(req.currentUser);
+    const activePeriod = await regionalCache.wrap(editorScopeKey + ':active-period', () => activePeriodForAdmin(req.currentUser));
+    const schools = await regionalCache.wrap(editorScopeKey + ':schools', () => listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role }));
     // A-08 (peran admin, 2026-09-19): endpoint ini HANYA perlu tahu sekolah mana yang
     // sudah tersinkron, lalu membuang seluruh barisnya. Dulu ia memakai pemanggilan
     // bawaan sehingga ikut mengunduh ~18.853 baris / ~15 MB lewat ~70 permintaan,
     // dan itu penyebab utama data pertama lama tampil setelah masuk/refresh.
     // includeRows:false = cukup metadata dataset; himpunan NPSN yang dihasilkan sama.
-    const payloads = await listRegionalTransactionPayloads({ schoolIds: schools.map(s => s.id), periodeId: activePeriod && activePeriod.id, regionalRole: req.currentUser.role, includeRows: false });
+    // A-08 lanjutan (2026-09-19): pembacaan yang sama dipakai /editor-dataset untuk
+    // menyusun ringkasan pager, jadi hasilnya di-cache pada kunci scope yang sama
+    // supaya muat pertama tidak membayar pembacaan yang sama dua kali.
+    const payloads = await editorSyncedDatasetsStrict(req.currentUser, schools.map(s => s.id), activePeriod && activePeriod.id);
     const synced = new Set(payloads.map(item => {
       const school = schools.find(s => String(s.id) === String(item.schoolId));
       return school ? String(school.npsn || '').trim() : '';
@@ -1780,24 +1836,29 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
     // pengukuran menunjukkan justru inilah tab paling berat (~9 detik). Tiga
     // pembacaan mahal di bawah di-cache per scope akun; yang di-cache hanya hasil
     // pembacaan, penyusunan payloadByNpsn tetap dijalankan setiap request.
-    const editorScopeKey = regionalCache.scopeKey([
-      'regional', req.currentUser.role, req.currentUser.kecamatanId || '', req.currentUser.kabupatenId || ''
-    ]);
+    const editorScopeKey = regionalEditorScopeKey(req.currentUser);
     const activePeriod = await regionalCache.wrap(editorScopeKey + ':active-period', () => activePeriodForAdmin(req.currentUser));
     const schools = await regionalCache.wrap(editorScopeKey + ':schools', () => listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role }));
     const historyPeriodId = historyGroupId && !historyGroupId.startsWith('SUMMARY|') ? String(historyGroupId.split('|').pop() || '').trim() : null;
     const editorSchoolIds = schools.map(s => s.id);
-    const payloads = await regionalCache.wrap(
-      editorScopeKey + ':editor-payloads:' + regionalCache.scopeKey([historyPeriodId, activePeriod && activePeriod.id]),
-      async () => {
-        let rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: historyPeriodId || activePeriod && activePeriod.id, regionalRole: req.currentUser.role });
-        if (req.currentUser.role === 'ADMIN_KECAMATAN' && !rows.length) rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
-        return rows;
-      }
-    );
+    const editorPeriodeId = historyPeriodId || (activePeriod && activePeriod.id) || null;
+    const fullPayloadsKey = editorScopeKey + ':editor-payloads:' + regionalCache.scopeKey([historyPeriodId, activePeriod && activePeriod.id]);
+    // Pembacaan SELURUH cakupan (dengan baris) dipertahankan apa adanya untuk mode
+    // aggregate, dan sekarang dipakai juga sebagai PRAMUAT LATAR setelah satu sekolah
+    // dikirim — supaya pindah sekolah berikutnya tetap instan seperti sebelumnya.
+    const loadAllPayloads = async () => {
+      let rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: editorPeriodeId, regionalRole: req.currentUser.role });
+      if (req.currentUser.role === 'ADMIN_KECAMATAN' && !rows.length) rows = await listRegionalTransactionPayloads({ schoolIds: editorSchoolIds, periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
+      return rows;
+    };
+    // A-08 (peran admin, 2026-09-19): muat pertama hanya butuh SATU sekolah, tetapi dulu
+    // request ini selalu menarik SELURUH cakupan (~15 MB, ~70 permintaan) walau client
+    // meminta ?npsn=... dan sisa hasilnya langsung dibuang. Sekarang: metadata dataset
+    // (tanpa baris) untuk menyusun ringkasan pager, lalu baris satu sekolah saja.
+    const scopedDatasets = await editorSyncedDatasetsForEditor(req.currentUser, editorSchoolIds, editorPeriodeId, historyPeriodId);
     const schoolById = new Map(schools.map(s => [String(s.id), s]));
     const payloadByNpsn = new Map();
-    for (const payload of payloads) {
+    for (const payload of scopedDatasets) {
       const school = schoolById.get(String(payload.schoolId));
       const key = school && String(school.npsn || '').trim();
       if (key) payloadByNpsn.set(key, { payload, school });
@@ -1836,13 +1897,44 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
       if (!school) return res.status(403).json({ error: 'Sekolah berada di luar scope akun regional.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
       if (!selected) return res.json({ emptyState: true, npsn, school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' } });
       const payload = selected.payload;
+      // Mode riwayat (SUMMARY|) sudah membawa barisnya sendiri dari item riwayat, jadi
+      // tidak perlu mengambil baris lagi. Selain mode itu, baris diambil HANYA untuk
+      // sekolah yang sedang diminta.
+      const fromHistorySummary = Boolean(historyGroupId && historyGroupId.startsWith('SUMMARY|'));
+      let bkuRows = payload.bku;
+      let bhpRows = payload.bhp;
+      if (!fromHistorySummary) {
+        // (1) Kalau pramuat latar sudah selesai, pakai hasilnya — pindah sekolah jadi
+        // instan tanpa permintaan tambahan. Dibaca dengan `get` (tanpa menunggu).
+        let servedFromWarm = false;
+        const warmed = regionalCache.get(fullPayloadsKey);
+        if (Array.isArray(warmed)) {
+          const hit = warmed.find(item => String(item.schoolId) === String(school.id) && String(item.periodeId) === String(payload.periodeId));
+          if (hit) { bkuRows = hit.bku; bhpRows = hit.bhp; servedFromWarm = true; }
+        }
+        // (2) Belum ada di pramuat: ambil baris HANYA sekolah ini, dengan kunci cache
+        // sendiri sehingga kembali ke sekolah ini tidak mengunduh ulang.
+        if (!servedFromWarm) {
+          const singleKey = editorScopeKey + ':editor-school-rows:' + regionalCache.scopeKey([school.id, editorPeriodeId]);
+          const single = await regionalCache.wrap(singleKey, async () => {
+            let rows = await listRegionalTransactionPayloads({ schoolIds: [school.id], periodeId: editorPeriodeId, regionalRole: req.currentUser.role });
+            if (req.currentUser.role === 'ADMIN_KECAMATAN' && !rows.length) rows = await listRegionalTransactionPayloads({ schoolIds: [school.id], periodeId: historyPeriodId || null, regionalRole: req.currentUser.role });
+            return rows;
+          });
+          // Ikuti periodeId yang dipilih daftar metadata supaya sekolah dengan lebih dari
+          // satu periode tidak berpindah periode saat barisnya diambil terpisah.
+          const match = single.find(item => String(item.periodeId) === String(payload.periodeId)) || single[single.length - 1];
+          bkuRows = match ? match.bku : [];
+          bhpRows = match ? match.bhp : [];
+        }
+      }
       res.json({
         mode: 'single',
         npsn,
         periode: payload.periodeId,
         school: { npsn, nama: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang' },
-         bku: normalizeBkuRows(payload.bku, { npsn }),
-         bhp: normalizeBhpRows(payload.bhp, { npsn }),
+         bku: normalizeBkuRows(bkuRows, { npsn }),
+         bhp: normalizeBhpRows(bhpRows, { npsn }),
         datasets: payload.datasets || [],
         // Fase 3 Bug B: kembalikan SELURUH daftar sekolah tersinkron dalam scope,
         // bukan hanya sekolah yang sedang dipilih. Sebelumnya daftar ini menyusut
@@ -1851,9 +1943,22 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
         schools: regionalSchoolSummaries(payloadByNpsn),
         selectedNpsn: npsn
       });
+      // Pramuat latar dikirim SETELAH respons: muat pertama tidak menunggu sisa cakupan,
+      // tetapi cache terisi seperti perilaku sebelumnya sehingga pindah sekolah
+      // berikutnya (dan perpindahan tab) tetap instan.
+      if (!fromHistorySummary) warmEditorPayloads(fullPayloadsKey, loadAllPayloads);
       return;
     }
-    const entries = [...payloadByNpsn.values()].sort((a, b) => String(a.school.nama_sekolah || '').localeCompare(String(b.school.nama_sekolah || ''), 'id-ID'));
+    // Mode aggregate tetap memakai pembacaan seluruh cakupan (dengan baris) seperti
+    // sebelumnya, dari cache yang sama dengan pramuat latar di atas.
+    const fullPayloads = await regionalCache.wrap(fullPayloadsKey, loadAllPayloads);
+    const payloadByNpsnFull = new Map();
+    for (const payload of fullPayloads) {
+      const school = schoolById.get(String(payload.schoolId));
+      const key = school && String(school.npsn || '').trim();
+      if (key) payloadByNpsnFull.set(key, { payload, school });
+    }
+    const entries = [...payloadByNpsnFull.values()].sort((a, b) => String(a.school.nama_sekolah || '').localeCompare(String(b.school.nama_sekolah || ''), 'id-ID'));
     const bku = []; const bhp = []; const datasets = [];
     for (const { payload, school } of entries) {
       const schoolNpsn = String(school.npsn || '').trim();
@@ -1869,7 +1974,7 @@ app.get('/api/admin/region/editor-dataset', requireRegionalRead, async (req, res
       bhp,
       datasets,
       schoolCount: entries.length,
-      schools: regionalSchoolSummaries(payloadByNpsn)
+      schools: regionalSchoolSummaries(payloadByNpsnFull)
     });
   } catch (e) {
     console.error('[admin/region/editor-dataset]', e.message);

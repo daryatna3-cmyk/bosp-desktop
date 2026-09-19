@@ -273,3 +273,98 @@ Tidak ada tab yang error atau kosong.
 - Pengukuran "shell terlihat" pada run sesudah tidak tertangkap probe (jatuh ke FCP 212 ms) — angka 10.126 ms tetap sah karena terjadi setelah probe aktif.
 - Angka 10.126 vs 9.341 ms berada dalam rentang variasi; **klaim yang aman: belum ada perbaikan yang terasa**, bukan "menjadi lebih lambat".
 - Beban tiap endpoint sheet saat **dingin solo** masih belum terukur bersih (masih tumpang tindih).
+
+---
+
+# PERBAIKAN DILAKSANAKAN: `editor-dataset` muat per sekolah + pramuat latar (2026-09-19 malam)
+
+Keputusan pemilik: usulan **nomor 2** (muat per sekolah *plus* pramuat latar), dengan syarat zona beku tidak disentuh.
+
+## Apa yang diubah (hanya `server.js`; `public/app.js` nol perubahan)
+
+1. **Pembacaan bersama.** `/editor-schools` dan `/editor-dataset` dulu masing-masing membaca ulang (a) daftar sekolah, (b) periode aktif, (c) daftar dataset tersinkron. Sekarang ketiganya memakai satu kunci cache per scope (`regionalEditorScopeKey`), jadi muat pertama tidak membayar dua kali.
+2. **Baris diambil per sekolah.** Dulu `?npsn=...` tetap menarik baris SELURUH cakupan lalu membuang sisanya. Sekarang yang diambil hanya baris sekolah itu, dengan kunci cache sendiri (`editor-school-rows|<schoolId>|<periodeId>`).
+3. **Pramuat latar.** Setelah respons satu sekolah dikirim, sisa cakupan dibaca di latar untuk mengisi cache yang sama (`editor-payloads`). Dua penjaga: tidak ada pramuat ganda untuk kunci yang sama, dan hasil pramuat dibuang bila cache dibersihkan di tengah jalan (data berubah).
+4. **Jalur cepat memakai hasil pramuat.** Bila pramuat latar sudah selesai, permintaan satu sekolah dilayani dari cache itu tanpa permintaan baru ke basis data.
+5. **Mode `aggregate` tidak diubah perilakunya** (tetap membaca seluruh cakupan dengan baris).
+6. **Mode riwayat (`SUMMARY|`) tidak diubah** (barisnya sudah ikut dari item riwayat).
+
+## Biaya sampai respons siap — HTTP asli, akun uji `kab.subang@domain.com`, dua instance terpisah (:3100 kode lama, :3000 kode baru)
+
+| Panggilan | Kode LAMA (:3100) | Kode BARU (:3000) | Hasil |
+|---|---|---|---|
+| `/api/admin/region/editor-schools` | 1.687 ms (2,9 KB, 31 sekolah) | 1.661 ms (2,9 KB, 31 sekolah) | belum berubah |
+| `/api/admin/region/editor-dataset?npsn=20232585` (muat pertama) | **7.745 ms** (192,4 KB, bku=309 bhp=89) | **279 ms** (192,4 KB, bku=309 bhp=89) | **−96%** |
+| ↳ panggilan ulang | 13 ms | 15 ms | sama |
+| `?npsn=20232932` | 8 ms (202,9 KB, bku=544 bhp=211) | 297 ms (202,9 KB, bku=544 bhp=211) | pramuat belum selesai |
+
+```text
+   editor-schools                     200    1687 ms       2.9 KB schools=31      <- LAMA
+   editor-dataset (muat pertama)      200    7745 ms     192.4 KB schools=31 bku=309 bhp=89 mode=single
+   editor-dataset (ulang)             200      13 ms     192.4 KB schools=31 bku=309 bhp=89 mode=single
+
+   editor-schools                     200    1661 ms       2.9 KB schools=31      <- BARU
+   editor-dataset (muat pertama)      200     279 ms     192.4 KB schools=31 bku=309 bhp=89 mode=single
+   editor-dataset (ulang)             200      15 ms     192.4 KB schools=31 bku=309 bhp=89 mode=single
+```
+
+Ukuran respons **sama persis** (192,4 KB) dan jumlah baris **sama persis** pada kedua versi. Rantai muat pertama yang dirasakan pemakai (`editor-schools` + `editor-dataset`): **9.432 ms → 1.940 ms (±4,9× lebih cepat)**.
+
+## Biaya per fase (probe read-only, urutan sama dengan handler)
+
+```text
+   JALUR BARU 1) daftar sekolah + periode          169 ms |   2 req |   0.02 MB
+   JALUR BARU 2) metadata dataset (tanpa baris)    736 ms |   3 req |   3.10 MB
+   JALUR BARU 3) baris SATU sekolah                248 ms |           0.35 MB
+   ==> TOTAL jalur BARU (sampai respons siap): 1153 ms
+   JALUR LAMA  ) seluruh cakupan (dengan baris)   6124 ms |  72 req |  15.00 MB
+   ==> TOTAL jalur LAMA (sampai respons siap): 6124 ms
+```
+
+## Pramuat latar membuat pager tetap instan (kode baru, server dingin)
+
+```text
+   muat pertama 20232585     2463 ms | bku=309 bhp=89
+   pindah ke 20232932         223 ms   <- pramuat latar masih berjalan
+   pindah ke 20232597          20 ms   <- pramuat latar selesai
+   pindah ke 20232668          29 ms
+   -- setelah jeda 25 detik --
+   pindah ke 20232932          24 ms
+   pindah ke 20232597          21 ms
+   pindah ke 20232668          19 ms
+   pindah ke 20232762          15 ms   <- sekolah yang BELUM pernah dibuka pun instan
+   pindah ke 20232792          18 ms
+```
+
+Jawaban untuk kekhawatiran pemilik ("apakah tiap geser pager harus unduh lagi?"): **tidak.** Geser pager sebelum pramuat selesai ~220–400 ms; sesudah pramuat selesai ~15–30 ms untuk SEMUA sekolah, termasuk yang belum pernah dibuka.
+
+Temuan antara: versi pertama perbaikan ini **salah rancang** — jalur satu-sekolah selalu mengambil per-sekolah sehingga sekolah yang belum pernah dibuka tetap menunggu (terukur 374 ms dan 220 ms) walaupun pramuat latar sudah selesai. Diperbaiki dengan butir 4 di atas, lalu diukur ulang.
+
+## Kesetaraan data (dibuktikan, bukan diasumsikan)
+
+Potongan baris satu sekolah dari pembacaan seluruh cakupan (cara lama) vs pembacaan per-sekolah (cara baru), dicocokkan dengan checksum:
+
+```text
+   20232585  bku  309 vs  309 IDENTIK | bhp   89 vs   89 IDENTIK | periode sama
+   20232597  bku  405 vs  405 IDENTIK | bhp  161 vs  161 IDENTIK | periode sama
+   20232668  bku  383 vs  383 IDENTIK | bhp  243 vs  243 IDENTIK | periode sama
+   20232762  bku  260 vs  260 IDENTIK | bhp   70 vs   70 IDENTIK | periode sama
+   20232792  bku  290 vs  290 IDENTIK | bhp  187 vs  187 IDENTIK | periode sama
+   ==> SEMUA IDENTIK dari 5 sekolah yang diperiksa
+```
+
+## Yang masih tersisa (belum dikerjakan)
+
+Langkah "metadata dataset" masih menarik **3,10 MB** kolom `metadata` — padahal untuk daftar sekolah tersinkron hanya perlu daftar id/status. Query indeks ringan tanpa kolom `metadata` terukur **665 ms / 13,2 KB** vs **1.602 ms / 3.138 KB**. Isi kolom `metadata` satu dataset = 38,3 KB dan **99% di antaranya `derived_snapshot`** — sementara respons `editor-dataset` **tidak pernah memakai** `derived_snapshot`. Jadi masih ada peluang memangkas ~1–1,6 detik lagi dari muat pertama. **Belum dipasang, menunggu keputusan pemilik.**
+
+## Penjaga (semua hijau)
+
+`ZONA BEKU UTUH` · audit peran: 3 hunk, semuanya `[performa/umum]`, **`public/app.js` nol perubahan**, `AUDIT ROLE LULUS` · `node --check server.js` lolos.
+
+## Batas yang belum terverifikasi
+
+- Angka mutlak antar-run bervariasi (operasi seluruh cakupan yang sama pernah terukur 6.124 ms dan 27.628 ms). Yang boleh dipercaya adalah **perbandingan**, bukan angka detiknya.
+- Tabel "biaya per fase" adalah **reproduksi sisi server** dari urutan handler (memakai fungsi baca yang sama), bukan pengukuran di peramban.
+- Pencocokan checksum diuji pada **5 sekolah** dalam cakupan admin kabupaten; sekolah lain tidak diuji satu per satu.
+- Akun uji hanya boleh **satu sesi aktif**, jadi pengukuran HTTP dipisah ke dua instance server (:3100 kode lama, :3000 kode baru). Pengukuran HTTP dengan akun Purwadadi langsung tidak dilakukan karena akun itu sedang dipakai pemilik.
+- `JALUR BARU 3` pada probe awal mencetak angka kumulatif (3,45 MB) karena probe tidak me-reset penghitung; biaya satu sekolah yang benar = **3 permintaan / 0,35 MB / 248 ms**, cocok dengan probe independen sebelumnya.
