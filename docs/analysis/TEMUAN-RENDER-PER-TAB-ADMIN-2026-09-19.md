@@ -355,7 +355,7 @@ Potongan baris satu sekolah dari pembacaan seluruh cakupan (cara lama) vs pembac
 
 ## Yang masih tersisa (belum dikerjakan)
 
-Langkah "metadata dataset" masih menarik **3,10 MB** kolom `metadata` — padahal untuk daftar sekolah tersinkron hanya perlu daftar id/status. Query indeks ringan tanpa kolom `metadata` terukur **665 ms / 13,2 KB** vs **1.602 ms / 3.138 KB**. Isi kolom `metadata` satu dataset = 38,3 KB dan **99% di antaranya `derived_snapshot`** — sementara respons `editor-dataset` **tidak pernah memakai** `derived_snapshot`. Jadi masih ada peluang memangkas ~1–1,6 detik lagi dari muat pertama. **Belum dipasang, menunggu keputusan pemilik.**
+Langkah "metadata dataset" masih menarik **3,10 MB** kolom `metadata` — padahal untuk daftar sekolah tersinkron hanya perlu daftar id/status. Query indeks ringan tanpa kolom `metadata` terukur **665 ms / 13,2 KB** vs **1.602 ms / 3.138 KB**. Isi kolom `metadata` satu dataset = 38,3 KB dan **99% di antaranya `derived_snapshot`** — sementara respons `editor-dataset` **tidak pernah memakai** `derived_snapshot`. Jadi masih ada peluang memangkas ~1–1,6 detik lagi dari muat pertama. **KEPUTUSAN PEMILIK (2026-09-19, malam): CUKUP — langkah ini TIDAK dilanjutkan.** Hasil A-08 peran admin dianggap sudah melebihi harapan, jadi sisa ini ditinggalkan sebagai **catatan peluang**, bukan pekerjaan tertunda.
 
 ## Penjaga (semua hijau)
 
