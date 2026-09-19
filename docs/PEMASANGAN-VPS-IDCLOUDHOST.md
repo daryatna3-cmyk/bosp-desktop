@@ -43,25 +43,71 @@ Enam butir, dan **siapa mengerjakan apa** sengaja ditulis supaya jelas — baca 
 
 **Empat butir pekerjaanmu, dan dua di antaranya cuma klik di web. Satu butir (0d) pekerjaan saya.**
 
+> ### Cara membaca semua perintah di dokumen ini
+>
+> **Satu baris perintah = satu perintah.** Ketik satu baris, tekan **Enter**, **tunggu selesai**, baru ketik baris berikutnya. **Jangan ditempel bersamaan** — hasilnya berantakan dan sulit dilacak.
+>
+> **Tanda perintah sudah selesai:** muncul kembali prompt `PS C:\Users\USER>`. Kalau belum muncul, perintahnya masih jalan — jangan ketik apa pun dulu.
+>
+> **Baris yang diawali `#` itu penjelasan, bukan perintah.** Jangan diketik. *(Ini kesalahan saya di versi sebelumnya — maaf, itu memang menyesatkan.)*
+>
+> Aturan ini berlaku juga untuk Langkah 2–11 nanti.
+
 ### 0a. Kunci SSH — "kunci rumah" untuk masuk server
 
-**Apa itu:** cara masuk server **tanpa kata sandi**. Kau pegang **dua berkas**:
+**Apa itu:** cara masuk server **tanpa kata sandi**. Kau dapat **dua berkas**:
 
 - `bosp_vps` → kunci **privat**. **Jangan pernah dikirim ke siapa pun, jangan di-unggah.** Kalau bocor, orang lain bisa masuk servermu.
-- `bosp_vps.pub` → kunci **publik**. Ini yang kau tempel di panel IDCloudhost.
+- `bosp_vps.pub` → kunci **publik**. Ini yang ditempel di panel IDCloudhost.
 
-**Dibuat sekali di laptop.** PowerShell di Windows 10/11 sudah punya `ssh-keygen`:
+**Diperiksa langsung di laptopmu (2026-09-19):** `ssh-keygen` sudah tersedia (`C:\WINDOWS\System32\OpenSSH\ssh-keygen.exe`), dan folder `C:\Users\USER\.ssh` **belum ada** — jadi ini kunci pertama, **tidak ada risiko menimpa kunci lama**.
+
+#### 0a-1 · Buka PowerShell
+
+1. Tekan tombol **Windows** + **X** bersamaan.
+2. Pilih **Terminal** (atau **Windows PowerShell**).
+3. Jendela dengan tulisan berakhiran `>` terbuka. **Ini tempat mengetik semua perintah.**
+   *(Hak administrator tidak diperlukan untuk langkah ini.)*
+
+#### 0a-2 · Perintah ke-1: buat kuncinya
+
+4. Ketik atau tempel **satu baris** ini, lalu tekan **Enter**:
 
 ```powershell
 ssh-keygen -t ed25519 -C "bosp-vps" -f $env:USERPROFILE\.ssh\bosp_vps
-
-# tampilkan kunci PUBLIK — inilah yang ditempel di panel (diawali "ssh-ed25519"):
-Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub
 ```
 
-- Saat ditanya **passphrase**: boleh dikosongkan (langsung Enter) supaya tidak repot, atau diisi dengan yang kau ingat. **Itu pilihanmu** — mengisi lebih aman, tapi harus diketik setiap kali masuk.
-- **Salin seluruh isi berkas `.pub`** (satu baris panjang) — ditempel di **Langkah 1c poin 12**.
-- Kalau kau lupa sudah pernah membuat kunci atau tidak: **buat yang baru saja**. Namanya `bosp_vps`, jadi tidak menimpa kunci lama.
+5. Muncul **pertanyaan passphrase** — itu kata sandi untuk kunci itu sendiri. Pertanyaannya muncul **dua kali** (mengisi, lalu mengulang):
+   - **Mau kosong:** langsung tekan **Enter** saja — dua kali.
+   - **Mau diisi:** ketik, Enter, ketik ulang, Enter. **Itu pilihanmu** — mengisi lebih aman, tapi harus diketik setiap kali masuk server.
+   - ⚠️ **Saat mengetik passphrase, layar tidak menampilkan apa pun** — tidak ada titik atau bintang, kursor seperti diam. **Itu normal**, bukan macet. Lanjut saja.
+6. Setelah selesai muncul keterangan bahwa kunci sudah disimpan, lengkap dengan **sidik jari kunci** dan gambar acaknya. **Tanda sudah beres: prompt `PS C:\Users\USER>` muncul lagi.**
+
+> ⚠️ **Kalau ditanya `Overwrite (y/n)?`** — berarti berkas dengan nama itu sudah ada. Jawab **`n`**, lalu ulangi langkah 4 dengan nama lain (mis. ganti `bosp_vps` jadi `bosp_vps2`). **Jangan jawab `y` kalau tidak yakin** — kunci lama tertimpa dan kau kehilangan akses yang bergantung padanya.
+
+#### 0a-3 · Perintah ke-2: lihat kunci publiknya
+
+7. **Pastikan prompt `PS C:\Users\USER>` sudah muncul** (tanda perintah sebelumnya selesai). Baru ketik: `Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub` lalu **Enter**.
+8. Muncul **satu baris panjang** yang diawali `ssh-ed25519` dan diakhiri `bosp-vps`. **Itulah kunci publiknya.**
+
+#### 0a-4 · Salin dan simpan kunci publik
+
+9. Sorot seluruh baris itu dengan mouse (dari huruf `s` paling depan sampai karakter paling belakang), lalu **klik kanan** untuk menyalin. *(Di Windows Terminal versi baru, `Ctrl+C` juga berfungsi — tapi pastikan tidak ada teks lain yang ikut tersorot.)*
+10. Simpan ke catatan yang aman: Notepad, atau kirim ke dirimu sendiri di WhatsApp/email. **Kunci publik bukan rahasia** — tidak masalah disimpan di mana saja, dan **tidak apa-apa kalau saya lihat**.
+11. Isi inilah yang nanti ditempel ke panel IDCloudhost saat **deploy VM** — **Langkah 1c poin 12**.
+
+#### 0a-5 · Perintah ke-3: periksa hasilnya
+
+12. Ketik: `Get-ChildItem $env:USERPROFILE\.ssh` lalu **Enter** — pastikan **dua berkas** benar-benar terbentuk.
+
+Harus muncul dua baris: **`bosp_vps`** dan **`bosp_vps.pub`**.
+
+| Berkas | Boleh dibagikan? |
+|---|---|
+| `bosp_vps` (privat) | ❌ **Jangan pernah** — tidak ke siapa pun, tidak ke saya, tidak ke panel mana pun |
+| `bosp_vps.pub` (publik) | ✅ Ya — ini yang ditempel di panel IDCloudhost |
+
+**Yang kau perlukan dari seluruh langkah ini cuma satu hal: isi `bosp_vps.pub`.** Dua berkasnya sendiri bisa kau tinggalkan di tempatnya.
 
 ### 0b. Domain — beli sekarang, arahkan NANTI
 
@@ -603,3 +649,4 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
 | 2026-09-19 | **Langkah 0 diperluas jadi 0a–0f (panduan pemula) + harga domain akhirnya dicantumkan.** Pemicu: pemilik bertanya *"B Siapkan di laptop: kunci SSH, domain, Google OAuth, + pekerjaan kode gimana bro gua kaga ngerti"* — tahap B tidak cukup jelas untuk dijalankan sendiri. Yang berubah: (a) tabel 0a–0f dengan kolom **"Siapa"**, supaya jelas mana pekerjaan pemilik dan mana pekerjaan agen — **0d (pekerjaan kode) pekerjaan agen, bukan pemilik**; (b) **0a** dijelaskan sebagai "kunci rumah" (privat vs publik, jangan diunggah); (c) **0b** ditambah **harga domain** (halaman domain, 2026-09-19; kolom *daftar* dipisah dari *perpanjangan*) + **syarat dokumen** (panduan resmi 30 Juli 2026): `.id`/`.biz.id`/`.web.id` tanpa dokumen, `.sch.id` perlu surat kepala sekolah + KTP, dan **`.my.id` tidak disebut** sehingga wajib dikonfirmasi ke support; ditegaskan **DNS diarahkan nanti** karena butuh IP dari tahap D; (d) **0c** ditulis sebagai penambahan alamat balikan ke client yang **sudah ada**, plus peringatan status consent screen **Testing vs In production**; (e) catatan sumber angka diperbaiki — sebelumnya menulis "harga domain tidak dicantumkan", padahal sekarang dicantumkan |
+| 2026-09-19 | **0a dipecah jadi langkah bernomor 0a-1…0a-5 + aturan "satu baris = satu perintah" ditambahkan.** Pemicu: pemilik bertanya *"perintah PowerShell nya bisa step by step ga gua bingung apakah perintah itu semua langsung dijalankan bersamaan apa bertahap"* — kode blok dua-baris dengan komentar `#` sebelumya menyesatkan. Yang berubah: (a) blok aturan baca perintah ditaruh sebelum 0a — **satu baris satu perintah**, tanda selesai = prompt `PS C:\Users\USER>` kembali, dan **baris berawalan `#` bukan perintah**; (b) 0a jadi **5 tahap bernomor 12 langkah**: buka PowerShell (Win+X) → perintah ke-1 → pertanyaan passphrase (termasuk catatan layar **tidak menampilkan apa pun** saat mengetik) → perintah ke-2 → salin/simpan kunci publik → perintah ke-3 memeriksa hasil; (c) ditambah peringatan **`Overwrite (y/n)?`**; (d) ditambah tabel **berkas mana boleh dibagikan** (privat ❌ / publik ✅). **Diperiksa langsung di laptop pemilik:** `ssh-keygen` ada di `C:\WINDOWS\System32\OpenSSH\`, dan `C:\Users\USER\.ssh` **belum ada** sehingga ini kunci pertama tanpa risiko menimpa |
