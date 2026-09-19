@@ -55,7 +55,7 @@
 | STEP 6 | ✅ DONE 100% |
 | STEP 7 | ✅ DONE 100% |
 | STEP 8 | ✅ DONE 100% |
-| **STEP 9** | **⏳ NOT STARTED — satu-satunya STEP yang tersisa** |
+| **STEP 9** | **🟡 IN PROGRESS — satu-satunya STEP yang tersisa.** Sebagian sudah beres (migrasi kuota PRO, cadangan + latihan pulih, `/healthz`); rincian **per baris** di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7** |
 
 > **PENTING:** Semua label `IN PROGRESS`, `PENDING VERIFICATION`, atau `BLOCKED` yang masih muncul di bagian bertanggal lama setelah blok ini adalah **ARSIP HISTORIS**, bukan status aktif. Untuk status project sekarang, hanya tabel di atas dan bagian `CURRENT PHASE` yang berlaku.
 >
@@ -151,7 +151,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap PASS pada scope audit terbaru | 8 | STEP 0–8 sudah dinaikkan menjadi DONE 100% setelah user acceptance |
 | Tahap IN PROGRESS (aktif) | 0 | Tidak ada pada STEP 0–8 |
 | Tahap PENDING VERIFICATION (aktif) | 0 | Tidak ada pada STEP 0–8 |
-| Tahap NOT STARTED (aktif) | 1 | **STEP 9 release/security — satu-satunya tahap yang tersisa** |
+| Tahap NOT STARTED (aktif) | 0 | **Tidak ada** — STEP 9 sudah **IN PROGRESS** (5 baris selesai, 1 sebagian, 1 ditunda pemilik, 12 belum, 1 belum bisa dipastikan dari repo; lihat `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7**) |
 | Snapshot status lama | Arsip | Semua label IN PROGRESS/PENDING/BLOCKED di bagian bertanggal lama hanya jejak sejarah, bukan pekerjaan aktif |
 | Catatan riwayat bug (2026-09-10) | 🗄️ **ARSIP HISTORIS — tidak dihitung sebagai status aktif STEP 0–9** | Bug A dan Bug B sudah ditutup dalam catatan final; pernyataan lama tentang Bug C-b dipertahankan sebagai snapshot audit, tetapi tidak menjadi pekerjaan aktif canonical. Status aktif project tetap hanya STEP 9 |
 | Catatan performa pindah tab (2026-09-10) | 🗄️ **ARSIP HISTORIS — tidak dihitung sebagai status aktif STEP 0–9** | Cache server/client/engine dan pager sudah dicatat selesai untuk scope terkait; angka lambat PAJAK dan opsi Tier 3 hanya temuan/backlog historis. Tidak ada STEP 0–8 yang berstatus IN PROGRESS |
@@ -181,7 +181,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 6 | Grafik akun sekolah | ✅ **DONE 100%** | Rework grafik + icon metric card + responsive (`86cc6f2`–`b5c72dc`); audit struktural lintas role/viewport PASS; user menyatakan hasil sudah cocok | Tidak ada gate STEP 6 tersisa; perubahan baru harus membuka acceptance baru |
 | 7 | Tema gelap semua tab | ✅ **DONE 100%** | CSS-only (`658a2d7`, `00a979d`); audit light+dark lintas role/tab PASS; user menyatakan hasil sudah cocok; favicon terang/gelap final juga dikonfirmasi cocok | Tidak ada gate STEP 7 tersisa; perubahan baru harus membuka acceptance baru |
 | 8 | Regression/E2E final untuk scope STEP 6–8 | ✅ **DONE 100%** | Audit `docs/audit/AUDIT-GABUNGAN.md`: Review PDF + cetak desktop/mobile + console/network PASS; focused contracts PASS; user menyatakan STEP 8 cocok | Full release/security tetap STEP 9; dua baseline assertion lama dicatat sebagai backlog terpisah, bukan blocker acceptance UI |
-| 9 | Security, backup, deployment | ⏳ **NOT STARTED** | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
+| 9 | Security, backup, deployment | 🟡 **IN PROGRESS** (5 baris selesai · 1 sebagian · 1 ditunda pemilik · 12 belum · 1 belum bisa dipastikan; rincian di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7) | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
 
 ---
 
