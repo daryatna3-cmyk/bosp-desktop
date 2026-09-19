@@ -95,10 +95,18 @@ Halaman harga: https://nevacloud.com/harga/ (harga per paket dirender via JS —
 
 → **Selisih ≈ Rp1.009.000/tahun (±77%).** Inilah pertama kalinya penghematan "10 bulan menganggur" bisa **dihitung**, bukan diharapkan. *(Kalau tarif Rp625 ternyata flat per disk, bukan per GiB, biaya menganggur jadi Rp6.250 → total ≈ Rp180.250. **Kesimpulannya tidak berubah** pada kedua pembacaan.)*
 
-**Sisa yang BELUM terjawab — jangan dianggap beres:**
-1. Apakah VM yang di-stop boleh menganggur berbulan-bulan **tanpa dihapus otomatis**? (belum ada pernyataan resmi)
-2. Apakah **IP publik dilepas** saat VM di-stop? (berpengaruh ke DNS/alamat balikan Google OAuth)
-3. Tarif penyimpanan poin di atas — perlu dikonfirmasi tertulis.
+**✅ TERJAWAB 2026-09-19 — jawaban support IDCloudhost yang diteruskan pemilik:**
+
+1. **VM boleh menganggur lama dalam keadaan stop** — asalkan **saldo cukup** supaya tidak *terminated*: *"bisa saja kak di usahakan saldo anda cukup agar tidak terjadi terminated pada vm anda"*. → Tidak ada penghapusan otomatis selama tagihan penyimpanan terbayar; **satu-satunya pemicu terminated = saldo habis.**
+2. **IP publik TIDAK lepas dan TIDAK berubah saat stop**: *"saat stop ip public tidak akan lepas atau berubah kak"*. → **DNS tidak perlu diubah** setiap kali VM dihidupkan/dimatikan, dan **alamat balikan Google OAuth tetap sah**.
+3. **Tarif penyimpanan:** belum ada angka tertulis kedua; yang berlaku tetap tabel dari support (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB). Ditagih ke **saldo** → jaga saldo di atas ≈ **Rp12.500/bulan** (≈ Rp125.000 untuk 10 bulan menganggur).
+
+⚠️ **Risiko yang TERSISA — utang yang harus ditutup, bukan penghalang.** Jaminan "tidak terminated" bersyarat **saldo cukup**, jadi buku akun bergantung pada orang yang ingat mengisi saldo. Keadaan yang diperiksa 2026-09-19:
+- `template/current.xlsx` = **8.631 KB (≈ 8,63 MB)**, terakhir diubah 2026-09-08 — memuat **username, hash sandi, dan peran**.
+- Berkas itu **masuk `.gitignore`** (`.gitignore:12:/template/current.xlsx`) → **tidak ada di riwayat git**, tidak bisa dipulihkan dari repo.
+- `scripts/backup-restore.js` hanya mencadangkan **Supabase**, **tidak** berkas ini.
+
+→ Selama itu belum ditutup, **satu saldo kosong = kehilangan akun seluruh sekolah.** Jalan keluarnya sudah tercatat: **B.7 nomor 7** — perluas cadangan supaya `current.xlsx` ikut tersalin ke luar server.
 
 **S&K yang terbaca** (https://idcloudhost.com/tos/): *"VPS akan dilakukan SUSPENDED apabila sampai jatuh tempo tidak melunasi pembayaran."* → tagihan penyimpanan yang kecil pun, kalau tidak dibayar, berujung suspend.
 
