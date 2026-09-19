@@ -1,9 +1,28 @@
 # Pemasangan VPS IDCloudhost — dari nol sampai aplikasi jalan
 
 **Target:** Project BOSP PDF Mapper jalan di internet, siap untuk **uji beban 1 kecamatan (Purwadadi, 34 sekolah)**.
-**Penyedia & paket (keputusan pemilik 2026-09-19):** **IDCloudhost — Cloud VPS eXtreme "Basic Standard", 2 Core / 2 GB / 20 GB**, lokasi **Jakarta**.
+**Penyedia & paket (keputusan pemilik 2026-09-19):** **IDCloudhost — Cloud VPS eXtreme, 2 Core / 2 GB / 20 GB**, region **South-JKT**.
 **OS:** **Ubuntu 24.04 LTS** (64-bit) — bukan Windows Server.
 **Status dokumen ini:** ⏳ **RENCANA YANG BELUM DIUJI.** Ditulis tanpa akses ke VPS mana pun. Setiap langkah harus diverifikasi saat dijalankan.
+**Urutan kerja:** **langganan (isi saldo) dulu → baru pemasangan.** Lihat blok di bawah.
+
+---
+
+## Urutan yang benar: langganan dulu, pemasangan kemudian
+
+**Pemasangan terjadi DI DALAM server, jadi servernya harus ada lebih dulu.** Tapi "langganan" di IDCloudhost **bukan kontrak bulanan** — sistemnya **Pay-as-you-go**: saldo diisi lebih dulu, lalu dipotong **sesuai pemakaian**. *(Sumber: panduan resmi "Cara Order Cloud VPS eXtreme IDCloudHost" — 21 Mei 2025, diperbarui 27 Nov 2025.)*
+
+| # | Tahap | Bayar? | Keterangan |
+|---|---|---|---|
+| **A** | **Daftar akun + verifikasi email** | **Gratis** | `console.idcloudhost.com` → **Sign Up** → klik tautan verifikasi di email |
+| **B** | **Kesiapan di laptop** — kunci SSH, domain, Google OAuth, **pekerjaan kode** | **Gratis** *(kecuali domain)* | Bisa dikerjakan **sekarang**, tanpa VPS sama sekali |
+| **C** | **Isi saldo (top up)** | **Bayar** | Min. **Rp55.000** untuk syarat **FREE CREDIT** — isi **Campaign Code** dari halaman promo resmi |
+| **D** | **Deploy VM** — inilah "langganan"-nya | Saldo terpotong sesuai pemakaian | Pilih OS, region **South-JKT**, prosesor Intel/AMD → dapat IP publik |
+| **E** | **Pemasangan** (Langkah 2–11 di bawah) | Saldo berjalan | Dikerjakan lewat SSH setelah VM hidup |
+
+**Kerjakan A dan B lebih dulu** — keduanya gratis, dan B-lah yang menentukan apakah pemasangan nanti lancar sekali jalan atau tersendat. **Jangan deploy (D) lalu ditinggal berhari-hari**, walau biayanya kecil (≈ Rp120/jam); deploy saat kau memang siap mengerjakan E.
+
+Salah satu isi tahap **B** belum selesai dan itu perkara kode, bukan perkara VPS — **`template/current.xlsx` (8,63 MB, buku akun seluruh sekolah) belum ikut tercadang**: masuk `.gitignore` dan tidak disentuh `scripts/backup-restore.js`. Itu **B.7 nomor 7**, dan karena model hemat biaya ini menggantungkan server pada saldo, berkas itu **wajib** punya salinan di luar server sebelum VM boleh ditidurkan lama.
 
 > **Catatan sumber angka.** Harga paket (Rp87.000/bulan, Rp120/jam) dibaca dari halaman harga resmi IDCloudhost 2026-09-19. Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain tidak dicantumkan** di dokumen ini karena belum diverifikasi.
 
@@ -44,17 +63,37 @@ Yang **harus** ikut: `server.js`, `lib/`, `scripts/`, `public/`, `package.json`,
 
 ---
 
-## Langkah 1 — Pesan VPS
+## Langkah 1 — Daftar akun, isi saldo, lalu deploy VM
 
-1. Masuk ke **console.idcloudhost.com** (alamat ini tercantum di halaman panduan resmi mereka).
-2. Menu **COMPUTE → Cloud VPS → deploy/buat baru**.
-3. Pilih lini **Cloud VPS eXtreme**, paket **Basic Standard**: **2 Core / 2 GB RAM / 20 GB storage** — **Rp87.000/bulan** (atau **Rp120/jam** kalau mau ditagih per jam).
-4. Lokasi: **Jakarta** (dekat pemakainya, dan sesuai keputusan penyedia).
-5. Sistem operasi: **Ubuntu 24.04 LTS**.
-6. Tempel **kunci SSH publik** (isi `bosp_vps.pub`). Kalau panel memaksa kata sandi root, isi yang kuat dan segera ganti ke kunci setelah masuk.
-7. Setelah selesai, **catat alamat IP publiknya**. IP ini **tidak akan lepas atau berubah saat VM di-stop** (jawaban support 2026-09-19) — jadi DNS cukup disetel **sekali**.
+*(Mengikuti panduan resmi "Cara Order Cloud VPS eXtreme IDCloudHost" — 21 Mei 2025, diperbarui 27 Nov 2025. **Urutannya penting: saldo diisi SEBELUM deploy.**)*
 
-> **Ingat bedanya:** **Stop** = mesin mati, diska tetap ada, tagihan hanya penyimpanan. **Delete** = permanen, data hilang. Untuk hemat biaya, selalu **Stop**.
+### 1a. Daftar akun (gratis)
+
+1. Buka **https://console.idcloudhost.com** → pilih menu **Sign Up** → isi formulir pendaftaran.
+2. Buka email yang masuk → klik **Confirm My Account** → kau diarahkan kembali ke Console untuk login.
+3. Login → isi **nama lengkap** → **Continue**.
+
+> **Dua jalur pendaftaran yang berbeda.** Tombol **Login → create a new account** di halaman utama `idcloudhost.com` mengarah ke **Client Area**; sedangkan console VPS memakai pendaftaran di `console.idcloudhost.com`. Untuk keperluan ini pakai jalur **Console**.
+
+### 1b. Isi saldo — di sinilah uang keluar
+
+4. Pilih **metode pembayaran** → isi saldo billing. Kata panduan resminya: *"Saldo ini akan digunakan untuk deploy VPS."*
+5. **Manfaatkan promo.** Panduan resmi menyebut pengguna baru / billing account baru bisa mendapat **FREE CREDIT** dengan syarat **top up pertama minimal Rp55.000** dan **memasukkan kode promo pada kolom `Campaign Code`**. **Kode aktifnya cari sendiri di halaman promo resmi** — **jangan pakai kode yang tidak jelas asalnya**, dan periksa betul tulisannya (panduan menyarankan refresh halaman atau hubungi support bila bonus tidak muncul).
+6. Klik **Complete Sign Up** → akun siap dipakai deploy.
+
+**Berapa yang diisi pertama kali?** Cukup untuk sekitar **1 bulan pemakaian** — itu yang diputuskan di keputusan 89 (1 bulan, untuk uji beban). Dengan **Rp87.000/bulan** setara **Rp120/jam**, isi **sekitar Rp100.000** supaya tidak bolak-balik top up — dan **Rp55.000 sudah memenuhi syarat promo**.
+
+### 1c. Deploy VM
+
+7. Klik tombol **Deploy VM**.
+8. Pilih **sistem operasi**: **Ubuntu 24.04 LTS**.
+9. Pilih **region**: **South-JKT**. Ini bukan pilihan — panduan resmi menyatakan *"VPS eXtreme hanya tersedia di South-JKT"*.
+10. Pilih **jenis prosesor**: **Intel atau AMD**. Mana yang lebih baik **belum bisa saya bandingkan dari sumber resmi** — **pilih salah satu dan catat pilihannya**; kalau harganya berbeda, ambil yang lebih murah, karena aplikasi ini tidak bergantung pada merek prosesor.
+11. Pilih paket **2 Core / 2 GB / 20 GB** (keputusan 77 & 101). **Patokanmu adalah angkanya** — nama paket di console bisa berbeda dari nama di halaman harga.
+12. Tempel **kunci SSH publik** (isi `bosp_vps.pub` dari Langkah 0). Kalau panel memaksa kata sandi root, isi yang kuat lalu **segera** ganti ke kunci setelah bisa masuk.
+13. Setelah selesai, **catat alamat IP publiknya**. IP ini **tidak lepas dan tidak berubah saat VM di-stop** (jawaban support 2026-09-19) — jadi DNS & alamat balikan Google cukup disetel **sekali**.
+
+> **Stop vs Delete:** **Stop** = mesin mati, diska tetap ada, tagihan hanya penyimpanan. **Delete** = permanen, data hilang. Untuk menghemat, selalu **Stop** — dan **jaga saldo selalu tersedia** supaya VM tidak di-*terminate*.
 
 ---
 
@@ -475,3 +514,4 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 | Tanggal | Perubahan |
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
+| 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
