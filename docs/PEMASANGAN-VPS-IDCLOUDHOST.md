@@ -440,23 +440,47 @@ Bentuknya **4 kelompok angka**, mis. `103.150.xx.xx` — **salin utuh**, itu yan
 
 ## Langkah 2 — Masuk pertama & pengerasan dasar
 
-### ⏸️ Langkah ini HARUS dijalankan pemilik, bukan agen
+### 🔴 PRASYARAT YANG BELUM TERPENUHI — kunci ditolak server (diagnosis 2026-09-20)
 
-**Dibuktikan 2026-09-20.** Agen mencoba masuk sendiri ke `103.55.37.172` dan **ditolak**:
+**Gejala:** perintah masuk terus dijawab
 
 ```
 root@103.55.37.172: Permission denied (publickey,password).
 ```
 
-**Servernya sehat** — banner IDCloudhost muncul ("AUTHORIZED ACCESS ONLY"), port 22 terbuka, banner `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.19` (konsisten dengan Ubuntu 24.04 LTS). **Yang menghalangi adalah kata sandi pada kunci privat** (`C:\Users\USER\.ssh\bosp_vps`): tanpa kata sandi itu, kunci tidak bisa dibuka secara non-interaktif. **Agen tidak meminta dan tidak menyimpan kata sandi kunci** — jadi **perintah masuk di bawah harus dijalankan pemilik.**
+**Yang SEHAT** (diperiksa agen langsung dari laptop pemilik): port 22 terbuka · banner IDCloudhost muncul · `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.19` (Ubuntu 24.04 LTS) · **pasangan kunci lokal utuh** — `bosp_vps` (444 byte) dan `bosp_vps.pub` (91 byte) punya fingerprint **sama**: **`SHA256:Qexzi1uuW1QC9I8OTPUgX9JXAbEm+atkt/AootlU5Gw`**.
 
-> **Kalau mau agen yang mengerjakan sisanya:** buka kunci itu ke `ssh-agent` **sekali** — kata sandi tetap di tanganmu, agen hanya memakai kunci yang sudah terbuka (sampai mesin ini dimatikan):
->
-> ```powershell
-> Get-Service ssh-agent
-> Start-Service ssh-agent      # hanya kalau Status bukan Running — perlu PowerShell sebagai Administrator
-> ssh-add $env:USERPROFILE\.ssh\bosp_vps
-> ```
+**Diagnosis — keluaran `ssh -v` berbicara sendiri:**
+
+```
+debug1: Next authentication method: publickey
+debug1: Offering public key: C:\Users\USER\.ssh\bosp_vps ED25519 SHA256:Qexzi1uuW1QC9I8OTPUgX9JXAbEm+atkt/AootlU5Gw
+debug1: Authentications that can continue: publickey,password
+root@103.55.37.172: Permission denied (publickey,password).
+```
+
+1. ✅ **Kunci privat TIDAK ber-kata-sandi.** Baris `Offering public key:` hanya bisa muncul **setelah kunci berhasil dibuka**; tidak ada `Load key`/`incorrect passphrase`. **Klaim agen sebelumnya — "kata sandi pada kunci privat" — TERBUKTI SALAH dan DICABUT di sini.**
+2. ❌ **Server MENOLAK kunci itu.** Tidak ada baris `Server accepts key`; server langsung menawarkan metode lain. Artinya: **kunci publik yang benar-benar terpasang di VM BUKAN `bosp_vps.pub`.**
+3. ⚠️ **Server masih menerima `password`** → kemungkinan besar **ada kata sandi root** yang dibuat saat deploy.
+
+**Kesimpulan: masalahnya bukan di laptop pemilik, melainkan di kunci yang terpasang di VM.** Dua tempat yang harus dicurigai: (a) isi kolom SSH key saat deploy, (b) daftar kunci di console — pemilik melaporkan sempat memasukkan kunci **dua kali** dan tidak bisa menghapusnya.
+
+#### Cara masuk — dari yang paling cepat
+
+1. **Coba kata sandi yang kau isi saat deploy** (tanpa `-i`, supaya server meminta kata sandi):
+   ```
+   ssh root@103.55.37.172
+   ```
+   Berhasil → lanjut ke nomor 2.
+2. **Pasang kunci yang benar**, dari PowerShell di laptop (kunci publik dialirkan, tidak perlu ditempel manual):
+   ```powershell
+   Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub | ssh root@103.55.37.172 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+   ```
+3. **Bandingkan fingerprint di console.** Buka daftar SSH key di console dan bandingkan dengan **`SHA256:Qexzi1uuW1QC9I8OTPUgX9JXAbEm+atkt/AootlU5Gw`**. Kalau yang terpasang berbeda, **itulah bug-nya**.
+4. **Tidak punya kata sandi?** Pakai **Console/VNC per-VM** di panel IDCloudhost — ia memberi terminal langsung di browser — atau **reset kata sandi root** dari panel.
+5. **Semuanya gagal?** Hubungi **support IDCloudhost (24/7)**: minta kunci publik di atas dipasang, atau kata sandi root VM-nya direset.
+
+> **Catatan:** jalur `ssh-agent` tidak diperlukan lagi — kuncinya ternyata **tidak** ber-kata-sandi. Yang menghalangi murni **kunci yang tidak cocok di sisi server**.
 
 ### ⚡ Cara cepat — SATU blok tempel, bukan 24 baris terpisah
 
@@ -961,6 +985,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
 | 2026-09-20 | **AKAR MASALAH "Basic Standard tidak ketemu" DITEMUKAN: nama kolomnya `Server class`, bukan "Prosesor".** Pemicu: pemilik *"coba linknya kirim bro gua ga nemu yang standar itu"*. **Sebabnya dokumen ini sendiri:** langkah 1c poin 10 berbunyi *"Pilih jenis prosesor: Intel atau AMD"* — **mengikuti panduan resmi IDCloudhost yang juga menulis begitu dan TIDAK menyebut Basic Standard sama sekali** — jadi pemilik mencari di kolom yang salah. **Nama kolom sebenarnya** terbaca di panduan resmi lain ([Cara Install WAHA, 29 Apr 2026](https://idcloudhost.com/panduan/cara-install-waha-di-idcloudhost/)): **`Server Class: Basic Standard / Intel Extreme / AMD Extreme`**, dengan urutan layar **Location → Server class → Size → Public IPv4 → VPC network**. **Ditambahkan:** tautan halaman harga resmi, tautan panduan order, tautan panduan WAHA, dan **tangkapan layar resmi** ([April 2026](https://is3.cloudhost.id/idcloudhost-web/2026/04/Screenshot-2026-04-27-114852.png)) yang memperlihatkan ketiga kartu Server class + kartu Size + centang `Public IPv4` (**Free**). **Konflik sumber yang saya nyatakan terbuka:** halaman harga (2026-09-20) menulis **Basic Standard 2/2/20 = Rp87.000**, sedangkan tangkapan layar resmi (April 2026) menunjukkan pada Intel eXtreme kartu **Rp87.000 = 1 CPU / 1 GB RAM / 20 GB** dan **2/2/20 = Rp149.000**. Aturan putusan yang saya tulis: baca **kartu `Size`** setelah memilih Basic Standard — kalau Rp87.000 untuk 2/2/20 ambil, kalau tidak jatuh ke AMD eXtreme Rp149.000, dan **jangan** ambil kalau Rp87.000 hanya memberi RAM 1 GB |
 | 2026-09-20 | **DIBETULKAN — pemilik BELUM memesan VM; Rp149.000 itu harga di LAYAR PILIHAN, bukan tagihan.** Commit `1dd85b1` menulis *"pemilik memilih AMD → tertagih Rp149.000"* — **itu keliru**. Kata pemilik: *"gua belum membuat/langganan VM bro. cuma tadi mau nunjukan sama lu takut gua salah pilih."* **Diperbaiki di 6 tempat** di dokumen ini + 1 di checklist. **Temuan baru halaman harga (dibaca ulang 2026-09-20): ketiga varian 2/2/20 = Basic Standard Rp87.000 · Intel eXtreme Rp149.000 · AMD eXtreme Rp149.000** — jadi **Intel dan AMD SAMA harganya**, merek prosesor **tidak** mempengaruhi biaya; yang menentukan biaya hanya **Basic Standard vs eXtreme**. Kata vendor: Basic Standard *"skala kecil hingga menengah"*, Intel eXtreme *"4-5x lebih cepat"*, AMD eXtreme *"6-8x lebih cepat"*. **Rekomendasi digeser ke Basic Standard** (spec sama, hemat Rp62.000/bulan, daya tahan 1,0 → 1,8 bulan). Dua catatan jujur: halaman harga itu sendiri menulis **"harga yang ditampilkan adalah simulasi"**, dan **saya belum memverifikasi** apakah varian CPU bisa dinaikkan di tempat atau harus dibangun ulang |
+| 2026-09-20 | **🔴 KLAIM SAYA DICABUT + PENYEBAB ASLI DITEMUKAN: kunci di server BUKAN `bosp_vps.pub`.** Pemicu: pemilik melaporkan *"bentar bro ini malah gini terus Permission denied (publickey,password)"*. **Diagnosa agen** (daftar kunci lokal + fingerprint + `ssh -v`): (1) pasangan kunci lokal **UTUH** — `bosp_vps` 444 byte & `bosp_vps.pub` 91 byte, fingerprint **sama** `SHA256:Qexzi1uuW1QC9I8OTPUgX9JXAbEm+atkt/AootlU5Gw`; (2) **kunci privat TIDAK ber-kata-sandi** — dibuktikan baris `Offering public key:` muncul tanpa `Load key`/`incorrect passphrase`; **klaim saya sebelumnya ("kata sandi pada kunci privat") TERBUKTI SALAH dan dicabut**; (3) **server MENOLAK kunci** — tidak ada `Server accepts key`, langsung `Authentications that can continue: publickey,password` → **kunci publik yang terpasang di VM bukan `bosp_vps.pub`**; (4) server masih menerima **`password`** → kemungkinan ada kata sandi root dari deploy. **Ditambahkan 5 jalur pemulihan** berurutan: coba kata sandi deploy (`ssh root@...` tanpa `-i`) · pasang kunci yang benar lewat pipa `Get-Content ... | ssh ...` · bandingkan fingerprint di console · Console/VNC per-VM atau reset kata sandi root dari panel · support IDCloudhost 24/7. Blok `ssh-agent` **dihapus** karena tidak lagi relevan. **Pelajaran yang saya catat:** saya menyimpulkan "kunci ber-kata-sandi" dari satu kali `Permission denied` **tanpa menjalankan `ssh -v`** — menyimpulkan sebab dari gejala, bukan dari bukti |
 | 2026-09-20 | **Langkah 2 tidak bisa dijalankan agen (kunci privat ber-kata-sandi) + cara cepat SATU blok tempel ditambahkan.** **Pemeriksaan langsung oleh agen** terhadap `103.55.37.172`: port 22 **terbuka**, banner `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.19` (konsisten dengan Ubuntu 24.04 LTS), ping ICMP tidak balas (normal). Tetapi **login agen ditolak**: `Permission denied (publickey,password)` — **bukan** karena server bermasalah, melainkan karena **kunci privat pemilik ber-kata-sandi** sehingga tidak bisa dibuka non-interaktif (`BatchMode`). **Agen tidak meminta/menyimpan kata sandi kunci** → **perintah masuk harus dijalankan pemilik.** **Ditambahkan:** (a) blok peringatan di kepala Langkah 2 dengan bukti mentahnya; (b) **cara memberi agen akses tanpa menyerahkan kata sandi** lewat `ssh-agent` (`Get-Service ssh-agent` → `Start-Service ssh-agent` → `ssh-add`); (c) **⚡ cara cepat: SATU blok skrip untuk ditempel** — pemicunya pemilik tersesat saat langkah disajikan sebagai 24 baris terpisah (*"kagak ngerti gua bro langkah selanjutnya itu"*); blok itu memakai `set -e`, mencetak penanda `===[ n/6 ]===`, **idempoten** (aman diulang), dan mengganti `adduser` interaktif dengan `useradd -m -s /bin/bash -G sudo bosp` **tanpa kata sandi** (lebih aman + tidak bisa digantung prompt); (d) cara pulih kalau koneksi putus di tengah `apt-get upgrade` (`dpkg --configure -a` lalu ulangi blok). **Daftar bertahap yang lama tetap ada** sebagai versi panjang di bawahnya, ditandai jelas |
 | 2026-09-20 | **Kunci SSH terpasang dua kali — dinyatakan AMAN, plus cara memeriksanya.** Pertanyaan pemilik: *"gua masukan kunci SSH 2x ga papa kan. kirain yang tadi buat pertama kali kehapus ternyata masih tersimpan dan tidak bisa dihapus."* **Jawaban: tidak apa-apa.** `authorized_keys` boleh memuat banyak baris; baris identik yang muncul dua kali **tidak merusak apa pun** — SSH tetap memakai salah satunya dan kunci pribadi tetap bisa masuk. **Ditambahkan blok baru di Langkah 2** berisi: (a) pernyataan aman; (b) **satu-satunya hal yang perlu dipastikan** — kedua baris itu kunci yang **sama**, diperiksa dengan `ssh-keygen -lf /root/.ssh/authorized_keys` (dua baris fingerprint identik = beres); (c) peringatan kalau ada fingerprint tak dikenal, itu baru masalah; (d) cara membersihkan dengan `nano` — **tidak wajib**; (e) penjelasan bahwa **"tidak bisa dihapus" itu perilaku tampilan console saja** dan tidak mempengaruhi apa pun — daftar kunci di console dan kunci di server adalah dua hal berbeda; (f) pengingat bahwa langkah 4 menyalin `authorized_keys` root ke milik `bosp`, jadi kalau root dibersihkan, **langkah 4 harus diulang** |
 | 2026-09-20 | **Kolom `Jenis` VERIFIED + dua pilihan pemilik dikonfirmasi benar.** Pemilik mengirim tangkapan layar layar deploy dan bertanya *"itu benar ga pilihannya bro"*. **Ya — ketiganya benar:** `Jenis` = **`Sistem operasi`** ✅, `Sistem Operasi` = **Ubuntu 24.04 LTS** ✅, `Lokasi` = **Indonesia → `SouthJKT-a`** ✅ (opsi `Singapura` tampil **nonaktif/abu-abu**, konsisten dengan pernyataan panduan resmi *"VPS eXtreme hanya tersedia di South-JKT"*). **Yang DITAMBAHKAN ke dokumen:** kolom **`Jenis`** sebelumnya **sama sekali tidak disebut** di panduan ini, padahal ia kolom pertama yang muncul dan punya tiga cabang yang menyesatkan — `Sistem operasi` (dipakai ✅) vs `Katalog aplikasi` (VM berisi aplikasi siap pakai ❌) vs `Disk kosong (untuk booting ISO)` ❌. Ditambahkan juga peringatan **jangan ganti OS**: seluruh Langkah 2–11 ditulis untuk Ubuntu (`apt`, `systemd`, `certbot --nginx`, NodeSource). **Nama zona diperjelas** dari "South-JKT" menjadi **`SouthJKT-a`** (label yang benar-benar tampil di console) |
