@@ -67,3 +67,41 @@ Halaman harga: https://nevacloud.com/harga/ (harga per paket dirender via JS —
   Sinyal terkuat: Biznet Gio (KB) hanya menyediakan **delete permanen** sebagai cara menghentikan tagihan
   → power-off bukan cara menghentikan tagihan. Nevacloud menyatakannya hitam-putih: **tetap ditagih saat
   Power Off**.
+
+---
+
+# KOREKSI 2026-09-19 — jawaban IDCloudhost SUDAH TURUN: STOP VM = hanya bayar penyimpanan
+
+**Pertanyaan lama di berkas ini ("Tidak bisa dipastikan" pada baris 15 & kesimpulan Q2) TERJAWAB sekarang.**
+
+**Kutipan resmi** — halaman panduan IDCloudhost, diakses 2026-09-19
+(https://idcloudhost.com/panduan/cara-melakukan-management-start-stop-restart-pada-server-private-cloud/):
+> "Setelah itu akan ada pemberitahuan bahwa, anda akan menonaktifkan VM terkait, dengan itu anda **hanya akan dikenakan biaya untuk penyimpanan saja**."
+
+**Tarif penyimpanan saat VM di-stop** (jawaban support IDCloudhost yang diterima pemilik, 2026-09-19):
+- Disk **1–80 GiB**: **Rp0,856/jam** · ≈ **Rp625/bulan**
+- Disk **81+ GiB**: **Rp1,712/jam** · ≈ **Rp1.250/bulan**
+
+⚠️ **Batas kejujuran:** tarif ini **dari jawaban support**, dan **tidak ditemukan tercetak di halaman publik** (halaman harganya berupa konfigurator). Angka bulanan ≈ tarif per jam × 730, jadi pembacaan paling masuk akal: **per GiB**. Konfirmasikan hitam-putih saat order.
+
+**Harga paket (terbaca ulang 2026-09-19**, https://idcloudhost.com/pricing/): Basic Standard **2 Core / 2 GB / 20 GB = Rp87.000/bln · Rp120/jam** · 2 Core / 2 GB / 40 GB = Rp100.000/bln · 2 Core / 4 GB / 60 GB = Rp225.000/bln. (Tidak berubah dari 2026-09-16.)
+
+**Hitungan pola keputusan 82 — 2 bulan jalan + 10 bulan mati:**
+
+| | Jalan (2 bln) | Menganggur (10 bln) | Setahun |
+|---|---|---|---|
+| **IDCloudhost** Basic Standard 20 GB | 2 × Rp87.000 = **Rp174.000** | 10 × Rp12.500 = **Rp125.000** | **≈ Rp299.000** |
+| *Biznet Gio* NEO Lite `SS 2.2` (keputusan 84) | — | tetap ditagih penuh (keputusan 88) | **Rp1.308.000** |
+
+→ **Selisih ≈ Rp1.009.000/tahun (±77%).** Inilah pertama kalinya penghematan "10 bulan menganggur" bisa **dihitung**, bukan diharapkan. *(Kalau tarif Rp625 ternyata flat per disk, bukan per GiB, biaya menganggur jadi Rp6.250 → total ≈ Rp180.250. **Kesimpulannya tidak berubah** pada kedua pembacaan.)*
+
+**Sisa yang BELUM terjawab — jangan dianggap beres:**
+1. Apakah VM yang di-stop boleh menganggur berbulan-bulan **tanpa dihapus otomatis**? (belum ada pernyataan resmi)
+2. Apakah **IP publik dilepas** saat VM di-stop? (berpengaruh ke DNS/alamat balikan Google OAuth)
+3. Tarif penyimpanan poin di atas — perlu dikonfirmasi tertulis.
+
+**S&K yang terbaca** (https://idcloudhost.com/tos/): *"VPS akan dilakukan SUSPENDED apabila sampai jatuh tempo tidak melunasi pembayaran."* → tagihan penyimpanan yang kecil pun, kalau tidak dibayar, berujung suspend.
+
+**Windows Server di IDCloudhost** (panduan resmi mereka): *"NOTE : Sistem operasi Windows Server yang kami sediakan belum termasuk dengan lisensi."* → lisensi = **biaya tambahan**.
+
+**Windows di Biznet Gio** (pridelist, terbaca 2026-09-19): Windows **hanya ada di lini "NEO Lite Pro - Windows"** — `SS.2.1` 1 Core / 2 GB / 40 GB = **Rp378.000/bulan**. Lini NEO Lite yang kita pilih (`SS 2.2` 2 Core / 2 GB / 60 GB = **Rp109.000/bulan** — terkonfirmasi masih berlaku 2026-09-19) **tidak menyediakan Windows**.
