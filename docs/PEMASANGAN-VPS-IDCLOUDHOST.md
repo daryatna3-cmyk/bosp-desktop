@@ -247,7 +247,10 @@ https://namadomainmu/auth/google/callback
 
 #### 0c-3 · Branding — tiga kolom URL yang bikin mandeg
 
-Saat membuka **Audience**, Google menahan kau lebih dulu di **Branding** dan meminta **tiga alamat**. **Sebelum domainmu ada, tidak ada satu pun yang bisa diisi** — dan di sinilah orang mandeg. Ini isian yang benar:
+Saat membuka **Audience**, Google menahan kau lebih dulu di **Branding** dan meminta **tiga alamat**. **Sebelum domainmu ada, tidak ada satu pun yang bisa diisi** — dan di sinilah orang mandeg.
+
+7. Buka **`https://console.developers.google.com/auth/branding`** (atau ikuti saja wizard yang menahanmu tadi).
+8. Isi **App information** apa adanya (nama aplikasi + email dukungan), lalu **App domain** persis seperti tabel di bawah.
 
 | Kolom yang diminta | Isi dengan | Catatan |
 |---|---|---|
@@ -259,6 +262,8 @@ Saat membuka **Audience**, Google menahan kau lebih dulu di **Branding** dan mem
 > ⚠️ **`/privacy` dan `/terms` itu halaman yang BELUM ADA di aplikasimu.** Diperiksa 2026-09-20: `server.js` **tidak punya rute** `/privacy` maupun `/terms` — jadi dua alamat itu **akan 404** kalau dibuka. Halaman itu harus dibuat dulu sebelum alamatnya didaftarkan. *(Pembuatannya pekerjaan kode — lihat 0d.)*
 
 > ⚠️ **Yang belum bisa saya pastikan:** apakah Google memeriksa halaman itu **sudah hidup** saat alamatnya didaftarkan. Karena itu urutan yang **aman dan tidak mungkin gagal** adalah: **buat dulu halaman `/privacy` dan `/terms`-nya, baru daftarkan alamatnya.** Kalau kau ingin mencoba lebih cepat, alamat boleh diisi lebih dulu — tapi bila publikasinya ditolak, inilah tersangka pertamanya.
+
+9. Klik **SAVE**.
 
 #### 0c-4 · Pastikan aplikasinya boleh dipakai semua sekolah — bukan "Testing"
 
