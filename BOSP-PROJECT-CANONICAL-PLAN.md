@@ -181,7 +181,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 6 | Grafik akun sekolah | ✅ **DONE 100%** | Rework grafik + icon metric card + responsive (`86cc6f2`–`b5c72dc`); audit struktural lintas role/viewport PASS; user menyatakan hasil sudah cocok | Tidak ada gate STEP 6 tersisa; perubahan baru harus membuka acceptance baru |
 | 7 | Tema gelap semua tab | ✅ **DONE 100%** | CSS-only (`658a2d7`, `00a979d`); audit light+dark lintas role/tab PASS; user menyatakan hasil sudah cocok; favicon terang/gelap final juga dikonfirmasi cocok | Tidak ada gate STEP 7 tersisa; perubahan baru harus membuka acceptance baru |
 | 8 | Regression/E2E final untuk scope STEP 6–8 | ✅ **DONE 100%** | Audit `docs/audit/AUDIT-GABUNGAN.md`: Review PDF + cetak desktop/mobile + console/network PASS; focused contracts PASS; user menyatakan STEP 8 cocok | Full release/security tetap STEP 9; dua baseline assertion lama dicatat sebagai backlog terpisah, bukan blocker acceptance UI |
-| 9 | Security, backup, deployment | 🟡 **IN PROGRESS** (5 baris selesai · 1 sebagian · 1 ditunda pemilik · 12 belum · 1 belum bisa dipastikan; rincian di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7) | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
+| 9 | Security, backup, deployment | 🟡 **IN PROGRESS** (6 baris selesai · 1 sebagian · 1 ditunda pemilik · 11 belum · 1 belum bisa dipastikan; rincian di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7) | Checklist existing sebagai referensi | RLS, backup/restore, session persistence, staging, production gate |
 
 ---
 
