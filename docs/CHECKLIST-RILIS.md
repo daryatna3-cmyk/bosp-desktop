@@ -322,7 +322,7 @@ jam sekolah.
 |---|---|---|---|---|---|
 | **OVHcloud** | VPS-1 2027 | 2 vCore / 4 GB / 40 GB NVMe | **US$4,54/bln** (komitmen 12 bulan, ex. GST) | Singapura ada; Jakarta tidak | **cadangan harian termasuk** |
 | **Contabo** | Cloud VPS 4 | 4 vCPU / 8 GB / 100 GB SSD | **US$5,28/bln** (24 bulan pertama) · juga tertulis US$6,60 · EUR €4,40–5,50 | Singapura ada; Jakarta tidak | 1 snapshot termasuk; ada biaya lokasi Singapura |
-| **IDCloudHost** (Indonesia) | Cloud VPS eXtreme eXtreme | **2 core / 2 GB / 20 GB** (terbaca 2026-09-19) | **Rp87.000/bln** (Rp120/jam) — ✅ **stop VM = hanya bayar penyimpanan** (2026-09-19) | **Jakarta ada**, Singapura juga | tidak disebutkan |
+| **IDCloudHost** (Indonesia) | Cloud VPS — **dua paket spec identik**: Basic Standard · Intel/AMD eXtreme | **2 core / 2 GB / 20 GB** | **Rp87.000/bln** (Rp120/jam) *Basic Standard* · **Rp149.000/bln** (Rp204/jam) *Intel/AMD eXtreme* — ⚠️ **pemilik 2026-09-20 memilih AMD → tertagih Rp149.000/bln**; ✅ **stop VM = hanya bayar penyimpanan** (2026-09-19) | **Jakarta ada** (South-JKT), Singapura juga | tidak disebutkan |
 | **Biznet Gio** (Indonesia) | Neo Lite Pro MS.4.2 | 2 Core / 4 GB / 60 GB NVMe | **Rp609.000/bln** (diskon tercantum Rp559.000) | **Jakarta** | tidak disebutkan |
 | **Vultr** | Cloud Compute Regular | 2 vCPU / 4 GB / 80 GB SSD | **US$20,00/bln** | Singapura ada; Jakarta tidak | cadangan otomatis **+20%** |
 | **DigitalOcean** | Droplet Basic | 2 vCPU / 4 GiB / 80 GiB | **US$24,00/bln** | tidak bisa dipastikan dari halaman harga | tidak tertulis |

@@ -26,11 +26,20 @@
 >
 > **Sekarang Google OAuth hanya ada di SATU tempat: Langkah 8** — setelah domain menunjuk ke server dan halamannya bisa dibuka. Penjelasan rincinya tetap di **0c**, tapi **0c dikerjakan saat Langkah 8, bukan sekarang.** Jadi kau **tidak akan lagi dilempar ke Google di tengah jalan.**
 
-**Kerjakan A dan B lebih dulu** — keduanya gratis, dan B-lah yang menentukan apakah pemasangan nanti lancar sekali jalan atau tersendat. **Jangan deploy (D) lalu ditinggal berhari-hari**, walau biayanya kecil (≈ Rp120/jam); deploy saat kau memang siap mengerjakan E.
+**Kerjakan A dan B lebih dulu** — keduanya gratis, dan B-lah yang menentukan apakah pemasangan nanti lancar sekali jalan atau tersendat. **Jangan deploy (D) lalu ditinggal berhari-hari**, walau biayanya kecil; deploy saat kau memang siap mengerjakan E. **Tarifnya tergantung paket yang dipilih** — paket **AMD eXtreme** yang diambil pemilik 2026-09-20 = **Rp149.000/bulan ≈ Rp204/jam**. Lihat **catatan angka** di bawah.
 
 Salah satu isi tahap **B** belum selesai dan itu perkara kode, bukan perkara VPS — **`template/current.xlsx` (8,63 MB, buku akun seluruh sekolah) belum ikut tercadang**: masuk `.gitignore` dan tidak disentuh `scripts/backup-restore.js`. Itu **B.7 nomor 7**, dan karena model hemat biaya ini menggantungkan server pada saldo, berkas itu **wajib** punya salinan di luar server sebelum VM boleh ditidurkan lama.
 
-> **Catatan sumber angka.** Harga paket (Rp87.000/bulan, Rp120/jam) dibaca dari halaman harga resmi IDCloudhost 2026-09-19. Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain** ada di **Langkah 0b** — dibaca dari halaman domain resmi 2026-09-19; perhatikan bahwa angka *daftar* umumnya hanya berlaku **tahun pertama**, sedangkan **perpanjangan** biasanya lebih mahal (kolomnya dibedakan di tabel itu).
+> **Catatan sumber angka — DIKOREKSI 2026-09-20.** Halaman harga resmi IDCloudhost (dibaca 2026-09-19) mencantumkan **DUA paket dengan spesifikasi sama persis (2 Core / 2 GB / 20 GB)** tetapi harga berbeda jauh, dan **saya gagal menyampaikan selisih ini** saat menulis langkah pemilihan prosesor — akibatnya pemilik memilih berdasarkan merek prosesor tanpa tahu harganya:
+>
+> | Paket (2 Core / 2 GB / 20 GB) | Harga | Per jam |
+> |---|---|---|
+> | **Basic Standard** | **Rp87.000/bulan** | Rp120/jam |
+> | **Intel eXtreme / AMD eXtreme** | **Rp149.000/bulan** | Rp204/jam |
+>
+> **Yang diambil pemilik 2026-09-20: AMD eXtreme = Rp149.000/bulan** (karena memilih prosesor AMD). Selisihnya **Rp62.000/bulan (+71%)** untuk core/RAM/disk yang **identik**. **Saya tidak punya bukti bahwa aplikasi ini butuh varian eXtreme** — jadi kalau belum ada apa pun yang terpasang, **Basic Standard memanjangkan daya tahan saldo dari ≈1,0 bulan menjadi ≈1,8 bulan**.
+>
+> Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain** ada di **Langkah 0b** — dibaca dari halaman domain resmi 2026-09-19; perhatikan bahwa angka *daftar* umumnya hanya berlaku **tahun pertama**, sedangkan **perpanjangan** biasanya lebih mahal (kolomnya dibedakan di tabel itu).
 
 ---
 
@@ -358,17 +367,35 @@ Yang **harus** ikut: `server.js`, `lib/`, `scripts/`, `public/`, `package.json`,
 
 > ✅ **TERKONFIRMASI 2026-09-20 — promonya nyata dan ukurannya jelas.** Pemilik melakukan **top up pertama Rp55.000** dengan Campaign Code, dan saldo menjadi **Rp155.000** — jadi bonus yang masuk **Rp100.000**. Ini menghapus keraguan yang dulu saya tulis ("periksa betul, bonusnya mungkin tidak muncul"): dengan kode promo yang benar, **Rp55.000 → Rp155.000**.
 
-**Berapa yang diisi pertama kali?** Dengan saldo **Rp155.000** dan tarif **Rp87.000/bulan** (≈ Rp120/jam), daya tahannya **≈ 1,8 bulan pemakaian penuh**. Itu sudah melewati **1 bulan pemakaian** yang diputuskan di keputusan 89 untuk uji beban. **Belum perlu top up lagi** — dan karena VM yang di-**stop** hanya menagih penyimpanan (≈ Rp0,856/jam ≈ Rp20.500/bulan), modal ini bisa bertahan jauh lebih lama daripada 1,8 bulan.
+**Berapa yang diisi pertama kali?** Saldo pemilik **Rp155.000** (top up Rp55.000 + bonus Rp100.000, terkonfirmasi 2026-09-20).
+
+- **Paket yang benar-benar diambil — AMD eXtreme Rp149.000/bulan (≈ Rp204/jam):** daya tahan **≈ 1,04 bulan** pemakaian penuh. Itu **pas-pasan** untuk **1 bulan uji beban** (keputusan 89) dan **tanpa sisa untuk uji ulang** → **top up lagi sebelum uji beban selesai**, jangan menunggu saldo mendekati nol (saldo habis = VM di-*terminate*).
+- **Kalau memilih Basic Standard Rp87.000/bulan (≈ Rp120/jam):** **≈ 1,8 bulan** — lega.
+- **VM di-stop** hanya menagih penyimpanan: **perkiraan Rp6.250–12.500/bulan** untuk disk 20 GB *(dari jawaban support; satuan per-GiB belum dikonfirmasi tertulis)*. **Bukan Rp20.500/bulan** seperti yang sempat saya tulis di baris ini — **angka lama itu salah hitung**: Rp0,856/jam × 720 jam = **Rp616**, bukan Rp20.500.
 
 ### 1c. Deploy VM
 
 7. Klik tombol **Deploy VM**.
 8. Pilih **sistem operasi**: **Ubuntu 24.04 LTS**.
 9. Pilih **region**: **South-JKT**. Ini bukan pilihan — panduan resmi menyatakan *"VPS eXtreme hanya tersedia di South-JKT"*.
-10. Pilih **jenis prosesor**: **Intel atau AMD**. Mana yang lebih baik **belum bisa saya bandingkan dari sumber resmi** — **pilih salah satu dan catat pilihannya**; kalau harganya berbeda, ambil yang lebih murah, karena aplikasi ini tidak bergantung pada merek prosesor.
-11. Pilih paket **2 Core / 2 GB / 20 GB** (keputusan 77 & 101). **Patokanmu adalah angkanya** — nama paket di console bisa berbeda dari nama di halaman harga.
+10. Pilih **jenis prosesor**: **Intel atau AMD** — **tapi ketahui dulu harganya.** Ada **dua paket 2 Core / 2 GB / 20 GB yang identik**: **Basic Standard Rp87.000/bulan** dan **Intel/AMD eXtreme Rp149.000/bulan**. Merek prosesor **tidak berpengaruh** pada aplikasi ini; **yang berpengaruh cuma harganya.** Kalau panel menawarkan **Basic Standard** pada spec yang sama, **ambil itu** (hemat Rp62.000/bulan). **Catat paket + harganya.**
+11. Pilih paket **2 Core / 2 GB / 20 GB** (keputusan 77 & 101). **Patokanmu adalah angkanya** — nama paket di console bisa berbeda dari nama di halaman harga. *(Pemilik 2026-09-20 memilih **AMD**, dan console menagih **Rp149.000/bulan** — itu varian **AMD eXtreme**.)*
 12. Tempel **kunci SSH publik** (isi `bosp_vps.pub` dari Langkah 0). Kalau panel memaksa kata sandi root, isi yang kuat lalu **segera** ganti ke kunci setelah bisa masuk.
-13. Setelah selesai, **catat alamat IP publiknya**. IP ini **tidak lepas dan tidak berubah saat VM di-stop** (jawaban support 2026-09-19) — jadi DNS & alamat balikan Google cukup disetel **sekali**.
+13. **Tunggu proses build selesai** (status berubah dari *Building* menjadi **Running**/*Active* — beberapa menit).
+
+### 1d. Di mana alamat IP publiknya?
+
+**Di Console, bukan di email, bukan di halaman invoice.**
+
+14. Login **`https://console.idcloudhost.com`** → buka menu **Compute** (di sebagian tampilan bernama **Virtual Machine**).
+15. **Daftar VM** langsung menampilkan kolom **Public IPv4** — itu alamat IP-nya. Kalau statusnya masih *Building*, tunggu sampai **Running**.
+16. **Klik nama VM-nya** → halaman **detail** menampilkan **Public IP**, plus *username* dan informasi lain VM itu.
+
+Bentuknya **4 kelompok angka**, mis. `103.150.xx.xx` — **salin utuh**, itu yang dipakai untuk `ssh root@<IP>`.
+
+> ⚠️ **JANGAN klik "unassign" / ikon *disable* pada Public IPv4.** Menurut panduan resmi IDCloudhost, **IP publik yang tidak terpasang ke VM ditagih Rp25.000/bulan**. Kalau IP-nya terlepas, kau kehilangan alamatnya **dan** kena biaya tambahan.
+>
+> ⚠️ **Jangan menekan Delete pada VM** untuk apa pun. **Stop** = mesin mati, data tetap ada, tagihan hanya penyimpanan. **Delete = permanen, data hilang.**
 
 > **Stop vs Delete:** **Stop** = mesin mati, diska tetap ada, tagihan hanya penyimpanan. **Delete** = permanen, data hilang. Untuk menghemat, selalu **Stop** — dan **jaga saldo selalu tersedia** supaya VM tidak di-*terminate*.
 
@@ -711,9 +738,9 @@ Skrip menolak kalau targetnya sama dengan `DATABASE_URL` sumber (baris 107) — 
 
 | Momen | Yang dilakukan | Biaya |
 |---|---|---|
-| 2 bulan pemakaian | VM **Start** | Rp87.000/bulan · atau Rp120/jam |
+| 2 bulan pemakaian | VM **Start** | **Rp149.000/bulan** (AMD eXtreme — yang diambil pemilik) · Basic Standard Rp87.000/bulan |
+| Sewaktu-waktu butuh sehari | **Start**, pakai, **Stop** lagi | **± Rp204/jam → ± Rp4.896/hari** (AMD eXtreme) · Basic Standard ± Rp120/jam → ± Rp2.880/hari |
 | 10 bulan menganggur | VM **Stop** dari panel — **jangan Delete** | hanya penyimpanan, **perkiraan Rp6.250–12.500/bulan** untuk disk 20 GB *(dari jawaban support; satuan per-GiB belum dikonfirmasi tertulis — cek di panel)* |
-| Sewaktu-waktu butuh sehari | **Start**, pakai, **Stop** lagi | ± Rp120/jam → **± Rp2.880/hari** |
 
 **Yang membuat ini aman (jawaban support 2026-09-19):**
 - VM **boleh** menganggur lama dalam keadaan stop — *"bisa saja kak di usahakan saldo anda cukup agar tidak terjadi terminated pada vm anda"*.
@@ -793,6 +820,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
+| 2026-09-20 | **KESALAHAN SAYA: selisih harga dua paket identik tidak pernah saya sampaikan.** Pemicu: pemilik melaporkan pilihannya — *"Prosesor: AMD · 2 Core / 2 GB / 20 GB · **Rp149.000/bulan**"* — padahal dokumen ini menulis **Rp87.000/bulan**. **Ternyata bukan salah pemilik:** halaman harga resmi mencantumkan **dua paket dengan spec identik** — **Basic Standard Rp87.000/bln** dan **Intel/AMD eXtreme Rp149.000/bln (+71%, +Rp62.000/bulan)**. Langkah 1c poin 10 dulu berbunyi *"kalau harganya berbeda, ambil yang lebih murah"* **tanpa mencantumkan angkanya** — jadi pemilik memilih prosesor tanpa bisa membandingkan biaya. **Diperbaiki:** poin 10 kini memuat **kedua harga** dan menyatakan merek prosesor **tidak berpengaruh** pada aplikasi ini; poin 11 mencatat pilihan pemilik; tabel angka diberi **kolom dua paket**; **Langkah 12** diperbarui ke **Rp204/jam → Rp4.896/hari**. **Daya tahan dihitung ulang: Rp155.000 ÷ Rp149.000 ≈ 1,04 bulan** (sebelumnya saya tulis 1,8 bulan dengan basis harga yang salah) → **pas-pasan untuk 1 bulan uji beban, tanpa sisa uji ulang.** **Kesalahan hitung saya ikut dibetulkan:** klaim *"Rp0,856/jam ≈ Rp20.500/bulan"* **salah** (Rp0,856 × 720 = **Rp616**); angka benar ada di rentang dokumen sendiri, **Rp6.250–12.500/bulan** untuk disk 20 GB. **Ditambahkan bagian baru 1d — lokasi alamat IP publik** (menu **Compute/Virtual Machine** → kolom **Public IPv4** → klik nama VM untuk detail), plus peringatan resmi: **IP yang tidak terpasang ke VM ditagih Rp25.000/bulan**, jadi **jangan unassign**; dan **jangan Delete** (permanen) |
 | 2026-09-20 | **CACAT URUTAN DIPERBAIKI — Google OAuth dikeluarkan dari tahap B, dikumpulkan jadi satu di Langkah 8.** Pemicu: pemilik *"lu suruh gua beli domain di idcloudhost... nah kelanjutan nya mana? ini malah loncat ke Google ya stres lah gua disana"*. **Dua cacat nyata di dokumen ini:** (1) Google OAuth muncul **DUA KALI** — di tahap B (0c) dan lagi di Langkah 8 dengan panduan **berbeda**; (2) menaruhnya di tahap B bikin **dinding buntu**, karena Branding meminta halaman utama/privacy/terms yang **belum ada sebelum server hidup**. **Diperbaiki:** tabel urutan A–E — Google dikeluarkan dari baris **B**, ditandai berada di dalam **E (Langkah 8)**, plus baris **C** diberi penegasan **"Rp55.000 itu saldo, BUKAN pembelian domain"** (pemilik sempat mencampur keduanya) · tabel 0a–0f: baris **0c** ditandai **⏭️ BUKAN SEKARANG — dikerjakan di Langkah 8**, baris **0d** diperbarui jadi dua pekerjaan kode · blok **koreksi urutan** ditambahkan · **banner ⏭️ di kepala 0c** · **Langkah 8 poin 4** diarahkan ke 0c, memakai nama menu baru, dan **langkah JavaScript origins dibatalkan** karena tidak dipakai |
 | 2026-09-20 | **0c-3 "Branding" ditambahkan + 0d diperluas jadi dua pekerjaan kode.** Pemicu: pemilik membuka Audience dan **mandeg** karena Google menahan di **Branding** yang meminta `Application home page`, `Application privacy policy link`, dan `Application terms of service link`. Diperiksa: aplikasimu **tidak punya rute `/privacy` maupun `/terms`** — jadi dua alamat yang diminta Google **akan 404**. **Ditambahkan:** tabel **0c-3** berisi isian yang benar untuk keempat kolom (home page · privacy · terms · **Authorized domains** yang harus **tanpa** `https://` dan tanpa jalur) + peringatan bahwa halaman itu belum ada + kejujuran bahwa **apakah Google memeriksa halaman sudah hidup belum bisa dipastikan**, sehingga urutan amannya: buat halaman dulu, baru daftarkan. **0c-4** (publish) dinomori ulang jadi langkah 10–11. **0d** dipecah jadi **0d-1** (halaman `/privacy` + `/terms`, draf harus disetujui pemilik) dan **0d-2** (perluasan cadangan, B.7 nomor 7) |
 | 2026-09-20 | **0c ditulis ulang — nama menu Google sudah usang + prasyarat domain dinyatakan di depan.** Pemicu: pemilik berkata *"didokumen ga jelas bro gua ikutin caranya malah bikin pusing"*. **Dua sebab keseleo:** (1) prasyaratnya tidak pernah dinyatakan — 0c **butuh domain** (`https://<domainmu>/auth/google/callback`), jadi selama domain belum dibeli langkahnya **mustahil diselesaikan**; (2) nama menu yang tertulis **sudah tidak ada lagi** sejak 2024 — "APIs & Services → Credentials" dan "OAuth consent screen" kini **Google Auth platform → Clients / Branding / Audience / Data Access**, jadi pemilik mencari menu yang tidak eksis. **Diperbaiki:** blok ⛔ prasyarat di kepala 0c · tabel nama-lama→nama-baru beserta tautan langsung · nomor proyek **308805121802** (dari `.env`) supaya proyeknya tidak salah pilih · **langkah "Authorized JavaScript origins" DILEWATI** karena diperiksa tidak dipakai (nol kemunculan `accounts.google.com`/`gsi/client`/`client_id` di `public/`; alurnya server-side murni, `server.js:2148`) · status publikasi dipindah ke **Audience** + tombol **Publish app** · **kepastian scope non-sensitif** (`profile`+`email`) → **tanpa peninjauan Google, langsung terbit** (panduan resmi) · catatan **5 menit–beberapa jam** sampai setelan berlaku · aturan alamat sah (https, tanpa IP mentah/wildcard/fragmen) · **peringatan baru: client OAuth yang tidak dipakai 6 bulan dihapus otomatis** — berbahaya untuk model server ditidurkan. Semua klaim bersumber panduan resmi Google, diambil **2026-09-20** |
