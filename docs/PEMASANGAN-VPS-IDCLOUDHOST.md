@@ -356,7 +356,9 @@ Yang **harus** ikut: `server.js`, `lib/`, `scripts/`, `public/`, `package.json`,
 5. **Manfaatkan promo.** Panduan resmi menyebut pengguna baru / billing account baru bisa mendapat **FREE CREDIT** dengan syarat **top up pertama minimal Rp55.000** dan **memasukkan kode promo pada kolom `Campaign Code`**. **Kode aktifnya cari sendiri di halaman promo resmi** — **jangan pakai kode yang tidak jelas asalnya**, dan periksa betul tulisannya (panduan menyarankan refresh halaman atau hubungi support bila bonus tidak muncul).
 6. Klik **Complete Sign Up** → akun siap dipakai deploy.
 
-**Berapa yang diisi pertama kali?** Cukup untuk sekitar **1 bulan pemakaian** — itu yang diputuskan di keputusan 89 (1 bulan, untuk uji beban). Dengan **Rp87.000/bulan** setara **Rp120/jam**, isi **sekitar Rp100.000** supaya tidak bolak-balik top up — dan **Rp55.000 sudah memenuhi syarat promo**.
+> ✅ **TERKONFIRMASI 2026-09-20 — promonya nyata dan ukurannya jelas.** Pemilik melakukan **top up pertama Rp55.000** dengan Campaign Code, dan saldo menjadi **Rp155.000** — jadi bonus yang masuk **Rp100.000**. Ini menghapus keraguan yang dulu saya tulis ("periksa betul, bonusnya mungkin tidak muncul"): dengan kode promo yang benar, **Rp55.000 → Rp155.000**.
+
+**Berapa yang diisi pertama kali?** Dengan saldo **Rp155.000** dan tarif **Rp87.000/bulan** (≈ Rp120/jam), daya tahannya **≈ 1,8 bulan pemakaian penuh**. Itu sudah melewati **1 bulan pemakaian** yang diputuskan di keputusan 89 untuk uji beban. **Belum perlu top up lagi** — dan karena VM yang di-**stop** hanya menagih penyimpanan (≈ Rp0,856/jam ≈ Rp20.500/bulan), modal ini bisa bertahan jauh lebih lama daripada 1,8 bulan.
 
 ### 1c. Deploy VM
 
