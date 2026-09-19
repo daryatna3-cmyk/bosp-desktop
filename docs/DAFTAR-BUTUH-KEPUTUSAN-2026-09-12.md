@@ -223,7 +223,7 @@ TAHAP 1–6 (UI/responsif) · NEXT-01…06 (implementasinya sudah ada di `da5cb0
 
 Butir-butir ini muncul di riwayat percakapan **2026-09-17** tetapi **tidak pernah masuk dokumen mana pun**. Semuanya sudah diperiksa satu per satu terhadap kode dan berkas bukti. **Tidak ada satu pun yang butuh keputusanmu** — statusnya sudah ditetapkan di kolom kanan.
 
-| # | Butir | Status per 2026-09-18 |
+| # | Butir | Status per 2026-09-19 |
 |---|---|---|
 | 1 | **Uji beban 1 kecamatan** | ⏳ **Pekerjaan, belum dikerjakan.** Dasarnya keputusan **52** + **75** ("sudah teruji" hanya sah untuk **1 kecamatan**) dan keputusan **89**. Belum tertulis di `CHECKLIST-RILIS` Bagian 6 |
 | 2 | **Rencana pemasangan VPS Biznet Gio** | ⏳ **Pekerjaan, dokumennya belum ada.** Penyedia sudah diputuskan (keputusan **84** & **88**); yang belum: langkah pemasangan, pengelola proses, HTTPS, domain |
@@ -231,6 +231,35 @@ Butir-butir ini muncul di riwayat percakapan **2026-09-17** tetapi **tidak perna
 | 4 | **Fitur hapus/arsip per semester** | 💡 **Usulan, bukan antrean** — belum ada tempatnya di dokumen mana pun |
 | 5 | **4 cacat laporan ukuran teks/ikon** | 📄 **Buktinya sudah ada, belum masuk kanal resmi:** `docs/tests/evidence/audit-ulang-2026-09-16/font-ikon-ROLLING-FINDINGS.md`. Tidak ada perubahan aplikasi untuk ini |
 | 6 | **12 penanda basi di 8 berkas lain** | ✅ **Disisir 2026-09-18** — penanda "menunggu keputusan/menunggu izin" yang sudah tidak berlaku dibetulkan di `README.md`, `docs/README.md`, `docs/CHECKLIST-RILIS.md`, Buku Keputusan ini, `BOSP-PROJECT-CANONICAL-PLAN.md`, `docs/audit/AUDIT-GABUNGAN.md`, `docs/SCOPE-GABUNGAN-BOSP.md`, `docs/SUPABASE-FREE-DAN-KEEPALIVE.md` |
+
+## B.7 · STEP 9 — status per baris, disisir 2026-09-19
+
+Disisir dengan bukti (kode, berkas, `.env`, daftar tugas terjadwal, riwayat commit) — **bukan** dari centang `- [ ]` di `CHECKLIST-RILIS`, karena centang itu daftar pekerjaan, bukan status.
+
+| # | Butir STEP 9 | Status | Bukti |
+|---|---|---|---|
+| 1 | Migrasi kuota PRO | ✅ **SELESAI** | keputusan **94/95** · commit `3b59467` |
+| 2 | Skrip cadangan & pulih | ✅ **ADA** | `scripts/backup-restore.js` + kontrak `scripts/test-backup-restore-contract.js` |
+| 3 | Cadangan pertama + `verify` PASS | ✅ **SELESAI** | keputusan **98** |
+| 4 | Latihan pulih sungguhan | ✅ **SELESAI** — 12/12 tabel cocok | keputusan **99** |
+| 5 | Penjadwal cadangan berkala | ❌ **BELUM** | Tidak ada tugas terjadwal untuk cadangan. Diperiksa 2026-09-19: daftar `schtasks` hanya memuat `\BospSrvFix` + tugas bawaan Windows |
+| 6 | Frekuensi & masa simpan cadangan | ⏸️ **DITUNDA oleh pemilik** | keputusan **49** — *"belum pasti semua kecamatan memakai aplikasi"* |
+| 7 | Salinan cadangan di luar server | ❌ **BELUM** | `CHECKLIST-RILIS` 9.7: biaya penyimpanan cadangan tambahan belum dicari |
+| 8 | 10 variabel lingkungan produksi | 🟡 **SEBAGIAN — 6 ada, 4 belum** | `.env` sekarang **ada**: `BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `GOOGLE_CLIENT_ID`, `DATABASE_URL`. **Belum**: `COOKIE_SECURE`, `BOSP_TEST_MODE`, `BOSP_ENFORCE_LIFETIME_QUOTA`, `PORT`. Catatan: `.env.example` **sudah** dilengkapi 4 variabel itu (commit `77e38a7`) — yang belum adalah `.env` aslinya |
+| 9 | Pemantauan (pemanggil `/healthz` · notifikasi · letak log) | ❌ **BELUM** | Tidak ada skrip pemantau dan tidak ada tugas terjadwal; log masih menempel di jendela terminal |
+| 10 | `/healthz` tidak membocorkan keterangan sensitif | ✅ **TERPENUHI di kode** | `server.js:3609` hanya mengirim `{ ok, service, dbConfigured, uptime_s }` — tanpa versi, path, atau data pemakai |
+| 11 | `.env` tidak ikut terbagi | ✅ **TERBUKTI AMAN** | `git log -- .env` → **kosong**; tidak pernah masuk commit |
+| 12 | `template/backups/` (sandi sekolah teks biasa) | ❌ **MASIH ADA** | `current-before-password-migration-1787232547132.xlsx` · 8.747.330 byte. Posisinya **setelah STEP 9** (keputusan 94), dan Bagian E menandainya "bisa jalan tanpa keputusan baru" |
+| 13 | Berkas kredensial sementara | ❌ **MASIH ADA** | `_private/admin-temporary-credentials.txt`, `_private/audit-login.txt` |
+| 14 | RLS & akses silang | ❓ **TIDAK BISA DIPASTIKAN dari repo** | Nol jejak `row level security` / `create policy` di repo. Kalau diatur di dashboard Supabase, tidak terlihat dari sini — perlu diperiksa langsung |
+| 15 | Sesi lintas restart | ❌ **BELUM** — dan perilakunya sudah terukur | Sesi disimpan di memori (`const sessions = new Map()`). Setiap restart server melempar semua pemakai; teramati 2026-09-19 saat server dijalankan ulang |
+| 16 | Staging | ❌ **BELUM** | Tidak ada konfigurasi maupun dokumen staging |
+| 17 | Rilis bertahap / soft launch / production | ❌ **BELUM** | `.env` masih `BASE_URL=http://localhost:3000` — aplikasi memang belum di produksi |
+| 18 | Uji beban 1 kecamatan | ⏳ **BELUM** | baris 1 tabel di atas (keputusan **52/75/89**) |
+| 19 | Rencana pemasangan VPS Biznet Gio | ⏳ **BELUM** — dokumennya belum ada | baris 2 tabel di atas (keputusan **84/88**); yang belum: langkah pemasangan, pengelola proses, HTTPS, domain |
+| 20 | Kerangka Midtrans (kodenya) | ⏳ **BELUM** | Diperiksa 2026-09-19: **tidak ada** dependensi pembayaran di `package.json`; yang sudah ada hanya contoh kunci sandbox di `.env.example` (keputusan **95c/96e**) |
+
+**Ringkasan:** dari 20 baris — **5 selesai** (1, 2, 3, 4, 10), **1 sebagian** (8), **1 ditunda pemilik** (6), **1 tidak bisa dipastikan dari sini** (14), dan **12 belum** (5, 7, 9, 12, 13, 15, 16, 17, 18, 19, 20 + sisa baris 8). **Tidak ada satu pun dari 20 baris ini yang menunggu keputusan pemilik** — semuanya pekerjaan atau pemeriksaan, kecuali baris 6 yang sudah diputuskan untuk ditunda.
 | 7 | `AUDIT-GABUNGAN.md` baris **786-789** — tes `test-bank-recap-propagation` merah | ✅ **Selesai.** Berkas tesnya sudah tidak ada di `scripts/`, dan **61 berkas `scripts/test-*.js` lulus** (keputusan 95b) |
 | 8 | `AUDIT-GABUNGAN.md` baris **772-775** — LAM BA REKON "belum ada keputusan" | ✅ **Keputusannya sudah ada: keputusan 54** — bukan beda engine, sebabnya kesalahan input. Auditnya sudah diberi koreksi tertanggal |
 | 9 | **Label `module: "BKU"` di `audit-lib.js`** | ✅ **Terjawab: itu nilai cadangan.** `audit-lib.js:123` memakai `module: ctx.module \|\| 'BKU'` — bila pemanggil tidak mengisi `ctx.module`, semua rekaman dilabeli `BKU`. Perbaikannya di **skrip ukur**, bukan di aplikasi |

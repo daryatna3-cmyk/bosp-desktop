@@ -1,6 +1,8 @@
 # DAFTAR PERIKSA RILIS — BOSP
 
 Tanggal: 2026-09-12
+
+> ⚠️ **Centang `- [ ]` di berkas ini = daftar PEKERJAAN, bukan status.** Kotak yang belum dicentang **bukan** bukti pekerjaannya belum jadi. **Status resmi per baris STEP 9 ada di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` bagian B.7** (sisiran berbukti 2026-09-19), dan roadmap-nya di `../BOSP-PROJECT-CANONICAL-PLAN.md`. Jangan memutuskan apa pun (termasuk menyebut sesuatu "belum dikerjakan") hanya dari centang di sini.
 Cara pakai: ubah `- [ ]` jadi `- [x]` begitu selesai. Berkas ini **berdiri sendiri** — tidak perlu
 membuka dokumen lain.
 
