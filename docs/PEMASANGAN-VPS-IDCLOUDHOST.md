@@ -245,10 +245,25 @@ https://namadomainmu/auth/google/callback
 
 > ✅ **"Authorized JavaScript origins" TIDAK perlu diisi — lewati saja.** Diperiksa `2026-09-20`: aplikasimu **tidak memakai JavaScript Google di sisi browser** (tidak ada `accounts.google.com`, `gsi/client`, maupun `client_id` di folder `public/`). Alurnya murni *server-side redirect* (passport-google-oauth20, `server.js:2148`). Mengisi kolom itu tidak merusak apa pun, tapi **tidak diperlukan** — dan kolom yang tidak perlu itu salah satu sebab langkah ini terasa bertele-tele.
 
-#### 0c-3 · Pastikan aplikasinya boleh dipakai semua sekolah — bukan "Testing"
+#### 0c-3 · Branding — tiga kolom URL yang bikin mandeg
 
-7. Buka **`https://console.developers.google.com/auth/audience`**
-8. Periksa **Publishing status**:
+Saat membuka **Audience**, Google menahan kau lebih dulu di **Branding** dan meminta **tiga alamat**. **Sebelum domainmu ada, tidak ada satu pun yang bisa diisi** — dan di sinilah orang mandeg. Ini isian yang benar:
+
+| Kolom yang diminta | Isi dengan | Catatan |
+|---|---|---|
+| **Application home page** | `https://namadomainmu` | Halaman depan = halaman login aplikasimu. Cukup domainnya saja — **tanpa** `/login` di belakang |
+| **Application privacy policy link** | `https://namadomainmu/privacy` | **Wajib berisi.** Menurut dokumentasi resmi Google, kebijakan privasi harus **terlihat pengguna** dan **berada di domain yang sama** dengan halaman utama |
+| **Application terms of service link** | `https://namadomainmu/terms` | Sama seperti di atas |
+| **Authorized domains** *(kalau muncul)* | `namadomainmu` | **Tanpa** `https://`, **tanpa** garis miring, **tanpa** jalur — hanya namanya, mis. `bosp-ku.my.id` |
+
+> ⚠️ **`/privacy` dan `/terms` itu halaman yang BELUM ADA di aplikasimu.** Diperiksa 2026-09-20: `server.js` **tidak punya rute** `/privacy` maupun `/terms` — jadi dua alamat itu **akan 404** kalau dibuka. Halaman itu harus dibuat dulu sebelum alamatnya didaftarkan. *(Pembuatannya pekerjaan kode — lihat 0d.)*
+
+> ⚠️ **Yang belum bisa saya pastikan:** apakah Google memeriksa halaman itu **sudah hidup** saat alamatnya didaftarkan. Karena itu urutan yang **aman dan tidak mungkin gagal** adalah: **buat dulu halaman `/privacy` dan `/terms`-nya, baru daftarkan alamatnya.** Kalau kau ingin mencoba lebih cepat, alamat boleh diisi lebih dulu — tapi bila publikasinya ditolak, inilah tersangka pertamanya.
+
+#### 0c-4 · Pastikan aplikasinya boleh dipakai semua sekolah — bukan "Testing"
+
+10. Buka **`https://console.developers.google.com/auth/audience`**
+11. Periksa **Publishing status**:
    - **Testing** → hanya akun yang kau daftarkan di **Test users** yang bisa login. Jumlah test user terbatas, jadi **tidak cukup untuk 34 sekolah**. Tekan **PUBLISH APP**.
    - **In production** → beres, lanjut.
 
@@ -263,9 +278,18 @@ https://namadomainmu/auth/google/callback
 
 > ⚠️ **Risiko khusus untuk model hemat biaya ini — jangan diabaikan.** Dokumentasi resmi Google menyatakan **client OAuth yang tidak dipakai selama 6 bulan akan dihapus otomatis** (email peringatan dikirim **30 hari sebelumnya**). Kalau server ditidurkan lama dan **tidak ada login sama sekali dalam 6 bulan**, client-nya bisa hilang — dan seluruh login sekolah berhenti. Jadi: **jangan abaikan email peringatan dari Google**, atau jadwalkan login percobaan secara berkala. *(Ini persis jenis hal yang baru ketahuan saat sekolah pertama gagal login.)*
 
-### 0d. Perluasan cadangan `current.xlsx` — ini pekerjaan SAYA
+### 0d. Dua pekerjaan kode — keduanya pekerjaan SAYA
 
-Kau **tidak perlu menyentuh apa pun**. Disebut di sini supaya kau tahu ada satu pekerjaan kode yang belum selesai di tahap ini:
+Kau **tidak perlu menyentuh apa pun** di sini. Ada **dua** pekerjaan kode yang belum selesai, dan keduanya menahan langkah berikutnya:
+
+**0d-1 · Halaman `/privacy` dan `/terms`** *(ini yang diminta di 0c-3)*
+
+- Aplikasimu **belum punya** kedua rute itu (diperiksa 2026-09-20: tidak ada rute `/privacy` maupun `/terms` di `server.js`), padahal Google meminta alamatnya saat mengisi **Branding**.
+- Rencana: tambahkan **dua halaman sederhana yang benar-benar bisa dibuka**, isinya menjelaskan **data apa yang disimpan** aplikasi ini *(login Google: nama + email; data keuangan sekolah)* dan **bagaimana data itu dikelola**.
+- Isinya adalah **pernyataan resmi**, jadi **draf saya harus kau setujui lebih dulu** sebelum dipakai — jangan langsung kupasang.
+- **Status: BELUM dikerjakan.**
+
+**0d-2 · Perluasan cadangan `template/current.xlsx`** *(B.7 nomor 7)*
 
 - **Masalahnya:** `template/current.xlsx` (8,63 MB) adalah **buku akun seluruh sekolah** (username, hash sandi, peran). Berkas itu **tidak ada di git** (masuk `.gitignore`) dan **tidak disentuh** `scripts/backup-restore.js` — jadi **saat ini tidak punya cadangan sama sekali**.
 - **Kenapa mendesak:** model hemat biaya ini menggantungkan server pada **saldo**. Kalau VM di-*terminate* karena saldo habis, buku akun itu **hilang** dan semua akun sekolah harus dibuat ulang.
@@ -749,6 +773,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
+| 2026-09-20 | **0c-3 "Branding" ditambahkan + 0d diperluas jadi dua pekerjaan kode.** Pemicu: pemilik membuka Audience dan **mandeg** karena Google menahan di **Branding** yang meminta `Application home page`, `Application privacy policy link`, dan `Application terms of service link`. Diperiksa: aplikasimu **tidak punya rute `/privacy` maupun `/terms`** — jadi dua alamat yang diminta Google **akan 404**. **Ditambahkan:** tabel **0c-3** berisi isian yang benar untuk keempat kolom (home page · privacy · terms · **Authorized domains** yang harus **tanpa** `https://` dan tanpa jalur) + peringatan bahwa halaman itu belum ada + kejujuran bahwa **apakah Google memeriksa halaman sudah hidup belum bisa dipastikan**, sehingga urutan amannya: buat halaman dulu, baru daftarkan. **0c-4** (publish) dinomori ulang jadi langkah 10–11. **0d** dipecah jadi **0d-1** (halaman `/privacy` + `/terms`, draf harus disetujui pemilik) dan **0d-2** (perluasan cadangan, B.7 nomor 7) |
 | 2026-09-20 | **0c ditulis ulang — nama menu Google sudah usang + prasyarat domain dinyatakan di depan.** Pemicu: pemilik berkata *"didokumen ga jelas bro gua ikutin caranya malah bikin pusing"*. **Dua sebab keseleo:** (1) prasyaratnya tidak pernah dinyatakan — 0c **butuh domain** (`https://<domainmu>/auth/google/callback`), jadi selama domain belum dibeli langkahnya **mustahil diselesaikan**; (2) nama menu yang tertulis **sudah tidak ada lagi** sejak 2024 — "APIs & Services → Credentials" dan "OAuth consent screen" kini **Google Auth platform → Clients / Branding / Audience / Data Access**, jadi pemilik mencari menu yang tidak eksis. **Diperbaiki:** blok ⛔ prasyarat di kepala 0c · tabel nama-lama→nama-baru beserta tautan langsung · nomor proyek **308805121802** (dari `.env`) supaya proyeknya tidak salah pilih · **langkah "Authorized JavaScript origins" DILEWATI** karena diperiksa tidak dipakai (nol kemunculan `accounts.google.com`/`gsi/client`/`client_id` di `public/`; alurnya server-side murni, `server.js:2148`) · status publikasi dipindah ke **Audience** + tombol **Publish app** · **kepastian scope non-sensitif** (`profile`+`email`) → **tanpa peninjauan Google, langsung terbit** (panduan resmi) · catatan **5 menit–beberapa jam** sampai setelan berlaku · aturan alamat sah (https, tanpa IP mentah/wildcard/fragmen) · **peringatan baru: client OAuth yang tidak dipakai 6 bulan dihapus otomatis** — berbahaya untuk model server ditidurkan. Semua klaim bersumber panduan resmi Google, diambil **2026-09-20** |
 | 2026-09-20 | **KOREKSI KESALAHAN SAYA — klaim “salinan pemilik terpotong” dicabut.** Pemilik menolak klaim itu dan meminta bukti. Buktinya membenarkan pemilik: saya ekstrak langsung dari **catatan percakapan yang tersimpan** (berkas tool-result `sessions_history`), dan pesan pemilik (role `user`) memuat base64 **68 karakter → biner 51 byte → kunci 32 byte → sisa 0** → **SAH**, identik dengan berkas `C:\Users\USER\.ssh\bosp_vps.pub`. **Akar kesalahan:** saya **mengetik ulang** string itu ke dalam skrip pemeriksa dan kehilangan satu karakter saat mengetik (`5`), lalu memverifikasi hasil ketikan saya sendiri — bukan pesan aslinya. Pemeriksaannya tidak independen. **Diperbaiki:** klaim keliru dicabut dari 0a-5 dan status 0a; ditambahkan aturan **“jangan mengetik ulang artefak untuk memeriksanya — ekstrak langsung dari sumbernya”**. Anjuran `Set-Clipboard` tetap dipertahankan (berguna), tapi alasan “terbukti dari salinan pemilik” **dihapus** karena terbukti tidak benar |
 | 2026-09-19 | **Langkah 0 diperluas jadi 0a–0f (panduan pemula) + harga domain akhirnya dicantumkan.** Pemicu: pemilik bertanya *"B Siapkan di laptop: kunci SSH, domain, Google OAuth, + pekerjaan kode gimana bro gua kaga ngerti"* — tahap B tidak cukup jelas untuk dijalankan sendiri. Yang berubah: (a) tabel 0a–0f dengan kolom **"Siapa"**, supaya jelas mana pekerjaan pemilik dan mana pekerjaan agen — **0d (pekerjaan kode) pekerjaan agen, bukan pemilik**; (b) **0a** dijelaskan sebagai "kunci rumah" (privat vs publik, jangan diunggah); (c) **0b** ditambah **harga domain** (halaman domain, 2026-09-19; kolom *daftar* dipisah dari *perpanjangan*) + **syarat dokumen** (panduan resmi 30 Juli 2026): `.id`/`.biz.id`/`.web.id` tanpa dokumen, `.sch.id` perlu surat kepala sekolah + KTP, dan **`.my.id` tidak disebut** sehingga wajib dikonfirmasi ke support; ditegaskan **DNS diarahkan nanti** karena butuh IP dari tahap D; (d) **0c** ditulis sebagai penambahan alamat balikan ke client yang **sudah ada**, plus peringatan status consent screen **Testing vs In production**; (e) catatan sumber angka diperbaiki — sebelumnya menulis "harga domain tidak dicantumkan", padahal sekarang dicantumkan |
