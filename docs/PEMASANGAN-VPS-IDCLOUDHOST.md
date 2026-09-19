@@ -547,7 +547,7 @@ Lini yang sama menyediakan **2 Core / 4 GB / 60 GB = Rp225.000/bulan** (dibaca d
 
 1. **Belum pernah dijalankan.** Ditulis tanpa akses ke VPS mana pun. Semua langkah harus diverifikasi saat eksekusi.
 2. **Tarif penyimpanan saat stop belum tertulis jelas.** Angka Rp0,856/jam ≈ Rp625/bulan berasal dari jawaban support; halaman publik mereka tidak mencetaknya. Perkiraan 20 GB: **Rp6.250–12.500/bulan** (tergantung dibaca per GiB atau flat) — **konfirmasikan di panel**.
-3. **Harga domain tidak dicantumkan** karena belum diverifikasi — cek sendiri di panel.
+3. **Harga domain sekarang ADA di Langkah 0b** (halaman domain resmi, dibaca 2026-09-19) — tapi hati-hati: harga domain umumnya **harga promosi tahun pertama**, dan di tabel itu kolom **perpanjangan** sudah dipisah. **Tetap cek di panel sebelum membayar.**
 4. **Ukuran OS (≈3–4 GB) adalah estimasi**, bukan hasil ukur mesin ini.
 5. **Retensi cadangan masih ditunda** (keputusan 49) — baris penghapusan otomatis sengaja non-aktif.
 6. **Yang belum ditutup dan bisa menghapus akun:** buku akun `template/current.xlsx` (8,63 MB) **belum ikut tercadang** — masuk `.gitignore` dan tidak disentuh `scripts/backup-restore.js`. Selama saldo VM diandalkan, berkas ini **harus** punya salinan di luar server (B.7 nomor 7).
