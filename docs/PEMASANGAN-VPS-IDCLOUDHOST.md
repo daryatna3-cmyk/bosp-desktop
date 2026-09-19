@@ -69,45 +69,88 @@ Enam butir, dan **siapa mengerjakan apa** sengaja ditulis supaya jelas — baca 
 3. Jendela dengan tulisan berakhiran `>` terbuka. **Ini tempat mengetik semua perintah.**
    *(Hak administrator tidak diperlukan untuk langkah ini.)*
 
-#### 0a-2 · Perintah ke-1: buat kuncinya
+#### 0a-2 · Perintah ke-1: buat foldernya dulu
 
-4. Ketik atau tempel **satu baris** ini, lalu tekan **Enter**:
+4. Ketik **satu baris** ini, lalu tekan **Enter**:
+
+```powershell
+New-Item -ItemType Directory -Path $env:USERPROFILE\.ssh -Force
+```
+
+Muncul keterangan bahwa folder sudah dibuat. Kalau foldernya sudah ada, perintah ini **tidak menghapus apa pun** — aman diulang.
+
+> ⚠️ **Kenapa langkah ini harus ada.** `ssh-keygen` **tidak bisa** membuat folder induknya sendiri. Kalau `C:\Users\USER\.ssh` belum ada, perintah di 0a-3 gagal dengan `Saving key "..." failed: No such file or directory`, **kunci tidak terbentuk**, dan perintah berikutnya lalu melapor `Cannot find path '...\bosp_vps.pub' because it does not exist`. **Diuji langsung di laptop pemilik, 2026-09-19** — inilah yang terjadi di percobaan pertama. Langkah ini yang memperbaikinya.
+
+#### 0a-3 · Perintah ke-2: buat kuncinya
+
+5. Ketik atau tempel **satu baris** ini, lalu tekan **Enter**:
 
 ```powershell
 ssh-keygen -t ed25519 -C "bosp-vps" -f $env:USERPROFILE\.ssh\bosp_vps
 ```
 
-5. Muncul **pertanyaan passphrase** — itu kata sandi untuk kunci itu sendiri. Pertanyaannya muncul **dua kali** (mengisi, lalu mengulang):
+6. Muncul **pertanyaan passphrase** — itu kata sandi untuk kunci itu sendiri. Pertanyaannya muncul **dua kali** (mengisi, lalu mengulang):
    - **Mau kosong:** langsung tekan **Enter** saja — dua kali.
    - **Mau diisi:** ketik, Enter, ketik ulang, Enter. **Itu pilihanmu** — mengisi lebih aman, tapi harus diketik setiap kali masuk server.
    - ⚠️ **Saat mengetik passphrase, layar tidak menampilkan apa pun** — tidak ada titik atau bintang, kursor seperti diam. **Itu normal**, bukan macet. Lanjut saja.
-6. Setelah selesai muncul keterangan bahwa kunci sudah disimpan, lengkap dengan **sidik jari kunci** dan gambar acaknya. **Tanda sudah beres: prompt `PS C:\Users\USER>` muncul lagi.**
+7. Kalau berhasil, muncul keterangan seperti ini — **inilah tanda berhasilnya** (contoh keluaran nyata dari uji langsung di laptopmu, 2026-09-19):
 
-> ⚠️ **Kalau ditanya `Overwrite (y/n)?`** — berarti berkas dengan nama itu sudah ada. Jawab **`n`**, lalu ulangi langkah 4 dengan nama lain (mis. ganti `bosp_vps` jadi `bosp_vps2`). **Jangan jawab `y` kalau tidak yakin** — kunci lama tertimpa dan kau kehilangan akses yang bergantung padanya.
+```
+Generating public/private ed25519 key pair.
+Your identification has been saved in C:\Users\USER\.ssh\bosp_vps
+Your public key has been saved in C:\Users\USER\.ssh\bosp_vps.pub
+The key fingerprint is:
+SHA256:Q5G/33/w/M3NQ48oL3ydylbFlVYpT2R2f5czRK2TCiI bosp-vps
+The key's randomart image is:
++--[ED25519 256]--+
+|        ..    o*B|
+|        ..   .+=*|
+       … (gambar acak disingkat) …
++----[SHA256]-----+
+```
 
-#### 0a-3 · Perintah ke-2: lihat kunci publiknya
+   Sidik jari (`SHA256:...`) dan gambar acak itu **berbeda di setiap kunci** — punyamu akan lain. **Tanda sudah beres: prompt `PS C:\Users\USER>` muncul lagi.**
 
-7. **Pastikan prompt `PS C:\Users\USER>` sudah muncul** (tanda perintah sebelumnya selesai). Baru ketik: `Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub` lalu **Enter**.
-8. Muncul **satu baris panjang** yang diawali `ssh-ed25519` dan diakhiri `bosp-vps`. **Itulah kunci publiknya.**
+> ⚠️ **Kalau ditanya `Overwrite (y/n)?`** — berarti berkas dengan nama itu sudah ada. Jawab **`n`**, lalu ulangi **langkah 5** dengan nama lain (mis. ganti `bosp_vps` jadi `bosp_vps2`). **Jangan jawab `y` kalau tidak yakin** — kunci lama tertimpa dan kau kehilangan akses yang bergantung padanya.
 
-#### 0a-4 · Salin dan simpan kunci publik
+#### 0a-4 · Perintah ke-3: lihat kunci publiknya
 
-9. Sorot seluruh baris itu dengan mouse (dari huruf `s` paling depan sampai karakter paling belakang), lalu **klik kanan** untuk menyalin. *(Di Windows Terminal versi baru, `Ctrl+C` juga berfungsi — tapi pastikan tidak ada teks lain yang ikut tersorot.)*
-10. Simpan ke catatan yang aman: Notepad, atau kirim ke dirimu sendiri di WhatsApp/email. **Kunci publik bukan rahasia** — tidak masalah disimpan di mana saja, dan **tidak apa-apa kalau saya lihat**.
-11. Isi inilah yang nanti ditempel ke panel IDCloudhost saat **deploy VM** — **Langkah 1c poin 12**.
+8. **Pastikan prompt `PS C:\Users\USER>` sudah muncul** (tanda perintah sebelumnya selesai). Baru ketik: `Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub` lalu **Enter**.
+9. Muncul **satu baris panjang** sepanjang ±91 karakter, bentuknya seperti ini — ini **contoh dari uji**, punyamu berbeda:
 
-#### 0a-5 · Perintah ke-3: periksa hasilnya
+```
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKB0baJ6V8f75CWV6lGswntJD3p0frYaaTMIrZrrvnvB bosp-vps
+```
 
-12. Ketik: `Get-ChildItem $env:USERPROFILE\.ssh` lalu **Enter** — pastikan **dua berkas** benar-benar terbentuk.
+   Disalin **seluruhnya** — dari `ssh-ed25519` di depan sampai `bosp-vps` di belakang.
 
-Harus muncul dua baris: **`bosp_vps`** dan **`bosp_vps.pub`**.
+#### 0a-5 · Salin dan simpan kunci publik
 
-| Berkas | Boleh dibagikan? |
-|---|---|
-| `bosp_vps` (privat) | ❌ **Jangan pernah** — tidak ke siapa pun, tidak ke saya, tidak ke panel mana pun |
-| `bosp_vps.pub` (publik) | ✅ Ya — ini yang ditempel di panel IDCloudhost |
+10. Sorot seluruh baris itu dengan mouse (dari huruf `s` paling depan sampai karakter paling belakang), lalu **klik kanan** untuk menyalin. *(Di Windows Terminal versi baru, `Ctrl+C` juga berfungsi — tapi pastikan tidak ada teks lain yang ikut tersorot.)*
+11. Simpan ke catatan yang aman: Notepad, atau kirim ke dirimu sendiri di WhatsApp/email. **Kunci publik bukan rahasia** — tidak masalah disimpan di mana saja, dan **tidak apa-apa kalau saya lihat**.
+12. Isi inilah yang nanti ditempel ke panel IDCloudhost saat **deploy VM** — **Langkah 1c poin 12**.
+
+#### 0a-6 · Perintah ke-4: periksa hasilnya
+
+13. Ketik: `Get-ChildItem $env:USERPROFILE\.ssh` lalu **Enter** — pastikan **dua berkas** benar-benar terbentuk.
+
+Harus muncul dua baris: **`bosp_vps`** (±444 byte) dan **`bosp_vps.pub`** (±91 byte).
+
+| Berkas | Ukuran saat diuji | Boleh dibagikan? |
+|---|---|---|
+| `bosp_vps` (privat) | 444 byte | ❌ **Jangan pernah** — tidak ke siapa pun, tidak ke saya, tidak ke panel mana pun |
+| `bosp_vps.pub` (publik) | 91 byte | ✅ Ya — ini yang ditempel di panel IDCloudhost |
 
 **Yang kau perlukan dari seluruh langkah ini cuma satu hal: isi `bosp_vps.pub`.** Dua berkasnya sendiri bisa kau tinggalkan di tempatnya.
+
+#### Kalau masih gagal — baca pesannya
+
+| Pesan yang muncul | Artinya | Yang dilakukan |
+|---|---|---|
+| `Cannot find path '...\bosp_vps.pub' because it does not exist` | kunci belum terbentuk | jalankan **0a-2** dulu, lalu **0a-3** |
+| `Saving key "..." failed: No such file or directory` | folder induknya tidak ada | jalankan **0a-2** dulu, lalu ulangi **0a-3** |
+| `Overwrite (y/n)?` | nama berkas sudah dipakai | jawab **`n`**, ganti nama di **0a-3** |
+| `Permission denied` | tidak punya hak tulis ke folder itu | pastikan yang login adalah pemilik akun Windows ini |
 
 ### 0b. Domain — beli sekarang, arahkan NANTI
 
