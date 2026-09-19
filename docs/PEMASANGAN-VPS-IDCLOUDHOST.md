@@ -126,8 +126,16 @@ ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKB0baJ6V8f75CWV6lGswntJD3p0frYaaTMIrZrrvnvB
 
 #### 0a-5 · Salin dan simpan kunci publik
 
-10. Sorot seluruh baris itu dengan mouse (dari huruf `s` paling depan sampai karakter paling belakang), lalu **klik kanan** untuk menyalin. *(Di Windows Terminal versi baru, `Ctrl+C` juga berfungsi — tapi pastikan tidak ada teks lain yang ikut tersorot.)*
-11. Simpan ke catatan yang aman: Notepad, atau kirim ke dirimu sendiri di WhatsApp/email. **Kunci publik bukan rahasia** — tidak masalah disimpan di mana saja, dan **tidak apa-apa kalau saya lihat**.
+10. **Cara yang aman — salin lewat clipboard, jangan disorot pakai mouse.** Ketik **satu baris** ini, lalu **Enter**:
+
+```powershell
+Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub | Set-Clipboard
+```
+
+   Kunci publiknya **langsung masuk clipboard**, lengkap, tanpa kau perlu menyorot apa pun. Baris ini tidak menampilkan apa-apa di layar — itu normal.
+
+   > ⚠️ **Kenapa bukan disorot dengan mouse.** Menyorot di jendela terminal mudah **kehilangan karakter terakhir** — terutama kalau barisnya terpotong ke baris baru. **Terbukti 2026-09-20:** salinan pertama pemilik kehilangan **1 karakter**, dan kunci seperti itu **tidak akan bisa dipakai login**. Cara `Set-Clipboard` menghilangkan risiko itu seluruhnya.
+11. Tempel hasilnya ke catatan yang aman (Notepad, WhatsApp ke diri sendiri, dll) lalu **periksa panjangnya**: **±91 karakter** untuk baris lengkap (`ssh-ed25519` + 68 karakter acak + `bosp-vps`). **Kunci publik bukan rahasia** — tidak masalah disimpan di mana saja, dan tidak apa-apa kalau saya lihat.
 12. Isi inilah yang nanti ditempel ke panel IDCloudhost saat **deploy VM** — **Langkah 1c poin 12**.
 
 #### 0a-6 · Perintah ke-4: periksa hasilnya
@@ -142,6 +150,16 @@ Harus muncul dua baris: **`bosp_vps`** (±444 byte) dan **`bosp_vps.pub`** (±91
 | `bosp_vps.pub` (publik) | 91 byte | ✅ Ya — ini yang ditempel di panel IDCloudhost |
 
 **Yang kau perlukan dari seluruh langkah ini cuma satu hal: isi `bosp_vps.pub`.** Dua berkasnya sendiri bisa kau tinggalkan di tempatnya.
+
+> **Status 0a: 🟡 BELUM SELESAI — kunci sudah dibuat, tapi salinan yang dikirim TERPOTONG (2026-09-20).**
+>
+> Yang sudah beres: kunci dibuat di laptop pemilik *(setelah gagal sekali karena folder `.ssh` belum ada — lihat 0a-2)*. Komentarnya `bosp-vps`, sesuai perintah.
+>
+> Yang **belum** beres: kunci publik yang dikirim lewat chat **GAGAL uji keutuhan**. Hasil pemeriksaan: isi binernya **50 byte**, padahal seharusnya **51 byte**. Buktinya dari dalam data itu sendiri — di dalamnya tertulis panjang kunci **32 byte**, tetapi yang benar-benar tersedia hanya **31 byte**. Artinya **karakter terakhir hilang saat menyalin**, dan kunci seperti ini **tidak akan bisa dipakai login** kalau ditempel ke server.
+>
+> **Perbaikan:** ambil ulang dengan **langkah 0a-5 poin 10** (`Get-Content ... | Set-Clipboard`) — jangan disorot pakai mouse — lalu periksa panjangnya **±91 karakter**.
+>
+> **Kunci publik itu sengaja TIDAK disalin ke dokumen ini** — sumbernya tetap `C:\Users\USER\.ssh\bosp_vps.pub` di laptop, bisa diambil kapan saja dengan perintah di **0a-4**. Kalau salinannya sudah lengkap: **tempel ke panel saat deploy VM** — **Langkah 1c poin 12**.
 
 #### Kalau masih gagal — baca pesannya
 
