@@ -440,6 +440,88 @@ Bentuknya **4 kelompok angka**, mis. `103.150.xx.xx` — **salin utuh**, itu yan
 
 ## Langkah 2 — Masuk pertama & pengerasan dasar
 
+### ⏸️ Langkah ini HARUS dijalankan pemilik, bukan agen
+
+**Dibuktikan 2026-09-20.** Agen mencoba masuk sendiri ke `103.55.37.172` dan **ditolak**:
+
+```
+root@103.55.37.172: Permission denied (publickey,password).
+```
+
+**Servernya sehat** — banner IDCloudhost muncul ("AUTHORIZED ACCESS ONLY"), port 22 terbuka, banner `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.19` (konsisten dengan Ubuntu 24.04 LTS). **Yang menghalangi adalah kata sandi pada kunci privat** (`C:\Users\USER\.ssh\bosp_vps`): tanpa kata sandi itu, kunci tidak bisa dibuka secara non-interaktif. **Agen tidak meminta dan tidak menyimpan kata sandi kunci** — jadi **perintah masuk di bawah harus dijalankan pemilik.**
+
+> **Kalau mau agen yang mengerjakan sisanya:** buka kunci itu ke `ssh-agent` **sekali** — kata sandi tetap di tanganmu, agen hanya memakai kunci yang sudah terbuka (sampai mesin ini dimatikan):
+>
+> ```powershell
+> Get-Service ssh-agent
+> Start-Service ssh-agent      # hanya kalau Status bukan Running — perlu PowerShell sebagai Administrator
+> ssh-add $env:USERPROFILE\.ssh\bosp_vps
+> ```
+
+### ⚡ Cara cepat — SATU blok tempel, bukan 24 baris terpisah
+
+Pemilik tersesat ketika Langkah 2 disajikan sebagai 24 baris terpisah (*"kagak ngerti gua bro langkah selanjutnya itu"*). Karena itu ada dua cara. **Cara cepat (disarankan):**
+
+**Langkah pertama — masuk (kau yang mengetik, karena ada kata sandi kunci):**
+
+```bash
+ssh -i ~/.ssh/bosp_vps root@<IP_VPS>
+```
+
+**Langkah kedua — setelah prompt berubah jadi `root@...:~#`, tempel SELURUH blok berikut sekaligus lalu Enter.** Ini **satu skrip**, bukan 24 perintah terpisah. `set -e` membuatnya berhenti sendiri kalau ada yang gagal, dan tiap bagian mencetak penanda `===[ n/6 ]===` supaya jelas sudah sampai mana:
+
+```bash
+set -e
+export DEBIAN_FRONTEND=noninteractive
+
+echo "===[ 1/6 ]=== perbarui sistem - BISA 2-5 MENIT, jangan tutup jendela"
+apt-get update -qq
+apt-get -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" upgrade
+
+echo "===[ 2/6 ]=== zona waktu"
+timedatectl set-timezone Asia/Jakarta
+date
+
+echo "===[ 3/6 ]=== pengguna bosp + kunci SSH"
+id bosp >/dev/null 2>&1 || useradd -m -s /bin/bash -G sudo bosp
+mkdir -p /home/bosp/.ssh
+cp /root/.ssh/authorized_keys /home/bosp/.ssh/authorized_keys
+chown -R bosp:bosp /home/bosp/.ssh
+chmod 700 /home/bosp/.ssh
+chmod 600 /home/bosp/.ssh/authorized_keys
+
+echo "===[ 4/6 ]=== tembok api"
+ufw allow OpenSSH >/dev/null
+ufw allow 80 >/dev/null
+ufw allow 443 >/dev/null
+ufw --force enable
+ufw status verbose | head -12
+
+echo "===[ 5/6 ]=== swap 2 GB"
+if swapon --show 2>/dev/null | grep -q swapfile; then echo "swap sudah aktif, dilewati"; else
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+fi
+grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+sysctl -w vm.swappiness=10 >/dev/null
+grep -q '^vm.swappiness' /etc/sysctl.conf || echo 'vm.swappiness=10' >> /etc/sysctl.conf
+
+echo "===[ 6/6 ]=== PEMERIKSAAN HASIL"
+free -m
+echo "--- kunci terpasang di root: jumlah baris + fingerprint ---"
+wc -l /root/.ssh/authorized_keys
+ssh-keygen -lf /root/.ssh/authorized_keys
+echo "--- kunci milik pengguna bosp ---"
+ls -l /home/bosp/.ssh/
+test -f /var/run/reboot-required && echo ">>> PERLU REBOOT: jalankan:  reboot" || echo ">>> tidak perlu reboot"
+echo "=== SELESAI ==="
+```
+
+> **Dua perbedaan dari daftar bertahap di bawah:** (a) `adduser` yang **interaktif** (minta kata sandi dua kali) diganti **`useradd -m -s /bin/bash -G sudo bosp`** — **tanpa kata sandi**, karena `bosp` masuk pakai kunci; ini lebih aman **dan** tidak bisa digantung oleh prompt; (b) seluruh langkah dibuat **idempoten** — aman dijalankan ulang kalau koneksi putus di tengah.
+>
+> **Kalau koneksi putus di tengah `apt-get upgrade`:** sambung lagi, jalankan `dpkg --configure -a`, lalu **ulangi seluruh blok** (aman, karena idempoten).
+
+### 📋 Daftar perintah bertahap (versi panjang — kalau kau lebih suka satu per satu)
+
 ```bash
 ssh -i ~/.ssh/bosp_vps root@<IP_VPS>
 
@@ -879,6 +961,7 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
 | 2026-09-20 | **AKAR MASALAH "Basic Standard tidak ketemu" DITEMUKAN: nama kolomnya `Server class`, bukan "Prosesor".** Pemicu: pemilik *"coba linknya kirim bro gua ga nemu yang standar itu"*. **Sebabnya dokumen ini sendiri:** langkah 1c poin 10 berbunyi *"Pilih jenis prosesor: Intel atau AMD"* — **mengikuti panduan resmi IDCloudhost yang juga menulis begitu dan TIDAK menyebut Basic Standard sama sekali** — jadi pemilik mencari di kolom yang salah. **Nama kolom sebenarnya** terbaca di panduan resmi lain ([Cara Install WAHA, 29 Apr 2026](https://idcloudhost.com/panduan/cara-install-waha-di-idcloudhost/)): **`Server Class: Basic Standard / Intel Extreme / AMD Extreme`**, dengan urutan layar **Location → Server class → Size → Public IPv4 → VPC network**. **Ditambahkan:** tautan halaman harga resmi, tautan panduan order, tautan panduan WAHA, dan **tangkapan layar resmi** ([April 2026](https://is3.cloudhost.id/idcloudhost-web/2026/04/Screenshot-2026-04-27-114852.png)) yang memperlihatkan ketiga kartu Server class + kartu Size + centang `Public IPv4` (**Free**). **Konflik sumber yang saya nyatakan terbuka:** halaman harga (2026-09-20) menulis **Basic Standard 2/2/20 = Rp87.000**, sedangkan tangkapan layar resmi (April 2026) menunjukkan pada Intel eXtreme kartu **Rp87.000 = 1 CPU / 1 GB RAM / 20 GB** dan **2/2/20 = Rp149.000**. Aturan putusan yang saya tulis: baca **kartu `Size`** setelah memilih Basic Standard — kalau Rp87.000 untuk 2/2/20 ambil, kalau tidak jatuh ke AMD eXtreme Rp149.000, dan **jangan** ambil kalau Rp87.000 hanya memberi RAM 1 GB |
 | 2026-09-20 | **DIBETULKAN — pemilik BELUM memesan VM; Rp149.000 itu harga di LAYAR PILIHAN, bukan tagihan.** Commit `1dd85b1` menulis *"pemilik memilih AMD → tertagih Rp149.000"* — **itu keliru**. Kata pemilik: *"gua belum membuat/langganan VM bro. cuma tadi mau nunjukan sama lu takut gua salah pilih."* **Diperbaiki di 6 tempat** di dokumen ini + 1 di checklist. **Temuan baru halaman harga (dibaca ulang 2026-09-20): ketiga varian 2/2/20 = Basic Standard Rp87.000 · Intel eXtreme Rp149.000 · AMD eXtreme Rp149.000** — jadi **Intel dan AMD SAMA harganya**, merek prosesor **tidak** mempengaruhi biaya; yang menentukan biaya hanya **Basic Standard vs eXtreme**. Kata vendor: Basic Standard *"skala kecil hingga menengah"*, Intel eXtreme *"4-5x lebih cepat"*, AMD eXtreme *"6-8x lebih cepat"*. **Rekomendasi digeser ke Basic Standard** (spec sama, hemat Rp62.000/bulan, daya tahan 1,0 → 1,8 bulan). Dua catatan jujur: halaman harga itu sendiri menulis **"harga yang ditampilkan adalah simulasi"**, dan **saya belum memverifikasi** apakah varian CPU bisa dinaikkan di tempat atau harus dibangun ulang |
+| 2026-09-20 | **Langkah 2 tidak bisa dijalankan agen (kunci privat ber-kata-sandi) + cara cepat SATU blok tempel ditambahkan.** **Pemeriksaan langsung oleh agen** terhadap `103.55.37.172`: port 22 **terbuka**, banner `SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.19` (konsisten dengan Ubuntu 24.04 LTS), ping ICMP tidak balas (normal). Tetapi **login agen ditolak**: `Permission denied (publickey,password)` — **bukan** karena server bermasalah, melainkan karena **kunci privat pemilik ber-kata-sandi** sehingga tidak bisa dibuka non-interaktif (`BatchMode`). **Agen tidak meminta/menyimpan kata sandi kunci** → **perintah masuk harus dijalankan pemilik.** **Ditambahkan:** (a) blok peringatan di kepala Langkah 2 dengan bukti mentahnya; (b) **cara memberi agen akses tanpa menyerahkan kata sandi** lewat `ssh-agent` (`Get-Service ssh-agent` → `Start-Service ssh-agent` → `ssh-add`); (c) **⚡ cara cepat: SATU blok skrip untuk ditempel** — pemicunya pemilik tersesat saat langkah disajikan sebagai 24 baris terpisah (*"kagak ngerti gua bro langkah selanjutnya itu"*); blok itu memakai `set -e`, mencetak penanda `===[ n/6 ]===`, **idempoten** (aman diulang), dan mengganti `adduser` interaktif dengan `useradd -m -s /bin/bash -G sudo bosp` **tanpa kata sandi** (lebih aman + tidak bisa digantung prompt); (d) cara pulih kalau koneksi putus di tengah `apt-get upgrade` (`dpkg --configure -a` lalu ulangi blok). **Daftar bertahap yang lama tetap ada** sebagai versi panjang di bawahnya, ditandai jelas |
 | 2026-09-20 | **Kunci SSH terpasang dua kali — dinyatakan AMAN, plus cara memeriksanya.** Pertanyaan pemilik: *"gua masukan kunci SSH 2x ga papa kan. kirain yang tadi buat pertama kali kehapus ternyata masih tersimpan dan tidak bisa dihapus."* **Jawaban: tidak apa-apa.** `authorized_keys` boleh memuat banyak baris; baris identik yang muncul dua kali **tidak merusak apa pun** — SSH tetap memakai salah satunya dan kunci pribadi tetap bisa masuk. **Ditambahkan blok baru di Langkah 2** berisi: (a) pernyataan aman; (b) **satu-satunya hal yang perlu dipastikan** — kedua baris itu kunci yang **sama**, diperiksa dengan `ssh-keygen -lf /root/.ssh/authorized_keys` (dua baris fingerprint identik = beres); (c) peringatan kalau ada fingerprint tak dikenal, itu baru masalah; (d) cara membersihkan dengan `nano` — **tidak wajib**; (e) penjelasan bahwa **"tidak bisa dihapus" itu perilaku tampilan console saja** dan tidak mempengaruhi apa pun — daftar kunci di console dan kunci di server adalah dua hal berbeda; (f) pengingat bahwa langkah 4 menyalin `authorized_keys` root ke milik `bosp`, jadi kalau root dibersihkan, **langkah 4 harus diulang** |
 | 2026-09-20 | **Kolom `Jenis` VERIFIED + dua pilihan pemilik dikonfirmasi benar.** Pemilik mengirim tangkapan layar layar deploy dan bertanya *"itu benar ga pilihannya bro"*. **Ya — ketiganya benar:** `Jenis` = **`Sistem operasi`** ✅, `Sistem Operasi` = **Ubuntu 24.04 LTS** ✅, `Lokasi` = **Indonesia → `SouthJKT-a`** ✅ (opsi `Singapura` tampil **nonaktif/abu-abu**, konsisten dengan pernyataan panduan resmi *"VPS eXtreme hanya tersedia di South-JKT"*). **Yang DITAMBAHKAN ke dokumen:** kolom **`Jenis`** sebelumnya **sama sekali tidak disebut** di panduan ini, padahal ia kolom pertama yang muncul dan punya tiga cabang yang menyesatkan — `Sistem operasi` (dipakai ✅) vs `Katalog aplikasi` (VM berisi aplikasi siap pakai ❌) vs `Disk kosong (untuk booting ISO)` ❌. Ditambahkan juga peringatan **jangan ganti OS**: seluruh Langkah 2–11 ditulis untuk Ubuntu (`apt`, `systemd`, `certbot --nginx`, NodeSource). **Nama zona diperjelas** dari "South-JKT" menjadi **`SouthJKT-a`** (label yang benar-benar tampil di console) |
 | 2026-09-20 | **REKOMENDASI SAYA TERBUKTI SALAH — "Basic Standard menghemat Rp62.000/bulan" DICABUT.** Pemilik membantah dengan bukti: *"mau pilih kelas server manapun harganya tetap ga akan berubah bro"*, disertai **dua tangkapan layar console-nya** (Kelas server = `Dasar Standar`, lalu = `AMD eXtreme`) yang **kartu `Ukuran`-nya berharga identik**. **Kesimpulan yang benar: harga ditentukan UKURAN, bukan kelas server** — 2 CPU / 2 GB / 20 GB = **Rp149.000/bulan** untuk kelas manapun. Kartu termurah (1 CPU / 1 GB / 20 GB) **tercoret & abu-abu**, jadi titik terendah yang tersedia adalah Rp149.000. **Diperbaiki di 6 tempat** + 1 di checklist; rekomendasi berbalik ke **`AMD eXtreme`** (harga sama, 6x, tercepat) — yang justru pilihan awal pemilik. **Daya tahan 1,04 bulan tidak berubah.** **Akar kesalahan yang saya akui:** halaman harga IDCloudhost sendiri menulis *"harga yang ditampilkan adalah simulasi"*, dan saya **dua kali** menyusun rekomendasi di atas halaman itu — **dua kali keliru**. Aturan baru: **hanya angka console yang sah** |
