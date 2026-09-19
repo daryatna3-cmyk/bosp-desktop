@@ -24,27 +24,114 @@
 
 Salah satu isi tahap **B** belum selesai dan itu perkara kode, bukan perkara VPS — **`template/current.xlsx` (8,63 MB, buku akun seluruh sekolah) belum ikut tercadang**: masuk `.gitignore` dan tidak disentuh `scripts/backup-restore.js`. Itu **B.7 nomor 7**, dan karena model hemat biaya ini menggantungkan server pada saldo, berkas itu **wajib** punya salinan di luar server sebelum VM boleh ditidurkan lama.
 
-> **Catatan sumber angka.** Harga paket (Rp87.000/bulan, Rp120/jam) dibaca dari halaman harga resmi IDCloudhost 2026-09-19. Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain tidak dicantumkan** di dokumen ini karena belum diverifikasi.
+> **Catatan sumber angka.** Harga paket (Rp87.000/bulan, Rp120/jam) dibaca dari halaman harga resmi IDCloudhost 2026-09-19. Tarif penyimpanan saat VM di-stop (Rp0,856/jam ≈ Rp625/bulan untuk disk 1–80 GiB) berasal dari **jawaban support**; satuan per-GiB **belum dikonfirmasi tertulis** — untuk disk 20 GB, **perkiraan Rp6.250–12.500/bulan** saat menganggur. Konfirmasikan di panel/invoice sebelum mengandalkannya. **Harga domain** ada di **Langkah 0b** — dibaca dari halaman domain resmi 2026-09-19; perhatikan bahwa angka *daftar* umumnya hanya berlaku **tahun pertama**, sedangkan **perpanjangan** biasanya lebih mahal (kolomnya dibedakan di tabel itu).
 
 ---
 
-## Langkah 0 — Yang harus disiapkan lebih dulu
+## Langkah 0 — Kesiapan di laptop (= tahap B)
 
-| # | Persiapan | Kenapa perlu |
-|---|---|---|
-| 1 | **Domain** yang bisa diarahkan ke IP VPS | `BASE_URL` produksi **wajib `https://`** (`scripts/deployment-check.js`), dan HTTPS butuh domain. Tanpa itu `npm run deployment-check` **menolak jalan** |
-| 2 | **Akun Google Cloud Console** — OAuth Client (Client ID + Secret) | Login Google sekolah. Nilainya sudah ada di `.env` lokalmu |
-| 3 | **Kunci SSH** (ed25519) | Dibuat sekali di laptop, ditempel saat memesan VPS |
-| 4 | **Saldo IDCloudhost** | Tagihan per jam/bulan dipotong dari saldo; **saldo habis → terminated** (jawaban support) |
-| 5 | Akun admin 1 kecamatan yang siap dipakai uji | Target uji beban |
+Enam butir, dan **siapa mengerjakan apa** sengaja ditulis supaya jelas — baca kolom "Siapa":
 
-**Buat kunci SSH di laptop (sekali saja):**
+| # | Persiapan | Bayar? | Siapa | Butuh VPS? |
+|---|---|---|---|---|
+| **0a** | Kunci SSH (ed25519) | Gratis | **Kamu** | Tidak |
+| **0b** | Domain | Bayar | **Kamu** | Tidak |
+| **0c** | Alamat balikan Google OAuth | Gratis | **Kamu** | Tidak |
+| **0d** | Perluasan cadangan `template/current.xlsx` | Gratis | **SAYA** | Tidak |
+| **0e** | Saldo IDCloudhost | Bayar | **Kamu** | — (tahap C) |
+| **0f** | Akun admin 1 kecamatan untuk uji beban | Gratis | **Kamu** | — |
+
+**Empat butir pekerjaanmu, dan dua di antaranya cuma klik di web. Satu butir (0d) pekerjaan saya.**
+
+### 0a. Kunci SSH — "kunci rumah" untuk masuk server
+
+**Apa itu:** cara masuk server **tanpa kata sandi**. Kau pegang **dua berkas**:
+
+- `bosp_vps` → kunci **privat**. **Jangan pernah dikirim ke siapa pun, jangan di-unggah.** Kalau bocor, orang lain bisa masuk servermu.
+- `bosp_vps.pub` → kunci **publik**. Ini yang kau tempel di panel IDCloudhost.
+
+**Dibuat sekali di laptop.** PowerShell di Windows 10/11 sudah punya `ssh-keygen`:
 
 ```powershell
 ssh-keygen -t ed25519 -C "bosp-vps" -f $env:USERPROFILE\.ssh\bosp_vps
-# lalu tampilkan kunci PUBLIK untuk ditempel di panel:
+
+# tampilkan kunci PUBLIK — inilah yang ditempel di panel (diawali "ssh-ed25519"):
 Get-Content $env:USERPROFILE\.ssh\bosp_vps.pub
 ```
+
+- Saat ditanya **passphrase**: boleh dikosongkan (langsung Enter) supaya tidak repot, atau diisi dengan yang kau ingat. **Itu pilihanmu** — mengisi lebih aman, tapi harus diketik setiap kali masuk.
+- **Salin seluruh isi berkas `.pub`** (satu baris panjang) — ditempel di **Langkah 1c poin 12**.
+- Kalau kau lupa sudah pernah membuat kunci atau tidak: **buat yang baru saja**. Namanya `bosp_vps`, jadi tidak menimpa kunci lama.
+
+### 0b. Domain — beli sekarang, arahkan NANTI
+
+**Kenapa perlu:** HTTPS (*gembok* di browser) butuh domain, dan `scripts/deployment-check.js` **menolak jalan** kalau `BASE_URL` bukan `https://`. Ini syarat, bukan pelengkap.
+
+**Yang kau putuskan: namanya.** Itu soal brand, bukan teknis. Kalau bingung, pola yang gampang diingat: `bosp-<sesuatu>.my.id`.
+
+**Harga resmi IDCloudhost** — dibaca dari halaman domain mereka, **2026-09-19**:
+
+| Ekstensi | Daftar (tahun pertama) | **Perpanjangan (tiap tahun)** |
+|---|---|---|
+| **`.my.id`** | **Rp10.000** | **Rp30.000** ← termurah untuk jangka panjang |
+| `.web.id` | Rp10.000 | Rp55.000 |
+| `.biz.id` | Rp10.000 | Rp75.000 |
+| `.sch.id` | Rp50.000 | Rp55.000 |
+| `.or.id` | Rp50.000 | Rp55.000 |
+| `.id` | Rp225.000 | Rp250.000 |
+| `.co.id` | Rp275.000 | Rp310.000 |
+
+**Syarat dokumen** — dari panduan resmi *"Syarat dan Cara Pendaftaran Domain Indonesia"* (30 Juli 2026):
+
+- **`.id`, `.biz.id`, `.web.id`** → panduan resminya menyatakan **tidak perlu dokumen tambahan**: *"Domain dapat langsung diproses setelah pemesanan dilakukan."*
+- **`.sch.id`** (untuk sekolah resmi) → butuh **surat keterangan kepala sekolah/pimpinan lembaga** + **KTP penanggung jawab**, dengan verifikasi **2×24 jam hari kerja**.
+- **`.my.id` tidak disebut** di daftar itu. Karena itu **konfirmasi dulu ke support** — jangan mengandaikan.
+
+**Praktisnya:** untuk sistem **lintas-sekolah** seperti ini, `.sch.id` kurang cocok karena secara aturan milik **satu** sekolah, sedangkan aplikasimu melayani **satu kecamatan**. **`.my.id` paling masuk akal** — murah dan cepat.
+
+**PENTING — jangan bingung nanti:** setelah domain dibeli, **DNS-nya belum diarahkan**. Mengarahkan domain butuh **IP VPS**, dan IP itu baru ada setelah deploy (tahap D). Pengarahannya ada di **Langkah 8**. Jadi: **beli sekarang, arahkan nanti.**
+
+**Tambah anggaran:** domain menambah biaya tahunan di luar hosting — `.my.id` ≈ **Rp30.000/tahun** saat perpanjangan.
+
+### 0c. Alamat balikan Google OAuth
+
+**Kabar baik: kau TIDAK perlu membuat OAuth baru.** `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` **sudah ada** di `.env` lokalmu. Yang perlu dilakukan cuma **menambahkan alamat produksi** ke client yang sudah ada.
+
+1. Buka **console.cloud.google.com** → masuk dengan akun Google yang membuat client itu.
+2. **APIs & Services → Credentials** → di bagian **OAuth 2.0 Client IDs**, klik client bertipe **Web application** yang Client ID-nya **sama** dengan isi `GOOGLE_CLIENT_ID` di `.env`.
+3. Di **Authorized redirect URIs** → **ADD URI** → isi **tepat** seperti ini (ganti bagian domainnya):
+
+```
+https://<domainmu>/auth/google/callback
+```
+
+   *(jalur ini dari kode: `server.js:2118` menyusun `BASE_URL + '/auth/google/callback'`)*
+
+4. Di **Authorized JavaScript origins** → **ADD URI** → isi `https://<domainmu>`
+5. **Save.**
+
+**Tiga hal yang sering bikin gagal:**
+
+- **Boleh dikerjakan begitu domain dibeli** — Google **tidak** memeriksa apakah alamat itu sudah hidup. Jadi tidak perlu menunggu DNS selesai.
+- ⚠️ **Periksa status OAuth consent screen.** Kalau masih **Testing**, maka **hanya akun yang terdaftar sebagai test user yang bisa login**. Untuk dipakai 34 sekolah, statusnya harus **In production** (APIs & Services → **OAuth consent screen**). Kesalahan ini baru ketahuan saat sekolah pertama mencoba login.
+- **Jangan membuat OAuth client baru.** Kalau dibuat baru, Client ID/Secret berubah dan `.env` lokalmu yang sudah jalan ikut rusak.
+
+### 0d. Perluasan cadangan `current.xlsx` — ini pekerjaan SAYA
+
+Kau **tidak perlu menyentuh apa pun**. Disebut di sini supaya kau tahu ada satu pekerjaan kode yang belum selesai di tahap ini:
+
+- **Masalahnya:** `template/current.xlsx` (8,63 MB) adalah **buku akun seluruh sekolah** (username, hash sandi, peran). Berkas itu **tidak ada di git** (masuk `.gitignore`) dan **tidak disentuh** `scripts/backup-restore.js` — jadi **saat ini tidak punya cadangan sama sekali**.
+- **Kenapa mendesak:** model hemat biaya ini menggantungkan server pada **saldo**. Kalau VM di-*terminate* karena saldo habis, buku akun itu **hilang** dan semua akun sekolah harus dibuat ulang.
+- **Rencananya:** perluas `scripts/backup-restore.js` + `scripts/test-backup-restore-contract.js` supaya berkas itu ikut tersalin ke luar server, dibuktikan lewat **latihan pulih sungguhan**. Berkasnya **tetap di `.gitignore`** — yang diperlukan salinan, bukan commit.
+- **Status: BELUM dikerjakan** (B.7 nomor 7).
+
+### 0e. Saldo IDCloudhost → tahap C
+
+Rinciannya di **Langkah 1b**. Ringkasnya: **min. Rp55.000** untuk memenuhi syarat promo **FREE CREDIT**, isi **± Rp100.000** supaya cukup sekitar 1 bulan pemakaian, dan **masukkan `Campaign Code`** — kodenya cari di halaman promo resmi.
+
+### 0f. Akun admin 1 kecamatan
+
+Siapkan **satu akun admin kecamatan (Purwadadi)** untuk **uji beban** di **B.7 nomor 18**. Tanpa akun ini uji beban tidak bisa jalan — dan keputusan naik RAM/kapasitas jadi sekadar menebak.
 
 ### Yang TIDAK boleh ikut diunggah ke server
 
@@ -515,3 +602,4 @@ set -a; . ./.env; set +a; NODE_ENV=production npm run deployment-check
 |---|---|
 | 2026-09-19 | **Dokumen dibuat.** Menutup pekerjaan **B.7 nomor 19** (rencana pemasangan VPS). Target: IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS**. Semua angka yang bisa diverifikasi dicantumkan sumbernya; yang belum diverifikasi ditandai **estimasi** atau **perkiraan**. Isi khusus: batas unggah nginx 70m, `TMPDIR` ke diska, swap 2 GB, satu instance systemd, dan prosedur stop/start hemat biaya |
 | 2026-09-19 | **Langkah 1 ditulis ulang mengikuti panduan resmi + ditambah blok "Urutan yang benar".** Setelah membaca panduan resmi *Cara Order Cloud VPS eXtreme*, ketahuan sistemnya **Pay-as-you-go** dan **saldo diisi sebelum deploy** — tiga hal berubah: (a) nama paket "Basic Standard" **dihapus** dari target (nama di console berbeda dari halaman harga; patokannya **angka 2/2/20**); (b) lokasi "Jakarta" diganti **region South-JKT** — satu-satunya region untuk lini eXtreme; (c) ditambahkan pilihan **prosesor Intel/AMD** *(belum bisa dibandingkan dari sumber resmi)* dan **promo FREE CREDIT** (top up pertama min. **Rp55.000** + isi `Campaign Code`). Blok **"Urutan yang benar"** ditambahkan di awal dokumen karena pertanyaan "langganan dulu atau pemasangan dulu" muncul saat eksekusi |
+| 2026-09-19 | **Langkah 0 diperluas jadi 0a–0f (panduan pemula) + harga domain akhirnya dicantumkan.** Pemicu: pemilik bertanya *"B Siapkan di laptop: kunci SSH, domain, Google OAuth, + pekerjaan kode gimana bro gua kaga ngerti"* — tahap B tidak cukup jelas untuk dijalankan sendiri. Yang berubah: (a) tabel 0a–0f dengan kolom **"Siapa"**, supaya jelas mana pekerjaan pemilik dan mana pekerjaan agen — **0d (pekerjaan kode) pekerjaan agen, bukan pemilik**; (b) **0a** dijelaskan sebagai "kunci rumah" (privat vs publik, jangan diunggah); (c) **0b** ditambah **harga domain** (halaman domain, 2026-09-19; kolom *daftar* dipisah dari *perpanjangan*) + **syarat dokumen** (panduan resmi 30 Juli 2026): `.id`/`.biz.id`/`.web.id` tanpa dokumen, `.sch.id` perlu surat kepala sekolah + KTP, dan **`.my.id` tidak disebut** sehingga wajib dikonfirmasi ke support; ditegaskan **DNS diarahkan nanti** karena butuh IP dari tahap D; (d) **0c** ditulis sebagai penambahan alamat balikan ke client yang **sudah ada**, plus peringatan status consent screen **Testing vs In production**; (e) catatan sumber angka diperbaiki — sebelumnya menulis "harga domain tidak dicantumkan", padahal sekarang dicantumkan |
