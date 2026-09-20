@@ -1180,6 +1180,25 @@ Skrip menolak kalau targetnya sama dengan `DATABASE_URL` sumber (baris 107) — 
 
 **Satu-satunya risiko: saldo.** Jaga saldo selalu di atas perkiraan tagihan penyimpanan (≈ Rp12.500/bulan → ≈ Rp125.000 untuk 10 bulan), dan ingat S&K mereka: *"VPS akan dilakukan SUSPENDED apabila sampai jatuh tempo tidak melunasi pembayaran."*
 
+### ⚠️ PERINGATAN BIAYA SAAT STOP — ditemukan 2026-09-20, BELUM SELESAI
+
+Tabel di atas mengandaikan bulan menganggur hanya dikenai **biaya penyimpanan ≈ Rp6.250–12.500/bulan**. **Itu belum terbukti, dan ada bukti resmi yang berlawanan.**
+
+**FAQ resmi mereka** (halaman Cloud VPS IDCloudHost, dibaca dan dibaca-ulang dari tangkapan layarnya 2026-09-20 — pertanyaan *"Apakah akan terkena biaya untuk instance yang dihentikan?"*):
+
+> "Benar, mesin virtual dalam keadaan berhenti terus untuk mencadangkan sumber daya sistem khusus (RAM, penyimpanan SSD NVMe, alias IP, CPU) dan karenanya dikenakan biaya hingga Anda menghancurkan mesin virtual. Jika Anda tidak ingin terkena biaya untuk hal ini maka pada mesin virtual silakan gunakan tombol DESTROY."
+
+Artinya menurut FAQ: **VM yang di-Stop tetap ditagih penuh**, dan **satu-satunya cara berhenti ditagih adalah DESTROY** — padahal DESTROY melepas IP publik, hal yang justru ingin dihindari tabel di atas. Perhatikan juga: kalimat FAQ itu **cocok** dengan jawaban support yang dikutip di atas (*"saat stop ip public tidak akan lepas atau berubah"*) — IP dipertahankan **karena** sumber dayanya masih dibayar.
+
+**Harga publik yang terbaca 2026-09-20** (angka simulasi mereka): **Basic Standard Rp87.000/bln (Rp120/jam)** · **Intel eXtreme & AMD eXtreme Rp149.000/bln (Rp204/jam)**. Semua angka ini **cocok** dengan tabel di atas.
+
+**Dua sumber bertentangan:** jawaban support (angka per-jam ≈ Rp625/bulan) melawan FAQ publik (tagihan penuh sampai DESTROY). Selisihnya besar: 10 bulan menganggur bisa berarti **≈ Rp1.490.000**, bukan **≈ Rp125.000**. **Jangan pakai tabel biaya di atas sebagai dasar keputusan sebelum salah satu dikonfirmasi.**
+
+**Yang menutup ini hanya bisa dilakukan pemilik (butuh login):**
+1. Buka `console.idcloudhost.com` → **Billing/Invoice** atau rincian VM. Periksa apakah VM yang di-Stop memang masih menagih penuh, dan berapa tepatnya.
+2. Kalau panel tidak menjawab, minta jawaban **tertulis** ke support: *"Kalau VM saya Stop (bukan Destroy), berapa tepatnya tagihan per bulan? Apakah RAM/CPU tetap ditagih?"*
+3. Baru sesudah itu tabel biaya di atas diperbarui.
+
 ### Kapan naik ke RAM lebih besar
 
 Naik paket **hanya kalau datanya menuntut** — jangan menebak. Pemicunya:
