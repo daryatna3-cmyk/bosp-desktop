@@ -1128,7 +1128,18 @@ td.act { text-align: center; white-space: nowrap; }
    lebar kolom ikut berubah. Kuncinya di kertasnya, bukan di tabelnya:
    kertas LAM tidak boleh menyusut di bawah 794 px, lalu digeser di dalam
    wadah (`.table-wrap` sudah `overflow: auto`). Tidak ada ukuran yang diubah. */
-#view-wrap.lam-compact-view .doc-lam { min-width: 794px; max-width: none; }
+@media screen {
+  /* Padding kertas juga dikunci. Tanpa ini, dua media query layar sempit
+     (`padding: 26px 22px` dan `padding: 20px 14px`) mengecilkan isi kertas,
+     sehingga tabel `width: 100%` ikut berubah dan kolom tengah bergeser
+     (terukur 401 px @1366 -> 481 px @375 pada verifikasi 2026-09-20).
+     Dikunci ke nilai aslinya, jadi ukuran tabel sama di semua lebar layar.
+     Sengaja hanya `screen` supaya tidak menyentuh jalur cetak. */
+  #view-wrap.lam-compact-view .doc-lam {
+    min-width: 794px; max-width: none;
+    padding: 46px 54px; font-size: inherit;
+  }
+}
 #view-wrap.lam-compact-view .doc-table { table-layout: fixed; width: 100%; }
 #view-wrap.lam-compact-view .doc-table th:first-child,
 #view-wrap.lam-compact-view .doc-table td:first-child { width: 190px; min-width: 190px; max-width: 190px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; text-overflow: clip; font-size: 11px; }
