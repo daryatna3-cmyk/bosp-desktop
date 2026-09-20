@@ -995,6 +995,11 @@ function quotaActionFor(req, action) {
 async function consumeActionQuota(req, action) {
   if (!quotaEnforcementEnabled()) return { allowed: true, bypass: true };
   const user = req.currentUser || getCurrentUser(req);
+  // SEMENTARA atas keputusan pemilik 2026-09-20: sesi akun sekolah belum punya id pengguna basis
+  // data, jadi jatahnya belum bisa dicatat. Akun sekolah DILEWATKAN tanpa pencatatan sampai
+  // identitas kuota sekolah selesai, supaya sekolah tidak terkunci 503 saat penegakan dinyalakan.
+  // Cabang ini tidak menulis apa pun. Akun non-sekolah tanpa id tetap ditolak 503 seperti semula.
+  if (user && isSchoolRole(user) && !user.id) return { allowed: true, bypass: true, reason: 'SCHOOL_IDENTITY_PENDING' };
   if (!user || !user.id || !supabaseConfigured()) {
     const error = new Error('Quota belum dapat diverifikasi.'); error.status = 503; error.code = 'QUOTA_UNAVAILABLE'; throw error;
   }

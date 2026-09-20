@@ -60,8 +60,8 @@ const FROZEN_REGIONS = [
   { path: 'public/app.js', from: 2546, to: 2577, label: 'payload export + header download (isi yang dikirim)' },
   { path: 'public/app.js', from: 2591, to: 2632, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)' },
   { path: 'public/app.js', from: 2680, to: 2700, label: 'updateDownloadProgress: persentase ke lebar bar' },
-  { path: 'server.js', from: 2370, to: 2416, label: 'export routes akun sekolah' },
-  { path: 'server.js', from: 3106, to: 3198, label: 'export routes admin + /api/export-full' },
+  { path: 'server.js', from: 2375, to: 2421, label: 'export routes akun sekolah' },
+  { path: 'server.js', from: 3111, to: 3203, label: 'export routes admin + /api/export-full' },
 
   // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
   //
@@ -77,9 +77,9 @@ const FROZEN_REGIONS = [
   // sehingga region menunjuk kode yang SALAH, --init akan MENOLAK merekamnya. Ini ditambahkan
   // setelah kejadian nyata: perubahan kuota menggeser baris server.js sebanyak 27, dan region
   // terkunci sempat menunjuk kode yang bukan sasarannya.
-  { path: 'server.js', from: 2739, to: 2760, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
-  { path: 'server.js', from: 2784, to: 2796, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
-  { path: 'server.js', from: 3692, to: 3722, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
+  { path: 'server.js', from: 2744, to: 2765, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
+  { path: 'server.js', from: 2789, to: 2801, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
+  { path: 'server.js', from: 3697, to: 3727, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
   { path: 'public/app.js', from: 3147, to: 3160, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
   { path: 'public/app.js', from: 3282, to: 3292, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];
