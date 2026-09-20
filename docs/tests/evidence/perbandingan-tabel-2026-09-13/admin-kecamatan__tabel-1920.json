@@ -1,0 +1,2118 @@
+{
+ "account": "ADMIN KECAMATAN Purwadadi",
+ "captured_at": "2026-09-13T12:50:53.266Z",
+ "nav_items": [
+  {
+   "label": "RKAS",
+   "module": "arkas"
+  },
+  {
+   "label": "BKU",
+   "module": "bku"
+  },
+  {
+   "label": "PAJAK",
+   "module": "pajak"
+  },
+  {
+   "label": "REKAP SEMESTER",
+   "module": "rekap"
+  },
+  {
+   "label": "RO",
+   "module": "ro"
+  },
+  {
+   "label": "REKAP BELANJA",
+   "module": "belanja"
+  },
+  {
+   "label": "BA REKON",
+   "module": "barekon"
+  },
+  {
+   "label": "LAM BA REKON",
+   "module": "lam"
+  },
+  {
+   "label": "SPTJM",
+   "module": "sptjm"
+  },
+  {
+   "label": "BHP",
+   "module": "bhp"
+  },
+  {
+   "label": "UNDUH",
+   "module": "unduh"
+  },
+  {
+   "label": "RESET EMAIL",
+   "module": "email-reset-admin"
+  },
+  {
+   "label": "PENGATURAN",
+   "module": "pengaturan"
+  }
+ ],
+ "results": [
+  {
+   "col_count_first_body_row": 6,
+   "col_count_first_header_row": 12,
+   "col_count_max_expanded": 12,
+   "column_widths_px": [
+    50.578,
+    126.469,
+    126.469,
+    505.938,
+    79.047,
+    71.141,
+    94.859,
+    126.469,
+    99.984,
+    99.984,
+    99.984,
+    100.078
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 0,
+   "fixed_width_columns_distinct": [],
+   "fixed_width_columns_distinct_count": 0,
+   "fixed_width_columns_note": null,
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "NO",
+     "KODE REKENING",
+     "KODE PROGRAM",
+     "URAIAN",
+     "VOLUME",
+     "SATUAN",
+     "TARIF HARGA",
+     "JUMLAH",
+     "TRIWULAN 1",
+     "TRIWULAN 2",
+     "TRIWULAN 3",
+     "TRIWULAN 4"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "RKAS",
+   "module": "arkas",
+   "ready": true,
+   "row_count_text": "0 baris",
+   "status_note": "Jumlah 0 0 0 0 0",
+   "sticky_columns_count": 12,
+   "table_css_width": "1582px",
+   "table_found": true,
+   "table_id": "data-table",
+   "table_inline_width": null,
+   "table_layout": "fixed",
+   "table_offsetWidth": 1582,
+   "table_rect_width": 1582,
+   "table_scrollWidth": 1582,
+   "table_selector": "#data-table",
+   "tbody_first_rows_texts": [
+    [
+     "Jumlah",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   ],
+   "tbody_tr_rendered": 1,
+   "thead_header_cells": 12,
+   "url": "http://localhost:3000/",
+   "waited_ms": 815,
+   "widest_column": {
+    "i": 3,
+    "text": "URAIAN",
+    "w": 505.938
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": null,
+   "wrapper_needs_h_scroll": false,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1582,
+   "wrapper_selector": "div.table-wrap",
+   "earlier_measurement": {
+    "note": "Pengukuran lain pada sesi yang sama (state app sebelum reload halaman, iw 1920) saat modul ini berhasil memuat data",
+    "table_selector": "#data-table",
+    "table_layout": "fixed",
+    "header_titles_first_row": [
+     "NO",
+     "KODE REKENING",
+     "KODE PROGRAM",
+     "URAIAN",
+     "VOLUME",
+     "SATUAN",
+     "TARIF HARGA",
+     "JUMLAH",
+     "TRIWULAN 1",
+     "TRIWULAN 2",
+     "TRIWULAN 3",
+     "TRIWULAN 4"
+    ],
+    "header_titles_all_rows": [
+     [
+      "NO",
+      "KODE REKENING",
+      "KODE PROGRAM",
+      "URAIAN",
+      "VOLUME",
+      "SATUAN",
+      "TARIF HARGA",
+      "JUMLAH",
+      "TRIWULAN 1",
+      "TRIWULAN 2",
+      "TRIWULAN 3",
+      "TRIWULAN 4"
+     ]
+    ],
+    "col_count_max_expanded": 12,
+    "column_widths_px": [
+     50.578,
+     126.469,
+     126.469,
+     505.938,
+     79.047,
+     71.141,
+     94.859,
+     126.469,
+     99.984,
+     99.984,
+     99.984,
+     100.078
+    ],
+    "table_rect_width": 1582,
+    "table_scrollWidth": 1582,
+    "wrapper_selector": "div.table-wrap",
+    "wrapper_clientWidth": 1582,
+    "wrapper_scrollWidth": 1582,
+    "wrapper_needs_h_scroll": false,
+    "widest_column": {
+     "i": 3,
+     "text": "URAIAN",
+     "w": 505.938
+    },
+    "row_count_text": "652 baris",
+    "tbody_tr_rendered": 653,
+    "iw": 1920
+   }
+  },
+  {
+   "col_count_first_body_row": 10,
+   "col_count_first_header_row": 10,
+   "col_count_max_expanded": 10,
+   "column_widths_px": [
+    44.016,
+    79.047,
+    92.047,
+    119.063,
+    124.078,
+    119.063,
+    705.438,
+    96.047,
+    106.063,
+    96.141
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 3100,
+   "fixed_width_columns_distinct": [
+    {
+     "kind": "th",
+     "text": "NO",
+     "width": "44px"
+    },
+    {
+     "kind": "th",
+     "text": "NPSN",
+     "width": "79px"
+    },
+    {
+     "kind": "th",
+     "text": "TANGGAL",
+     "width": "92px"
+    },
+    {
+     "kind": "th",
+     "text": "KODE KEGIATAN",
+     "width": "119px"
+    },
+    {
+     "kind": "th",
+     "text": "KODE REKENING",
+     "width": "124px"
+    },
+    {
+     "kind": "th",
+     "text": "NOMOR BUKTI",
+     "width": "119px"
+    },
+    {
+     "kind": "th",
+     "text": "URAIAN",
+     "width": "705px"
+    },
+    {
+     "kind": "th",
+     "text": "PENERIMAAN",
+     "width": "96px"
+    },
+    {
+     "kind": "th",
+     "text": "PENGELUARAN",
+     "width": "106px"
+    },
+    {
+     "kind": "th",
+     "text": "SALDO",
+     "width": "96px"
+    },
+    {
+     "kind": "td",
+     "text": "1",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "20232585",
+     "width": "79px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-01-01",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "119px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.4.17.002",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Bank Bulan Desember 2025",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "96px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "106px"
+    },
+    {
+     "kind": "td",
+     "text": "2",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Tunai Bulan Desember 2025",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "3",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-01-20",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "4.2.01.01.04.001",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "BBU01",
+     "width": "119px"
+    },
+    {
+     "kind": "td",
+     "text": "Terima Dana BOSP Tahap 1 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "65.550.000",
+     "width": "96px"
+    },
+    {
+     "kind": "td",
+     "text": "4",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-01-31",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Bunga Bank",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "5",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "Pajak Bunga",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "6",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-02-01",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Bank Bulan Januari 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "7",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Tunai Bulan Januari 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "8",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-02-28",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "9",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "10",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-03-01",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Bank Bulan Februari 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "11",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Tunai Bulan Februari 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "12",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-03-31",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "13",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "14",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-04-01",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Bank Bulan Maret 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "15",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Tunai Bulan Maret 2026",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "16",
+     "width": "44px"
+    },
+    {
+     "kind": "td",
+     "text": "2026-04-07",
+     "width": "92px"
+    },
+    {
+     "kind": "td",
+     "text": "07.12.01.",
+     "width": "119px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.02.01.0013",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "BNU01",
+     "width": "119px"
+    },
+    {
+     "kind": "td",
+     "text": "Pian Hardiansyah (4441778679130012)",
+     "width": "705px"
+    },
+    {
+     "kind": "td",
+     "text": "800.000",
+     "width": "106px"
+    }
+   ],
+   "fixed_width_columns_distinct_count": 1065,
+   "fixed_width_columns_note": "daftar dipangkas pada ekspor (nilai unik maks 60 entri; hitungan penuh di fixed_width_columns_count)",
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "NO",
+     "NPSN",
+     "TANGGAL",
+     "KODE KEGIATAN",
+     "KODE REKENING",
+     "NOMOR BUKTI",
+     "URAIAN",
+     "PENERIMAAN",
+     "PENGELUARAN",
+     "SALDO"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "BKU",
+   "module": "bku",
+   "ready": true,
+   "row_count_text": "309 baris",
+   "status_note": "1 20232585 2026-01-01 4.1.4.17.002 Saldo Bank Bulan Desember 2025",
+   "sticky_columns_count": 10,
+   "table_css_width": "1582px",
+   "table_found": true,
+   "table_id": "data-table",
+   "table_inline_width": "1582px",
+   "table_layout": "fixed",
+   "table_offsetWidth": 1582,
+   "table_rect_width": 1582,
+   "table_scrollWidth": 1582,
+   "table_selector": "#data-table",
+   "tbody_tr_rendered": 309,
+   "thead_header_cells": 10,
+   "url": "http://localhost:3000/",
+   "waited_ms": 821,
+   "widest_column": {
+    "i": 6,
+    "text": "URAIAN",
+    "w": 705.438
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": null,
+   "wrapper_needs_h_scroll": false,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1582,
+   "wrapper_selector": "div.table-wrap"
+  },
+  {
+   "col_count_first_body_row": 12,
+   "col_count_first_header_row": 12,
+   "col_count_max_expanded": 12,
+   "column_widths_px": [
+    35.016,
+    78.375,
+    118,
+    96,
+    92,
+    118,
+    92,
+    271.297,
+    466.391,
+    41.344,
+    92,
+    80.578
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 0,
+   "fixed_width_columns_distinct": [],
+   "fixed_width_columns_distinct_count": 0,
+   "fixed_width_columns_note": null,
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "NO",
+     "NPSN",
+     "KDJNS",
+     "TANGGAL",
+     "KODE KEGIATAN",
+     "KODE REKENING",
+     "NOMOR BUKTI",
+     "ID BARANG",
+     "URAIAN",
+     "QTY",
+     "HARGA SATUAN",
+     "REALISASI"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "BHP",
+   "module": "bhp",
+   "ready": true,
+   "row_count_text": "89 baris",
+   "status_note": "1 20232585 1.1.12.01.0 2026-04-23 03.03.15. 5.1.02.01.01.0026 BNU54 1.1.12.01.03.0003.029 56-1-510201010026 Belanja Ceta",
+   "sticky_columns_count": 12,
+   "table_css_width": "1582px",
+   "table_found": true,
+   "table_id": "data-table",
+   "table_inline_width": null,
+   "table_layout": "auto",
+   "table_offsetWidth": 1582,
+   "table_rect_width": 1582,
+   "table_scrollWidth": 1582,
+   "table_selector": "#data-table",
+   "tbody_tr_rendered": 89,
+   "thead_header_cells": 12,
+   "url": "http://localhost:3000/",
+   "waited_ms": 815,
+   "widest_column": {
+    "i": 8,
+    "text": "URAIAN",
+    "w": 466.391
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": null,
+   "wrapper_needs_h_scroll": false,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1582,
+   "wrapper_selector": "div.table-wrap"
+  },
+  {
+   "diagnostics": {
+    "tables_in_dom": [
+     {
+      "display": "table",
+      "sel": "#data-table",
+      "tr": 2,
+      "w": 0
+     },
+     {
+      "display": "table",
+      "sel": "#email-reset-table",
+      "tr": 1,
+      "w": 0
+     },
+     {
+      "display": "table",
+      "sel": "#kr-table",
+      "tr": 1,
+      "w": 0
+     },
+     {
+      "display": "table",
+      "sel": "#ds-table",
+      "tr": 1,
+      "w": 0
+     },
+     {
+      "display": "table",
+      "sel": "#tpl-table",
+      "tr": 1,
+      "w": 0
+     }
+    ]
+   },
+   "ih": 1080,
+   "iw": 1920,
+   "label": "PAJAK",
+   "module": "pajak",
+   "ready": false,
+   "status_note": "",
+   "table_found": false,
+   "thead_header_cells": 0,
+   "url": "http://localhost:3000/",
+   "waited_ms": 15657,
+   "earlier_measurement": {
+    "note": "Pengukuran lain pada sesi yang sama (state app sebelum reload halaman, iw 1920) saat modul ini berhasil memuat data",
+    "table_selector": "table",
+    "table_layout": "auto",
+    "header_titles_first_row": [
+     "NPSN",
+     "NAMA SEKOLAH",
+     "TANGGAL",
+     "KODE KEGIATAN",
+     "KODE REKENING",
+     "NOMOR BUKTI",
+     "URAIAN/BELANJA",
+     "Jumlah Belanja",
+     "Pajak BOS yang sudah dipungut",
+     "Pajak BOS yang sudah disetor",
+     "Sisa Pajak TA 2025"
+    ],
+    "header_titles_all_rows": [
+     [
+      "NPSN",
+      "NAMA SEKOLAH",
+      "TANGGAL",
+      "KODE KEGIATAN",
+      "KODE REKENING",
+      "NOMOR BUKTI",
+      "URAIAN/BELANJA",
+      "Jumlah Belanja",
+      "Pajak BOS yang sudah dipungut",
+      "Pajak BOS yang sudah disetor",
+      "Sisa Pajak TA 2025"
+     ]
+    ],
+    "col_count_max_expanded": 28,
+    "column_widths_px": [
+     78.813,
+     190.547,
+     92,
+     112.734,
+     150,
+     103.438,
+     1018.922,
+     104.047,
+     560,
+     1010.844,
+     560
+    ],
+    "table_rect_width": 3982.344,
+    "table_scrollWidth": 3981,
+    "wrapper_selector": "#view-wrap",
+    "wrapper_clientWidth": 1582,
+    "wrapper_scrollWidth": 3982,
+    "wrapper_needs_h_scroll": true,
+    "widest_column": {
+     "i": 6,
+     "text": "URAIAN/BELANJA",
+     "w": 1018.922
+    },
+    "row_count_text": "211 baris",
+    "tbody_tr_rendered": 1451,
+    "iw": 1920
+   }
+  },
+  {
+   "col_count_first_body_row": 1,
+   "col_count_first_header_row": 1,
+   "col_count_max_expanded": 16,
+   "column_widths_px": [
+    1629.969
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 579,
+   "fixed_width_columns_distinct": [
+    {
+     "kind": "td",
+     "text": "DAFTAR SEKOLAH PENERIMA BOSP",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "NO",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "NPSN",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "Nama Sekolah",
+     "width": "257px"
+    },
+    {
+     "kind": "td",
+     "text": "Kecamatan",
+     "width": "125px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Awal",
+     "width": "81px"
+    },
+    {
+     "kind": "td",
+     "text": "Jumlah Salur",
+     "width": "110px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Total Belanja",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Sisa",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Rincian Sisa Dana",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Selisih",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Keterangan",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Bel. Barjas",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Peralatan & Mesin",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Aset Tetap Lainnya",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Tunai",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Bank",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "Jumlah Saldo",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "572",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232585",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI BALEWINAYA",
+     "width": "257px"
+    },
+    {
+     "kind": "td",
+     "text": "Purwadadi",
+     "width": "125px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "81px"
+    },
+    {
+     "kind": "td",
+     "text": "65.550.000",
+     "width": "110px"
+    },
+    {
+     "kind": "td",
+     "text": "31.134.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "5.580.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "14.121.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "50.836.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "14.714.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "VALID",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "573",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232597",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI BLENDUNG",
+     "width": "257px"
+    },
+    {
+     "kind": "td",
+     "text": "55.100.000",
+     "width": "110px"
+    },
+    {
+     "kind": "td",
+     "text": "26.925.900",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "6.750.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "11.041.100",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "44.717.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "10.383.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "574",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232668",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI CIDANGDEUR",
+     "width": "257px"
+    },
+    {
+     "kind": "td",
+     "text": "48.925.000",
+     "width": "110px"
+    },
+    {
+     "kind": "td",
+     "text": "27.960.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "2.000.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "10.448.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "40.408.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "8.516.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "575",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232762",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI EKABAKTI",
+     "width": "257px"
+    },
+    {
+     "kind": "td",
+     "text": "33.725.000",
+     "width": "110px"
+    },
+    {
+     "kind": "td",
+     "text": "16.477.000",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "6.773.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "23.250.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "10.474.500",
+     "width": "109px"
+    },
+    {
+     "kind": "td",
+     "text": "576",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232792",
+     "width": "95px"
+    }
+   ],
+   "fixed_width_columns_distinct_count": 294,
+   "fixed_width_columns_note": "daftar dipangkas pada ekspor (nilai unik maks 60 entri; hitungan penuh di fixed_width_columns_count)",
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "DAFTAR SEKOLAH PENERIMA BOSP"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "REKAP SEMESTER",
+   "module": "rekap",
+   "ready": true,
+   "row_count_text": "89 baris",
+   "status_note": "DAFTAR SEKOLAH PENERIMA BOSP",
+   "sticky_columns_count": 18,
+   "table_css_width": "1630.97px",
+   "table_found": true,
+   "table_id": null,
+   "table_inline_width": null,
+   "table_layout": "auto",
+   "table_offsetWidth": 1631,
+   "table_rect_width": 1630.969,
+   "table_scrollWidth": 1630,
+   "table_selector": "table",
+   "tbody_tr_rendered": 38,
+   "thead_header_cells": 0,
+   "url": "http://localhost:3000/",
+   "waited_ms": 2943,
+   "widest_column": {
+    "i": 0,
+    "text": "DAFTAR SEKOLAH PENERIMA BOSP",
+    "w": 1629.969
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": "view-wrap",
+   "wrapper_needs_h_scroll": true,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1631,
+   "wrapper_selector": "#view-wrap"
+  },
+  {
+   "col_count_first_body_row": 1,
+   "col_count_first_header_row": 1,
+   "col_count_max_expanded": 8,
+   "column_widths_px": [
+    1581
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 2272,
+   "fixed_width_columns_distinct": [
+    {
+     "kind": "td",
+     "text": "NPSN",
+     "width": "82px"
+    },
+    {
+     "kind": "td",
+     "text": "KDJNS",
+     "width": "69px"
+    },
+    {
+     "kind": "td",
+     "text": "KODE REKENING",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "RINCIAN OBJEK",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "BLOK BELANJA",
+     "width": "100px"
+    },
+    {
+     "kind": "td",
+     "text": "JML",
+     "width": "89px"
+    },
+    {
+     "kind": "td",
+     "text": "NMSKL",
+     "width": "245px"
+    },
+    {
+     "kind": "td",
+     "text": "KECAMATAN",
+     "width": "126px"
+    },
+    {
+     "kind": "td",
+     "text": "20232585",
+     "width": "82px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.4",
+     "width": "69px"
+    },
+    {
+     "kind": "td",
+     "text": "4.2.01.01.04.001",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Pendapatan Dana BOS Tahun Berjalan",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "100px"
+    },
+    {
+     "kind": "td",
+     "text": "65.550.000",
+     "width": "89px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI BALEWINAYA",
+     "width": "245px"
+    },
+    {
+     "kind": "td",
+     "text": "Kec. Purwadadi",
+     "width": "126px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.4.17.002",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Pendapatan Dana BOS Saldo Tahun Lalu",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "89px"
+    },
+    {
+     "kind": "td",
+     "text": "",
+     "width": "69px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.04.05.04.001",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Bunga Bank",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.4.17.004",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Pajak Bunga",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.",
+     "width": "69px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0001",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan Bangunan dan Konstruksi",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "BHP",
+     "width": "100px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0002",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan Kimia",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0004",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan Bakar dan Pelumas",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0005",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan Baku Praktek KBM",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "300.000",
+     "width": "89px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0008",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan/Bibit Tanaman",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0009",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Isi Tabung Pemadam Kebakaran",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0010",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Isi Tabung Gas",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0011",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan/Bibit Ternak/Bibit Ikan",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0012",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Bahan-Bahan Lainnya",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0013",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Angkutan",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0016",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Laboratorium",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0017",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Pemancar",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0018",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Studio dan Komunikasi",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0019",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Pertanian",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0020",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Suku Cadang-Suku Cadang Alat Bengkel",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.02.01.01.0024",
+     "width": "124px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor",
+     "width": "746px"
+    },
+    {
+     "kind": "td",
+     "text": "1.160.000",
+     "width": "89px"
+    }
+   ],
+   "fixed_width_columns_distinct_count": 567,
+   "fixed_width_columns_note": "daftar dipangkas pada ekspor (nilai unik maks 60 entri; hitungan penuh di fixed_width_columns_count)",
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "RINCIAN OBJEK BELANJA (RO)"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "RO",
+   "module": "ro",
+   "ready": true,
+   "row_count_text": "89 baris",
+   "status_note": "RINCIAN OBJEK BELANJA (RO)",
+   "sticky_columns_count": 8,
+   "table_css_width": "1582px",
+   "table_found": true,
+   "table_id": null,
+   "table_inline_width": "1582px",
+   "table_layout": "auto",
+   "table_offsetWidth": 1582,
+   "table_rect_width": 1582,
+   "table_scrollWidth": 1581,
+   "table_selector": "table",
+   "tbody_first_rows_texts": [
+    [
+     "RINCIAN OBJEK BELANJA (RO)"
+    ],
+    [
+     "NPSN",
+     "KDJNS",
+     "KODE REKENING",
+     "RINCIAN OBJEK",
+     "BLOK BELANJA",
+     "JML",
+     "NMSKL",
+     "KECAMATAN"
+    ],
+    [
+     "20232585",
+     "4.1.4",
+     "4.2.01.01.04.001",
+     "Pendapatan Dana BOS Tahun Berjalan",
+     "",
+     "65.550.000",
+     "SD NEGERI BALEWINAYA",
+     "Kec. Purwadadi"
+    ]
+   ],
+   "tbody_tr_rendered": 285,
+   "thead_header_cells": 0,
+   "url": "http://localhost:3000/",
+   "waited_ms": 812,
+   "widest_column": {
+    "i": 0,
+    "text": "RINCIAN OBJEK BELANJA (RO)",
+    "w": 1581
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": "view-wrap",
+   "wrapper_needs_h_scroll": false,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1582,
+   "wrapper_selector": "#view-wrap"
+  },
+  {
+   "col_count_first_body_row": 10,
+   "col_count_first_header_row": 10,
+   "col_count_max_expanded": 16,
+   "column_widths_px": [
+    42,
+    78.813,
+    79.188,
+    190.547,
+    193.688,
+    333,
+    111,
+    199,
+    287,
+    104
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 590,
+   "fixed_width_columns_distinct": [
+    {
+     "kind": "td",
+     "text": "NO",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "NPSN",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "Kec",
+     "width": "125px"
+    },
+    {
+     "kind": "td",
+     "text": "Nama Sekolah",
+     "width": "272px"
+    },
+    {
+     "kind": "td",
+     "text": "PENDAPATAN",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "BELANJA",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "SALDO",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "PENDAPATAN",
+     "width": "112px"
+    },
+    {
+     "kind": "td",
+     "text": "BELANJA",
+     "width": "104px"
+    },
+    {
+     "kind": "td",
+     "text": "SALDO",
+     "width": "104px"
+    },
+    {
+     "kind": "td",
+     "text": "SALUR",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Awal",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "Bel. Barjas",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Peralatan & Mesin",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Aset Tetap Lainnya",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "SALUR",
+     "width": "112px"
+    },
+    {
+     "kind": "td",
+     "text": "Saldo Awal",
+     "width": "87px"
+    },
+    {
+     "kind": "td",
+     "text": "Bel. Barjas",
+     "width": "104px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Peralatan & Mesin",
+     "width": "97px"
+    },
+    {
+     "kind": "td",
+     "text": "Belanja Modal Aset Tetap Lainnya",
+     "width": "86px"
+    },
+    {
+     "kind": "td",
+     "text": "4.2.01.01.04.001",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.4.17.002",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "BMM",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "BMA",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "4.2.01.01.04.001",
+     "width": "112px"
+    },
+    {
+     "kind": "td",
+     "text": "4.1.4.17.002",
+     "width": "87px"
+    },
+    {
+     "kind": "td",
+     "text": "5.1.",
+     "width": "104px"
+    },
+    {
+     "kind": "td",
+     "text": "BMM",
+     "width": "97px"
+    },
+    {
+     "kind": "td",
+     "text": "BMA",
+     "width": "86px"
+    },
+    {
+     "kind": "td",
+     "text": "572",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232585",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "Purwadadi",
+     "width": "125px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI BALEWINAYA",
+     "width": "272px"
+    },
+    {
+     "kind": "td",
+     "text": "65.550.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "31.134.500",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "5.580.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "14.121.500",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "14.714.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "112px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "87px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "104px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "97px"
+    },
+    {
+     "kind": "td",
+     "text": "0",
+     "width": "86px"
+    },
+    {
+     "kind": "td",
+     "text": "573",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232597",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI BLENDUNG",
+     "width": "272px"
+    },
+    {
+     "kind": "td",
+     "text": "55.100.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "26.925.900",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "6.750.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "11.041.100",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "10.383.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "574",
+     "width": "42px"
+    },
+    {
+     "kind": "td",
+     "text": "20232668",
+     "width": "95px"
+    },
+    {
+     "kind": "td",
+     "text": "SD NEGERI CIDANGDEUR",
+     "width": "272px"
+    },
+    {
+     "kind": "td",
+     "text": "48.925.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "27.960.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "2.000.000",
+     "width": "111px"
+    },
+    {
+     "kind": "td",
+     "text": "10.448.500",
+     "width": "111px"
+    }
+   ],
+   "fixed_width_columns_distinct_count": 277,
+   "fixed_width_columns_note": "daftar dipangkas pada ekspor (nilai unik maks 60 entri; hitungan penuh di fixed_width_columns_count)",
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "NO",
+     "NPSN",
+     "Kec",
+     "Nama Sekolah",
+     "PENDAPATAN",
+     "BELANJA",
+     "SALDO",
+     "PENDAPATAN",
+     "BELANJA",
+     "SALDO"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "REKAP BELANJA",
+   "module": "belanja",
+   "ready": true,
+   "row_count_text": "89 baris",
+   "status_note": "NO NPSN Kec Nama Sekolah PENDAPATAN BELANJA SALDO PENDAPATAN BELANJA SALDO",
+   "sticky_columns_count": 17,
+   "table_css_width": "1619.23px",
+   "table_found": true,
+   "table_id": null,
+   "table_inline_width": null,
+   "table_layout": "auto",
+   "table_offsetWidth": 1619,
+   "table_rect_width": 1619.234,
+   "table_scrollWidth": 1618,
+   "table_selector": "table",
+   "tbody_first_rows_texts": [
+    [
+     "NO",
+     "NPSN",
+     "Kec",
+     "Nama Sekolah",
+     "PENDAPATAN",
+     "BELANJA",
+     "SALDO",
+     "PENDAPATAN",
+     "BELANJA",
+     "SALDO"
+    ],
+    [
+     "SALUR",
+     "Saldo Awal",
+     "Bel. Barjas",
+     "Belanja Modal Peralatan & Mesin",
+     "Belanja Modal Aset Tetap Lainnya",
+     "SALUR",
+     "Saldo Awal",
+     "Bel. Barjas",
+     "Belanja Modal Peralatan & Mesin",
+     "Belanja Modal Aset Tetap Lainnya"
+    ],
+    [
+     "4.2.01.01.04.001",
+     "4.1.4.17.002",
+     "5.1.",
+     "BMM",
+     "BMA",
+     "4.2.01.01.04.001",
+     "4.1.4.17.002",
+     "5.1.",
+     "BMM",
+     "BMA"
+    ]
+   ],
+   "tbody_tr_rendered": 38,
+   "thead_header_cells": 0,
+   "url": "http://localhost:3000/",
+   "waited_ms": 1137,
+   "widest_column": {
+    "i": 5,
+    "text": "BELANJA",
+    "w": 333
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": "view-wrap",
+   "wrapper_needs_h_scroll": true,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1619,
+   "wrapper_selector": "#view-wrap"
+  },
+  {
+   "col_count_first_body_row": 3,
+   "col_count_first_header_row": 3,
+   "col_count_max_expanded": 3,
+   "column_widths_px": [
+    190,
+    401,
+    92
+   ],
+   "doc_clientWidth": 1920,
+   "doc_scrollWidth": 1920,
+   "fixed_width_columns_count": 0,
+   "fixed_width_columns_distinct": [],
+   "fixed_width_columns_distinct_count": 0,
+   "fixed_width_columns_note": null,
+   "frozen_left_columns": [],
+   "header_titles_all_rows": [
+    [
+     "KDRO",
+     "NMRO",
+     "JUMLAH"
+    ]
+   ],
+   "ih": 1080,
+   "iw": 1920,
+   "label": "LAM BA REKON",
+   "module": "lam",
+   "ready": true,
+   "row_count_text": "89 baris",
+   "status_note": "4.1.4.17 PENDAPATAN DANA BOS 65.550.000",
+   "sticky_columns_count": 3,
+   "table_css_width": "684px",
+   "table_found": true,
+   "table_id": null,
+   "table_inline_width": null,
+   "table_layout": "fixed",
+   "table_offsetWidth": 684,
+   "table_rect_width": 684,
+   "table_scrollWidth": 683,
+   "table_selector": "table.doc-table",
+   "tbody_first_rows_texts": [
+    [
+     "4.1.4.17",
+     "PENDAPATAN DANA BOS",
+     "65.550.000"
+    ],
+    [
+     "4.2.01.01.04.001",
+     "Pendapatan Dana BOS Tahun Berjalan",
+     "65.550.000"
+    ],
+    [
+     "4.1.4.17.002",
+     "Pendapatan Dana BOS Saldo Tahun Lalu",
+     "-"
+    ]
+   ],
+   "tbody_tr_rendered": 286,
+   "thead_header_cells": 3,
+   "url": "http://localhost:3000/",
+   "waited_ms": 813,
+   "widest_column": {
+    "i": 1,
+    "text": "NMRO",
+    "w": 401
+   },
+   "wrapper_clientWidth": 1582,
+   "wrapper_id": "view-wrap",
+   "wrapper_needs_h_scroll": false,
+   "wrapper_overflow_x": "auto",
+   "wrapper_scrollWidth": 1582,
+   "wrapper_selector": "#view-wrap"
+  },
+  {
+   "diagnostics": {
+    "main_html_classes": [
+     "#panel-editor",
+     "#panel-view",
+     "#panel-email-reset-admin",
+     "#panel-admin-account",
+     "#panel-settings",
+     "#panel-unduh",
+     "#template-upload-modal",
+     "#toast"
+    ],
+    "main_text_head": "BA REKON SD NEGERI KORANJI Pilih sekolah yang sudah sinkron... SD NEGERI BALEWINAYA (20232585) SD NEGERI BLENDUNG (20232597) SD NEGERI CIDANGDEUR (20232668) SD NEGERI EKABAKTI (20232762) SD NEGERI KALIMEKAR (20232848) SD NEGERI KENCANABUDAYA (20232918) SD NEGERI KORANJI (20232932) SD NEGERI LAYAPAN ",
+    "tables_in_dom": [
+     {
+      "ancestor_display_none": "#panel-editor",
+      "display": "table",
+      "h": 0,
+      "rows_total": 212,
+      "selector": "#data-table",
+      "tbody_tr": 211,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#panel-email-reset-admin",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#email-reset-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#panel-settings",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#kr-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#stab-sekolah",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#ds-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#stab-template",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#tpl-table",
+      "tbody_tr": 0,
+      "w": 0
+     }
+    ]
+   },
+   "ih": 1080,
+   "iw": 1920,
+   "label": "BA REKON",
+   "module": "barekon",
+   "note": "tidak ada tabel terlihat",
+   "table_found": false,
+   "table_had_rows": false,
+   "url": "http://localhost:3000/",
+   "waited_ms": 12844
+  },
+  {
+   "diagnostics": {
+    "main_html_classes": [
+     "#panel-editor",
+     "#panel-view",
+     "#panel-email-reset-admin",
+     "#panel-admin-account",
+     "#panel-settings",
+     "#panel-unduh",
+     "#template-upload-modal",
+     "#toast"
+    ],
+    "main_text_head": "SPTJM SD NEGERI KORANJI Pilih sekolah yang sudah sinkron... SD NEGERI BALEWINAYA (20232585) SD NEGERI BLENDUNG (20232597) SD NEGERI CIDANGDEUR (20232668) SD NEGERI EKABAKTI (20232762) SD NEGERI KALIMEKAR (20232848) SD NEGERI KENCANABUDAYA (20232918) SD NEGERI KORANJI (20232932) SD NEGERI LAYAPAN (20",
+    "tables_in_dom": [
+     {
+      "ancestor_display_none": "#panel-editor",
+      "display": "table",
+      "h": 0,
+      "rows_total": 212,
+      "selector": "#data-table",
+      "tbody_tr": 211,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#panel-email-reset-admin",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#email-reset-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#panel-settings",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#kr-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#stab-sekolah",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#ds-table",
+      "tbody_tr": 0,
+      "w": 0
+     },
+     {
+      "ancestor_display_none": "#stab-template",
+      "display": "table",
+      "h": 0,
+      "rows_total": 1,
+      "selector": "#tpl-table",
+      "tbody_tr": 0,
+      "w": 0
+     }
+    ]
+   },
+   "ih": 1080,
+   "iw": 1920,
+   "label": "SPTJM",
+   "module": "sptjm",
+   "note": "tidak ada tabel terlihat",
+   "table_found": false,
+   "table_had_rows": false,
+   "url": "http://localhost:3000/",
+   "waited_ms": 12829
+  }
+ ],
+ "viewport_height": 1080,
+ "viewport_width": 1920,
+ "note_flakiness": "Server lokal kadang mengembalikan 502 pada /api/admin/region/editor-dataset dan beberapa modul tertahan pada status \"Memuat ...\", sehingga beberapa modul sempat terbaca kosong lalu terisi pada percobaan berikutnya."
+}

@@ -1,0 +1,3516 @@
+[
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 147,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 108,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 118,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 93.265625,
+          "visible": true,
+          "w": 38.265625
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 188,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 149,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 159,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 84.25,
+          "visible": true,
+          "w": 29.25
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 229,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 190,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 200,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 99.765625,
+          "visible": true,
+          "w": 44.765625
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 270,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 231,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 241,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 180.03125,
+          "visible": true,
+          "w": 125.03125
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 311,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 272,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 282,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 75.25,
+          "visible": true,
+          "w": 20.25
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 352,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 313,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 323,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 169.53125,
+          "visible": true,
+          "w": 114.53125
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 393,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 354,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 364,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 126.515625,
+          "visible": true,
+          "w": 71.515625
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 434,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 395,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 405,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 159.5,
+          "visible": true,
+          "w": 104.5
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 475,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 436,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 446,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 100.015625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 516,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 477,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 487,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 83.515625,
+          "visible": true,
+          "w": 28.515625
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 557,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 518,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 528,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 103.75,
+          "visible": true,
+          "w": 48.75
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 941,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 902,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 912,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 145.765625,
+          "visible": true,
+          "w": 90.765625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 982,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 943,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 953,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 149.25,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 300
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 1000,
+      "cssHeight": "1000px",
+      "cssWidth": "280px",
+      "display": "flex",
+      "flexDirection": "column",
+      "h": 1000,
+      "left": 0,
+      "position": "sticky",
+      "right": 280,
+      "top": 0,
+      "w": 280
+    },
+    "width": 1920
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 147,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 108,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 118,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 93.265625,
+          "visible": true,
+          "w": 38.265625
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 188,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 149,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 159,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 84.25,
+          "visible": true,
+          "w": 29.25
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 229,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 190,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 200,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 99.765625,
+          "visible": true,
+          "w": 44.765625
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 270,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 231,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 241,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 180.03125,
+          "visible": true,
+          "w": 125.03125
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 311,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 272,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 282,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 75.25,
+          "visible": true,
+          "w": 20.25
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 352,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 313,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 323,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 169.53125,
+          "visible": true,
+          "w": 114.53125
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 393,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 354,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 364,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 126.515625,
+          "visible": true,
+          "w": 71.515625
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 434,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 395,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 405,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 159.5,
+          "visible": true,
+          "w": 104.5
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 475,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 436,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 446,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 100.015625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 516,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 477,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 487,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 83.515625,
+          "visible": true,
+          "w": 28.515625
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 557,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 518,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 528,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 103.75,
+          "visible": true,
+          "w": 48.75
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 941,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 902,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 912,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 145.765625,
+          "visible": true,
+          "w": 90.765625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 982,
+          "h": 39,
+          "left": 14,
+          "right": 266,
+          "top": 943,
+          "w": 252
+        },
+        "clientWidth": 252,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 25,
+          "top": 953,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": 55,
+          "right": 149.25,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 252,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 300
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 1000,
+      "cssHeight": "1000px",
+      "cssWidth": "280px",
+      "display": "flex",
+      "flexDirection": "column",
+      "h": 1000,
+      "left": 0,
+      "position": "sticky",
+      "right": 280,
+      "top": 0,
+      "w": 280
+    },
+    "width": 1280
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 135,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 98,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 107,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 174,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 137,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 146,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 213,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 176,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 185,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 252,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 215,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 224,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 291,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 254,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 263,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 330,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 293,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 302,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 369,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 332,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 341,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 408,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 371,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 380,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 447,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 410,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 419,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 486,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 449,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 458,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 525,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 488,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 497,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 945,
+          "h": 48,
+          "left": 8,
+          "right": 56,
+          "top": 897,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": -5.5,
+          "top": 911.5,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 30,
+          "left": 24.5,
+          "right": 69.515625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 62,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 984,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 947,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": -30.125,
+          "top": 956,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": -0.125,
+          "right": 94.125,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 86,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 300
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 1000,
+      "cssHeight": "1000px",
+      "cssWidth": "64px",
+      "display": "flex",
+      "flexDirection": "column",
+      "h": 1000,
+      "left": 0,
+      "position": "sticky",
+      "right": 64,
+      "top": 0,
+      "w": 64
+    },
+    "width": 900
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 135,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 98,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 107,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 174,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 137,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 146,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 213,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 176,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 185,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 252,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 215,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 224,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 291,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 254,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 263,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 330,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 293,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 302,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 369,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 332,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 341,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 408,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 371,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 380,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 447,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 410,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 419,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 486,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 449,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 458,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 525,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 488,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 497,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 48,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 945,
+          "h": 48,
+          "left": 8,
+          "right": 56,
+          "top": 897,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": -5.5,
+          "top": 911.5,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 30,
+          "left": 24.5,
+          "right": 69.515625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 62,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 984,
+          "h": 37,
+          "left": 8,
+          "right": 56,
+          "top": 947,
+          "w": 48
+        },
+        "clientWidth": 48,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": -30.125,
+          "top": 956,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": -0.125,
+          "right": 94.125,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 86,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 300
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 1000,
+      "cssHeight": "1000px",
+      "cssWidth": "64px",
+      "display": "flex",
+      "flexDirection": "column",
+      "h": 1000,
+      "left": 0,
+      "position": "sticky",
+      "right": 64,
+      "top": 0,
+      "w": 64
+    },
+    "width": 768
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 60,
+          "right": 104,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 72.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 0,
+          "left": 91.5,
+          "right": 91.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 110,
+          "right": 154,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 122.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 0,
+          "left": 141.5,
+          "right": 141.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 160,
+          "right": 204,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 172.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 0,
+          "left": 191.5,
+          "right": 191.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 210,
+          "right": 254,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 222.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 0,
+          "left": 241.5,
+          "right": 241.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 260,
+          "right": 304,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 272.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 0,
+          "left": 291.5,
+          "right": 291.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 310,
+          "right": 354,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 322.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 0,
+          "left": 341.5,
+          "right": 341.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 360,
+          "right": 404,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 372.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 391.5,
+          "right": 391.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 410,
+          "right": 454,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 422.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 0,
+          "left": 441.5,
+          "right": 441.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 460,
+          "right": 504,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 472.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 0,
+          "left": 491.5,
+          "right": 491.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 57,
+          "h": 40,
+          "left": 546,
+          "right": 590,
+          "top": 17,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 530.5,
+          "top": 27.5,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 30,
+          "left": 560.5,
+          "right": 605.515625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 60,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 97,
+          "h": 40,
+          "left": 546,
+          "right": 590,
+          "top": 57,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 505.875,
+          "top": 67.5,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": 535.875,
+          "right": 630.125,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 84,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 576
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 105,
+      "cssHeight": "105px",
+      "cssWidth": "600px",
+      "display": "flex",
+      "flexDirection": "row",
+      "h": 105,
+      "left": 0,
+      "position": "relative",
+      "right": 600,
+      "top": 0,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 60,
+          "right": 104,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 72.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 0,
+          "left": 91.5,
+          "right": 91.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 110,
+          "right": 154,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 122.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 0,
+          "left": 141.5,
+          "right": 141.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 160,
+          "right": 204,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 172.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 0,
+          "left": 191.5,
+          "right": 191.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 210,
+          "right": 254,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 222.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 0,
+          "left": 241.5,
+          "right": 241.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 260,
+          "right": 304,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 272.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 0,
+          "left": 291.5,
+          "right": 291.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 310,
+          "right": 354,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 322.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 0,
+          "left": 341.5,
+          "right": 341.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 360,
+          "right": 404,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 372.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 391.5,
+          "right": 391.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 60,
+          "right": 104,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 72.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 0,
+          "left": 91.5,
+          "right": 91.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 110,
+          "right": 154,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 122.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 0,
+          "left": 141.5,
+          "right": 141.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 57,
+          "h": 40,
+          "left": 426,
+          "right": 470,
+          "top": 17,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 410.5,
+          "top": 27.5,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 30,
+          "left": 440.5,
+          "right": 485.515625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 60,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 97,
+          "h": 40,
+          "left": 426,
+          "right": 470,
+          "top": 57,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 385.875,
+          "top": 67.5,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": 415.875,
+          "right": 510.125,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 84,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 456
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 105,
+      "cssHeight": "105px",
+      "cssWidth": "480px",
+      "display": "flex",
+      "flexDirection": "row",
+      "h": 105,
+      "left": 0,
+      "position": "relative",
+      "right": 480,
+      "top": 0,
+      "w": 480
+    },
+    "width": 480
+  },
+  {
+    "height": 1000,
+    "navItems": [
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "arkas",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RKAS",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 60,
+          "right": 104,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "700",
+        "iconBox": {
+          "h": 19,
+          "left": 72.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-folder",
+        "label": {
+          "h": 0,
+          "left": 91.5,
+          "right": 91.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bku",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BKU",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 110,
+          "right": 154,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 122.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-receipt",
+        "label": {
+          "h": 0,
+          "left": 141.5,
+          "right": 141.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "pajak",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "PAJAK",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 160,
+          "right": 204,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 172.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-chart",
+        "label": {
+          "h": 0,
+          "left": 191.5,
+          "right": 191.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "rekap",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP SEMESTER",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 210,
+          "right": 254,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 222.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-clipboard",
+        "label": {
+          "h": 0,
+          "left": 241.5,
+          "right": 241.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "ro",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "RO",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 49.5,
+          "h": 40,
+          "left": 260,
+          "right": 304,
+          "top": 9.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 272.5,
+          "top": 20,
+          "w": 19
+        },
+        "iconHref": "#i-bag",
+        "label": {
+          "h": 0,
+          "left": 291.5,
+          "right": 291.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "belanja",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "REKAP BELANJA",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 10,
+          "right": 54,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 22.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-filesearch",
+        "label": {
+          "h": 0,
+          "left": 41.5,
+          "right": 41.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "barekon",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 60,
+          "right": 104,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 72.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-file",
+        "label": {
+          "h": 0,
+          "left": 91.5,
+          "right": 91.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "lam",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "LAM BA REKON",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 110,
+          "right": 154,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 122.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-pencil",
+        "label": {
+          "h": 0,
+          "left": 141.5,
+          "right": 141.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "sptjm",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "SPTJM",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 160,
+          "right": 204,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 172.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-box",
+        "label": {
+          "h": 0,
+          "left": 191.5,
+          "right": 191.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "bhp",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "BHP",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 95.5,
+          "h": 40,
+          "left": 210,
+          "right": 254,
+          "top": 55.5,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "0px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 222.5,
+          "top": 66,
+          "w": 19
+        },
+        "iconHref": "#i-download",
+        "label": {
+          "h": 0,
+          "left": 241.5,
+          "right": 241.5,
+          "visible": false,
+          "w": 0
+        },
+        "module": "unduh",
+        "overflow": "visible",
+        "scrollWidth": 44,
+        "text": "UNDUH",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 57,
+          "h": 40,
+          "left": 321,
+          "right": 365,
+          "top": 17,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 305.5,
+          "top": 27.5,
+          "w": 19
+        },
+        "iconHref": "#i-mail",
+        "label": {
+          "h": 30,
+          "left": 335.5,
+          "right": 380.515625,
+          "visible": true,
+          "w": 45.015625
+        },
+        "module": "email-reset-admin",
+        "overflow": "visible",
+        "scrollWidth": 60,
+        "text": "RESET EMAIL",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      },
+      {
+        "ariaLabel": null,
+        "box": {
+          "bottom": 97,
+          "h": 40,
+          "left": 321,
+          "right": 365,
+          "top": 57,
+          "w": 44
+        },
+        "clientWidth": 44,
+        "fontSize": "13.5px",
+        "fontWeight": "600",
+        "iconBox": {
+          "h": 19,
+          "left": 280.875,
+          "top": 67.5,
+          "w": 19
+        },
+        "iconHref": "#i-gear",
+        "label": {
+          "h": 15,
+          "left": 310.875,
+          "right": 405.125,
+          "visible": true,
+          "w": 94.25
+        },
+        "module": "pengaturan",
+        "overflow": "visible",
+        "scrollWidth": 84,
+        "text": "PENGATURAN",
+        "textIndent": "0px",
+        "title": null,
+        "visible": true
+      }
+    ],
+    "overflowX": 0,
+    "searchInputs": [
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari nama sekolah / NPSN...",
+        "w": 351
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": "Cari nama sekolah...",
+        "w": 0
+      },
+      {
+        "cls": "search-input hidden",
+        "display": "none",
+        "ph": null,
+        "w": 0
+      },
+      {
+        "cls": "search-input",
+        "display": "block",
+        "ph": "Cari NPSN / nama sekolah...",
+        "w": 0
+      }
+    ],
+    "searchPill": null,
+    "sidebar": {
+      "bottom": 105,
+      "cssHeight": "105px",
+      "cssWidth": "375px",
+      "display": "flex",
+      "flexDirection": "row",
+      "h": 105,
+      "left": 0,
+      "position": "relative",
+      "right": 375,
+      "top": 0,
+      "w": 375
+    },
+    "width": 375
+  }
+]

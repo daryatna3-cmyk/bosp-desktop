@@ -1,0 +1,115 @@
+{
+  "settled": {
+    "activeMenu": [
+      "PAJAK",
+      "Terang",
+      "1"
+    ],
+    "heading": "PAJAK",
+    "page": {
+      "docCW": 375,
+      "docSW": 375,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tables": [
+      {
+        "colCount": 11,
+        "cols": [
+          "NPSN",
+          "NAMA SEKOLAH",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN/BELANJA",
+          "Jumlah Belanja",
+          "Pajak BOS yang sudah dipungut",
+          "Pajak BOS yang sudah disetor",
+          "Sisa Pajak TA 2025"
+        ],
+        "cssW": "3409.06px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 3409.06,
+        "rectX": 13,
+        "rows": 2,
+        "tblCW": 3409,
+        "tblSW": 3408,
+        "wrap": {
+          "cls": "table-wrap wide pajak-view",
+          "cw": 349,
+          "offsetX": 13,
+          "ovf": true,
+          "ovfPx": 3060,
+          "ox": "auto",
+          "rectW": 349,
+          "rightGap": -3060.06,
+          "sl": 0,
+          "sw": 3409,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "totalTables": 6,
+    "visibleTables": 1,
+    "w": 375
+  },
+  "t0": {
+    "activeMenu": [
+      "PAJAK",
+      "Terang",
+      "1"
+    ],
+    "heading": "PAJAK",
+    "page": {
+      "docCW": 375,
+      "docSW": 375,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tables": [
+      {
+        "colCount": 11,
+        "cols": [
+          "NPSN",
+          "NAMA SEKOLAH",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN/BELANJA",
+          "Jumlah Belanja",
+          "Pajak BOS yang sudah dipungut",
+          "Pajak BOS yang sudah disetor",
+          "Sisa Pajak TA 2025"
+        ],
+        "cssW": "3409.06px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 3409.06,
+        "rectX": 13,
+        "rows": 2,
+        "tblCW": 3409,
+        "tblSW": 3408,
+        "wrap": {
+          "cls": "table-wrap wide pajak-view",
+          "cw": 349,
+          "offsetX": 13,
+          "ovf": true,
+          "ovfPx": 3060,
+          "ox": "auto",
+          "rectW": 349,
+          "rightGap": -3060.06,
+          "sl": 0,
+          "sw": 3409,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "totalTables": 6,
+    "visibleTables": 1,
+    "w": 375
+  },
+  "target": 375
+}

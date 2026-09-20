@@ -1,0 +1,109 @@
+url=http://localhost:3000/ finalBodyClass=role-admin totalSamples=690
+t first=0.2 last=2803
+--- body class transitions ---
+t=27.7ms class="role-pending" readyState=loading
+t=76.6ms class="role-admin" readyState=complete
+--- element presence/visibility across 690 samples ---
+schoolInfo: present=689 (from t=27.7) | VISIBLE(offsetParent!=null)=0
+cardsRow: present=689 (from t=27.7) | VISIBLE(offsetParent!=null)=0
+importBox: present=689 (from t=27.7) | VISIBLE(offsetParent!=null)=15 ( t=76.6..133.2 )
+bootState: present=680 (from t=76.6) | VISIBLE(offsetParent!=null)=0
+--- boot text (excl. script/style, DOM) ---
+bootText_dom true samples=680 t=76.6..2803
+bootText_VISIBLE samples=15 t=76.6..133.2
+oldText_dom ever=false | oldText_visible ever=false
+--- OFFSET TABLE ---
+60ms -> t=61.3 class="role-pending" rs=complete bootTxtDom=false bootTxtVis=false oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=grid,0x0) | #import-box:hidden(opNull,disp=none,0x0) | #bosp-admin-boot-state:ABSENT
+120ms -> t=121.8 class="role-admin" rs=complete bootTxtDom=true bootTxtVis=true oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=none,0x0) | #import-box:VISIBLE(1584x72,disp=flex) | #bosp-admin-boot-state:hidden(opNull,disp=flex,0x0)
+250ms -> t=253.1 class="role-admin" rs=complete bootTxtDom=true bootTxtVis=false oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=none,0x0) | #import-box:hidden(opNull,disp=flex,0x0) | #bosp-admin-boot-state:hidden(opNull,disp=flex,0x0)
+500ms -> t=502 class="role-admin" rs=complete bootTxtDom=true bootTxtVis=false oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=none,0x0) | #import-box:hidden(opNull,disp=flex,0x0) | #bosp-admin-boot-state:hidden(opNull,disp=flex,0x0)
+1000ms -> t=1001.4 class="role-admin" rs=complete bootTxtDom=true bootTxtVis=false oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=none,0x0) | #import-box:hidden(opNull,disp=flex,0x0) | #bosp-admin-boot-state:hidden(opNull,disp=flex,0x0)
+2000ms -> t=2001 class="role-admin" rs=complete bootTxtDom=true bootTxtVis=false oldDom=false | #school-info:hidden(opNull,disp=grid,0x0) | .cards-row:hidden(opNull,disp=none,0x0) | #import-box:hidden(opNull,disp=flex,0x0) | #bosp-admin-boot-state:hidden(opNull,disp=flex,0x0)
+--- boot state text at offsets ---
+120ms text="#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748"
+250ms text="#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748"
+500ms text="#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748"
+1000ms text="#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748"
+2000ms text="#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748"
+--- final sample ---
+{
+ "bodyClass": "role-admin",
+ "bootState": {
+  "display": "flex",
+  "h": 0,
+  "offsetParentNull": true,
+  "opacity": "1",
+  "present": true,
+  "text": "#bosp-admin-boot-state{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;color:#64748",
+  "visibility": "visible",
+  "w": 0
+ },
+ "bootText_dom": true,
+ "bootText_visible": false,
+ "cardsRow": {
+  "display": "none",
+  "h": 0,
+  "offsetParentNull": true,
+  "opacity": "1",
+  "present": true,
+  "text": "SALDO 0 PENERIMAAN 0",
+  "visibility": "visible",
+  "w": 0
+ },
+ "importBox": {
+  "display": "flex",
+  "h": 0,
+  "offsetParentNull": true,
+  "opacity": "1",
+  "present": true,
+  "text": "Belum ada file PDF Unggah file PDF BKU atau BHP Ganti PDF",
+  "visibility": "visible",
+  "w": 0
+ },
+ "oldText_dom": false,
+ "oldText_visible": false,
+ "readyState": "complete",
+ "schoolInfo": {
+  "display": "grid",
+  "h": 0,
+  "offsetParentNull": true,
+  "opacity": "1",
+  "present": true,
+  "text": "-NPSN: - -- KABUPATEN / KOTA- SUMBER DANA-",
+  "visibility": "visible",
+  "w": 0
+ },
+ "t": 2803
+}
+--- importBox visible window detail ---
+t=76.6 class=role-admin rect=1584x72 disp=flex
+t=84.5 class=role-admin rect=1584x72 disp=flex
+t=86.2 class=role-admin rect=1584x72 disp=flex
+t=90.2 class=role-admin rect=1584x72 disp=flex
+t=93.7 class=role-admin rect=1584x72 disp=flex
+t=97.9 class=role-admin rect=1584x72 disp=flex
+t=101.1 class=role-admin rect=1584x72 disp=flex
+t=105.5 class=role-admin rect=1584x72 disp=flex
+t=108.9 class=role-admin rect=1584x72 disp=flex
+t=113.5 class=role-admin rect=1584x72 disp=flex
+t=118.6 class=role-admin rect=1584x72 disp=flex
+t=121.8 class=role-admin rect=1584x72 disp=flex
+t=126.6 class=role-admin rect=1584x72 disp=flex
+t=129.2 class=role-admin rect=1584x72 disp=flex
+t=133.2 class=role-admin rect=1584x72 disp=flex
+--- samples where any of 3 elements visible ---
+t=76.6 class=role-admin si=false cr=false ib=true
+t=84.5 class=role-admin si=false cr=false ib=true
+t=86.2 class=role-admin si=false cr=false ib=true
+t=90.2 class=role-admin si=false cr=false ib=true
+t=93.7 class=role-admin si=false cr=false ib=true
+t=97.9 class=role-admin si=false cr=false ib=true
+t=101.1 class=role-admin si=false cr=false ib=true
+t=105.5 class=role-admin si=false cr=false ib=true
+t=108.9 class=role-admin si=false cr=false ib=true
+t=113.5 class=role-admin si=false cr=false ib=true
+t=118.6 class=role-admin si=false cr=false ib=true
+t=121.8 class=role-admin si=false cr=false ib=true
+t=126.6 class=role-admin si=false cr=false ib=true
+t=129.2 class=role-admin si=false cr=false ib=true
+t=133.2 class=role-admin si=false cr=false ib=true

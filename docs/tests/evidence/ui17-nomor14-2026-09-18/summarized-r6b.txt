@@ -1,0 +1,89 @@
+META {"hadHead":true,"htmlLen":54215,"injectedAt":"151151.0"}
+ERROR null
+DERIVED {
+ "finalSample": {
+  "bodyClass": "role-admin",
+  "cardsRow": {
+   "display": "none",
+   "h": 0,
+   "offsetParentNull": true,
+   "opacity": "1",
+   "present": true,
+   "visibility": "visible",
+   "w": 0
+  },
+  "hasNewText": true,
+  "hasOldText": true,
+  "importBox": {
+   "display": "flex",
+   "h": 0,
+   "offsetParentNull": true,
+   "opacity": "1",
+   "present": true,
+   "visibility": "visible",
+   "w": 0
+  },
+  "readyState": "complete",
+  "schoolInfo": {
+   "display": "grid",
+   "h": 0,
+   "offsetParentNull": true,
+   "opacity": "1",
+   "present": true,
+   "visibility": "visible",
+   "w": 0
+  },
+  "t": 2602.9
+ },
+ "firstPresentMs": {
+  "cardsRow": 5.7,
+  "importBox": 5.7,
+  "schoolInfo": 5.7
+ },
+ "firstSampleT": 5.7,
+ "firstVisibleMs_anySample": {
+  "cardsRow": 5.7,
+  "importBox": 5.7,
+  "schoolInfo": 5.7
+ },
+ "lastSampleT": 2602.9,
+ "newTextFirstMs": 5.7,
+ "newTextLastMs": 2602.9,
+ "oldTextEverSeen": true,
+ "rolePendingEverSeen": true,
+ "rolePendingFirstMs": 5.7,
+ "rolePendingLastMs": 117.6,
+ "totalSamples": 605
+}
+--- OFFSETS ---
+60ms -> t=90.7 class="role-pending" readyState=interactive newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=grid/vis=visible | #import-box:present/opNull=true/0x0/disp=none/vis=visible
+120ms -> t=121.7 class="role-admin" readyState=interactive newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=none/vis=visible | #import-box:present/opNull=false/944x72/disp=flex/vis=visible
+250ms -> t=250.3 class="role-admin" readyState=complete newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=none/vis=visible | #import-box:present/opNull=true/0x0/disp=flex/vis=visible
+500ms -> t=501.4 class="role-admin" readyState=complete newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=none/vis=visible | #import-box:present/opNull=true/0x0/disp=flex/vis=visible
+1000ms -> t=1001.5 class="role-admin" readyState=complete newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=none/vis=visible | #import-box:present/opNull=true/0x0/disp=flex/vis=visible
+2000ms -> t=2001.8 class="role-admin" readyState=complete newText=true oldText=true | #school-info:present/opNull=true/0x0/disp=grid/vis=visible | .cards-row:present/opNull=true/0x0/disp=none/vis=visible | #import-box:present/opNull=true/0x0/disp=flex/vis=visible
+--- CLASS TIMELINE (transitions) ---
+t=5.7ms class="role-pending" readyState=loading
+t=121.7ms class="role-admin" readyState=interactive
+--- TEXT PRESENCE RANGE ---
+hasNewText samples=605 first t=5.7 last t=2602.9
+oldText ever=true
+--- VISIBILITY per sample (any offsetParent===false) ---
+schoolInfo: presentSamples=605 (5.7..2602.9ms) visibleSamples=1 (5.7..5.7ms)
+cardsRow: presentSamples=605 (5.7..2602.9ms) visibleSamples=1 (5.7..5.7ms)
+importBox: presentSamples=605 (5.7..2602.9ms) visibleSamples=4 (5.7..129.7ms)
+--- FIRST/LAST 6 SAMPLES ---
+{"t":5.7,"c":"role-pending","rs":"loading","n":true,"o":true,"si":false,"cr":false,"ib":false}
+{"t":31.3,"c":"role-pending","rs":"loading","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":36.6,"c":"role-pending","rs":"loading","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":42.5,"c":"role-pending","rs":"interactive","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":44.9,"c":"role-pending","rs":"interactive","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":90.7,"c":"role-pending","rs":"interactive","n":true,"o":true,"si":true,"cr":true,"ib":true}
+...
+{"t":2586,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":2589.7,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":2593.2,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":2596.9,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":2602.4,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+{"t":2602.9,"c":"role-admin","rs":"complete","n":true,"o":true,"si":true,"cr":true,"ib":true}
+TOTAL_SAMPLES=605

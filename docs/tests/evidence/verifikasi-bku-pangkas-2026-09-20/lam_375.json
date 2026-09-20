@@ -1,0 +1,70 @@
+{
+  "activeNav": "LAM BA REKON",
+  "cells": [
+    114,
+    477,
+    92
+  ],
+  "docLamClass": "doc-sheet doc-lam",
+  "docLamParent": {
+    "clientW": 349,
+    "cls": "table-wrap wide lam-compact-view",
+    "scrollW": 794
+  },
+  "firstRowText": [
+    "4.1.4.17",
+    "PENDAPATAN DANA BOS",
+    "69.825.000"
+  ],
+  "headers": [
+    "KdRO",
+    "NmRO",
+    "JUMLAH"
+  ],
+  "innerWidth": 375,
+  "lamFound": true,
+  "tableFound": true,
+  "tableScrollWidth": 683,
+  "tableWidth": 684,
+  "tables": [
+    {
+      "cls": "",
+      "rows": 437,
+      "sw": 0,
+      "w": 0
+    },
+    {
+      "cls": "doc-table",
+      "rows": 287,
+      "sw": 683,
+      "w": 684
+    },
+    {
+      "cls": "editable",
+      "rows": 1,
+      "sw": 0,
+      "w": 0
+    },
+    {
+      "cls": "editable",
+      "rows": 1,
+      "sw": 0,
+      "w": 0
+    },
+    {
+      "cls": "editable",
+      "rows": 1,
+      "sw": 0,
+      "w": 0
+    },
+    {
+      "cls": "editable",
+      "rows": 1,
+      "sw": 0,
+      "w": 0
+    }
+  ],
+  "wrapClient": 794,
+  "wrapCls": "doc-sheet doc-lam",
+  "wrapScrollWidth": 792
+}

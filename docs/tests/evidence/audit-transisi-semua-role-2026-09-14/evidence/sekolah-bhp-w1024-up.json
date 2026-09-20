@@ -1,0 +1,115 @@
+{
+  "settled": {
+    "activeMenu": [
+      "BHP",
+      "Terang",
+      "1"
+    ],
+    "heading": "BARANG HABIS PAKAI (BHP)",
+    "page": {
+      "docCW": 1024,
+      "docSW": 1024,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 12,
+        "cols": [
+          "NO",
+          "NPSN",
+          "KDJNS",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "ID BARANG",
+          "URAIAN",
+          "QTY",
+          "HARGA SATUAN",
+          "REALISASI"
+        ],
+        "cssW": "1535.61px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 1535.61,
+        "rectX": 301,
+        "rows": 89,
+        "tblCW": 1536,
+        "tblSW": 1535,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 702,
+          "offsetX": 301,
+          "ovf": true,
+          "ovfPx": 834,
+          "ox": "auto",
+          "rectW": 702,
+          "rightGap": -833.61,
+          "sl": 0,
+          "sw": 1536,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 1024
+  },
+  "t0": {
+    "activeMenu": [
+      "BHP",
+      "Terang",
+      "1"
+    ],
+    "heading": "BARANG HABIS PAKAI (BHP)",
+    "page": {
+      "docCW": 1024,
+      "docSW": 1024,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 12,
+        "cols": [
+          "NO",
+          "NPSN",
+          "KDJNS",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "ID BARANG",
+          "URAIAN",
+          "QTY",
+          "HARGA SATUAN",
+          "REALISASI"
+        ],
+        "cssW": "1535.61px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 1535.61,
+        "rectX": 301,
+        "rows": 89,
+        "tblCW": 1536,
+        "tblSW": 1535,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 702,
+          "offsetX": 301,
+          "ovf": true,
+          "ovfPx": 834,
+          "ox": "auto",
+          "rectW": 702,
+          "rightGap": -833.61,
+          "sl": 0,
+          "sw": 1536,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 1024
+  },
+  "target": 1024
+}

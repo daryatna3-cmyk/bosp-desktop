@@ -1,0 +1,111 @@
+{
+  "settled": {
+    "activeMenu": [
+      "BKU",
+      "Terang",
+      "1"
+    ],
+    "heading": "BUKU KAS UMUM (BKU)",
+    "page": {
+      "docCW": 768,
+      "docSW": 768,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 10,
+        "cols": [
+          "NO",
+          "NPSN",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN",
+          "PENERIMAAN",
+          "PENGELUARAN",
+          "SALDO"
+        ],
+        "cssW": "1582px",
+        "inlineW": "1582px",
+        "layout": "fixed",
+        "rectW": 1582,
+        "rectX": 81,
+        "rows": 309,
+        "tblCW": 1582,
+        "tblSW": 1582,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 670,
+          "offsetX": 81,
+          "ovf": true,
+          "ovfPx": 912,
+          "ox": "auto",
+          "rectW": 670,
+          "rightGap": -912,
+          "sl": 0,
+          "sw": 1582,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 768
+  },
+  "t0": {
+    "activeMenu": [
+      "BKU",
+      "Terang",
+      "1"
+    ],
+    "heading": "BUKU KAS UMUM (BKU)",
+    "page": {
+      "docCW": 768,
+      "docSW": 768,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 10,
+        "cols": [
+          "NO",
+          "NPSN",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "URAIAN",
+          "PENERIMAAN",
+          "PENGELUARAN",
+          "SALDO"
+        ],
+        "cssW": "1582px",
+        "inlineW": "1582px",
+        "layout": "fixed",
+        "rectW": 1582,
+        "rectX": 81,
+        "rows": 309,
+        "tblCW": 1582,
+        "tblSW": 1582,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 670,
+          "offsetX": 81,
+          "ovf": true,
+          "ovfPx": 912,
+          "ox": "auto",
+          "rectW": 670,
+          "rightGap": -912,
+          "sl": 0,
+          "sw": 1582,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 768
+  },
+  "target": 768
+}

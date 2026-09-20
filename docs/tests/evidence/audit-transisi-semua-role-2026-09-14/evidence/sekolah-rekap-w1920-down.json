@@ -1,0 +1,93 @@
+{
+  "settled": {
+    "activeMenu": [
+      "REKAP SEMESTER",
+      "Terang",
+      "1"
+    ],
+    "heading": "REKAP SEMESTER",
+    "page": {
+      "docCW": 1920,
+      "docSW": 1920,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 1,
+        "cols": [
+          "DAFTAR SEKOLAH PENERIMA BOSP"
+        ],
+        "cssW": "1582px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 1582,
+        "rectX": 309,
+        "rows": 4,
+        "tblCW": 1582,
+        "tblSW": 1581,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 0,
+          "offsetX": 0,
+          "ovf": false,
+          "ovfPx": 0,
+          "ox": "auto",
+          "rectW": 0,
+          "rightGap": -1891,
+          "sl": 0,
+          "sw": 0,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 1920
+  },
+  "t0": {
+    "activeMenu": [
+      "REKAP SEMESTER",
+      "Terang",
+      "1"
+    ],
+    "heading": "REKAP SEMESTER",
+    "page": {
+      "docCW": 1920,
+      "docSW": 1920,
+      "ovf": false,
+      "ovfPx": 0
+    },
+    "tableCount": 1,
+    "tables": [
+      {
+        "colCount": 1,
+        "cols": [
+          "DAFTAR SEKOLAH PENERIMA BOSP"
+        ],
+        "cssW": "1582px",
+        "inlineW": "(none)",
+        "layout": "auto",
+        "rectW": 1582,
+        "rectX": 309,
+        "rows": 4,
+        "tblCW": 1582,
+        "tblSW": 1581,
+        "wrap": {
+          "cls": "table-wrap",
+          "cw": 0,
+          "offsetX": 0,
+          "ovf": false,
+          "ovfPx": 0,
+          "ox": "auto",
+          "rectW": 0,
+          "rightGap": -1891,
+          "sl": 0,
+          "sw": 0,
+          "tag": "DIV"
+        }
+      }
+    ],
+    "w": 1920
+  },
+  "target": 1920
+}

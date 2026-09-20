@@ -1,0 +1,375 @@
+FILE: D:\tes\docs\tests\evidence\audit-unduh-admin-kecamatan-2026-09-14\rekap-kecamatan-purwadadi.xlsx
+SHEET ORDER (workbook):
+  1. DAFTAR SEKOLAH  (xl/worksheets/sheet1.xml)
+  2. KODE REKENING  (xl/worksheets/sheet2.xml)
+  3. BKU  (xl/worksheets/sheet3.xml)
+  4. PAJAK  (xl/worksheets/sheet4.xml)
+  5. Rekap_Semester I  (xl/worksheets/sheet5.xml)
+  6. RO  (xl/worksheets/sheet6.xml)
+  7. REKAP BELANJA  (xl/worksheets/sheet7.xml)
+  8. BA REKON  (xl/worksheets/sheet8.xml)
+  9. LAM BA REKON  (xl/worksheets/sheet9.xml)
+  10. SPTJM  (xl/worksheets/sheet10.xml)
+  11. BHP  (xl/worksheets/sheet11.xml)
+
+===== SHEET: DAFTAR SEKOLAH (full, first 60 rows) =====
+R1: C1=DAFTAR SEKOLAH PENERIMA BOSP
+R2: C1=NO | C2=NPSN | C3=Nama Sekolah | C4=Status | C5=Alamat | C6=Kecamatan | C7=Pagu | C8=Salur Tahap I
+R3: C8=Jumlah Salur | C9=B. Modal
+R4: C1=1 | C2=20232589 | C3=SD NEGERI BANTAR | C4=Negeri | C5=Jl Dsn.  Bantar | C6=Kec. Binong | C7=20232589 | C8=1
+R5: C1=2 | C2=20232612 | C3=SD NEGERI BINONG I | C4=Negeri | C5=Jl. Raya Binong | C6=Kec. Binong | C7=20232612 | C8=2
+R6: C1=3 | C2=20232663 | C3=SD NEGERI CICADAS BINONG | C4=Negeri | C5=0 | C6=Kec. Binong | C7=20232663 | C8=3
+R7: C1=4 | C2=20232721 | C3=SD NEGERI CITRA | C4=Negeri | C5=Kmp Citra I | C6=Kec. Binong | C7=20232721 | C8=4
+R8: C1=5 | C2=20232821 | C3=SD NEGERI JATIBARU | C4=Negeri | C5=Kp. Jatibaru Rt 01/01 | C6=Kec. Binong | C7=20232821 | C8=5
+R9: C1=6 | C2=20232872 | C3=SD NEGERI KARANGSARI BINONG | C4=Negeri | C5=Kp. Krajan Rt.02/01 Ds. Cicadas | C6=Kec. Binong | C7=20232872 | C8=6
+R10: C1=7 | C2=20232875 | C3=SD NEGERI KARANGSIMPANG | C4=Negeri | C5=Kampung Betok | C6=Kec. Binong | C7=20232875 | C8=7
+R11: C1=8 | C2=20232915 | C3=SD NEGERI KEDIRI | C4=Negeri | C5=Jln H Amin No 74 | C6=Kec. Binong | C7=20232915 | C8=8
+R12: C1=9 | C2=20232931 | C3=SD NEGERI KIHIYANG | C4=Negeri | C5=Jl. Kibuyutrangin | C6=Kec. Binong | C7=20232931 | C8=9
+R13: C1=10 | C2=20232948 | C3=SD NEGERI LEMBANGSARI | C4=Negeri | C5=Jl. Pertamina Dsn. Lembangsari Rt.17/05 | C6=Kec. Binong | C7=20232948 | C8=10
+R14: C1=11 | C2=20233042 | C3=SD NEGERI MUTIARA | C4=Negeri | C5=Jl. Cibarengkok | C6=Kec. Binong | C7=20233042 | C8=11
+R15: C1=12 | C2=20233044 | C3=SD NEGERI NANGGERANG | C4=Negeri | C5=Dsn. Nanggerang | C6=Kec. Binong | C7=20233044 | C8=12
+R16: C1=13 | C2=20233125 | C3=SD NEGERI PAWELUTAN | C4=Negeri | C5=Kp Pawelutan | C6=Kec. Binong | C7=20233125 | C8=13
+R17: C1=14 | C2=20233128 | C3=SD NEGERI PELITA BINONG | C4=Negeri | C5=Jl. Eyang Soemohardjo | C6=Kec. Binong | C7=20233128 | C8=14
+R18: C1=15 | C2=20233139 | C3=SD NEGERI PITALOKA | C4=Negeri | C5=JL. SUMURSARI | C6=Kec. Binong | C7=20233139 | C8=15
+R19: C1=16 | C2=20233145 | C3=SD NEGERI PULASARI | C4=Negeri | C5=Kmp Jungklang Rt.13/04 | C6=Kec. Binong | C7=20233145 | C8=16
+R20: C1=17 | C2=20233211 | C3=SD NEGERI SALUYU BINONG | C4=Negeri | C5=Kp. Nanggerang Rt. 08/Rw. 02 | C6=Kec. Binong | C7=20233211 | C8=17
+R21: C1=18 | C2=20233219 | C3=SD NEGERI SANGKURIANG BINONG | C4=Negeri | C5=Jl. Raya Tarum Timur No.55 Kp. Sari | C6=Kec. Binong | C7=20233219 | C8=18
+R22: C1=19 | C2=20233221 | C3=SD NEGERI SANTIKA | C4=Negeri | C5=Jungklang | C6=Kec. Binong | C7=20233221 | C8=19
+R23: C1=20 | C2=20252231 | C3=SD NEGERI SARI ARUM | C4=Negeri | C5=Jalan Desa Mulyasari | C6=Kec. Binong | C7=20252231 | C8=20
+R24: C1=21 | C2=20233237 | C3=SD NEGERI SEKARWANGI | C4=Negeri | C5=Kmp Selang | C6=Kec. Binong | C7=20233237 | C8=21
+R25: C1=22 | C2=20233551 | C3=SD NEGERI WATES | C4=Negeri | C5=Jl. Raya Wates | C6=Kec. Binong | C7=20233551 | C8=22
+R26: C1=23 | C2=20232613 | C3=SD NEGERI BLANAKAN | C4=Negeri | C5=Dsn. Tanjung Baru | C6=Kec. Blanakan | C7=20232613 | C8=23
+R27: C1=24 | C2=20232617 | C3=SD NEGERI BOJONGSARI | C4=Negeri | C5=Dsn. Mekarwangi | C6=Kec. Blanakan | C7=20232617 | C8=24
+R28: C1=25 | C2=20232624 | C3=SD NEGERI BUDIASIH | C4=Negeri | C5=Dsn. Mekarjaya | C6=Kec. Blanakan | C7=20232624 | C8=25
+R29: C1=26 | C2=20245303 | C3=SD NEGERI CILAMAYA GIRANG | C4=Negeri | C5=Dsn. Muara Baru RT 01/ RW 09 | C6=Kec. Blanakan | C7=20245303 | C8=26
+R30: C1=27 | C2=20232742 | C3=SD NEGERI DARMAWINAYA | C4=Negeri | C5=TANJUNG LAUT | C6=Kec. Blanakan | C7=20232742 | C8=27
+R31: C1=28 | C2=20232835 | C3=SD NEGERI JAYAMUKTI | C4=Negeri | C5=Dsn Tegal Tangkil | C6=Kec. Blanakan | C7=20232835 | C8=28
+R32: C1=29 | C2=20232862 | C3=SD NEGERI KARANGJAYA | C4=Negeri | C5=Dsn. KARANGJAYA RT 003/004 | C6=Kec. Blanakan | C7=20232862 | C8=29
+R33: C1=30 | C2=20232923 | C3=SD NEGERI KERTA MUKTI | C4=Negeri | C5=JAYAMUKTI | C6=Kec. Blanakan | C7=20232923 | C8=30
+R34: C1=31 | C2=20232921 | C3=SD NEGERI KERTAJAYA | C4=Negeri | C5=Kertajaya Ds Jayamukti | C6=Kec. Blanakan | C7=20232921 | C8=31
+R35: C1=32 | C2=20232998 | C3=SD NEGERI MEKARBAKTI | C4=Negeri | C5=Dsn.. Mekarbakti | C6=Kec. Blanakan | C7=20232998 | C8=32
+R36: C1=33 | C2=20233032 | C3=SD NEGERI MUARA | C4=Negeri | C5=Sukamulya | C6=Kec. Blanakan | C7=20233032 | C8=33
+R37: C1=34 | C2=20233194 | C3=SD NEGERI RAWAMEKAR | C4=Negeri | C5=Dsn. Tegalpanjang Tengah | C6=Kec. Blanakan | C7=20233194 | C8=34
+R38: C1=35 | C2=20233196 | C3=SD NEGERI RAWAMENENG | C4=Negeri | C5=TEGAL PANJANG | C6=Kec. Blanakan | C7=20233196 | C8=35
+R39: C1=36 | C2=20233213 | C3=SD NEGERI SAMUDRAJAYA | C4=Negeri | C5=Pelelangan | C6=Kec. Blanakan | C7=20233213 | C8=36
+R40: C1=37 | C2=20233227 | C3=SD NEGERI SARI ASIH | C4=Negeri | C5=Dsn. Mekar Jaya | C6=Kec. Blanakan | C7=20233227 | C8=37
+R41: C1=38 | C2=20233251 | C3=SD NEGERI SIDA MUKTI | C4=Negeri | C5=Rawameneng Barat | C6=Kec. Blanakan | C7=20233251 | C8=38
+R42: C1=39 | C2=20233260 | C3=SD NEGERI SINDANGLAUT | C4=Negeri | C5=Dsn Sindanglaut II | C6=Kec. Blanakan | C7=20233260 | C8=39
+R43: C1=40 | C2=20233278 | C3=SD NEGERI SUKADANA | C4=Negeri | C5=Tegal Panjang Timur | C6=Kec. Blanakan | C7=20233278 | C8=40
+R44: C1=41 | C2=20233294 | C3=SD NEGERI SUKAJAYA | C4=Negeri | C5=Sukamulya | C6=Kec. Blanakan | C7=20233294 | C8=41
+R45: C1=42 | C2=20233403 | C3=SD NEGERI SUKAMANAH | C4=Negeri | C5=Dsn. SUKAMANAH BARU | C6=Kec. Blanakan | C7=20233403 | C8=42
+R46: C1=43 | C2=20233421 | C3=SD NEGERI SUKAMUKTI | C4=Negeri | C5=Jl. Sukajaya Baru 05/02 | C6=Kec. Blanakan | C7=20233421 | C8=43
+R47: C1=44 | C2=20233443 | C3=SD NEGERI SUKAWERA | C4=Negeri | C5=Tanjungbaru | C6=Kec. Blanakan | C7=20233443 | C8=44
+R48: C1=45 | C2=20233449 | C3=SD NEGERI SUMURSAPI | C4=Negeri | C5=Dsn Sumursapi | C6=Kec. Blanakan | C7=20233449 | C8=45
+R49: C1=46 | C2=20233472 | C3=SD NEGERI TAMAN WINAYA | C4=Negeri | C5=Dsn. Rawameneng I | C6=Kec. Blanakan | C7=20233472 | C8=46
+R50: C1=47 | C2=20233479 | C3=SD NEGERI TANJUNG BARU | C4=Negeri | C5=Dsn. Tanjung Baru | C6=Kec. Blanakan | C7=20233479 | C8=47
+R51: C1=48 | C2=20233492 | C3=SD NEGERI TANJUNGSARI | C4=Negeri | C5=Dsn. Tanjungsari | C6=Kec. Blanakan | C7=20233492 | C8=48
+R52: C1=49 | C2=20233516 | C3=SD NEGERI TRESNA WINAYA | C4=Negeri | C5=Ketileng | C6=Kec. Blanakan | C7=20233516 | C8=49
+R53: C1=50 | C2=20233538 | C3=SD NEGERI WANAJAYA | C4=Negeri | C5=Wanakersa | C6=Kec. Blanakan | C7=20233538 | C8=50
+R54: C1=51 | C2=20232554 | C3=SD NEGERI ADE IRMA | C4=Negeri | C5=Dsn. Sida Mulya | C6=Kec. Ciasem | C7=20232554 | C8=51
+R55: C1=52 | C2=20232559 | C3=SD NEGERI AHMAD YANI | C4=Negeri | C5=Dsn. Babakan | C6=Kec. Ciasem | C7=20232559 | C8=52
+R56: C1=53 | C2=20232577 | C3=SD NEGERI ARIF RAHMAN HAKIM | C4=Negeri | C5=Sukamandijaya | C6=Kec. Ciasem | C7=20232577 | C8=53
+R57: C1=54 | C2=20232601 | C3=SD NEGERI BINAJAYA | C4=Negeri | C5=Dsn. Rawajolang | C6=Kec. Ciasem | C7=20232601 | C8=54
+R58: C1=55 | C2=20232642 | C3=SD NEGERI BUNGURJAYA | C4=Negeri | C5=Dusun Krajan | C6=Kec. Ciasem | C7=20232642 | C8=55
+R59: C1=56 | C2=20232648 | C3=SD NEGERI CIASEM I | C4=Negeri | C5=Dsn. BANGSAL | C6=Kec. Ciasem | C7=20232648 | C8=56
+R60: C1=57 | C2=20232649 | C3=SD NEGERI CIASEM II | C4=Negeri | C5=Krajan Timur | C6=Kec. Ciasem | C7=20232649 | C8=57
+
+===== SHEET: BKU =====
+header row=5 npsn_col=1
+name_col=None header=None
+total school-rows detected = 12438
+unique NPSN first-appearance count = 32
+FIRST 20 school entries in row order:
+   1. row=12 NPSN=20233051  
+   2. row=378 NPSN=20232919  
+   3. row=607 NPSN=20232792  
+   4. row=897 NPSN=20233101  
+   5. row=1258 NPSN=20233160  
+   6. row=1884 NPSN=20233115  
+   7. row=2132 NPSN=20233548  
+   8. row=2420 NPSN=20233541  
+   9. row=2865 NPSN=20233540  
+  10. row=3188 NPSN=20233224  
+  11. row=3496 NPSN=20233216  
+  12. row=3886 NPSN=20233191  
+  13. row=4253 NPSN=20233161  
+  14. row=4839 NPSN=20233157  
+  15. row=5124 NPSN=20233153  
+  16. row=5450 NPSN=20233152  
+  17. row=6029 NPSN=20233151  
+  18. row=6529 NPSN=20233114  
+  19. row=6739 NPSN=20233106  
+  20. row=7117 NPSN=20233103  
+row-to-row school transitions (boundaries) = 31
+  boundary at row 378: 20233051 -> 20232919 ()
+  boundary at row 607: 20232919 -> 20232792 ()
+  boundary at row 897: 20232792 -> 20233101 ()
+  boundary at row 1258: 20233101 -> 20233160 ()
+  boundary at row 1884: 20233160 -> 20233115 ()
+  boundary at row 2132: 20233115 -> 20233548 ()
+  boundary at row 2420: 20233548 -> 20233541 ()
+  boundary at row 2865: 20233541 -> 20233540 ()
+  boundary at row 3188: 20233540 -> 20233224 ()
+  boundary at row 3496: 20233224 -> 20233216 ()
+  boundary at row 3886: 20233216 -> 20233191 ()
+  boundary at row 4253: 20233191 -> 20233161 ()
+  boundary at row 4839: 20233161 -> 20233157 ()
+  boundary at row 5124: 20233157 -> 20233153 ()
+  boundary at row 5450: 20233153 -> 20233152 ()
+  boundary at row 6029: 20233152 -> 20233151 ()
+  boundary at row 6529: 20233151 -> 20233114 ()
+  boundary at row 6739: 20233114 -> 20233106 ()
+  boundary at row 7117: 20233106 -> 20233103 ()
+  boundary at row 7406: 20233103 -> 20233087 ()
+  boundary at row 7661: 20233087 -> 20233023 ()
+  boundary at row 8661: 20233023 -> 20232944 ()
+  boundary at row 9236: 20232944 -> 20232918 ()
+  boundary at row 9567: 20232918 -> 20232585 ()
+  boundary at row 9876: 20232585 -> 20232597 ()
+  boundary at row 10281: 20232597 -> 20232848 ()
+  boundary at row 10575: 20232848 -> 20232762 ()
+  boundary at row 10835: 20232762 -> 20232668 ()
+  boundary at row 11218: 20232668 -> 20233069 ()
+  boundary at row 11470: 20233069 -> 20232932 ()
+  boundary at row 12014: 20232932 -> 20233250 ()
+LAST 10 school entries in row order:
+  NPSN=20232944  (first row 8661)
+  NPSN=20232918  (first row 9236)
+  NPSN=20232585  (first row 9567)
+  NPSN=20232597  (first row 9876)
+  NPSN=20232848  (first row 10281)
+  NPSN=20232762  (first row 10575)
+  NPSN=20232668  (first row 10835)
+  NPSN=20233069  (first row 11218)
+  NPSN=20232932  (first row 11470)
+  NPSN=20233250  (first row 12014)
+
+===== SHEET: PAJAK =====
+header row=2 npsn_col=1
+name_col=2 header=NAMA SEKOLAH
+total school-rows detected = 1461
+unique NPSN first-appearance count = 32
+FIRST 20 school entries in row order:
+   1. row=4 NPSN=20233051  SD NEGERI NETRABUDAYA
+   2. row=14 NPSN=20232919  SD NEGERI KERTABUDAYA
+   3. row=16 NPSN=20232792  SD NEGERI GUNAKARYA
+   4. row=19 NPSN=20233101  SD NEGERI PANTIWINAYA
+   5. row=80 NPSN=20233160  SD NEGERI PURWASARI
+   6. row=163 NPSN=20233115  SD NEGERI PASIRBUNGUR II
+   7. row=165 NPSN=20233548  SD NEGERI WARGAWINAYA
+   8. row=201 NPSN=20233541  SD NEGERI WANARAJA
+   9. row=259 NPSN=20233540  SD NEGERI WANAKERTA
+  10. row=290 NPSN=20233224  SD NEGERI SARAKANSARI
+  11. row=319 NPSN=20233216  SD NEGERI SANGGARWINAYA
+  12. row=378 NPSN=20233191  SD NEGERI RATNABUDAYA
+  13. row=407 NPSN=20233161  SD NEGERI PURWAWINAYA
+  14. row=482 NPSN=20233157  SD NEGERI PURWAMEKAR
+  15. row=517 NPSN=20233153  SD NEGERI PURWAJAYA
+  16. row=555 NPSN=20233152  SD NEGERI PURWADADI II
+  17. row=607 NPSN=20233151  SD NEGERI PURWADADI I
+  18. row=656 NPSN=20233114  SD NEGERI PASIRBUNGUR I
+  19. row=681 NPSN=20233106  SD NEGERI PARAPATAN
+  20. row=723 NPSN=20233103  SD NEGERI PANYINGKIRAN
+row-to-row school transitions (boundaries) = 31
+  boundary at row 14: 20233051 -> 20232919 (SD NEGERI KERTABUDAYA)
+  boundary at row 16: 20232919 -> 20232792 (SD NEGERI GUNAKARYA)
+  boundary at row 19: 20232792 -> 20233101 (SD NEGERI PANTIWINAYA)
+  boundary at row 80: 20233101 -> 20233160 (SD NEGERI PURWASARI)
+  boundary at row 163: 20233160 -> 20233115 (SD NEGERI PASIRBUNGUR II)
+  boundary at row 165: 20233115 -> 20233548 (SD NEGERI WARGAWINAYA)
+  boundary at row 201: 20233548 -> 20233541 (SD NEGERI WANARAJA)
+  boundary at row 259: 20233541 -> 20233540 (SD NEGERI WANAKERTA)
+  boundary at row 290: 20233540 -> 20233224 (SD NEGERI SARAKANSARI)
+  boundary at row 319: 20233224 -> 20233216 (SD NEGERI SANGGARWINAYA)
+  boundary at row 378: 20233216 -> 20233191 (SD NEGERI RATNABUDAYA)
+  boundary at row 407: 20233191 -> 20233161 (SD NEGERI PURWAWINAYA)
+  boundary at row 482: 20233161 -> 20233157 (SD NEGERI PURWAMEKAR)
+  boundary at row 517: 20233157 -> 20233153 (SD NEGERI PURWAJAYA)
+  boundary at row 555: 20233153 -> 20233152 (SD NEGERI PURWADADI II)
+  boundary at row 607: 20233152 -> 20233151 (SD NEGERI PURWADADI I)
+  boundary at row 656: 20233151 -> 20233114 (SD NEGERI PASIRBUNGUR I)
+  boundary at row 681: 20233114 -> 20233106 (SD NEGERI PARAPATAN)
+  boundary at row 723: 20233106 -> 20233103 (SD NEGERI PANYINGKIRAN)
+  boundary at row 772: 20233103 -> 20233087 (SD NEGERI PANCABAKTI)
+  boundary at row 806: 20233087 -> 20233023 (SD NEGERI MITRABAKTI)
+  boundary at row 935: 20233023 -> 20232944 (SD NEGERI LAYAPAN)
+  boundary at row 1008: 20232944 -> 20232918 (SD NEGERI KENCANABUDAYA)
+  boundary at row 1053: 20232918 -> 20232585 (SD NEGERI BALEWINAYA)
+  boundary at row 1092: 20232585 -> 20232597 (SD NEGERI BLENDUNG)
+  boundary at row 1148: 20232597 -> 20232848 (SD NEGERI KALIMEKAR)
+  boundary at row 1198: 20232848 -> 20232762 (SD NEGERI EKABAKTI)
+  boundary at row 1228: 20232762 -> 20232668 (SD NEGERI CIDANGDEUR)
+  boundary at row 1284: 20232668 -> 20233069 (SD NEGERI PAGON)
+  boundary at row 1319: 20233069 -> 20232932 (SD NEGERI KORANJI)
+  boundary at row 1411: 20232932 -> 20233250 (SD NEGERI SIDAMEKAR)
+LAST 10 school entries in row order:
+  NPSN=20232944 SD NEGERI LAYAPAN (first row 935)
+  NPSN=20232918 SD NEGERI KENCANABUDAYA (first row 1008)
+  NPSN=20232585 SD NEGERI BALEWINAYA (first row 1053)
+  NPSN=20232597 SD NEGERI BLENDUNG (first row 1092)
+  NPSN=20232848 SD NEGERI KALIMEKAR (first row 1148)
+  NPSN=20232762 SD NEGERI EKABAKTI (first row 1198)
+  NPSN=20232668 SD NEGERI CIDANGDEUR (first row 1228)
+  NPSN=20233069 SD NEGERI PAGON (first row 1284)
+  NPSN=20232932 SD NEGERI KORANJI (first row 1319)
+  NPSN=20233250 SD NEGERI SIDAMEKAR (first row 1411)
+
+===== SHEET: BHP =====
+header row=5 npsn_col=1
+name_col=None header=None
+total school-rows detected = 5192
+unique NPSN first-appearance count = 32
+FIRST 20 school entries in row order:
+   1. row=12 NPSN=20233051  
+   2. row=261 NPSN=20232919  
+   3. row=400 NPSN=20232792  
+   4. row=587 NPSN=20233101  
+   5. row=689 NPSN=20233160  
+   6. row=983 NPSN=20233115  
+   7. row=1115 NPSN=20233548  
+   8. row=1233 NPSN=20233541  
+   9. row=1408 NPSN=20233540  
+  10. row=1547 NPSN=20233224  
+  11. row=1598 NPSN=20233216  
+  12. row=1726 NPSN=20233191  
+  13. row=1917 NPSN=20233161  
+  14. row=2197 NPSN=20233157  
+  15. row=2274 NPSN=20233153  
+  16. row=2407 NPSN=20233152  
+  17. row=2666 NPSN=20233151  
+  18. row=2842 NPSN=20233114  
+  19. row=2890 NPSN=20233106  
+  20. row=3023 NPSN=20233103  
+row-to-row school transitions (boundaries) = 31
+  boundary at row 261: 20233051 -> 20232919 ()
+  boundary at row 400: 20232919 -> 20232792 ()
+  boundary at row 587: 20232792 -> 20233101 ()
+  boundary at row 689: 20233101 -> 20233160 ()
+  boundary at row 983: 20233160 -> 20233115 ()
+  boundary at row 1115: 20233115 -> 20233548 ()
+  boundary at row 1233: 20233548 -> 20233541 ()
+  boundary at row 1408: 20233541 -> 20233540 ()
+  boundary at row 1547: 20233540 -> 20233224 ()
+  boundary at row 1598: 20233224 -> 20233216 ()
+  boundary at row 1726: 20233216 -> 20233191 ()
+  boundary at row 1917: 20233191 -> 20233161 ()
+  boundary at row 2197: 20233161 -> 20233157 ()
+  boundary at row 2274: 20233157 -> 20233153 ()
+  boundary at row 2407: 20233153 -> 20233152 ()
+  boundary at row 2666: 20233152 -> 20233151 ()
+  boundary at row 2842: 20233151 -> 20233114 ()
+  boundary at row 2890: 20233114 -> 20233106 ()
+  boundary at row 3023: 20233106 -> 20233103 ()
+  boundary at row 3099: 20233103 -> 20233087 ()
+  boundary at row 3177: 20233087 -> 20233023 ()
+  boundary at row 3712: 20233023 -> 20232944 ()
+  boundary at row 4021: 20232944 -> 20232918 ()
+  boundary at row 4129: 20232918 -> 20232585 ()
+  boundary at row 4218: 20232585 -> 20232597 ()
+  boundary at row 4379: 20232597 -> 20232848 ()
+  boundary at row 4469: 20232848 -> 20232762 ()
+  boundary at row 4539: 20232762 -> 20232668 ()
+  boundary at row 4782: 20232668 -> 20233069 ()
+  boundary at row 4857: 20233069 -> 20232932 ()
+  boundary at row 5068: 20232932 -> 20233250 ()
+LAST 10 school entries in row order:
+  NPSN=20232944  (first row 3712)
+  NPSN=20232918  (first row 4021)
+  NPSN=20232585  (first row 4129)
+  NPSN=20232597  (first row 4218)
+  NPSN=20232848  (first row 4379)
+  NPSN=20232762  (first row 4469)
+  NPSN=20232668  (first row 4539)
+  NPSN=20233069  (first row 4782)
+  NPSN=20232932  (first row 4857)
+  NPSN=20233250  (first row 5068)
+
+===== SHEET: Rekap_Semester I =====
+header row=6 npsn_col=2
+name_col=3 header=Nama Sekolah
+total school-rows detected = 892
+unique NPSN first-appearance count = 892
+FIRST 20 school entries in row order:
+   1. row=8 NPSN=20232589  SD NEGERI BANTAR
+   2. row=9 NPSN=20232612  SD NEGERI BINONG I
+   3. row=10 NPSN=20232663  SD NEGERI CICADAS BINONG
+   4. row=11 NPSN=20232721  SD NEGERI CITRA
+   5. row=12 NPSN=20232821  SD NEGERI JATIBARU
+   6. row=13 NPSN=20232872  SD NEGERI KARANGSARI BINONG
+   7. row=14 NPSN=20232875  SD NEGERI KARANGSIMPANG
+   8. row=15 NPSN=20232915  SD NEGERI KEDIRI
+   9. row=16 NPSN=20232931  SD NEGERI KIHIYANG
+  10. row=17 NPSN=20232948  SD NEGERI LEMBANGSARI
+  11. row=18 NPSN=20233042  SD NEGERI MUTIARA
+  12. row=19 NPSN=20233044  SD NEGERI NANGGERANG
+  13. row=20 NPSN=20233125  SD NEGERI PAWELUTAN
+  14. row=21 NPSN=20233128  SD NEGERI PELITA BINONG
+  15. row=22 NPSN=20233139  SD NEGERI PITALOKA
+  16. row=23 NPSN=20233145  SD NEGERI PULASARI
+  17. row=24 NPSN=20233211  SD NEGERI SALUYU BINONG
+  18. row=25 NPSN=20233219  SD NEGERI SANGKURIANG BINONG
+  19. row=26 NPSN=20233221  SD NEGERI SANTIKA
+  20. row=27 NPSN=20252231  SD NEGERI SARI ARUM
+row-to-row school transitions (boundaries) = 891
+  boundary at row 9: 20232589 -> 20232612 (SD NEGERI BINONG I)
+  boundary at row 10: 20232612 -> 20232663 (SD NEGERI CICADAS BINONG)
+  boundary at row 11: 20232663 -> 20232721 (SD NEGERI CITRA)
+  boundary at row 12: 20232721 -> 20232821 (SD NEGERI JATIBARU)
+  boundary at row 13: 20232821 -> 20232872 (SD NEGERI KARANGSARI BINONG)
+  boundary at row 14: 20232872 -> 20232875 (SD NEGERI KARANGSIMPANG)
+  boundary at row 15: 20232875 -> 20232915 (SD NEGERI KEDIRI)
+  boundary at row 16: 20232915 -> 20232931 (SD NEGERI KIHIYANG)
+  boundary at row 17: 20232931 -> 20232948 (SD NEGERI LEMBANGSARI)
+  boundary at row 18: 20232948 -> 20233042 (SD NEGERI MUTIARA)
+  boundary at row 19: 20233042 -> 20233044 (SD NEGERI NANGGERANG)
+  boundary at row 20: 20233044 -> 20233125 (SD NEGERI PAWELUTAN)
+  boundary at row 21: 20233125 -> 20233128 (SD NEGERI PELITA BINONG)
+  boundary at row 22: 20233128 -> 20233139 (SD NEGERI PITALOKA)
+  boundary at row 23: 20233139 -> 20233145 (SD NEGERI PULASARI)
+  boundary at row 24: 20233145 -> 20233211 (SD NEGERI SALUYU BINONG)
+  boundary at row 25: 20233211 -> 20233219 (SD NEGERI SANGKURIANG BINONG)
+  boundary at row 26: 20233219 -> 20233221 (SD NEGERI SANTIKA)
+  boundary at row 27: 20233221 -> 20252231 (SD NEGERI SARI ARUM)
+  boundary at row 28: 20252231 -> 20233237 (SD NEGERI SEKARWANGI)
+  boundary at row 29: 20233237 -> 20233551 (SD NEGERI WATES)
+  boundary at row 30: 20233551 -> 20232613 (SD NEGERI BLANAKAN)
+  boundary at row 31: 20232613 -> 20232617 (SD NEGERI BOJONGSARI)
+  boundary at row 32: 20232617 -> 20232624 (SD NEGERI BUDIASIH)
+  boundary at row 33: 20232624 -> 20245303 (SD NEGERI CILAMAYA GIRANG)
+  boundary at row 34: 20245303 -> 20232742 (SD NEGERI DARMAWINAYA)
+  boundary at row 35: 20232742 -> 20232835 (SD NEGERI JAYAMUKTI)
+  boundary at row 36: 20232835 -> 20232862 (SD NEGERI KARANGJAYA)
+  boundary at row 37: 20232862 -> 20232923 (SD NEGERI KERTA MUKTI)
+  boundary at row 38: 20232923 -> 20232921 (SD NEGERI KERTAJAYA)
+  boundary at row 39: 20232921 -> 20232998 (SD NEGERI MEKARBAKTI)
+  boundary at row 40: 20232998 -> 20233032 (SD NEGERI MUARA)
+  boundary at row 41: 20233032 -> 20233194 (SD NEGERI RAWAMEKAR)
+  boundary at row 42: 20233194 -> 20233196 (SD NEGERI RAWAMENENG)
+  boundary at row 43: 20233196 -> 20233213 (SD NEGERI SAMUDRAJAYA)
+  boundary at row 44: 20233213 -> 20233227 (SD NEGERI SARI ASIH)
+  boundary at row 45: 20233227 -> 20233251 (SD NEGERI SIDA MUKTI)
+  boundary at row 46: 20233251 -> 20233260 (SD NEGERI SINDANGLAUT)
+  boundary at row 47: 20233260 -> 20233278 (SD NEGERI SUKADANA)
+  boundary at row 48: 20233278 -> 20233294 (SD NEGERI SUKAJAYA)
+LAST 10 school entries in row order:
+  NPSN=20217015 SMP NEGERI 3 SUBANG (first row 890)
+  NPSN=20217014 SMP NEGERI 4 SUBANG (first row 891)
+  NPSN=20233622 SMP NEGERI 5 SUBANG (first row 892)
+  NPSN=20217013 SMP NEGERI 6 SUBANG (first row 893)
+  NPSN=20217020 SMP NEGERI 1 SUKASARI (first row 894)
+  NPSN=20233611 SMP NEGERI 2 SUKASARI (first row 895)
+  NPSN=20216998 SMP NEGERI 1 TAMBAKDAHAN (first row 896)
+  NPSN=20233612 SMP NEGERI 2 TAMBAKDAHAN (first row 897)
+  NPSN=20217001 SMP NEGERI 1 TANJUNGSIANG (first row 898)
+  NPSN=20217021 SMP NEGERI 2 TANJUNGSIANG (first row 899)
+
+===== CROSS-SHEET COMPARISON =====
+FIRST in BKU: [('20233051', '', 12)]
+FIRST in PAJAK: [('20233051', 'SD NEGERI NETRABUDAYA', 4)]
+FIRST in BHP: [('20233051', '', 12)]
+BKU first10: ['20233051', '20232919', '20232792', '20233101', '20233160', '20233115', '20233548', '20233541', '20233540', '20233224']
+PAJAK first10: ['20233051', '20232919', '20232792', '20233101', '20233160', '20233115', '20233548', '20233541', '20233540', '20233224']
+BHP first10: ['20233051', '20232919', '20232792', '20233101', '20233160', '20233115', '20233548', '20233541', '20233540', '20233224']
+BKU last5: ['20232762', '20232668', '20233069', '20232932', '20233250']
+PAJAK last5: ['20232762', '20232668', '20233069', '20232932', '20233250']
+BHP last5: ['20232762', '20232668', '20233069', '20232932', '20233250']

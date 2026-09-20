@@ -1,0 +1,54 @@
+{
+  "test": "RAW REVISI 8 - BAGIAN A (scope B.1 nomor 5): A-09 judul modul tidak tertinggal, A-10 fallback viewer 'Sheet'",
+  "tanggal": "2026-09-18",
+  "waktu_lokal": "21:46-21:53 WIB (Asia/Jakarta)",
+  "target": "http://localhost:3000/",
+  "tab": "tab-vtab-58414013 (tab Chrome yang sudah terbuka; tidak ada tab baru dibuka, tidak ada tab ditutup)",
+  "peran_aktif": "ADMIN KECAMATAN (Purwadadi) - akun kec.purwadadi@domain.com",
+  "viewport_awal": "1920x889 (dipulihkan ke 1920x889 di akhir)",
+  "metode": "Klik menu sidebar satu per satu; sesudah tiap klik dibaca: panel yang terlihat (aktif), judul panel aktif, #page-title (dengan status terlihat/tidak), #view-title (dengan status terlihat/tidak). Sampel diambil segera setelah klik (t~0-150 ms = sebelum data termuat) dan setelah t~2,0-2,2 s (sesudah data dimuat).",
+
+  "A09_judul_per_tab": [
+    { "menu_sidebar": "RKAS", "judul_panel_aktif_terlihat": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)", "sumber_judul_terlihat": "#page-title", "page_title_dom": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)", "page_title_terlihat": true, "cocok": true },
+    { "menu_sidebar": "BKU", "judul_panel_aktif_terlihat": "BUKU KAS UMUM (BKU)", "sumber_judul_terlihat": "#page-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": true, "cocok": true },
+    { "menu_sidebar": "PAJAK", "judul_panel_aktif_terlihat": "PAJAK SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title di DOM masih teks modul sebelumnya (BKU) tetapi elemen ini TIDAK terlihat (berada di panel BKU yang disembunyikan); judul terlihat (#view-title) sudah benar = modul aktif" },
+    { "menu_sidebar": "REKAP SEMESTER", "judul_panel_aktif_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "idem PAJAK: #page-title stale tetapi tersembunyi" },
+    { "menu_sidebar": "RO", "judul_panel_aktif_terlihat": "RO SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BKU), tersembunyi" },
+    { "menu_sidebar": "REKAP BELANJA", "judul_panel_aktif_terlihat": "REKAP BELANJA SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BKU), tersembunyi" },
+    { "menu_sidebar": "BA REKON", "judul_panel_aktif_terlihat": "BA REKON SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BKU), tersembunyi" },
+    { "menu_sidebar": "LAM BA REKON", "judul_panel_aktif_terlihat": "LAM BA REKON SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BKU), tersembunyi" },
+    { "menu_sidebar": "SPTJM", "judul_panel_aktif_terlihat": "SPTJM SD NEGERI BALEWINAYA", "sumber_judul_terlihat": "#view-title", "page_title_dom": "BUKU KAS UMUM (BKU)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BKU), tersembunyi" },
+    { "menu_sidebar": "BHP", "judul_panel_aktif_terlihat": "BARANG HABIS PAKAI (BHP)", "sumber_judul_terlihat": "#page-title", "page_title_dom": "BARANG HABIS PAKAI (BHP)", "page_title_terlihat": true, "cocok": true },
+    { "menu_sidebar": "UNDUH", "judul_panel_aktif_terlihat": "UNDUH", "sumber_judul_terlihat": "heading panel aktif (h1/h2/h3)", "page_title_dom": "BARANG HABIS PAKAI (BHP)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (BHP), tersembunyi; judul terlihat = UNDUH = modul aktif" },
+    { "menu_sidebar": "PENGATURAN", "judul_panel_aktif_terlihat": "PENGATURAN", "sumber_judul_terlihat": "heading panel aktif (h1/h2/h3)", "page_title_dom": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)", "page_title_terlihat": false, "cocok": true, "catatan": "#page-title stale (RKAS), tersembunyi; #view-title juga stale (SPTJM...) dan tersembunyi" }
+  ],
+  "A09_temuan_ketidakcocokan_terlihat": "TIDAK ADA ketidakcocokan yang TERLIHAT. Judul modul yang terlihat selalu mengikuti tab yang aktif untuk ke-12 menu yang diuji. Satu-satunya 'ketidakcocokan' bersifat DOM-internal: elemen #page-title (dan #view-title) kadang masih menyimpan teks modul sebelumnya, tetapi elemen tersebut berada di panel lama yang display-nya disembunyikan (offsetParent = null) sehingga tidak tampak oleh pengguna.",
+
+  "A09_uji_perubahan_ukuran_layar": {
+    "modul_aktif_saat_uji": "REKAP SEMESTER",
+    "sampel": [
+      { "lebar_px": 1024, "activeNav": "REKAP SEMESTER", "judul_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "viewTitle_terlihat": true },
+      { "lebar_px": 760, "activeNav": "REKAP SEMESTER", "judul_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "viewTitle_terlihat": true },
+      { "lebar_px": 600, "activeNav": "REKAP SEMESTER", "judul_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "viewTitle_terlihat": true },
+      { "lebar_px": 375, "activeNav": "REKAP SEMESTER", "judul_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "viewTitle_terlihat": true },
+      { "lebar_px": 1920, "activeNav": "REKAP SEMESTER", "judul_terlihat": "REKAP SEMESTER SD NEGERI BALEWINAYA", "viewTitle_terlihat": true }
+    ],
+    "catatan": "Pada setiap lebar (1024 -> 760 -> 600 -> 375 -> kembali 1920) judul tetap milik modul aktif (REKAP SEMESTER); tidak tertinggal ke modul sebelumnya. innerWidth terbaca sesuai tiap langkah sehingga urutan resize terverifikasi."
+  },
+
+  "A10_fallback_viewer": {
+    "modul_diuji": ["BA REKON", "LAM BA REKON", "SPTJM"],
+    "sampel": [
+      { "menu": "BA REKON", "view_title_t0_ms": "BA REKON SD NEGERI BALEWINAYA", "view_title_t400_ms": "BA REKON SD NEGERI BALEWINAYA", "view_title_t2000_ms": "BA REKON SD NEGERI BALEWINAYA", "teks_persis_Sheet": false },
+      { "menu": "LAM BA REKON", "view_title_t0_ms": "LAM BA REKON SD NEGERI BALEWINAYA", "view_title_t400_ms": "LAM BA REKON SD NEGERI BALEWINAYA", "view_title_t2000_ms": "LAM BA REKON SD NEGERI BALEWINAYA", "teks_persis_Sheet": false },
+      { "menu": "SPTJM", "view_title_t0_ms": "SPTJM SD NEGERI BALEWINAYA", "view_title_t400_ms": "SPTJM SD NEGERI BALEWINAYA", "view_title_t2000_ms": "SPTJM SD NEGERI BALEWINAYA", "teks_persis_Sheet": false }
+    ],
+    "teks_persis_Sheet_ditemukan": false,
+    "catatan": "#view-title tidak pernah bernilai 'Sheet' atau teks fallback; nilainya sudah benar sejak sampel paling awal (t~0 ms sesudah klik) dan stabil sesudah data dimuat. Satu-satunya teks 'SHEET' di DOM adalah header kolom tabel TEMPLATE (TH 'SHEET') dan opsi unduhan 'Template Lengkap (Semua Sheet)' - itu label sah, bukan jatuhan (fallback) judul viewer."
+  },
+
+  "kesimpulan": {
+    "A09_judul_tidak_tertinggal": "LULUS (tidak ada tab yang judulnya salah/tertinggal secara TERLIHAT). Catatan kosmetik: elemen #page-title/#view-title milik panel lama tetap menyimpan teks modul sebelumnya di DOM tetapi disembunyikan.",
+    "A10_fallback_Sheet": "LULUS (teks persis 'Sheet' tidak muncul pada #view-title; judul viewer benar sebelum maupun sesudah data dimuat)"
+  }
+}

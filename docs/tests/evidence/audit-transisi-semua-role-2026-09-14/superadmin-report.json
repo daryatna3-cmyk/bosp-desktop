@@ -1,0 +1,42 @@
+{
+  "status": "AUDITED",
+  "role": "SUPER ADMIN",
+  "roleHeader": "SUPER ADMIN Wilayah kecamatan",
+  "account": "nextsstudio2026@gmail.com",
+  "loginMethod": "Login dengan Google — Chrome otomatis memilih akun tersimpan nextsstudio2026@gmail.com; tanpa password/2FA",
+  "url": "http://localhost:3000/",
+  "date": "2026-09-14",
+  "viewportHeight": 900,
+  "identity": {
+    "instansi": "SD NEGERI BALEWINAYA — NPSN 20232585 (dipilih dari picker 'Cari nama sekolah / NPSN...')",
+    "scope": "Wilayah kecamatan (34 sekolah; 'Menampilkan 1 dari 34 sekolah')",
+    "periode": "Semester I 2026 — Januari s/d Juni 2026",
+    "modulAktifSaatAudit": ["BKU", "PAJAK"]
+  },
+  "keyNumbers": {
+    "BKU": {"baris": 309, "kolom": 10, "tableLayout": "fixed", "inlineWidth": "1582px", "rectW": 1582, "overflowHalaman": false, "gapR_1920": 29, "gapR_375": -1220, "wrapOverflow_1920": 0, "wrapOverflow_375": 1233},
+    "PAJAK": {"baris": 1491, "kolom": 11, "tableLayout": "auto", "inlineWidth": null, "rectW": 3982, "overflowHalaman": false, "gapR_1920": -2371, "gapR_375": -3620, "wrapOverflow_1920": 2400, "wrapOverflow_375": 3633}
+  },
+  "symmetry": {
+    "BKU": "SIMETRIS — 9 titik naik identik dengan titik turun; 1920 akhir identik 1920 awal (wrapCw 1582, wrapOv 0, gapR 29)",
+    "PAJAK": "SIMETRIS — 9 titik naik identik dengan titik turun; 1920 akhir identik 1920 awal (wrapCw 1582, wrapOv 2400, gapR -2371)",
+    "hysteresis": false
+  },
+  "conclusions": [
+    "Tidak ada hysteresis; perilaku layout simetris turun vs naik pada kedua modul.",
+    "Angka layout SUPER ADMIN identik dengan ADMIN KABUPATEN pada semua titik ukur untuk kedua modul — layout tabel tidak bergantung peran, hanya pada kelas wrapper (table-wrap vs table-wrap.wide).",
+    "BKU: table-layout fixed + width inline tetap 1582px → rectW konstan 1582 di 1920..375; perubahan hanya di clientWidth wrapper (.table-wrap).",
+    "PAJAK: table-layout auto tanpa inline width → lebar natural 3982px konstan; overflow wrapper 2400 @1920 → 3633 @375.",
+    "Overflow horizontal halaman selalu false (pageSw == pageCw == viewport) pada seluruh 40 titik ukur.",
+    "Offset x wrapper mengikuti sidebar: 309 / 301 (1100 & 1024) / 81 (900,768,640) / 13 (480,375)."
+  ],
+  "notes": [
+    "Saat pertama kali masuk sebagai SUPER ADMIN, modul BKU dan PAJAK sempat menampilkan status memuat dengan 0 baris ('Memuat Data BKU…'). Setelah reload halaman dan membuka modul BKU, dataset 309 baris termuat normal. Tidak ada aksi tulis/upload/sync yang dijalankan.",
+    "Audit sekolah TIDAK diulang. Perpindahan role dilakukan dengan logout via menu akun lalu 'Login dengan Google'."
+  ],
+  "evidenceFiles": [
+    "evidence/superadmin-raw.json",
+    "evidence/superadmin-bku-1920.png",
+    "evidence/superadmin-bku-375.png"
+  ]
+}

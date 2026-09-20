@@ -1,0 +1,137 @@
+{
+  "longtask": [],
+  "navigation": {
+    "connectStart": 1.2000000029802322,
+    "domContentLoadedEventEnd": 125.60000000149012,
+    "domContentLoadedEventStart": 125.60000000149012,
+    "domInteractive": 125.5,
+    "domainLookupEnd": 1.2000000029802322,
+    "domainLookupStart": 1.2000000029802322,
+    "duration": 299.3999999985099,
+    "loadEventEnd": 299.3999999985099,
+    "loadEventStart": 299.3999999985099,
+    "responseEnd": 11,
+    "responseStart": 10.399999998509884,
+    "type": "navigate"
+  },
+  "paint": [
+    {
+      "duration": 0,
+      "name": "first-paint",
+      "startTime": 172
+    },
+    {
+      "duration": 0,
+      "name": "first-contentful-paint",
+      "startTime": 172
+    }
+  ],
+  "resourcesApi": [
+    {
+      "duration": 11.5,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/auth/google-status",
+      "responseStatus": 200,
+      "startTime": 124,
+      "transferSize": 300
+    },
+    {
+      "duration": 17.100000001490116,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/auth/me",
+      "responseStatus": 200,
+      "startTime": 138.70000000298023,
+      "transferSize": 300
+    },
+    {
+      "duration": 528.1000000014901,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/periods",
+      "responseStatus": 200,
+      "startTime": 160.60000000149012,
+      "transferSize": 300
+    },
+    {
+      "duration": 12.699999995529652,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/settings",
+      "responseStatus": 403,
+      "startTime": 161.20000000298023,
+      "transferSize": 378
+    },
+    {
+      "duration": 11190.40000000596,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/region/editor-schools",
+      "responseStatus": 200,
+      "startTime": 194.89999999850988,
+      "transferSize": 300
+    },
+    {
+      "duration": 16.399999998509884,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/region/editor-dataset?npsn=20232585",
+      "responseStatus": 200,
+      "startTime": 11387.10000000149,
+      "transferSize": 300
+    },
+    {
+      "duration": 16.600000001490116,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/region/editor-dataset?npsn=20232585",
+      "responseStatus": 200,
+      "startTime": 85387.39999999851,
+      "transferSize": 300
+    },
+    {
+      "duration": 5.799999997019768,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/auth/logout",
+      "responseStatus": 200,
+      "startTime": 136418.20000000298,
+      "transferSize": 311
+    },
+    {
+      "duration": 1314.6000000014901,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/auth/login",
+      "responseStatus": 200,
+      "startTime": 186974.8999999985,
+      "transferSize": 683
+    },
+    {
+      "duration": 453.8999999985099,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/periods",
+      "responseStatus": 200,
+      "startTime": 188291.6000000015,
+      "transferSize": 300
+    },
+    {
+      "duration": 10.699999995529652,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/settings",
+      "responseStatus": 403,
+      "startTime": 188292.20000000298,
+      "transferSize": 378
+    },
+    {
+      "duration": 13215.79999999702,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/region/editor-schools",
+      "responseStatus": 200,
+      "startTime": 188407.30000000447,
+      "transferSize": 300
+    },
+    {
+      "duration": 7258.60000000149,
+      "initiatorType": "fetch",
+      "name": "http://localhost:3000/api/admin/region/editor-dataset?npsn=20232585",
+      "responseStatus": 200,
+      "startTime": 201624.20000000298,
+      "transferSize": 300
+    }
+  ],
+  "tMsNow": 241446.8999999985,
+  "timeOrigin": 1789288152426.4
+}

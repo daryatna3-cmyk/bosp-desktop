@@ -1,0 +1,274 @@
+{
+  "activeNavText": "BKU",
+  "devicePixelRatio": 1,
+  "elements": {
+    "moduleTitle": {
+      "display": "block",
+      "fontSize": "22px",
+      "fontWeight": "800",
+      "found": true,
+      "label": "module title",
+      "lineHeight": "normal",
+      "position": "static",
+      "rect_h": 52,
+      "rect_w": 210.27,
+      "selector": "h2#page-title",
+      "tag": "H2",
+      "textSample": "BUKU KAS UMUM (BKU)",
+      "visible": true
+    },
+    "sidebarMenuLabel": {
+      "display": "flex",
+      "fontSize": "13.5px",
+      "fontWeight": "600",
+      "found": true,
+      "label": "sidebar menu label",
+      "lineHeight": "normal",
+      "position": "relative",
+      "rect_h": 39,
+      "rect_w": 252,
+      "selector": "button.nav-item",
+      "tag": "BUTTON",
+      "textSample": "RKAS",
+      "visible": true
+    },
+    "tableBodyCell_td": {
+      "display": "table-cell",
+      "fontSize": "12.5px",
+      "fontWeight": "400",
+      "found": true,
+      "label": "table <td> body cell",
+      "lineHeight": "normal",
+      "position": "static",
+      "rect_h": 28,
+      "rect_w": 44.02,
+      "selector": "td",
+      "tag": "TD",
+      "textSample": "1",
+      "visible": true
+    },
+    "tableHeaderCell_th": {
+      "display": "table-cell",
+      "fontSize": "11.5px",
+      "fontWeight": "700",
+      "found": true,
+      "label": "table <th> header cell (thead th, position:sticky)",
+      "lineHeight": "normal",
+      "otherStickyElements": [],
+      "position": "sticky",
+      "rect_h": 37,
+      "rect_w": 44.02,
+      "selector": "th",
+      "tag": "TH",
+      "textSample": "NO",
+      "visible": true
+    },
+    "toolbarButton": {
+      "display": "none",
+      "fontSize": "12.5px",
+      "fontWeight": "600",
+      "found": true,
+      "label": "toolbar button",
+      "lineHeight": "normal",
+      "note": "TIDAK ADA tombol toolbar terlihat; elemen diukur saat hidden (display:none)",
+      "position": "static",
+      "rect_h": 0,
+      "rect_w": 0,
+      "selector": "button#btn-add-row.btn-outline.hidden",
+      "tag": "BUTTON",
+      "textSample": "",
+      "visible": false
+    }
+  },
+  "icons": {
+    "banner": [
+      {
+        "count": 1,
+        "css_h": "40px",
+        "css_w": "40px",
+        "examples": [
+          "doc-ico-img"
+        ],
+        "rect_h": 40,
+        "rect_w": 40,
+        "tag": "IMG"
+      },
+      {
+        "count": 3,
+        "css_h": "36px",
+        "css_w": "36px",
+        "examples": [
+          "icon-img icon-img-3d",
+          "icon-img icon-img-3d",
+          "icon-img icon-img-3d"
+        ],
+        "rect_h": 36,
+        "rect_w": 36,
+        "tag": "IMG"
+      },
+      {
+        "count": 1,
+        "css_h": "46px",
+        "css_w": "46px",
+        "examples": [
+          "avatar avatar-image"
+        ],
+        "rect_h": 46,
+        "rect_w": 46,
+        "tag": "IMG"
+      },
+      {
+        "count": 1,
+        "css_h": "13px",
+        "css_w": "13px",
+        "examples": [
+          "[object SVGAnimatedString]"
+        ],
+        "rect_h": 13,
+        "rect_w": 13,
+        "tag": "svg"
+      }
+    ],
+    "bannerRawCount": 6,
+    "sidebar": [
+      {
+        "count": 1,
+        "css_h": "56px",
+        "css_w": "56px",
+        "examples": [
+          "logo-img"
+        ],
+        "rect_h": 56,
+        "rect_w": 56,
+        "tag": "IMG"
+      },
+      {
+        "count": 13,
+        "css_h": "19px",
+        "css_w": "19px",
+        "examples": [
+          "[object SVGAnimatedString]",
+          "[object SVGAnimatedString]",
+          "[object SVGAnimatedString]"
+        ],
+        "rect_h": 19,
+        "rect_w": 19,
+        "tag": "svg"
+      }
+    ],
+    "sidebarRawCount": 14,
+    "toolbar": [],
+    "toolbarRawCount": 0
+  },
+  "innerHeight": 1080,
+  "innerWidth": 1366,
+  "mainVisibleButtons": [],
+  "measuredAt": "2026-09-15T22:15:03.366Z",
+  "mediaFontRules_activeNow": [
+    {
+      "cssText": "#table-title { font-size: 15px; font-weight: 700; color: rgb(15, 23, 42); }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#table-title"
+    },
+    {
+      "cssText": "table { border-collapse: collapse; font-size: 12.5px; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "table"
+    },
+    {
+      "cssText": "thead th { position: sticky; top: 0px; z-index: 1; background: linear-gradient(rgb(71, 120, 249), rgb(3, 61, 222)); color: rgb(255, 255, 255); text-align: center; padding: 11px 8px; font-weight: 700; white-space: nowrap; text-transform: uppercase; font-size: 11.5px; letter-spacing: 0.3px; transition: background 0.16s, filter 0.16s; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "thead th"
+    },
+    {
+      "cssText": "#view-wrap td { border-right: 1px solid rgb(226, 232, 240); border-bottom: 1px solid rgb(226, 232, 240); padding: 5px 9px; font-size: 12px; white-space: nowrap; vertical-align: middle; overflow: hidden; text-overflow: ellipsis; background: rgb(255, 255, 255); }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap td"
+    },
+    {
+      "cssText": "#view-wrap tr.hdr-title td { font-weight: 700; font-size: 14px; text-align: center; background: rgb(255, 255, 255) !important; color: rgb(17, 24, 39) !important; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap tr.hdr-title td"
+    },
+    {
+      "cssText": "#view-wrap.rekap-tpl td.vh { font-weight: 500; font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap.rekap-tpl td.vh"
+    },
+    {
+      "cssText": "#view-wrap.rekap-tpl tr.hdr-title td { font-weight: 500; font-size: 13px; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap.rekap-tpl tr.hdr-title td"
+    },
+    {
+      "cssText": "#view-wrap.ro-tpl td.vh { text-transform: uppercase; letter-spacing: 0.3px; font-size: 11.5px; white-space: nowrap; padding: 11px 8px; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap.ro-tpl td.vh"
+    },
+    {
+      "cssText": "#view-wrap.belanja-tpl td.vh { font-weight: 500; font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap.belanja-tpl td.vh"
+    },
+    {
+      "cssText": "#view-wrap.lam-compact-view .doc-table th:first-child, #view-wrap.lam-compact-view .doc-table td:first-child { width: 190px; min-width: 190px; max-width: 190px; overflow: visible; text-overflow: clip; font-size: 11px; white-space: nowrap !important; word-break: keep-all !important; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap.lam-compact-view .doc-table th:first-child, #view-wrap.lam-compact-view .doc-table td:first-child"
+    },
+    {
+      "cssText": ".doc-lam .doc-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 12px; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": ".doc-lam .doc-table"
+    },
+    {
+      "cssText": "#view-wrap .doc-table th, #view-wrap .doc-table td { border: 1px solid rgb(100, 116, 139); padding: 4px 8px; font-size: 12px; background: rgb(255, 255, 255); white-space: normal; word-break: break-word; vertical-align: top; }",
+      "href": "http://localhost:3000/style.css?v=60",
+      "matchesNow": true,
+      "media": "(top-level)",
+      "mediaIsWidth": false,
+      "selectorText": "#view-wrap .doc-table th, #view-wrap .doc-table td"
+    }
+  ],
+  "mediaFontRules_notActive": [
+    {
+      "cssText": "table { width: 100% !important; font-size: 8.5pt; }",
+      "media": "print",
+      "selectorText": "table"
+    }
+  ],
+  "url": "http://localhost:3000/",
+  "viewportMetaContent": "width=device-width, initial-scale=1.0"
+}

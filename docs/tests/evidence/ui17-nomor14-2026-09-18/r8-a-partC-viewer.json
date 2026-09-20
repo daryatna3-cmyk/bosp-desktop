@@ -1,0 +1,146 @@
+[
+  {
+    "clicked": "BA REKON",
+    "t0": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t2000": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t400": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    }
+  },
+  {
+    "clicked": "LAM BA REKON",
+    "t0": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t2000": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t400": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    }
+  },
+  {
+    "clicked": "SPTJM",
+    "t0": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "SPTJM SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t2000": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "SPTJM SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    },
+    "t400": {
+      "exactSheetNodes": [
+        "TH. :: SHEET"
+      ],
+      "looseSheetText": [
+        "SHEET",
+        "Template Lengkap (Semua Sheet)",
+        "Seluruh sheet + formula utuh, diisi data BKU/BHP & pengatura",
+        "Admin lengkap (semua sheet)"
+      ],
+      "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+      "viewTitle": "SPTJM SD NEGERI BALEWINAYA",
+      "viewTitleVisible": true,
+      "visiblePanelClass": "panel active"
+    }
+  }
+]

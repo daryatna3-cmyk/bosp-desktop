@@ -1,0 +1,98 @@
+{
+  "test": "A-12",
+  "title": "Panggilan /api/admin/region/editor-schools tidak boleh ganda (di-cache selama sesi)",
+  "scope": "B.1 nomor 7",
+  "date": "2026-09-18",
+  "url": "http://localhost:3000/",
+  "tabReused": true,
+  "newTabOpened": false,
+  "tabsClosed": 0,
+  "serverRestarted": false,
+  "method": "performance.getEntriesByType('resource') difilter name mengandung '/api/admin/region/editor-schools'",
+  "activeRole": {
+    "role": "ADMIN KECAMATAN",
+    "wilayah": "Purwadadi",
+    "periode": "Semester I 2026",
+    "currentSchool": "SD NEGERI BALEWINAYA (20232585)"
+  },
+  "reload": {
+    "type": "hard reload (Control+Shift+R, bypass cache)",
+    "loadState": "load",
+    "loginPageAppeared": false
+  },
+  "initialCount": {
+    "count": 1,
+    "list": [
+      {
+        "name": "http://localhost:3000/api/admin/region/editor-schools",
+        "startTime": 277,
+        "duration": 6841.8,
+        "initiatorType": "fetch",
+        "transferSize": 3641,
+        "decodedBodySize": 3341
+      }
+    ]
+  },
+  "interactions": {
+    "menuTabs": ["BKU", "BHP", "BKU", "PAJAK", "BKU"],
+    "searchBox": {
+      "selector": "#editor-regional-school-select",
+      "visibleForThisRole": true,
+      "type": "search",
+      "placeholder": "Cari nama sekolah / NPSN...",
+      "cycles": 3,
+      "pattern": "SD -> NEGERI (clearFirst di setiap ketik), ulang 3x"
+    },
+    "schoolListOpenClose": [
+      "Tab/menu 'DAFTAR SEKOLAH' dibuka (buka-tutup 1)",
+      "Tab/menu 'DAFTAR SEKOLAH' dibuka lagi (buka-tutup 2)",
+      "Tombol 'Ganti PDF' (#btn-upload) diklik 2x, dialog file dinetralkan dengan Escape"
+    ]
+  },
+  "finalCount": {
+    "count": 1,
+    "list": [
+      {
+        "name": "http://localhost:3000/api/admin/region/editor-schools",
+        "startTime": 277,
+        "duration": 6841.8,
+        "initiatorType": "fetch",
+        "transferSize": 3641,
+        "decodedBodySize": 3341
+      }
+    ]
+  },
+  "comparison": {
+    "initial": 1,
+    "final": 1,
+    "delta": 0,
+    "cached": true,
+    "doubleCall": false
+  },
+  "functionalEvidence": {
+    "schoolSelectOptions": 36,
+    "schoolSelectNote": "#regional-school-select berisi 1 placeholder + 35 sekolah tersinkron (non-kosong)",
+    "searchWorks": true,
+    "searchEvidence": "Ketik 'BLENDUNG' -> tabel berubah ke 'SD NEGERI BLENDUNG', footer 'Menampilkan 2 dari 35 sekolah'. Clear -> kembali 'Menampilkan 1 dari 35 sekolah'.",
+    "bkuDataRendered": true,
+    "bkuEvidence": "Data BKU SD NEGERI BALEWINAYA - 309 baris, ringkasan SALDO 14.714.000"
+  },
+  "conclusion": "A-12 LULUS",
+  "conclusionDetail": "Jumlah permintaan ke /api/admin/region/editor-schools tetap 1 (tidak bertambah) setelah hard reload dan seluruh interaksi -> hasil pertama ter-cache selama sesi, tidak ada panggilan ganda.",
+  "consoleErrors": [],
+  "templateStatus": {
+    "path": "D:\\tes\\template\\current.xlsx",
+    "mtimeBefore": "2026-09-08 23:48:13",
+    "mtimeAfter": "2026-09-08 23:48:13",
+    "lengthBefore": 8838575,
+    "lengthAfter": 8838575,
+    "changed": false
+  },
+  "notMeasured": [
+    "Dropdown hasil pencarian sekolah tidak muncul sebagai elemen terpisah untuk peran ADMIN KECAMATAN; pencarian bekerja dengan mengganti sekolah aktif (bukan menampilkan daftar hasil), sehingga 'daftar hasil dropdown' tidak terukur."
+  ],
+  "artifacts": [
+    "D:\\tes\\docs\\tests\\evidence\\ui17-nomor14-2026-09-18\\sekolah-cache-r11.png",
+    "D:\\tes\\docs\\tests\\evidence\\ui17-nomor14-2026-09-18\\r11.json"
+  ]
+}

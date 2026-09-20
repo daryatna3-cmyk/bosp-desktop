@@ -1,0 +1,2627 @@
+{
+  "modules": {
+    "BA REKON": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:33:23.963Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:33:40.860Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:34:00.772Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:34:15.273Z",
+        "width_requested": 375
+      }
+    ],
+    "BHP": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "BHP",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 12,
+            "bodyFirstRowWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              466.39,
+              41.34,
+              92,
+              80.58
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 0,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "KdJns",
+              "Tanggal",
+              "KODE\nKEGIATAN",
+              "Kode Rekening",
+              "NOMOR\nBUKTI",
+              "ID Barang",
+              "Uraian",
+              "Qty",
+              "HARGA\nSATUAN",
+              "Realisasi"
+            ],
+            "headerWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              466.39,
+              41.34,
+              92,
+              80.58
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 11,
+              "text": "Realisasi"
+            },
+            "sumHeaderWidths": 1581.01,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1582,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1582px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1582,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:18.860Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "BHP",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 12,
+            "bodyFirstRowWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -833.61,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "KdJns",
+              "Tanggal",
+              "KODE\nKEGIATAN",
+              "Kode Rekening",
+              "NOMOR\nBUKTI",
+              "ID Barang",
+              "Uraian",
+              "Qty",
+              "HARGA\nSATUAN",
+              "Realisasi"
+            ],
+            "headerWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 7,
+              "text": "ID Barang"
+            },
+            "sumHeaderWidths": 1534.62,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1536,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1535.61px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1536,
+              "rectWidth": 1535.61,
+              "scrollWidth": 1535,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 1536,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:35.779Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "BHP",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 12,
+            "bodyFirstRowWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -993.61,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "KdJns",
+              "Tanggal",
+              "KODE\nKEGIATAN",
+              "Kode Rekening",
+              "NOMOR\nBUKTI",
+              "ID Barang",
+              "Uraian",
+              "Qty",
+              "HARGA\nSATUAN",
+              "Realisasi"
+            ],
+            "headerWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 6,
+              "text": "NOMOR\nBUKTI"
+            },
+            "sumHeaderWidths": 1534.62,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1536,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1535.61px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1536,
+              "rectWidth": 1535.61,
+              "scrollWidth": 1535,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 1536,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:55.684Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "BHP",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 12,
+            "bodyFirstRowWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -1186.61,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "KdJns",
+              "Tanggal",
+              "KODE\nKEGIATAN",
+              "Kode Rekening",
+              "NOMOR\nBUKTI",
+              "ID Barang",
+              "Uraian",
+              "Qty",
+              "HARGA\nSATUAN",
+              "Realisasi"
+            ],
+            "headerWidths": [
+              35.02,
+              78.38,
+              118,
+              96,
+              92,
+              118,
+              92,
+              271.3,
+              420,
+              41.34,
+              92,
+              80.58
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 4,
+              "text": "KODE\nKEGIATAN"
+            },
+            "sumHeaderWidths": 1534.62,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1536,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1535.61px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1536,
+              "rectWidth": 1535.61,
+              "scrollWidth": 1535,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 1536,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:10.167Z",
+        "width_requested": 375
+      }
+    ],
+    "LAM BA REKON": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "LAM BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 3,
+            "bodyFirstRowWidths": [
+              190,
+              401,
+              92
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "KdRO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 449,
+            "hasColgroup": false,
+            "headerCount": 3,
+            "headerTexts": [
+              "KdRO",
+              "NmRO",
+              "JUMLAH"
+            ],
+            "headerWidths": [
+              190,
+              401,
+              92
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 2,
+              "text": "JUMLAH"
+            },
+            "sumHeaderWidths": 683,
+            "tableClass": "doc-table",
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 684,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "684px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 684,
+              "rectWidth": 684,
+              "scrollWidth": 683,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:24.985Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "LAM BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 3,
+            "bodyFirstRowWidths": [
+              190,
+              309,
+              92
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "KdRO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 55,
+            "hasColgroup": false,
+            "headerCount": 3,
+            "headerTexts": [
+              "KdRO",
+              "NmRO",
+              "JUMLAH"
+            ],
+            "headerWidths": [
+              190,
+              309,
+              92
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 2,
+              "text": "JUMLAH"
+            },
+            "sumHeaderWidths": 591,
+            "tableClass": "doc-table",
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 592,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "592px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 592,
+              "rectWidth": 592,
+              "scrollWidth": 591,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 702,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:41.869Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "LAM BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 3,
+            "bodyFirstRowWidths": [
+              190,
+              213,
+              92
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "KdRO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 23,
+            "hasColgroup": false,
+            "headerCount": 3,
+            "headerTexts": [
+              "KdRO",
+              "NmRO",
+              "JUMLAH"
+            ],
+            "headerWidths": [
+              190,
+              213,
+              92
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 2,
+              "text": "JUMLAH"
+            },
+            "sumHeaderWidths": 495,
+            "tableClass": "doc-table",
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 496,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "496px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 496,
+              "rectWidth": 496,
+              "scrollWidth": 495,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 542,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:01.788Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "LAM BA REKON",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 3,
+            "bodyFirstRowWidths": [
+              190,
+              36,
+              92
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "KdRO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 15,
+            "hasColgroup": false,
+            "headerCount": 3,
+            "headerTexts": [
+              "KdRO",
+              "NmRO",
+              "JUMLAH"
+            ],
+            "headerWidths": [
+              190,
+              36,
+              92
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 2,
+              "text": "JUMLAH"
+            },
+            "sumHeaderWidths": 318,
+            "tableClass": "doc-table",
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 319,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "319px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 319,
+              "rectWidth": 319,
+              "scrollWidth": 318,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 349,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:16.290Z",
+        "width_requested": 375
+      }
+    ],
+    "PAJAK": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "PAJAK",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 11,
+            "bodyFirstRowWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NPSN"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -1827.06,
+            "hasColgroup": false,
+            "headerCount": 11,
+            "headerTexts": [
+              "NPSN",
+              "NAMA SEKOLAH",
+              "TANGGAL",
+              "KODE KEGIATAN",
+              "KODE REKENING",
+              "NOMOR BUKTI",
+              "URAIAN/BELANJA",
+              "Jumlah Belanja",
+              "Pajak BOS yang sudah dipungut",
+              "Pajak BOS yang sudah disetor",
+              "Sisa Pajak TA 2025"
+            ],
+            "headerWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 8,
+              "text": "Pajak BOS yang sudah dipungut"
+            },
+            "sumHeaderWidths": 3408.06,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 3409,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "3409.06px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 3409,
+              "rectWidth": 3409.06,
+              "scrollWidth": 3408,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 3409,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:19.876Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "PAJAK",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 11,
+            "bodyFirstRowWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NPSN"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -2707.06,
+            "hasColgroup": false,
+            "headerCount": 11,
+            "headerTexts": [
+              "NPSN",
+              "NAMA SEKOLAH",
+              "TANGGAL",
+              "KODE KEGIATAN",
+              "KODE REKENING",
+              "NOMOR BUKTI",
+              "URAIAN/BELANJA",
+              "Jumlah Belanja",
+              "Pajak BOS yang sudah dipungut",
+              "Pajak BOS yang sudah disetor",
+              "Sisa Pajak TA 2025"
+            ],
+            "headerWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 6,
+              "text": "URAIAN/BELANJA"
+            },
+            "sumHeaderWidths": 3408.06,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 3409,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "3409.06px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 3409,
+              "rectWidth": 3409.06,
+              "scrollWidth": 3408,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 3409,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:36.794Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "PAJAK",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 11,
+            "bodyFirstRowWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NPSN"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -2867.06,
+            "hasColgroup": false,
+            "headerCount": 11,
+            "headerTexts": [
+              "NPSN",
+              "NAMA SEKOLAH",
+              "TANGGAL",
+              "KODE KEGIATAN",
+              "KODE REKENING",
+              "NOMOR BUKTI",
+              "URAIAN/BELANJA",
+              "Jumlah Belanja",
+              "Pajak BOS yang sudah dipungut",
+              "Pajak BOS yang sudah disetor",
+              "Sisa Pajak TA 2025"
+            ],
+            "headerWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 4,
+              "text": "KODE REKENING"
+            },
+            "sumHeaderWidths": 3408.06,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 3409,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "3409.06px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 3409,
+              "rectWidth": 3409.06,
+              "scrollWidth": 3408,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 3409,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:56.701Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "PAJAK",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 11,
+            "bodyFirstRowWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NPSN"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -3060.06,
+            "hasColgroup": false,
+            "headerCount": 11,
+            "headerTexts": [
+              "NPSN",
+              "NAMA SEKOLAH",
+              "TANGGAL",
+              "KODE KEGIATAN",
+              "KODE REKENING",
+              "NOMOR BUKTI",
+              "URAIAN/BELANJA",
+              "Jumlah Belanja",
+              "Pajak BOS yang sudah dipungut",
+              "Pajak BOS yang sudah disetor",
+              "Sisa Pajak TA 2025"
+            ],
+            "headerWidths": [
+              69,
+              150,
+              92,
+              112.73,
+              150,
+              103.44,
+              280,
+              104.05,
+              560,
+              1226.84,
+              560
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 3,
+              "text": "KODE KEGIATAN"
+            },
+            "sumHeaderWidths": 3408.06,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 3409,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "3409.06px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 3409,
+              "rectWidth": 3409.06,
+              "scrollWidth": 3408,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 3409,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:11.185Z",
+        "width_requested": 375
+      }
+    ],
+    "REKAP BELANJA": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "REKAP BELANJA",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 10,
+            "bodyFirstRowWidths": [
+              42,
+              78.34,
+              80.34,
+              163.88,
+              194.41,
+              333,
+              99,
+              199,
+              287,
+              104.03
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": 590.03,
+            "gapTableVsWrapperRightPx": 0,
+            "hasColgroup": false,
+            "headerCount": 10,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "Kec",
+              "Nama Sekolah",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO"
+            ],
+            "headerWidths": [
+              42,
+              78.34,
+              80.34,
+              163.88,
+              194.41,
+              333,
+              99,
+              199,
+              287,
+              104.03
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 9,
+              "text": "SALDO"
+            },
+            "sumHeaderWidths": 1581,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1582,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1582px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1582,
+              "rectWidth": 1582,
+              "scrollWidth": 1581,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:22.950Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "REKAP BELANJA",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 10,
+            "bodyFirstRowWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": 590,
+            "gapTableVsWrapperRightPx": -874.84,
+            "hasColgroup": false,
+            "headerCount": 10,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "Kec",
+              "Nama Sekolah",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO"
+            ],
+            "headerWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 5,
+              "text": "BELANJA"
+            },
+            "sumHeaderWidths": 1575.85,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1577,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1576.84px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1577,
+              "rectWidth": 1576.84,
+              "scrollWidth": 1576,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 1577,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:39.850Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "REKAP BELANJA",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 10,
+            "bodyFirstRowWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": 590,
+            "gapTableVsWrapperRightPx": -1034.84,
+            "hasColgroup": false,
+            "headerCount": 10,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "Kec",
+              "Nama Sekolah",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO"
+            ],
+            "headerWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 4,
+              "text": "PENDAPATAN"
+            },
+            "sumHeaderWidths": 1575.85,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1577,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1576.84px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1577,
+              "rectWidth": 1576.84,
+              "scrollWidth": 1576,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 1577,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:59.756Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "REKAP BELANJA",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 10,
+            "bodyFirstRowWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 0.99,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": 590,
+            "gapTableVsWrapperRightPx": -1227.84,
+            "hasColgroup": false,
+            "headerCount": 10,
+            "headerTexts": [
+              "NO",
+              "NPSN",
+              "Kec",
+              "Nama Sekolah",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO",
+              "PENDAPATAN",
+              "BELANJA",
+              "SALDO"
+            ],
+            "headerWidths": [
+              42,
+              77.92,
+              79.19,
+              161.05,
+              193.69,
+              333,
+              99,
+              199,
+              287,
+              104
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 3,
+              "text": "Nama Sekolah"
+            },
+            "sumHeaderWidths": 1575.85,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1577,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1576.84px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1577,
+              "rectWidth": 1576.84,
+              "scrollWidth": 1576,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 1577,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:14.265Z",
+        "width_requested": 375
+      }
+    ],
+    "REKAP SEMESTER": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "REKAP SEMESTER",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              1581
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 0,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "DAFTAR SEKOLAH PENERIMA BOSP"
+            ],
+            "headerWidths": [
+              1581
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "sumHeaderWidths": 1581,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1582,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1582px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1582,
+              "rectWidth": 1582,
+              "scrollWidth": 1581,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:20.896Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "REKAP SEMESTER",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              1563.8
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -862.8,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "DAFTAR SEKOLAH PENERIMA BOSP"
+            ],
+            "headerWidths": [
+              1563.8
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "sumHeaderWidths": 1563.8,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1565,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1564.8px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1565,
+              "rectWidth": 1564.8,
+              "scrollWidth": 1564,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 1565,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:37.813Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "REKAP SEMESTER",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              1563.8
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -1022.8,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "DAFTAR SEKOLAH PENERIMA BOSP"
+            ],
+            "headerWidths": [
+              1563.8
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "sumHeaderWidths": 1563.8,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1565,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1564.8px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1565,
+              "rectWidth": 1564.8,
+              "scrollWidth": 1564,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 1565,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:57.712Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "REKAP SEMESTER",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              1563.8
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -1215.8,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "DAFTAR SEKOLAH PENERIMA BOSP"
+            ],
+            "headerWidths": [
+              1563.8
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "DAFTAR SEKOLAH PENERIMA BOSP"
+            },
+            "sumHeaderWidths": 1563.8,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1565,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1564.8px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1565,
+              "rectWidth": 1564.8,
+              "scrollWidth": 1564,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 1565,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:12.202Z",
+        "width_requested": 375
+      }
+    ],
+    "RKAS": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "RKAS",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 6,
+            "bodyFirstRowWidths": [
+              1054.5,
+              126.47,
+              99.98,
+              99.98,
+              99.98,
+              100.08
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 0,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "KODE REKENING",
+              "KODE PROGRAM",
+              "URAIAN",
+              "VOLUME",
+              "SATUAN",
+              "TARIF HARGA",
+              "JUMLAH",
+              "TRIWULAN 1",
+              "TRIWULAN 2",
+              "TRIWULAN 3",
+              "TRIWULAN 4"
+            ],
+            "headerWidths": [
+              50.58,
+              126.47,
+              126.47,
+              505.94,
+              79.05,
+              71.14,
+              94.86,
+              126.47,
+              99.98,
+              99.98,
+              99.98,
+              100.08
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 11,
+              "text": "TRIWULAN 4"
+            },
+            "sumHeaderWidths": 1581,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1582,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1582px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1582,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:17.809Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "RKAS",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 6,
+            "bodyFirstRowWidths": [
+              986.45,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1.01,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -778,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "KODE REKENING",
+              "KODE PROGRAM",
+              "URAIAN",
+              "VOLUME",
+              "SATUAN",
+              "TARIF HARGA",
+              "JUMLAH",
+              "TRIWULAN 1",
+              "TRIWULAN 2",
+              "TRIWULAN 3",
+              "TRIWULAN 4"
+            ],
+            "headerWidths": [
+              47.31,
+              118.31,
+              118.31,
+              473.3,
+              73.94,
+              66.55,
+              88.73,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 3,
+              "text": "URAIAN"
+            },
+            "sumHeaderWidths": 1478.99,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1480,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1480px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1480,
+              "rectWidth": 1480,
+              "scrollWidth": 1480,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 1480,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:34.745Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "RKAS",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 6,
+            "bodyFirstRowWidths": [
+              986.45,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1.01,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -938,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "KODE REKENING",
+              "KODE PROGRAM",
+              "URAIAN",
+              "VOLUME",
+              "SATUAN",
+              "TARIF HARGA",
+              "JUMLAH",
+              "TRIWULAN 1",
+              "TRIWULAN 2",
+              "TRIWULAN 3",
+              "TRIWULAN 4"
+            ],
+            "headerWidths": [
+              47.31,
+              118.31,
+              118.31,
+              473.3,
+              73.94,
+              66.55,
+              88.73,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 3,
+              "text": "URAIAN"
+            },
+            "sumHeaderWidths": 1478.99,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1480,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1480px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1480,
+              "rectWidth": 1480,
+              "scrollWidth": 1480,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 1480,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:54.659Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "RKAS",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 6,
+            "bodyFirstRowWidths": [
+              986.45,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1.01,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "NO"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -1131,
+            "hasColgroup": false,
+            "headerCount": 12,
+            "headerTexts": [
+              "NO",
+              "KODE REKENING",
+              "KODE PROGRAM",
+              "URAIAN",
+              "VOLUME",
+              "SATUAN",
+              "TARIF HARGA",
+              "JUMLAH",
+              "TRIWULAN 1",
+              "TRIWULAN 2",
+              "TRIWULAN 3",
+              "TRIWULAN 4"
+            ],
+            "headerWidths": [
+              47.31,
+              118.31,
+              118.31,
+              473.3,
+              73.94,
+              66.55,
+              88.73,
+              118.31,
+              93.53,
+              93.53,
+              93.53,
+              93.64
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 3,
+              "text": "URAIAN"
+            },
+            "sumHeaderWidths": 1478.99,
+            "tableClass": null,
+            "tableId": "data-table",
+            "tableStyle": {
+              "clientWidth": 1480,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "1480px",
+              "computedWidth": "1480px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": null,
+              "offsetWidth": 1480,
+              "rectWidth": 1480,
+              "scrollWidth": 1480,
+              "tableLayout": "fixed"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 1480,
+              "selector": "div.table-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:09.142Z",
+        "width_requested": 375
+      }
+    ],
+    "RO": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "RO",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              1581
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": 0,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "RINCIAN OBJEK BELANJA (RO)"
+            ],
+            "headerWidths": [
+              1581
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "sumHeaderWidths": 1581,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 1582,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "1582px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": "1582px",
+              "offsetWidth": 1582,
+              "rectWidth": 1582,
+              "scrollWidth": 1581,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 1582,
+              "needsHorizontalScroll": false,
+              "overflowX": "auto",
+              "rectRight": 1891,
+              "rectWidth": 1582,
+              "scrollWidth": 1582,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:21.905Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "RO",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              953.38
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -252.37,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "RINCIAN OBJEK BELANJA (RO)"
+            ],
+            "headerWidths": [
+              953.38
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "sumHeaderWidths": 953.38,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 954,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "954.375px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": "702px",
+              "offsetWidth": 954,
+              "rectWidth": 954.38,
+              "scrollWidth": 953,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 702,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 1003,
+              "rectWidth": 702,
+              "scrollWidth": 954,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:38.828Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "RO",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              953.38
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -412.37,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "RINCIAN OBJEK BELANJA (RO)"
+            ],
+            "headerWidths": [
+              953.38
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "sumHeaderWidths": 953.38,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 954,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "954.375px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": "542px",
+              "offsetWidth": 954,
+              "rectWidth": 954.38,
+              "scrollWidth": 953,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 542,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 623,
+              "rectWidth": 542,
+              "scrollWidth": 954,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:33:58.721Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "RO",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 1,
+        "tables": [
+          {
+            "aksi": {
+              "headerDisplay": null,
+              "headerOffsetWidth": null,
+              "inBody": false,
+              "inHeaderIndex": -1
+            },
+            "bodyColCountFirstRow": 1,
+            "bodyFirstRowWidths": [
+              953.38
+            ],
+            "colgroupCols": null,
+            "emptyCellsAfterSaldo": [],
+            "extraVsSumPx": 1,
+            "firstVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "gapAfterSaldoPx": null,
+            "gapTableVsWrapperRightPx": -605.37,
+            "hasColgroup": false,
+            "headerCount": 1,
+            "headerTexts": [
+              "RINCIAN OBJEK BELANJA (RO)"
+            ],
+            "headerWidths": [
+              953.38
+            ],
+            "index": 0,
+            "lastVisibleCol": {
+              "idx": 0,
+              "text": "RINCIAN OBJEK BELANJA (RO)"
+            },
+            "sumHeaderWidths": 953.38,
+            "tableClass": null,
+            "tableId": null,
+            "tableStyle": {
+              "clientWidth": 954,
+              "computedMaxWidth": "none",
+              "computedMinWidth": "100%",
+              "computedWidth": "954.375px",
+              "inlineMaxWidth": null,
+              "inlineMinWidth": null,
+              "inlineWidth": "349px",
+              "offsetWidth": 954,
+              "rectWidth": 954.38,
+              "scrollWidth": 953,
+              "tableLayout": "auto"
+            },
+            "wrap": {
+              "clientWidth": 349,
+              "needsHorizontalScroll": true,
+              "overflowX": "auto",
+              "rectRight": 362,
+              "rectWidth": 349,
+              "scrollWidth": 954,
+              "selector": "#view-wrap"
+            }
+          }
+        ],
+        "ts": "2026-09-13T18:34:13.247Z",
+        "width_requested": 375
+      }
+    ],
+    "SPTJM": [
+      {
+        "direction": "sweep",
+        "innerWidth": 1920,
+        "module": "SPTJM",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:33:25.998Z",
+        "width_requested": 1920
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 1024,
+        "module": "SPTJM",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:33:42.886Z",
+        "width_requested": 1024
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 640,
+        "module": "SPTJM",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:34:02.808Z",
+        "width_requested": 640
+      },
+      {
+        "direction": "sweep",
+        "innerWidth": 375,
+        "module": "SPTJM",
+        "role": "SEKOLAH_SD_BALEWINAYA",
+        "status_note": null,
+        "step_index": null,
+        "tableCount": 0,
+        "tables": [],
+        "ts": "2026-09-13T18:34:17.307Z",
+        "width_requested": 375
+      }
+    ]
+  },
+  "role": "SEKOLAH_SD_BALEWINAYA"
+}

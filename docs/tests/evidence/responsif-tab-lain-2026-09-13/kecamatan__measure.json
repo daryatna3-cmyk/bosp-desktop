@@ -1,0 +1,6742 @@
+[
+  {
+    "activeNav": "arkas",
+    "activePanelId": "panel-editor",
+    "bodyModule": "arkas",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1260,
+        "h": 1087,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 229,
+        "h": 42,
+        "left": 12,
+        "right": 363,
+        "top": 187,
+        "w": 351
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "arkas",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 266,
+        "h": 79,
+        "left": 12,
+        "right": 363,
+        "top": 187,
+        "w": 351
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 363,
+      "top": 187,
+      "w": 351
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 375,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 759,
+          "h": 86,
+          "left": 12,
+          "right": 144.203125,
+          "top": 673,
+          "w": 132.203125
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 759,
+          "h": 86,
+          "left": 156.203125,
+          "right": 363,
+          "top": 673,
+          "w": 206.796875
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 363,
+      "clientWidth": 349,
+      "present": true,
+      "rect": {
+        "bottom": 971,
+        "h": 113,
+        "left": 13,
+        "right": 362,
+        "top": 858,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1210,
+        "h": 353,
+        "left": 12,
+        "right": 363,
+        "top": 857,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1137,
+        "h": 166,
+        "left": 13,
+        "right": 362,
+        "top": 971,
+        "w": 349
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1210,
+        "h": 353,
+        "left": 12,
+        "right": 363,
+        "top": 857,
+        "w": 351
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 957,
+        "h": 40,
+        "left": 29,
+        "right": 346,
+        "top": 917,
+        "w": 317
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "bku",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bku",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 2092,
+        "h": 1919,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 208,
+        "h": 21,
+        "left": 12,
+        "right": 214.421875,
+        "top": 187,
+        "w": 202.421875
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "bku",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 813,
+        "h": 626,
+        "left": 12,
+        "right": 363,
+        "top": 187,
+        "w": 351
+      }
+    },
+    "pageTitle": "BUKU KAS UMUM (BKU)",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 214.421875,
+      "top": 187,
+      "w": 202.421875
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 363,
+      "clientWidth": 349,
+      "present": true,
+      "rect": {
+        "bottom": 1344,
+        "h": 109,
+        "left": 13,
+        "right": 362,
+        "top": 1235,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 2042,
+        "h": 808,
+        "left": 12,
+        "right": 363,
+        "top": 1234,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1964,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 1344,
+        "w": 349
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 2042,
+        "h": 808,
+        "left": 12,
+        "right": 363,
+        "top": 1234,
+        "w": 351
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 1330,
+        "h": 36,
+        "left": 29,
+        "right": 346,
+        "top": 1294,
+        "w": 317
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "pajak",
+    "activePanelId": "panel-view",
+    "bodyModule": "pajak",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "pajak",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PAJAK SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 276.71875,
+      "top": 187,
+      "w": 264.71875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 526,
+        "h": 302,
+        "left": 12,
+        "right": 363,
+        "top": 224,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 525,
+        "h": 300,
+        "left": 13,
+        "right": 362,
+        "top": 225,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 526,
+        "h": 302,
+        "left": 12,
+        "right": 363,
+        "top": 224,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 525,
+        "h": 300,
+        "left": 13,
+        "right": 362,
+        "top": 225,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "rekap",
+    "activePanelId": "panel-view",
+    "bodyModule": "rekap",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "rekap",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP SEMESTER SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 363,
+      "top": 187,
+      "w": 351
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 547,
+        "h": 302,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 546,
+        "h": 300,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 547,
+        "h": 302,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 546,
+        "h": 300,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "ro",
+    "activePanelId": "panel-view",
+    "bodyModule": "ro",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "ro",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "RO SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 214.5,
+      "h": 21,
+      "left": 12,
+      "right": 247.0625,
+      "top": 193.5,
+      "w": 235.0625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 237,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 238,
+        "w": 349
+      },
+      "scrollWidth": 1001
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 237,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 238,
+        "w": 349
+      },
+      "scrollWidth": 1001
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "belanja",
+    "activePanelId": "panel-view",
+    "bodyModule": "belanja",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "belanja",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP BELANJA SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 301.125,
+      "top": 187,
+      "w": 289.125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 1619
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 1619
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "barekon",
+    "activePanelId": "panel-view",
+    "bodyModule": "barekon",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "clientWidth": 347,
+      "present": true,
+      "rect": {
+        "bottom": 1494.8125,
+        "h": 1248.8125,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 347
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "barekon",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 281.40625,
+      "top": 187,
+      "w": 269.40625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "lam",
+    "activePanelId": "panel-view",
+    "bodyModule": "lam",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "clientWidth": 347,
+      "present": true,
+      "rect": {
+        "bottom": 8671.4375,
+        "h": 8425.4375,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 347
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "lam",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 281.40625,
+      "top": 187,
+      "w": 269.40625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 245,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 246,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "sptjm",
+    "activePanelId": "panel-view",
+    "bodyModule": "sptjm",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "clientWidth": 347,
+      "present": true,
+      "rect": {
+        "bottom": 1527.4375,
+        "h": 1289.4375,
+        "left": 13,
+        "right": 362,
+        "top": 238,
+        "w": 349
+      },
+      "scrollWidth": 409
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "sptjm",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "SPTJM SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 214.5,
+      "h": 21,
+      "left": 12,
+      "right": 279.375,
+      "top": 193.5,
+      "w": 267.375
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 237,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 238,
+        "w": 349
+      },
+      "scrollWidth": 410
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 363,
+        "top": 237,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 238,
+        "w": 349
+      },
+      "scrollWidth": 410
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "bhp",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bhp",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 2092,
+        "h": 1919,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 208,
+        "h": 21,
+        "left": 12,
+        "right": 246.90625,
+        "top": 187,
+        "w": 234.90625
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "bhp",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 813,
+        "h": 626,
+        "left": 12,
+        "right": 363,
+        "top": 187,
+        "w": 351
+      }
+    },
+    "pageTitle": "BARANG HABIS PAKAI (BHP)",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 246.90625,
+      "top": 187,
+      "w": 234.90625
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 363,
+      "clientWidth": 349,
+      "present": true,
+      "rect": {
+        "bottom": 1344,
+        "h": 109,
+        "left": 13,
+        "right": 362,
+        "top": 1235,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 2042,
+        "h": 808,
+        "left": 12,
+        "right": 363,
+        "top": 1234,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1964,
+        "h": 620,
+        "left": 13,
+        "right": 362,
+        "top": 1344,
+        "w": 349
+      },
+      "scrollWidth": 1536
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 2042,
+        "h": 808,
+        "left": 12,
+        "right": 363,
+        "top": 1234,
+        "w": 351
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 1330,
+        "h": 36,
+        "left": 29,
+        "right": 346,
+        "top": 1294,
+        "w": 317
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "unduh",
+    "activePanelId": "panel-unduh",
+    "bodyModule": "unduh",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "unduh",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "UNDUH",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 363,
+      "top": 187,
+      "w": 351
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 375,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 423,
+          "h": 180,
+          "left": 12,
+          "right": 363,
+          "top": 243,
+          "w": 351
+        },
+        "text": "Excel BKU, PAJAK & BHP Data BKU, PAJAK, dan BHP sesuai format template (ringkas, cepat) Unduh Excel"
+      },
+      {
+        "rect": {
+          "bottom": 602,
+          "h": 165,
+          "left": 12,
+          "right": 363,
+          "top": 437,
+          "w": 351
+        },
+        "text": "PDF BKU & BHP Render rapi untuk dicetak Unduh PDF"
+      },
+      {
+        "rect": {
+          "bottom": 796,
+          "h": 180,
+          "left": 12,
+          "right": 363,
+          "top": 616,
+          "w": 351
+        },
+        "text": "Template Lengkap (Semua Sheet) Seluruh sheet + formula utuh, diisi data BKU/BHP & pengaturan admin U"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 3,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": null,
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "pengaturan",
+    "activePanelId": "panel-settings",
+    "bodyModule": "pengaturan",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 375,
+        "top": 173,
+        "w": 375
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "pengaturan",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PENGATURAN",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 363,
+      "top": 187,
+      "w": 351
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 375,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 363,
+      "clientWidth": 349,
+      "present": true,
+      "rect": {
+        "bottom": 430,
+        "h": 95,
+        "left": 13,
+        "right": 362,
+        "top": 335,
+        "w": 349
+      },
+      "scrollWidth": 349
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 467,
+        "h": 133,
+        "left": 12,
+        "right": 363,
+        "top": 334,
+        "w": 351
+      },
+      "clientWidth": 349,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 466,
+        "h": 36,
+        "left": 13,
+        "right": 362,
+        "top": 430,
+        "w": 349
+      },
+      "scrollWidth": 1500
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 467,
+        "h": 133,
+        "left": 12,
+        "right": 363,
+        "top": 334,
+        "w": 351
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 416,
+        "h": 40,
+        "left": 29,
+        "right": 346,
+        "top": 376,
+        "w": 317
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 375,
+        "top": 105,
+        "w": 375
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 375
+    },
+    "width": 375
+  },
+  {
+    "activeNav": "arkas",
+    "activePanelId": "panel-editor",
+    "bodyModule": "arkas",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 144,
+        "h": 52,
+        "left": 308,
+        "right": 792.171875,
+        "top": 92,
+        "w": 484.171875
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "arkas",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 163,
+        "h": 71,
+        "left": 308,
+        "right": 1252,
+        "top": 92,
+        "w": 944
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 144,
+      "h": 52,
+      "left": 308,
+      "right": 792.171875,
+      "top": 92,
+      "w": 484.171875
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 1280,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 265,
+          "h": 86,
+          "left": 862,
+          "right": 1009.40625,
+          "top": 179,
+          "w": 147.40625
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 265,
+          "h": 86,
+          "left": 1021.40625,
+          "right": 1252,
+          "top": 179,
+          "w": 230.59375
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 1252,
+      "clientWidth": 942,
+      "present": true,
+      "rect": {
+        "bottom": 431,
+        "h": 63,
+        "left": 309,
+        "right": 1251,
+        "top": 368,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 633,
+        "left": 308,
+        "right": 1252,
+        "top": 367,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 519,
+        "left": 309,
+        "right": 1251,
+        "top": 431,
+        "w": 942
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 633,
+        "left": 308,
+        "right": 1252,
+        "top": 367,
+        "w": 944
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 417,
+        "h": 36,
+        "left": 940.421875,
+        "right": 1235,
+        "top": 381,
+        "w": 294.578125
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "bku",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bku",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 170,
+        "h": 78,
+        "left": 308,
+        "right": 558,
+        "top": 92,
+        "w": 250
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "bku",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 189,
+        "h": 97,
+        "left": 308,
+        "right": 1252,
+        "top": 92,
+        "w": 944
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 170,
+      "h": 78,
+      "left": 308,
+      "right": 558,
+      "top": 92,
+      "w": 250
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 1280,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 291,
+          "h": 86,
+          "left": 862,
+          "right": 1051,
+          "top": 205,
+          "w": 189
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 291,
+          "h": 86,
+          "left": 1063,
+          "right": 1252,
+          "top": 205,
+          "w": 189
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 1252,
+      "clientWidth": 942,
+      "present": true,
+      "rect": {
+        "bottom": 457,
+        "h": 63,
+        "left": 309,
+        "right": 1251,
+        "top": 394,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 607,
+        "left": 308,
+        "right": 1252,
+        "top": 393,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 493,
+        "left": 309,
+        "right": 1251,
+        "top": 457,
+        "w": 942
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 607,
+        "left": 308,
+        "right": 1252,
+        "top": 393,
+        "w": 944
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 443,
+        "h": 36,
+        "left": 940.421875,
+        "right": 1235,
+        "top": 407,
+        "w": 294.578125
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "pajak",
+    "activePanelId": "panel-view",
+    "bodyModule": "pajak",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "pajak",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PAJAK SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 631.546875,
+      "top": 96,
+      "w": 323.546875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "rekap",
+    "activePanelId": "panel-view",
+    "bodyModule": "rekap",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "rekap",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP SEMESTER SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 751.078125,
+      "top": 96,
+      "w": 443.078125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "ro",
+    "activePanelId": "panel-view",
+    "bodyModule": "ro",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "ro",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "RO SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 595.296875,
+      "top": 96,
+      "w": 287.296875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "belanja",
+    "activePanelId": "panel-view",
+    "bodyModule": "belanja",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "belanja",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP BELANJA SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 735.328125,
+      "top": 96,
+      "w": 427.328125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "barekon",
+    "activePanelId": "panel-view",
+    "bodyModule": "barekon",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "barekon",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 671.34375,
+      "top": 96,
+      "w": 363.34375
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "lam",
+    "activePanelId": "panel-view",
+    "bodyModule": "lam",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "lam",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 723.59375,
+      "top": 96,
+      "w": 415.59375
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 858,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 856,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "sptjm",
+    "activePanelId": "panel-view",
+    "bodyModule": "sptjm",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "clientWidth": 792,
+      "present": true,
+      "rect": {
+        "bottom": 1390,
+        "h": 1247,
+        "left": 383,
+        "right": 1177,
+        "top": 143,
+        "w": 794
+      },
+      "scrollWidth": 792
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "sptjm",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "SPTJM SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 122,
+      "h": 26,
+      "left": 308,
+      "right": 634.796875,
+      "top": 96,
+      "w": 326.796875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 809,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 807,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 809,
+        "left": 308,
+        "right": 1252,
+        "top": 142,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 807,
+        "left": 309,
+        "right": 1251,
+        "top": 143,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "bhp",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bhp",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 170,
+        "h": 78,
+        "left": 308,
+        "right": 558,
+        "top": 92,
+        "w": 250
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "bhp",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 189,
+        "h": 97,
+        "left": 308,
+        "right": 1252,
+        "top": 92,
+        "w": 944
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 170,
+      "h": 78,
+      "left": 308,
+      "right": 558,
+      "top": 92,
+      "w": 250
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 1280,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 291,
+          "h": 86,
+          "left": 862,
+          "right": 1051,
+          "top": 205,
+          "w": 189
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 291,
+          "h": 86,
+          "left": 1063,
+          "right": 1252,
+          "top": 205,
+          "w": 189
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 1252,
+      "clientWidth": 942,
+      "present": true,
+      "rect": {
+        "bottom": 457,
+        "h": 63,
+        "left": 309,
+        "right": 1251,
+        "top": 394,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 607,
+        "left": 308,
+        "right": 1252,
+        "top": 393,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 493,
+        "left": 309,
+        "right": 1251,
+        "top": 457,
+        "w": 942
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 607,
+        "left": 308,
+        "right": 1252,
+        "top": 393,
+        "w": 944
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 443,
+        "h": 36,
+        "left": 940.421875,
+        "right": 1235,
+        "top": 407,
+        "w": 294.578125
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "unduh",
+    "activePanelId": "panel-unduh",
+    "bodyModule": "unduh",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "unduh",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "UNDUH",
+    "pageTitleRect": {
+      "bottom": 118,
+      "h": 26,
+      "left": 308,
+      "right": 1252,
+      "top": 92,
+      "w": 944
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 1280,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 333,
+          "h": 180,
+          "left": 308,
+          "right": 613.328125,
+          "top": 153,
+          "w": 305.328125
+        },
+        "text": "Excel BKU, PAJAK & BHP Data BKU, PAJAK, dan BHP sesuai format template (ringkas, cepat) Unduh Excel"
+      },
+      {
+        "rect": {
+          "bottom": 333,
+          "h": 180,
+          "left": 627.328125,
+          "right": 932.65625,
+          "top": 153,
+          "w": 305.328125
+        },
+        "text": "PDF BKU & BHP Render rapi untuk dicetak Unduh PDF"
+      },
+      {
+        "rect": {
+          "bottom": 333,
+          "h": 180,
+          "left": 946.65625,
+          "right": 1252,
+          "top": 153,
+          "w": 305.34375
+        },
+        "text": "Template Lengkap (Semua Sheet) Seluruh sheet + formula utuh, diisi data BKU/BHP & pengaturan admin U"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 3,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": null,
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "pengaturan",
+    "activePanelId": "panel-settings",
+    "bodyModule": "pengaturan",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 280,
+        "right": 1280,
+        "top": 68,
+        "w": 1000
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "pengaturan",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PENGATURAN",
+    "pageTitleRect": {
+      "bottom": 118,
+      "h": 26,
+      "left": 308,
+      "right": 1252,
+      "top": 92,
+      "w": 944
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 1280,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 1252,
+      "clientWidth": 942,
+      "present": true,
+      "rect": {
+        "bottom": 273,
+        "h": 58,
+        "left": 309,
+        "right": 1251,
+        "top": 215,
+        "w": 942
+      },
+      "scrollWidth": 942
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 310,
+        "h": 96,
+        "left": 308,
+        "right": 1252,
+        "top": 214,
+        "w": 944
+      },
+      "clientWidth": 942,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "560px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 309,
+        "h": 36,
+        "left": 309,
+        "right": 1251,
+        "top": 273,
+        "w": 942
+      },
+      "scrollWidth": 1500
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 310,
+        "h": 96,
+        "left": 308,
+        "right": 1252,
+        "top": 214,
+        "w": 944
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 259,
+        "h": 31,
+        "left": 964.03125,
+        "right": 1235,
+        "top": 228,
+        "w": 270.96875
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 280,
+        "right": 1280,
+        "top": 0,
+        "w": 1000
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 1280
+    },
+    "width": 1280
+  },
+  {
+    "activeNav": "arkas",
+    "activePanelId": "panel-editor",
+    "bodyModule": "arkas",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 110,
+        "h": 26,
+        "left": 80,
+        "right": 649.828125,
+        "top": 84,
+        "w": 569.828125
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "arkas",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 147,
+        "h": 63,
+        "left": 80,
+        "right": 884,
+        "top": 84,
+        "w": 804
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 110,
+      "h": 26,
+      "left": 80,
+      "right": 649.828125,
+      "top": 84,
+      "w": 569.828125
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 900,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 413,
+          "h": 86,
+          "left": 80,
+          "right": 388.875,
+          "top": 327,
+          "w": 308.875
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 413,
+          "h": 86,
+          "left": 400.875,
+          "right": 884,
+          "top": 327,
+          "w": 483.125
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 884,
+      "clientWidth": 802,
+      "present": true,
+      "rect": {
+        "bottom": 579,
+        "h": 63,
+        "left": 81,
+        "right": 883,
+        "top": 516,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 485,
+        "left": 80,
+        "right": 884,
+        "top": 515,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 371,
+        "left": 81,
+        "right": 883,
+        "top": 579,
+        "w": 802
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 485,
+        "left": 80,
+        "right": 884,
+        "top": 515,
+        "w": 804
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 565,
+        "h": 36,
+        "left": 572.421875,
+        "right": 867,
+        "top": 529,
+        "w": 294.578125
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "bku",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bku",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 110,
+        "h": 26,
+        "left": 80,
+        "right": 327.390625,
+        "top": 84,
+        "w": 247.390625
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "bku",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 673,
+        "h": 589,
+        "left": 80,
+        "right": 884,
+        "top": 84,
+        "w": 804
+      }
+    },
+    "pageTitle": "BUKU KAS UMUM (BKU)",
+    "pageTitleRect": {
+      "bottom": 110,
+      "h": 26,
+      "left": 80,
+      "right": 327.390625,
+      "top": 84,
+      "w": 247.390625
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 884,
+      "clientWidth": 802,
+      "present": true,
+      "rect": {
+        "bottom": 935,
+        "h": 63,
+        "left": 81,
+        "right": 883,
+        "top": 872,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 129,
+        "left": 80,
+        "right": 884,
+        "top": 871,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1195,
+        "h": 260,
+        "left": 81,
+        "right": 883,
+        "top": 935,
+        "w": 802
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 129,
+        "left": 80,
+        "right": 884,
+        "top": 871,
+        "w": 804
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 921,
+        "h": 36,
+        "left": 752.578125,
+        "right": 867,
+        "top": 885,
+        "w": 114.421875
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "pajak",
+    "activePanelId": "panel-view",
+    "bodyModule": "pajak",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "pajak",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PAJAK SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 114,
+      "h": 26,
+      "left": 80,
+      "right": 403.546875,
+      "top": 88,
+      "w": 323.546875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide pajak-view pajak-compact-ntpn",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 3982
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide pajak-view pajak-compact-ntpn",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 3982
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "rekap",
+    "activePanelId": "panel-view",
+    "bodyModule": "rekap",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "rekap",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP SEMESTER SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 113,
+      "h": 26,
+      "left": 80,
+      "right": 523.078125,
+      "top": 87,
+      "w": 443.078125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 868,
+        "left": 80,
+        "right": 884,
+        "top": 132,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide rekap-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 866,
+        "left": 81,
+        "right": 883,
+        "top": 133,
+        "w": 802
+      },
+      "scrollWidth": 1631
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 868,
+        "left": 80,
+        "right": 884,
+        "top": 132,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide rekap-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 866,
+        "left": 81,
+        "right": 883,
+        "top": 133,
+        "w": 802
+      },
+      "scrollWidth": 1631
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "ro",
+    "activePanelId": "panel-view",
+    "bodyModule": "ro",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "ro",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "RO SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 114,
+      "h": 26,
+      "left": 80,
+      "right": 367.296875,
+      "top": 88,
+      "w": 287.296875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 1001
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 1001
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "belanja",
+    "activePanelId": "panel-view",
+    "bodyModule": "belanja",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "belanja",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP BELANJA SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 113,
+      "h": 26,
+      "left": 80,
+      "right": 507.328125,
+      "top": 87,
+      "w": 427.328125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 868,
+        "left": 80,
+        "right": 884,
+        "top": 132,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 866,
+        "left": 81,
+        "right": 883,
+        "top": 133,
+        "w": 802
+      },
+      "scrollWidth": 1619
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 868,
+        "left": 80,
+        "right": 884,
+        "top": 132,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 999,
+        "h": 866,
+        "left": 81,
+        "right": 883,
+        "top": 133,
+        "w": 802
+      },
+      "scrollWidth": 1619
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "barekon",
+    "activePanelId": "panel-view",
+    "bodyModule": "barekon",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "clientWidth": 792,
+      "present": true,
+      "rect": {
+        "bottom": 1382,
+        "h": 1247,
+        "left": 85,
+        "right": 879,
+        "top": 135,
+        "w": 794
+      },
+      "scrollWidth": 792
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "barekon",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 114,
+      "h": 26,
+      "left": 80,
+      "right": 443.34375,
+      "top": 88,
+      "w": 363.34375
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "lam",
+    "activePanelId": "panel-view",
+    "bodyModule": "lam",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "clientWidth": 792,
+      "present": true,
+      "rect": {
+        "bottom": 8564.09375,
+        "h": 8411.09375,
+        "left": 85,
+        "right": 879,
+        "top": 153,
+        "w": 794
+      },
+      "scrollWidth": 792
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "lam",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 136,
+      "h": 52,
+      "left": 80,
+      "right": 450.53125,
+      "top": 84,
+      "w": 370.53125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 799,
+        "left": 80,
+        "right": 884,
+        "top": 152,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 797,
+        "left": 81,
+        "right": 883,
+        "top": 153,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 799,
+        "left": 80,
+        "right": 884,
+        "top": 152,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 797,
+        "left": 81,
+        "right": 883,
+        "top": 153,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "sptjm",
+    "activePanelId": "panel-view",
+    "bodyModule": "sptjm",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "clientWidth": 792,
+      "present": true,
+      "rect": {
+        "bottom": 1382,
+        "h": 1247,
+        "left": 85,
+        "right": 879,
+        "top": 135,
+        "w": 794
+      },
+      "scrollWidth": 792
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "sptjm",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "SPTJM SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 114,
+      "h": 26,
+      "left": 80,
+      "right": 406.796875,
+      "top": 88,
+      "w": 326.796875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 951,
+        "h": 817,
+        "left": 80,
+        "right": 884,
+        "top": 134,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "none",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 950,
+        "h": 815,
+        "left": 81,
+        "right": 883,
+        "top": 135,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "bhp",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bhp",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 110,
+        "h": 26,
+        "left": 80,
+        "right": 367.109375,
+        "top": 84,
+        "w": 287.109375
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "bhp",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 673,
+        "h": 589,
+        "left": 80,
+        "right": 884,
+        "top": 84,
+        "w": 804
+      }
+    },
+    "pageTitle": "BARANG HABIS PAKAI (BHP)",
+    "pageTitleRect": {
+      "bottom": 110,
+      "h": 26,
+      "left": 80,
+      "right": 367.109375,
+      "top": 84,
+      "w": 287.109375
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 884,
+      "clientWidth": 802,
+      "present": true,
+      "rect": {
+        "bottom": 935,
+        "h": 63,
+        "left": 81,
+        "right": 883,
+        "top": 872,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 129,
+        "left": 80,
+        "right": 884,
+        "top": 871,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "none",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1195,
+        "h": 260,
+        "left": 81,
+        "right": 883,
+        "top": 935,
+        "w": 802
+      },
+      "scrollWidth": 1536
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1000,
+        "h": 129,
+        "left": 80,
+        "right": 884,
+        "top": 871,
+        "w": 804
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 921,
+        "h": 36,
+        "left": 752.578125,
+        "right": 867,
+        "top": 885,
+        "w": 114.421875
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "unduh",
+    "activePanelId": "panel-unduh",
+    "bodyModule": "unduh",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "unduh",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "UNDUH",
+    "pageTitleRect": {
+      "bottom": 110,
+      "h": 26,
+      "left": 80,
+      "right": 884,
+      "top": 84,
+      "w": 804
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 900,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 325,
+          "h": 180,
+          "left": 80,
+          "right": 338.65625,
+          "top": 145,
+          "w": 258.65625
+        },
+        "text": "Excel BKU, PAJAK & BHP Data BKU, PAJAK, dan BHP sesuai format template (ringkas, cepat) Unduh Excel"
+      },
+      {
+        "rect": {
+          "bottom": 325,
+          "h": 180,
+          "left": 352.65625,
+          "right": 611.328125,
+          "top": 145,
+          "w": 258.671875
+        },
+        "text": "PDF BKU & BHP Render rapi untuk dicetak Unduh PDF"
+      },
+      {
+        "rect": {
+          "bottom": 325,
+          "h": 180,
+          "left": 625.328125,
+          "right": 883.984375,
+          "top": 145,
+          "w": 258.65625
+        },
+        "text": "Template Lengkap (Semua Sheet) Seluruh sheet + formula utuh, diisi data BKU/BHP & pengaturan admin U"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 3,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": null,
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "pengaturan",
+    "activePanelId": "panel-settings",
+    "bodyModule": "pengaturan",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 932,
+        "left": 64,
+        "right": 900,
+        "top": 68,
+        "w": 836
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "pengaturan",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PENGATURAN",
+    "pageTitleRect": {
+      "bottom": 110,
+      "h": 26,
+      "left": 80,
+      "right": 884,
+      "top": 84,
+      "w": 804
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 900,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 884,
+      "clientWidth": 802,
+      "present": true,
+      "rect": {
+        "bottom": 265,
+        "h": 58,
+        "left": 81,
+        "right": 883,
+        "top": 207,
+        "w": 802
+      },
+      "scrollWidth": 802
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 302,
+        "h": 96,
+        "left": 80,
+        "right": 884,
+        "top": 206,
+        "w": 804
+      },
+      "clientWidth": 802,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "560px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 301,
+        "h": 36,
+        "left": 81,
+        "right": 883,
+        "top": 265,
+        "w": 802
+      },
+      "scrollWidth": 1500
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 302,
+        "h": 96,
+        "left": 80,
+        "right": 884,
+        "top": 206,
+        "w": 804
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 251,
+        "h": 31,
+        "left": 596.03125,
+        "right": 867,
+        "top": 220,
+        "w": 270.96875
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 68,
+        "h": 68,
+        "left": 64,
+        "right": 900,
+        "top": 0,
+        "w": 836
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 900
+    },
+    "width": 900
+  },
+  {
+    "activeNav": "arkas",
+    "activePanelId": "panel-editor",
+    "bodyModule": "arkas",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1206,
+        "h": 1033,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 208,
+        "h": 21,
+        "left": 12,
+        "right": 478.234375,
+        "top": 187,
+        "w": 466.234375
+      },
+      "text": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)"
+    },
+    "module": "arkas",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 245,
+        "h": 58,
+        "left": 12,
+        "right": 588,
+        "top": 187,
+        "w": 576
+      }
+    },
+    "pageTitle": "RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (RKAS)",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 478.234375,
+      "top": 187,
+      "w": 466.234375
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 600,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 738,
+          "h": 86,
+          "left": 12,
+          "right": 231.953125,
+          "top": 652,
+          "w": 219.953125
+        },
+        "text": "JUMLAH DATA 0"
+      },
+      {
+        "rect": {
+          "bottom": 738,
+          "h": 86,
+          "left": 243.953125,
+          "right": 588,
+          "top": 652,
+          "w": 344.046875
+        },
+        "text": "TOTAL RINCIAN 0"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 2,
+    "tableToolbar": {
+      "cardRight": 588,
+      "clientWidth": 574,
+      "present": true,
+      "rect": {
+        "bottom": 933,
+        "h": 96,
+        "left": 13,
+        "right": 587,
+        "top": 837,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 1156,
+        "h": 320,
+        "left": 12,
+        "right": 588,
+        "top": 836,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1083,
+        "h": 150,
+        "left": 13,
+        "right": 587,
+        "top": 933,
+        "w": 574
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 1156,
+        "h": 320,
+        "left": 12,
+        "right": 588,
+        "top": 836,
+        "w": 576
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 919,
+        "h": 40,
+        "left": 29,
+        "right": 571,
+        "top": 879,
+        "w": 542
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "bku",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bku",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 2075,
+        "h": 1902,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 208,
+        "h": 21,
+        "left": 12,
+        "right": 214.421875,
+        "top": 187,
+        "w": 202.421875
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "bku",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 813,
+        "h": 626,
+        "left": 12,
+        "right": 588,
+        "top": 187,
+        "w": 576
+      }
+    },
+    "pageTitle": "BUKU KAS UMUM (BKU)",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 214.421875,
+      "top": 187,
+      "w": 202.421875
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 588,
+      "clientWidth": 574,
+      "present": true,
+      "rect": {
+        "bottom": 1327,
+        "h": 92,
+        "left": 13,
+        "right": 587,
+        "top": 1235,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 2025,
+        "h": 791,
+        "left": 12,
+        "right": 588,
+        "top": 1234,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1947,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 1327,
+        "w": 574
+      },
+      "scrollWidth": 1480
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 2025,
+        "h": 791,
+        "left": 12,
+        "right": 588,
+        "top": 1234,
+        "w": 576
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 1313,
+        "h": 36,
+        "left": 29,
+        "right": 571,
+        "top": 1277,
+        "w": 542
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "pajak",
+    "activePanelId": "panel-view",
+    "bodyModule": "pajak",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "pajak",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PAJAK SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 214.5,
+      "h": 21,
+      "left": 12,
+      "right": 276.71875,
+      "top": 193.5,
+      "w": 264.71875
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide pajak-view pajak-compact-ntpn",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 3982
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide pajak-view pajak-compact-ntpn",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 3982
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "rekap",
+    "activePanelId": "panel-view",
+    "bodyModule": "rekap",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "rekap",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP SEMESTER SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 314,
+      "top": 187,
+      "w": 302
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide rekap-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 1631
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide rekap-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 1631
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "ro",
+    "activePanelId": "panel-view",
+    "bodyModule": "ro",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "ro",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "RO SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 214.5,
+      "h": 21,
+      "left": 12,
+      "right": 247.0625,
+      "top": 193.5,
+      "w": 235.0625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 1001
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide ro-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 1001
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "belanja",
+    "activePanelId": "panel-view",
+    "bodyModule": "belanja",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "belanja",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "REKAP BELANJA SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 301.125,
+      "top": 187,
+      "w": 289.125
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 1619
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide belanja-tpl",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 1619
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "barekon",
+    "activePanelId": "panel-view",
+    "bodyModule": "barekon",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "clientWidth": 572,
+      "present": true,
+      "rect": {
+        "bottom": 1493,
+        "h": 1247,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 572
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "barekon",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 281.40625,
+      "top": 187,
+      "w": 269.40625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "lam",
+    "activePanelId": "panel-view",
+    "bodyModule": "lam",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "clientWidth": 572,
+      "present": true,
+      "rect": {
+        "bottom": 8671.4375,
+        "h": 8425.4375,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 572
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "lam",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "LAM BA REKON SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 229,
+      "h": 42,
+      "left": 12,
+      "right": 281.40625,
+      "top": 187,
+      "w": 269.40625
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 867,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 245,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide lam-compact-view",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 866,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 246,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "sptjm",
+    "activePanelId": "panel-view",
+    "bodyModule": "sptjm",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "clientWidth": 572,
+      "present": true,
+      "rect": {
+        "bottom": 1485,
+        "h": 1247,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 572
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BUKU KAS UMUM (BKU)"
+    },
+    "module": "sptjm",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "SPTJM SD NEGERI BALEWINAYA",
+    "pageTitleRect": {
+      "bottom": 214.5,
+      "h": 21,
+      "left": 12,
+      "right": 279.375,
+      "top": 193.5,
+      "w": 267.375
+    },
+    "pageTitleSource": "view-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": {
+      "cardRect": {
+        "bottom": 859,
+        "h": 622,
+        "left": 12,
+        "right": 588,
+        "top": 237,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap wide",
+      "id": "view-wrap",
+      "maxHeight": "620px",
+      "needsHScroll": false,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 858,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 238,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "bhp",
+    "activePanelId": "panel-editor",
+    "bodyModule": "bhp",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 2075,
+        "h": 1902,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 208,
+        "h": 21,
+        "left": 12,
+        "right": 246.90625,
+        "top": 187,
+        "w": 234.90625
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "bhp",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 813,
+        "h": 626,
+        "left": 12,
+        "right": 588,
+        "top": 187,
+        "w": 576
+      }
+    },
+    "pageTitle": "BARANG HABIS PAKAI (BHP)",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 246.90625,
+      "top": 187,
+      "w": 234.90625
+    },
+    "pageTitleSource": "page-title",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 588,
+      "clientWidth": 574,
+      "present": true,
+      "rect": {
+        "bottom": 1327,
+        "h": 92,
+        "left": 13,
+        "right": 587,
+        "top": 1235,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 2025,
+        "h": 791,
+        "left": 12,
+        "right": 588,
+        "top": 1234,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 1947,
+        "h": 620,
+        "left": 13,
+        "right": 587,
+        "top": 1327,
+        "w": 574
+      },
+      "scrollWidth": 1536
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 2025,
+        "h": 791,
+        "left": 12,
+        "right": 588,
+        "top": 1234,
+        "w": 576
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 1313,
+        "h": 36,
+        "left": 29,
+        "right": 571,
+        "top": 1277,
+        "w": 542
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "unduh",
+    "activePanelId": "panel-unduh",
+    "bodyModule": "unduh",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "unduh",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "UNDUH",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 588,
+      "top": 187,
+      "w": 576
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 600,
+    "sumCards": [
+      {
+        "rect": {
+          "bottom": 423,
+          "h": 180,
+          "left": 12,
+          "right": 293,
+          "top": 243,
+          "w": 281
+        },
+        "text": "Excel BKU, PAJAK & BHP Data BKU, PAJAK, dan BHP sesuai format template (ringkas, cepat) Unduh Excel"
+      },
+      {
+        "rect": {
+          "bottom": 423,
+          "h": 180,
+          "left": 307,
+          "right": 588,
+          "top": 243,
+          "w": 281
+        },
+        "text": "PDF BKU & BHP Render rapi untuk dicetak Unduh PDF"
+      },
+      {
+        "rect": {
+          "bottom": 617,
+          "h": 180,
+          "left": 12,
+          "right": 293,
+          "top": 437,
+          "w": 281
+        },
+        "text": "Template Lengkap (Semua Sheet) Seluruh sheet + formula utuh, diisi data BKU/BHP & pengaturan admin U"
+      }
+    ],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 3,
+    "tableToolbar": {
+      "present": false
+    },
+    "tableWrap": null,
+    "toolbarRight": {
+      "present": false
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  },
+  {
+    "activeNav": "pengaturan",
+    "activePanelId": "panel-settings",
+    "bodyModule": "pengaturan",
+    "content": {
+      "present": true,
+      "rect": {
+        "bottom": 1000,
+        "h": 827,
+        "left": 0,
+        "right": 600,
+        "top": 173,
+        "w": 600
+      }
+    },
+    "docSheet": {
+      "note": "no .doc-sheet in DOM",
+      "present": false
+    },
+    "globalPageTitle": {
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      },
+      "text": "BARANG HABIS PAKAI (BHP)"
+    },
+    "module": "pengaturan",
+    "overflowX": 0,
+    "overlapTopbarContent": 0,
+    "overlapTopbarPageHead": 0,
+    "pageHead": {
+      "cls": "page-head",
+      "present": true,
+      "rect": {
+        "bottom": 0,
+        "h": 0,
+        "left": 0,
+        "right": 0,
+        "top": 0,
+        "w": 0
+      }
+    },
+    "pageTitle": "PENGATURAN",
+    "pageTitleRect": {
+      "bottom": 208,
+      "h": 21,
+      "left": 12,
+      "right": 588,
+      "top": 187,
+      "w": 576
+    },
+    "pageTitleSource": "panel h2",
+    "scrollWidth": 600,
+    "sumCards": [],
+    "sumCardsTotal": 7,
+    "sumCardsVisible": 0,
+    "tableToolbar": {
+      "cardRight": 588,
+      "clientWidth": 574,
+      "present": true,
+      "rect": {
+        "bottom": 400,
+        "h": 95,
+        "left": 13,
+        "right": 587,
+        "top": 305,
+        "w": 574
+      },
+      "scrollWidth": 574
+    },
+    "tableWrap": {
+      "cardRect": {
+        "bottom": 437,
+        "h": 133,
+        "left": 12,
+        "right": 588,
+        "top": 304,
+        "w": 576
+      },
+      "clientWidth": 574,
+      "cls": "table-wrap",
+      "id": null,
+      "maxHeight": "620px",
+      "needsHScroll": true,
+      "overflowX": "auto",
+      "overflowY": "auto",
+      "rect": {
+        "bottom": 436,
+        "h": 36,
+        "left": 13,
+        "right": 587,
+        "top": 400,
+        "w": 574
+      },
+      "scrollWidth": 1500
+    },
+    "toolbarRight": {
+      "cardRect": {
+        "bottom": 437,
+        "h": 133,
+        "left": 12,
+        "right": 588,
+        "top": 304,
+        "w": 576
+      },
+      "overflowsCard": false,
+      "present": true,
+      "rect": {
+        "bottom": 386,
+        "h": 40,
+        "left": 29,
+        "right": 571,
+        "top": 346,
+        "w": 542
+      }
+    },
+    "topbar": {
+      "height": "68px",
+      "present": true,
+      "rect": {
+        "bottom": 173,
+        "h": 68,
+        "left": 0,
+        "right": 600,
+        "top": 105,
+        "w": 600
+      }
+    },
+    "viewWrap": null,
+    "viewport": {
+      "h": 1000,
+      "w": 600
+    },
+    "width": 600
+  }
+]

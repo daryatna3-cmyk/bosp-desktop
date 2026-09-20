@@ -1,0 +1,49 @@
+{
+  "activeNav": "BKU",
+  "cellSum": 1027.03,
+  "cells": [
+    44.02,
+    80.05,
+    92.05,
+    119.05,
+    126.08,
+    119.05,
+    148.5,
+    96.05,
+    106.05,
+    96.13
+  ],
+  "dpr": 1,
+  "firstRowText": [
+    "1",
+    "20233250",
+    "2026-01-01",
+    "",
+    "4.1.4.17.002",
+    "",
+    "Saldo Bank Bulan Desember 2025",
+    "",
+    "",
+    ""
+  ],
+  "headers": [
+    "NO",
+    "NPSN",
+    "TANGGAL",
+    "KODE KEGIATAN",
+    "KODE REKENING",
+    "NOMOR BUKTI",
+    "URAIAN",
+    "PENERIMAAN",
+    "PENGELUARAN",
+    "SALDO"
+  ],
+  "innerHeight": 900,
+  "innerWidth": 1366,
+  "tableScrollWidth": 1028,
+  "tableWidth": 1028,
+  "wrapClient": 1028,
+  "wrapFound": true,
+  "wrapOffsetWidth": 1028,
+  "wrapScrollWidth": 1028
+}

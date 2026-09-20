@@ -1,0 +1,45 @@
+{
+  "activeNav": "BKU",
+  "firstDataRowWidths": [
+    44.02,
+    80.05,
+    92.05,
+    119.05,
+    126.08,
+    119.05,
+    0,
+    96.05,
+    106.05,
+    96.13
+  ],
+  "fits": "HARUS GESER",
+  "headerLabels": [
+    "NO",
+    "NPSN",
+    "TANGGAL",
+    "KODE KEGIATAN",
+    "KODE REKENING",
+    "NOMOR BUKTI",
+    "URAIAN",
+    "PENERIMAAN",
+    "PENGELUARAN",
+    "SALDO"
+  ],
+  "headerRowWidths": [
+    44.02,
+    80.05,
+    92.05,
+    119.05,
+    126.08,
+    119.05,
+    0,
+    96.05,
+    106.05,
+    96.13
+  ],
+  "innerWidth": 900,
+  "tableWidth": 879.5,
+  "totalRows": 437,
+  "wrapClientWidth": 802,
+  "wrapScrollWidth": 880
+}

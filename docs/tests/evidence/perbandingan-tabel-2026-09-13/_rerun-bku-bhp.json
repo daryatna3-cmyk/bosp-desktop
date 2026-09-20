@@ -1,0 +1,803 @@
+{
+  "count": 2,
+  "done": true,
+  "iw": 1920,
+  "nav_items": [
+    {
+      "label": "RKAS",
+      "module": "arkas"
+    },
+    {
+      "label": "BKU",
+      "module": "bku"
+    },
+    {
+      "label": "PAJAK",
+      "module": "pajak"
+    },
+    {
+      "label": "REKAP SEMESTER",
+      "module": "rekap"
+    },
+    {
+      "label": "RO",
+      "module": "ro"
+    },
+    {
+      "label": "REKAP BELANJA",
+      "module": "belanja"
+    },
+    {
+      "label": "BA REKON",
+      "module": "barekon"
+    },
+    {
+      "label": "LAM BA REKON",
+      "module": "lam"
+    },
+    {
+      "label": "SPTJM",
+      "module": "sptjm"
+    },
+    {
+      "label": "BHP",
+      "module": "bhp"
+    },
+    {
+      "label": "UNDUH",
+      "module": "unduh"
+    },
+    {
+      "label": "RESET EMAIL",
+      "module": "email-reset-admin"
+    },
+    {
+      "label": "PENGATURAN",
+      "module": "pengaturan"
+    }
+  ],
+  "processed": [
+    "bku",
+    "bhp"
+  ],
+  "results": [
+    {
+      "col_count_expanded_first_header_row": 12,
+      "col_count_first_body_row": 1,
+      "col_count_first_header_row": 12,
+      "col_count_max_expanded": 12,
+      "column_widths_px": [
+        60.75,
+        87.031,
+        98.031,
+        126.688,
+        192.141,
+        195.453,
+        175.625,
+        141.984,
+        107.469,
+        71.734,
+        190.891,
+        133.203
+      ],
+      "doc_clientWidth": 1920,
+      "doc_scrollWidth": 1920,
+      "fixed_width_columns": [],
+      "fixed_width_columns_count": 0,
+      "frozen_left_columns": [],
+      "header_rows": [
+        [
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 309.5,
+            "position": "sticky",
+            "rect_width": 60.75,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NO",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 370.25,
+            "position": "sticky",
+            "rect_width": 87.031,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NPSN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 457.281,
+            "position": "sticky",
+            "rect_width": 98.031,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KDJNS",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 555.313,
+            "position": "sticky",
+            "rect_width": 126.688,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "TANGGAL",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 682,
+            "position": "sticky",
+            "rect_width": 192.141,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KODE KEGIATAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 874.141,
+            "position": "sticky",
+            "rect_width": 195.453,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KODE REKENING",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1069.594,
+            "position": "sticky",
+            "rect_width": 175.625,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NOMOR BUKTI",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1245.219,
+            "position": "sticky",
+            "rect_width": 141.984,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "ID BARANG",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1387.203,
+            "position": "sticky",
+            "rect_width": 107.469,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "URAIAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1494.672,
+            "position": "sticky",
+            "rect_width": 71.734,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "QTY",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1566.406,
+            "position": "sticky",
+            "rect_width": 190.891,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "HARGA SATUAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1757.297,
+            "position": "sticky",
+            "rect_width": 133.203,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "REALISASI",
+            "zIndex": "1"
+          }
+        ]
+      ],
+      "header_titles_all_rows": [
+        [
+          "NO",
+          "NPSN",
+          "KDJNS",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "ID BARANG",
+          "URAIAN",
+          "QTY",
+          "HARGA SATUAN",
+          "REALISASI"
+        ]
+      ],
+      "header_titles_first_row": [
+        "NO",
+        "NPSN",
+        "KDJNS",
+        "TANGGAL",
+        "KODE KEGIATAN",
+        "KODE REKENING",
+        "NOMOR BUKTI",
+        "ID BARANG",
+        "URAIAN",
+        "QTY",
+        "HARGA SATUAN",
+        "REALISASI"
+      ],
+      "ih": 1080,
+      "iw": 1920,
+      "label": "BKU",
+      "module": "bku",
+      "row_count_text": "211 baris",
+      "sticky_columns": [
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NO|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NO",
+          "width": 60.75
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NPSN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NPSN",
+          "width": 87.031
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KDJNS|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KDJNS",
+          "width": 98.031
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|TANGGAL|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "TANGGAL",
+          "width": 126.688
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KODE KEGIATAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KODE KEGIATAN",
+          "width": 192.141
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KODE REKENING|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KODE REKENING",
+          "width": 195.453
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NOMOR BUKTI|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NOMOR BUKTI",
+          "width": 175.625
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|ID BARANG|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "ID BARANG",
+          "width": 141.984
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|URAIAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "URAIAN",
+          "width": 107.469
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|QTY|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "QTY",
+          "width": 71.734
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|HARGA SATUAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "HARGA SATUAN",
+          "width": 190.891
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|REALISASI|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "REALISASI",
+          "width": 133.203
+        }
+      ],
+      "sticky_columns_count": 12,
+      "table_class": null,
+      "table_css_width": "1582px",
+      "table_found": true,
+      "table_had_rows": true,
+      "table_inline_width": null,
+      "table_layout": "auto",
+      "table_offsetWidth": 1582,
+      "table_rect_width": 1582,
+      "table_scrollWidth": 1582,
+      "table_selector": "#data-table",
+      "table_tag_id": "data-table",
+      "tbody_tr_rendered": 1,
+      "url": "http://localhost:3000/",
+      "waited_ms": 868,
+      "widest_column": {
+        "i": 5,
+        "text": "KODE REKENING",
+        "w": 195.453
+      },
+      "wrapper_class": "table-wrap",
+      "wrapper_clientWidth": 1582,
+      "wrapper_id": null,
+      "wrapper_needs_h_scroll": false,
+      "wrapper_overflow_x": "auto",
+      "wrapper_scrollWidth": 1582,
+      "wrapper_selector": "div.table-wrap"
+    },
+    {
+      "col_count_expanded_first_header_row": 12,
+      "col_count_first_body_row": 1,
+      "col_count_first_header_row": 12,
+      "col_count_max_expanded": 12,
+      "column_widths_px": [
+        71.813,
+        102.859,
+        115.875,
+        149.75,
+        92,
+        231.016,
+        92,
+        167.813,
+        127.031,
+        84.781,
+        188.688,
+        157.375
+      ],
+      "doc_clientWidth": 1920,
+      "doc_scrollWidth": 1920,
+      "fixed_width_columns": [],
+      "fixed_width_columns_count": 0,
+      "frozen_left_columns": [],
+      "header_rows": [
+        [
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 309.5,
+            "position": "sticky",
+            "rect_width": 71.813,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NO",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 381.313,
+            "position": "sticky",
+            "rect_width": 102.859,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NPSN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 484.172,
+            "position": "sticky",
+            "rect_width": 115.875,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KDJNS",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 600.047,
+            "position": "sticky",
+            "rect_width": 149.75,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "TANGGAL",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 749.797,
+            "position": "sticky",
+            "rect_width": 92,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KODE KEGIATAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 841.797,
+            "position": "sticky",
+            "rect_width": 231.016,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "KODE REKENING",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1072.813,
+            "position": "sticky",
+            "rect_width": 92,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "NOMOR BUKTI",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1164.813,
+            "position": "sticky",
+            "rect_width": 167.813,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "ID BARANG",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1332.625,
+            "position": "sticky",
+            "rect_width": 127.031,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "URAIAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1459.656,
+            "position": "sticky",
+            "rect_width": 84.781,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "QTY",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1544.438,
+            "position": "sticky",
+            "rect_width": 188.688,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "HARGA SATUAN",
+            "zIndex": "1"
+          },
+          {
+            "colspan": 1,
+            "css_left": "auto",
+            "css_top": "0px",
+            "inline_width": null,
+            "left": 1733.125,
+            "position": "sticky",
+            "rect_width": 157.375,
+            "rowspan": 1,
+            "tag": "th",
+            "text": "REALISASI",
+            "zIndex": "1"
+          }
+        ]
+      ],
+      "header_titles_all_rows": [
+        [
+          "NO",
+          "NPSN",
+          "KDJNS",
+          "TANGGAL",
+          "KODE KEGIATAN",
+          "KODE REKENING",
+          "NOMOR BUKTI",
+          "ID BARANG",
+          "URAIAN",
+          "QTY",
+          "HARGA SATUAN",
+          "REALISASI"
+        ]
+      ],
+      "header_titles_first_row": [
+        "NO",
+        "NPSN",
+        "KDJNS",
+        "TANGGAL",
+        "KODE KEGIATAN",
+        "KODE REKENING",
+        "NOMOR BUKTI",
+        "ID BARANG",
+        "URAIAN",
+        "QTY",
+        "HARGA SATUAN",
+        "REALISASI"
+      ],
+      "ih": 1080,
+      "iw": 1920,
+      "label": "BHP",
+      "module": "bhp",
+      "row_count_text": "211 baris",
+      "sticky_columns": [
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NO|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NO",
+          "width": 71.813
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NPSN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NPSN",
+          "width": 102.859
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KDJNS|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KDJNS",
+          "width": 115.875
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|TANGGAL|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "TANGGAL",
+          "width": 149.75
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KODE KEGIATAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KODE KEGIATAN",
+          "width": 92
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|KODE REKENING|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "KODE REKENING",
+          "width": 231.016
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|NOMOR BUKTI|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "NOMOR BUKTI",
+          "width": 92
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|ID BARANG|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "ID BARANG",
+          "width": 167.813
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|URAIAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "URAIAN",
+          "width": 127.031
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|QTY|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "QTY",
+          "width": 84.781
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|HARGA SATUAN|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "HARGA SATUAN",
+          "width": 188.688
+        },
+        {
+          "css_left": "auto",
+          "css_top": "0px",
+          "frozen_left": false,
+          "key": "TH|REALISASI|auto|0px",
+          "position": "sticky",
+          "tag": "th",
+          "text": "REALISASI",
+          "width": 157.375
+        }
+      ],
+      "sticky_columns_count": 12,
+      "table_class": null,
+      "table_css_width": "1582px",
+      "table_found": true,
+      "table_had_rows": true,
+      "table_inline_width": null,
+      "table_layout": "auto",
+      "table_offsetWidth": 1582,
+      "table_rect_width": 1582,
+      "table_scrollWidth": 1582,
+      "table_selector": "#data-table",
+      "table_tag_id": "data-table",
+      "tbody_tr_rendered": 1,
+      "url": "http://localhost:3000/",
+      "waited_ms": 861,
+      "widest_column": {
+        "i": 5,
+        "text": "KODE REKENING",
+        "w": 231.016
+      },
+      "wrapper_class": "table-wrap",
+      "wrapper_clientWidth": 1582,
+      "wrapper_id": null,
+      "wrapper_needs_h_scroll": false,
+      "wrapper_overflow_x": "auto",
+      "wrapper_scrollWidth": 1582,
+      "wrapper_selector": "div.table-wrap"
+    }
+  ]
+}

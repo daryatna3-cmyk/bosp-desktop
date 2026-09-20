@@ -1,0 +1,104 @@
+{
+  "nowPanelText": "PENGATURAN\n\nKelola referensi & master data - perubahan tersimpan ke template (formula tetap utuh)\n\nKODE REKENING\nDAFTAR SEKOLAH\nTEMPLATE\nRESET EMAIL\nPengajuan reset email — verifikasi data sekolah sebelum menyetujui perubahan email\nMuat ulang\nNPSN\tEMAIL BARU\tKEPALA\tNIP KEPALA\tBENDAHARA\tNIP BENDAHARA",
+  "out": [
+    {
+      "activeBtn": [
+        "KODE REKENING"
+      ],
+      "sub": "KODE REKENING",
+      "text": "PENGATURAN\n\nKelola referensi & master data - perubahan tersimpan ke template (formula tetap utuh)\n\nKODE REKENING\nDAFTAR SEKOLAH\nTEMPLATE\nRESET EMAIL\nReferensi Rekening Belanja\nTambah Kode\nSimpan Perubahan\nKODE REKENING\tRINCIAN OBJEK\tBLOK BELANJA",
+      "visTables": [
+        {
+          "cols": [
+            "KODE REKENING",
+            "RINCIAN OBJEK",
+            "BLOK BELANJA"
+          ],
+          "firstRow": null,
+          "rows": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "activeBtn": [
+        "DAFTAR SEKOLAH"
+      ],
+      "sub": "DAFTAR SEKOLAH",
+      "text": "PENGATURAN\n\nKelola referensi & master data - perubahan tersimpan ke template (formula tetap utuh)\n\nKODE REKENING\nDAFTAR SEKOLAH\nTEMPLATE\nRESET EMAIL\nSimpan Perubahan\nNO\tNPSN\tNAMA SEKOLAH\tSTATUS\tALAMAT\tKECAMATAN\tPAGU\tSALUR TAHAP I\tB. MODAL\tNO REKENING\tNAMA REKENING\tKEPALA SEKOLAH\tNIP KEPALA SEKOLAH\tBENDAHARA\tNIP BENDAHARA\tAKUN SEKOLAH\tPASSWORD\tROLE ",
+      "visTables": [
+        {
+          "cols": [
+            "NO",
+            "NPSN",
+            "Nama Sekolah",
+            "Status",
+            "Alamat",
+            "Kecamatan"
+          ],
+          "firstRow": null,
+          "rows": 0,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "activeBtn": [
+        "TEMPLATE"
+      ],
+      "sub": "TEMPLATE",
+      "text": "PENGATURAN\n\nKelola referensi & master data - perubahan tersimpan ke template (formula tetap utuh)\n\nKODE REKENING\nDAFTAR SEKOLAH\nTEMPLATE\nRESET EMAIL\nTemplate Kertas Kerja\nMuat Ulang\nUnggah Template\nTEMPLATE\tJENIS\tPERIODE\tSTATUS\tSHEET\tDIUNGGAH\tAKSI\nBelum ada template yang diunggah. Unduhan masih memakai template bawaan.",
+      "visTables": [
+        {
+          "cols": [
+            "TEMPLATE",
+            "JENIS",
+            "PERIODE",
+            "STATUS",
+            "SHEET",
+            "DIUNGGAH"
+          ],
+          "firstRow": [
+            "Belum ada template yang diungg"
+          ],
+          "rows": 1,
+          "visible": true
+        }
+      ]
+    },
+    {
+      "activeBtn": [
+        "RESET EMAIL"
+      ],
+      "sub": "RESET EMAIL",
+      "text": "PENGATURAN\n\nKelola referensi & master data - perubahan tersimpan ke template (formula tetap utuh)\n\nKODE REKENING\nDAFTAR SEKOLAH\nTEMPLATE\nRESET EMAIL\nPengajuan reset email — verifikasi data sekolah sebelum menyetujui perubahan email\nMuat ulang\nNPSN\tEMAIL BARU\tKEPALA\tNIP KEPALA\tBENDAHARA\tNIP BENDAHARA\tDIBUAT\tAKSI\nTidak ada pengajuan pending.",
+      "visTables": [
+        {
+          "cols": [
+            "NPSN",
+            "Email Baru",
+            "Kepala",
+            "NIP Kepala",
+            "Bendahara",
+            "NIP Bendahara"
+          ],
+          "firstRow": [
+            "Tidak ada pengajuan pending."
+          ],
+          "rows": 1,
+          "visible": true
+        }
+      ]
+    }
+  ],
+  "toast": {
+    "at1800ms": {
+      "cls": "toast hidden",
+      "txt": ""
+    },
+    "at300ms": {
+      "cls": "toast hidden",
+      "txt": ""
+    }
+  }
+}

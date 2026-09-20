@@ -1,0 +1,164 @@
+{
+  "at": "2026-09-15T22:16:45.763Z",
+  "dpr": 1,
+  "h": 1080,
+  "icons": {
+    "banner": [
+      {
+        "ch": "40px",
+        "cw": "40px",
+        "ex": [
+          "doc-ico-img"
+        ],
+        "n": 1,
+        "rh": 40,
+        "rw": 40,
+        "t": "IMG"
+      },
+      {
+        "ch": "36px",
+        "cw": "36px",
+        "ex": [
+          "icon-img icon-img-3d",
+          "icon-img icon-img-3d"
+        ],
+        "n": 3,
+        "rh": 36,
+        "rw": 36,
+        "t": "IMG"
+      },
+      {
+        "ch": "46px",
+        "cw": "46px",
+        "ex": [
+          "avatar avatar-image"
+        ],
+        "n": 1,
+        "rh": 46,
+        "rw": 46,
+        "t": "IMG"
+      },
+      {
+        "ch": "13px",
+        "cw": "13px",
+        "ex": [
+          "[object SVGAnimatedStrin"
+        ],
+        "n": 1,
+        "rh": 13,
+        "rw": 13,
+        "t": "svg"
+      }
+    ],
+    "sidebar": [
+      {
+        "ch": "56px",
+        "cw": "56px",
+        "ex": [
+          "logo-img"
+        ],
+        "n": 1,
+        "rh": 56,
+        "rw": 56,
+        "t": "IMG"
+      },
+      {
+        "ch": "19px",
+        "cw": "19px",
+        "ex": [
+          "[object SVGAnimatedStrin",
+          "[object SVGAnimatedStrin"
+        ],
+        "n": 13,
+        "rh": 19,
+        "rw": 19,
+        "t": "svg"
+      }
+    ],
+    "sidebarN": 14,
+    "toolbar": [],
+    "toolbarN": 0
+  },
+  "mediaActive": [
+    "#table-title @ (top-level)",
+    "table @ (top-level)",
+    "thead th @ (top-level)",
+    "#view-wrap td @ (top-level)",
+    "#view-wrap tr.hdr-title td @ (top-level)",
+    "#view-wrap.rekap-tpl td.vh @ (top-level)",
+    "#view-wrap.rekap-tpl tr.hdr-title td @ (top-level)",
+    "#view-wrap.ro-tpl td.vh @ (top-level)",
+    "#view-wrap.belanja-tpl td.vh @ (top-level)",
+    "#view-wrap.lam-compact-view .doc-table th:first-child, #view-wrap.lam-compact-view .doc-table td:first-child @ (top-level)",
+    ".doc-lam .doc-table @ (top-level)",
+    "#view-wrap .doc-table th, #view-wrap .doc-table td @ (top-level)"
+  ],
+  "mediaActiveWidthRules": 0,
+  "mediaInactiveCount": 1,
+  "nav": "BHP",
+  "sidebar": {
+    "disp": "flex",
+    "found": true,
+    "fs": "13.5px",
+    "fw": "600",
+    "label": "sidebar",
+    "lh": "normal",
+    "pos": "relative",
+    "rh": 39,
+    "rw": 252,
+    "sel": "button.nav-item",
+    "text": "RKAS",
+    "vis": true
+  },
+  "tableFound": true,
+  "td": {
+    "disp": "table-cell",
+    "found": true,
+    "fs": "12.5px",
+    "fw": "400",
+    "label": "td",
+    "lh": "normal",
+    "pos": "static",
+    "rh": 28,
+    "rw": 35.02,
+    "sel": "td",
+    "text": "1",
+    "vis": true
+  },
+  "th": {
+    "disp": "table-cell",
+    "found": true,
+    "fs": "11.5px",
+    "fw": "700",
+    "label": "th",
+    "lh": "normal",
+    "pos": "sticky",
+    "rh": 41.44,
+    "rw": 35.02,
+    "sel": "th",
+    "text": "NO",
+    "vis": true
+  },
+  "title": {
+    "found": false,
+    "label": "title",
+    "note": "TIDAK TERUKUR"
+  },
+  "toolbarBtn": {
+    "disp": "none",
+    "found": true,
+    "fs": "12.5px",
+    "fw": "600",
+    "label": "toolbarBtn",
+    "lh": "normal",
+    "note": "TIDAK ADA tombol toolbar terlihat; diukur saat hidden (display:none)",
+    "pos": "static",
+    "rh": 0,
+    "rw": 0,
+    "sel": "button#btn-add-row.btn-outline.hidden",
+    "text": "",
+    "vis": false
+  },
+  "vp": "width=device-width, initial-scale=1.0",
+  "w": 1920
+}
