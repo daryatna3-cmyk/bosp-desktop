@@ -1,0 +1,37 @@
+{
+  "activeNav": "BKU",
+  "firstBodyRow_cols": [
+    44.02,
+    80.05,
+    92.05,
+    119.05,
+    126.08,
+    119.05,
+    702.44,
+    96.05,
+    106.05,
+    96.13
+  ],
+  "firstBodyRow_sum": 1580.97,
+  "firstRow_cols": [
+    44.02,
+    80.05,
+    92.05,
+    119.05,
+    126.08,
+    119.05,
+    702.44,
+    96.05,
+    106.05,
+    96.13
+  ],
+  "firstRow_sum": 1580.97,
+  "firstRow_tag": "THEAD>TR",
+  "innerWidth": 1600,
+  "panelFound": true,
+  "tableClientWidth": 1582,
+  "tableScrollWidth": 1581,
+  "tableWidth": 1581.94,
+  "trCount": 437,
+  "wrapScrollLeft": 0
+}

@@ -757,17 +757,27 @@ tbody td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-alig
 @media screen {
   body[data-module="bku"] #data-table {
     table-layout: fixed !important;
-    width: 100% !important;
-    /* Lantai lebar tabel = 878,57 (jumlah sembilan kolom terkunci di bawah)
-       + 110 (lantai URAIAN milik app.js) ≈ 989 px.
-       Gunanya: kolom URAIAN selalu kebagian ruang, jadi ia tidak pernah
-       menyusut jadi 0 px dan tidak hilang dari layar.
-       Di layar yang lebih sempit dari 989 px tabel memang harus digeser —
-       itu konsekuensi wajar dari sembilan kolom yang dikunci mati. */
-    min-width: 989px !important;
+    /* Lebar tabel DIPATOK pada 1581 px (jumlah kesepuluh kolom di bawah),
+       BUKAN `100%`. Ini inti masalahnya: kalau tabel memakai `100%`, lebarnya
+       mengikuti lebar panel, dan di `table-layout: fixed` kelebihan ruang
+       dibagi ke SEMUA kolom — sehingga lebar kolom ikut berubah begitu layar
+       diperkecil. Dengan lebar tetap, lebar tabel dan kesepuluh kolomnya tidak
+       bisa bergeser sama sekali: layar mengecil -> tabel digeser di dalam
+       `.table-wrap`, kolom tetap. */
+    width: 1581px !important;
+    min-width: 1581px !important;
   }
+  /* WAJIB menimpa `min-width` DAN `max-width`, bukan hanya `width`.
+     `renderTable()` di app.js menulis ketiganya sekaligus sebagai gaya
+     sebaris di tiap sel (`cell.style.width/minWidth/maxWidth = widths[i]`).
+     Aturan `width` saja TIDAK cukup: `min-width`/`max-width` sebaris itu tetap
+     menahan lebar kolom pada angka app.js, sehingga lebar yang dipatok di
+     bawah tidak berpengaruh dan kelebihan ruang malah dibagi ke semua kolom
+     (terukur 2026-09-20: seluruh kolom jadi 68,19 / 124,06 / … / 218,53 px).
+     Dengan menetralkan min/max di sini, lebar tiap kolom mengikuti aturan
+     `width` di bawah — persis angka yang sudah ada. */
   body[data-module="bku"] #data-table th,
-  body[data-module="bku"] #data-table td { word-break: normal !important; }
+  body[data-module="bku"] #data-table td { min-width: 0 !important; max-width: none !important; word-break: normal !important; }
   /* Sembilan kolom data dikunci pada lebar hasil pengukuran 2026-09-20.
      `table-layout: fixed` wajib: hanya di fixed kolom URAIAN (yang `width:
      auto`) menyerap PERSIS sisa ruang, sehingga kesembilan kolom ini tetap
@@ -791,22 +801,19 @@ tbody td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-alig
   body[data-module="bku"] #data-table td:nth-child(9) { width: 106.06px !important; }
   body[data-module="bku"] #data-table th:nth-child(10),
   body[data-module="bku"] #data-table td:nth-child(10) { width: 96.14px !important; }
-  /* URAIAN (kolom ke-7): dipangkas, menyerap sisa ruang supaya tabel tampil
-     penuh di layar tanpa geser kiri-kanan.
-     `width: auto` wajib — bawaan `width: 100%` (baris 744) akan menabrak
-     sembilan lebar tetap di atas.
+  /* URAIAN (kolom ke-7) — INI yang terakhir masih berubah ukurannya.
+     Sebelumnya kolom ini dibuat `width: auto` supaya menyerap sisa ruang;
+     akibatnya lebarnya MENGIKUTI lebar panel, jadi setiap kali layar
+     diperkecil ukurannya ikut berubah. Sekarang dikunci pada lebar aslinya
+     702,44 px, sama seperti sembilan kolom lainnya — jadi tidak ada satu pun
+     kolom yang bisa berubah ukuran saat layar diperkecil.
      WAJIB memakai `th:nth-child(7)` juga, bukan hanya `td[data-field="uraian"]`:
      `renderTable()` menulis lebar px ke sel HEADER juga, dan header kolom ini
-     tidak punya `data-field`, sehingga lebar sisa dari app.js masih lolos dan
+     tidak punya `data-field`, sehingga lebar dari app.js masih lolos dan
      membuat kesembilan kolom lain ikut berskala (terukur 2026-09-20: 44,02
      menjadi 45,72 px di 1366, dan berubah lagi sesudah pindah tab). */
   body[data-module="bku"] #data-table th:nth-child(7),
-  body[data-module="bku"] #data-table td:nth-child(7) { width: auto !important; min-width: 110px !important; max-width: none !important; }
-  /* min-width 110 px bukan angka baru: itu lantai URAIAN yang sudah dipakai
-     app.js sendiri (`lower[6] = 110` di blok pengunci lama). Tanpa lantai itu
-     URAIAN menyusut jadi 0 px di layar sempit (terukur 2026-09-20: 0 px @900
-     dan @375) dan kolomnya hilang dari tampilan. Di 1366 tidak berpengaruh
-     karena URAIAN memang menyerap 148,5 px. */
+  body[data-module="bku"] #data-table td:nth-child(7) { width: 702.44px !important; }
 }
 #data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ARKAS: lebar kolom dikunci agar kode tidak meluber ke kolom sebelah. */
