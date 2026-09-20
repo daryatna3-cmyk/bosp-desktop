@@ -155,7 +155,9 @@ async function upload(filePath, filename) {
   // ===== 6. Halaman web =====
   const pageRes = await fetch(BASE + '/');
   const html = await pageRes.text();
-  check(pageRes.status === 200 && html.includes('KERTAS KERJA BOSP 2026') && html.includes('PENGATURAN'), 'Halaman web UI baru tersaji');
+  // Judul aplikasi diganti "Kertas Kerja BOSP" (permintaan pemilik 2026-09-20) — tanpa tahun,
+  // supaya sama persis dengan App name di Google Console untuk verifikasi brand.
+  check(pageRes.status === 200 && html.includes('Kertas Kerja BOSP') && html.includes('PENGATURAN'), 'Halaman web UI baru tersaji');
 
   console.log('\nHasil: ' + (failures === 0 ? 'SEMUA LULUS' : failures + ' GAGAL'));
   process.exit(failures === 0 ? 0 : 1);
