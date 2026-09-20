@@ -50,7 +50,7 @@ alter table public.users
 
 alter table public.users
   add constraint users_free_upload_used_check
-  check (free_upload_used >= 0 and free_upload_used <= 1);
+  check (free_upload_used >= 0 and free_upload_used <= 3);
 
 alter table public.users
   drop constraint if exists users_free_download_used_check;
@@ -147,17 +147,29 @@ begin
     return;
   end if;
 
-  if v_action = 'UPLOAD' and v_upload < 1 then
+  -- CATATAN 2026-09-20: batas unggah dinaikkan 1 -> 3 atas perintah pemilik
+  -- ("3x upload 3x unduh 1x unduh template lengkap").
+  -- CATATAN PENTING (perbaikan 2026-09-20): ketiga cabang di bawah semula memakai
+  --   `update ... returning ...; return;` TANPA `into`. Hasil RETURNING-nya dibuang dan
+  --   `return;` tidak mengembalikan baris apa pun, sehingga pungsi ini SELALU gagal dengan
+  --   galat PostgreSQL 42601 "query has no destination for result data". Itu sebabnya akun
+  --   admin ikut gagal mengunduh begitu penegakan kuota dinyalakan. Sekarang memakai pola
+  --   yang sama dengan activate_pro: tampung dulu lewat `into`, baru `return query select`.
+  if v_action = 'UPLOAD' and v_upload < 3 then
     update public.users u set free_upload_used = u.free_upload_used + 1, updated_at = now()
       where u.id = p_user_id
-      returning true, v_effective, u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until;
+      returning u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until
+      into v_upload, v_download, v_excel, v_until;
+    return query select true, v_effective, v_upload, v_download, v_excel, v_until;
     return;
   end if;
 
   if v_action = 'DOWNLOAD' and v_download < 1 then
     update public.users u set free_download_used = u.free_download_used + 1, updated_at = now()
       where u.id = p_user_id
-      returning true, v_effective, u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until;
+      returning u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until
+      into v_upload, v_download, v_excel, v_until;
+    return query select true, v_effective, v_upload, v_download, v_excel, v_until;
     return;
   end if;
 
@@ -165,7 +177,9 @@ begin
   if v_action = 'DOWNLOAD_EXCEL' and v_excel < 3 then
     update public.users u set free_excel_download_used = u.free_excel_download_used + 1, updated_at = now()
       where u.id = p_user_id
-      returning true, v_effective, u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until;
+      returning u.free_upload_used, u.free_download_used, u.free_excel_download_used, u.pro_until
+      into v_upload, v_download, v_excel, v_until;
+    return query select true, v_effective, v_upload, v_download, v_excel, v_until;
     return;
   end if;
 
