@@ -1166,6 +1166,23 @@ Skrip menolak kalau targetnya sama dengan `DATABASE_URL` sumber (baris 107) — 
 
 ## Langkah 12 — Prosedur hemat biaya (inilah alasan pindah penyedia)
 
+> ### ⛔ DIPARKIR — keputusan pemilik 2026-09-20
+>
+> Kata pemilik: *"udah bro, biarkan saja aplikasi berjalan. karena gua mau buat modul lain agar user bisa menggunakan aplikasi ini tiap hari/bulan agar tidak menggur. … yang penting gimana caranya ini aplikasi cepat beres dari scope yang tersisa agar gua bisa lanjut ke pembuatan modul lain."*
+>
+> **Akibatnya:** rencana **2 bulan jalan + 10 bulan menganggur** beserta seluruh perhitungan biaya masa menganggur di langkah ini **TIDAK DIPAKAI LAGI**. Aplikasi **jalan terus**. Arah proyek berpindah dari *menekan biaya masa menganggur* menjadi *menambah modul supaya aplikasinya dipakai terus*.
+>
+> **Yang TETAP berlaku dari langkah ini:**
+> - Disiplin **Stop dari panel, jangan Delete** — kalau VM perlu dimatikan sewaktu-waktu (isi diskanya buku akun).
+> - **Risiko saldo** tetap nyata: jaga saldo di atas perkiraan tagihan.
+> - **IP publik tidak lepas saat Stop** (jawaban support) — dan domain `kertas-kerja.my.id` sudah menunjuk ke IP itu, jadi DNS cukup disetel sekali.
+>
+> **Yang BELUM terpakai dan tidak lagi menghambat apa pun:** pertanyaan **biaya saat VM di-Stop** (FAQ resmi vs jawaban support — lihat bagian peringatan di bawah). Selama VM tidak pernah dimatikan, pertanyaan itu **tidak memblokir pekerjaan apa pun**.
+>
+> **Yang gugur karena parkir ini:** alasan nomor satu pindah penyedia (keputusan 101 — pola 2 bulan jalan + 10 bulan mati). **Keputusan 101 sendiri tetap berlaku soal paketnya** (Cloud VPS eXtreme Basic Standard, 2 Core / 2 GB / 20 GB, Jakarta, Ubuntu 24.04 LTS) — VM-nya sudah dibeli dan sedang jalan, tidak ada yang perlu dibatalkan.
+>
+> **Yang HARUS ditinjau ulang karena arah baru ini:** keputusan **53** (pemakaian 2× setahun) adalah dasar kenapa paket **Supabase Free** dianggap cukup (keputusan **48**) dan kenapa kebijakan cadangan boleh **ditunda** (keputusan **49**). Kalau pemakaian benar-benar naik menjadi tiap hari/bulan, **dua penundaan itu kehilangan dasarnya** dan perlu dibuka lagi. Presisi yang perlu dipegang: **frekuensi pemakaian tidak menambah ukuran data** — yang menambah data adalah **unggahan per semester** (keputusan 73 nomor 3: cukup 1 semester) — jadi batas 500 MB tetap dinilai dari **jumlah sekolah × jumlah semester yang disimpan**, bukan dari seringnya orang login.
+
 **Siklus:** 2 bulan jalan + 10 bulan menganggur (pola keputusan 82).
 
 | Momen | Yang dilakukan | Biaya |
