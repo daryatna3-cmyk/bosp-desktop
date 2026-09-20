@@ -1190,14 +1190,27 @@ Tabel di atas mengandaikan bulan menganggur hanya dikenai **biaya penyimpanan �
 
 Artinya menurut FAQ: **VM yang di-Stop tetap ditagih penuh**, dan **satu-satunya cara berhenti ditagih adalah DESTROY** — padahal DESTROY melepas IP publik, hal yang justru ingin dihindari tabel di atas. Perhatikan juga: kalimat FAQ itu **cocok** dengan jawaban support yang dikutip di atas (*"saat stop ip public tidak akan lepas atau berubah"*) — IP dipertahankan **karena** sumber dayanya masih dibayar.
 
-**Harga publik yang terbaca 2026-09-20** (angka simulasi mereka): **Basic Standard Rp87.000/bln (Rp120/jam)** · **Intel eXtreme & AMD eXtreme Rp149.000/bln (Rp204/jam)**. Semua angka ini **cocok** dengan tabel di atas.
+**Harga publik yang terbaca 2026-09-20** (angka simulasi mereka): **Basic Standard Rp87.000/bln (Rp120/jam)** · **Intel eXtreme & AMD eXtreme Rp149.000/bln (Rp204/jam)**. Semua angka ini **cocok** dengan tabel di atas dan **cocok** dengan paket yang dipakai: **AMD eXtreme, 2 CPU / RAM 2 GB / DISK 20 GB, Rp149.000/bln = Rp204/jam**.
 
-**Dua sumber bertentangan:** jawaban support (angka per-jam ≈ Rp625/bulan) melawan FAQ publik (tagihan penuh sampai DESTROY). Selisihnya besar: 10 bulan menganggur bisa berarti **≈ Rp1.490.000**, bukan **≈ Rp125.000**. **Jangan pakai tabel biaya di atas sebagai dasar keputusan sebelum salah satu dikonfirmasi.**
+**Saldo akun (dilaporkan pemilik 2026-09-20): Rp152.144**, dan menurut pemilik saldo **hanya berkurang sedikit** sejak langganan pertama. VM masih muda: `uptime` 14 jam 35 menit saat diperiksa (boot 2026-09-20 03:52), lalu lintas pertama di log Nginx 05:08 hari yang sama. Pembacaan yang masuk akal: **penagihan berjalan per jam dari saldo** (bukan potong Rp149.000 di muka) — sebab potongan di muka Rp149.000 tidak akan disebut "berkurang sedikit".
 
-**Yang menutup ini hanya bisa dilakukan pemilik (butuh login):**
-1. Buka `console.idcloudhost.com` → **Billing/Invoice** atau rincian VM. Periksa apakah VM yang di-Stop memang masih menagih penuh, dan berapa tepatnya.
-2. Kalau panel tidak menjawab, minta jawaban **tertulis** ke support: *"Kalau VM saya Stop (bukan Destroy), berapa tepatnya tagihan per bulan? Apakah RAM/CPU tetap ditagih?"*
-3. Baru sesudah itu tabel biaya di atas diperbarui.
+**Daya tahan saldo — hasilnya sama di kedua model penagihan, jadi kokoh:**
+- Model per jam: Rp152.144 ÷ Rp204/jam = **745,8 jam ≈ 31 hari**.
+- Model potong bulanan: Rp152.144 ÷ Rp149.000 = **1,02 bulan ≈ 31 hari**.
+
+**Konsekuensi langsung ke siklus Langkah 12:** rencana **"2 bulan jalan"** belum terdanai. 60,8 hari × (Rp204 × 24) = **≈ Rp298.000**, sedangkan saldo **Rp152.144** → **kurang ≈ Rp146.000**. Artinya **saldo saat ini menutup ≈ 1 bulan**, bukan 2.
+
+**Dua sumber bertentangan:** jawaban support (angka per-jam ≈ Rp625/bulan) melawan FAQ publik (tagihan penuh sampai DESTROY). Selisihnya besar: 10 bulan menganggur bisa berarti **≈ Rp1.490.000**, bukan **≈ Rp125.000**. **Jangan pakai tabel biaya di atas sebagai dasar keputusan sebelum salah satu dikonfirmasi.** Perlu dicatat: FAQ adalah **pernyataan kebijakan resmi perusahaan**, sedangkan yang satunya jawaban lisan support — secara bukti, FAQ berbobot lebih.
+
+**Temuan yang melemahkan alasan "jangan Delete" (2026-09-20):** aplikasi ini **berjalan di domain, bukan di IP mentah** — `kertas-kerja.my.id` → **103.55.37.172** (A record, TTL 3600), dengan sertifikat Let's Encrypt untuk `kertas-kerja.my.id` + `www.` **valid sampai 2026-12-18**. Karena itu, kalau kelak **DESTROY** dipilih, yang perlu dikerjakan hanya: **(1)** ubah A record ke IP baru, **(2)** terbitkan sertifikat ulang di VM baru (sudah ada langkahnya di dokumen ini). **Alamat OAuth Google memakai domain, bukan IP**, jadi tidak berubah. Jadi "supaya IP tidak lepas" bukan lagi alasan sekuat yang diasumsikan tabel di atas.
+
+**Uji penentu yang TIDAK butuh login, invoice, maupun support:**
+1. Catat saldo sekarang: **Rp152.144**. Pastikan VM sedang **jalan**.
+2. **Stop** VM dari panel (bukan Destroy), lalu **diamkan 24 jam**.
+3. Catat saldo lagi. **VM tetap ditagih penuh → saldo turun ≈ Rp4.900.** **Hanya penyimpanan yang ditagih → saldo praktis tidak bergerak (≈ Rp20).**
+4. Setelah itu **Start** kembali.
+
+Catatan risiko uji ini: selama 24 jam itu **aplikasi tidak bisa dipakai sekolah**. Kalau tidak boleh mati, jalur lain: minta jawaban **tertulis** ke support dengan pertanyaan persis — *"Kalau VM saya Stop (bukan Destroy), berapa tepatnya tagihan per bulan? Apakah RAM/CPU tetap ditagih?"*
 
 ### Kapan naik ke RAM lebih besar
 
