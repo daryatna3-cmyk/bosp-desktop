@@ -1121,11 +1121,17 @@ td.act { text-align: center; white-space: nowrap; }
 #view-wrap .rekap-row-valid td { background: #dcfce7 !important; color: #166534; }
 #view-wrap .rekap-invalid { background: #fecaca !important; color: #991b1b !important; font-weight: 800; }
 #view-wrap .rekap-valid { background: #bbf7d0 !important; color: #166534 !important; font-weight: 800; }
-#view-wrap.lam-compact-view .doc-table { table-layout: fixed; width: 100%; }
+/* Keputusan 61 — kolom TIDAK BOLEH MENYUSUT saat layar diperkecil.
+   Tabel LAM dibiarkan selebar isinya lalu DIGESER di dalam wrapper
+   (`.table-wrap` sudah `overflow: auto`), bukan dipaksa muat ke lebar wadah.
+   Sebelum ini `table-layout: fixed; width: 100%` membuat kolom tengah
+   menyerap sisa ruang lalu isinya terpotong `text-overflow: ellipsis`
+   (terukur 401 px -> 36 px @375 pada audit 2026-09-16). */
+#view-wrap.lam-compact-view .doc-table { table-layout: auto; width: max-content; min-width: 100%; }
 #view-wrap.lam-compact-view .doc-table th:first-child,
 #view-wrap.lam-compact-view .doc-table td:first-child { width: 190px; min-width: 190px; max-width: 190px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; text-overflow: clip; font-size: 11px; }
 #view-wrap.lam-compact-view .doc-table th:nth-child(2),
-#view-wrap.lam-compact-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#view-wrap.lam-compact-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: visible; text-overflow: clip; }
 #view-wrap.lam-compact-view .doc-table th:nth-child(3),
 #view-wrap.lam-compact-view .doc-table td:nth-child(3) { width: 92px; min-width: 92px; max-width: 92px; white-space: nowrap; text-align: right; }
 #view-wrap.rekap-tpl .school-rekap-num { text-align: right; }
