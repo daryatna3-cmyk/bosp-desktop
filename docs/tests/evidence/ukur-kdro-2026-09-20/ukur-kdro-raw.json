@@ -1,0 +1,18 @@
+{
+  "cellRectWidth": 190,
+  "checked": 286,
+  "err": "(intermediate value)(intermediate value)(intermediate value).forEach is not a function",
+  "max": 95.359375,
+  "ok": false,
+  "rowCount": 286,
+  "style": {
+    "borderLeftWidth": "1px",
+    "borderRightWidth": "1px",
+    "fontFamily": "Inter, \"Segoe UI\", system-ui, -apple-system, sans-serif",
+    "fontSize": "11px",
+    "fontWeight": "400",
+    "paddingLeft": "8px",
+    "paddingRight": "8px"
+  },
+  "teks": "5.2.04.04.02.0003"
+}

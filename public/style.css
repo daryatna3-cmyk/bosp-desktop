@@ -742,6 +742,24 @@ tbody td { border-bottom: 1px solid var(--grid); padding: 6px 8px; vertical-alig
    AKSI diserap ke sini, sedangkan kolom lain tetap selebar isinya. Batas 420px
    dilepas supaya uraian panjang tidak lagi terpotong. */
 #data-table td[data-field="uraian"] { width: 100%; min-width: 420px; max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Keputusan 61 — KUNCI lebar kolom tab BKU. Tidak ada ukuran yang diubah.
+   Saat halaman dimuat, kolom BKU mengikuti isi (sama seperti tab BHP/ARKAS).
+   Tetapi `renderTable()` di app.js menulis gaya sebaris (table-layout: fixed,
+   lebar tabel = lebar panel, dan lebar px tiap sel) bila tab BKU dibuka lagi
+   setelah berpindah tab, sehingga seluruh kolom dibagi ulang dan berubah
+   (terukur 2026-09-20: tabel 1582 -> 1480 px, kolom ke-10 96,14 -> 138,45 px;
+   BHP sebagai pembanding tidak ikut berubah).
+   Gaya sebaris TANPA `!important` kalah oleh aturan CSS ber-`!important` di
+   bawah, jadi kolom BKU dikembalikan ke keadaan saat halaman dimuat — permanen.
+   Nilai asli dari stylesheet (URAIAN: width 100%, min-width 420px) dipulihkan
+   supaya tidak ikut terhapus. app.js tidak disentuh. */
+@media screen {
+  body[data-module="bku"] #data-table { table-layout: auto !important; width: 100% !important; }
+  body[data-module="bku"] #data-table th,
+  body[data-module="bku"] #data-table td { width: auto !important; min-width: 0 !important; max-width: none !important; word-break: normal !important; }
+  body[data-module="bku"] #data-table td[data-field="uraian"] { width: 100% !important; min-width: 420px !important; max-width: none !important; }
+}
 #data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ARKAS: lebar kolom dikunci agar kode tidak meluber ke kolom sebelah. */
 body[data-module="arkas"] #data-table {
@@ -1142,7 +1160,7 @@ td.act { text-align: center; white-space: nowrap; }
 }
 #view-wrap.lam-compact-view .doc-table { table-layout: fixed; width: 100%; }
 #view-wrap.lam-compact-view .doc-table th:first-child,
-#view-wrap.lam-compact-view .doc-table td:first-child { width: 190px; min-width: 190px; max-width: 190px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; text-overflow: clip; font-size: 11px; }
+#view-wrap.lam-compact-view .doc-table td:first-child { width: 114px; min-width: 114px; max-width: 114px; white-space: nowrap !important; word-break: keep-all !important; overflow: visible; text-overflow: clip; font-size: 11px; }
 #view-wrap.lam-compact-view .doc-table th:nth-child(2),
 #view-wrap.lam-compact-view .doc-table td:nth-child(2) { width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #view-wrap.lam-compact-view .doc-table th:nth-child(3),
