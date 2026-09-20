@@ -10,6 +10,13 @@
 --   2. Batas lama pada unduh TEMPLATE LENGKAP tetap berlaku berdampingan (tidak digantikan).
 --   3. Naik PRO otomatis setelah pembayaran masuk, dan PRO punya MASA BERLAKU 12 bulan.
 --
+-- DITAMBAHKAN 2026-09-20 (perintah pemilik) — PENGECUALIAN. Tiga akun ini TIDAK terdampak
+-- aturan kuota sama sekali dan selalu diizinkan tanpa memakai jatah:
+--   nextsstudio2026@gmail.com (SUPER_ADMIN) · kab.subang@domain.com (ADMIN_KABUPATEN) ·
+--   kec.purwadadi@domain.com (ADMIN_KECAMATAN Purwadadi, wilayah percontohan).
+-- Daftarnya ada di dalam pungsi consume_lifetime_quota — cari "PENGECUALIAN PEMILIK".
+-- Aturan ini HANYA MEMBACA dan tidak mengubah data akun, jadi aman dipanggil berulang.
+--
 -- Tidak menghapus dan tidak mereset data akun yang sudah ada. Semua akun lama tetap FREE
 -- dengan hitungan 0, dan kolom baru terisi bawaan yang aman.
 --
@@ -116,6 +123,7 @@ declare
   v_upload integer;
   v_download integer;
   v_excel integer;
+  v_username text;
   v_action text := upper(trim(coalesce(p_action, '')));
 begin
   if p_user_id is null then raise exception 'QUOTA_USER_REQUIRED'; end if;
@@ -127,8 +135,9 @@ begin
          u.pro_until,
          u.free_upload_used,
          u.free_download_used,
-         u.free_excel_download_used
-    into v_plan, v_until, v_upload, v_download, v_excel
+         u.free_excel_download_used,
+         u.username
+    into v_plan, v_until, v_upload, v_download, v_excel, v_username
   from public.users u
   where u.id = p_user_id
   for update;
@@ -141,6 +150,32 @@ begin
     when v_plan = 'PRO' and (v_until is null or v_until > now()) then 'PRO'
     else 'FREE'
   end;
+
+  -- ---------------------------------------------------------------------------
+  -- PENGECUALIAN PEMILIK — ditambahkan 2026-09-20.
+  --
+  -- Keputusan pemilik: tiga akun ini TIDAK terdampak aturan kuota sama sekali —
+  --   "khusus untuk SA, kabupaten, kec. purwadadi ... tidak terdampak aturan kuota itu"
+  --   dan "buat ketiga akun itu saja yang tidak terdampak aturan itu".
+  --
+  -- Sifat cabang ini: HANYA MEMBACA. Tidak ada satu pun baris data akun yang diubah,
+  -- tidak ada penghitung yang dinaikkan. Karena itu memanggilnya aman dan bisa diulang
+  -- berkali-kali, tanpa perlu membatalkan apa pun.
+  --
+  -- Tempatnya SENGAJA setelah v_effective dihitung, supaya jawabannya tetap melaporkan
+  -- rencana yang sebenarnya (FREE/PRO) — bukan kosong.
+  --
+  -- Catatan: aturan ini SEMULA tidak ada di berkas mana pun — itulah sebabnya setelah
+  -- migrasi semua akun tampak berstatus FREE. Sekarang aturannya eksplisit di sini.
+  -- ---------------------------------------------------------------------------
+  if lower(coalesce(v_username, '')) in (
+       'nextsstudio2026@gmail.com',   -- SUPER_ADMIN
+       'kab.subang@domain.com',       -- ADMIN_KABUPATEN Subang
+       'kec.purwadadi@domain.com'     -- ADMIN_KECAMATAN Purwadadi (wilayah percontohan)
+     ) then
+    return query select true, v_effective, v_upload, v_download, v_excel, v_until;
+    return;
+  end if;
 
   if v_effective = 'PRO' then
     return query select true, v_effective, v_upload, v_download, v_excel, v_until;

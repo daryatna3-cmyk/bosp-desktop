@@ -115,6 +115,19 @@ assert.ok(/free_upload_used <= 3/.test(sql), 'batas 3 unggah harus tercantum di 
 // Penjaga cacat 2026-09-20: tidak boleh ada lagi `returning ...;` tanpa `into` yang membuang hasil.
 assert.ok(!/returning true,/.test(sql), 'tidak boleh ada RETURNING yang membuang hasil (harus pakai into)');
 assert.ok(/pro_until/.test(sql), 'PRO harus punya masa berlaku');
+
+/* ---------- 9. Pengecualian pemilik (2026-09-20) ada di RPC dan hanya membaca ---------- */
+
+assert.ok(/PENGECUALIAN PEMILIK/.test(sql), 'daftar pengecualian pemilik harus ada di RPC');
+for (const akun of ['nextsstudio2026@gmail.com', 'kab.subang@domain.com', 'kec.purwadadi@domain.com']) {
+  assert.ok(sql.includes(akun), 'akun pengecualian harus tercantum: ' + akun);
+}
+const blokPengecualian = /if lower\(coalesce\(v_username[\s\S]*?end if;/.exec(sql);
+assert.ok(blokPengecualian, 'blok pengecualian harus ditemukan');
+assert.ok(
+  !/update |set free_/.test(blokPengecualian[0]),
+  'cabang pengecualian TIDAK BOLEH menulis data — harus murni membaca'
+);
 assert.ok(/create or replace function public\.activate_pro/.test(sql), 'harus ada pungsi penanda pembayaran -> PRO');
 
 console.log('OK  kontrak jatah unduh Free (Excel 3x + template lengkap tetap) : semua syarat terpenuhi');
