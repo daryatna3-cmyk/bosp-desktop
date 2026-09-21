@@ -29,6 +29,15 @@ isinya ke sini.
    **Password** (acak otomatis, boleh diganti, min. 6 karakter) → **Simpan**
 3. Alur kerja harian: pilih tab → unggah PDF (**batas 30 MB**) → **Review PDF** → **Sinkron** →
    unduh Excel lewat tab **UNDUH**
+   - ⚠️ **Nama tabnya `RKAS`, bukan `ARKAS`.** Sumber label di `public/index.html` masih menulis
+     `ARKAS`, tetapi `public/app.js:2278` **mengganti tulisan itu menjadi `RKAS` saat aplikasi
+     berjalan** — jadi yang dilihat sekolah adalah **RKAS**. Jangan menyalin label mentah dari
+     `index.html` untuk panduan.
+   - ⚠️ **Sinkron = cukup SEKALI** untuk tiap data baru. **Jangan** menulis "Sinkron sebelum
+     menutup aplikasi" — itu terbaca sebagai perintah mengklik Sinkron setiap kali menutup, dan
+     bisa mengubah data yang sudah benar. Perbaikan hanya bila **diminta admin**. Menekan Sinkron
+     berulang dengan data berbeda berbahaya karena **kunci penguncian hanya ada di akun admin
+     kabupaten**. (Ditegaskan pemilik 2026-09-22.)
 4. Yang perlu diingat: satu semester sekaligus · selalu Sinkron sebelum menutup · jangan unggah berulang
 5. Kalau ada kendala: hubungi **admin kecamatan** dengan lima hal yang disiapkan
 

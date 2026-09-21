@@ -70,15 +70,19 @@
   @media (prefers-color-scheme: dark){ .chip{ background:linear-gradient(180deg,#1b2836,#131d27); } }
   .chip img{ width:17px; height:17px; object-fit:contain; }
 
-  /* ══ CONTOH TAMPILAN ═══════════════════════════════════ */
+  /* ══ TEKS + GAMBAR BERDAMPINGAN ════════════════════════ */
+  .split{ display:flex; gap:18px; align-items:flex-start; }
+  .split-text{ flex:1 1 auto; min-width:0; }
   .figure{
-    max-width:620px; margin:15px auto 3px; border-radius:16px; overflow:hidden; border:1px solid var(--line);
-    background:var(--card); box-shadow:var(--sh-soft); transform:var(--lift);
+    flex:0 0 208px; width:208px; margin:0; border-radius:13px; overflow:hidden;
+    border:1px solid var(--line); background:#fff; box-shadow:var(--sh-soft);
+    transform:perspective(900px) rotateY(-6deg);
   }
-  .figure img{ display:block; width:100%; height:auto; background:#fff; }
-  .figure figcaption{
-    font-size:.83rem; color:var(--muted); padding:9px 14px; border-top:1px solid var(--line);
-    background:linear-gradient(180deg, transparent, rgba(127,160,196,.09));
+  .figure img{ display:block; width:100%; height:auto; }
+  .figure-cap{ font-size:.74rem; color:var(--muted); text-align:center; padding:6px 4px 0; }
+  @media (max-width:760px){
+    .split{ flex-direction:column-reverse; gap:12px; }
+    .figure{ flex:1 1 auto; width:min(230px, 70%); margin:0 auto; transform:none; }
   }
 
   /* ══ RIBBON ALUR ═══════════════════════════════════════ */
@@ -166,7 +170,7 @@
     .hero h1{ font-size:1.4rem; }
     .logo-tile{ width:72px; height:72px; flex:0 0 72px; }
     .logo-tile img{ width:54px; height:54px; }
-    .card,.step,.flow-step,.mini-item,.figure{ transform:none; }
+    .card,.step,.flow-step,.mini-item{ transform:none; }
     .flow-step{ flex:1 1 98px; padding:10px 6px; }
     .flow-step img{ width:32px; height:32px; }
     .flow-step span{ display:none; }
@@ -176,7 +180,7 @@
     .hero::before,.card::before{ display:none; }
     .hero,.card,.step,.flow-step,.mini-item,.figure{ transform:none !important; box-shadow:none !important;
       border-color:#c4cfdb !important; break-inside:avoid; }
-    .figure{ page-break-inside:avoid; }
+    .split{ display:flex; }
     .flow{ page-break-inside:avoid; }
     a{ color:#000; text-decoration:none; }
   }
@@ -194,7 +198,7 @@
         <div class="chips">
           <span class="chip"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt="">PDF maks. 30 MB</span>
           <span class="chip"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="">Satu semester sekali jalan</span>
-          <span class="chip"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt="">Sinkron sebelum menutup</span>
+          <span class="chip"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt="">Sinkron cukup sekali</span>
         </div>
       </div>
     </div>
@@ -204,7 +208,7 @@
     <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/3.png" alt=""><b>1. Masuk</b><span>username &amp; password</span></div>
     <div class="flow-step"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt=""><b>2. Unggah</b><span>berkas PDF</span></div>
     <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/Review%20Data.png" alt=""><b>3. Periksa</b><span>Review PDF</span></div>
-    <div class="flow-step"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><b>4. Sinkron</b><span>simpan ke server</span></div>
+    <div class="flow-step"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><b>4. Sinkron</b><span>cukup sekali</span></div>
     <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt=""><b>5. Unduh</b><span>Excel</span></div>
   </div>
 
@@ -215,15 +219,19 @@
         <img src="/ref-assets/Penggantian%20Icon/3.png" alt="">
         <h2>Masuk ke aplikasi</h2>
       </div>
-      <ol>
-        <li>Buka <a href="https://kertas-kerja.my.id">https://kertas-kerja.my.id</a></li>
-        <li>Isi <strong>Username</strong> dan <strong>Password</strong>, lalu klik <strong>Masuk</strong>.</li>
-        <li>Kalau akunmu memakai email Google, bisa juga lewat <strong>Login dengan Google</strong>.</li>
-      </ol>
-      <figure class="figure">
-        <img src="/panduan/contoh-halaman-masuk.webp" alt="Contoh halaman masuk">
-        <figcaption><strong>Contoh halaman masuk.</strong> Isi <strong>Username</strong> dan <strong>Password</strong>, lalu klik <strong>Masuk</strong>. Kalau lupa, klik <em>Lupa email akun sekolah?</em></figcaption>
-      </figure>
+      <div class="split">
+        <div class="split-text">
+          <ol>
+            <li>Buka <a href="https://kertas-kerja.my.id">https://kertas-kerja.my.id</a></li>
+            <li>Isi <strong>Username</strong> dan <strong>Password</strong>, lalu klik <strong>Masuk</strong>.</li>
+            <li>Kalau akunmu memakai email Google, bisa juga lewat <strong>Login dengan Google</strong>.</li>
+          </ol>
+        </div>
+        <figure class="figure">
+          <img src="/panduan/contoh-halaman-masuk.webp" alt="Contoh halaman masuk">
+          <div class="figure-cap">Contoh halaman masuk</div>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -233,29 +241,34 @@
         <span class="num">2</span>
         <h2>Belum punya akun? Buat sendiri lewat verifikasi</h2>
       </div>
-      <p class="lead">Akun sekolah dibuat <strong>oleh sekolah sendiri</strong> lewat verifikasi NPSN. Tidak perlu menghubungi pusat.</p>
-      <ol>
-        <li>Di halaman masuk, di bawah tombol <strong>Masuk</strong>, ada tulisan
-          <strong>“Belum punya akun? Hubungi administrator”</strong> — <strong>klik tulisan itu</strong>,
-          maka formulir <strong>Verifikasi Daftar Sekolah</strong> terbuka.</li>
-        <li>Masukkan <strong>NPSN</strong> sekolahmu, lalu klik <strong>Cek Data</strong>.</li>
-        <li>Periksa <strong>Data Sekolah</strong> yang muncul — harus sesuai Dapodik.
-          <strong>Kalau tidak sesuai, jangan lanjutkan</strong>; laporkan ke admin kecamatan.</li>
-        <li>Lengkapi <strong>Kepala Sekolah</strong> (nama &amp; NIP) dan <strong>Bendahara Sekolah</strong> (nama &amp; NIP).</li>
-        <li>Isi <strong>Email / Username</strong> dan <strong>Password</strong>. Password dibuat acak otomatis dan
-          <strong>boleh kamu ganti</strong>, minimal <strong>6 karakter</strong>.
-          <strong>Catat password-nya di tempat aman.</strong></li>
-        <li>Klik <strong>Simpan</strong>. Akunmu siap dipakai untuk masuk.</li>
-      </ol>
-      <figure class="figure">
-        <img src="/panduan/contoh-verifikasi-sekolah.webp" alt="Contoh formulir Verifikasi Daftar Sekolah">
-        <figcaption><strong>Contoh formulir Verifikasi Daftar Sekolah.</strong> Urutannya: <em>Identitas Sekolah</em> (NPSN) → <strong>Cek Data</strong> → <em>Kepala Sekolah</em> &amp; <em>Bendahara Sekolah</em> → <em>Akun Pendaftaran</em> (email &amp; password) → <strong>Simpan</strong>.</figcaption>
-      </figure>
-      <div class="box warn">
-        <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
-        <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
-        <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat halaman itu.
-        Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> — ditinjau dulu oleh admin kecamatan/kabupaten.</p>
+      <div class="split">
+        <div class="split-text">
+          <p class="lead">Akun sekolah dibuat <strong>oleh sekolah sendiri</strong> lewat verifikasi NPSN. Tidak perlu menghubungi pusat.</p>
+          <ol>
+            <li>Di halaman masuk, di bawah tombol <strong>Masuk</strong>, ada tulisan
+              <strong>“Login dengan Google atau Belum punya akun? Hubungi administrator”</strong> —
+              <strong>klik tulisan itu</strong>, maka formulir <strong>Verifikasi Daftar Sekolah</strong> terbuka.</li>
+            <li>Masukkan <strong>NPSN</strong> sekolahmu, lalu klik <strong>Cek Data</strong>.</li>
+            <li>Periksa <strong>Data Sekolah</strong> yang muncul — harus sesuai Dapodik.
+              <strong>Kalau tidak sesuai, jangan lanjutkan</strong>; laporkan ke admin kecamatan.</li>
+            <li>Lengkapi <strong>Kepala Sekolah</strong> (nama &amp; NIP) dan <strong>Bendahara Sekolah</strong> (nama &amp; NIP).</li>
+            <li>Isi <strong>Email / Username</strong> dan <strong>Password</strong>. Password dibuat acak otomatis dan
+              <strong>boleh kamu ganti</strong>, minimal <strong>6 karakter</strong>.
+              <strong>Catat password-nya di tempat aman.</strong></li>
+            <li>Klik <strong>Simpan</strong>. Akunmu siap dipakai untuk masuk.</li>
+          </ol>
+          <div class="box warn">
+            <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
+            <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
+            <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat
+            halaman itu. Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> —
+            ditinjau dulu oleh admin.</p>
+          </div>
+        </div>
+        <figure class="figure">
+          <img src="/panduan/contoh-verifikasi-sekolah.webp" alt="Contoh formulir Verifikasi Daftar Sekolah">
+          <div class="figure-cap">Contoh formulir verifikasi</div>
+        </figure>
       </div>
     </div>
   </section>
@@ -270,7 +283,7 @@
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" alt=""></div>
           <div class="step-body"><b>Pilih tab pekerjaan</b>
-            <p>Di menu kiri: <strong>ARKAS</strong>, <strong>BKU</strong>, <strong>BHP</strong>, <strong>PAJAK</strong>, atau tab lain sesuai kebutuhanmu.</p></div>
+            <p>Di menu kiri: <strong>RKAS</strong>, <strong>BKU</strong>, <strong>BHP</strong>, <strong>PAJAK</strong>, atau tab lain sesuai kebutuhanmu.</p></div>
         </div>
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt=""></div>
@@ -286,8 +299,12 @@
         </div>
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""></div>
-          <div class="step-body"><b>Klik ikon Sinkron</b>
-            <p>Tunggu sampai selesai. <strong>Kalau belum Sinkron, pekerjaanmu belum tersimpan di server</strong> — walaupun sudah terlihat rapi di layar.</p></div>
+          <div class="step-body"><b>Klik ikon Sinkron — cukup SEKALI</b>
+            <p>Klik <strong>Sinkron satu kali</strong> setelah data baru selesai kamu periksa. Itulah yang mengirim datamu
+            ke server.
+            <strong>Jangan mengklik Sinkron berulang-ulang</strong>, apalagi dengan data yang berbeda-beda — data yang
+            tadinya sudah benar bisa berubah dan membingungkan kecamatan/kabupaten. Perbaikan data dilakukan
+            <strong>hanya bila diminta admin</strong>, lalu Sinkron sekali lagi.</p></div>
         </div>
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt=""></div>
@@ -306,7 +323,7 @@
       </div>
       <div class="mini">
         <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt=""><span>Kerjakan <strong>satu semester</strong> dalam satu waktu — jangan mencampur dua semester.</span></div>
-        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><span>Selalu <strong>Sinkron sebelum menutup</strong> aplikasi.</span></div>
+        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><span><strong>Sinkron cukup sekali</strong> untuk tiap data baru. Jangan diulang dengan data yang berbeda — tunggu arahan admin.</span></div>
         <div class="mini-item"><img src="/ref-assets/Icon%20Card%20Verifikasi/Akun%20Terdaftar.png" alt=""><span>Kalau ada yang aneh, <strong>jangan unggah berulang kali</strong> — catat dulu apa yang terjadi.</span></div>
         <div class="mini-item"><img src="/ref-assets/Penggantian%20Icon/1%20SDN.png" alt=""><span>Datamu <strong>hanya untuk sekolahmu</strong> — sekolah lain tidak bisa melihatnya.</span></div>
       </div>
@@ -323,7 +340,7 @@
       <p class="lead">Siapkan lima hal ini supaya cepat ditangani:</p>
       <ol>
         <li>Nama sekolah dan <strong>NPSN</strong></li>
-        <li>Tab yang bermasalah (ARKAS / BKU / BHP / PAJAK / lainnya)</li>
+        <li>Tab yang bermasalah (RKAS / BKU / BHP / PAJAK / lainnya)</li>
         <li>Apa yang terakhir kamu klik</li>
         <li>Pesan galat yang muncul — <strong>tangkapan layar lebih baik</strong></li>
         <li>Nama berkas PDF yang sedang diunggah</li>
