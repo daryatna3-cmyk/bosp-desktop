@@ -2182,6 +2182,30 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
     padding: 0 !important;
     background: #fff !important;
   }
+
+  /* KEPUTUSAN 66 / B.7 nomor 14 — sebab "LAM BA REKON hanya tercetak 1 halaman",
+     TERBUKTI 2026-09-21.
+     Blok cetak di atas melepas display/padding/background, tetapi TIDAK melepas
+     height/overflow. Padahal @media (min-width: 601px) (baris 1908-1910) memasang
+     `height: 100vh; overflow: hidden` pada body, .main-col, dan .content — dan
+     kueri min-width itu IKUT MENYALA saat mencetak, karena lebar @page 210mm
+     (baris 2164) = +/- 794px, jauh di atas 601px.
+     Akibatnya isi dokumen dipotong setinggi satu halaman.
+     Bukti: tmp/uji-cetak-lam-A.html (apa adanya) = 1 halaman,
+            tmp/uji-cetak-lam-B.html (dengan aturan ini) = 4 halaman.
+     SENGAJA DIBATASI ke body[data-module="lam"] supaya BA REKON, SPTJM, dan
+     modul lain TIDAK tersentuh. Hanya jalur cetak; tampilan layar tidak berubah. */
+  body[data-module="lam"],
+  body[data-module="lam"] .main-col,
+  body[data-module="lam"] main.content,
+  body[data-module="lam"] #panel-view,
+  body[data-module="lam"] .table-card,
+  body[data-module="lam"] #view-wrap {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
   .panel { display: none !important; }
   .panel.active { display: block !important; }
 
