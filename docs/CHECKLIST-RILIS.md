@@ -177,16 +177,18 @@ tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru di
 
 Pemeriksa rilis **menolak jalan** di mode produksi kalau ini tidak lengkap.
 
-- [ ] `BASE_URL` — alamat produksi, **wajib https**
-- [ ] `COOKIE_SECURE=true`
-- [ ] `BOSP_TEST_MODE` — **jangan** `true`
-- [ ] `BOSP_ENFORCE_LIFETIME_QUOTA=true`
-- [ ] `SUPABASE_URL`
-- [ ] `SUPABASE_ANON_KEY`
-- [ ] `SUPABASE_SERVICE_ROLE_KEY`
-- [ ] `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` — **kredensial produksi**, bukan yang uji
-- [ ] `DATABASE_URL` — untuk cadangan
-- [ ] `PORT` — kalau tidak memakai bawaan
+✅ **SELESAI 2026-09-21 — seluruh butir di bagian ini terpenuhi di `.env` server.** Bukti: `Deployment env check PASS (production)` (B.7 baris 8).
+
+- [x] `BASE_URL` — alamat produksi, **wajib https** *(aplikasi hidup di `https://kertas-kerja.my.id`)*
+- [x] `COOKIE_SECURE=true`
+- [x] `BOSP_TEST_MODE` — **jangan** `true` *(terpasang `false`)*
+- [x] `BOSP_ENFORCE_LIFETIME_QUOTA=true`
+- [x] `SUPABASE_URL`
+- [x] `SUPABASE_ANON_KEY`
+- [x] `SUPABASE_SERVICE_ROLE_KEY`
+- [x] `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` — **kredensial produksi**, bukan yang uji
+- [x] `DATABASE_URL` — untuk cadangan
+- [x] `PORT` — kalau tidak memakai bawaan *(terpasang `3000`)*
 
 *Catatan (diperbarui 2026-09-17): `.env.example` **sudah dilengkapi** `COOKIE_SECURE`,
 `BOSP_ENFORCE_LIFETIME_QUOTA`, `BOSP_TEST_MODE`, dan `DATABASE_URL` — plus contoh kunci Midtrans
