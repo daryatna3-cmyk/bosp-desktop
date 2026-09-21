@@ -51,14 +51,28 @@ ikon 3D per langkah dan ikon peringatan.
 login dan aplikasi (terbukti identik dengan `sample/ref/logo Asli.png`, hash `6efc7d4c…`).
 ⚠️ **Jangan** memakai `/ref-assets/logo Asli.png`: berkas itu **tidak ada di server**, jadi akan 404.
 
-**Dua gambar contoh** disisipkan supaya sekolah tidak menebak-nebak:
-`/panduan/contoh-halaman-masuk.webp` (bagian 1) dan `/panduan/contoh-verifikasi-sekolah.webp`
-(bagian 2). Keduanya **WebP** — kalau diganti, pastikan berkasnya benar-benar WebP dan
-berekstensi `.webp`, karena `.jpg` akan dikirim sebagai `image/jpeg` dan bisa gagal tampil.
+**Dua gambar contoh** disisipkan supaya sekolah tidak menebak-nebak — **berdampingan dengan teks**
+(bukan di bawahnya), dengan ukuran yang disesuaikan tinggi teksnya:
 
-Banner ilustrasi gedung **sudah dihapus** 2026-09-22 atas permintaan pemilik.
-Sudah diuji pada lebar **1440 px** dan **390 px**: 25 gambar, **0 gagal**, tanpa guliran mendatar,
-tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**).
+| Berkas | Asalnya | Ditampilkan |
+|---|---|---|
+| `/panduan/sesi-login.png` | `sample/ref/SESI LOGIN.png` | **140 px** (kelas `figure sm`) |
+| `/panduan/sesi-verifikasi.png` | `sample/ref/SESI VERIFIKASI.png` | **260 px** (kelas `figure lg`) |
+
+⚠️ **Asal gambarnya 6,0 MB dan 8,7 MB — terlalu berat untuk HP sekolah**, jadi diperkecil ke lebar
+**440 px**: hasilnya **348 KB** dan **355 KB** (4–6% dari asli). Kalau mengganti gambar, perkecil
+juga.
+
+⚠️ **Jangan memakai `/panduan/contoh-halaman-masuk.webp` lagi** — gambar lama itu (dibuat agen)
+memperlihatkan **username akun admin** di kolom Username. Gambar itu **sudah dikeluarkan dari web**
+2026-09-22; sumbernya diganti gambar dari pemilik yang kolomnya masih placeholder kosong.
+
+Banner ilustrasi gedung **sudah dihapus** 2026-09-22 atas permintaan pemilik, dan bagian
+"Yang perlu diingat" disusun **satu kolom memanjang** (dulu banyak kolom sehingga menyisakan
+ruang kosong).
+Sudah diuji pada lebar **1440 px** dan **390 px**: **25 gambar · 0 gagal**, tanpa guliran mendatar,
+tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**). Ruang kosong di dalam kartu terukur
+**≈60 px** (bagian 1) dan **≈38 px** (bagian 2) per sisi.
 
 **Label tombol di halaman itu diambil dari `public/index.html`** — bukan dikira-kira: *Masuk* ·
 *Login dengan Google* · *Cek Data* · *Simpan* · ikon *Sinkron* (`#btn-sync`) · *Review PDF* ·

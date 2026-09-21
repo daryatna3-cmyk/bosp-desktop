@@ -70,19 +70,22 @@
   @media (prefers-color-scheme: dark){ .chip{ background:linear-gradient(180deg,#1b2836,#131d27); } }
   .chip img{ width:17px; height:17px; object-fit:contain; }
 
-  /* ══ TEKS + GAMBAR BERDAMPINGAN ════════════════════════ */
-  .split{ display:flex; gap:18px; align-items:flex-start; }
+  /* ══ TEKS + GAMBAR BERDAMPINGAN (teks ditengahkan agar tidak ada ruang kosong) ══ */
+  .split{ display:flex; gap:20px; align-items:center; }
   .split-text{ flex:1 1 auto; min-width:0; }
   .figure{
-    flex:0 0 208px; width:208px; margin:0; border-radius:13px; overflow:hidden;
+    flex:0 0 214px; width:214px; margin:0; border-radius:13px; overflow:hidden;
     border:1px solid var(--line); background:#fff; box-shadow:var(--sh-soft);
     transform:perspective(900px) rotateY(-6deg);
   }
   .figure img{ display:block; width:100%; height:auto; }
-  .figure-cap{ font-size:.74rem; color:var(--muted); text-align:center; padding:6px 4px 0; }
+  .figure-cap{ font-size:.74rem; color:var(--muted); text-align:center; padding:6px 4px 7px; }
+  /* Ukuran gambar disesuaikan tinggi teksnya, supaya tidak ada ruang kosong besar. */
+  .figure.sm{ flex:0 0 140px; width:140px; }
+  .figure.lg{ flex:0 0 260px; width:260px; }
   @media (max-width:760px){
     .split{ flex-direction:column-reverse; gap:12px; }
-    .figure{ flex:1 1 auto; width:min(230px, 70%); margin:0 auto; transform:none; }
+    .figure{ flex:1 1 auto; width:min(240px, 74%); margin:0 auto; transform:none; }
   }
 
   /* ══ RIBBON ALUR ═══════════════════════════════════════ */
@@ -150,14 +153,15 @@
   .box.ok{ background:var(--okbg); border-color:rgba(15,122,74,.35); }
   .box strong{ color:var(--ink); }
 
-  /* ══ MINI GRID ═════════════════════════════════════════ */
-  .mini{ display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:11px; margin-top:8px; }
-  .mini-item{
-    display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
-    border-radius:15px; padding:12px 14px; box-shadow:var(--sh-soft); transform:var(--lift);
+  /* ══ DAFTAR INGATAN — SATU KOLOM, TEKS MEMANJANG ═══════ */
+  .notes{ display:grid; gap:11px; margin-top:6px; }
+  .note{
+    display:flex; gap:14px; align-items:center; background:var(--card); border:1px solid var(--line);
+    border-radius:15px; padding:13px 17px; box-shadow:var(--sh-soft); transform:var(--lift);
   }
-  .mini-item img{ width:32px; height:32px; flex:0 0 32px; object-fit:contain; filter:drop-shadow(0 7px 9px rgba(12,36,58,.24)); }
-  .mini-item span{ font-size:.9rem; color:var(--muted); }
+  .note img{ width:38px; height:38px; flex:0 0 38px; object-fit:contain; filter:drop-shadow(0 7px 9px rgba(12,36,58,.24)); }
+  .note span{ font-size:.95rem; color:var(--muted); }
+  .note b{ color:var(--ink); }
 
   footer{
     margin-top:28px; padding-top:15px; border-top:1px solid var(--line);
@@ -170,7 +174,7 @@
     .hero h1{ font-size:1.4rem; }
     .logo-tile{ width:72px; height:72px; flex:0 0 72px; }
     .logo-tile img{ width:54px; height:54px; }
-    .card,.step,.flow-step,.mini-item{ transform:none; }
+    .card,.step,.flow-step,.note{ transform:none; }
     .flow-step{ flex:1 1 98px; padding:10px 6px; }
     .flow-step img{ width:32px; height:32px; }
     .flow-step span{ display:none; }
@@ -178,9 +182,9 @@
   @media print{
     body{ background:#fff; }
     .hero::before,.card::before{ display:none; }
-    .hero,.card,.step,.flow-step,.mini-item,.figure{ transform:none !important; box-shadow:none !important;
+    .hero,.card,.step,.flow-step,.note,.figure{ transform:none !important; box-shadow:none !important;
       border-color:#c4cfdb !important; break-inside:avoid; }
-    .split{ display:flex; }
+    .split{ display:flex; align-items:flex-start; }
     .flow{ page-break-inside:avoid; }
     a{ color:#000; text-decoration:none; }
   }
@@ -227,8 +231,8 @@
             <li>Kalau akunmu memakai email Google, bisa juga lewat <strong>Login dengan Google</strong>.</li>
           </ol>
         </div>
-        <figure class="figure">
-          <img src="/panduan/contoh-halaman-masuk.webp" alt="Contoh halaman masuk">
+        <figure class="figure sm">
+          <img src="/panduan/sesi-login.png" alt="Contoh halaman masuk">
           <div class="figure-cap">Contoh halaman masuk</div>
         </figure>
       </div>
@@ -257,18 +261,18 @@
               <strong>Catat password-nya di tempat aman.</strong></li>
             <li>Klik <strong>Simpan</strong>. Akunmu siap dipakai untuk masuk.</li>
           </ol>
-          <div class="box warn">
-            <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
-            <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
-            <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat
-            halaman itu. Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> —
-            ditinjau dulu oleh admin.</p>
-          </div>
         </div>
-        <figure class="figure">
-          <img src="/panduan/contoh-verifikasi-sekolah.webp" alt="Contoh formulir Verifikasi Daftar Sekolah">
+        <figure class="figure lg">
+          <img src="/panduan/sesi-verifikasi.png" alt="Contoh formulir Verifikasi Daftar Sekolah">
           <div class="figure-cap">Contoh formulir verifikasi</div>
         </figure>
+      </div>
+      <div class="box warn">
+        <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
+        <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
+        <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat
+        halaman itu. Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> —
+        ditinjau dulu oleh admin.</p>
       </div>
     </div>
   </section>
@@ -321,11 +325,11 @@
         <span class="num">4</span>
         <h2>Yang perlu diingat</h2>
       </div>
-      <div class="mini">
-        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt=""><span>Kerjakan <strong>satu semester</strong> dalam satu waktu — jangan mencampur dua semester.</span></div>
-        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><span><strong>Sinkron cukup sekali</strong> untuk tiap data baru. Jangan diulang dengan data yang berbeda — tunggu arahan admin.</span></div>
-        <div class="mini-item"><img src="/ref-assets/Icon%20Card%20Verifikasi/Akun%20Terdaftar.png" alt=""><span>Kalau ada yang aneh, <strong>jangan unggah berulang kali</strong> — catat dulu apa yang terjadi.</span></div>
-        <div class="mini-item"><img src="/ref-assets/Penggantian%20Icon/1%20SDN.png" alt=""><span>Datamu <strong>hanya untuk sekolahmu</strong> — sekolah lain tidak bisa melihatnya.</span></div>
+      <div class="notes">
+        <div class="note"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt=""><span>Kerjakan <b>satu semester</b> dalam satu waktu — jangan mencampur dua semester dalam satu berkas.</span></div>
+        <div class="note"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><span><b>Sinkron cukup sekali</b> untuk tiap data baru. Jangan diulang dengan data yang berbeda — tunggu arahan admin.</span></div>
+        <div class="note"><img src="/ref-assets/Icon%20Card%20Verifikasi/Akun%20Terdaftar.png" alt=""><span>Kalau ada yang aneh, <b>jangan unggah berulang kali</b> — catat dulu apa yang terjadi, lalu tanyakan.</span></div>
+        <div class="note"><img src="/ref-assets/Penggantian%20Icon/1%20SDN.png" alt=""><span>Datamu <b>hanya untuk sekolahmu</b> — sekolah lain tidak bisa melihat atau mengubahnya.</span></div>
       </div>
     </div>
   </section>
