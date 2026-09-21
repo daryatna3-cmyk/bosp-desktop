@@ -6,6 +6,8 @@ Dokumen ini menggantikan seluruh dokumen audit yang sebelumnya tersebar. Isi set
 
 > Sumber tunggal untuk riwayat audit. Audit baru ditambahkan sebagai bagian baru di dokumen ini, bukan sebagai file terpisah. Status terbaru per temuan ada di blueprint `BOSP-PROJECT-CANONICAL-PLAN.md`.
 >
+> 🧭 **BUKAN sumber status — disisir & disinkronkan 2026-09-21.** Isi dokumen ini dimuat **apa adanya sebagai riwayat pemeriksaan**, jadi label *"OPEN"/"Belum diaudit"/"BLOCKED"* di dalamnya **menggambarkan keadaan pada tanggal audit itu**, bukan keadaan sekarang. Status resmi per pekerjaan **hanya** di `../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7**; aturan membacanya di `../README.md` **§6.0**. Titik-titik yang paling menyesatkan sudah **ditandai koreksinya** pada 2026-09-21. Perlu dicatat juga: bagian audit yang lebih baru **sudah menarik kembali** beberapa klaim bagian lama (mis. panel Notifikasi & Review PDF di addendum 2026-09-07; klaim `--role-audit` di baris 4095) — yang **terbaru** yang berlaku.
+>
 > **Catatan pembacaan:** rujukan antar-berkas di dalam teks (misalnya `docs/audit/AUDIT-STEP8-REVIEW-PRINT-2026-09-07.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
 ---
@@ -447,11 +449,11 @@ Angka utama konsisten antara BKU, REKAP BELANJA, BA REKON, dan SPTJM pada sesi A
 | E2E folder riwayat | PASS pada Admin Kecamatan |
 | Forward Kecamatan | Tidak dijalankan karena read-only; user sebelumnya melaporkan OK |
 | Lock/validasi Kabupaten | Tidak tersedia akun Kabupaten; BLOCKED pada audit ini; user sebelumnya melaporkan OK |
-| Backup staging | Belum diaudit; OPEN |
-| Restore staging terpisah | Belum diaudit; OPEN |
-| RLS dan akses silang | Belum diuji pada audit ini; OPEN |
-| Session persistence | Belum diuji pada audit ini; OPEN |
-| Deployment production | Belum diuji; OPEN |
+| Backup staging | Belum diaudit; OPEN → ⚠️ **SUDAH TERJAWAB 2026-09-21:** cadangan otomatis **JALAN** (cron harian 01:30 WIB, set `20260920183001` dibuat sendiri; `verify` **PASS**; salinan kedua diunduh ke laptop) — B.7 baris **5, 6, 7** |
+| Restore staging terpisah | Belum diaudit; OPEN → ⚠️ **SUDAH TERJAWAB 2026-09-21:** latihan pulih **12 dari 12 tabel** berjumlah baris identik (2026-09-17, keputusan 99) — B.7 baris **7** |
+| RLS dan akses silang | Belum diuji pada audit ini; OPEN — **masih berlaku**: B.7 baris **14** belum bisa dipastikan dari repo (hanya kelihatan dari dashboard Supabase) |
+| Session persistence | Belum diuji pada audit ini; OPEN — **masih berlaku**: B.7 baris **15** masih belum |
+| Deployment production | Belum diuji; OPEN → ⚠️ **SUDAH BERUBAH 2026-09-21:** aplikasi **SUDAH live di produksi** `https://kertas-kerja.my.id` sejak 2026-09-20 (VPS IDCloudhost, keputusan 101); `Deployment env check PASS (production)`. Sisa = *"bertahap"*-nya (B.7 baris **17**) |
 
 ### Akun tambahan yang diperlukan
 
@@ -2036,7 +2038,7 @@ PDF BKU/BHP → parser → payload sekolah → engine
 `SYNCED → FORWARDED → VERIFIED → LOCKED`
 
 #### 6.6 Roadmap blueprint (STEP 0–9)
-STEP 0–8 dinyatakan DONE 100% (dengan user acceptance 2026-09-07). **STEP 9 (security, backup, deployment) belum dimulai.**
+STEP 0–8 dinyatakan DONE 100% (dengan user acceptance 2026-09-07). **STEP 9 (security, backup, deployment) belum dimulai.** — ⚠️ **KOREKSI 2026-09-21:** pernyataan *"belum dimulai"* **sudah tidak berlaku**. STEP 9 kini **IN PROGRESS dan sebagian besar beres**: takaran **9 selesai · 2 sebagian · 1 ditunda pemilik · 6 belum · 1 belum bisa dipastikan**, dan aplikasi **sudah live di produksi** sejak 2026-09-20. Rincian di **B.7**. Baris di atas adalah hasil audit **2026-09-10** dan disimpan sebagai riwayat.
 
 #### 6.7 Arah konsep BARU dari 3 dokumen SCOPE (belum di blueprint, belum diimplementasi)
 1. **Data resmi read-only** — ARKAS/BKU/BHP tidak boleh diedit lewat UI (tanpa tambah/hapus/contentEditable). Perbaikan hanya lewat upload ulang file resmi.

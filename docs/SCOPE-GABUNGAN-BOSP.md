@@ -8,11 +8,15 @@ Bagian A memuat scope konsep & arsitektur. Bagian B memuat scope perbaikan, perf
 >
 > **Catatan pembacaan:** dokumen ini menggabungkan beberapa berkas scope. Rujukan antar-berkas di dalam teks (misalnya `docs/analysis/PERFORMA-PINDAH-TAB-2026-09-10.md`) menunjuk ke bagian yang kini berada di dokumen ini juga, dengan judul bagian yang sama. Berkas aslinya sudah tidak ada, tetapi isinya utuh di sini dan masih tersimpan di riwayat Git.
 
+> 🧭 **BUKAN sumber status — disisir & disinkronkan 2026-09-21.** Status resmi per pekerjaan **hanya** di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7** (pekerjaan) · **Bagian D** (keputusan) · **Bagian C** (pertentangan); aturan membacanya di `README.md` **§6.0**. Berkas ini adalah **riwayat & analisis scope**: hampir semua bagiannya bertanggal 2026-09-10 s/d 2026-09-16 dan ditulis sebagai **catatan sesi saat itu**. Frasa *"belum"*, *"masih mati"*, *"belum dijalankan"*, *"menunggu keputusan"* di dalam bagian bertanggal itu **menggambarkan keadaan pada tanggalnya**, bukan keadaan sekarang. Titik-titik yang paling menyesatkan sudah **ditandai koreksinya** pada 2026-09-21.
+
 ## Status aktif project per 2026-09-14
 
 **STEP 0–8 = DONE 100%. STEP 9 = 🟡 IN PROGRESS — satu-satunya tahap yang tersisa.** (baris ini dulu berbunyi *"NOT STARTED"*; yang berlaku adalah koreksi tepat di bawahnya)
 
-> **KOREKSI 2026-09-18:** STEP 9 kini **IN PROGRESS** — dua langkah pertamanya sudah selesai (migrasi kuota PRO dijalankan & diverifikasi · cadangan pertama + latihan pulih 12/12 tabel cocok). Sisa: 10 variabel lingkungan produksi · pemantauan · rilis bertahap. Berlaku yang di `../BOSP-PROJECT-CANONICAL-PLAN.md`.
+> **KOREKSI 2026-09-18:** STEP 9 kini **IN PROGRESS** — dua langkah pertamanya sudah selesai (migrasi kuota PRO dijalankan & diverifikasi · cadangan pertama + latihan pulih 12/12 tabel cocok).
+>
+> ⚠️ **KOREKSI TERBARU 2026-09-21 — sisa yang disebut di atas SUDAH BERES, jangan dipakai lagi:** kalimat lama *"Sisa: 10 variabel lingkungan produksi · pemantauan · rilis bertahap"* **sudah tidak berlaku**. (a) **10 variabel lingkungan produksi = SELESAI** — `.env` server lengkap dan `Deployment env check PASS (production)` (B.7 baris **8**); (b) **pemantauan = SELESAI** — cron-job.org tiap 5 menit **dari luar VM** + cron `/healthz` tiap 5 menit di dalam, notifikasi **email** sudah teruji (B.7 baris **9**; kanal WA belum); (c) **aplikasi SUDAH live di produksi** `https://kertas-kerja.my.id` sejak 2026-09-20 di VPS **IDCloudhost** (keputusan 101), jadi yang belum tinggal *"bertahap"-nya* (B.7 baris **17**). Takaran STEP 9 yang berlaku: **9 selesai · 2 sebagian · 1 ditunda pemilik · 6 belum · 1 belum bisa dipastikan**. Status resmi tetap **B.7**, bukan berkas ini.
 >
 > **Tambahan 2026-09-18 — soal label di dalam berkas ini.** Semua frasa *"menunggu keputusan"*, *"menunggu izin"*, *"butuh keputusan lu"* di bagian **historis** berkas ini (rencana Tahap A–E, draf scope, catatan sesi lama) **bukan pekerjaan aktif**. Daftar keputusan yang sah hanya di `../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` — dan di sana pun **Bagian D sudah nol baris**. Yang benar-benar masih menunggu **izin** (bukan keputusan): membuka **zona beku** untuk pekerjaan UI di **B.1**, dan perbaikan `/api/export-arkas` + `C6` yang mengubah hasil unduhan (aturan §4-E).
 
@@ -91,7 +95,7 @@ Ringkasan pekerjaan Bagian A & B (dipertahankan apa adanya):
 | **RO diperlakukan sama seperti PAJAK** | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
 | Bersih-bersih `docs/tests/tools/` | 🗄️ **ARSIP HISTORIS** | Catatan scope lama; tidak aktif |
 | `test-stage1-ro-aggregate-contract` | 🗄️ **ARSIP HISTORIS** | Test lama sudah lulus pada 2026-09-12; tidak menjadi pekerjaan tertinggal |
-| STEP 9 release/security (blueprint) | **🟡 IN PROGRESS — STATUS AKTIF** | Satu-satunya tahap yang tersisa. Rincian **per baris** (20 baris): 5 selesai · 1 sebagian · 1 ditunda pemilik · 12 belum · 1 belum bisa dipastikan dari repo — di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7** |
+| STEP 9 release/security (blueprint) | **🟡 IN PROGRESS — STATUS AKTIF** | Satu-satunya tahap yang tersisa. Rincian **per baris** (20 baris): **9 selesai · 2 sebagian · 1 ditunda pemilik · 6 belum · 1 belum bisa dipastikan** — diperbarui **2026-09-21** di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7**. ⚠️ Angka lama di baris ini (*"5 selesai · 1 sebagian · 1 ditunda · 12 belum · 1 belum bisa dipastikan"*) **sudah tidak berlaku** |
 
 Batas role: **R1 (performa)** berlaku untuk semua role; **R2 (UI/filter)** hanya role admin. Yang sudah terpasang seluruhnya kategori R1.
 
@@ -1902,7 +1906,7 @@ Tidak ada perubahan pada: `template/*.xlsx`, `lib/engine.js`, parser PDF, `Conto
 | Tanggal | 2026-09-10 |
 | Basis bukti | `docs/tests/evidence/perf-tab-2026-09-10/FINDINGS.md` (pengukuran read-only) |
 | Sesi uji | Admin Kecamatan Purwadadi, periode Semester I 2026, Chrome 152, 1920×889 |
-| Sifat | Diagnosa + rencana. **Belum ada perubahan kode untuk performa.** |
+| Sifat | Diagnosa + rencana. **Belum ada perubahan kode untuk performa.** *(catatan sesi 2026-09-10 — perubahan kodenya menyusul: Tahap A/B/C.2 **TERPASANG**, Tahap D **SELESAI**, penanda memuat **SELESAI**; lihat tabel status di baris 78–85)* |
 | Target | Pindah tab terasa instan & mulus, sebagai fondasi sebelum animasi transisi dipasang |
 
 ---
@@ -2067,7 +2071,7 @@ Pakai metode yang sama seperti `docs/tests/evidence/perf-tab-2026-09-10/FINDINGS
 | Field | Nilai |
 |---|---|
 | Tanggal | 2026-09-10 |
-| Sifat | **Penjelasan + diskusi. Belum ada kode yang diubah.** |
+| Sifat | **Penjelasan + diskusi. Belum ada kode yang diubah.** *(catatan sesi 2026-09-10 — optimasi perpindahan tabnya menyusul dan sudah terpasang; lihat tabel status di baris 78–85)* |
 | Pertanyaan yang dijawab | (1) Kenapa kolom filter langsung aktif & keisi sendiri? (2) Kenapa harus ketik manual buat pindah sekolah? (3) Apa hubungannya dengan Bug B dan Fase 3–6? (4) Bahas Tier 3 |
 | Basis | Pembacaan kode + verifikasi browser `docs/tests/evidence/riwayat-verify-2026-09-10/FINDINGS.md` |
 
@@ -3225,6 +3229,8 @@ Diperiksa langsung ke kode 2026-09-12.
 | 7 | Belum ada tampilan status langganan maupun sisa kuota. Tombol "Upgrade to Pro" hanya memunculkan pesan | Perlu tampilan status + alur naik PRO | `public/index.html:373-375`; `public/app.js:1378-1382` (`toast('Sesi pilihan paket Pro siap dibuat.')`) |
 | 8 | Penegakan kuota **mati secara bawaan** — hanya hidup kalau `BOSP_ENFORCE_LIFETIME_QUOTA=true` | Sadari ini saat menguji: di lingkungan pengembangan batasnya tidak berlaku | `server.js:975-976, 979` |
 
+> ⚠️ **KOREKSI 2026-09-21 untuk baris 8 di atas:** keadaan **produksi sudah berubah** — `BOSP_ENFORCE_LIFETIME_QUOTA=true` terpasang di `.env` server (diverifikasi 2026-09-21, B.7 baris **8**) dan migrasi `phase6-free-excel-quota.sql` sudah dijalankan 2026-09-17, jadi **penegakan kuota SUDAH MENYALA** dan batas FREE berlaku. Yang masih benar dari baris di atas hanyalah sifat **bawaan kode**: kalau variabel itu tidak diisi, penegakan tetap mati.
+
 ## G.2.1 Koreksi & penjelasan mekanisme (diperiksa 2026-09-12)
 
 **Koreksi: TIDAK ADA tombol unggah banyak berkas yang ditampilkan.** Pernyataan gua sebelumnya
@@ -4044,7 +4050,7 @@ Alasan:
 3. **Review PDF tidak bergantung padanya** (K.6.1). Jadi mengganti card menjadi Review PDF **bukan**
    alasan untuk menghidupkan scope ini.
 4. **Kalau dibatalkan, dua kerumitan ikut hilang**: mengurus ekspor cadangan berkas terpisah, dan
-   menambah beban ke STEP 9 yang belum dikerjakan.
+   menambah beban ke STEP 9 yang belum dikerjakan. *(catatan sesi 2026-09-15 — **STEP 9 kini IN PROGRESS dan sebagian besar sudah beres**; lihat B.7)*
 
 **Dua hal yang harus pemilik sadari kalau dibatalkan** (bukan keberatan, hanya akibat):
 
@@ -4161,6 +4167,8 @@ Yang belum: **tanda PRO di tampilan akun**, dan **cara mencatat pembayaran**.
 
 **Kenapa gua TIDAK mengerjakan tampilannya sekarang** — ini penolakan yang disengaja, bukan
 kelalaian:
+
+> ⚠️ **KOREKSI 2026-09-21 — premis di blok bawah sudah gugur.** Kalimat *"sementara migrasinya belum jalan, maka SEMUA LOGIN AKAN GAGAL"* **tidak berlaku lagi**: migrasi `phase6-free-excel-quota.sql` **sudah dijalankan 2026-09-17** (keputusan 94/95, B.7 baris **1**), jadi kolom `subscription_plan`/`pro_until` **sudah ada** dan pembacaan login aman. Blok ini disimpan sebagai jejak pertimbangan urutan kerja 2026-09-12.
 
 ```text
 Untuk menampilkan tanda PRO, medan subscription_plan + pro_until harus dibaca saat login.
@@ -4588,7 +4596,7 @@ Karena itu yang cocok bukan platform yang dirancang untuk **menyalin instance ba
 - Lama respons untuk parse PDF dan ekspor penuh — **belum pernah kuukur**; ini yang menentukan apakah batas waktu permintaan layanan cukup.
 - Puncak pemakaian RAM sebenarnya (baru patokan dari batas unggah).
 - Lama cold start Node di platform mana pun.
-- Tarif VM mana pun — **belum kuverifikasi** di riset ini, jadi usulan VM di M.6.3 belum punya angka biaya.
+- Tarif VM mana pun — **belum kuverifikasi** di riset ini, jadi usulan VM di M.6.3 belum punya angka biaya. ⚠️ **KOREKSI 2026-09-21:** tarif VM **sudah terverifikasi** di bagian **R/S** (Biznet Gio, IDCloudhost, Linode, Hetzner, OVHcloud) dan penyedianya sudah dipilih — **keputusan 101: IDCloudhost**, berjalan di produksi sejak 2026-09-20; jadi kalimat ini sudah tidak berlaku.
 
 ## M.7 — KOREKSI 2026-09-16: **M.1 SALAH — aplikasi ini BUTUH diska permanen**
 
@@ -4668,6 +4676,8 @@ Dari laju dokumen `HITUNGAN-UKURAN-DATA-SUPABASE.md:78` (**0,4 MB/sekolah/semest
 ## N.4 — Yang sebenarnya menahan Free bukan ruang
 
 `HITUNGAN-UKURAN-DATA-SUPABASE.md:128` sudah menuliskannya: **yang membuat Free tidak dipakai bukan ruang, melainkan tidak adanya cadangan otomatis** (keputusan Bagian A nomor 41). Jadi pemicu naik Pro yang jujur adalah **cadangan**, bukan takaran MB. Ini justru mendukung strategi bertahap: **uji di 1–3 kecamatan bisa berjalan lama di Free**.
+
+> ⚠️ **KOREKSI 2026-09-21 — alasan ini sudah lemah.** *"Tidak adanya cadangan otomatis"* **sudah tidak berlaku**: cadangan otomatis **JALAN** (cron harian **01:30 WIB**, set `20260920183001` terbukti dibuat sendiri 2026-09-21; `verify` PASS; salinan kedua diunduh ke laptop; latihan pulih **12/12 tabel** 2026-09-17). Sementara **keputusan 48** justru menahan Pro. Karena itu penentuan paket kini bersandar pada **D-c / keputusan 49**, dan **tidak boleh** disimpulkan dari paragraf ini.
 
 ## N.5 — Soal bulan menganggur (pemilik menolak langganan bulanan)
 
@@ -4923,7 +4933,7 @@ Ini temuan, bukan pendapat — semuanya terbaca di kode hari ini:
 
 | Lokasi | Isinya sekarang |
 |---|---|
-| `server.js:1273-1278` | `adminExportModesForRole` → **ADMIN_KABUPATEN = `['KECAMATAN','KABUPATEN']`** — mode **1 kabupaten tersedia** |
+| `server.js:1273-1278` | `adminExportModesForRole` → **ADMIN_KABUPATEN = `['KECAMATAN','KABUPATEN']`** — mode **1 kabupaten tersedia** ⚠️ **KOREKSI 2026-09-21: ketersediaan mode itu SUDAH DIHAPUS oleh keputusan 79 (2026-09-17).** Pemeriksaan ulang kode: fungsi `adminExportModesForRole` kini di **`server.js:1278`**, dan komentar keputusan 79 ada di **`:1279`**; `ADMIN_KABUPATEN` dipetakan ke **`['KECAMATAN']`**. **Yang MASIH BENAR dan jangan dianggap mati:** cabang kode `mode === 'KABUPATEN'` **masih ada** di **`server.js:1401`** — jadi *"jalur agregat kabupaten masih hidup di kode"* (keputusan 76) **tetap berlaku**. (Nomor baris di kolom ini bergeser ±5 baris karena penyuntingan; substansinya tidak berubah) |
 | `server.js:1390-1395` | mode `KABUPATEN` mengambil `catalog.schools` = **seluruh sekolah kabupaten** |
 | `server.js:1152-1156` | `regionScopeFor(ADMIN_KABUPATEN)` = `{ kabupatenId }` → **tampilan tab akun kabupaten memuat seluruh kabupaten** |
 | `public/app.js:2993-2994` | pemilih **kecamatan dan kabupaten** dua-duanya sudah ada di modal unduhan |
@@ -5015,6 +5025,8 @@ Halaman harga Fly.io memuat **matriks per region**, dan region yang tampil sebag
 
 **Beda yang harus kau lihat sebelum memilih:** VPS itu **langganan bulanan tetap** — bulan menganggur **tetap dibayar penuh**. Fly.io hanya menagih **diskanya** saat mesin dimatikan.
 
+> ⚠️ **KOREKSI 2026-09-21:** kalimat *"bulan menganggur tetap dibayar penuh"* **tidak berlaku untuk penyedia yang akhirnya dipilih**. **IDCloudhost** (keputusan **101**, menggantikan Biznet Gio/keputusan 84) memakai model **stop VM = hanya bayar penyimpanan** — jadi pola *"2 bulan jalan + 10 bulan mati"* **bisa** dihitung di sana. Ini juga yang membuat keputusan 82 tetap relevan setelah pindah penyedia.
+
 ## R.4 — Yang **belum** bisa dipastikan (jangan dianggap selesai)
 
 1. **Kepastian "tepat satu instance" di Fly.io** — ini yang paling penting dari daftar ini.
@@ -5074,6 +5086,8 @@ Kau tanya: *"project ini harus langganan penyedia layanan apa saja? contoh: supa
 
 > ⚠️ **PENTING — hitungan di bawah ini memakai Fly.io, dan Fly.io BUKAN penyedia yang dipilih.** Pemilik memilih **Biznet Gio** (keputusan 84), dan Biznet Gio **sudah menjawab resmi bahwa tagihan mengikuti billing cycle** — jadi **angka "2 bulan jalan + 10 bulan mati" TIDAK berlaku di sana**; yang berlaku adalah **selalu hidup** (keputusan 88: Rp1.308.000/tahun bulanan, ± Rp1.177.200/tahun dengan diskon). Angka Fly.io di bawah **disimpan hanya sebagai jejak riset**.
 
+> ⚠️ **KOREKSI 2026-09-21 — pergantian penyedia membalik kesimpulan ini.** **Biznet Gio SUDAH BUKAN penyedia yang dipakai.** **Keputusan 101** memilih **IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB (Jakarta) Rp149.000/bln**, dan VPS-nya **sudah berjalan di produksi sejak 2026-09-20**. Karena IDCloudhost memakai model **stop VM = hanya bayar penyimpanan**, maka di penyedia yang **sekarang** dipakai, **pola "2 bulan jalan + 10 bulan mati" BISA dihitung** — berbeda dari kesimpulan Biznet Gio di atas. Rincian penagihan IDCloudhost dan biayanya ada di bagian **S.4b**, bukan di paragraf ini.
+
 | | Fly.io Singapura (angka terverifikasi Bagian R) |
 |---|---|
 | Saat jalan (2 bulan) | 2 × US$17,46 = **US$34,92** |
@@ -5085,9 +5099,13 @@ Bandingkan dengan **langganan bulanan tetap** (VPS): dihitung **12 bulan penuh w
 
 ## S.4 — Penyedia Indonesia: **risetnya BELUM selesai**
 
+> ⚠️ **KOREKSI 2026-09-21 — judul bagian ini SUDAH BASI.** Riset penyedia **sudah selesai** dan penyedianya **sudah dipilih dan sudah berjalan**: **IDCloudhost** (keputusan **101**, menggantikan keputusan 84/Biznet Gio) — **live di produksi sejak 2026-09-20** di `https://kertas-kerja.my.id`. Blok ✅ di bawah menyebut keputusan **84 (Biznet Gio)** yang kini **sudah digantikan**; bacalah ia sebagai **jejak keputusan**, bukan keadaan sekarang.
+
 > ✅ **SUDAH DIPUTUSKAN 2026-09-16 (keputusan 84):** pemilik memilih **Biznet Gio NEO Lite `SS 2.2`** — 2 core / 2 GB / 60 GB SSD, **Rp109.000/bulan** — daripada melanjutkan perbandingan. Riset penyedia lain **dihentikan**. ✅ **KEDUA PERTANYAAN ITU SUDAH DIJAWAB RESMI oleh Biznet Gio 2026-09-16** (keputusan **88**): *"untuk NEO Lite akan terdapat tagihan sesuai dengan billing cycle yang digunakan ya Pak, bulanan atau tahunan"* → **mematikan server tidak menghentikan tagihan**, dan **tidak ada skema per jam**. **Pola "10 bulan mati" resmi tidak berlaku** di penyedia ini. Perlu dicatat juga: **NEO Lite itu VPS sewa sendiri (pilihan A)**, sedangkan keputusan 42 memilih **B (platform terkelola)**.
 
 Riset khusus penyedia dalam negeri **kehabisan waktu sebelum rampung**, jadi **tidak akan gua sajikan setengah-setengah**. Status yang ada:
+
+> ⚠️ **KOREKSI 2026-09-21:** kalimat *"kehabisan waktu sebelum rampung"* **sudah tidak berlaku** — riset penyedia dalam negeri **selesai** dan hasilnya dipakai: **IDCloudhost** (keputusan **101**), **berjalan di produksi sejak 2026-09-20**. Rincian ada di bagian **S.4b**.
 
 | Penyedia | Spek | Harga | Status |
 |---|---|---|---|
@@ -5244,6 +5262,6 @@ Artinya: **dengan ~9 sekolah berlangganan tahunan, biaya server tertutup.** Belu
 ⚠️ **Koreksi gua sendiri:** di draf pertama gua menulis "cara bayarnya belum ditetapkan". **Salah** — sudah ditetapkan. Yang benar:
 
 1. **Cara bayarnya SUDAH ditetapkan: VA/QRIS lewat Midtrans**, dan untuk uji coba memakai **Simulator Midtrans** (keputusan **56**) — bukan transfer bank. Yang belum ada: **kodenya**. `package.json` **tidak memuat stripe/midtrans/xendit sama sekali** (`CHECKLIST-RILIS.md:142` menegaskan hal yang sama). Jadi kartunya bisa dibuat sekarang, **tetapi tombolnya belum bisa benar-benar menerima uang** sampai integrasi Midtrans dibuat.
-2. **Siapa yang menyalakan PRO-nya?** Fungsi `activate_pro` sudah ada di `supabase/phase6-free-excel-quota-pro.sql`, tapi **migrasi itu belum dijalankan di mana pun** (keputusan 50 & 41) — jadi **penandaan PRO belum bisa jalan** walau kartunya sudah tampil.
+2. **Siapa yang menyalakan PRO-nya?** Fungsi `activate_pro` sudah ada di `supabase/phase6-free-excel-quota-pro.sql`, tapi **migrasi itu belum dijalankan di mana pun** (keputusan 50 & 41) — jadi **penandaan PRO belum bisa jalan** walau kartunya sudah tampil. ⚠️ **KOREKSI 2026-09-21: bagian "migrasi belum dijalankan" SUDAH TIDAK BERLAKU** — migrasi `phase6-free-excel-quota.sql` **sudah dijalankan 2026-09-17** (keputusan 94/95, B.7 baris **1**), jadi **penandaan PRO sudah bisa jalan**. Yang **masih belum** dari kotak ini hanyalah **kode integrasi Midtrans** (`package.json` masih tidak memuat stripe/midtrans/xendit) — B.7 baris **20**.
 3. **Kartu FREE menampilkan batas 3× / 1× / 1×?** Gua sarankan **ya** — itu yang membedakan, dan jujur ke pengguna.
 4. Karena dua hal di atas belum ada, CTA kartu untuk sementara sebaiknya **jujur**: misalnya *"segera"* atau **menghubungi admin kecamatan** — bukan tombol yang berpura-pura bisa membayar.
