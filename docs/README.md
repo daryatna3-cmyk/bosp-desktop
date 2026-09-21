@@ -48,6 +48,7 @@ Dokumen teknis di root project: `../BOSP-PROJECT-CANONICAL-PLAN.md` (roadmap/sta
 | Dokumen | Isi |
 |---|---|
 | `CHECKLIST-RILIS.md` | Daftar periksa kesiapan rilis — seluruhnya bagian STEP 9 |
+| `PANDUAN-SEKOLAH.md` | **Panduan satu halaman untuk sekolah** — alur harian (masuk → unggah PDF → Review PDF → Sinkron → unduh Excel), batas 30 MB, dan apa yang harus disiapkan saat menghubungi admin. Dibuat 2026-09-21 |
 | `PEMASANGAN-VPS-IDCLOUDHOST.md` | **Runbook VPS IDCloudhost** — 12 langkah dari pesan VPS sampai **uji terima 13 butir**, jebakan, dan prosedur hemat biaya (Langkah 12, **diparkir**). Dipakai untuk **apa pun yang menyangkut server**. |
 | `HITUNGAN-UKURAN-DATA-SUPABASE.md` | Hitungan ukuran data + batas Free |
 | `SUPABASE-FREE-DAN-KEEPALIVE.md` | Soal kuota Free dan penjaga agar project tidak dijedah |

@@ -222,12 +222,14 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 # BAGIAN 7 — KESIAPAN MENGOPERASIKAN
 
-- [ ] Daftar sekolah yang ikut rilis beserta akunnya *(rencana lu: 56 sekolah)*
-- [ ] Tentukan siapa yang memasukkan data awal tiap sekolah
-- [ ] Siapa yang mengurus **pembaruan template setiap periode** baru
-- [ ] Jalur bantuan: sekolah menghubungi siapa, lewat apa
-- [ ] Tulis satu halaman panduan singkat untuk sekolah (unggah PDF → Sinkron)
-- [ ] **Rilis bertahap:** beberapa sekolah dulu, bukan 56 sekaligus
+> ⚠️ **DISINKRONKAN 2026-09-21 — empat dari enam butir di bawah SUDAH DIJAWAB, bukan menunggu.** Pemilik menegur karena butir-butir ini muncul lagi padahal sudah dijelaskan di dokumen: *"asli gua ga paham padahal sudah jelas dari dokumen semuanya sudah dijelaskan ko sekarang muncul lagi pada saat mau rillis heran gua."* **Teguran itu benar.** Semuanya dijawab **keputusan 47** (2026-09-15): *"memasukkan data awal tiap sekolah, memperbarui template setiap periode, dan jalur bantuan sekolah — semuanya dijalankan admin; sekolah tidak menghubungi pusat."*
+
+- [x] **Daftar sekolah yang ikut rilis beserta akunnya — TIDAK ADA yang perlu dibuat lagi.** Akun sekolah **sudah ada** dan tersimpan **di `template/`**, bukan di tabel `users` (**keputusan 96b**); untuk Purwadadi sudah **35 akun sekolah**, ditambah **32 akun admin** (**keputusan 96a**). Cakupan rilis juga sudah ditetapkan: **1 kecamatan** — kecamatan lain masuk lewat **sesi verifikasi** (**keputusan 52**, diperjelas **keputusan 75**). ⚠️ **KOREKSI atas tulisan saya sendiri:** butir ini dulu berbunyi *"rencana lu: 56 sekolah"* — **angka 56 itu BUKAN rencana rilis.** Angka itu berasal dari **jalur data ARKAS** (*"ditunda sampai pengujian memuat data ARKAS 56 sekolah"*, **keputusan 14** & **34**). Saya memindahkannya ke konteks yang salah — itu keliru
+- [x] **Siapa yang memasukkan data awal tiap sekolah — SUDAH DIJAWAB: admin (keputusan 47).** ⚠️ **Pemilik juga benar bahwa butirnya sendiri keliru:** *"data sekolah kan sudah ada ko dimasukan lagi sih bro"* — data sekolah **memang sudah ada** di `template/current.xlsx` lembar `DAFTAR SEKOLAH` (35 baris Purwadadi). Jadi tidak ada "pemasukan data awal" yang tertunda
+- [x] **Siapa yang mengurus pembaruan template setiap periode — SUDAH DIJAWAB: admin (keputusan 47).** Bukan antrean baru
+- [x] **Jalur bantuan: sekolah menghubungi siapa — SUDAH DIJAWAB: admin masing-masing.** Kata pemilik: *"pihak sekolah kalau ada kendala pasti menghubungi adminnya masing masing."* Sejalan dengan **keputusan 47** (sekolah **tidak** menghubungi pusat)
+- [x] **Panduan satu halaman untuk sekolah — SUDAH DIBUAT 2026-09-21** → **[`PANDUAN-SEKOLAH.md`](PANDUAN-SEKOLAH.md)** (alur harian: masuk → unggah PDF → Review PDF → Sinkron → unduh Excel → kendala hubungi admin)
+- [ ] **Rilis bertahap: beberapa sekolah dulu, bukan semuanya** — ini **satu-satunya butir yang benar-benar tinggal**, dan sifatnya **kebiasaan kerja**, bukan pekerjaan teknis: mulai dari sebagian sekolah, lalu pantau harian pada minggu pertama (Bagian 8) dan catat keluhan
 
 ---
 
