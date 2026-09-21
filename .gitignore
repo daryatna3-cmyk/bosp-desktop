@@ -9,6 +9,8 @@ node_modules/
 
 # Local runtime data and backups
 .env.local
+# Data runtime aplikasi (mis. sesi login yang disimpan antar-restart): JANGAN ke repo.
+/data/
 /template/current.xlsx
 /template/backups/
 # Template hasil unggahan admin: data runtime, bukan aset repo.

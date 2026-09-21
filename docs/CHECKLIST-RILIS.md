@@ -199,12 +199,10 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 # BAGIAN 5 — BAHAYA YANG HARUS DIBERESKAN SEBELUM RILIS
 
-- [ ] **`.env` ada di akar repo** — pastikan tidak pernah ikut terkirim/terbagi/ter-commit
-- [ ] **`template/backups/` berisi sandi sekolah dalam TEKS BIASA** (cadangan pra-migrasi) —
-      kalau migrasi sandi sudah dianggap beres, **hapus**
-- [ ] Berkas kredensial sementara yang memuat sandi — hapus
-- [ ] Pahami konsekuensi sesi di memori: **setiap kali aplikasi dijalankan ulang, semua pengguna
-      harus login ulang**, dan pernah membuat satu akun terkunci sampai server dijalankan ulang
+- [x] **`.env` ada di akar repo** — pastikan tidak pernah ikut terkirim/terbagi/ter-commit — **terbukti aman**: `git log -- .env` kosong (B.7 baris 11) dan `.gitignore` memuatnya
+- [x] **`template/backups/` berisi sandi sekolah dalam TEKS BIASA** (cadangan pra-migrasi) — **dipindahkan ke Recycle Bin 2026-09-21**. Bahayanya dibuktikan sendiri, bukan dari catatan: penanda `scrypt` di berkas itu = **0** (tanpa hash), sedangkan `template/current.xlsx` = **36**. **Sumber pembuatnya sudah ditutup** (`scripts/migrate-passwords.js` kini menghapus salinannya setelah migrasi berhasil). B.7 baris **12**
+- [x] Berkas kredensial sementara yang memuat sandi — **dipindahkan ke Recycle Bin 2026-09-21**: `_private/admin-temporary-credentials.txt` dan `_private/audit-login.txt`. B.7 baris **13**
+- [x] Pahami konsekuensi sesi di memori: **setiap kali aplikasi dijalankan ulang, semua pengguna harus login ulang** — ⚠️ **SUDAH DIPERBAIKI 2026-09-21:** sesi kini **bertahan lintas restart** (`lib/session-store.js` → `data/sessions.json`, izin 0600). ⚠️ **Belum dipasang ke VPS.** Untuk **memaksa semua pemakai login ulang** (mis. setelah insiden): hapus `data/sessions.json` lalu jalankan ulang layanan. B.7 baris **15**
 - [x] Pastikan `/healthz` tidak membocorkan keterangan sensitif — **diverifikasi 2026-09-21**: responsnya hanya `{"ok":true,"service":"bosp-pdf-mapper","dbConfigured":true,"uptime_s":…}` — tanpa kredensial dan tanpa data sekolah
 
 ---

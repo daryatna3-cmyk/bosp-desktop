@@ -77,6 +77,7 @@ const {
   consumeLifetimeQuota
 } = require('./lib/supabase');
 const lifetimeQuota = require('./lib/lifetime-quota-contract');
+const sessionStore = require('./lib/session-store');
 const regionalUpload = require('./lib/regional-upload-contract');
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
@@ -92,6 +93,13 @@ const REGIONAL_RECAP_SHEETS = new Set(['REKAP_SEMESTER I', 'REKAP BELANJA']);
 const EMPTY_DEPENDENT_SHEETS = new Set(['RO', 'PAJAK', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
 const sessions = new Map();
 const activeSessions = new Map(); // account key → current session token
+// Muat sesi dari diska supaya pemakai TIDAK terlempar keluar saat server dijalankan ulang.
+for (const stored of sessionStore.load()) {
+  sessions.set(stored.token, stored.session);
+  const key = stored.session && stored.session.accountKey;
+  const held = key ? sessions.get(activeSessions.get(key)) : null;
+  if (key && (!held || (held.expiresAt || 0) <= stored.session.expiresAt)) activeSessions.set(key, stored.token);
+}
 const pendingGoogleSession = new Map();
 const rateBuckets = new Map();
 const SESSION_COOKIE = 'bosp_session';
@@ -567,6 +575,7 @@ function getSession(req) {
     return null;
   }
   session.expiresAt = Date.now() + SESSION_TTL_MS;
+  sessionStore.save(sessions);
   return session;
 }
 function activeSessionConflict(user, req) {
@@ -592,6 +601,7 @@ function setSession(res, user) {
     activeSessions.set(accountKey, token);
   }
   sessions.set(token, { user, accountKey, expiresAt: Date.now() + SESSION_TTL_MS });
+  sessionStore.persistNow(sessions);
   appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function clearSession(req, res) {
@@ -599,6 +609,7 @@ function clearSession(req, res) {
   const session = token ? sessions.get(token) : null;
   if (token) sessions.delete(token);
   if (session && session.accountKey && activeSessions.get(session.accountKey) === token) activeSessions.delete(session.accountKey);
+  sessionStore.persistNow(sessions);
   res.setHeader('Set-Cookie', `${SESSION_COOKIE}=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function createPendingGoogleSession(user) {

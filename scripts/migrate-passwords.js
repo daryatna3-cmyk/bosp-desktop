@@ -43,8 +43,17 @@ async function main() {
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
   const backup = path.join(BACKUP_DIR, `current-before-password-migration-${Date.now()}.xlsx`);
   fs.copyFileSync(CURRENT_XLSX, backup);
-  await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
-  console.log(`Migrasi selesai. Backup: ${backup}`);
+  try {
+    await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
+  } catch (error) {
+    console.error(`[migrate-passwords] Migrasi GAGAL. Salinan pra-migrasi berisi sandi TEKS BIASA disimpan di: ${backup}`);
+    throw error;
+  }
+  // Migrasi BERHASIL: salinan itu memuat sandi TEKS BIASA, jadi tidak boleh ditinggalkan di diska.
+  // Kalau migrasi gagal, salinan di atas sengaja DIPERTAHANKAN sebagai jalan pulang.
+  fs.rmSync(backup, { force: true });
+  try { fs.rmdirSync(BACKUP_DIR); } catch { /* biarkan bila masih ada berkas lain di sana */ }
+  console.log('Migrasi selesai. Salinan pra-migrasi (sandi teks biasa) sudah dihapus dari diska.');
 }
 
 main().catch(error => {
