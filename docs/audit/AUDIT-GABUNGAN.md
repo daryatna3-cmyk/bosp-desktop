@@ -1116,7 +1116,7 @@ Kronologi teknis yang tertangkap:
 | K4 | Perubahan terakhir belum di-commit. | Jika sesi terputus atau workspace di-reset, cascade final dapat hilang. |
 | K5 | Verifikasi visual browser belum dilakukan. | Belum terbukti bahwa dark theme tampil benar pada semua tab, role, viewport, hover/focus/active, dan mode light/system. |
 | K6 | Ada artefak sementara/untracked dan snapshot test historis yang berisi beberapa `FAIL`. | Workspace sulit dibaca; status test lama tidak boleh dianggap sebagai hasil verifikasi terakhir. |
-| K7 | `_private/admin-temporary-credentials.txt` ada di disk. | Risiko keamanan operasional; jangan dibagikan atau di-commit, dan kredensial sementara perlu diganti/dicabut sesuai prosedur. |
+| K7 | `_private/admin-temporary-credentials.txt` ada di disk. | Risiko keamanan operasional; jangan dibagikan atau di-commit, dan kredensial sementara perlu diganti/dicabut sesuai prosedur. ✅ **SUDAH DITUTUP 2026-09-21:** berkas itu **dipindahkan ke Recycle Bin** bersama `_private/audit-login.txt`, dan `template/backups/current-before-password-migration-*.xlsx` (berisi sandi sekolah teks biasa) juga dipindahkan — lihat `../DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7 baris **12** & **13** |
 
 ### 4. Hal yang tampak bersih
 
