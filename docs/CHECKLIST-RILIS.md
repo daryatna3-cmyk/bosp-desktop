@@ -229,13 +229,17 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 - [x] **Siapa yang mengurus pembaruan template setiap periode — SUDAH DIJAWAB: admin (keputusan 47).** Bukan antrean baru
 - [x] **Jalur bantuan: sekolah menghubungi siapa — SUDAH DIJAWAB: admin masing-masing.** Kata pemilik: *"pihak sekolah kalau ada kendala pasti menghubungi adminnya masing masing."* Sejalan dengan **keputusan 47** (sekolah **tidak** menghubungi pusat)
 - [x] **Panduan satu halaman untuk sekolah — SUDAH DIBUAT 2026-09-21** → **[`PANDUAN-SEKOLAH.md`](PANDUAN-SEKOLAH.md)** (alur harian: masuk → unggah PDF → Review PDF → Sinkron → unduh Excel → kendala hubungi admin)
-- [ ] **Rilis bertahap: beberapa sekolah dulu, bukan semuanya** — ini **satu-satunya butir yang benar-benar tinggal**, dan sifatnya **kebiasaan kerja**, bukan pekerjaan teknis: mulai dari sebagian sekolah, lalu pantau harian pada minggu pertama (Bagian 8) dan catat keluhan
+- [x] **Rilis bertahap — DINILAI TIDAK PERLU oleh pemilik 2026-09-21.** Kata pemilik: *"dah gua tes bro dan selama ini tidak ada kendala."* Sekolah boleh dimasukkan sekaligus. **Dengan ini Bagian 7 TUNTAS seluruhnya** — tidak ada lagi butir yang menunggu pemilik
 
 ---
 
 # BAGIAN 8 — SETELAH RILIS
 
-> **Rencana rilis bertahap — usulan agen, 2026-09-21** (diminta pemilik: *"rilis bertahap (Bagian 8) gua minta saran dari lu"*). Angka di bawah **usulan**, bukan keputusan — sesuaikan dengan kesiapan admin kecamatan.
+> ⛔ **DITOLAK PEMILIK 2026-09-21 — JANGAN DIUSULKAN LAGI.** Kata pemilik: *"rilis bertahap (Bagian 8) ternyata tentang uji coba. dah gua tes bro dan selama ini tidak ada kendala. dan jikalau ada kendala pun nanti gua minta sama lu/asist AI yang memperbaikinya."*
+>
+> Jadi **sekolah boleh dimasukkan sekaligus**; kendala ditangani sambil jalan. **Rencana di 8.1 disimpan hanya sebagai jejak usulan** — **bukan** antrean, **bukan** syarat, dan **jangan diangkat lagi**. **Yang tetap berguna dan tidak memberatkan:** 8.2 (pemeriksaan harian ±10 menit) dan 8.3 (jangan mengubah kode/template di tengah penambahan) — pakai atau tidak, terserah pemilik.
+>
+> *(Asalnya: usulan agen 2026-09-21 atas permintaan pemilik "gua minta saran dari lu". Angka di bawah adalah usulan, bukan keputusan.)*
 
 ## 8.1 Gelombang rilis — mulai kecil, tambah pelan
 
@@ -260,8 +264,9 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 ## 8.3 Yang DILARANG selama masa rilis
 
 - **Mengubah kode aplikasi** — bekukan dulu; kecuali ada kerusakan yang menghalangi
-- **Mengganti template** di tengah gelombang
-- **Menambah semua sekolah sekaligus** walaupun terlihat lancar
+- **Mengganti template** di tengah masa penambahan sekolah
+
+*(Butir lama "jangan menambah semua sekolah sekaligus" **dicabut** 2026-09-21 sesuai keputusan pemilik di atas.)*
 
 ## 8.4 Butir lama
 
