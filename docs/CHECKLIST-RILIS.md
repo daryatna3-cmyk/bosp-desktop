@@ -235,6 +235,36 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 # BAGIAN 8 — SETELAH RILIS
 
+> **Rencana rilis bertahap — usulan agen, 2026-09-21** (diminta pemilik: *"rilis bertahap (Bagian 8) gua minta saran dari lu"*). Angka di bawah **usulan**, bukan keputusan — sesuaikan dengan kesiapan admin kecamatan.
+
+## 8.1 Gelombang rilis — mulai kecil, tambah pelan
+
+| Gelombang | Sekolah | Kapan | Syarat naik ke gelombang berikut |
+|---|---|---|---|
+| **0 · Uji coba** | **1 sekolah** | Hari 1 | satu siklus penuh selesai **tanpa keluhan**: masuk → unggah PDF → Review PDF → Sinkron → unduh Excel |
+| **1 · Awal** | **3 sekolah** | Hari 2–4 | dua hari berturut-turut tanpa masalah |
+| **2 · Meluas** | **8 sekolah** | Minggu 2 | tidak ada angka salah baca yang lolos ke server |
+| **3 · Sisa kecamatan** | sisanya (~35) | Minggu 3–4 | seluruh kecamatan lewat satu siklus penuh |
+| **4 · Kecamatan berikutnya** | — | setelah gelombang 3 **stabil satu siklus penuh** | — |
+
+**Syarat BERHENTI sementara (jangan naik gelombang):** ada sekolah melaporkan **angka salah** · ada unggahan gagal berulang · ada keluhan **"data sekolah lain terlihat"**.
+
+## 8.2 Rutin harian minggu pertama (±10 menit)
+
+- [ ] Buka `https://kertas-kerja.my.id/healthz` — harus `{"ok":true,...}`
+- [ ] Periksa email dari **cron-job.org** — notifikasi merah = VM/aplikasi bermasalah
+- [ ] Tanya tiap sekolah gelombang aktif: **sudah Sinkron hari ini?**
+- [ ] Catat di satu tempat: **tanggal · sekolah · masalah · tindakan** — ini bahan perbaikan
+- [ ] Ada laporan angka salah? Minta **tangkapan layarnya**; jangan menyimpulkan sendiri
+
+## 8.3 Yang DILARANG selama masa rilis
+
+- **Mengubah kode aplikasi** — bekukan dulu; kecuali ada kerusakan yang menghalangi
+- **Mengganti template** di tengah gelombang
+- **Menambah semua sekolah sekaligus** walaupun terlihat lancar
+
+## 8.4 Butir lama
+
 - [ ] Pantau setiap hari pada minggu pertama
 - [ ] Catat setiap masalah yang dilaporkan sekolah
 - [x] Periksa cadangan benar-benar terbentuk — **2026-09-21**: cron membuat set `20260920183001` **sendiri** (bukan dijalankan manual) dan `cron.log` menulis *"Backup selesai"*
