@@ -36,9 +36,20 @@ isinya ke sini.
 
 Halaman itu bergaya **3D dengan aset aplikasi sendiri** — *tidak* membuat ikon baru. Gambarnya
 diambil dari pustaka yang sudah dipakai aplikasi (`/ref-assets/…`, disajikan dari `sample/ref`):
-logo, ikon 3D per langkah, ikon peringatan, dan **ilustrasi sekolah sebagai banner lebar** di bawah
-judul. Sudah diuji tampilannya pada lebar **1440 px** dan **390 px**: 24 gambar, **0 gagal**,
-tanpa guliran mendatar, tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**).
+ikon 3D per langkah dan ikon peringatan.
+
+**Logonya memakai `/icons/logo.png`** — berkas yang **sama persis** dengan yang dipakai halaman
+login dan aplikasi (terbukti identik dengan `sample/ref/logo Asli.png`, hash `6efc7d4c…`).
+⚠️ **Jangan** memakai `/ref-assets/logo Asli.png`: berkas itu **tidak ada di server**, jadi akan 404.
+
+**Dua gambar contoh** disisipkan supaya sekolah tidak menebak-nebak:
+`/panduan/contoh-halaman-masuk.webp` (bagian 1) dan `/panduan/contoh-verifikasi-sekolah.webp`
+(bagian 2). Keduanya **WebP** — kalau diganti, pastikan berkasnya benar-benar WebP dan
+berekstensi `.webp`, karena `.jpg` akan dikirim sebagai `image/jpeg` dan bisa gagal tampil.
+
+Banner ilustrasi gedung **sudah dihapus** 2026-09-22 atas permintaan pemilik.
+Sudah diuji pada lebar **1440 px** dan **390 px**: 25 gambar, **0 gagal**, tanpa guliran mendatar,
+tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**).
 
 **Label tombol di halaman itu diambil dari `public/index.html`** — bukan dikira-kira: *Masuk* ·
 *Login dengan Google* · *Cek Data* · *Simpan* · ikon *Sinkron* (`#btn-sync`) · *Review PDF* ·
