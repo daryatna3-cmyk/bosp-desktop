@@ -1,6 +1,8 @@
 # Dokumentasi Project BOSP
 
 > **Dirapikan 2026-09-16.** Halaman depan `docs/` sekarang **6 berkas** (sebelumnya 23). Semua dokumen historis **dipindahkan** ke `arsip/` — tidak ada yang dihapus, jadi jejak buktinya masih utuh.
+>
+> **Diperbarui 2026-09-21.** §3 ditambah runbook **`PEMASANGAN-VPS-IDCLOUDHOST.md`** (sebelumnya terlewat); §4 dibetulkan — penyedia terpilih **IDCloudhost**, bukan Biznet Gio (keputusan **101**, karena `README` ini terakhir dirapikan 2026-09-16 sedangkan pergantian penyedia terjadi 2026-09-19); dan **§6 diperluas menjadi "Aturan kerja"** — seluruh aturan yang tadinya terpecah antara blueprint §9 dan dokumen keputusan kini **terkumpul di halaman ini**, sehingga tidak perlu membuka dokumen lain untuk tahu aturannya.
 
 ---
 
@@ -11,6 +13,21 @@
 Strukturnya A–H: **A** keputusan yang masih berlaku · **B** yang masih hidup (siap dikerjakan / izin menyusul saat dikerjakan / butuh akun / arsip) · **C** kontradiksi antar-dokumen · **D** butir yang menunggu keputusan pemilik — **✅ kini nol baris (2026-09-18)** · **E** urutan kerja · **F** dokumen yang aman diabaikan · **G–H** lampiran.
 
 **Tidak ada satu kalimat pun di dokumen itu yang menyuruhmu membuka berkas lain untuk memutuskan.** Kalau kamu merasa harus mencari ke tempat lain, itu cacat dokumen — laporkan, jangan ikuti.
+
+### Kalimat pembuka untuk chat/akun baru — salin apa adanya
+
+```text
+Baca dulu docs/README.md (termasuk §6 Aturan kerja), lalu
+docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md Bagian B (B.1 s/d B.7) dan Bagian E,
+plus BOSP-PROJECT-CANONICAL-PLAN.md blok NEXT ACTION.
+Jangan baca docs/arsip/.
+
+Lanjutkan sisa scope. Kerjakan bertahap, satu langkah satu commit.
+Sebelum menyentuh server.js atau public/app.js, jalankan
+node docs/tests/tools/frozen-zone.js --check.
+```
+
+> Dua paragraf di bawah ini menjelaskan **kanal resmi** (§2) dan **aturan kerja** (§6) — cukup itu, tidak perlu berkas lain.
 
 ---
 
@@ -31,6 +48,7 @@ Dokumen teknis di root project: `../BOSP-PROJECT-CANONICAL-PLAN.md` (roadmap/sta
 | Dokumen | Isi |
 |---|---|
 | `CHECKLIST-RILIS.md` | Daftar periksa kesiapan rilis — seluruhnya bagian STEP 9 |
+| `PEMASANGAN-VPS-IDCLOUDHOST.md` | **Runbook VPS IDCloudhost** — 12 langkah dari pesan VPS sampai **uji terima 13 butir**, jebakan, dan prosedur hemat biaya (Langkah 12, **diparkir**). Dipakai untuk **apa pun yang menyangkut server**. |
 | `HITUNGAN-UKURAN-DATA-SUPABASE.md` | Hitungan ukuran data + batas Free |
 | `SUPABASE-FREE-DAN-KEEPALIVE.md` | Soal kuota Free dan penjaga agar project tidak dijedah |
 | `analysis/DEPLOYMENT-CHECKLIST.md` | Gate staging & production + prosedur rollback (bagian STEP 9) |
@@ -68,7 +86,8 @@ Semuanya sudah tidak berlaku. Isinya disimpan supaya jejak bukti tidak hilang �
 
 - `HARGA-HOSTING-RISET-2026-09-16.md` — 6 penyedia terkelola (Fly.io, Northflank, Railway, Render, Zeabur, Koyeb)
 - `HARGA-PENYEDIA-INDONESIA-2026-09-16.md` — penyedia Indonesia (Biznet Gio, IDCloudHost, DewaVPS, Qwords, Rumahweb, CloudKilat, Nevacloud)
-- ⚠️ Penyedia yang **sudah dipilih**: **Biznet Gio NEO Lite `SS 2.2`** — ringkasannya di `SCOPE-GABUNGAN-BOSP.md` Bagian **S.4b** dan **S.4c**. Angka di berkas arsip ini masih ada yang memakai asumsi lama (*"5 bulan menganggur"*) — **jangan dikutip**; yang berlaku **selalu hidup**.
+- ⚠️ Penyedia yang **sudah dipilih**: **IDCloudhost Cloud VPS eXtreme 2 Core / 2 GB / 20 GB (Jakarta) + Ubuntu 24.04 LTS** — **keputusan 101 (2026-09-19)**, menggantikan Biznet Gio (keputusan 84). Alasannya: **VM di-Stop = tagihan hanya penyimpanan**, sehingga pola 2 bulan jalan + 10 bulan menganggur turun dari Rp1.308.000/tahun menjadi ≈ Rp299.000/tahun. Runbook-nya `PEMASANGAN-VPS-IDCLOUDHOST.md`; ringkasan perbandingannya di `SCOPE-GABUNGAN-BOSP.md` Bagian **S.4b** dan **S.4c**. Angka di berkas arsip ini masih ada yang memakai asumsi lama (*"5 bulan menganggur"*) — **jangan dikutip**.
+  **Catatan 2026-09-20:** prosedur hemat biaya (Langkah 12) **DIPARKIR** — VM dibiarkan **jalan terus**, jadi soal tagihan saat VM di-Stop tidak lagi memblokir apa pun. Yang tetap berlaku: disiplin **Stop dari panel, jangan Delete**, dan **risiko saldo** (saldo habis → VM terminated).
 
 > Tautan antar-berkas di dalam `arsip/` **masih berfungsi** karena semuanya dipindahkan bersama. Tautan dari luar `arsip/` yang menunjuk berkas lama perlu awalan `arsip/` — sudah diperbaiki 2026-09-16.
 
@@ -91,7 +110,52 @@ Semuanya sudah tidak berlaku. Isinya disimpan supaya jejak bukti tidak hilang �
 
 ---
 
-## 6. Aturan penyimpanan
+## 6. Aturan kerja — WAJIB (cukup di halaman ini)
+
+> **Semua aturan yang mengikat pekerjaan di project ini dikumpulkan di sini.** Sumber panjangnya hanya dua — `../BOSP-PROJECT-CANONICAL-PLAN.md` **§9** (alur kerja + aturan dokumentasi 1–15) dan `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian A** (keputusan 18, 38–40) — tetapi kamu **tidak perlu** membukanya untuk tahu aturannya.
+
+### 6.1 Alur kerja wajib — satu arah, tidak boleh dilompati
+
+```text
+Blueprint
+  → Current Phase / Current Sprint
+  → Task + acceptance criteria
+  → Source change
+  → Syntax check
+  → Contract / regression test
+  → Browser / E2E verification bila diperlukan
+  → Update blueprint pada perubahan yang sama
+  → Commit
+  → Next phase
+```
+
+### 6.2 Sepuluh aturan yang paling sering dipakai
+
+| # | Aturan | Sumber | Akibat kalau dilanggar |
+|---|---|---|---|
+| 1 | **Satu langkah = satu commit.** Kerjakan **bertahap**; jangan menggabung beberapa scope dalam satu giliran. | pemilik, 2026-09-20 | koneksi putus → pekerjaan terulang dari awal |
+| 2 | **Blueprint diperbarui pada commit yang sama** (`../BOSP-PROJECT-CANONICAL-PLAN.md`): **+1 baris Changelog (§10)**, perbarui status §3/§4/§7, dan segarkan blok `NEXT ACTION` bila berubah. | §9 aturan 11 | langkah dianggap **belum selesai** |
+| 3 | **Sebelum menyentuh `server.js` / `public/app.js` — wajib:** `node docs/tests/tools/frozen-zone.js --check` → harus **ZONA BEKU UTUH**; `--role-audit` → harus **AUDIT ROLE LULUS** (0 hunk UI/filter tanpa gate admin). | §9 aturan 14 | kode terkunci bisa rusak tanpa terdeteksi |
+| 4 | **Zona beku hanya dibuka kalau pemilik memintanya sendiri.** Menemukan cacat **bukan** izin memperbaikinya. | keputusan 18 | pelanggaran batas izin |
+| 5 | **Jalur unduhan tidak boleh disentuh tanpa izin** (keputusan 70). Batas role: perubahan **performa** berlaku semua role; perubahan **UI/filter** hanya role admin. | §9 aturan 14 + keputusan 70 | unduhan sekolah rusak (pernah terjadi) |
+| 6 | **Status wajib eksplisit** — hanya nilai resmi: `LOCKED`, `DONE 100%`, `IN PROGRESS`, `PENDING VERIFICATION`, `NOT STARTED`, `BLOCKED`. Dilarang "hampir selesai" / "sudah diperbaiki". **Test gagal ⇒ tidak boleh DONE.** | §9 aturan 9 & 12 | status palsu → pekerjaan ditagih ulang |
+| 7 | **Setiap perubahan wajib ada buktinya** — commit, test, browser, atau verifikasi pemilik. | §9 aturan 2 | klaim tanpa bukti |
+| 8 | **Setiap balasan sesudah mengerjakan sesuatu wajib memuat 3 hal:** (a) scope tahap selanjutnya, (b) keputusan yang belum diputuskan pemilik, (c) dokumen pegangan yang diperbarui. Tidak lengkap ⇒ balasan **dianggap belum selesai**. | §9 aturan 15 (= keputusan 39) | pemilik kehilangan jejak langkah berikutnya |
+| 9 | **Jangan membuat dokumen status / audit / scope baru** — status → `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`; audit → `audit/AUDIT-GABUNGAN.md`; scope → `SCOPE-GABUNGAN-BOSP.md`. | §9 aturan 13 + §6.4 di bawah | dokumen saling bertabrakan |
+| 10 | **Jangan menghapus bukti** (audit, workbook, screenshot, pasangan `*-down`/`*-up` yang identik). Artefak sementara → **Recycle Bin**, bukan hapus permanen. | §9 aturan 3 + §6.4 di bawah | jejak bukti hilang permanen |
+
+### 6.3 Enam pelajaran tetap dari kasus nyata — jangan diulang
+
+1. **Hipotesis bukan penyebab.** Jangan menyampaikan dugaan sebagai sebab; tunjukkan dulu kutipan galat / kode / bukti.
+2. **"SELESAI" bukan "BERHASIL".** Skrip yang mencetak `SELESAI` padahal gagal itu **cacat desain** — setiap langkah wajib punya **gerbang yang memeriksa hasil nyata**.
+3. **`--check` tidak mendeteksi pergeseran rentang** — `OK ≠ rentang benar`. Rentang basi hanya ketahuan saat `--init` menolak.
+4. **Jangan mewariskan bendera gerbang tanpa mengujinya ulang** (bendera `--role-audit` EPERM sempat diwariskan berhari-hari padahal sudah tidak berlaku).
+5. **Sebut isi tangkapan layar, bukan "gambar itu".** Rujukan yang kabur memaksa pemilik bertanya berulang.
+6. **Perubahan di repo lokal ≠ terpasang di server.** Wajib unggah, buktikan hash cocok, lalu ukur ulang dari luar.
+
+> Sumber keenamnya: Changelog `../BOSP-PROJECT-CANONICAL-PLAN.md` tanggal **2026-09-20**.
+
+### 6.4 Aturan penyimpanan (11 butir)
 
 1. **Jangan membuat dokumen status baru.** Status hidup di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
 2. **Audit baru → `audit/AUDIT-GABUNGAN.md`.** Bukan berkas baru.
