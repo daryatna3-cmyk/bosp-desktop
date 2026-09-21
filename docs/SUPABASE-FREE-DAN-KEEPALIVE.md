@@ -172,6 +172,8 @@ Angka pembanding berguna: **Free cukup sampai sekitar 15 kecamatan untuk satu ta
 
 ### 5.1 Data 34 sekolah sekarang TIDAK punya cadangan sama sekali
 
+> ⚠️ **JUDUL DAN ISI BAGIAN INI SUDAH TIDAK BERLAKU — diperbarui 2026-09-21.** Keadaan sekarang: **cadangan SUDAH ADA dan berjalan**, **bukan** "tidak punya cadangan sama sekali". Bukti: cron server `30 1 * * *` membuat set `20260920183001` **sendiri** pada 2026-09-21 01:30 (`cron.log`: *"Backup selesai"*), `verify` PASS, dan salinan kedua **sudah diunduh ke laptop** (`D:\BOSP-CADANGAN\`). **Yang belum** hanya **batas umur simpan (retensi)** dan **verifikasi otomatis** harian. Status resmi ada di `DAFTAR-BUTUH-KEPUTUSAN` **B.7 baris 5, 6, 7** dan **Bagian D-c**. Teks di bawah dipertahankan sebagai **jejak keadaan 2026-09-15**.
+
 Ini konsekuensi langsung dari paket Free, dan ia **tetap berlaku meski kebijakan cadangan ditunda**. Kalau proses sinkron salah, atau ada yang memulihkan data keliru, **tidak ada tempat untuk kembali**.
 
 Dan risikonya kini **naik**, karena keputusan nomor 4 membuka pemulihan bagi akun sekolah. Satu pemulihan yang salah = data hilang permanen.
@@ -181,6 +183,8 @@ Dan risikonya kini **naik**, karena keputusan nomor 4 membuka pemulihan bagi aku
 Aplikasi **sudah punya skrip cadangan**: `scripts/backup-restore.js` (memakai `pg_dump`/`psql`, ada checksum, wajib `--confirm`). Ini bukan kebijakan cadangan — ini cuma jaring pengaman manual.
 
 **Tapi skrip itu belum bisa jalan — dan ada DUA penghalang, bukan satu.**
+
+> ⚠️ **KEDUA PENGHALANG INI SUDAH HILANG — diperbarui 2026-09-21.** (1) `DATABASE_URL` **sudah ada** di `.env` server (B.7 baris **8** selesai — `Deployment env check PASS (production)`). (2) `pg_dump` **tidak lagi diperlukan di laptop**, karena jalur yang dipakai sekarang **bukan** menjalankan dump baru di laptop, melainkan **mengunduh berkas set cadangan hasil server** dari `/srv/bosp-backup/` — dan folder itu ber-izin `drwxr-xr-x` sehingga bisa dibaca langsung tanpa `sudo`. Skripnya **sudah terbukti jalan** (set `20260920183001` tersimpan di laptop 2026-09-21). Teks di bawah dipertahankan sebagai jejak keadaan 2026-09-15.
 
 1. `DATABASE_URL` **tidak ada** di `.env` — isinya hanya 6 kunci: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 2. **`pg_dump` dan `psql` TIDAK terpasang di laptop ini.** Diperiksa 2026-09-15: keduanya menjawab `CommandNotFoundException`. Skrip itu memang memanggil keduanya lewat `spawnSync` (`scripts/backup-restore.js:34` untuk dump skema, `:35` untuk dump data, `:68` dan `:69` untuk restore). Jadi **mengisi `DATABASE_URL` saja tidak cukup** — alat Postgres-nya harus dipasang dulu, atau dipakai jalur lain seperti Supabase CLI `db dump`.

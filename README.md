@@ -27,13 +27,13 @@ Yang sudah tersedia dan terbukti pada pilot:
 - Gate periode aktif dan workflow `SYNCED → FORWARDED → VERIFIED/LOCKED` tersedia; schema/data workflow sudah terdeteksi di Supabase live.
 - Authorization role/scope dan regression test regional lulus (status resmi dan bukti terbaru lihat `BOSP-PROJECT-CANONICAL-PLAN.md`); Golden Test baseline 2026 tersedia di `docs/tests/golden/`, dengan satu mismatch kapitalisasi LAM BA REKON yang masih tercatat sebagai backlog test.
 
-Yang belum final untuk production:
+Yang belum final untuk production — ⚠️ **disinkronkan 2026-09-21.** Daftar ini **bukan status resmi**; yang berlaku hanya `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7**, aturan membacanya di `docs/README.md` **§6.0**:
 
-- Golden test formal terhadap fixture/expected workbook.
-- DB-first penuh untuk edit manual, payload runtime, viewer, dan seluruh export.
-- Audit transaksi/export menyeluruh.
-- Backup otomatis dan restore test.
-- Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production.
+- Golden test formal terhadap fixture/expected workbook. *(masih ada satu mismatch kapitalisasi `LAM BA REKON` sebagai backlog test)*
+- DB-first penuh untuk edit manual, payload runtime, viewer, dan seluruh export. *(belum)*
+- Audit transaksi/export menyeluruh. *(belum)*
+- ~~Backup otomatis dan restore test.~~ ✅ **SUDAH BERES 2026-09-21** — cadangan otomatis **harian 01:30** benar-benar berjalan (set `20260920183001` dibuat sendiri oleh cron), `verify` PASS, salinan kedua diunduh ke laptop, latihan pulih **12/12 tabel** (2026-09-17). Sisa hanya **retensi** (keputusan 49 / D-c)
+- Session persistence, RLS, rate-limit, security headers, upload hardening, dan deployment production — ⚠️ **sebagian sudah beres**: **deploy produksi JALAN** (`https://kertas-kerja.my.id`, HTTPS + HSTS), **unggahan besar terbukti** (30 MB berhasil, nol permintaan `413`), **pemantauan** aktif (cron-job.org + notifikasi email). **Yang masih terbuka:** **session persistence** (B.7 baris 15) dan **RLS** (B.7 baris 14)
 
 ### Perapian dokumen & sampah (2026-09-16)
 

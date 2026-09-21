@@ -1,19 +1,22 @@
 # DAFTAR PERIKSA RILIS — BOSP
 
-Tanggal: 2026-09-12
+Tanggal: 2026-09-12 · **disinkronkan terakhir 2026-09-21**
+
+> 🧭 **Sisa yang SENGAJA masih `- [ ]` setelah sinkron 2026-09-21:** Bagian **2.3** (batas paket Supabase, 4 butir) · **2.4** satu butir (*berapa sering & berapa lama cadangan disimpan* — keputusan 49/D-c) · **2.6** (dua butir: siapa memegang rahasia & kapan diganti) · **Bagian 5** (bahaya yang belum dibereskan) · **Bagian 6** (uji satu sekolah ujung-ke-ujung; uji dari telepon) · **Bagian 7** (kesiapan mengoperasikan) · **Bagian 8** (pemantauan setelah rilis).
+> **Selebihnya sudah beres dan DICENTANG 2026-09-21**, buktinya dari B.7 dan dari server langsung. Kalau centang di sini berbenturan dengan B.7, **B.7 yang menang**.
 
 > ⚠️ **Centang `- [ ]` di berkas ini = daftar PEKERJAAN, bukan status.** Kotak yang belum dicentang **bukan** bukti pekerjaannya belum jadi. **Status resmi per baris STEP 9 ada di `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` bagian B.7** (sisiran berbukti 2026-09-19), dan roadmap-nya di `../BOSP-PROJECT-CANONICAL-PLAN.md`. Jangan memutuskan apa pun (termasuk menyebut sesuatu "belum dikerjakan") hanya dari centang di sini.
-Cara pakai: ubah `- [ ]` jadi `- [x]` begitu selesai. Berkas ini **berdiri sendiri** — tidak perlu
-membuka dokumen lain.
+Cara pakai: ubah `- [ ]` jadi `- [x]` begitu selesai. ⚠️ **Berkas ini TIDAK berdiri sendiri** — kalimat itu dulu ada di sini dan **menyesatkan**. Ia hanya **daftar pekerjaan**; **status resmi tetap B.7**, dan aturan membacanya di `README.md` **§6.0**.
 
-> **Pembaruan 2026-09-18 — bagian KEPUTUSAN sudah dijawab semua; bagian TEKNIS belum.**
+> **Pembaruan 2026-09-21 — bagian KEPUTUSAN sudah dijawab semua; pekerjaan teknis sebagian besar sudah beres.**
 > Seluruh butir keputusan di berkas ini sudah diputuskan pemilik. Rujukan resmi:
 > `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`. Ringkasannya — **tempat menaruh aplikasi**: keputusan **42**
-> (platform terkelola) lalu **84** (**Biznet Gio NEO Lite `SS 2.2`**, Rp109.000/bln; VPS, jadi OS/HTTPS/
-> restart jadi tanggungan kita) · **reset sandi**: keputusan **6** · **PRO dijual**: keputusan **5**, harga
+> (platform terkelola) lalu **84** (Biznet Gio) — ⚠️ **KEMUDIAN DIGANTI: keputusan 101 → IDCloudhost Cloud VPS
+> eXtreme 2 Core / 2 GB / 20 GB (Jakarta), Rp149.000/bln, dan SUDAH BERJALAN DI PRODUKSI sejak 2026-09-20**;
+> OS/HTTPS/restart jadi tanggungan kita) · **reset sandi**: keputusan **6** · **PRO dijual**: keputusan **5**, harga
 > **86** (Rp14.900/bln · Rp149.900/thn) · **siapa mengoperasikan**: keputusan **43** · **janji saat server
 > mati**: keputusan **58** + **71** · **rincian penagihan PRO**: keputusan **68**.
-> Yang **belum** dari berkas ini adalah **pekerjaan teknisnya** (Bagian 2, 4, 5, 6, 7, 8) — itulah isi STEP 9.
+> Yang **belum** dari berkas ini tinggal: **2.3** · **2.4** (frekuensi & retensi) · **2.6** · **Bagian 5** · **Bagian 6** (2 butir) · **Bagian 7** · **Bagian 8**. **Bagian 4 sudah selesai 2026-09-21.**
 
 Seluruh isinya diambil dari keadaan aplikasi yang sudah diperiksa langsung (berkas `.env`, kode
 `server.js`, skrip `scripts/deployment-check.js`, `scripts/backup-restore.js`, dan
@@ -67,8 +70,8 @@ ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
 > **Harga terkini sudah dicari** — lihat **BAGIAN 9** di bawah berkas ini. Semua angkanya dari
 > halaman harga resmi masing-masing penyedia, diambil 12 September 2026, lengkap dengan URL.
 
-- [x] **Tentukan pilihan A atau B — SUDAH DIPUTUSKAN:** keputusan **42** (platform terkelola) → **84** (**Biznet Gio NEO Lite `SS 2.2`**, VPS, Rp109.000/bln). Konsekuensinya dicatat: OS, HTTPS, pengelola proses, dan deploy jadi tanggungan kita. Diambil **1 bulan dulu** untuk uji 1 kecamatan (keputusan 89)
-- [x] Diska permanen — **wajib**; keharusan ini sempat tercabut lalu **dipulihkan keputusan 72**. NEO Lite memberi **60 GB SSD**
+- [x] **Tentukan pilihan A atau B — SUDAH DIPUTUSKAN:** keputusan **42** (platform terkelola) → **84** (Biznet Gio) → ⚠️ **diganti keputusan 101: IDCloudhost Cloud VPS eXtreme `2 Core / 2 GB / 20 GB` (Jakarta), Rp149.000/bln**. Konsekuensinya dicatat: OS, HTTPS, pengelola proses, dan deploy jadi tanggungan kita — **dan semuanya sudah terpasang** (systemd `bosp`, certbot, cadangan 01:30). Diambil **1 bulan dulu** untuk uji 1 kecamatan (keputusan 89)
+- [x] Diska permanen — **wajib**; keharusan ini sempat tercabut lalu **dipulihkan keputusan 72**. IDCloudhost memberi **20 GB**, terpakai **27%** (verifikasi 2026-09-21)
 - [x] Jumlah instance dikunci **satu** — keharusan teknis, bukan pilihan: sesi login dan muatan unggahan disimpan di memori proses (`server.js:93`, `:94`, `:106`, `:107`)
 
 ---
@@ -77,21 +80,18 @@ ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
 
 ## 2.1 Tempat menjalankan aplikasi
 
-- [ ] Server / container tersedia
-- [ ] Pengelola proses yang **menyalakan ulang otomatis** kalau aplikasi mati
-      *(sekarang satu-satunya peluncur hanya `start.bat` di Windows — belum ada pengelola proses)*
-- [ ] Diska permanen untuk `template/current.xlsx` dan folder berkas
-- [ ] Ukuran memori mencukupi untuk mengurai PDF (unggahan sampai 30 MB)
-- [ ] Jumlah instance dikunci **satu** (karena sesi di memori)
+- [x] Server / container tersedia — VPS **IDCloudhost**, layanan `bosp` berjalan lewat **systemd** (verifikasi 2026-09-21: `active`)
+- [x] Pengelola proses yang **menyalakan ulang otomatis** kalau aplikasi mati — ⚠️ catatan lama *"belum ada pengelola proses"* **sudah tidak berlaku**: **systemd** yang memasang `Restart`
+- [x] Diska permanen untuk `template/current.xlsx` dan folder berkas — `/srv/bosp/template/current.xlsx` (8.838.575 byte) ada di diska VPS
+- [x] Ukuran memori mencukupi untuk mengurai PDF (unggahan sampai 30 MB) — **dibuktikan**: unggahan 30 MB berhasil di akun Mitrabakti & Netrabudaya (log nginx: **0 permintaan `413`**, semuanya `200`)
+- [x] Jumlah instance dikunci **satu** (karena sesi di memori) — satu layanan `bosp`
 
 ## 2.2 Domain dan HTTPS
 
-- [ ] Domain dibeli dan diarahkan ke server
-- [ ] Sertifikat HTTPS aktif
-- [ ] `BASE_URL` diisi alamat **`https://`** yang sebenarnya
-      *(`scripts/deployment-check.js` menolak jalan kalau `BASE_URL` bukan https pada mode produksi)*
-- [ ] Alamat balikan Google OAuth didaftarkan memakai domain produksi
-      *(`BASE_URL` juga dipakai menyusun alamat balikan login Google)*
+- [x] Domain dibeli dan diarahkan ke server — `kertas-kerja.my.id` → `103.55.37.172` (verifikasi 2026-09-21)
+- [x] Sertifikat HTTPS aktif — Let's Encrypt/certbot, berlaku sampai **2026-12-18**; cron-job.org juga memantau tanggal kedaluwarsanya (peringatan 7 hari sebelum)
+- [x] `BASE_URL` diisi alamat **`https://`** yang sebenarnya — `BASE_URL=https://kertas-kerja.my.id`; `Deployment env check PASS (production)`
+- [x] Alamat balikan Google OAuth didaftarkan memakai domain produksi — **diverifikasi 2026-09-21:** `curl -i /auth/google` → `redirect_uri=https://kertas-kerja.my.id/auth/google/callback`; login Google di produksi berjalan
 
 ## 2.3 Supabase (basis data dan akun)
 
@@ -101,29 +101,29 @@ ada orang yang memang senang mengurus server, **A** juga sah dan lebih hemat.
       *(kunci ini kunci induk: sekali bocor, seluruh data sekolah terbuka)*
 - [ ] Naikkan paket kalau batasnya kurang
 
+> **Catatan sinkron 2026-09-21:** dua butir di atas **sudah terjawab di dokumen lain** (ukurannya di `HITUNGAN-UKURAN-DATA-SUPABASE.md`, kebijakan paket di `SUPABASE-FREE-DAN-KEEPALIVE.md`): paket **Free** kini dipakai, dan **keputusan 48** menyatakan Free cukup sampai semua kecamatan masuk. Yang **belum benar-benar diperiksa dari sini** hanya dua: kunci `SERVICE_ROLE_KEY` tidak pernah sampai ke browser, dan keputusan menaikkan paket (menyangkut cadangan otomatis — terkait **keputusan 49/D-c**).
+
 ## 2.4 Cadangan dan pemulihan
 
 Skripnya **sudah ada** (`scripts/backup-restore.js`, memakai `pg_dump`/`psql`, ada checksum,
 wajib `--confirm`, menolak memulihkan ke sumber yang sama). Yang belum ada:
 
 - [x] `DATABASE_URL` diisi di `.env` — **sudah terisi 2026-09-17** (keputusan 98/99)
-- [ ] **Penjadwal** yang menjalankan cadangan berkala
-      *(aplikasi sama sekali tidak punya cron/setInterval — jadi ini harus dari luar)*
-- [ ] Tentukan **berapa sering** dan **berapa lama cadangan disimpan** — sementara ini **sengaja ditunda** (keputusan 49): belum pasti semua kecamatan memakai aplikasi
+- [x] **Penjadwal** yang menjalankan cadangan berkala — **JALAN**: cron server `30 1 * * *` (cadangan harian **01:30 WIB**); set pertama `20260920183001` benar-benar dibuat otomatis **2026-09-21 01:30** (`cron.log`: *"Backup selesai"*). ⚠️ catatan lama *"aplikasi tidak punya cron"* benar untuk **di dalam aplikasi**, tapi penjadwalnya memang di **server** — dan itu sudah terpasang
+- [ ] Tentukan **berapa sering** dan **berapa lama cadangan disimpan** — ⚠️ **sebagian sudah berubah**: **frekuensi** sudah berjalan (harian 01:30), yang **belum** diputuskan tinggal **retensi** dan kelanjutan frekuensi tambahan. Masih **keputusan 49/D-c**
 - [x] Tentukan **siapa saja yang boleh memulihkan** — keputusan **51**: **akun sekolah**, atas datasetnya sendiri, selama belum dikunci admin *(pemulihan menimpa data — jangan sembarang orang)*
-- [ ] Simpan salinan cadangan **di tempat lain**, bukan hanya di server yang sama
+- [x] Simpan salinan cadangan **di tempat lain**, bukan hanya di server yang sama — **selesai 2026-09-21**: salinan kedua = **unduh mingguan ke laptop** (`D:\BOSP-CADANGAN\`), mekanismenya sudah terbukti jalan (set `20260920183001` tersimpan)
 - [x] **Latihan memulihkan** — **sudah dilakukan 2026-09-17**: pemulihan penuh ke project kedua, **12 dari 12 tabel** berjumlah baris identik dengan sumber (keputusan 99). Jangan menunggu darurat sungguhan
 
 ## 2.5 Pemantauan dan pemberitahuan
 
-- [ ] Pemeriksa berkala memanggil `/healthz` *(endpoint-nya sudah ada)*
-- [ ] Pemberitahuan otomatis ke lu **kalau aplikasi mati atau lambat**
-      *(checklist project sendiri sudah menyebut "health/error monitoring")*
-- [ ] Tempat melihat log galat *(sekarang log hanya menempel di jendela terminal)*
+- [x] Pemeriksa berkala memanggil `/healthz` — **JALAN dua lapis**: cron server `*/5` (dalam VM) **dan** tugas cron-job.org `jobId 8482282` tiap 5 menit dari **luar VM** (menutup kasus VM mati). Terbukti: eksekusi pertama `status OK / HTTP 200`
+- [x] Pemberitahuan otomatis ke lu **kalau aplikasi mati atau lambat** — **jalan lewat EMAIL** (cron-job.org: `onFailure` aktif, `onFailureCount: 2`, plus `onSuccess` saat pulih, plus peringatan sertifikat TLS). **Jalurnya sudah diuji betulan** (tugas uji ber-URL salah → 3× tercatat `404 "Not Found"`). ⚠️ **Kanal WA belum ada** — CallMeBot belum aktif; pemilik memutuskan **sementara pakai email saja**
+- [x] Tempat melihat log galat — **journald** (`journalctl -u bosp`) + `/srv/bosp-backup/cron.log`. ⚠️ catatan lama *"log hanya menempel di jendela terminal"* **sudah tidak berlaku**. Catatan: log nginx belum mencatat `$request_time`, jadi waktu respons per permintaan belum terekam
 
 ## 2.6 Penyimpanan rahasia
 
-- [ ] `.env` produksi diisi lengkap (lihat Bagian 4)
+- [x] `.env` produksi diisi lengkap (lihat Bagian 4) — **selesai 2026-09-21**: `Deployment env check PASS (production)` (B.7 baris 8)
 - [ ] `.env` **tidak** ikut ke repo, cadangan, atau obrolan
 - [ ] Tentukan siapa yang memegang rahasia itu, dan kapan diganti
 
@@ -156,7 +156,7 @@ tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru di
 - [x] **Model penagihan** — keputusan **55**: **tahunan per sekolah**, kuota unduh tanpa batas
 - [x] **Harga & isi PRO** — keputusan **86**: **Rp14.900/bln · Rp149.900/thn**; PRO = kuota unduh Excel tanpa batas (keputusan 55)
 - [x] **Cara pembayaran** — keputusan **56** & **90**: **VA/QRIS lewat Midtrans**. Kode pembayarannya sendiri **belum ditulis**; sandbox sudah terisi (keputusan 96e)
-- [x] **Aktivasi setelah dibayar** — keputusan **4**: **otomatis**, dan cukup ditandai di tampilan akun. ⚠️ Penegakan kuota FREE masih **mati** (`BOSP_ENFORCE_LIFETIME_QUOTA`) sehingga PRO belum punya gigi (keputusan 68)
+- [x] **Aktivasi setelah dibayar** — keputusan **4**: **otomatis**, dan cukup ditandai di tampilan akun. ⚠️ **Koreksi 2026-09-21:** pernyataan lama *"penegakan kuota FREE masih mati"* **sudah tidak berlaku** — `BOSP_ENFORCE_LIFETIME_QUOTA=true` (diverifikasi langsung di `.env` server, B.7 baris 8), jadi PRO sudah punya gigi (keputusan 68)
 - [x] **Memperbarui & menghentikan** — keputusan **68(e)(f)**: **tidak ada tombol berhenti**; berhenti = tidak memperpanjang. Perpanjangan manual (keputusan 46)
 - [x] **Kuitansi/bukti bayar** — keputusan **68(f)**: otomatis saat status PAID — nomor · sekolah · NPSN · kecamatan · periode · nominal · tanggal · **LUNAS**
 - [x] **Tampilkan batas & sisa** — keputusan **68(g)**: tampilkan **masa berlaku**, **bukan** bar kuota (PRO tak terbatas); sisa kuota hanya untuk FREE
@@ -169,7 +169,7 @@ tidak ada stripe/midtrans/xendit di `package.json`, dan sandbox Midtrans baru di
 
 - [x] **Siapa yang mengoperasikan?** — keputusan **43**: **hanya admin**; jam kesiapan **tidak perlu** ditetapkan; sekolah menghubungi adminnya masing-masing. Konsekuensinya (input data awal, pembaruan template tiap periode, jalur bantuan) juga di admin (keputusan 47)
 - [x] **Kalau server mati, janji ke sekolah apa?** — keputusan **58** + **71**: kerangkanya disetujui, **enam jenis kendala** dibedakan. **Bukan angka, tapi aturan tetap:** kendala **1–3 ditanyakan langsung ke pelaksana saat kejadian** — pelaksana yang memastikan perbaikannya butuh berapa jam/hari — dan **4–6 diurus pemilik sendiri** (keputusan 80, ditegaskan ulang 2026-09-17). Jadi **tidak ada** butir yang menggantung
-- [x] **Pilihan A atau B** — sudah diputuskan: keputusan **42** → **84** (Biznet Gio NEO Lite `SS 2.2`)
+- [x] **Pilihan A atau B** — sudah diputuskan: keputusan **42** → **84** (Biznet Gio) → **diganti keputusan 101: IDCloudhost 2C/2GB/20GB (Jakarta), jalan di produksi sejak 2026-09-20**
 
 ---
 
@@ -205,19 +205,19 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 - [ ] Berkas kredensial sementara yang memuat sandi — hapus
 - [ ] Pahami konsekuensi sesi di memori: **setiap kali aplikasi dijalankan ulang, semua pengguna
       harus login ulang**, dan pernah membuat satu akun terkunci sampai server dijalankan ulang
-- [ ] Pastikan `/healthz` tidak membocorkan keterangan sensitif
+- [x] Pastikan `/healthz` tidak membocorkan keterangan sensitif — **diverifikasi 2026-09-21**: responsnya hanya `{"ok":true,"service":"bosp-pdf-mapper","dbConfigured":true,"uptime_s":…}` — tanpa kredensial dan tanpa data sekolah
 
 ---
 
 # BAGIAN 6 — PENGUJIAN SEBELUM RILIS
 
-- [ ] Jalankan `node scripts/deployment-check.js` — **wajib lulus** dengan env produksi *(belum bisa: menunggu 10 variabel Bagian 4 terisi)*
+- [x] Jalankan `node scripts/deployment-check.js` — **LULUS 2026-09-21**: `Deployment env check PASS (production)`. ⚠️ catatan lama *"belum bisa: menunggu 10 variabel Bagian 4 terisi"* **sudah tidak berlaku**
 - [x] Jalankan seluruh skrip uji di `scripts/` — **61 dari 61 lulus** (2026-09-17, keputusan 95b)
 - [x] **Uji cadangan sungguhan:** buat cadangan → pulihkan ke basis data lain → pastikan isinya utuh — **sudah** 2026-09-17: **12 dari 12 tabel** berjumlah baris identik, `verify` PASS (keputusan 98/99)
 - [ ] **Uji satu sekolah dari awal sampai selesai** di lingkungan produksi: login → unggah PDF →
       render ke tab yang benar → Sinkron → periksa tersimpan di basis data
-- [ ] Uji **login Google** memakai domain produksi
-- [ ] Uji unggah berkas besar (mendekati 30 MB) dan pastikan tidak gagal karena memori
+- [x] Uji **login Google** memakai domain produksi — **berhasil**; alamat balikannya juga sudah terverifikasi (`redirect_uri=https://kertas-kerja.my.id/auth/google/callback`) dan sesi produksi memang sudah aktif
+- [x] Uji unggah berkas besar (mendekati 30 MB) dan pastikan tidak gagal karena memori — **dibuktikan**: unggahan 30 MB berhasil (nginx mencatat **0 permintaan `413`**, semuanya `200`); hasilnya terbaca di tab yang benar
 - [ ] Uji dari **telepon** — banyak sekolah akan memakai ponsel
 
 ---
@@ -237,7 +237,7 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 
 - [ ] Pantau setiap hari pada minggu pertama
 - [ ] Catat setiap masalah yang dilaporkan sekolah
-- [ ] Periksa cadangan benar-benar terbentuk (jangan hanya merasa sudah dijadwalkan)
+- [x] Periksa cadangan benar-benar terbentuk — **2026-09-21**: cron membuat set `20260920183001` **sendiri** (bukan dijalankan manual) dan `cron.log` menulis *"Backup selesai"*
 - [ ] Jadwalkan pembaruan template periode berikutnya
 
 ---
@@ -247,7 +247,8 @@ terutama `BASE_URL` (wajib `https://`) dan kredensial Google produksi.*
 ✅ **Ketiganya sudah dijawab** (diperbarui 2026-09-18) — tidak ada lagi yang menggantung di sini:
 
 ```text
-1. Pilihan A atau B (Bagian 1)          -> keputusan 42, lalu 84 (Biznet Gio NEO Lite SS 2.2)
+1. Pilihan A atau B (Bagian 1)          -> keputusan 42, lalu 84 (Biznet Gio),
+   DIGANTI keputusan 101: IDCloudhost 2C/2GB/20GB (Jakarta) — jalan di produksi sejak 2026-09-20
 2. Reset sandi                          -> keputusan 6 (lewat persetujuan admin, tanpa surel)
 3. PRO dijual atau tidak?               -> keputusan 5 (DIJUAL), harga di keputusan 86
 ```
@@ -272,9 +273,10 @@ Semua angka di bagian ini berasal dari **halaman harga resmi** masing-masing pen
 pada **12 September 2026**, URL dicantumkan. Yang tidak tertulis jelas ditandai **"tidak bisa
 dipastikan"** — bukan ditebak. **Harga bisa berubah**, jadi periksa ulang sebelum memutuskan.
 
-> **Pembaruan 2026-09-18:** riset ini **sudah dipakai** dan penyedianya **sudah dipilih** —
-> **Biznet Gio NEO Lite `SS 2.2`** (2 core / 2 GB / 60 GB SSD) **Rp109.000/bln** (keputusan **84** & **88**;
-> diambil **1 bulan dulu** untuk uji 1 kecamatan, keputusan **89**). Jadi Bagian 9 kini **jejak riset**, bukan
+> **Pembaruan 2026-09-21:** riset ini **sudah dipakai**, dan penyedianya **berpindah dua kali** —
+> **Biznet Gio NEO Lite `SS 2.2`** (keputusan **84** & **88**) → ⚠️ **DIGANTI oleh keputusan 101: IDCloudhost
+> Cloud VPS eXtreme `2 Core / 2 GB / 20 GB` (Jakarta) Rp149.000/bln, SUDAH DIPESAN dan BERJALAN di produksi
+> sejak 2026-09-20**. Jadi Bagian 9 kini **jejak riset**, bukan
 > daftar pilihan yang masih terbuka. Dua catatan yang tetap berlaku: (1) **Supabase Pro tetap kewajiban**
 > (keputusan 41) — bukan demi ruang, tapi demi cadangan; (2) **harga bisa berubah**, periksa ulang sebelum bayar.
 
@@ -324,7 +326,7 @@ jam sekolah.
 |---|---|---|---|---|---|
 | **OVHcloud** | VPS-1 2027 | 2 vCore / 4 GB / 40 GB NVMe | **US$4,54/bln** (komitmen 12 bulan, ex. GST) | Singapura ada; Jakarta tidak | **cadangan harian termasuk** |
 | **Contabo** | Cloud VPS 4 | 4 vCPU / 8 GB / 100 GB SSD | **US$5,28/bln** (24 bulan pertama) · juga tertulis US$6,60 · EUR €4,40–5,50 | Singapura ada; Jakarta tidak | 1 snapshot termasuk; ada biaya lokasi Singapura |
-| **IDCloudHost** (Indonesia) | Cloud VPS — **dua paket spec identik**: Basic Standard · Intel/AMD eXtreme | **2 core / 2 GB / 20 GB** | ⚠️ **TERBUKTI DARI CONSOLE PEMILIK 2026-09-20: harga ditentukan UKURAN, bukan kelas server** — 2 CPU / 2 GB / 20 GB = **Rp149.000/bln** (Rp204/jam) **untuk kelas manapun** (`Dasar Standar` / `Intel eXtreme` / `AMD eXtreme`). Halaman harga menulis *Basic Standard Rp87.000*, tapi itu **simulasi** dan **tidak cocok** dengan console. Belum dipesan; ✅ **stop VM = hanya bayar penyimpanan** (2026-09-19) | **Jakarta ada** (South-JKT), Singapura juga | tidak disebutkan |
+| **IDCloudHost** (Indonesia) | Cloud VPS — **dua paket spec identik**: Basic Standard · Intel/AMD eXtreme | **2 core / 2 GB / 20 GB** | ⚠️ **TERBUKTI DARI CONSOLE PEMILIK 2026-09-20: harga ditentukan UKURAN, bukan kelas server** — 2 CPU / 2 GB / 20 GB = **Rp149.000/bln** (Rp204/jam) **untuk kelas manapun** (`Dasar Standar` / `Intel eXtreme` / `AMD eXtreme`). Halaman harga menulis *Basic Standard Rp87.000*, tapi itu **simulasi** dan **tidak cocok** dengan console. ✅ **SUDAH DIPESAN dan BERJALAN di produksi sejak 2026-09-20**; ✅ **stop VM = hanya bayar penyimpanan** (2026-09-19) | **Jakarta ada** (South-JKT), Singapura juga | tidak disebutkan |
 | **Biznet Gio** (Indonesia) | Neo Lite Pro MS.4.2 | 2 Core / 4 GB / 60 GB NVMe | **Rp609.000/bln** (diskon tercantum Rp559.000) | **Jakarta** | tidak disebutkan |
 | **Vultr** | Cloud Compute Regular | 2 vCPU / 4 GB / 80 GB SSD | **US$20,00/bln** | Singapura ada; Jakarta tidak | cadangan otomatis **+20%** |
 | **DigitalOcean** | Droplet Basic | 2 vCPU / 4 GiB / 80 GiB | **US$24,00/bln** | tidak bisa dipastikan dari halaman harga | tidak tertulis |

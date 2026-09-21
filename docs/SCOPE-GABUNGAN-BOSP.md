@@ -4131,7 +4131,9 @@ scripts/test-lifetime-quota-excel-contract.js   uji kontrak baru
 Diuji: **56 lulus / 56**. Uji kontraknya secara khusus membuktikan **dua batas berdampingan** — jatah
 unduh lama yang sudah habis **tidak** menutup unduhan Excel, dan sebaliknya.
 
-**DUA HAL YANG BELUM SELESAI, dan keduanya di luar gua:**
+> ⚠️ **KEDUA HAL DI BAWAH SUDAH SELESAI — diperbarui 2026-09-21.** (1) **Migrasi sudah dijalankan** 2026-09-17 (**keputusan 94/95**, commit `3b59467`; B.7 baris **1** = ✅ selesai). (2) **Penegakan sudah MENYALA** — `BOSP_ENFORCE_LIFETIME_QUOTA=true`, diverifikasi langsung di `.env` server 2026-09-21 (B.7 baris **8**). Jadi batas kuota **sudah berlaku**. Blok di bawah dipertahankan sebagai jejak keadaan 2026-09-16.
+
+**DULU: dua hal yang belum selesai (keadaan 2026-09-16, sekarang sudah beres):**
 
 ```text
 1. MIGRASI BELUM DIJALANKAN. Berkas supabase/phase6-free-excel-quota-pro.sql belum pernah

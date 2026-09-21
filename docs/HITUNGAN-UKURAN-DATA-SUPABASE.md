@@ -125,9 +125,9 @@ Untuk 35 sekolah ini **tidak masalah sama sekali** (14 MB). Tapi kalau nanti nai
 
 `CHECKLIST-RILIS` bagian 9.5 mencatat batas paket Supabase: **Free 500 MB**, **Pro 8 GB lalu US$0,125/GB**.
 
-- **35 sekolah (Purwadadi): 14 MB** → muat di paket **Free** dengan sangat lega. Yang membuat Free tidak dipakai **bukan ruang**, melainkan **cadangan otomatis yang tidak ada** (keputusan Bagian A nomor 41).
+- **35 sekolah (Purwadadi): 14 MB** → muat di paket **Free** dengan sangat lega. Alasan lama "Free tidak dipakai" adalah **cadangan otomatis yang tidak ada** (keputusan Bagian A nomor 41) — ⚠️ **catatan 2026-09-21:** alasan itu **sudah tidak berlaku sebagai penghalang**, karena cadangan sekarang **dijalankan sendiri**: cron harian 01:30 di server (set `20260920183001` terbukti dibuat 2026-09-21) + salinan mingguan ke laptop. Status paket yang sekarang berlaku ada di **`DAFTAR-BUTUH-KEPUTUSAN` B.7 + Bagian D**, bukan di baris ini.
 - **Seluruh Subang, 1 tahun (± 1 GB)** → **tidak muat** di Free (500 MB), muat nyaman di **Pro (8 GB)**.
 
 > ⚠️ **Konteks yang harus dibaca bersama (2026-09-16, keputusan 73).** Baris di atas adalah skenario **kabupaten penuh SETAHUN (2 semester)**. **Retensi pemilik = 1 semester**, jadi batas atas yang benar-benar relevan adalah **± 500 MB per semester** — yaitu **tepat di garis batas Free**, bukan "tidak muat". Dan menurut baris §6 sebelumnya, yang menahan pemilik dari Free **bukan ruang**, melainkan **cadangan otomatis**. Rincian per skenario ada di `SCOPE-GABUNGAN-BOSP` **Bagian N**.
 
-Jadi keputusan **Supabase Pro wajib** tetap berdiri pada alasannya yang lama: **cadangan**, bukan ruang.
+Jadi keputusan **Supabase Pro wajib** tetap berdiri pada alasannya yang lama: **cadangan**, bukan ruang. ⚠️ **Catatan 2026-09-21:** alasan itu kini **lemah** karena cadangan sudah dijalankan sendiri (cron harian + salinan ke laptop), sementara **keputusan 48** justru menahan Pro sampai semua kecamatan masuk. **Pertentangan ini belum diputuskan pemilik** dan berkaitan langsung dengan **D-c / keputusan 49** — jangan disimpulkan dari baris ini.
