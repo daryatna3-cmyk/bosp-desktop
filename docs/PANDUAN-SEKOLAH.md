@@ -32,6 +32,14 @@ isinya ke sini.
 4. Yang perlu diingat: satu semester sekaligus · selalu Sinkron sebelum menutup · jangan unggah berulang
 5. Kalau ada kendala: hubungi **admin kecamatan** dengan lima hal yang disiapkan
 
+## Tampilan
+
+Halaman itu bergaya **3D dengan aset aplikasi sendiri** — *tidak* membuat ikon baru. Gambarnya
+diambil dari pustaka yang sudah dipakai aplikasi (`/ref-assets/…`, disajikan dari `sample/ref`):
+logo, ikon 3D per langkah, ikon peringatan, dan **ilustrasi sekolah sebagai banner lebar** di bawah
+judul. Sudah diuji tampilannya pada lebar **1440 px** dan **390 px**: 24 gambar, **0 gagal**,
+tanpa guliran mendatar, tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**).
+
 **Label tombol di halaman itu diambil dari `public/index.html`** — bukan dikira-kira: *Masuk* ·
 *Login dengan Google* · *Cek Data* · *Simpan* · ikon *Sinkron* (`#btn-sync`) · *Review PDF* ·
 *Unggah file PDF BKU atau BHP*.

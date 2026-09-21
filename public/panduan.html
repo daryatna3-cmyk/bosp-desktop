@@ -5,119 +5,343 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panduan Sekolah — Kertas Kerja BOSP</title>
 <style>
-  :root { --ink:#1f2933; --muted:#52606d; --line:#dbe1e8; --bg:#f7f9fb; --ok:#166534; --warn:#92400e; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-         font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-         line-height:1.65; }
-  main { max-width:760px; margin:0 auto; padding:32px 20px 64px; }
-  header { border-bottom:2px solid var(--line); padding-bottom:16px; margin-bottom:24px; }
-  h1 { font-size:1.6rem; margin:0 0 6px; }
-  h2 { font-size:1.12rem; margin:28px 0 8px; }
-  h3 { font-size:1rem; margin:18px 0 6px; }
-  p, li { color:var(--muted); }
-  ul, ol { padding-left:22px; }
-  li { margin:4px 0; }
-  .meta { font-size:.86rem; color:var(--muted); }
-  .box { background:#fff; border:1px solid var(--line); border-radius:10px;
-         padding:16px 20px; margin:16px 0; }
-  .warn { background:#fffbeb; border-color:#fcd34d; }
-  .ok { background:#f0fdf4; border-color:#86efac; }
-  .warn strong { color:var(--warn); }
-  .ok strong { color:var(--ok); }
-  a { color:#1a5fb4; }
-  code { background:#eef2f6; border-radius:4px; padding:1px 6px; font-size:.92em; }
-  footer { margin-top:36px; padding-top:16px; border-top:1px solid var(--line);
-           font-size:.86rem; color:var(--muted); }
-  @media print { body { background:#fff; } .box { break-inside:avoid; } }
+  :root{
+    --ink:#132029; --muted:#57697a; --line:#dae3ee; --card:#ffffff;
+    --bg1:#eaf2fd; --bg2:#dde8f8; --brand:#1a5fb4; --brand2:#3b8bf0;
+    --ok:#0f7a4a; --warn:#9a5b00; --okbg:#effaf3; --warnbg:#fff8ec;
+    --artbg:linear-gradient(180deg,#e9f2fe,#d7e6fa);
+    --sh-3d: 0 2px 0 rgba(255,255,255,.95) inset, 0 -3px 0 rgba(16,42,67,.045) inset,
+             0 26px 42px -22px rgba(12,36,58,.50), 0 9px 18px -9px rgba(12,36,58,.22);
+    --sh-soft: 0 1px 0 rgba(255,255,255,.9) inset,
+               0 14px 26px -16px rgba(12,36,58,.42), 0 4px 9px -4px rgba(12,36,58,.16);
+    --lift: perspective(1100px) rotateX(1.3deg);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ink:#eaf1f8; --muted:#a4b5c5; --line:#25313d; --card:#141e28;
+      --bg1:#0b1219; --bg2:#0f1a24; --brand:#8fc0ff; --brand2:#5aa2ff;
+      --ok:#6ee0a8; --warn:#ffc978; --okbg:#10251b; --warnbg:#2a2113;
+      --artbg:linear-gradient(180deg,#16232f,#111b25);
+      --sh-3d: 0 2px 0 rgba(255,255,255,.06) inset, 0 -3px 0 rgba(0,0,0,.45) inset,
+               0 26px 42px -22px rgba(0,0,0,.85), 0 9px 18px -9px rgba(0,0,0,.6);
+      --sh-soft: 0 1px 0 rgba(255,255,255,.05) inset,
+                 0 14px 26px -16px rgba(0,0,0,.8), 0 4px 9px -4px rgba(0,0,0,.55);
+    }
+  }
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; color:var(--ink); line-height:1.65;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    background:
+      radial-gradient(1100px 520px at 10% -10%, rgba(59,139,240,.20), transparent 60%),
+      radial-gradient(900px 460px at 94% 2%, rgba(15,122,74,.13), transparent 58%),
+      linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg1));
+    background-attachment:fixed;
+  }
+  main{ max-width:900px; margin:0 auto; padding:26px 18px 72px; }
+
+  /* ══ HERO ══════════════════════════════════════════════ */
+  .hero{
+    position:relative; background:var(--card); border:1px solid var(--line);
+    border-radius:24px; padding:24px 24px 18px; box-shadow:var(--sh-3d);
+    transform:var(--lift); margin-bottom:24px; overflow:hidden;
+  }
+  .hero::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(160deg, rgba(255,255,255,.55), transparent 42%);
+  }
+  @media (prefers-color-scheme: dark){ .hero::before{ background:linear-gradient(160deg, rgba(255,255,255,.05), transparent 42%); } }
+  .hero-top{ display:flex; gap:18px; align-items:center; flex-wrap:wrap; position:relative; }
+  .logo-tile{
+    width:88px; height:88px; flex:0 0 88px; display:grid; place-items:center; border-radius:20px;
+    background:linear-gradient(180deg,#fff,#e8f0fb); border:1px solid var(--line);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 16px 26px -14px rgba(12,36,58,.5);
+  }
+  @media (prefers-color-scheme: dark){ .logo-tile{ background:linear-gradient(180deg,#1b2836,#131d27); } }
+  .logo-tile img{ width:66px; height:66px; object-fit:contain; filter:drop-shadow(0 8px 10px rgba(12,36,58,.32)); }
+  .hero-text{ flex:1 1 280px; min-width:230px; }
+  .hero h1{ font-size:1.78rem; margin:0 0 3px; letter-spacing:-.015em; }
+  .hero p{ margin:0; color:var(--muted); }
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:13px; }
+  .chip{
+    display:inline-flex; align-items:center; gap:7px; font-size:.8rem; font-weight:700;
+    background:linear-gradient(180deg,#fff,#eaf2fd); color:var(--brand);
+    border:1px solid var(--line); border-radius:999px; padding:5px 12px; box-shadow:var(--sh-soft);
+  }
+  @media (prefers-color-scheme: dark){ .chip{ background:linear-gradient(180deg,#1b2836,#131d27); } }
+  .chip img{ width:17px; height:17px; object-fit:contain; }
+
+  /* banner ilustrasi — lebar, supaya garis-garisnya terbaca */
+  .hero-art{
+    position:relative; margin-top:16px; border-radius:16px; overflow:hidden;
+    border:1px solid var(--line); background:var(--artbg);
+    box-shadow:inset 0 8px 18px -12px rgba(12,36,58,.45);
+  }
+  .hero-art img{ display:block; width:100%; height:152px; object-fit:cover; object-position:center 58%; }
+  @media (prefers-color-scheme: dark){ .hero-art img{ opacity:.5; } }
+  .hero-art::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(255,255,255,.42), transparent 34%, rgba(20,60,110,.10));
+  }
+
+  /* ══ RIBBON ALUR ═══════════════════════════════════════ */
+  .flow{ display:flex; gap:8px; margin:0 0 24px; flex-wrap:wrap; }
+  .flow-step{
+    flex:1 1 132px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:13px 9px 11px; text-align:center; box-shadow:var(--sh-soft);
+    transform:var(--lift); transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .flow-step:hover{ transform:perspective(1100px) rotateX(0) translateY(-6px); box-shadow:var(--sh-3d); }
+  .flow-step img{ width:42px; height:42px; object-fit:contain; filter:drop-shadow(0 9px 11px rgba(12,36,58,.30)); }
+  .flow-step b{ display:block; font-size:.86rem; margin-top:5px; }
+  .flow-step span{ display:block; font-size:.73rem; color:var(--muted); line-height:1.35; }
+
+  /* ══ KARTU ═════════════════════════════════════════════ */
+  section{ margin:0 0 20px; }
+  .card{
+    position:relative; background:var(--card); border:1px solid var(--line); border-radius:20px;
+    padding:19px 21px 17px; box-shadow:var(--sh-3d); transform:var(--lift);
+  }
+  .card::before{
+    content:""; position:absolute; left:14px; right:14px; top:0; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent);
+  }
+  @media (prefers-color-scheme: dark){ .card::before{ background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); } }
+  .card-head{ display:flex; align-items:center; gap:11px; margin-bottom:9px; }
+  .card-head img{ width:42px; height:42px; object-fit:contain; filter:drop-shadow(0 9px 11px rgba(12,36,58,.28)); }
+  .card-head h2{ font-size:1.09rem; margin:0; }
+  .card-head .num{
+    width:31px; height:31px; flex:0 0 31px; border-radius:50%; display:grid; place-items:center;
+    font-weight:800; font-size:.9rem; color:#fff;
+    background:linear-gradient(180deg,var(--brand2),var(--brand));
+    box-shadow:0 7px 13px -5px rgba(26,95,180,.65), 0 1px 0 rgba(255,255,255,.55) inset;
+  }
+  p,li{ color:var(--muted); }
+  ul,ol{ padding-left:20px; margin:6px 0; }
+  li{ margin:4px 0; }
+  a{ color:var(--brand); }
+  code{ background:rgba(127,160,196,.16); border-radius:5px; padding:1px 6px; font-size:.92em; }
+  .lead{ color:var(--ink); }
+
+  /* ══ LANGKAH ═══════════════════════════════════════════ */
+  .steps{ display:grid; gap:11px; }
+  .step{
+    display:flex; gap:13px; align-items:flex-start; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; padding:13px 15px;
+    box-shadow:var(--sh-soft); transform:var(--lift);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .step:hover{ transform:perspective(1100px) rotateX(0) translateY(-5px); box-shadow:var(--sh-3d); }
+  .step-ico{ width:47px; height:47px; flex:0 0 47px; display:grid; place-items:center; }
+  .step-ico img{ width:43px; height:43px; object-fit:contain; filter:drop-shadow(0 9px 11px rgba(12,36,58,.28)); }
+  .step-body{ flex:1 1 auto; min-width:0; }
+  .step-body b{ display:block; margin-bottom:2px; }
+  .step-body p{ margin:0; font-size:.94rem; }
+
+  /* ══ KOTAK CATATAN ═════════════════════════════════════ */
+  .box{
+    display:flex; gap:12px; align-items:flex-start; border-radius:15px; padding:13px 16px;
+    margin:13px 0; border:1px solid var(--line); box-shadow:var(--sh-soft);
+  }
+  .box img{ width:34px; height:34px; flex:0 0 34px; object-fit:contain; }
+  .box p{ margin:0; font-size:.94rem; }
+  .box.warn{ background:var(--warnbg); border-color:rgba(154,91,0,.35); }
+  .box.ok{ background:var(--okbg); border-color:rgba(15,122,74,.35); }
+  .box strong{ color:var(--ink); }
+
+  /* ══ MINI GRID ═════════════════════════════════════════ */
+  .mini{ display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:11px; margin-top:8px; }
+  .mini-item{
+    display:flex; gap:11px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
+    border-radius:15px; padding:12px 14px; box-shadow:var(--sh-soft); transform:var(--lift);
+  }
+  .mini-item img{ width:32px; height:32px; flex:0 0 32px; object-fit:contain; filter:drop-shadow(0 7px 9px rgba(12,36,58,.24)); }
+  .mini-item span{ font-size:.9rem; color:var(--muted); }
+
+  footer{
+    margin-top:28px; padding-top:15px; border-top:1px solid var(--line);
+    font-size:.85rem; color:var(--muted); display:flex; gap:11px; align-items:center;
+  }
+  footer img{ width:28px; height:28px; object-fit:contain; }
+
+  @media (max-width:640px){
+    .hero{ transform:none; padding:18px 16px 14px; }
+    .hero h1{ font-size:1.4rem; }
+    .logo-tile{ width:70px; height:70px; flex:0 0 70px; }
+    .logo-tile img{ width:52px; height:52px; }
+    .hero-art img{ height:110px; }
+    .card,.step,.flow-step,.mini-item{ transform:none; }
+    .flow-step{ flex:1 1 98px; padding:10px 6px; }
+    .flow-step img{ width:32px; height:32px; }
+    .flow-step span{ display:none; }
+  }
+  @media print{
+    body{ background:#fff; }
+    .hero::before,.hero-art::after,.card::before{ display:none; }
+    .hero,.card,.step,.flow-step,.mini-item{ transform:none !important; box-shadow:none !important;
+      border-color:#c4cfdb !important; break-inside:avoid; }
+    .hero-art{ box-shadow:none !important; }
+    .hero-art img{ height:auto; object-fit:contain; }
+    .flow{ page-break-inside:avoid; }
+    a{ color:#000; text-decoration:none; }
+  }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>Panduan Sekolah</h1>
-    <p class="meta">Aplikasi <strong>Kertas Kerja BOSP 2026</strong> &middot; untuk sekolah penerima Dana BOSP</p>
-  </header>
 
-  <p>Satu halaman ini cukup untuk memakai aplikasi dari awal. Bisa dicetak
-  (tekan <strong>Ctrl+P</strong>) atau disimpan di ponsel.</p>
-
-  <h2>1. Masuk ke aplikasi</h2>
-  <ol>
-    <li>Buka <a href="https://kertas-kerja.my.id">https://kertas-kerja.my.id</a></li>
-    <li>Isi <strong>Username</strong> dan <strong>Password</strong>, lalu klik <strong>Masuk</strong>.</li>
-    <li>Kalau akunmu memakai email Google, boleh juga lewat <strong>Login dengan Google</strong>.</li>
-  </ol>
-
-  <h2>2. Belum punya akun? Buat sendiri lewat verifikasi</h2>
-  <p>Akun sekolah dibuat <strong>oleh sekolah sendiri</strong>, lewat verifikasi NPSN. Tidak perlu
-  menghubungi pusat.</p>
-  <ol>
-    <li>Di halaman masuk, di bawah tombol <strong>Masuk</strong>, ada tulisan
-      <strong>&ldquo;Belum punya akun? Hubungi administrator&rdquo;</strong> &mdash;
-      <strong>klik tulisan itu</strong>, maka formulir <strong>Verifikasi Daftar Sekolah</strong> terbuka.</li>
-    <li>Masukkan <strong>NPSN</strong> sekolahmu, lalu klik <strong>Cek Data</strong>.</li>
-    <li>Periksa <strong>Data Sekolah</strong> yang muncul (NPSN &amp; Nama Sekolah) &mdash; harus sesuai
-      Dapodik. <strong>Kalau tidak sesuai, jangan lanjutkan</strong> &mdash; laporkan ke admin kecamatan.</li>
-    <li>Lengkapi <strong>Kepala Sekolah</strong> (nama &amp; NIP) dan <strong>Bendahara Sekolah</strong>
-      (nama &amp; NIP).</li>
-    <li>Isi <strong>Email / Username</strong> dan <strong>Password</strong>.
-      Password dibuat acak otomatis dan <strong>boleh kamu ganti</strong> sebelum disimpan, minimal
-      <strong>6 karakter</strong>. <strong>Catat password-nya di tempat aman.</strong></li>
-    <li>Klik <strong>Simpan</strong>. Akunmu siap dipakai untuk masuk.</li>
-  </ol>
-  <div class="box warn">
-    <strong>Perhatikan:</strong> halaman verifikasi itu <strong>untuk akun sekolah</strong>.
-    Akun <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola,
-    bukan lewat halaman ini.
+  <div class="hero">
+    <div class="hero-top">
+      <div class="logo-tile"><img src="/ref-assets/LOGO.png" alt="Logo Kertas Kerja BOSP"></div>
+      <div class="hero-text">
+        <h1>Panduan Sekolah</h1>
+        <p>Aplikasi <strong class="lead">Kertas Kerja BOSP 2026</strong> — untuk sekolah penerima Dana BOSP.</p>
+        <div class="chips">
+          <span class="chip"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt="">PDF maks. 30 MB</span>
+          <span class="chip"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt="">Satu semester sekali jalan</span>
+          <span class="chip"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt="">Sinkron sebelum menutup</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="/ref-assets/Icon%20Card/Gambar%20Sekolah.png" alt="Ilustrasi sekolah">
+    </div>
   </div>
-  <p>Ingin <strong>mengganti email</strong> akun? Ajukan lewat pilihan <strong>Email Baru</strong>;
-  pengajuan itu ditinjau lebih dulu oleh admin kecamatan/kabupaten.</p>
 
-  <h2>3. Alur kerja harian &mdash; lima langkah</h2>
-  <ol>
-    <li><strong>Pilih tab pekerjaan</strong> di menu kiri: <strong>ARKAS</strong>, <strong>BKU</strong>,
-      <strong>BHP</strong>, <strong>PAJAK</strong>, atau lainnya.</li>
-    <li><strong>Unggah berkas PDF</strong> &mdash; klik area unggah, pilih berkasnya. Batas
-      <strong>30 MB</strong> per berkas. Tunggu sampai ada keterangan berkas berhasil dimuat.</li>
-    <li><strong>Periksa dulu, jangan langsung menyimpan.</strong> Klik <strong>Review PDF</strong>
-      untuk membandingkan berkas asli dengan hasil pembacaannya. Periksa terutama
-      <strong>TANGGAL</strong>, <strong>NOMOR BUKTI</strong>, <strong>URAIAN</strong>, dan nominal
-      <strong>PENERIMAAN/PENGELUARAN</strong>. Ada yang salah baca? Perbaiki langsung dengan
-      mengklik selnya.</li>
-    <li><strong>Klik ikon Sinkron</strong> (tombol bundar di bagian atas). Tunggu sampai selesai.
-      <strong>Kalau belum Sinkron, pekerjaanmu belum tersimpan di server</strong> &mdash; walaupun
-      sudah terlihat rapi di layar.</li>
-    <li><strong>Unduh Excel</strong> bila perlu, lewat tab <strong>UNDUH</strong>, lalu simpan berkasnya.</li>
-  </ol>
-
-  <h2>4. Yang perlu diingat</h2>
-  <ul>
-    <li>Kerjakan <strong>satu semester dalam satu waktu</strong> &mdash; jangan mencampur dua semester.</li>
-    <li>Selalu <strong>Sinkron sebelum menutup</strong> aplikasi.</li>
-    <li>Kalau ada yang aneh, <strong>jangan mengunggah berkas berulang kali</strong>. Catat dulu apa
-      yang terjadi, lalu tanyakan.</li>
-    <li>Datamu <strong>hanya untuk sekolahmu sendiri</strong> &mdash; sekolah lain tidak bisa melihatnya.</li>
-    <li>Aplikasi ini bisa dipakai dari <strong>ponsel</strong>, tidak harus komputer.</li>
-  </ul>
-
-  <h2>5. Kalau ada kendala &mdash; hubungi admin kecamatanmu</h2>
-  <p>Siapkan lima hal ini supaya cepat ditangani:</p>
-  <ol>
-    <li>Nama sekolah dan <strong>NPSN</strong></li>
-    <li>Tab yang bermasalah (ARKAS / BKU / BHP / PAJAK / lainnya)</li>
-    <li>Apa yang terakhir kamu klik</li>
-    <li>Pesan galat yang muncul &mdash; <strong>tangkapan layar lebih baik</strong></li>
-    <li>Nama berkas PDF yang sedang diunggah</li>
-  </ol>
-  <div class="box ok">
-    <strong>Ingat:</strong> jalur bantuan selalu lewat <strong>admin kecamatan</strong>.
-    Sekolah tidak menghubungi pusat.
+  <div class="flow">
+    <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/3.png" alt=""><b>1. Masuk</b><span>username &amp; password</span></div>
+    <div class="flow-step"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt=""><b>2. Unggah</b><span>berkas PDF</span></div>
+    <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/Review%20Data.png" alt=""><b>3. Periksa</b><span>Review PDF</span></div>
+    <div class="flow-step"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><b>4. Sinkron</b><span>simpan ke server</span></div>
+    <div class="flow-step"><img src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt=""><b>5. Unduh</b><span>Excel</span></div>
   </div>
+
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <span class="num">1</span>
+        <img src="/ref-assets/Penggantian%20Icon/3.png" alt="">
+        <h2>Masuk ke aplikasi</h2>
+      </div>
+      <ol>
+        <li>Buka <a href="https://kertas-kerja.my.id">https://kertas-kerja.my.id</a></li>
+        <li>Isi <strong>Username</strong> dan <strong>Password</strong>, lalu klik <strong>Masuk</strong>.</li>
+        <li>Kalau akunmu memakai email Google, bisa juga lewat <strong>Login dengan Google</strong>.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <span class="num">2</span>
+        <h2>Belum punya akun? Buat sendiri lewat verifikasi</h2>
+      </div>
+      <p class="lead">Akun sekolah dibuat <strong>oleh sekolah sendiri</strong> lewat verifikasi NPSN. Tidak perlu menghubungi pusat.</p>
+      <ol>
+        <li>Di halaman masuk, di bawah tombol <strong>Masuk</strong>, ada tulisan
+          <strong>“Belum punya akun? Hubungi administrator”</strong> — <strong>klik tulisan itu</strong>,
+          maka formulir <strong>Verifikasi Daftar Sekolah</strong> terbuka.</li>
+        <li>Masukkan <strong>NPSN</strong> sekolahmu, lalu klik <strong>Cek Data</strong>.</li>
+        <li>Periksa <strong>Data Sekolah</strong> yang muncul — harus sesuai Dapodik.
+          <strong>Kalau tidak sesuai, jangan lanjutkan</strong>; laporkan ke admin kecamatan.</li>
+        <li>Lengkapi <strong>Kepala Sekolah</strong> (nama &amp; NIP) dan <strong>Bendahara Sekolah</strong> (nama &amp; NIP).</li>
+        <li>Isi <strong>Email / Username</strong> dan <strong>Password</strong>. Password dibuat acak otomatis dan
+          <strong>boleh kamu ganti</strong>, minimal <strong>6 karakter</strong>.
+          <strong>Catat password-nya di tempat aman.</strong></li>
+        <li>Klik <strong>Simpan</strong>. Akunmu siap dipakai untuk masuk.</li>
+      </ol>
+      <div class="box warn">
+        <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
+        <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
+        <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat halaman itu.
+        Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> — ditinjau dulu oleh admin kecamatan/kabupaten.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <span class="num">3</span>
+        <h2>Alur kerja harian — lima langkah</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-ico"><img src="/ref-assets/Icon%20Top%20Bar/Folder.png" alt=""></div>
+          <div class="step-body"><b>Pilih tab pekerjaan</b>
+            <p>Di menu kiri: <strong>ARKAS</strong>, <strong>BKU</strong>, <strong>BHP</strong>, <strong>PAJAK</strong>, atau tab lain sesuai kebutuhanmu.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt=""></div>
+          <div class="step-body"><b>Unggah berkas PDF</b>
+            <p>Klik area unggah, pilih berkasnya. Batas <strong>30 MB</strong> per berkas. Tunggu sampai muncul keterangan berkas berhasil dimuat.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><img src="/ref-assets/Penggantian%20Icon/Review%20Data.png" alt=""></div>
+          <div class="step-body"><b>Periksa dulu — jangan langsung menyimpan</b>
+            <p>Klik <strong>Review PDF</strong> untuk membandingkan berkas asli dengan hasil pembacaannya. Periksa terutama
+            <strong>TANGGAL</strong>, <strong>NOMOR BUKTI</strong>, <strong>URAIAN</strong>, dan nominal
+            <strong>PENERIMAAN/PENGELUARAN</strong>. Ada yang salah baca? Perbaiki langsung dengan mengklik selnya.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""></div>
+          <div class="step-body"><b>Klik ikon Sinkron</b>
+            <p>Tunggu sampai selesai. <strong>Kalau belum Sinkron, pekerjaanmu belum tersimpan di server</strong> — walaupun sudah terlihat rapi di layar.</p></div>
+        </div>
+        <div class="step">
+          <div class="step-ico"><img src="/ref-assets/Penggantian%20Icon/4%20dan%207.png" alt=""></div>
+          <div class="step-body"><b>Unduh Excel bila perlu</b>
+            <p>Buka tab <strong>UNDUH</strong>, lalu simpan berkasnya di folder yang mudah ditemukan.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <span class="num">4</span>
+        <h2>Yang perlu diingat</h2>
+      </div>
+      <div class="mini">
+        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/PERIODE.png" alt=""><span>Kerjakan <strong>satu semester</strong> dalam satu waktu — jangan mencampur dua semester.</span></div>
+        <div class="mini-item"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""><span>Selalu <strong>Sinkron sebelum menutup</strong> aplikasi.</span></div>
+        <div class="mini-item"><img src="/ref-assets/Icon%20Card%20Verifikasi/Akun%20Terdaftar.png" alt=""><span>Kalau ada yang aneh, <strong>jangan unggah berulang kali</strong> — catat dulu apa yang terjadi.</span></div>
+        <div class="mini-item"><img src="/ref-assets/Penggantian%20Icon/1%20SDN.png" alt=""><span>Datamu <strong>hanya untuk sekolahmu</strong> — sekolah lain tidak bisa melihatnya.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="card-head">
+        <span class="num">5</span>
+        <img src="/ref-assets/Icon%20Top%20Bar/Icon%20Notifikasi.png" alt="">
+        <h2>Kalau ada kendala — hubungi admin kecamatanmu</h2>
+      </div>
+      <p class="lead">Siapkan lima hal ini supaya cepat ditangani:</p>
+      <ol>
+        <li>Nama sekolah dan <strong>NPSN</strong></li>
+        <li>Tab yang bermasalah (ARKAS / BKU / BHP / PAJAK / lainnya)</li>
+        <li>Apa yang terakhir kamu klik</li>
+        <li>Pesan galat yang muncul — <strong>tangkapan layar lebih baik</strong></li>
+        <li>Nama berkas PDF yang sedang diunggah</li>
+      </ol>
+      <div class="box ok">
+        <img src="/ref-assets/Penggantian%20Icon/1%20ADMIN.png" alt="">
+        <p><strong>Ingat:</strong> jalur bantuan selalu lewat <strong>admin kecamatan</strong>. Sekolah tidak menghubungi pusat.</p>
+      </div>
+    </div>
+  </section>
 
   <footer>
-    Kertas Kerja BOSP 2026 &middot; Panduan ini untuk sekolah penerima Dana BOSP.
+    <img src="/ref-assets/Icon%20Kertas%20Kerja.png" alt="">
+    <span>Kertas Kerja BOSP 2026 · Panduan ini untuk sekolah penerima Dana BOSP.
+    Halaman ini bisa dicetak dengan <strong>Ctrl+P</strong>.</span>
   </footer>
+
 </main>
 </body>
 </html>
