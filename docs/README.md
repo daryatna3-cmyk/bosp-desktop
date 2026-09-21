@@ -114,6 +114,28 @@ Semuanya sudah tidak berlaku. Isinya disimpan supaya jejak bukti tidak hilang �
 
 > **Semua aturan yang mengikat pekerjaan di project ini dikumpulkan di sini.** Sumber panjangnya hanya dua — `../BOSP-PROJECT-CANONICAL-PLAN.md` **§9** (alur kerja + aturan dokumentasi 1–15) dan `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **Bagian A** (keputusan 18, 38–40) — tetapi kamu **tidak perlu** membukanya untuk tahu aturannya.
 
+### 6.0 Cara membaca status — WAJIB, sebelum menyebut apa pun "sudah" atau "belum"
+
+> **Ini aturan yang paling sering dilanggar, dan penyebab utama kebingungan.** Masalahnya bukan dokumennya kurang, tapi **status dibaca dari tempat yang salah**. Aturan ini mengikat **setiap sesi, setiap akun, dan setiap orang** yang mengerjakan project ini.
+
+**Sumber status dan keputusan HANYA dokumen ini:** `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`
+
+| Pertanyaan | Hanya boleh dijawab dari |
+|---|---|
+| Pekerjaan/scope ini sudah beres atau belum? | **B.7** (per baris), dan **B.1 / B.2** untuk scope UI |
+| Ada keputusan yang menunggu pemilik? | **Bagian D** |
+| Ada pertentangan antar-dokumen? | **Bagian C** |
+
+**Semua berkas lain BUKAN sumber status.** `../BOSP-PROJECT-CANONICAL-PLAN.md` (§3/§4/§7), `CHECKLIST-RILIS.md`, `SCOPE-GABUNGAN-BOSP.md`, `audit/`, `analysis/`, dan seluruh `arsip/` hanya **riwayat, analisis, atau bukti**. Kalau di dalamnya ada kalimat *"belum dikerjakan"*, *"masih terbuka"*, atau *"masih hidup di kode"*, itu **bukan status yang berlaku** — **jangan dikutip sebagai status dan jangan diangkat jadi scope baru.**
+
+**Empat langkah wajib sebelum menyebut status apa pun:**
+1. Buka **B.7**, ambil barisnya apa adanya.
+2. **Bandingkan tanggal sisir B.7 dengan tanggal bukti terbaru** yang kamu punya. Kalau buktimu **lebih baru** dari tanggal sisir, baris itu **BASI** — **perbarui dulu, jangan dipakai untuk menjawab.**
+3. Kalau ragu, cari di **Changelog blueprint (§10)** kejadian setelah tanggal sisir. **Bukti terbaru menang.**
+4. **Jangan membuat penomoran sendiri** (mis. "scope 1–5"). Selalu pakai **label dokumen**: "B.7 baris 14", "Bagian D-c".
+
+**Dua kewajiban saat menutup pekerjaan:** tulis **tanggal + bukti** di baris B.7 yang berubah; dan kalau menemukan baris yang berbenturan, **jangan menyimpulkan sendiri** — betulkan barisnya beserta buktinya, lalu naikkan pertentangannya ke **Bagian C**.
+
 ### 6.1 Alur kerja wajib — satu arah, tidak boleh dilompati
 
 ```text
