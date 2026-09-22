@@ -78,3 +78,25 @@ tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**). Ruang kosong di dalam 
 **Label tombol di halaman itu diambil dari `public/index.html`** — bukan dikira-kira: *Masuk* ·
 *Login dengan Google* · *Cek Data* · *Simpan* · ikon *Sinkron* (`#btn-sync`) · *Review PDF* ·
 *Unggah file PDF BKU atau BHP*.
+
+## Perubahan 2026-09-22 (permintaan pemilik, dijalankan 22 Sep)
+
+1. **Pemasangan gambar diluruskan.** `transform:perspective(900px) rotateY(-6deg)` pada `.figure`
+   **dihapus** — gambar kini lurus. Kemiringan lembut kartu (`--lift` = `rotateX(1.3deg)` pada
+   `.hero`/`.card`/`.step`/`.flow-step`/`.note`) **sengaja dibiarkan**: itu bukan gambar, dan
+   pemilik memang minta halaman tetap terasa 3D.
+2. **Gambar bisa diklik → tampil besar di tengah.** Lightbox **tanpa pustaka luar** (harus tetap
+   jalan di HP sekolah tanpa akses CDN): 2 gambar sesi diberi `data-zoom` + `tabindex`/`role=button`,
+   lapisan `.zoombar` + skrip kecil di dalam `panduan.html` sendiri. Tutup lewat tombol ×, klik latar,
+   atau `Esc`. Batas ukuran `min(838px, 96vw)`.
+   - ⚠️ **Yang tampil besar saat ini 440 px, bukan 838 px** — karena berkas gambarnya memang lebar
+     **440 px** (dikecilkan dari 6,0 MB & 8,7 MB → **340 KB** & **347 KB**). Untuk benar-benar 838 px
+     perlu **berkas versi besar terpisah** yang hanya dimuat saat diklik.
+3. **Tiga kalimat diganti** dengan kata-kata pemilik: kotak **"Perhatikan"** · langkah **"Unggah
+   berkas PDF"** (menyebut tab **RKAS, BKU dan BHP** + batas 30 MB per berkas) · langkah **"Periksa
+   dulu — jangan langsung menyimpan"**.
+   - ⚠️ **Label wajib dicek ke aplikasi, bukan disalin dari teks mana pun.** Dua koreksi nyata:
+     *"Email Baru"* (`index.html:277`) hanyalah judul bagian, yang **diklik** sekolah adalah tautan
+     **"Lupa email akun sekolah?"** (`index.html:122`); dan tombol unggah tertulis `Ganti PDF` di
+     `index.html:533` tetapi **`app.js:2440` menggantinya menjadi `Pilih PDF` saat berjalan** — jadi
+     tombol itu sengaja **tidak disebut namanya** di panduan sampai bunyinya dipastikan.

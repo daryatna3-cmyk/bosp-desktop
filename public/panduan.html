@@ -76,7 +76,6 @@
   .figure{
     flex:0 0 214px; width:214px; margin:0; border-radius:13px; overflow:hidden;
     border:1px solid var(--line); background:#fff; box-shadow:var(--sh-soft);
-    transform:perspective(900px) rotateY(-6deg);
   }
   .figure img{ display:block; width:100%; height:auto; }
   .figure-cap{ font-size:.74rem; color:var(--muted); text-align:center; padding:6px 4px 7px; }
@@ -85,8 +84,32 @@
   .figure.lg{ flex:0 0 260px; width:260px; }
   @media (max-width:760px){
     .split{ flex-direction:column-reverse; gap:12px; }
-    .figure{ flex:1 1 auto; width:min(240px, 74%); margin:0 auto; transform:none; }
+    .figure{ flex:1 1 auto; width:min(240px, 74%); margin:0 auto; }
   }
+
+  /* ══ GAMBAR DIKLIK → TAMPIL BESAR DI TENGAH (permintaan pemilik 2026-09-22) ══
+     Tanpa pustaka luar sama sekali: halaman ini harus tetap jalan di HP sekolah yang
+     tidak punya akses CDN. Ukuran besarnya disamakan dengan versi pertama — 838 px. */
+  .figure img{ cursor:zoom-in; }
+  .zoombar{
+    position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    background:rgba(9,17,26,.86); padding:18px;
+  }
+  .zoombar.on{ display:flex; }
+  .zoombar > img{
+    max-width:min(838px, 96vw); max-height:88vh; width:auto; height:auto;
+    border-radius:12px; background:#fff; box-shadow:0 24px 60px -18px rgba(0,0,0,.72);
+  }
+  .zoomclose{
+    position:absolute; top:12px; right:14px; width:42px; height:42px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.14); color:#fff;
+    font-size:1.4rem; line-height:1; cursor:pointer;
+  }
+  .zoomhint{
+    position:absolute; bottom:12px; left:0; right:0; text-align:center;
+    color:rgba(255,255,255,.8); font-size:.78rem;
+  }
+  body.no-scroll{ overflow:hidden; }
 
   /* ══ RIBBON ALUR ═══════════════════════════════════════ */
   .flow{ display:flex; gap:8px; margin:0 0 24px; flex-wrap:wrap; }
@@ -232,8 +255,8 @@
           </ol>
         </div>
         <figure class="figure sm">
-          <img src="/panduan/sesi-login.png" alt="Contoh halaman masuk">
-          <div class="figure-cap">Contoh halaman masuk</div>
+          <img src="/panduan/sesi-login.png" alt="Contoh halaman masuk" data-zoom tabindex="0" role="button" aria-label="Perbesar gambar: contoh halaman masuk">
+          <div class="figure-cap">Contoh halaman masuk · <b>klik gambar untuk memperbesar</b></div>
         </figure>
       </div>
     </div>
@@ -263,16 +286,17 @@
           </ol>
         </div>
         <figure class="figure lg">
-          <img src="/panduan/sesi-verifikasi.png" alt="Contoh formulir Verifikasi Daftar Sekolah">
-          <div class="figure-cap">Contoh formulir verifikasi</div>
+          <img src="/panduan/sesi-verifikasi.png" alt="Contoh formulir Verifikasi Daftar Sekolah" data-zoom tabindex="0" role="button" aria-label="Perbesar gambar: contoh formulir verifikasi">
+          <div class="figure-cap">Contoh formulir verifikasi · <b>klik gambar untuk memperbesar</b></div>
         </figure>
       </div>
       <div class="box warn">
         <img src="/ref-assets/Icon%20Card%20Verifikasi/Icon%20Peringatan%20dan%20Catatan.png" alt="">
-        <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah</strong>. Akun
-        <strong>admin kecamatan</strong> dan <strong>admin kabupaten</strong> dibuatkan pengelola, bukan lewat
-        halaman itu. Ingin <strong>mengganti email</strong>? Ajukan lewat <strong>Email Baru</strong> —
-        ditinjau dulu oleh admin.</p>
+        <p><strong>Perhatikan:</strong> halaman itu <strong>untuk akun sekolah yang belum terdaftar</strong>
+        atau yang belum memiliki Akun. Akun yang sudah terdaftar yang dibuatkan oleh Admin bukan lewat
+        halaman itu. Setelah masuk, <strong>langsung tautkan ke email masing-masing</strong> agar lebih aman.
+        Untuk yang lupa email dan ingin mengganti email? Ajukan lewat
+        <strong>Lupa email akun sekolah?</strong> — ditinjau dulu oleh admin.</p>
       </div>
     </div>
   </section>
@@ -292,14 +316,17 @@
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Icon%20Card/Icon%20Pdf.png" alt=""></div>
           <div class="step-body"><b>Unggah berkas PDF</b>
-            <p>Klik area unggah, pilih berkasnya. Batas <strong>30 MB</strong> per berkas. Tunggu sampai muncul keterangan berkas berhasil dimuat.</p></div>
+            <p>Klik area unggah pada tab <strong>RKAS</strong>, <strong>BKU</strong> dan <strong>BHP</strong>,
+            pilih berkasnya yang sesuai dengan tab. Batas <strong>30 MB</strong> per berkas. Tunggu sampai muncul
+            keterangan berkas berhasil dimuat.</p></div>
         </div>
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Penggantian%20Icon/Review%20Data.png" alt=""></div>
           <div class="step-body"><b>Periksa dulu — jangan langsung menyimpan</b>
             <p>Klik <strong>Review PDF</strong> untuk membandingkan berkas asli dengan hasil pembacaannya. Periksa terutama
             <strong>TANGGAL</strong>, <strong>NOMOR BUKTI</strong>, <strong>URAIAN</strong>, dan nominal
-            <strong>PENERIMAAN/PENGELUARAN</strong>. Ada yang salah baca? Perbaiki langsung dengan mengklik selnya.</p></div>
+            <strong>PENERIMAAN/PENGELUARAN</strong>. Ada yang salah baca? Periksa berkasnya dan perbaiki langsung
+            dengan <strong>mengunggah berkas data yang benar</strong>.</p></div>
         </div>
         <div class="step">
           <div class="step-ico"><img src="/ref-assets/Icon%20Top%20Bar/Sinkron.png" alt=""></div>
@@ -363,5 +390,50 @@
   </footer>
 
 </main>
+
+<!-- Tampilan besar gambar — tanpa pustaka luar, supaya tetap jalan di HP sekolah tanpa CDN. -->
+<div class="zoombar" id="zoombar">
+  <button class="zoomclose" id="zoomclose" type="button" aria-label="Tutup gambar">&times;</button>
+  <img id="zoomimg" alt="">
+  <div class="zoomhint">Klik di mana saja atau tekan Esc untuk menutup</div>
+</div>
+
+<script>
+  (function () {
+    var bar = document.getElementById('zoombar');
+    var big = document.getElementById('zoomimg');
+    var closeBtn = document.getElementById('zoomclose');
+    if (!bar || !big || !closeBtn) return;
+    var last = null;
+
+    function open(el) {
+      big.src = el.getAttribute('src');
+      big.alt = el.getAttribute('alt') || '';
+      bar.classList.add('on');
+      document.body.classList.add('no-scroll');
+      last = el;
+      closeBtn.focus();
+    }
+    function close() {
+      bar.classList.remove('on');
+      big.removeAttribute('src');
+      document.body.classList.remove('no-scroll');
+      if (last) { last.focus(); last = null; }
+    }
+
+    document.querySelectorAll('img[data-zoom]').forEach(function (el) {
+      el.addEventListener('click', function () { open(el); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); open(el); }
+      });
+    });
+    bar.addEventListener('click', function (e) { if (e.target.tagName !== 'IMG') close(); });
+    closeBtn.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && bar.classList.contains('on')) close();
+    });
+  })();
+</script>
+
 </body>
 </html>
