@@ -7,7 +7,8 @@
 #  Skrip ini mengerjakan sendiri hal yang biasanya bikin bingung:
 #    1. menampilkan keadaan sekarang (nilai DISAMARKAN — kunci tidak pernah dicetak penuh)
 #    2. meminta 3 nilai produksi; yang rahasia diketik TANPA terlihat di layar
-#    3. MENOLAK kalau yang ditempel ternyata kunci sandbox (awalan "SB-")
+#    3. MEMERIKSA kunci ke Midtrans produksi lebih dulu (kunci sah dijawab 404, kunci sandbox
+#       dijawab 401) — dan menolak kalau yang ditempel ternyata SAMA dengan yang sudah terpasang
 #    4. mencadangkan .env lebih dulu (bisa dikembalikan lewat kembali-ke-sandbox.sh)
 #    5. menulis .env memakai pemilik & izin yang SAMA seperti sebelumnya (600 bosp:bosp)
 #       — nilainya lewat variabel lingkungan, TIDAK pernah muncul di daftar proses
@@ -56,11 +57,59 @@ read -rsp "  MIDTRANS_CLIENT_KEY  : " CK; echo
 read -rsp "  MIDTRANS_SERVER_KEY  : " SK; echo
 echo
 
-case "$CK" in SB-*) echo "GAGAL: client key itu kunci SANDBOX (awalan SB-). Ambil dari menu PRODUKSI."; exit 1;; esac
-case "$SK" in SB-*) echo "GAGAL: server key itu kunci SANDBOX (awalan SB-). Ambil dari menu PRODUKSI."; exit 1;; esac
 if [ -z "$MID" ] || [ -z "$CK" ] || [ -z "$SK" ]; then
   echo "GAGAL: ada isian yang kosong. Tidak ada yang diubah."; exit 1
 fi
+
+# Catatan 2026-09-22: pemeriksaan "awalan SB-" DIBUANG karena terbukti TIDAK COCOK dengan akun
+# pemilik — kunci SANDBOX-nya berformat "Mid-..." juga, sama seperti kunci produksi. Menolak
+# berdasarkan awalan bisa menolak kunci produksi yang SAH. Karena itu dipakai dua pemeriksaan
+# yang benar-benar menentukan di bawah ini.
+if [ "${CK#SB-}" != "$CK" ] || [ "${SK#SB-}" != "$SK" ]; then
+  echo "CATATAN: kunci yang ditempel berawalan \"SB-\" — biasanya itu kunci sandbox."
+  echo "         Tetap dilanjutkan; pemeriksaan Midtrans di bawah yang menentukan."
+  echo
+fi
+
+# (1) Kunci yang SAMA dengan yang sudah terpasang = tidak ada yang berubah.
+SEKARANG=$(cd "$APP" && DOTENV_CONFIG_PATH="$ENVFILE" node -r dotenv/config -e 'process.stdout.write(require("./lib/midtrans.js").config().serverKey)')
+if [ "$SK" = "$SEKARANG" ]; then
+  echo "GAGAL: server key yang ditempel SAMA PERSIS dengan yang sudah terpasang."
+  echo "       Berarti nilai PRODUKSI belum benar-benar diambil."
+  echo "       Di dasbor: pilih environment \"Production\" di dropdown KIRI-ATAS, lalu"
+  echo "       SETTINGS > ACCESS KEYS. Kunci tiap environment berbeda."
+  exit 1
+fi
+
+# (2) Tanya Midtrans PRODUKSI: kunci ini diterima atau tidak? Ini bukti yang tidak bisa dibohongi
+#     oleh bentuk tulisan kunci. Kunci sah → 404 (transaksi contoh tidak ada).
+#     Kunci bukan milik produksi → 401/403. Kunci dikirim lewat variabel lingkungan supaya
+#     TIDAK muncul di daftar proses.
+echo "Memeriksa kunci ke Midtrans PRODUKSI (api.midtrans.com) ..."
+PROBE=$(BOSP_SK="$SK" node -e '
+const https = require("https");
+const key = process.env.BOSP_SK || "";
+const req = https.request({
+  hostname: "api.midtrans.com",
+  path: "/v2/BOSP-PROBE-TIDAK-ADA/status",
+  method: "GET",
+  headers: { Authorization: "Basic " + Buffer.from(key + ":").toString("base64"), Accept: "application/json" },
+  timeout: 20000
+}, res => { process.stdout.write(String(res.statusCode)); res.resume(); });
+req.on("timeout", () => { req.destroy(); process.stdout.write("TIMEOUT"); });
+req.on("error", e => process.stdout.write("GALAT:" + e.message));
+req.end();
+')
+echo "  jawaban Midtrans produksi : HTTP $PROBE"
+case "$PROBE" in
+  404) echo "  -> kunci DITERIMA produksi (404 = transaksi contoh tidak ada, artinya kunci sah)." ;;
+  401|403) echo "GAGAL: kunci ini DITOLAK Midtrans produksi (HTTP $PROBE) — kemungkinan masih kunci sandbox."
+           echo "       Ambil ulang dari SETTINGS > ACCESS KEYS di environment PRODUCTION."
+           exit 1 ;;
+  *) echo "GAGAL: jawaban Midtrans tidak seperti yang diharapkan (HTTP $PROBE)."
+     echo "       Tidak dilanjutkan supaya kunci yang salah tidak terpasang. Coba lagi sebentar lagi."
+     exit 1 ;;
+esac
 
 echo "Yang akan dipasang:"
 echo "  MIDTRANS_MODE        = production"
