@@ -144,6 +144,36 @@ uji('status tak dikenal → PENDING (tidak pernah dianggap lunas)', () => {
   assert.equal(midtrans.klasifikasi(null), 'PENDING');
 });
 
+console.log('KONTRAK DAFTAR METODE PEMBAYARAN (pilihan sekolah)');
+
+uji('tujuh metode ditawarkan, QRIS lebih dulu (biaya paling ringan)', () => {
+  const d = midtrans.daftarMetode();
+  assert.equal(d.length, 7);
+  assert.equal(d[0].kode, 'qris');
+  for (const m of d) { assert.ok(m.kode && m.label, 'metode tanpa kode/label'); }
+});
+
+uji('hanya metode terdaftar yang dianggap dikenal', () => {
+  assert.equal(midtrans.metodeDikenal('qris'), true);
+  assert.equal(midtrans.metodeDikenal('bca_va'), true);
+  assert.equal(midtrans.metodeDikenal('bitcoin'), false);
+  assert.equal(midtrans.metodeDikenal(''), false);
+  assert.equal(midtrans.metodeDikenal(null), false);
+});
+
+uji('setiap metode memetakan ke TEPAT SATU channel Midtrans', () => {
+  for (const m of midtrans.METODE_BAYAR) {
+    const e = midtrans.metodeEnabled(m.kode);
+    assert.ok(Array.isArray(e), m.kode + ' tidak memetakan');
+    assert.equal(e.length, 1, m.kode + ' harus satu nilai supaya Snap tidak menampilkan daftar metode lagi');
+  }
+});
+
+uji('metode tak dikenal tidak menghasilkan enabled_payments', () => {
+  assert.equal(midtrans.metodeEnabled('bitcoin'), null);
+  assert.equal(midtrans.metodeEnabled(''), null);
+});
+
 console.log('KONTRAK ALAMAT & MODE');
 
 uji('mode sandbox memakai alamat sandbox', () => {

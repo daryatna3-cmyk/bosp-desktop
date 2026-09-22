@@ -1647,6 +1647,18 @@
       + '.pro-cara{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#3d4a63;line-height:1.5}'
       + '.pro-cara li{padding:9px 11px;border:1px solid #dbe4f0;border-radius:10px;background:#f7fafe}'
       + '.pro-cara b{color:#16264c}'
+      + '.pro-metode{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}'
+      + '.pro-metode li{margin:0}'
+      + '.pro-metode button{width:100%;text-align:left;display:flex;gap:9px;align-items:flex-start;padding:10px 11px;border:1px solid #dbe4f0;border-radius:10px;background:#fff;cursor:pointer;font:inherit}'
+      + '.pro-metode button .tanda{flex:0 0 auto;width:15px;height:15px;border-radius:50%;border:2px solid #b9c8de;margin-top:2px}'
+      + '.pro-metode button.aktif{border-color:#125bd3;background:#f2f7ff;box-shadow:0 3px 10px rgba(18,91,211,.12)}'
+      + '.pro-metode button.aktif .tanda{border-color:#125bd3;background:#125bd3;box-shadow:inset 0 0 0 3px #fff}'
+      + '.pro-metode .label{font-size:12px;font-weight:800;color:#16264c;display:block}'
+      + '.pro-metode .ket{font-size:10.5px;color:#647087;display:block;line-height:1.45}'
+      + 'body[data-theme="dark"] .pro-metode button{background:#141f36;border-color:#2a3d5e}'
+      + 'body[data-theme="dark"] .pro-metode button.aktif{background:#182b4d;border-color:#3b6fd4}'
+      + 'body[data-theme="dark"] .pro-metode .label{color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-metode .ket{color:#91a2bd}'
       + '.pro-bayar-tombol{width:100%;height:auto;min-height:40px;padding:11px 14px;font-size:13px;font-weight:800;white-space:normal;margin-top:10px}'
       + '.pro-bayar-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
       + '.pro-catatan{margin:6px 0 0;font-size:11px;line-height:1.55;color:#647087}'
@@ -1664,6 +1676,9 @@
   }
 
   let proInfoCache = null;
+  // Kode metode yang dipilih SEKOLAH di halaman ini (permintaan pemilik 2026-09-22:
+  // "gua mau kan pilih metode pembayaran agar user pilih yang mereka mau").
+  let proMetodeDipilih = null;
 
   async function proAmbilInfo() {
     if (proInfoCache) return proInfoCache;
@@ -1705,6 +1720,7 @@
   function proPesanKode(kode) {
     if (kode === 'PRO_PAYMENT_NOT_CONFIGURED') return 'Pembayaran belum aktif di server ini. Hubungi admin kecamatan.';
     if (kode === 'PRO_ACCOUNT_NOT_LINKED') return 'Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin kecamatan.';
+    if (kode === 'PRO_METODE_TIDAK_DIKENAL') return 'Pilih dulu metode pembayarannya.';
     if (kode === 'MIDTRANS_CREATE_FAILED') return 'Gagal meminta pembayaran ke Midtrans. Coba lagi sebentar lagi.';
     return 'Pembayaran belum bisa dimulai. Coba lagi, atau hubungi admin kecamatan.';
   }
@@ -1717,7 +1733,7 @@
       const r = await fetch('/api/pro/order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tahun: 1 })
+        body: JSON.stringify({ tahun: 1, metode: proMetodeDipilih })
       });
       const j = await r.json().catch(() => null);
       if (!r.ok || !j || !j.ok) {
@@ -1776,14 +1792,22 @@
       '<li>Perpanjangan menambah dari <b>tanggal berakhir</b> yang masih berlaku</li>',
       '<li>Tiap jatah dihitung sendiri, tidak saling mengurangi</li>'
     ].join('');
+    const aktif = pro && pro.aktif;
+    const metode = Array.isArray(t.metode) ? t.metode : [];
+    if (!proMetodeDipilih && metode.length) proMetodeDipilih = metode[0].kode;
+    const metodeTerpilih = metode.filter(m => m.kode === proMetodeDipilih)[0];
+    const labelBayar = aktif ? 'Perpanjang sekarang' : ('Bayar dengan ' + (metodeTerpilih ? metodeTerpilih.label : 'metode terpilih'));
+    const daftarMetode = metode.map(m => '<li><button type="button" class="'
+      + (m.kode === proMetodeDipilih ? 'aktif' : '') + '" data-metode="' + m.kode + '">'
+      + '<span class="tanda"></span><span><span class="label">' + m.label + '</span>'
+      + '<span class="ket">' + (m.catatan || '') + '</span></span></button></li>').join('');
     const rinci = t.gross
       ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
         + '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>'
         + '<div class="total"><span>Total dibayar</span><span>' + rpAja(t.gross) + '</span></div></div>'
       : '';
-    const aktif = pro && pro.aktif;
     const tombol = t.configured
-      ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + (aktif ? 'Perpanjang sekarang' : 'Bayar sekarang') + '</button>'
+      ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + (aktif ? 'Perpanjang sekarang' : labelBayar) + '</button>'
       : '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>Pembayaran belum aktif</button>';
     return '<div class="verif-card"><span class="pro-tanda">Satu-satunya paket</span>'
       + '<div class="verif-section-title">PRO 12 BULAN</div>'
@@ -1796,10 +1820,9 @@
       + '<div>'
       + (aktif
         ? '<p class="pro-status">PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</p>'
-        : '<div class="verif-section-title">Pembayaran</div><ul class="pro-cara">'
-          + '<li><b>Virtual Account bank</b><br>Bayar lewat m-banking, ATM, atau teller.</li>'
-          + '<li><b>QRIS</b><br>Pindai dari aplikasi bank atau e-wallet apa pun.</li></ul>')
-      + '<p class="pro-catatan">Daftar bank lengkap muncul di jendela pembayaran Midtrans \u2014 semuanya di halaman ini, tidak perlu pindah ke mana-mana.</p>'
+        : '<div class="verif-section-title">Pilih metode pembayaran</div><ul class="pro-metode" id="pro-metode">'
+          + daftarMetode + '</ul>')
+      + '<p class="pro-catatan">Pilih satu metode di atas, lalu lanjutkan. Jendela Midtrans langsung membuka metode yang kamu pilih \u2014 tidak perlu memilih dua kali, dan tidak perlu pindah halaman.</p>'
       + tombol
       + '<p class="pro-catatan" id="pro-bayar-status"></p>'
       + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat <b>30 hari</b> sebelum berakhir. Kalau masa PRO habis, akun <b>turun ke FREE</b> dan <b>data tidak pernah dihapus</b>. Perpanjangan menambah dari tanggal berakhir yang masih berlaku \u2014 bukan dari hari pembayaran.</p>'
@@ -1828,6 +1851,16 @@
     if (!document.getElementById('pro-produk')) return; // sudah ditutup sebelum selesai memuat
     isi.innerHTML = proIsiKanan(info, status);
     const tombol = document.getElementById('pro-bayar-tombol');
+    const daftar = document.getElementById('pro-metode');
+    if (daftar) daftar.addEventListener('click', (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-metode]') : null;
+      if (!b) return;
+      proMetodeDipilih = b.getAttribute('data-metode');
+      const semua = daftar.querySelectorAll('button[data-metode]');
+      for (let i = 0; i < semua.length; i++) semua[i].classList.toggle('aktif', semua[i] === b);
+      const m = (info && Array.isArray(info.metode) ? info.metode : []).filter(x => x.kode === proMetodeDipilih)[0];
+      if (tombol && m && !(status && status.aktif)) tombol.textContent = 'Bayar dengan ' + m.label;
+    });
     if (tombol && info && info.configured) tombol.addEventListener('click', proBayar);
     if (info && !info.configured) {
       const ket = document.getElementById('pro-bayar-status');

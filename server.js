@@ -2046,6 +2046,7 @@ app.get('/api/pro/info', requireRole('USER', 'SEKOLAH'), async (req, res) => {
       configured: midtrans.configured(),
       snapJsUrl: midtrans.snapJsUrl(),
       clientKey: midtrans.config().clientKey,
+      metode: midtrans.daftarMetode(),
       pro: status
     });
   } catch (error) {
@@ -2061,6 +2062,14 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
   try {
     const jumlahTahun = Math.max(1, Math.min(3, Math.floor(Number((req.body || {}).tahun) || 1)));
     const tagihan = proPricing.hitungTagihan({ tahun: jumlahTahun });
+    // Metode dipilih SEKOLAH di halaman kita (permintaan pemilik 2026-09-22). Dikirim ke
+    // Midtrans sebagai enabled_payments berisi SATU nilai: menurut dokumentasi resmi, bila
+    // hanya satu metode diisi, Snap TIDAK menampilkan daftar metode lagi dan langsung masuk
+    // ke alur metode yang dipilih.
+    const metode = String((req.body || {}).metode || '').trim();
+    if (!midtrans.metodeDikenal(metode)) {
+      return res.status(400).json({ ok: false, code: 'PRO_METODE_TIDAK_DIKENAL', error: 'Pilih dulu metode pembayarannya.' });
+    }
     const konteks = await proOrders.konteksSekolah(user.npsn);
     if (!konteks.akun || !konteks.school) {
       return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin kecamatan.' });
@@ -2085,7 +2094,8 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
       grossAmount: tagihan.gross,
       itemName: 'PRO ' + tagihan.bulan + ' bulan',
       customer: { firstName: user.namaSekolah || 'Sekolah', email: user.googleEmail || null },
-      finishUrl: BASE_URL + '/'
+      finishUrl: BASE_URL + '/',
+      enabledPayments: midtrans.metodeEnabled(metode)
     });
     res.json({
       ok: true,
@@ -2097,6 +2107,7 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
       gross: tagihan.gross,
       bulan: tagihan.bulan,
       keteranganPajak: tagihan.keteranganPajak,
+      metode,
       token: snap.token,
       redirectUrl: snap.redirectUrl,
       clientKey: midtrans.config().clientKey,
