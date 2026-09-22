@@ -5392,6 +5392,35 @@ Kedua berkas **ber-makro** (`vbaProject.bin`: **36,0 KB** pada KWITANSI · **31,
 6. **Nomor surat** — perlu **otomatis mengikuti sekolah** seperti pola SPTJM?
 7. **Modul mana dulu** — KWITANSI, SPPD, atau keduanya bersamaan?
 
-## V.8 — Catatan berkas
+## V.8 — Keputusan pemilik 2026-09-22 (sudah dijawab)
+
+| Pertanyaan | Jawaban pemilik | Akibat pada scope |
+|---|---|---|
+| Kwitansi — sumber data (V.7 butir 2) | **Dua-duanya** — dari BKU **dan** input manual | Mode "per baris BKU" **dan** mode "manual" keduanya dikerjakan (sesuai 3 mode aslinya) |
+| Kwitansi — mode (V.7 butir 3) | **Ketiga mode dipertahankan** | A3 mengerjakan: **per baris** · **per Kode Rekening** · **manual (sampai 50 baris)** |
+| Urutan modul (V.7 butir 7) | **KWITANSI dulu**, SPPD menyusul | Mulai dari **Modul A** (A1 mesin terbilang → A5 daftar acuan) |
+| Midtrans produksi | **Kirim daftar metode aktif dulu** | Pemilik menyebut metode yang aktif di dasbor produksi; 7 metode di kode disesuaikan **sebelum** pindah — karena `enabled_payments` yang tidak aktif akan **ditolak Snap** |
+
+**Masih belum dijawab (dibutuhkan sebelum kode SPPD ditulis):** butir **1** (alur VBA), **4** (siapa yang boleh membuat SPPD), **5** (daftar pegawai), **6** (nomor surat otomatis mengikuti sekolah) — keempatnya menyangkut SPPD, jadi **tidak menghambat mulai KWITANSI**.
+
+## V.9 — Struktur rumus terbilang yang BERHASIL dibaca (bekal A1)
+
+Dibaca dari rumus tersimpan di sel `Cetak Kwitansi 40T!F6` (berkas mentah: `tmp/bedah-KWITANSI-LPJ-2024-BLENDUNG-xlsm.txt`). **Ini yang sudah pasti:**
+
+- Bentuk luarnya: `PROPER( IF(D17=0,"nol", IF(D17<0,"minus ","") & <rangkaian> & " rupiah") )`; `D17` adalah angka yang diubah.
+- Angka diubah ke **15 digit** lewat `TEXT(ABS(D17),"000000000000000")`.
+- Dibagi **kelompok 3 digit** dengan akhiran: **trilyun** · **milyar** · **juta** · **ribu**, kelompok terakhir tanpa akhiran.
+- Tiap kelompok dirangkai **digit per digit**: `<d1>" ratus "<d2>" puluh "<d3>` — angka dibaca mentah dulu, lalu **dibersihkan 22 kali `SUBSTITUTE` + `TRIM`**, lalu di-`PROPER` supaya tiap kata berawalan huruf besar.
+- Contoh nilai tersimpan di berkasnya: **`Nol Rupiah`** (untuk `D17 = 0`); angka negatif diberi awalan **"minus "**.
+
+**Yang BELUM terbaca dan TIDAK boleh ditebak:** isi pasangan pengganti di dalam 22 `SUBSTITUTE` itu — yaitu aturan kata untuk **1** (`"seratus"` vs `"se ratus"`), untuk **10 · 11 · 12** (`"sepuluh"`/`"sebelas"`), dan untuk **1.000** (`"seribu"`). Karena itu mesin terbilang **belum ditulis**; ia baru ditulis setelah berkas `.xlsm` dikirim ulang, supaya bisa **diuji langsung terhadap hasil berkas itu** — bukan terhadap selera gua.
+
+## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
+
+1. **Kirim ulang kedua berkas `.xlsm`** (KWITANSI + SPPD). Tanpa berkasnya, **tata letak cetakan `A1:M17`** dan **aturan terbilang** hanya bisa ditebak — dan gua **tidak akan** menebak.
+2. **Izin zona beku** untuk `server.js`, `public/app.js`, `public/index.html`, `public/style.css` — modul baru wajib menyentuhnya (halaman + rute baru). Izin diberikan **saat scope dikerjakan**; gua akan menyebut berkas persisnya sebelum menyentuh.
+3. **Cerita/peragaan alur VBA** — bagian yang tidak terbaca (urutan klik, form input, apa yang disimpan ke mana).
+
+## V.11 — Catatan berkas
 
 **Berkas `.xlsm` mentahnya sudah TIDAK ADA di workspace** (hanya ada hasil bedahnya di `tmp/`). Bila modul ini dikerjakan, **minta pemilik mengirim ulang kedua berkas** supaya angka acuan (450 kode rekening, 171 kode kegiatan, format cetakan) bisa diverifikasi lagi dari sumbernya.
