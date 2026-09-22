@@ -332,11 +332,23 @@ uji('pembayaran yang masih menunggu MENAHAN pesanan baru (tidak bisa bayar dua k
   assert.ok(SUMBER_APP.slice(i, i + 400).indexOf('umurJam < 24') > 0, 'batas kedaluwarsa pesanan menunggu hilang');
 });
 
-uji('lencana PRO disuntik dari JS — index.html/style.css (zona beku) tidak disentuh', () => {
-  assert.ok(SUMBER_APP.indexOf("id = 'bosp-pro-badge-css'") > 0, 'gaya lencana tidak disuntik');
-  assert.ok(SUMBER_APP.indexOf("className = 'pro-chip'") > 0, 'lencana PRO tidak dipasang');
-  assert.ok(SUMBER_APP.indexOf("getElementById('account-upgrade')") > 0, 'lencana tidak menempel di menu akun');
-  assert.ok(SUMBER_APP.indexOf("'Paket PRO aktif'") > 0, 'label menu akun tidak berubah saat PRO aktif');
+uji('status PRO ditulis terbuka di menu akun: "Paket Pro Aktif" + masa aktif', () => {
+  assert.ok(SUMBER_APP.indexOf("id = 'bosp-pro-badge-css'") > 0, 'gaya menu akun tidak disuntik');
+  assert.ok(SUMBER_APP.indexOf("getElementById('account-upgrade')") > 0, 'status tidak menempel di menu akun');
+  assert.ok(SUMBER_APP.indexOf('>Paket Pro Aktif<') > 0, 'label menu akun tidak menjadi "Paket Pro Aktif"');
+  assert.ok(SUMBER_APP.indexOf('>Aktif sampai ') > 0, 'masa aktif tidak ditulis di menu akun');
+  assert.ok(SUMBER_APP.indexOf('pro-menu-masa') > 0, 'baris masa aktif tidak punya kelas gaya');
+});
+
+uji('kotak "PRO" dibuang dan TIDAK ada teks yang hanya muncul saat kursor diarahkan', () => {
+  assert.ok(SUMBER_APP.indexOf("className = 'pro-chip'") < 0, 'kotak PRO masih dibuat');
+  const sebutan = (SUMBER_APP.match(/pro-chip/g) || []).length;
+  assert.equal(sebutan, 1, 'penyebutan pro-chip = ' + sebutan + ' (harus 1: hanya pembersih sisa HTML lama)');
+  const i = SUMBER_APP.indexOf('function proTerapkanMenuAkun');
+  assert.ok(i > 0, 'proTerapkanMenuAkun tidak ada');
+  const blok = SUMBER_APP.slice(i, i + 1200);
+  assert.ok(blok.indexOf("removeAttribute('title')") > 0, 'atribut title (tooltip) tidak dibuang');
+  assert.ok(blok.indexOf('.title =') < 0, 'masih ada penulisan tooltip di menu akun');
 });
 
 uji('halaman memakai PENYELARASAN, bukan sekadar menunggu pengabaran webhook', () => {

@@ -1758,15 +1758,22 @@
     return 'Pembayaran belum bisa dimulai. Coba lagi, atau hubungi admin kecamatan.';
   }
 
-  // ── LENCANA PRO DI MENU AKUN ──────────────────────────────────────────────
-  // index.html dan style.css zona beku, jadi lencana disuntik dari sini (JS), bukan dari HTML.
+  // ── STATUS PRO DI MENU AKUN ───────────────────────────────────────────────
+  // Permintaan pemilik 2026-09-22: "kotak yang isi tulisan PRO nya buang saja ... kalimat
+  // 'Upgrade to Pro' menjadi 'Paket Pro Aktif' dan dibawahnya kasih keterangan masa aktifnya
+  // ... jangan kaya sekarang yang menampilkan teks saat cursor diarahkan."
+  // Jadi: TIDAK ada kotak/lencana lagi, masa aktif ditulis sebagai BARIS KEDUA yang terlihat,
+  // dan TIDAK memakai atribut title (tooltip) sama sekali.
+  // index.html dan style.css zona beku, jadi gayanya disuntik dari sini (JS), bukan dari HTML.
   function installProBadgeStyles() {
     if (document.getElementById('bosp-pro-badge-css')) return;
     const s = document.createElement('style');
     s.id = 'bosp-pro-badge-css';
     s.textContent = [
-      '.pro-chip{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}',
-      '#account-menu-name .pro-chip{margin-left:5px}'
+      '.pro-menu-isi{display:flex;flex-direction:column;gap:1px;min-width:0}',
+      '.pro-menu-nama{display:block}',
+      '.pro-menu-masa{display:block;font-size:10.5px;font-weight:600;color:#4d7c5f}',
+      'body[data-theme="dark"] .pro-menu-masa{color:#7ecfa4}'
     ].join('');
     document.head.appendChild(s);
   }
@@ -1775,25 +1782,22 @@
     installProBadgeStyles();
     const aktif = Boolean(pro && pro.aktif);
     const tombol = document.getElementById('account-upgrade');
-    const nama = document.getElementById('account-menu-name');
     document.querySelectorAll('.pro-chip').forEach(x => x.remove());
     if (!tombol) return;
     const label = tombol.querySelector('span');
     const sampai = aktif && pro.proUntil ? new Date(pro.proUntil).toLocaleDateString('id-ID') : '';
-    if (label) label.textContent = aktif ? 'Paket PRO aktif' : 'Upgrade to Pro';
-    tombol.title = aktif ? 'PRO aktif sampai ' + sampai : '';
-    if (!aktif) return;
-    const chip = document.createElement('span');
-    chip.className = 'pro-chip';
-    chip.textContent = 'PRO';
-    chip.title = 'PRO aktif sampai ' + sampai;
-    const panah = tombol.querySelector('.account-menu-arrow');
-    if (panah) tombol.insertBefore(chip, panah); else tombol.appendChild(chip);
-    if (nama) {
-      const chip2 = document.createElement('span');
-      chip2.className = 'pro-chip';
-      chip2.textContent = 'PRO';
-      nama.appendChild(chip2);
+    // Tidak ada teks yang disembunyikan di balik kursor: keterangan masa aktif ditulis terbuka.
+    tombol.removeAttribute('title');
+    if (label) {
+      label.removeAttribute('title');
+      if (aktif) {
+        label.className = 'pro-menu-isi';
+        label.innerHTML = '<span class="pro-menu-nama">Paket Pro Aktif</span>'
+          + '<span class="pro-menu-masa">Aktif sampai ' + sampai + '</span>';
+      } else {
+        label.className = '';
+        label.textContent = 'Upgrade to Pro';
+      }
     }
   }
 
