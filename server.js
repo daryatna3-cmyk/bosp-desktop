@@ -79,6 +79,11 @@ const {
 const lifetimeQuota = require('./lib/lifetime-quota-contract');
 const sessionStore = require('./lib/session-store');
 const regionalUpload = require('./lib/regional-upload-contract');
+
+// Paket PRO: harga, mesin Midtrans, dan lapisan pesanan. Ketiganya di lib/ (bukan zona beku).
+const proPricing = require('./lib/pro-pricing');
+const midtrans = require('./lib/midtrans');
+const proOrders = require('./lib/pro-orders');
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
@@ -767,10 +772,15 @@ async function findUserByEmail(email) {
     kabupaten: school.kabupaten && school.kabupaten.nama
   };
 }
-app.get('/api/auth/me', (req, res) => {
+app.get('/api/auth/me', async (req, res) => {
   const session = getSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
-  res.json({ authenticated: true, user: session.user });
+  // Status paket dibaca SEGAR dari basis data, bukan dari sesi: masa berlaku bisa lewat
+  // kapan saja, dan sesi berumur 7 hari. Kegagalan membaca status tidak boleh
+  // menggagalkan login — nilainya cukup null.
+  let pro = null;
+  try { pro = await proOrders.statusUntukSesi(session.user); } catch (_) { pro = null; }
+  res.json({ authenticated: true, user: session.user, pro });
 });
 app.post('/api/auth/google-session', (req, res) => {
   const user = consumePendingGoogleSession(req.body && req.body.token);
@@ -2008,6 +2018,140 @@ app.get('/api/admin/region/summary', requireRegionalRead, async (req, res) => {
     res.status(502).json({ error: 'Rekap wilayah tidak dapat dimuat.' });
   }
 });
+/* ── PAKET PRO: PESANAN & PEMBAYARAN (kerangka Midtrans) ─────────────────────
+ * Izin pemilik 2026-09-22: "di zona beku jangan menyentuh yang lain, fokus disekitar
+ * paket PRO saja". Karena itu di berkas ini hanya ada DUA rute baru + penyesuaian kecil
+ * di /api/auth/me. Selebihnya di lib/pro-orders.js (basis data), lib/midtrans.js (mesin
+ * bayar), dan lib/pro-pricing.js (angka harga) — ketiganya BUKAN zona beku.
+ *
+ * Dasar: keputusan 45 (12 bulan) · 56 & 90 (VA/QRIS Midtrans, diuji pakai simulator) ·
+ *        68 (pembayaran masuk = akun otomatis PRO) · permintaan 2026-09-22 (hanya tahunan,
+ *        tanpa modal, langsung ke pemilihan pembayaran).
+ * ────────────────────────────────────────────────────────────────────────── */
+app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  if (!midtrans.configured()) {
+    return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
+  }
+  const user = req.currentUser;
+  try {
+    const jumlahTahun = Math.max(1, Math.min(3, Math.floor(Number((req.body || {}).tahun) || 1)));
+    const tagihan = proPricing.hitungTagihan({ tahun: jumlahTahun });
+    const konteks = await proOrders.konteksSekolah(user.npsn);
+    if (!konteks.akun || !konteks.school) {
+      return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin kecamatan.' });
+    }
+    const orderId = midtrans.buatOrderId({ npsn: user.npsn });
+    await proOrders.buatPesanan({
+      order_id: orderId,
+      user_id: konteks.akun.id,
+      school_id: konteks.school.id,
+      npsn: String(user.npsn || ''),
+      nama_sekolah: String(user.namaSekolah || konteks.school.nama_sekolah || ''),
+      plan: 'PRO',
+      period_months: tagihan.bulan,
+      amount_dpp: tagihan.dpp,
+      tax_rate: tagihan.taxRate,
+      amount_tax: tagihan.pajak,
+      amount_gross: tagihan.gross,
+      status: 'PENDING'
+    });
+    const snap = await midtrans.buatTransaksiSnap({
+      orderId,
+      grossAmount: tagihan.gross,
+      itemName: 'PRO ' + tagihan.bulan + ' bulan',
+      customer: { firstName: user.namaSekolah || 'Sekolah', email: user.googleEmail || null },
+      finishUrl: BASE_URL + '/'
+    });
+    res.json({
+      ok: true,
+      orderId,
+      mode: midtrans.mode(),
+      dpp: tagihan.dpp,
+      pajak: tagihan.pajak,
+      taxRate: tagihan.taxRate,
+      gross: tagihan.gross,
+      bulan: tagihan.bulan,
+      keteranganPajak: tagihan.keteranganPajak,
+      token: snap.token,
+      redirectUrl: snap.redirectUrl,
+      clientKey: midtrans.config().clientKey,
+      snapJsUrl: midtrans.snapJsUrl()
+    });
+  } catch (error) {
+    const pesan = String((error && error.message) || error);
+    if (pesan.indexOf('MIDTRANS_') === 0) {
+      return res.status(502).json({ ok: false, code: pesan.split(':')[0], error: 'Gagal meminta pembayaran ke Midtrans: ' + pesan });
+    }
+    res.status(500).json({ ok: false, error: 'Gagal membuat pesanan PRO: ' + pesan });
+  }
+});
+
+app.post('/api/midtrans/notification', async (req, res) => {
+  // TANPA login: yang memanggil rute ini Midtrans, bukan peramban. Keaslian dijaga
+  // tanda tangan sha512(order_id + status_code + gross_amount + ServerKey).
+  const body = req.body || {};
+  const orderId = String(body.order_id || '').trim();
+  try {
+    if (!orderId) return res.status(400).json({ ok: false, error: 'order_id kosong' });
+    const sah = midtrans.periksaTandaTangan({
+      orderId,
+      statusCode: body.status_code,
+      grossAmount: body.gross_amount,
+      signatureKey: body.signature_key
+    });
+    if (!sah) {
+      console.warn('[pro] notifikasi Midtrans DITOLAK: tanda tangan tidak cocok, order=' + orderId);
+      return res.status(401).json({ ok: false, error: 'tanda tangan tidak cocok' });
+    }
+    const pesanan = await proOrders.ambilPesanan(orderId);
+    if (!pesanan) {
+      console.warn('[pro] notifikasi untuk pesanan yang tidak dikenal: ' + orderId);
+      return res.status(404).json({ ok: false, error: 'pesanan tidak dikenal' });
+    }
+    const jumlahNotifikasi = Number(body.gross_amount);
+    if (Number.isFinite(jumlahNotifikasi) && Number(pesanan.amount_gross) !== Math.round(jumlahNotifikasi)) {
+      await proOrders.perbaruiPesanan(orderId, { raw_notification: body, signature_verified: true });
+      console.error('[pro] JUMLAH TIDAK COCOK order=' + orderId + ' tagihan=' + pesanan.amount_gross + ' notifikasi=' + body.gross_amount);
+      return res.status(409).json({ ok: false, error: 'jumlah tidak cocok' });
+    }
+    const status = midtrans.klasifikasi(body.transaction_status, body.fraud_status);
+    const perubahan = {
+      status,
+      signature_verified: true,
+      raw_notification: body,
+      payment_type: body.payment_type || null,
+      midtrans_transaction_id: body.transaction_id || null,
+      va_numbers: body.va_numbers || null
+    };
+    // Penjaga pengulangan: aktivasi HANYA dijalankan sekali, ditandai oleh pro_until_after
+    // yang baru diisi setelah aktivasi berhasil. Midtrans memang mengirim ulang notifikasi.
+    if (status === 'PAID' && !pesanan.pro_until_after) {
+      const hasil = await proOrders.aktifkanPro(pesanan.user_id, pesanan.period_months);
+      let sampai = Array.isArray(hasil) ? hasil[0] : hasil;
+      if (sampai && typeof sampai === 'object') sampai = sampai.pro_until || Object.values(sampai)[0] || null;
+      perubahan.status = 'PAID';
+      perubahan.paid_at = new Date().toISOString();
+      perubahan.pro_until_after = sampai ? String(sampai) : null;
+    }
+    const tersimpan = await proOrders.perbaruiPesanan(orderId, perubahan);
+    await proOrders.catatAudit({
+      actorUserId: pesanan.user_id,
+      action: 'PRO_PAYMENT_' + status,
+      entityType: 'pro_orders',
+      entityId: orderId,
+      schoolId: pesanan.school_id,
+      metadata: { payment_type: body.payment_type || null, gross: body.gross_amount || null, pro_until_after: perubahan.pro_until_after || null }
+    });
+    console.log('[pro] notifikasi diproses order=' + orderId + ' status=' + status);
+    res.json({ ok: true, status, proUntil: perubahan.pro_until_after || (tersimpan && tersimpan.pro_until_after) || null });
+  } catch (error) {
+    // Balasan bukan-2xx membuat Midtrans MENGIRIM ULANG notifikasi — itu yang kita mau bila
+    // aktivasi gagal, supaya pembayaran yang sudah masuk tidak hilang diam-diam.
+    console.error('[pro] gagal memproses notifikasi order=' + orderId + ': ' + ((error && error.message) || error));
+    res.status(500).json({ ok: false, error: 'gagal memproses notifikasi' });
+  }
+});
+
 app.post('/api/auth/logout', (req, res) => { clearSession(req, res); res.json({ ok: true }); });
 app.get('/api/auth/google-status', (req, res) => {
   const session = getSession(req);
