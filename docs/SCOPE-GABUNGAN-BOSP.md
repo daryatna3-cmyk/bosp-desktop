@@ -5518,13 +5518,35 @@ Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus
 
 **Rencana yang akan dikerjakan (berurutan):**
 
-| # | Pekerjaan | Isi |
-|---|---|---|
-| A2 | Migrasi SQL | tabel acuan `kode_rekening` (279) + `kode_kegiatan` (169), kolom penanda `kwitansi_no`/`kwitansi_at` pada baris BKU, kolom `logo_path` untuk sekolah, kebijakan akses (hanya sekolah + PRO) |
-| A3 | `lib/kwitansi.js` | 3 mode (per baris · per Kode Rekening · manual 50 baris) → baris isi, volume, total, terbilang |
-| A4 | Rute server | ambil data BKU + identitas + acuan; simpan penanda kwitansi; **unggah logo**; semua digerbangi peran sekolah + status PRO |
-| A5 | Tab `PERSEDIAAN` + lembar cetak | disuntik dari JS (index.html & style.css tetap utuh) + tombol cetak + tombol unggah logo |
-| A6 | Uji kontrak | 3 mode, terbilang, penjaga PRO, penjaga peran |
+| # | Pekerjaan | Isi | Status |
+|---|---|---|---|
+| ~~A2~~ | ~~Migrasi SQL~~ | ~~tabel acuan + kolom penanda + kolom logo~~ — **DIBATALKAN** oleh V.10d (kwitansi tidak menyentuh Supabase) | ⛔ batal |
+| A3 | `lib/kwitansi.js` + `lib/kwitansi-store.js` | 3 mode (per baris · per Kode Rekening · manual 50 baris) → total + terbilang; penyimpanan **berkas sendiri** | ✅ **SELESAI** — uji 45/45 lulus |
+| A4 | Rute server | ambil data dari **payload staging** + identitas; tombol simpan; **unggah logo**; digerbangi peran sekolah + status PRO | belum |
+| A5 | Tab `PERSEDIAAN` + lembar cetak F4 | disuntik dari JS (index.html & style.css tetap utuh) + tombol cetak + tombol unggah logo | belum |
+| A6 | Uji kontrak | 3 mode, terbilang, tombol simpan, penjaga PRO, penjaga peran | sebagian (A3 sudah 45 uji) |
+
+### V.10e — Hasil A3 (2026-09-23)
+
+**Berkas baru:**
+
+| Berkas | Isi |
+|---|---|
+| `lib/kwitansi.js` | Mesin kwitansi: 3 mode → `total`, `totalTeks`, `terbilang`, `untukPembayaran`, `kodeRekening`, `keteranganKegiatan`, `pejabat`, `tanggalBayar`, `tempat`, `tahun`, `barisSumber`. Juga `saranNomor()` untuk usul nomor berikutnya |
+| `lib/kwitansi-store.js` | Penyimpanan **terpisah**: `data/kwitansi/<npsn>.json` + logo di `data/kwitansi/logo/<npsn>.<ext>` |
+| `scripts/test-kwitansi.js` | 45 uji kontrak — **lulus semua** |
+
+**Yang sudah dipastikan dari berkas aslinya (bukan tebakan):**
+
+- **Area cetak** lembar "Cetak Kwitansi 40T" adalah **`A1:M17`**. Tabel baris bantu (kolom O:S, baris 19–40) **di luar area cetak** → jadi yang tercetak memang hanya ringkasan seperti di gambar pemilik. Ini menyederhanakan A5.
+- Terbilang: sel **F6** dari nominal **D17**. Sudah terbukti sama.
+- `Untuk Pembayaran` = uraian **Kode Rekening**; `Keg.` = uraian **Kode Kegiatan**.
+- Label "Sudah terima dari / Uang Sebesar / Untuk Pembayaran / KWITANSI" **tidak ada sebagai sel** di lembar itu (kemungkinan textbox) → jadi tata letak cetak mengikuti **gambar pemilik**, dan gambar itu jadi acuan resmi.
+
+**Keputusan penyimpanan (arahan pemilik, 2026-09-23):** kwitansi punya **tombol simpan**, dan hasilnya disimpan **terpisah** dari data sinkron Supabase. Tidak ada tabel/kolom baru di Supabase.
+
+> ⚠️ **Risiko yang masih berlaku:** payload BKU (sumber baris kwitansi) hanya hidup **24 jam** di memori server. Kwitansi yang sudah **disimpan** aman (berkas sendiri). Tapi kwitansi yang belum disimpan akan kehilangan sumbernya bila payload kedaluwarsa.
+
 
 ## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
 
