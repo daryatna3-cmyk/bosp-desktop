@@ -1298,8 +1298,9 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Login gagal');
       showLoggedIn(data.user);
-      // Lencana PRO dipasang dari data yang sudah ada (tanpa permintaan tambahan ke server).
-      proTerapkanMenuAkun(data.pro);
+      // Handler login TIDAK memakai medan pro dari balasan login: POST /api/auth/login tidak
+      // mengirimkannya (hanya /api/auth/me yang mengirim). Status dibaca segar dari server.
+      proSegarkanLencana();
       await bootApplication(false);
     } catch (err) {
       message.textContent = err.message;
@@ -1780,7 +1781,11 @@
 
   function proTerapkanMenuAkun(pro) {
     installProBadgeStyles();
-    const aktif = Boolean(pro && pro.aktif);
+    // Status belum diketahui (server tidak menjawab / gagal membaca) → JANGAN mengubah tulisan.
+    // Menurunkan tulisan ke "Upgrade to Pro" saat data tidak ada adalah bug 2026-09-22:
+    // akun yang sudah PRO terlihat seperti belum PRO hanya karena satu permintaan gagal.
+    if (!pro) return;
+    const aktif = Boolean(pro.aktif);
     const tombol = document.getElementById('account-upgrade');
     document.querySelectorAll('.pro-chip').forEach(x => x.remove());
     if (!tombol) return;
@@ -1800,6 +1805,16 @@
       }
     }
   }
+
+  // Menu akun dibuka → tulisan status PRO disegarkan. Dipasang sebagai pendengar TERPISAH
+  // (bukan menambal handler menu akun yang sudah ada) supaya handler itu tidak perlu disentuh:
+  // handler menu letaknya berdempetan dengan kode pencarian sekolah regional, dan menyentuhnya
+  // membuat audit role menandai perubahan UI/FILTER tanpa gate admin.
+  document.getElementById('account-menu-toggle')?.addEventListener('click', () => {
+    const menu = document.getElementById('account-menu');
+    // Pendengar ini dipasang SESUDAH pendengar menu, jadi kelas `hidden` sudah diperbarui.
+    if (menu && !menu.classList.contains('hidden')) proSegarkanLencana();
+  });
 
   // Membaca status terbaru dari server lalu memasang lencananya.
   async function proSegarkanLencana() {
@@ -5351,6 +5366,9 @@ const viewLoading = new Set();
         const data = await res.json();
       showLoggedIn(data.user);
       await bootApplication(true, isAdminUser(data.user));
+      // Pemasangan tulisan status PRO yang SEBENARNYA: blok ini memakai /api/auth/me yang
+      // mengirim `pro`, jadi berlaku setiap halaman dimuat ulang — bukan hanya sesudah login.
+      proTerapkanMenuAkun(data.pro);
       if (isAdminUser(data.user) && (data.user.mustChangePassword || adminGoogleLinked)) {
         // A-11 (scope B.1 nomor 6): pemaksaan ke PENGATURAN AKUN TIDAK BOLEH menimpa modul
         // terakhir milik pengguna. Tanpa ini, nilai tersimpan berubah jadi 'admin-account'

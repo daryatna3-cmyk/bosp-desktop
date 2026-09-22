@@ -340,6 +340,47 @@ uji('status PRO ditulis terbuka di menu akun: "Paket Pro Aktif" + masa aktif', (
   assert.ok(SUMBER_APP.indexOf('pro-menu-masa') > 0, 'baris masa aktif tidak punya kelas gaya');
 });
 
+uji('status PRO dipasang di blok PEMUATAN HALAMAN, bukan di handler login', () => {
+  // Bug 2026-09-22: panggilan ini tertempel di handler login. POST /api/auth/login hanya
+  // mengembalikan { authenticated, user } TANPA `pro`, sehingga tulisannya jadi
+  // "Upgrade to Pro" (dan lencana hilang) — lalu saat halaman dimuat ulang tidak ada yang
+  // memasangnya lagi dan tulisan kembali ke bawaan index.html.
+  const sebutan = (SUMBER_APP.match(/proTerapkanMenuAkun\(data\.pro\)/g) || []).length;
+  assert.equal(sebutan, 1, 'panggilan proTerapkanMenuAkun(data.pro) = ' + sebutan + ' (harus 1)');
+  const iBoot = SUMBER_APP.indexOf('await bootApplication(true, isAdminUser(data.user));');
+  const iPanggil = SUMBER_APP.indexOf('proTerapkanMenuAkun(data.pro)');
+  assert.ok(iBoot > 0, 'blok pemuatan halaman (bootApplication true) tidak ketemu');
+  assert.ok(iPanggil > iBoot, 'panggilan TIDAK di blok pemuatan halaman — inilah bug 2026-09-22');
+  const iLogin = SUMBER_APP.indexOf("if (!res.ok) throw new Error(data.error || 'Login gagal');");
+  assert.ok(iLogin > 0, 'handler form login tidak ketemu');
+  const blokLogin = SUMBER_APP.slice(iLogin, iLogin + 400);
+  assert.ok(blokLogin.indexOf('proSegarkanLencana()') > 0, 'handler login tidak membaca status segar');
+  assert.ok(blokLogin.indexOf('data.pro') < 0, 'handler login masih memakai data.pro yang kosong');
+});
+
+uji('tulisan status disegarkan setiap menu akun DIBUKA (pendengar terpisah)', () => {
+  // Dipasang sebagai pendengar TERPISAH, bukan menambal handler menu akun: handler itu
+  // berdempetan dengan kode pencarian sekolah regional, dan menyentuhnya membuat audit role
+  // menandai perubahan UI/FILTER tanpa gate admin (kejadian nyata 2026-09-22).
+  const i = SUMBER_APP.indexOf("getElementById('account-menu-toggle')?.addEventListener");
+  assert.ok(i > 0, 'pendengar menu akun untuk status PRO tidak ada');
+  const blok = SUMBER_APP.slice(i, i + 400);
+  assert.ok(blok.indexOf('proSegarkanLencana()') > 0, 'menu akun tidak menyegarkan status saat dibuka');
+  assert.ok(blok.indexOf("classList.contains('hidden')") > 0, 'penyegaran tidak memeriksa menu benar-benar terbuka');
+  const iHandlerLama = SUMBER_APP.indexOf("const open = accountMenu.classList.toggle('hidden');");
+  assert.ok(iHandlerLama > 0, 'handler menu akun asli tidak ketemu');
+  assert.ok(SUMBER_APP.slice(iHandlerLama, iHandlerLama + 300).indexOf('proSegarkanLencana') < 0,
+    'handler menu akun asli ikut ditambal — akan menarik audit role UI/FILTER');
+});
+
+uji('status belum diketahui TIDAK menurunkan tulisan (bug "balik ke Upgrade to Pro")', () => {
+  const i = SUMBER_APP.indexOf('function proTerapkanMenuAkun(pro) {');
+  assert.ok(i > 0, 'proTerapkanMenuAkun tidak ada');
+  const blok = SUMBER_APP.slice(i, i + 700);
+  assert.ok(blok.indexOf('if (!pro) return;') > 0, 'tidak ada penjaga "status belum diketahui"');
+  assert.ok(blok.indexOf('const aktif = Boolean(pro.aktif)') > 0, 'pembacaan status aktif tidak sederhana');
+});
+
 uji('kotak "PRO" dibuang dan TIDAK ada teks yang hanya muncul saat kursor diarahkan', () => {
   assert.ok(SUMBER_APP.indexOf("className = 'pro-chip'") < 0, 'kotak PRO masih dibuat');
   const sebutan = (SUMBER_APP.match(/pro-chip/g) || []).length;
