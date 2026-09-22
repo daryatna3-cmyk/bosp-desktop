@@ -91,15 +91,18 @@ tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**). Ruang kosong di dalam 
    atau `Esc`. Batas ukuran `min(838px, 96vw)`.
    - **Ada DUA ukuran berkas — jangan tertukar.** Yang tampil di dalam teks tetap **440 px**
      (**340 KB** & **347 KB**, ikut terunduh saat halaman dibuka); yang dipakai **saat gambar diklik**
-     adalah berkas besar **838 px**: **`/panduan-besar/sesi-login-besar.webp`** (**79,6 KB**, 838×1112)
-     dan **`/panduan-besar/sesi-verifikasi-besar.webp`** (**122,3 KB**, 838×1011) — **hanya diunduh saat
+     adalah berkas besar **838 px**: **`/panduan/sesi-login-besar.webp`** (**79,6 KB**, 838×1112)
+     dan **`/panduan/sesi-verifikasi-besar.webp`** (**122,3 KB**, 838×1011) — **hanya diunduh saat
      diklik**, jadi halaman tidak menjadi berat. Batas tampil `min(838px, 96vw)` dan `92vh`.
-   - ⚠️ **Kenapa berkas besar ada di folder `/panduan-besar/`, bukan di dalam `/panduan/`:** folder
-     `/srv/bosp/public/panduan/` milik `bosp` mode **755** sehingga berkas baru **tidak bisa** ditulis
-     tanpa `sudo`, sedangkan `/srv/bosp/public/` mode **777** jadi folder baru bisa dibuat di situ.
-     Kalau ingin semuanya di `/panduan/`:
-     `sudo install -o bosp -g bosp -m 644 /srv/bosp/public/panduan-besar/*.webp /srv/bosp/public/panduan/`
-     lalu ubah dua atribut `data-zoom-full` di `panduan.html`.
+     Keempat berkas gambar ada di **satu folder `/panduan/`** (folder sementara `/panduan-besar/`
+     sudah dihapus 2026-09-22).
+   - ⚠️ **Kalau mengganti gambar: berkas baru TIDAK bisa ditulis tanpa `sudo`.** Folder
+     `/srv/bosp/public/panduan/` milik user `bosp` mode **755**, sedangkan `/srv/bosp/public/` mode
+     **777**. Pagar keamanan agen menolak perintah `sudo`, jadi untuk **menambah** berkas baru di
+     `/panduan/` pemilik harus menjalankan sendiri satu baris, mis.
+     `sudo install -o bosp -g bosp -m 644 <berkas-baru> /srv/bosp/public/panduan/`. Mengganti isi
+     `panduan.html` sendiri tetap bisa dilakukan agen (folder induknya 777) — tetapi pemilik berkasnya
+     akan berubah menjadi `daryatna`, kembalikan dengan `sudo chown bosp:bosp /srv/bosp/public/panduan.html`.
 3. **Tiga kalimat diganti** dengan kata-kata pemilik: kotak **"Perhatikan"** · langkah **"Unggah
    berkas PDF"** (menyebut tab **RKAS, BKU dan BHP** + batas 30 MB per berkas) · langkah **"Periksa
    dulu — jangan langsung menyimpan"**.
