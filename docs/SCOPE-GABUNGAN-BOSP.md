@@ -5403,17 +5403,41 @@ Kedua berkas **ber-makro** (`vbaProject.bin`: **36,0 KB** pada KWITANSI · **31,
 
 **Masih belum dijawab (dibutuhkan sebelum kode SPPD ditulis):** butir **1** (alur VBA), **4** (siapa yang boleh membuat SPPD), **5** (daftar pegawai), **6** (nomor surat otomatis mengikuti sekolah) — keempatnya menyangkut SPPD, jadi **tidak menghambat mulai KWITANSI**.
 
-## V.9 — Struktur rumus terbilang yang BERHASIL dibaca (bekal A1)
+## V.9 — Aturan terbilang: **SUDAH TERBACA UTUH** dari berkasnya (bekal A1)
 
-Dibaca dari rumus tersimpan di sel `Cetak Kwitansi 40T!F6` (berkas mentah: `tmp/bedah-KWITANSI-LPJ-2024-BLENDUNG-xlsm.txt`). **Ini yang sudah pasti:**
+Rumus di sel `Cetak Kwitansi 40T!F6` berhasil ditarik **utuh** (1.955 huruf) dari
+`KWITANSI LPJ 2024 BLENDUNG.xlsm` — berkasnya kini ada di **root project**. Jadi aturan katanya
+**bukan tebakan lagi**.
 
-- Bentuk luarnya: `PROPER( IF(D17=0,"nol", IF(D17<0,"minus ","") & <rangkaian> & " rupiah") )`; `D17` adalah angka yang diubah.
-- Angka diubah ke **15 digit** lewat `TEXT(ABS(D17),"000000000000000")`.
-- Dibagi **kelompok 3 digit** dengan akhiran: **trilyun** · **milyar** · **juta** · **ribu**, kelompok terakhir tanpa akhiran.
-- Tiap kelompok dirangkai **digit per digit**: `<d1>" ratus "<d2>" puluh "<d3>` — angka dibaca mentah dulu, lalu **dibersihkan 22 kali `SUBSTITUTE` + `TRIM`**, lalu di-`PROPER` supaya tiap kata berawalan huruf besar.
-- Contoh nilai tersimpan di berkasnya: **`Nol Rupiah`** (untuk `D17 = 0`); angka negatif diberi awalan **"minus "**.
+**Alurnya:**
 
-**Yang BELUM terbaca dan TIDAK boleh ditebak:** isi pasangan pengganti di dalam 22 `SUBSTITUTE` itu — yaitu aturan kata untuk **1** (`"seratus"` vs `"se ratus"`), untuk **10 · 11 · 12** (`"sepuluh"`/`"sebelas"`), dan untuk **1.000** (`"seribu"`). Karena itu mesin terbilang **belum ditulis**; ia baru ditulis setelah berkas `.xlsm` dikirim ulang, supaya bisa **diuji langsung terhadap hasil berkas itu** — bukan terhadap selera gua.
+1. Angka `D17` diubah ke teks **15 digit** (`TEXT(ABS(D17),"000000000000000")`); angka negatif diberi awalan `"minus "`, angka nol langsung menghasilkan `"nol"`.
+2. Dibagi 5 kelompok 3 digit dengan akhiran **trilyun · milyar · juta · ribu**, kelompok terakhir tanpa akhiran. Kelompok yang bernilai 0 tidak ditulis.
+3. Tiap kelompok dirangkai **digit per digit**: `<d1> ratus <d2> puluh <d3>`. **Khusus kelompok RIBU**: kalau nilainya **tepat 1**, yang ditulis hanya `"*"` + digit terakhir — penanda khusus supaya bisa menjadi "seribu".
+4. Baru kemudian angka diganti kata dan sisanya dibereskan — **urutannya berpengaruh**, jadi harus dijalankan berurutan seperti ini:
+
+| # | Cari | Ganti jadi |
+|---:|---|---|
+| 1–9 | `1` `2` `3` `4` `5` `6` `7` `8` `9` | `satu` `dua` `tiga` `empat` `lima` `enam` `tujuh` `delapan` `sembilan` |
+| 10 | `0 ratus` | *(dibuang)* |
+| 11 | `0 puluh` | *(dibuang)* |
+| 12 | `satu puluh 0` | `sepuluh` |
+| 13–21 | `satu puluh satu` … `satu puluh sembilan` | `sebelas` `duabelas` `tigabelas` `empatbelas` `limabelas` `enambelas` `tujuhbelas` `delapanbelas` `sembilanbelas` |
+| 22 | `satu ratus` | `seratus` |
+| 23 | `*satu ribu` | `seribu` |
+| 24 | sisa `0` | *(dibuang)* |
+
+5. `TRIM` (spasi berlebih dirapatkan) → sisa spasi ganda dijadikan satu spasi → tambah `" Rupiah"` → `PROPER` (tiap kata berawalan huruf besar).
+
+**Hasilnya:** `Nol Rupiah` untuk nol, dan mis. **`Seratus Enam Puluh Enam Ribu Tiga Ratus Delapan Puluh Sembilan Rupiah`** untuk Rp166.389.
+
+**Dua keanehan yang WAJIB ditiru** (kalau tidak, hasil kita beda dari berkas sekolah):
+
+- **1.500 → `Seratus Lima Puluh Ribu Rupiah`** (bukan "Seribu Lima Ratus"), karena penanda "seribu" menyala **hanya** kalau kelompok ribu tepat 1.
+- **1.001.000 → `Satu Juta Seribu Rupiah`**.
+
+Karena itu mesin terbilang **wajib diuji terhadap hasil berkasnya**, bukan disesuaikan ke bahasa Indonesia yang "lebih benar".
+
 
 ## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
 

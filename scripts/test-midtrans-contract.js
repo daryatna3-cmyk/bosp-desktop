@@ -146,16 +146,22 @@ uji('status tak dikenal → PENDING (tidak pernah dianggap lunas)', () => {
 
 console.log('KONTRAK DAFTAR METODE PEMBAYARAN (pilihan sekolah)');
 
-uji('tujuh metode ditawarkan, QRIS lebih dulu (biaya paling ringan)', () => {
+uji('daftar metode SAMA PERSIS dengan yang diajukan pemilik ke Midtrans (2026-09-22)', () => {
+  // Pemilik mengajukan: BNI · CIMB Niaga · PermataBank · BRI · GoPay Dynamic QRIS · BSI ·
+  // GoPay · Bank Mandiri. **BCA tidak diajukan.** Kalau kita menawarkan metode yang tidak
+  // aktif di akun, Snap MENOLAK transaksinya — jadi daftar ini dikunci di uji kontrak.
+  const seharusnya = ['qris', 'gopay', 'bni_va', 'bri_va', 'permata_va', 'echannel', 'other_va'];
   const d = midtrans.daftarMetode();
-  assert.equal(d.length, 7);
-  assert.equal(d[0].kode, 'qris');
+  assert.deepEqual(d.map(m => m.kode), seharusnya, 'daftar metode berbeda dari yang diajukan');
+  assert.equal(d[0].kode, 'qris', 'QRIS harus paling awal (biaya paling ringan)');
+  assert.equal(midtrans.metodeDikenal('bca_va'), false, 'BCA tidak diajukan — tidak boleh ditawarkan');
+  assert.equal(midtrans.metodeDikenal('gopay'), true, 'GoPay diajukan — harus ada');
   for (const m of d) { assert.ok(m.kode && m.label, 'metode tanpa kode/label'); }
 });
 
 uji('hanya metode terdaftar yang dianggap dikenal', () => {
   assert.equal(midtrans.metodeDikenal('qris'), true);
-  assert.equal(midtrans.metodeDikenal('bca_va'), true);
+  assert.equal(midtrans.metodeDikenal('gopay'), true);
   assert.equal(midtrans.metodeDikenal('bitcoin'), false);
   assert.equal(midtrans.metodeDikenal(''), false);
   assert.equal(midtrans.metodeDikenal(null), false);
