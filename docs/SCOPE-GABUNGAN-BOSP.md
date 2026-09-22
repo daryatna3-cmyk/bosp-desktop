@@ -5526,6 +5526,47 @@ Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus
 | A5 | Tab `PERSEDIAAN` + lembar cetak | disuntik dari JS (index.html & style.css tetap utuh) + tombol cetak + tombol unggah logo |
 | A6 | Uji kontrak | 3 mode, terbilang, penjaga PRO, penjaga peran |
 
+## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
+
+Perintah pemilik, apa adanya:
+
+> *"lu ga perlu nyari ke supabase tapi lu sambungkan ke hasil mapping aplikasi saat upload pdf. karena data upload pdf baru yang di tab BKU tidak akan disinkron ke database, tapi disimpan berbeda. kalau lu perpacu kesana nanti sekolah bakalan sinkron setiap upload pdf baru agar data tersimpan. sementara data yang admin butuhkan hanya 1 kali sinkron yang sudah benar. kalau berkali kali sinkron bakalan kacau data rekapan adminnya."*
+
+**Ini TERBUKTI BENAR di kode** (`server.js`, dibaca 2026-09-23) — jadi bukan sekadar preferensi:
+
+| Jalur | Perilaku | Kode |
+|---|---|---|
+| `POST /api/stage-payload` (hasil upload PDF dipetakan) | **TIDAK ditulis ke database** — `published: false, localOnly: true` | `setPayloadEntry(..., { published:false, localOnly:true })` |
+| `POST /api/sync-payload` (sekolah menekan sinkron) | **BARU di sini** menulis ke database | `persistPayloadDatasets(...)` → tabel `bku` |
+| Penyimpanan payload | **memori server**, kunci `sekolah\|periode\|pemilik`, **umur 24 jam** | `payloadStore = new Map()`, `PAYLOAD_TTL_MS = 24 jam` |
+
+**Akibatnya (aturan tetap untuk modul KWITANSI dan modul PERSEDIAAN berikutnya):**
+
+1. **Sumber data kwitansi = payload staging yang sama dipakai tab BKU** (`getLatestPayloadEntry(npsn, owner)`), **bukan** tabel `bku`.
+2. **Tidak ada migrasi SQL dan tidak ada tabel/kolom baru di Supabase** untuk kwitansi. Rencana A2 versi SQL **DIBATALKAN**.
+3. **Data acuan** (279 Kode Rekening + 169 Kode Kegiatan) → berkas statis **`public/data/kode-rekening.json`** dan **`public/data/kode-kegiatan.json`** (29.336 + 17.901 byte). Tanpa database.
+4. **Penanda "sudah dikwitansi" + logo sekolah** disimpan di **penyimpanan terpisah, bukan Supabase** (karena payload staging umurnya 24 jam dan hilang saat server dimulai ulang, sedangkan penanda kwitansi harus bertahan).
+5. **Kwitansi wajib tahan keadaan kosong**: kalau payload staging sudah kedaluwarsa/ server baru dimulai ulang, kwitansi menampilkan "belum ada data BKU — unggah PDF di tab BKU" dan **tidak boleh** diam-diam mengambil dari database.
+
+**Ukuran kertas cetak: F4** (bukan A4) — *"yang gua butuh hanya itu yang perlu dicetak dengan ukuran F4"*. CSS cetak: `@page { size: 210mm 330mm; margin: 0 }`.
+
+**Isi cetakan (dibaca dari tangkapan pemilik, kwitansi nyata SDN Blendung):**
+
+| Bagian | Isi | Sumber |
+|---|---|---|
+| Kiri atas | **logo sekolah** | **unggahan sekolah** (tombol unggah logo — pemilik belum punya logo) |
+| Tengah atas | **SD NEGERI BLENDUNG** + `dusun Blendung, Desa Blendung Kec. Purwadadi - Subang` | `schools.nama_sekolah` + alamat |
+| Kanan atas | `Nomor :` **BNU01** | isian, tersimpan bersama kwitansi |
+| Tengah | **KWITANSI** | tetap |
+| Baris 1 | `Sudah terima dari : ` **KSPF SD NEGERI BLENDUNG** | `"KSPF "&nama_sekolah` |
+| Baris 2 | `Uang Sebesar : ` **Satu Juta Dua Ratus Ribu Rupiah** | **terbilang** (`lib/terbilang.js`) |
+| Baris 3 | `Untuk Pembayaran : ` Belanja Jasa Tenaga Pendidikan / Honorarium Guru | uraian **Kode Rekening** |
+| Baris 4 | `Keg. ` Pembayaran Honor tenaga administrasi | uraian **Kode Kegiatan** |
+| Tanda tangan kiri | `Mengetahui` / `KSPF SD NEGERI BLENDUNG` + nama + `NIP. …` | `schools.nama_kepala` + `nip_kepala` |
+| Tanda tangan tengah | `Lunas dibayar tgl. 31/03/2026` / `Bendahara SD NEGERI BLENDUNG` + nama + `NIP. …` | tanggal BKU + `nama_bendahara` + `nip_bendahara` |
+| Tanda tangan kanan | `Purwadadi, ____ 2026` / `Diterima Oleh` + ruang tanda tangan | kecamatan + tahun |
+| Bawah | `Nominal : ` **Rp. 1.200.000** | jumlah kwitansi |
+
 ## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
 
 1. **Kirim ulang kedua berkas `.xlsm`** (KWITANSI + SPPD). Tanpa berkasnya, **tata letak cetakan `A1:M17`** dan **aturan terbilang** hanya bisa ditebak — dan gua **tidak akan** menebak.

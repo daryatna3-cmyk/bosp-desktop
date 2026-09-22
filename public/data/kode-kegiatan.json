@@ -1,0 +1,678 @@
+[
+ {
+  "kode": "02.",
+  "uraian": "Pengembangan Standar Isi"
+ },
+ {
+  "kode": "02.02.",
+  "uraian": "Pengembangan Perpustakaan"
+ },
+ {
+  "kode": "02.02.01.",
+  "uraian": "Kegiatan pemberdayaan perpustakaan terutama untuk pengembangan minat baca peserta didik"
+ },
+ {
+  "kode": "02.03.",
+  "uraian": "Pelaksanaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "02.03.01.",
+  "uraian": "Penyusunan Kurikulum"
+ },
+ {
+  "kode": "02.06.",
+  "uraian": "Pengembangan Profesi Pendidik dan Tenaga Kependidikan"
+ },
+ {
+  "kode": "02.06.01.",
+  "uraian": "Kegiatan diskusi kolaborasi pengembangan RPP dalam Komunitas Belajar (termasuk KKG/MGMP/MGMPS/MGPMPK)"
+ },
+ {
+  "kode": "03.",
+  "uraian": "Pengembangan Standar Proses"
+ },
+ {
+  "kode": "03.01.",
+  "uraian": "Penerimaan Peserta Didik Baru"
+ },
+ {
+  "kode": "03.01.01.",
+  "uraian": "Pelaksanaan Pendaftaran Peserta Didik Baru (PPDB)"
+ },
+ {
+  "kode": "03.01.02.",
+  "uraian": "Pendataan ulang bagi Peserta Didik lama"
+ },
+ {
+  "kode": "03.01.03.",
+  "uraian": "Pelaksanaan kegiatan orientasi siswa baru yang bersifat akademik dan pengenalan lingkungan tanpa kekerasan"
+ },
+ {
+  "kode": "03.02.",
+  "uraian": "Pengembangan Perpustakaan"
+ },
+ {
+  "kode": "03.02.01.",
+  "uraian": "Pelaksanaan kegiatan publikasi berkala sekolah (Majalah Sekolah, Majalah Dinding)"
+ },
+ {
+  "kode": "03.02.02.",
+  "uraian": "Pembeliaan Buku Lembar Kerja Siswa"
+ },
+ {
+  "kode": "03.02.03.",
+  "uraian": "Penyediaan atau pembiayaan langganan platform perpustakaan digital"
+ },
+ {
+  "kode": "03.03.",
+  "uraian": "Pelaksanaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "03.03.01.",
+  "uraian": "Penyusunan Silabus / Tujuan Pembelajaran"
+ },
+ {
+  "kode": "03.03.02.",
+  "uraian": "Pengembangan Kegiatan Literasi dan Numerasi"
+ },
+ {
+  "kode": "03.03.04.",
+  "uraian": "Pengembangan pembelajaran berbasis projek (termasuk P5)"
+ },
+ {
+  "kode": "03.03.05.",
+  "uraian": "Penyelenggaraan Perbaikan/Pengayaan (Remedial)"
+ },
+ {
+  "kode": "03.03.06.",
+  "uraian": "Pelaksanaan Ekstrakurikuler Kepramukaan"
+ },
+ {
+  "kode": "03.03.07.",
+  "uraian": "Pelaksanaan Kegiatan Ekstrakurikuler (diluar Kepramukaan)"
+ },
+ {
+  "kode": "03.03.08.",
+  "uraian": "Program Pembinaan Kesiswaan dan Kepemimpinan Siswa"
+ },
+ {
+  "kode": "03.03.12.",
+  "uraian": "Penyelenggaraan: pencegahan penyalahgunaan narkotika, psikotropika, zat adiktif (narkoba), minuman keras, merokok, dan HIV AIDS"
+ },
+ {
+  "kode": "03.03.13.",
+  "uraian": "Konsultasi peningkatan mutu pendidikan (Konsultan & Psikolog)"
+ },
+ {
+  "kode": "03.03.14.",
+  "uraian": "Penyelenggaraan Pesantren Kilat dan Kegiatan Keagamaan Sejenis"
+ },
+ {
+  "kode": "03.03.15.",
+  "uraian": "Pengembangan kegiatan pelibatan orang tua/wali/keluarga di pembelajaran"
+ },
+ {
+  "kode": "03.03.16.",
+  "uraian": "Penyusunan Pembagian Tugas Guru dan Jadwal Pelajaran"
+ },
+ {
+  "kode": "03.03.18.",
+  "uraian": "Pengayaan TIK untuk memfasilitasi kegiatan pembelajaran"
+ },
+ {
+  "kode": "03.03.19.",
+  "uraian": "Pelaksanaan Lomba Lomba"
+ },
+ {
+  "kode": "03.03.20.",
+  "uraian": "Pelaksanaan Program-Program Sekolah Lainnya"
+ },
+ {
+  "kode": "03.03.21.",
+  "uraian": "Perayaan Hari Besar Agama, Nasional, dan Daerah"
+ },
+ {
+  "kode": "03.03.22.",
+  "uraian": "Penyelenggaraan Pembelajaran aktif, kreatif, efektif, dan nyaman"
+ },
+ {
+  "kode": "03.04.",
+  "uraian": "Pelaksanaan Kegiatan Asesmen/Evaluasi Pembelajaran"
+ },
+ {
+  "kode": "03.04.01.",
+  "uraian": "Pelaksanaan supervisi pembelajaran semua mapel/guru di sekolah"
+ },
+ {
+  "kode": "03.04.02.",
+  "uraian": "Pelaksanaan Evaluasi kegiatan ekstrakurikuler"
+ },
+ {
+  "kode": "03.05.",
+  "uraian": "Pelaksanaan Administrasi Kegiatan Sekolah"
+ },
+ {
+  "kode": "03.05.02.",
+  "uraian": "Penyelenggaraan UKS, penyediaan alat peralatan UKS dan bahan/obat-obatan penunjang kesehatan sekolah"
+ },
+ {
+  "kode": "03.06.",
+  "uraian": "Pengembangan Profesi Pendidik dan Tenaga Kependidikan"
+ },
+ {
+  "kode": "03.10.",
+  "uraian": "Penyelenggaraan Kegiatan Peningkatan Komptetensi Keahlian"
+ },
+ {
+  "kode": "04.",
+  "uraian": "Pengembangan pendidik dan tenaga kependidikan"
+ },
+ {
+  "kode": "04.06.",
+  "uraian": "Pengembangan Profesi Pendidik dan Tenaga Kependidikan"
+ },
+ {
+  "kode": "04.06.01.",
+  "uraian": "Pelaksanaan kegiatan komunitas belajar di satuan pendidikan"
+ },
+ {
+  "kode": "04.06.02.",
+  "uraian": "Kegiatan Komunitas Belajar antar sekolah (termasuk KKG, MGMP, MGMPS, MGMPK, KKKS, atau MKKS)"
+ },
+ {
+  "kode": "04.06.03.",
+  "uraian": "Pengembangan diri guru dan tenaga kependidikan materi lain di luar PMM"
+ },
+ {
+  "kode": "04.06.04.",
+  "uraian": "Pengembangan diri guru dan tenaga kependidikan materi lain melalui PMM"
+ },
+ {
+  "kode": "04.06.05.",
+  "uraian": "Peningkatan Kompetensi Guru"
+ },
+ {
+  "kode": "04.06.06.",
+  "uraian": "Peningkatan Kompetensi Kepala Sekolah"
+ },
+ {
+  "kode": "04.06.07.",
+  "uraian": "Pembinaan dan Peningkatan Kompetensi Tenaga Pelaksana Sekolah (Tenaga Ekstrakurikuler, TU, Laboratorium, Perustakaan, dan UKS)"
+ },
+ {
+  "kode": "04.06.08.",
+  "uraian": "Fasilitasi kepesertaan Guru dalam berbagai kegiatan prestasi guru"
+ },
+ {
+  "kode": "04.06.09.",
+  "uraian": "Kegiatan Magang Guru di Sekolah Lain"
+ },
+ {
+  "kode": "04.06.11.",
+  "uraian": "Peningkatan Kompetensi Guru untuk keterlibatan orangtua/wali dan masyarakat dalam pembelajaran"
+ },
+ {
+  "kode": "04.06.12.",
+  "uraian": "Peningkatan Kompetensi Guru untuk pengelolaan lingkungan pembelajaran yang aman dan nyaman"
+ },
+ {
+  "kode": "04.06.13.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memperkuat numerasi"
+ },
+ {
+  "kode": "04.06.14.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memperkuat literasi"
+ },
+ {
+  "kode": "04.06.22.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami konten pembelajaran dan cara mengajarkannya"
+ },
+ {
+  "kode": "04.06.23.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami Kurikulum dan cara mengajarkannya"
+ },
+ {
+  "kode": "04.06.24.",
+  "uraian": "Peningkatan Kompetensi Guru untuk pengembangan diri melalui kebiasaan refleksi"
+ },
+ {
+  "kode": "04.06.25.",
+  "uraian": "Peningkatan Kompetensi Guru untuk pembelajaran berorientasi pada peserta didik"
+ },
+ {
+  "kode": "04.06.26.",
+  "uraian": "Peningkatan Kompetensi Guru untuk meamahami kematangam moral, emosi, dan spiritaul untuk berperilaku sesuai kode etik guru"
+ },
+ {
+  "kode": "04.06.27.",
+  "uraian": "Peningkatan Kompetensi Guru untuk asesmen, umpan balik dan pelaporan yang berpusat pada peserta didik"
+ },
+ {
+  "kode": "04.06.31.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Bertakwa Kepada Tuhan YME dan Berakhlak Mulia"
+ },
+ {
+  "kode": "04.06.32.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Gotong Royong"
+ },
+ {
+  "kode": "04.06.33.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kreativitas"
+ },
+ {
+  "kode": "04.06.34.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Nalar Kritis"
+ },
+ {
+  "kode": "04.06.35.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kebinekaan Global"
+ },
+ {
+  "kode": "04.06.36.",
+  "uraian": "Peningkatan Kompetensi Guru untuk Pemahaman Profil Pelajar Pancasila: Kemandirian"
+ },
+ {
+  "kode": "04.06.41.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami tentang perundungan, kekerasan, dan kekerasan seksual"
+ },
+ {
+  "kode": "04.06.42.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami tentang disiplin positif (dan menghindari hukuman fisik)"
+ },
+ {
+  "kode": "04.06.43.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami penyalahgunaan narkotika, psikotropika, zat adiktif (narkoba), minuman keras, merokok, dan HIV AIDS"
+ },
+ {
+  "kode": "04.06.44.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami toleransi/kesetaraan/moderasi beragama dan budaya"
+ },
+ {
+  "kode": "04.06.45.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami komitmen dan nilai-nilai kebangsaan"
+ },
+ {
+  "kode": "04.06.46.",
+  "uraian": "Peningkatan Kompetensi Guru untuk memahami sikap inklusif, toleran, dan kesertaan gender (termasuk pendidikan inklusif/disabilitas)"
+ },
+ {
+  "kode": "05.",
+  "uraian": "Pengembangan sarana dan prasarana sekolah"
+ },
+ {
+  "kode": "05.02.",
+  "uraian": "Pengembangan Perpustakaan"
+ },
+ {
+  "kode": "05.02.01.",
+  "uraian": "Pemeliharaan buku/koleksi perpustakaan"
+ },
+ {
+  "kode": "05.02.02.",
+  "uraian": "Pengadaan buku/koleksi perpustakaan (selain buku teks, pengayaan, dan referensi)"
+ },
+ {
+  "kode": "05.02.03.",
+  "uraian": "Pengadaan Buku Teks Utama/Pendamping Peserta Didik"
+ },
+ {
+  "kode": "05.02.04.",
+  "uraian": "Pengadaan Buku Teks Utama/Pendamping Guru"
+ },
+ {
+  "kode": "05.02.05.",
+  "uraian": "Pengadaan buku pengayaan dan referensi"
+ },
+ {
+  "kode": "05.03.",
+  "uraian": "Pembiayaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "05.05.",
+  "uraian": "Pelaksanaan Administrasi Kegiatan Sekolah"
+ },
+ {
+  "kode": "05.05.01.",
+  "uraian": "Penyediaan atau pembuatan media pembelajaran"
+ },
+ {
+  "kode": "05.05.02.",
+  "uraian": "Pengembangan sekolah sehat, sekolah aman, sekolah ramah anak, sekolah inklusi, sekolah adiwiyata dan sejenisnya"
+ },
+ {
+  "kode": "05.07.",
+  "uraian": "Pembiayaan Langganan Daya dan Jasa"
+ },
+ {
+  "kode": "05.08.",
+  "uraian": "Pemeliharaan Sarana dan Prasarana Sekolah"
+ },
+ {
+  "kode": "05.08.01.",
+  "uraian": "Pemeliharaan Prasarana Lahan, Bangunan dan Ruang"
+ },
+ {
+  "kode": "05.08.02.",
+  "uraian": "Pengadaan Peralatan Sekolah diluar diluar komponen penyediaan alat multimedia pembelajaran"
+ },
+ {
+  "kode": "05.08.03.",
+  "uraian": "Pemeliharaan Peralatan Sekolah"
+ },
+ {
+  "kode": "05.08.04.",
+  "uraian": "Pengadaan Perlengkapan Sekolah diluar komponen penyediaan alat multimedia pembelajaran"
+ },
+ {
+  "kode": "05.08.05.",
+  "uraian": "Pemeliharaan Perlengkapan Sekolah"
+ },
+ {
+  "kode": "05.08.06.",
+  "uraian": "Penyediaan prasarana akses/fasilitas bagi Peserta Didik Penyandang Disabilitas"
+ },
+ {
+  "kode": "05.08.09.",
+  "uraian": "Pengadaan Perlengkapan Daya dan Jasa Sekolah (instalasi air, listrik, telepon, internet, termasuk genset/panel surya)"
+ },
+ {
+  "kode": "05.08.10.",
+  "uraian": "Pemeliharaan Perlengkapan Daya dan Jasa Sekolah (instalasi air, listrik, internet, termasuk genset/panel surya)"
+ },
+ {
+  "kode": "05.08.11.",
+  "uraian": "Pengadaan seragam untuk peserta didik, pendidik, dan tenaga kependidikan yang menjadi inventaris sekolah"
+ },
+ {
+  "kode": "05.08.12.",
+  "uraian": "Tindakan tanggap darurat dampak bencana (tidak termasuk perbaikan setelah lewat tanggap darurat)"
+ },
+ {
+  "kode": "05.09.",
+  "uraian": "Penyediaan Alat Multi Media Pembelajaran"
+ },
+ {
+  "kode": "05.09.01.",
+  "uraian": "Pengadaan Komputer Desktop/Work-station untuk Pembelajaran, Administrasi dan Perpustakaan"
+ },
+ {
+  "kode": "05.09.02.",
+  "uraian": "Pengadaan Komputer Laptop, Notebook untuk Pembelajaran, Administrasi dan Perpustakaan"
+ },
+ {
+  "kode": "05.09.04.",
+  "uraian": "Pengadaan Printer, Printer+Scanner, dan Scanner"
+ },
+ {
+  "kode": "05.09.05.",
+  "uraian": "Pengadaan Proyektor, Layar Proyektor, dan Layar LCD/LED >= 32\""
+ },
+ {
+  "kode": "06.",
+  "uraian": "Pengembangan standar pengelolaan"
+ },
+ {
+  "kode": "06.01.",
+  "uraian": "Penerimaan Peserta Didik Baru"
+ },
+ {
+  "kode": "06.02.",
+  "uraian": "Pengembangan Perpustakaan"
+ },
+ {
+  "kode": "06.03.",
+  "uraian": "Pelaksanaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "06.04.",
+  "uraian": "Pelaksanaan Kegiatan Asesmen/Evaluasi Pembelajaran"
+ },
+ {
+  "kode": "06.05.",
+  "uraian": "Pelaksanaan Administrasi Kegiatan Sekolah"
+ },
+ {
+  "kode": "06.05.01.",
+  "uraian": "Penyusunan perencanaan program satuan pendidikan (Visi Misi Sekolah, RKJM, RKT, RKAS)"
+ },
+ {
+  "kode": "06.05.02.",
+  "uraian": "Pengembangan dan Pelaksanaan Program Kerja Kepala Sekolah"
+ },
+ {
+  "kode": "06.05.03.",
+  "uraian": "Pendataan Dapodik"
+ },
+ {
+  "kode": "06.05.04.",
+  "uraian": "Pelaksanaan Monitoring Program/Kegiatan Sekolah"
+ },
+ {
+  "kode": "06.05.05.",
+  "uraian": "Pelaksanaan Supervisi Administrasi Tata Usaha"
+ },
+ {
+  "kode": "06.05.06.",
+  "uraian": "Konsumsi Rapat Kedinasan dan Tamu Sekolah (diluar kegiatan lain)"
+ },
+ {
+  "kode": "06.05.07.",
+  "uraian": "Pengadaan Bahan Pembelajaran dan Praktik (termasuk Kejuruan/Bengkel)"
+ },
+ {
+  "kode": "06.05.08.",
+  "uraian": "Pembelian Bahan Habis Pakai untuk mendukung pembelajaran dan administrasi sekolah (termasuk ATK, Tinta Printer, Kabel Ekstension, dsb)"
+ },
+ {
+  "kode": "06.05.09.",
+  "uraian": "Pembelian bahan habis pakai/alat penunjang kebersihan dan sanitasi sekolah"
+ },
+ {
+  "kode": "06.05.10.",
+  "uraian": "Pembelian Bahan Habis Pakai (termasuk Suku Cadang Alat) untuk Kegiatan Rumah Tangga Sekolah"
+ },
+ {
+  "kode": "06.05.11.",
+  "uraian": "Pengelolaan dan operasional rutin sekolah dalam pembelajaran jarak jauh"
+ },
+ {
+  "kode": "06.05.12.",
+  "uraian": "Pengembangan dan pemeliharaan Website Sekolah (termasuk media sosial sekolah)"
+ },
+ {
+  "kode": "06.05.13.",
+  "uraian": "Pengembangan Sistem Informasi untuk menunjang Manajemen Sekolah"
+ },
+ {
+  "kode": "06.05.14.",
+  "uraian": "Transportasi atau perjalanan dinas dalam rangka koordinasi dan pelaporan ke Dinas Pendidikan"
+ },
+ {
+  "kode": "06.06.",
+  "uraian": "Pengembangan Profesi Pendidik dan Tenaga Kependidikan"
+ },
+ {
+  "kode": "06.06.01.",
+  "uraian": "Kegiatan kerjasama dengan sekolah bertaraf internasional untuk peningkatan kompetensi guru"
+ },
+ {
+  "kode": "06.07.",
+  "uraian": "Pembiayaan Langganan Daya dan Jasa"
+ },
+ {
+  "kode": "06.07.01.",
+  "uraian": "Pembayaran daya listrik"
+ },
+ {
+  "kode": "06.07.02.",
+  "uraian": "Penambahan daya listrik"
+ },
+ {
+  "kode": "06.07.03.",
+  "uraian": "Pembayaran langganan air"
+ },
+ {
+  "kode": "06.07.04.",
+  "uraian": "Pembayaran biaya telepon"
+ },
+ {
+  "kode": "06.07.05.",
+  "uraian": "Pembayaran jasa internet"
+ },
+ {
+  "kode": "06.07.06.",
+  "uraian": "Penambahan daya internet"
+ },
+ {
+  "kode": "06.07.07.",
+  "uraian": "Pembelian Bahan Bakar Minyak/Gas untuk keperluan pembelajaran/RT Sekolah"
+ },
+ {
+  "kode": "06.07.08.",
+  "uraian": "Pembayaran Retribusi keamanan dan sampah"
+ },
+ {
+  "kode": "06.07.09.",
+  "uraian": "Pembayaran langganan koran dan majalah"
+ },
+ {
+  "kode": "06.07.10.",
+  "uraian": "Sewa genset"
+ },
+ {
+  "kode": "06.07.12.",
+  "uraian": "Belanja Sewa Rumah/Gedung/Gudang/Parkir/tanah (diluar bangunan utama sekolah, kecuali untuk Sekolah Swasta)"
+ },
+ {
+  "kode": "06.08.",
+  "uraian": "Pemeliharaan Sarana dan Prasarana Sekolah"
+ },
+ {
+  "kode": "07.",
+  "uraian": "Pengembangan standar pembiayaan"
+ },
+ {
+  "kode": "07.03.",
+  "uraian": "Pelaksanaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "07.05.",
+  "uraian": "Pelaksanaan Administrasi Kegiatan Sekolah"
+ },
+ {
+  "kode": "07.05.01.",
+  "uraian": "Bea materai, administrasi bank"
+ },
+ {
+  "kode": "07.05.02.",
+  "uraian": "Penggandaan laporan dan/atau surat-menyurat"
+ },
+ {
+  "kode": "07.05.03.",
+  "uraian": "Penyelenggaraan sosialisasi dan pelaporan program, kegiatan hasil-hasil, dan pengelolaan keuangan sekolah"
+ },
+ {
+  "kode": "07.05.04.",
+  "uraian": "Penyelenggaraan kegiatan inventarisasi dan pendokumentasian nilai aset semua sarpras sekolah pada tahun berjalan"
+ },
+ {
+  "kode": "07.05.05.",
+  "uraian": "Penggalangan, pengelolaan dan pelaporan pendanaan dari pihak ketiga (masyarakat umum, dunia industri, dan CSR)"
+ },
+ {
+  "kode": "07.05.06.",
+  "uraian": "Perjalanan dinas dalam rangka mengambil dana BOS di Bank (untuk sekolah terpencil)"
+ },
+ {
+  "kode": "07.07.",
+  "uraian": "Pembiayaan Langganan Daya dan Jasa"
+ },
+ {
+  "kode": "07.12.",
+  "uraian": "Pembayaran Honor"
+ },
+ {
+  "kode": "07.12.01.",
+  "uraian": "Pembayaran honor Guru/Pendidik"
+ },
+ {
+  "kode": "07.12.02.",
+  "uraian": "Pembayaran honor Tenaga Kependidikan (selain pendidik)"
+ },
+ {
+  "kode": "07.12.03.",
+  "uraian": "Pembayaran Honor tenaga administrasi"
+ },
+ {
+  "kode": "07.12.04.",
+  "uraian": "Pembayaran honor Tenaga Penunjang atau pelaksana"
+ },
+ {
+  "kode": "08.",
+  "uraian": "Pengembangan dan implementasi sistem penilaian"
+ },
+ {
+  "kode": "08.01.",
+  "uraian": "Penerimaan Peserta Didik Baru"
+ },
+ {
+  "kode": "08.03.",
+  "uraian": "Pelaksanaan Kegiatan Pembelajaran dan Ekstrakurikuler"
+ },
+ {
+  "kode": "08.03.01.",
+  "uraian": "Seleksi Siswa Program Bilingual"
+ },
+ {
+  "kode": "08.03.02.",
+  "uraian": "Seleksi Peserta Didik Program Kelas Akselerasi"
+ },
+ {
+  "kode": "08.04.",
+  "uraian": "Pelaksanaan Kegiatan Asesmen dan Evaluasi Pembelajaran"
+ },
+ {
+  "kode": "08.04.01.",
+  "uraian": "Persiapan, uji coba, simulasi, dan pelaksanaan Asesmen Nasional"
+ },
+ {
+  "kode": "08.04.03.",
+  "uraian": "Penyusunan kisi-kisi dan penyusunan soal penilaian formatif (ulangan harian)"
+ },
+ {
+  "kode": "08.04.04.",
+  "uraian": "Pelaksanaan penilaian formatif (ulangan harian)"
+ },
+ {
+  "kode": "08.04.05.",
+  "uraian": "Penyusunan kisi-kisi dan penyusunan soal penilaian sumatif (ulangan tengah semester/akhir semester/kenaikan kelas)"
+ },
+ {
+  "kode": "08.04.06.",
+  "uraian": "Pelaksanaan penilaian sumatif (ulangan tengah semester/akhir semester/kenaikan kelas)"
+ },
+ {
+  "kode": "08.04.07.",
+  "uraian": "Penyusunan Kisi-Kisi dan Penyusunan Soal Penilaian/Asesmen Sekolah (Akhir Sekolah)"
+ },
+ {
+  "kode": "08.04.08.",
+  "uraian": "Penyiapan, Uji Coba, dan Pelaksanaan Penilaian/Asesmen Sekolah (Akhir Sekolah) - Termasuk Asesmen Sekolah Berbasis Komputer"
+ },
+ {
+  "kode": "08.04.09.",
+  "uraian": "Penyusunan Kriteria Kenaikan Kelas"
+ },
+ {
+  "kode": "08.04.10.",
+  "uraian": "Penyusunan Kompetensi Ketuntasan Minimal"
+ },
+ {
+  "kode": "08.06.",
+  "uraian": "Pengembangan Profesi Pendidik dan Tenaga Kependidikan"
+ },
+ {
+  "kode": "08.06.01.",
+  "uraian": "Fasilitasi pengembangan kompetensi guru melalui diseminasi PSP (IHT, Pelatihan, Penugasan, Pengembangan Portofolio, Pelaksanaan P5, dan Workshop)"
+ }
+]
