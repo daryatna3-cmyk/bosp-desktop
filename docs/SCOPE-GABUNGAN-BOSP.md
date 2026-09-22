@@ -5265,3 +5265,133 @@ Artinya: **dengan ~9 sekolah berlangganan tahunan, biaya server tertutup.** Belu
 2. **Siapa yang menyalakan PRO-nya?** Fungsi `activate_pro` sudah ada di `supabase/phase6-free-excel-quota-pro.sql`, tapi **migrasi itu belum dijalankan di mana pun** (keputusan 50 & 41) — jadi **penandaan PRO belum bisa jalan** walau kartunya sudah tampil. ⚠️ **KOREKSI 2026-09-21: bagian "migrasi belum dijalankan" SUDAH TIDAK BERLAKU** — migrasi `phase6-free-excel-quota.sql` **sudah dijalankan 2026-09-17** (keputusan 94/95, B.7 baris **1**), jadi **penandaan PRO sudah bisa jalan**. Yang **masih belum** dari kotak ini hanyalah **kode integrasi Midtrans** (`package.json` masih tidak memuat stripe/midtrans/xendit) — B.7 baris **20**.
 3. **Kartu FREE menampilkan batas 3× / 1× / 1×?** Gua sarankan **ya** — itu yang membedakan, dan jujur ke pengguna.
 4. Karena dua hal di atas belum ada, CTA kartu untuk sementara sebaiknya **jujur**: misalnya *"segera"* atau **menghubungi admin kecamatan** — bukan tombol yang berpura-pura bisa membayar.
+
+---
+
+# Bagian V — Rencana Modul KWITANSI & SPPD (bedah 2026-09-22)
+
+> **Status: ⛔ BELUM DIMULAI.** Bagian ini adalah **hasil bedah isi berkas pemilik**, bukan scope mati.
+> Semua temuan dibaca langsung dari isi berkasnya (lembar, label, rumus, daftar nama, validasi data) — bukan dari ingatan.
+> Diringkas dari catatan kerja `tmp/bedah-2-xlsm-dan-rencana-integrasi-2026-09-22.md`; berkas mentah hasil bedah:
+> `tmp/bedah-KWITANSI-LPJ-2024-BLENDUNG-xlsm.txt` · `tmp/bedah-APLIKASI-SPPD-5-2-2025-xlsm.txt`.
+
+## V.1 — Batas kemampuan yang harus diketahui lebih dulu
+
+Kedua berkas **ber-makro** (`vbaProject.bin`: **36,0 KB** pada KWITANSI · **31,0 KB** pada SPPD) dan **isi kode VBA-nya TIDAK terbaca** (mesin ini tidak punya pembongkar VBA). Yang **sudah** terbaca seluruhnya: **lembar, label, rumus, defined names, validasi data, dan tata letak cetak**.
+
+**Konsekuensinya:** hasil dokumen dan aturan hitungnya **jelas**; **alur tombol/form di dalam VBA belum**. Bagian itu **wajib** dijelaskan pemilik atau diperagakan sekali — **bukan ditebak**.
+
+## V.2 — KWITANSI LPJ 2024 BLENDUNG.xlsm
+
+0,25 MB · **6 lembar** · VBA 36 KB · 990 shared strings
+
+| Lembar | Isi | Baris |
+|---|---|---|
+| **BKU Tunai** | Tabel utama `BKU` (transaksi kas) | 659 |
+| **Cetak Kwitansi 40T** | **Cetakan kwitansi** (area cetak `A1:M17`) | 69 |
+| **Kode Rekening** | Daftar acuan: No · Kode Rekening · Rincian Objek · Objek | **450** |
+| **Kode Kegiatan** | Daftar acuan: kode (mis. `08.04.09.`) · uraian | **171** |
+| **INPUT BKU TUNAI** | Kepala kolom: TANGGAL · KODE KEGIATAN · KODE REKENING · NO. BUKTI · URAIAN · PENERIMAAN · PENGELUARAN · SALDO | 1 |
+| **IDENTITAS** | Nama Sekolah · Kecamatan · Kabupaten · Alamat · Nama/NIP Kepala Sekolah · Nama/NIP Bendahara | 8 |
+
+**Mesin di lembar "Cetak Kwitansi 40T":**
+
+| Bagian | Cara kerjanya |
+|---|---|
+| Kepala | Nama sekolah, alamat, "KSPF <sekolah>", nama & NIP Kepala Sekolah dan Bendahara ← ditarik dari lembar **IDENTITAS** |
+| **Nilai terbilang** | Rumus `SUBSTITUTE` bersusun (15 digit) → mengubah angka di `D17` menjadi **"… Rupiah"** |
+| Jumlah | `D17` = per baris BKU (`N1`) · per Kode Rekening (`SUMIFS`) · atau Manual (`SUM(Kwi[Jumlah])`) |
+| **3 MODE** | Saklar `N2`: **(1)** per baris tertentu · **(2)** per Kode Rekening · **(3)** **Manual** (tabel `Kwi` diisi tangan sampai **50 baris**: Baris Manual · Volume · Biaya Satuan · Jumlah · Uraian) |
+| Uraian & Kegiatan | `MATCH/INDEX` ke **Kode Rekening** & **Kode Kegiatan**; di mode manual dirangkai dari label `S20:S37` |
+| Kalimat pelengkap | "Lunas dibayar tgl. **DD/MM/YYYY**" (tanggal BKU) · "Purwadadi, **YYYY**" |
+| Tanda tangan | "KSPF …" + "Bendahara …" + nama + NIP |
+| Peringatan bawaan | *"NB : Sebelum print mohon di cek dulu jumlah dan uraiannya !!!"* |
+
+**Penanda "sudah dikwitansi":** kolom `Kwi1` dan `Kwi2` di tabel BKU (mode 2 memakai `Kwi2` sebagai penyaring).
+
+**Berkas ini milik SD NEGERI BLENDUNG (LPJ 2024)** → fiturnya harus **umum per sekolah (NPSN)**, bukan disalin untuk satu sekolah.
+
+## V.3 — APLIKASI SPPD 5.2 2025.xlsm
+
+0,24 MB · **6 lembar** · VBA 31 KB · 622 shared strings · **24 defined names**
+
+| Lembar | Isi | Baris |
+|---|---|---|
+| **Menu** | Identitas sekolah + 24 daftar nama (`nsekolah` · `npsn` · `alamat` · `telp` · `pos` · `kel` · `kec` · `kab` · `dinas` · `upt` · `ks` · `nipks` · nama/NIP bendahara) + validasi Kelurahan/Desa & Kabupaten/Kota | 17 |
+| **Data sppd** | Tabel `Table2`: Nomor Surat · tanggal · nama pegawai · jabatan & gol · jabatan/instansi · maksud perjalanan · tempat tujuan · tanggal berangkat · tanggal kembali · waktu · hari · NIP | 171 |
+| **BKU SPPD** | Buku kas perjalanan dinas (kode kegiatan `06.05.14.`, kode rekening `5.1.02.04.01.0003`, No. Bukti `BPU4xx`, uraian *"Uang Harian Perjalanan Dinas …"*) | 70 |
+| **Cetak SPPD** | **TIGA dokumen dalam satu lembar** (area cetak `A4:Y177`) | 83 |
+| **Daftar Penerima SPPD** | Daftar penerima uang harian + pemilih "PILIH NOMOR SURAT" (`A3:K26`) | 19 |
+| **Data Daftar Penerima** | Daftar acuan penerima (`data1`, `data2`, `VII_B2`) | 56 |
+
+**Tiga dokumen yang dihasilkan:**
+
+1. **SPPD** — kepala: *PEMERINTAH DAERAH KABUPATEN SUBANG · DINAS PENDIDIKAN DAN KEBUDAYAAN · SATUAN PENDIDIKAN FORMAL · <sekolah>*; nomor contoh `KP.06.01 /15-SDN.Sidamekar.Purwadadi`; isi: pejabat pemberi perintah, nama/NIP pegawai, pangkat/gol, jabatan/instansi, tingkat biaya, maksud perjalanan, alat angkut, tempat berangkat, tempat tujuan, **lamanya = tanggal kembali − tanggal berangkat + 1**, pembebanan anggaran, serta **blok tanda tangan berangkat & tiba**.
+2. **SURAT TUGAS** — "Yang Bertandatangan Kepala SPF … Menugaskan Kepada:", nama/NIP, jabatan, "Untuk <maksud> Pada :" hari · tanggal · jam · tempat, lalu tanda tangan.
+3. **LAPORAN PERJALANAN DINAS** — Kepada Yth · Dasar (nomor SPPD) · **LAPORAN HASIL PELAKSANAAN TUGAS** (Tujuan · Tempat · Hari & tanggal · Nama petugas) · **URAIAN HASIL** (3 bagian kosong) · tempat & tanggal · tanda tangan.
+
+**Daftar Penerima Uang Harian:** NO · NAMA · NIP · JABATAN · VOLUME (Jumlah Hari) · VOLUME (Jumlah Unit) · JUMLAH HARGA SATUAN · JUMLAH KOTOR · **PPH 23\***) · JUMLAH PENERIMAAN · TANDA TANGAN + baris JUMLAH + dua tanda tangan (KSPF + Bendahara). Barisnya ditarik otomatis oleh rumus `INDEX/SMALL/IF` menurut **nomor surat yang dipilih** (contoh: BPU229–BPU232, 4 penerima, total Rp455.000).
+
+> Salah label di berkas aslinya: judul **"DATABASE SISWA"** padahal isinya **pegawai** (Kepala Sekolah, Bendahara). Tidak berpengaruh.
+
+## V.4 — Yang SUDAH ada di project ini (supaya tidak dibangun dua kali)
+
+| Kebutuhan | Sudah ada? | Bukti |
+|---|---|---|
+| Tabel BKU dengan `kode_rekening` + `kode_kegiatan` + `nomor_bukti` | ✅ ada | `supabase/schema.sql:71,89,90` · `public/app.js` MODULES.bku |
+| Identitas sekolah (termasuk nama/NIP kepala sekolah & bendahara) | ✅ ada | `schools.nama_kepala`, `nip_kepala`, `nama_bendahara`, `nip_bendahara` (`supabase/schema.sql:37,39`) |
+| Pola modul dokumen yang bisa dicetak (BA REKON · LAM BA REKON · SPTJM) | ✅ ada polanya | `public/index.html:315-334`, `public/app.js` |
+| **Nilai terbilang (angka → huruf "… Rupiah")** | ❌ **TIDAK ADA** | disisir repo: hanya `fmtRupiah` (`public/app.js:4426`) yang memformat angka, bukan huruf |
+| **Daftar pegawai (nama · NIP · pangkat/gol · jabatan)** | ❌ **TIDAK ADA** | hanya kepala sekolah & bendahara di tabel `schools` |
+| **Daftar acuan Kode Rekening (450) & Kode Kegiatan (171)** | ❌ **TIDAK ADA** sebagai daftar acuan | yang ada hanya kode di tiap baris BKU |
+| Modul SPPD / Surat Tugas / Laporan Perjalanan Dinas | ❌ belum ada | modul yang ada: 12 menu (`index.html:315-334`) |
+
+**Kesimpulan:** dua berkas itu membawa **dua hal yang benar-benar baru** — (a) **mesin terbilang** dan (b) **daftar pegawai + daftar acuan kode**. Selebihnya menumpang data BKU & identitas sekolah yang **sudah ada**.
+
+## V.5 — Usulan bentuk integrasi
+
+**Modul A — KWITANSI**
+
+| Sub | Isi |
+|---|---|
+| A1 | **Mesin terbilang** (angka → huruf Rupiah) + uji kontrak — fondasi, dipakai bersama |
+| A2 | **Penanda kwitansi di baris BKU** (setara `Kwi1`/`Kwi2`) → kolom baru, mis. `kwitansi_no` / `kwitansi_at` |
+| A3 | **Halaman Kwitansi**: pilih sekolah → pilih periode → **3 mode** → pratinjau → cetak |
+| A4 | **Cetakan kwitansi** meniru tata letak `A1:M17` (kepala · terbilang · jumlah · tanda tangan KSPF + Bendahara) |
+| A5 | **Daftar acuan kode** (opsional, dari berkas: 450 kode rekening + 171 kode kegiatan) supaya uraian terisi otomatis |
+
+*Menumpang:* data BKU, identitas sekolah & tanda tangan. *Harus baru:* mesin terbilang · penanda kwitansi · halaman + cetakan.
+
+**Modul B — SPPD**
+
+| Sub | Isi |
+|---|---|
+| B1 | **Daftar pegawai per sekolah** (nama · NIP · pangkat/gol · jabatan) + halaman pengelolaan |
+| B2 | **Data SPPD** (nomor surat · pegawai · maksud · tempat · tanggal berangkat/kembali · jam · hari) |
+| B3 | **Cetak SPPD** (dokumen 1) — termasuk **lama perjalanan = kembali − berangkat + 1** |
+| B4 | **Cetak Surat Tugas** (dokumen 2) |
+| B5 | **Cetak Laporan Perjalanan Dinas** (dokumen 3) — nomor dasar + uraian yang diisi tangan |
+| B6 | **Daftar Penerima Uang Harian** + kolom **PPH 23\*** + baris JUMLAH + dua tanda tangan |
+| B7 | **Sambungan ke BKU** (opsional): mencatat pengeluaran uang harian sebagai baris BKU |
+
+*Menumpang:* identitas sekolah, pola modul dokumen, pencetakan, dan (B7) tabel BKU. *Harus baru:* daftar pegawai · data SPPD · tiga dokumen · daftar penerima.
+
+## V.6 — Pagar yang tetap berlaku
+
+- `server.js`, `public/app.js`, `public/index.html`, `public/style.css` = **zona beku** → modul baru menyentuhnya, jadi **butuh izin pemilik** (boleh dibatasi seperti scope sebelumnya).
+- **Hasil unduhan lama tidak boleh berubah.**
+- Satu langkah satu commit · seluruh uji lulus · `frozen-zone --check` UTUH · `--role-audit` lulus.
+
+## V.7 — Yang masih ditanya ke pemilik (belum dijawab)
+
+1. **Alur VBA-nya** — sekali peragaan atau cerita singkat: dari mana mulai, tombol apa saja, apa yang disimpan ke mana. *(Satu-satunya bagian yang tidak terbaca sendiri.)*
+2. **KWITANSI — sumber datanya** dari mana: BKU hasil unggah PDF di aplikasi, atau input manual di dalam modul kwitansi?
+3. **KWITANSI — tiga mode** dipertahankan semua, atau cukup satu-dua saja?
+4. **SPPD — siapa yang boleh membuat**: sekolah sendiri, atau lewat admin kecamatan?
+5. **SPPD — daftar pegawai** diisi sekolah sendiri, atau diambil dari data yang sudah ada (kepala & bendahara sudah ada; guru/pegawai lain belum)?
+6. **Nomor surat** — perlu **otomatis mengikuti sekolah** seperti pola SPTJM?
+7. **Modul mana dulu** — KWITANSI, SPPD, atau keduanya bersamaan?
+
+## V.8 — Catatan berkas
+
+**Berkas `.xlsm` mentahnya sudah TIDAK ADA di workspace** (hanya ada hasil bedahnya di `tmp/`). Bila modul ini dikerjakan, **minta pemilik mengirim ulang kedua berkas** supaya angka acuan (450 kode rekening, 171 kode kegiatan, format cetakan) bisa diverifikasi lagi dari sumbernya.

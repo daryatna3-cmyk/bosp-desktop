@@ -154,6 +154,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | Tahap IN PROGRESS (aktif) | 0 | Tidak ada pada STEP 0–8 |
 | Tahap PENDING VERIFICATION (aktif) | 0 | Tidak ada pada STEP 0–8 |
 | Tahap NOT STARTED (aktif) | 0 | **Tidak ada** — STEP 9 sudah **IN PROGRESS** (**9 selesai · 2 sebagian · 1 ditunda pemilik · 6 belum · 1 belum bisa dipastikan**, diperbarui 2026-09-21; lihat `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7**) |
+| Modul tambahan setelah STEP 0–8 | 1 modul **DONE** | **MODUL PAKET PRO ✅ DONE 2026-09-22** (diterima pemilik; uji sandbox nyata SDN Sidamekar, paket aktif s/d 22/9/2027). Modul berikutnya: **KWITANSI & SPPD** (belum dimulai). Rincian + commit + fakta terkunci: §7 blok **“✅ DONE — MODUL PAKET PRO”** |
 | Snapshot status lama | Arsip | Semua label IN PROGRESS/PENDING/BLOCKED di bagian bertanggal lama hanya jejak sejarah, bukan pekerjaan aktif |
 | Catatan riwayat bug (2026-09-10) | 🗄️ **ARSIP HISTORIS — tidak dihitung sebagai status aktif STEP 0–9** | Bug A dan Bug B sudah ditutup dalam catatan final; pernyataan lama tentang Bug C-b dipertahankan sebagai snapshot audit, tetapi tidak menjadi pekerjaan aktif canonical. Status aktif project tetap hanya STEP 9 |
 | Catatan performa pindah tab (2026-09-10) | 🗄️ **ARSIP HISTORIS — tidak dihitung sebagai status aktif STEP 0–9** | Cache server/client/engine dan pager sudah dicatat selesai untuk scope terkait; angka lambat PAJAK dan opsi Tier 3 hanya temuan/backlog historis. Tidak ada STEP 0–8 yang berstatus IN PROGRESS |
@@ -184,6 +185,7 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 | 7 | Tema gelap semua tab | ✅ **DONE 100%** | CSS-only (`658a2d7`, `00a979d`); audit light+dark lintas role/tab PASS; user menyatakan hasil sudah cocok; favicon terang/gelap final juga dikonfirmasi cocok | Tidak ada gate STEP 7 tersisa; perubahan baru harus membuka acceptance baru |
 | 8 | Regression/E2E final untuk scope STEP 6–8 | ✅ **DONE 100%** | Audit `docs/audit/AUDIT-GABUNGAN.md`: Review PDF + cetak desktop/mobile + console/network PASS; focused contracts PASS; user menyatakan STEP 8 cocok | Full release/security tetap STEP 9; dua baseline assertion lama dicatat sebagai backlog terpisah, bukan blocker acceptance UI |
 | 9 | Security, backup, deployment | 🟡 **IN PROGRESS** (**9 selesai · 2 sebagian · 1 ditunda pemilik · 6 belum · 1 belum bisa dipastikan**, diperbarui 2026-09-21; rincian di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7) | Checklist existing sebagai referensi | RLS, session persistence, staging, soft launch (**production gate sudah jalan**) |
+| — | Modul Paket PRO (di luar STEP 0–9) | ✅ **DONE 2026-09-22** — diterima pemilik | 13 commit (`fc13b28` → `c590ac4`) · `test-midtrans-contract` **50 pemeriksaan LULUS** · zona beku UTUH · audit role LULUS · uji sandbox nyata SDN Sidamekar (`scripts/diagnosa-pro.js`) | Perubahan baru pada modul ini **harus membuka acceptance baru**. Dua sisa yang sah dan sudah dicatat: **Midtrans produksi** dan **modul KWITANSI & SPPD** |
 
 ---
 
@@ -196,6 +198,15 @@ Workbook `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` hanya
 ### Current sprint
 
 **SPRINT: STEP 9 — Release, security, backup, dan deployment**
+
+**Alur kerja yang benar-benar berjalan sekarang (2026-09-22) — penambahan modul, setelah keputusan pemilik 2026-09-20:**
+
+| Urutan | Modul | Status |
+|---|---|---|
+| 1 | **Paket PRO** (langganan tahunan + Midtrans) | ✅ **DONE** — diterima pemilik; sandbox nyata sudah lunas & paket aktif (§7 blok PRO) |
+| 2 | **Midtrans PRODUKSI** | 🟡 **SEDANG DIKERJAKAN** — akun produksi sudah dibuat pemilik 2026-09-22; sisa: kunci di `.env`, metode aktif = 7 metode di kode, URL notifikasi produksi |
+| 3 | **Modul KWITANSI** (dari `KWITANSI LPJ 2024 BLENDUNG.xlsm`) | ⛔ **BELUM DIMULAI** — rencana & hasil bedah: `docs/SCOPE-GABUNGAN-BOSP.md **Bagian V**` |
+| 4 | **Modul SPPD** (dari `APLIKASI SPPD 5.2 2025.xlsm`) | ⛔ **BELUM DIMULAI** — sama, satu dokumen bedah |
 
 ### Tujuan sprint
 
@@ -867,6 +878,40 @@ Tidak ada item PENDING lain pada STEP 6–8. Semua sudah DONE 100% untuk scope y
 
 > **Peringatan agar tidak salah kutip:** temuan **BKU 12→10 kolom** pada Admin Kecamatan berasal dari `docs/arsip/AUDIT-TRANSISI-TABEL-2026-09-14.md` dan **belum direproduksi** pada audit 4 role 2026-09-14. Ini **arsip temuan audit**, bukan status aktif STEP 0–9 dan bukan alasan untuk menandai STEP 0–8 sebagai IN PROGRESS.
 
+## ✅ DONE — MODUL PAKET PRO (2026-09-21 → 2026-09-22) — **JANGAN DIUNGKIT LAGI**
+
+> Bagian ini ada karena permintaan pemilik 2026-09-22: *"takutnya nanti semua scope yang lu kerjakan ke ungkit/muncul lagi."*
+> **Semua baris di bawah sudah SELESAI dan diterima pemilik** (halaman paket, pembayaran sandbox SDN Sidamekar, menu akun).
+> Yang boleh dibuka lagi dari blok ini **hanya** dua baris di sub-bagian "BELUM SELESAI" — selebihnya ditutup.
+
+| Bagian scope | Status | Bukti / commit |
+|---|---|---|
+| Langkah 1 — harga tunggal + mesin Midtrans (tanpa NPM) + migrasi tabel pesanan | ✅ DONE | `fc13b28` · `lib/pro-pricing.js` · `lib/midtrans.js` |
+| Langkah 2 — rute pesanan + rute notifikasi webhook | ✅ DONE | `82a8db8` |
+| Langkah 3 — halaman paket tahunan + rute info harga | ✅ DONE | `71d8517` |
+| Pilihan metode pembayaran di halaman kita (sekolah yang memilih, bukan Snap) | ✅ DONE | `ab47391` |
+| Koreksi tampilan menurut gambar referensi pemilik (beberapa putaran) | ✅ DONE | `d32d0d4`, `028d8cf`, `83adc78` |
+| Migrasi 35 akun sekolah dari template Excel ke Supabase | ✅ DONE | `808a821` — jumlah akun produksi tetap **67** |
+| Paritas visual + perbaikan "Memuat harga …" | ✅ DONE | `83adc78`, `c9096c7` |
+| Jalur penyelarasan status + halaman menyatakan "sudah PRO" + lencana menu akun | ✅ DONE | `978eada` |
+| Menu akun: kotak "PRO" dibuang, "Paket Pro Aktif" + masa aktif terbuka (tanpa tooltip) | ✅ DONE | `ac7cc19`, `cfe144a` |
+| Perbaikan panggilan status yang nyasar ke handler login | ✅ DONE | `62e6c78`, `c590ac4` |
+
+**Fakta terkunci (jangan didebat tanpa bukti baru):**
+
+- **Harga satu sumber:** `lib/pro-pricing.js` → **Rp149.900/tahun + PPN 11% (Rp16.489) = Rp166.389**.
+- **Yang boleh membeli:** hanya akun sekolah (`USER`/`SEKOLAH`). Admin kecamatan/kabupaten **tidak** membeli; rute **info** harga boleh dibaca semua yang login (jawabannya menyertakan `bolehBeli`), rute **pembelian** tetap khusus sekolah.
+- **Aktivasi punya DUA jalur dan keduanya wajib lewat `proOrders.aktifkanPro` + penjaga `pro_until_after`**: (1) notifikasi webhook `/api/midtrans/notification`; (2) penyelarasan `POST /api/pro/sinkron` yang menanyakan status langsung ke Midtrans. Uji kontrak **mengunci** ini (pemanggilan `aktifkanPro(` di `server.js` harus tepat **2**).
+- **Webhook TERBUKTI jalan** — pesanan SDN Sidamekar `…175752-f22159` punya `signature_verified = YA`, `transaction_status = settlement`, `fraud_status = accept`. Jadi **URL notifikasi sudah benar**; jangan diusulkan "setel URL notifikasi" lagi sebagai temuan baru.
+- **Metode pembayaran: 7 pilihan** (`qris`, `bca_va`, `bni_va`, `bri_va`, `permata_va`, `echannel` (Mandiri), `other_va`), masing-masing dikirim sebagai **`enabled_payments` satu metode** ke Snap.
+- **Uji kontrak:** `scripts/test-midtrans-contract.js` = **50 pemeriksaan LULUS** (naik dari 37 → 46 → 47 → 50).
+- **Alat diagnosa read-only:** `scripts/diagnosa-pro.js <NAMA_SEKOLAH>` — mencetak kunci (bertopeng), mode, pesanan, `pro_until`, dan pendapat Midtrans. **Tidak mengubah data apa pun.**
+
+**BELUM SELESAI — dan hanya ini yang boleh dibuka lagi:**
+
+1. **Midtrans PRODUKSI** — pemilik sudah membuat akun produksi (2026-09-22). Sisa: menaruh kunci produksi di `.env` server, memastikan **metode yang aktif di dasbor produksi = 7 metode di kode** (metode yang belum aktif akan **ditolak Snap** karena kita mengirim `enabled_payments`), dan **URL notifikasi produksi** (terpisah dari sandbox).
+2. **Modul KWITANSI & SPPD** — belum dimulai. Rencana + temuan dari kedua berkas `.xlsm`: `docs/SCOPE-GABUNGAN-BOSP.md **Bagian V**`. **Berkas `.xlsm` mentahnya sudah tidak ada di workspace** — bila modul ini dikerjakan, minta pemilik mengirim ulang.
+
 ## ⛔ BLOCKED — TIDAK ADA BLOCKER AKTIF
 
 Tidak ada blocker aktif pada STEP 6–8. Dua baseline assertion lama dicatat sebagai backlog test terpisah; STEP 9 release/security tetap belum dimulai.
@@ -878,11 +923,13 @@ Tambahan backlog test (terverifikasi 2026-09-10, **sudah gagal sebelum** pekerja
 ## NEXT ACTION — tepat setelah blueprint ini (diperbarui 2026-09-20)
 
 ```text
-STATUS AKTIF (diperbarui 2026-09-20):
+STATUS AKTIF (diperbarui 2026-09-22):
 - STEP 0–8 = DONE 100%.
 - STEP 9 = 🟡 IN PROGRESS — satu-satunya tahap yang tersisa dalam roadmap project.
 - **Aplikasi SUDAH HIDUP di internet sejak 2026-09-20** — `https://kertas-kerja.my.id` (layanan `bosp` di VPS IDCloudhost; keputusan 101). Runbook + jebakannya: `docs/PEMASANGAN-VPS-IDCLOUDHOST.md`.
 - **Langkah 12 (penghematan dengan mematikan VM) DIPARKIR** atas keputusan pemilik 2026-09-20: VM dibiarkan berjalan, arah project berpindah ke **penambahan modul** setelah sisa scope selesai.
+- **MODUL PAKET PRO = ✅ DONE (2026-09-21 → 2026-09-22) dan DITERIMA PEMILIK.** Rincian lengkap + daftar commit + fakta terkunci ada di **§7 “✅ DONE — MODUL PAKET PRO”**. Uji sandbox nyata: SDN Sidamekar membayar dan paketnya aktif sampai 22/9/2027. **Jangan dibuka lagi sebagai pekerjaan baru.**
+- **Yang BENAR-BENAR tersisa dari modul PRO (hanya 2):** (a) **Midtrans produksi** — taruh kunci produksi di `.env`, samakan **metode aktif di dasbor produksi** dengan 7 metode di kode (kalau tidak, Snap menolak karena kita mengirim `enabled_payments`), dan setel **URL notifikasi produksi** (terpisah dari sandbox); (b) **modul KWITANSI & SPPD** — belum dimulai, rencana di `docs/SCOPE-GABUNGAN-BOSP.md **Bagian V**`.
 - **Sudah selesai di dalam STEP 9:** (a) migrasi kuota PRO `supabase/phase6-free-excel-quota-pro.sql` dijalankan dan kolomnya diverifikasi (keputusan 94, 95); (b) cadangan pertama yang sah + `verify` PASS (keputusan 98) dan latihan pulih **12/12 tabel cocok** (keputusan 99).
 - **Belum selesai di dalam STEP 9 — status PER BARIS ada di `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` B.7** (20 baris: **6 selesai** · **1 sebagian** · **1 ditunda pemilik** · **1 tidak bisa dipastikan dari repo** · **11 belum**). Tiga yang paling sering disebut: ~~4 variabel lingkungan produksi~~ ✅ **SELESAI 2026-09-21** — `Deployment env check PASS (production)`; seluruh variabel ada di `.env` server dan `BOSP_TEST_MODE=false` · **pemantauan** — 🟡 **SEBAGIAN 2026-09-21**: pengawas **luar** VM sudah **JALAN & TERUJI** (`cron-job.org` `jobId 8482282`, tiap 5 menit, notifikasi email terpasang, deteksi kegagalan diuji betulan, peringatan sertifikat TLS menyala) · **yang belum: kanal WA** (CallMeBot belum aktif) **dan pemeriksa di dalam VM** (layanan + **diska** + swap) · **rilis bertahap**. Daftar teknisnya di `docs/CHECKLIST-RILIS.md` (Bagian 2, 4, 5, 6, 7, 8). **Jangan menghitung sisa pekerjaan dari centang `- [ ]` di CHECKLIST-RILIS** — itu daftar pekerjaan, bukan status.
 
@@ -901,6 +948,7 @@ DITUNDA — dikerjakan setelah STEP 9 selesai:
 - Penataan struktur project (usulan **Bagian L** `docs/SCOPE-GABUNGAN-BOSP.md`, 2026-09-14): pecah UI jadi komponen per tab, pecah mapping per jenis data, konvensi nama berkas menerangkan peran, kelompokkan `scripts/` jadi subfolder, dan aturan retensi bukti di `docs/tests/evidence/`. Pagar: satu langkah satu commit, seluruh test + `frozen-zone --check` + `--role-audit` wajib lulus, tanpa perubahan perilaku.
 
 DITUTUP — jangan diungkit lagi:
+- **Seluruh scope MODUL PAKET PRO 2026-09-21 → 2026-09-22** (harga/PPN, mesin Midtrans, migrasi 35 akun sekolah, halaman paket, paritas tampilan dengan gambar referensi, jalur penyelarasan status, tulisan "sudah PRO", menu akun tanpa kotak + masa aktif, penyegaran status saat menu dibuka). Bukti + commit: §7 blok PRO. Dua temuan yang **jangan diajukan lagi sebagai temuan baru** karena sudah ditangani: (1) *"`lib/supabase.js` tidak pernah diunggah"* → sudah diunggah, hash lokal = server, dan pemasang sekarang memverifikasi seluruh daftar berkas; (2) *"setel URL notifikasi Midtrans"* → **webhook sudah terbukti jalan** (`signature_verified = YA`). Yang belum hanyalah versi **produksi**-nya.
 - Menghidupkan project lama untuk sekolah SMPN: **DIBATALKAN 2026-09-14**. Kebutuhan SMPN ditangani di project ini — model peran sudah menerima `smp negeri` untuk ADMIN_KABUPATEN & SUPER_ADMIN, dan master sekolah sudah memuat 76 SMP Negeri; yang perlu disiapkan hanya template khusus + aturan sinkronnya.
 
 PERLU KEPUTUSAN PEMILIK (blok 2026-09-15 — kini HISTORIS):
@@ -972,6 +1020,20 @@ PERLU KEPUTUSAN PEMILIK (blok 2026-09-15 — kini HISTORIS):
 - `41baee2 feat: navigate regional transaction tabs by school`
 - `2b185ce fix: preserve history fields and school navigation`
 - Commit sesi 2026-09-10 (normalizer Bug A, alat penjaga, konsolidasi dokumen) — hash dicatat di Changelog.
+- `fc13b28 Pembayaran PRO langkah 1: harga + mesin Midtrans + migrasi pesanan`
+- `82a8db8 Pembayaran PRO langkah 2: rute pesanan + rute notifikasi Midtrans`
+- `71d8517 Pembayaran PRO langkah 3: halaman paket tahunan + rute info harga`
+- `ab47391 Pro: sekolah yang memilih metode pembayaran (koreksi pekerjaan sendiri)`
+- `d32d0d4 Tampilan paket PRO: kartu bergradasi tanpa area kosong + kotak Cara pembayaran`
+- `028d8cf Paket PRO: kotak pilihan metode + area kosong dihapus (koreksi referensi)`
+- `808a821 Migrasi 35 akun sekolah dari template ke Supabase`
+- `83adc78 Paket PRO: perbaiki harga-tak-termuat + catatan berantakan + paritas referensi`
+- `c9096c7 Catat akar masalah paket PRO: lib/supabase.js tidak pernah diunggah`
+- `978eada Paket PRO: jalur penyelarasan status + halaman menyatakan sudah PRO + lencana menu akun`
+- `ac7cc19 Menu akun: buang kotak PRO, tulis 'Paket Pro Aktif' + masa aktif terbuka (tanpa tooltip)`
+- `cfe144a Catat perubahan menu akun: status PRO terbuka tanpa kotak`
+- `62e6c78 Perbaiki panggilan status PRO yang nyasar: dipasang di blok pemuatan halaman + disegarkan saat menu akun dibuka`
+- `c590ac4 Catat akar masalah panggilan status PRO yang nyasar ke handler login`
 
 ## Contract/regression tests yang sudah PASS pada pemeriksaan terbaru
 
@@ -1047,6 +1109,21 @@ test-regional-cache                    PASS  (9/9 pemeriksaan)
 frozen-zone.js --check                 ZONA BEKU UTUH
 frozen-zone.js --role-audit            LULUS (19 hunk: 4 UI ter-gate, 0 UI tanpa gate)
 ```
+
+### Modul Paket PRO — pemeriksaan 2026-09-22 (terakhir)
+
+```text
+test-midtrans-contract.js              LULUS (50 pemeriksaan)
+frozen-zone.js --check                 ZONA BEKU UTUH (19 berkas + 12 region)
+frozen-zone.js --role-audit            LULUS (3 hunk performa/umum, 0 UI tanpa gate)
+scripts/diagnosa-pro.js SIDAMEKAR     READ-ONLY — PRO AKTIF s/d 22/9/2027, pesanan PAID,
+                                       signature_verified YA, Midtrans: settlement/accept
+hash public/app.js lokal ↔ server      b76160f9… (identik)
+```
+
+Uji sandbox nyata yang dijalankan pemilik (jadi bukan klaim): akun **SD NEGERI SIDAMEKAR (NPSN 20233250)**
+membayar dan paketnya **aktif sampai 22/9/2027**; pesanan pertama `…173558` tetap `PENDING` karena
+memang tidak pernah dibayar (bukan kegagalan sistem).
 
 ## Referensi yang dipertahankan
 
