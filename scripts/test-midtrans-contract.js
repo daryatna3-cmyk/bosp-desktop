@@ -207,6 +207,56 @@ uji('jumlah bukan bilangan bulat ditolak (Midtrans menolak pecahan sen)', () => 
     /MIDTRANS_AMOUNT_INVALID/);
 });
 
+console.log('KONTRAK METODE BAYAR (pilihan sekolah di halaman paket)');
+
+uji('tiap metode membawa langkah cara pembayaran (minimal 3, tidak kosong)', () => {
+  for (const m of midtrans.METODE_BAYAR) {
+    assert.ok(Array.isArray(m.langkah) && m.langkah.length >= 3, m.kode + ': langkah kurang dari 3');
+    m.langkah.forEach((l, i) => {
+      assert.equal(typeof l, 'string', m.kode + ' langkah ' + (i + 1) + ' bukan teks');
+      assert.ok(l.trim().length > 15, m.kode + ' langkah ' + (i + 1) + ' terlalu pendek');
+    });
+  }
+});
+
+uji('tiap metode mengirim TEPAT SATU nilai enabled_payments', () => {
+  // Inilah kunci supaya Snap TIDAK menampilkan daftar metode lagi: satu nilai = langsung
+  // masuk ke alur metode itu (dokumentasi resmi Midtrans).
+  for (const m of midtrans.METODE_BAYAR) {
+    assert.equal(m.enabled.length, 1, m.kode + ': mengirim ' + m.enabled.length + ' nilai');
+    assert.ok(String(m.enabled[0]).trim().length > 0, m.kode + ': enabled kosong');
+  }
+});
+
+uji('daftarMetode() membawa label, catatan, dan langkah (halaman tidak menyalin apa pun)', () => {
+  const d = midtrans.daftarMetode();
+  assert.equal(d.length, midtrans.METODE_BAYAR.length);
+  d.forEach(m => {
+    assert.ok(m.label && m.label.length > 2, m.kode + ': label kosong');
+    assert.ok(m.catatan && m.catatan.length > 10, m.kode + ': catatan kosong');
+    assert.ok(Array.isArray(m.langkah) && m.langkah.length >= 3, m.kode + ': langkah tidak ikut terkirim');
+  });
+});
+
+uji('kode metode unik, dan satu metode tidak memakai enabled milik metode lain', () => {
+  const kode = midtrans.METODE_BAYAR.map(m => m.kode);
+  assert.equal(new Set(kode).size, kode.length, 'ada kode metode kembar');
+  const en = midtrans.METODE_BAYAR.map(m => m.enabled.join(','));
+  assert.equal(new Set(en).size, en.length, 'ada enabled_payments kembar');
+});
+
+uji('metode tak dikenal → null (pemanggil menolak, bukan diam-diam memakai metode lain)', () => {
+  assert.equal(midtrans.metodeEnabled('tidak_ada'), null);
+  assert.equal(midtrans.metodeEnabled(''), null);
+  assert.equal(midtrans.metodeEnabled(null), null);
+  assert.deepEqual(midtrans.metodeEnabled('qris'), ['qris']);
+});
+
+uji('daftarMetode() TIDAK membocorkan enabled_payments ke peramban', () => {
+  const teks = JSON.stringify(midtrans.daftarMetode());
+  assert.ok(teks.indexOf('enabled') < 0, 'enabled ikut terkirim ke peramban');
+});
+
 delete process.env.MIDTRANS_SERVER_KEY;
 delete process.env.MIDTRANS_CLIENT_KEY;
 delete process.env.MIDTRANS_MODE;
