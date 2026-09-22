@@ -1,6 +1,6 @@
 # PANDUAN SEKOLAH — pindah ke halaman web
 
-> **Diperbarui 2026-09-21.** Panduan untuk sekolah **bukan lagi dokumen di sini**, melainkan
+> **Diperbarui 2026-09-22.** Panduan untuk sekolah **bukan lagi dokumen di sini**, melainkan
 > **halaman web di dalam aplikasi**: **`public/panduan.html`** → dibuka di
 > **`https://kertas-kerja.my.id/panduan.html`**.
 
@@ -38,7 +38,8 @@ isinya ke sini.
      bisa mengubah data yang sudah benar. Perbaikan hanya bila **diminta admin**. Menekan Sinkron
      berulang dengan data berbeda berbahaya karena **kunci penguncian hanya ada di akun admin
      kabupaten**. (Ditegaskan pemilik 2026-09-22.)
-4. Yang perlu diingat: satu semester sekaligus · selalu Sinkron sebelum menutup · jangan unggah berulang
+4. Yang perlu diingat: satu semester sekaligus · **Sinkron cukup SEKALI** untuk tiap data baru (jangan
+   diulang dengan data yang berbeda) · jangan unggah berulang · datamu hanya untuk sekolahmu
 5. Kalau ada kendala: hubungi **admin kecamatan** dengan lima hal yang disiapkan
 
 ## Tampilan
