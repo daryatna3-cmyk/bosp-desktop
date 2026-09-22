@@ -89,9 +89,17 @@ tanpa teks terpotong, dan bisa dicetak rapi (**Ctrl+P**). Ruang kosong di dalam 
    jalan di HP sekolah tanpa akses CDN): 2 gambar sesi diberi `data-zoom` + `tabindex`/`role=button`,
    lapisan `.zoombar` + skrip kecil di dalam `panduan.html` sendiri. Tutup lewat tombol ×, klik latar,
    atau `Esc`. Batas ukuran `min(838px, 96vw)`.
-   - ⚠️ **Yang tampil besar saat ini 440 px, bukan 838 px** — karena berkas gambarnya memang lebar
-     **440 px** (dikecilkan dari 6,0 MB & 8,7 MB → **340 KB** & **347 KB**). Untuk benar-benar 838 px
-     perlu **berkas versi besar terpisah** yang hanya dimuat saat diklik.
+   - **Ada DUA ukuran berkas — jangan tertukar.** Yang tampil di dalam teks tetap **440 px**
+     (**340 KB** & **347 KB**, ikut terunduh saat halaman dibuka); yang dipakai **saat gambar diklik**
+     adalah berkas besar **838 px**: **`/panduan-besar/sesi-login-besar.webp`** (**79,6 KB**, 838×1112)
+     dan **`/panduan-besar/sesi-verifikasi-besar.webp`** (**122,3 KB**, 838×1011) — **hanya diunduh saat
+     diklik**, jadi halaman tidak menjadi berat. Batas tampil `min(838px, 96vw)` dan `92vh`.
+   - ⚠️ **Kenapa berkas besar ada di folder `/panduan-besar/`, bukan di dalam `/panduan/`:** folder
+     `/srv/bosp/public/panduan/` milik `bosp` mode **755** sehingga berkas baru **tidak bisa** ditulis
+     tanpa `sudo`, sedangkan `/srv/bosp/public/` mode **777** jadi folder baru bisa dibuat di situ.
+     Kalau ingin semuanya di `/panduan/`:
+     `sudo install -o bosp -g bosp -m 644 /srv/bosp/public/panduan-besar/*.webp /srv/bosp/public/panduan/`
+     lalu ubah dua atribut `data-zoom-full` di `panduan.html`.
 3. **Tiga kalimat diganti** dengan kata-kata pemilik: kotak **"Perhatikan"** · langkah **"Unggah
    berkas PDF"** (menyebut tab **RKAS, BKU dan BHP** + batas 30 MB per berkas) · langkah **"Periksa
    dulu — jangan langsung menyimpan"**.
