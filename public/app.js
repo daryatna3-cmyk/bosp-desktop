@@ -1632,39 +1632,36 @@
       + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
       + '.modal-tengah .history-modal-head{flex:0 0 auto}'
       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column}'
-      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:stretch}'
-      + '.pro-kartu{border:1px solid #d7e4f7;border-radius:16px;padding:16px;height:100%;display:flex;flex-direction:column;gap:9px;background:linear-gradient(158deg,#f8fbff 0%,#e9f1ff 100%);box-shadow:0 10px 20px -12px rgba(29,52,89,.28)}'
+      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:16px;align-items:start}'
+      + '.pro-kartu{border:1px solid #d7e4f7;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(158deg,#f8fbff 0%,#e9f1ff 100%);box-shadow:0 10px 20px -12px rgba(29,52,89,.28)}'
       + '.pro-tanda{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:11px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:4px 10px}'
       + '.pro-tanda svg{width:13px;height:13px}'
       + '.pro-nama-paket{font-size:15px;font-weight:800;color:#16264c}'
       + '.pro-harga{display:block;font-size:34px;font-weight:800;color:#125bd3;line-height:1.02;letter-spacing:-.02em}'
       + '.pro-satuan{display:block;color:#5b6b86;font-size:12px;font-weight:600;margin-top:2px}'
       + '.pro-setara{display:inline-block;margin-top:6px;background:#dfeaff;color:#125bd3;border-radius:8px;padding:4px 10px;font-size:11.5px;font-weight:800}'
-      + '.pro-punya{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:11.5px;color:#4a5875;line-height:1.45}'
+      + '.pro-punya{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#4a5875;line-height:1.45}'
       + '.pro-punya li{display:flex;gap:8px;align-items:flex-start}'
-      + '.pro-punya svg{width:14px;height:14px;flex:0 0 auto;margin-top:1px;color:#125bd3}'
-      + '.pro-rinci{margin-top:auto;border-top:1px dashed #c7d7ef;padding-top:9px;font-size:12.5px;color:#3d4a63}'
+      + '.pro-punya svg{width:15px;height:15px;flex:0 0 auto;margin-top:1px;color:#125bd3}'
+      + '.pro-rinci{border-top:1px dashed #c7d7ef;margin-top:10px;padding-top:10px;font-size:12.5px;color:#3d4a63}'
       + '.pro-rinci>div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}'
       + '.pro-rinci .total{margin-top:6px;background:#dfeaff;border-radius:10px;padding:9px 11px;font-weight:800;color:#125bd3;font-size:15px}'
-      + '.pro-kanan{display:flex;flex-direction:column;gap:10px;height:100%}'
+      + '.pro-kanan{display:flex;flex-direction:column;gap:10px}'
       + '.pro-judul{font-size:15px;font-weight:800;color:#16264c;margin:0}'
-      + '.pro-metode{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}'
-      + '.pro-metode li{margin:0}'
-      + '.pro-metode button{width:100%;text-align:left;display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid #dbe4f0;border-radius:12px;background:#fff;cursor:pointer;font:inherit}'
-      + '.pro-metode button .tanda{flex:0 0 auto;width:16px;height:16px;border-radius:50%;border:2px solid #b9c8de}'
-      + '.pro-metode button.aktif{border-color:#125bd3;background:#eef4ff;box-shadow:0 0 0 1px #125bd3 inset}'
-      + '.pro-metode button.aktif .tanda{border-color:#125bd3;background:#125bd3;box-shadow:inset 0 0 0 3px #fff}'
-      + '.pro-metode .ikon{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:#eef4ff;color:#125bd3;display:flex;align-items:center;justify-content:center}'
-      + '.pro-metode .ikon svg{width:19px;height:19px}'
-      + '.pro-metode .label{font-size:12.5px;font-weight:800;color:#16264c;display:block}'
-      + '.pro-metode .ket{font-size:11px;color:#647087;display:block;line-height:1.45}'
+      + '.pro-kotak{width:100%;padding:12px 13px;border:1px solid #dbe4f0;border-radius:12px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:#16264c;cursor:pointer}'
+      + '.pro-kotak:focus{outline:2px solid #9cc2ff;outline-offset:1px}'
+      + '.pro-metode-satu{display:flex;gap:11px;align-items:center;padding:11px 12px;border:1px solid #125bd3;border-radius:12px;background:#eef4ff}'
+      + '.pro-metode-satu .ikon{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:#fff;color:#125bd3;display:flex;align-items:center;justify-content:center}'
+      + '.pro-metode-satu .ikon svg{width:20px;height:20px}'
+      + '.pro-metode-satu .label{font-size:13px;font-weight:800;color:#16264c;display:block}'
+      + '.pro-metode-satu .ket{font-size:11px;color:#647087;display:block;line-height:1.45}'
       + '.pro-cara{border:1px solid #dbe4f0;border-radius:12px;background:#f7fafe;padding:12px}'
       + '.pro-cara-judul{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#16264c;margin:0 0 9px}'
       + '.pro-cara-judul svg{width:16px;height:16px;color:#125bd3}'
       + '.pro-cara ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}'
       + '.pro-cara li{display:flex;gap:10px;font-size:11.5px;color:#3d4a63;line-height:1.5}'
       + '.pro-nomor{flex:0 0 auto;width:21px;height:21px;border-radius:50%;background:#dbe7fb;color:#125bd3;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}'
-      + '.pro-bayar-tombol{width:100%;height:auto;min-height:44px;padding:12px 14px;font-size:13.5px;font-weight:800;white-space:normal;display:flex;align-items:center;justify-content:center;gap:9px}'
+      + '.pro-bayar-tombol{width:100%;height:auto;min-height:46px;padding:12px 14px;font-size:13.5px;font-weight:800;white-space:normal;display:flex;align-items:center;justify-content:center;gap:9px}'
       + '.pro-bayar-tombol svg{width:19px;height:19px}'
       + '.pro-bayar-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
       + '.pro-catatan{margin:0;font-size:11px;line-height:1.55;color:#647087;display:flex;gap:7px;align-items:flex-start}'
@@ -1672,15 +1669,15 @@
       + '.pro-status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:5px 11px;margin:0}'
       + '@media (max-width:820px){.pro-produk{grid-template-columns:minmax(0,1fr)}}'
       + 'body[data-theme="dark"] .pro-kartu{background:linear-gradient(158deg,#152340,#111c33);border-color:#2a3d5e;box-shadow:0 10px 20px -12px rgba(0,0,0,.5)}'
-      + 'body[data-theme="dark"] .pro-nama-paket,body[data-theme="dark"] .pro-judul,body[data-theme="dark"] .pro-metode .label{color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-nama-paket,body[data-theme="dark"] .pro-judul,body[data-theme="dark"] .pro-metode-satu .label{color:#eef4ff}'
       + 'body[data-theme="dark"] .pro-harga{color:#7fb0ff}'
       + 'body[data-theme="dark"] .pro-satuan,body[data-theme="dark"] .pro-punya,body[data-theme="dark"] .pro-catatan{color:#91a2bd}'
       + 'body[data-theme="dark"] .pro-setara,body[data-theme="dark"] .pro-rinci .total{background:#1b2c4d;color:#9cc2ff}'
       + 'body[data-theme="dark"] .pro-rinci{color:#c2cfe4;border-top-color:#2a3d5e}'
-      + 'body[data-theme="dark"] .pro-metode button{background:#141f36;border-color:#2a3d5e}'
-      + 'body[data-theme="dark"] .pro-metode button.aktif{background:#182b4d;border-color:#3b6fd4}'
-      + 'body[data-theme="dark"] .pro-metode .ket{color:#91a2bd}'
-      + 'body[data-theme="dark"] .pro-metode .ikon{background:#1b2c4d;color:#9cc2ff}'
+      + 'body[data-theme="dark"] .pro-kotak{background:#141f36;border-color:#2a3d5e;color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-metode-satu{background:#182b4d;border-color:#3b6fd4}'
+      + 'body[data-theme="dark"] .pro-metode-satu .ikon{background:#22345a;color:#9cc2ff}'
+      + 'body[data-theme="dark"] .pro-metode-satu .ket{color:#91a2bd}'
       + 'body[data-theme="dark"] .pro-cara{background:#141f36;border-color:#2a3d5e}'
       + 'body[data-theme="dark"] .pro-cara-judul{color:#eef4ff}'
       + 'body[data-theme="dark"] .pro-cara li{color:#c2cfe4}'
@@ -1812,7 +1809,7 @@
     const pro = status || {};
     const aktif = pro && pro.aktif;
     const metode = Array.isArray(t.metode) ? t.metode : [];
-    const terpilih = metode.filter(m => m.kode === proMetodeDipilih)[0];
+    const terpilih = metode.filter(m => m.kode === proMetodeDipilih)[0] || null;
     const punya = [
       'Unggah PDF <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x seumur hidup)</span>',
       'Unduh Excel BKU / PAJAK / BHP <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 3x)</span>',
@@ -1826,17 +1823,23 @@
         + '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>'
         + '<div class="total"><span>Total dibayar</span><span>' + rpAja(t.gross) + '</span></div></div>'
       : '';
-    const daftarMetode = metode.map(m => '<li><button type="button" class="'
-      + (m.kode === proMetodeDipilih ? 'aktif' : '') + '" data-metode="' + m.kode + '">'
-      + '<span class="tanda"></span><span class="ikon">' + proIkon(m.kode) + '</span>'
-      + '<span><span class="label">' + m.label + '</span>'
-      + '<span class="ket">' + (m.catatan || '') + '</span></span></button></li>').join('');
+    // KOTAK PILIHAN — sengaja hanya satu kotak, bukan daftar semua metode (permintaan pemilik).
+    const kotakPilih = metode.length
+      ? '<select class="pro-kotak" id="pro-metode-pilih" aria-label="Pilih metode pembayaran">'
+        + metode.map(m => '<option value="' + m.kode + '"' + (m.kode === proMetodeDipilih ? ' selected' : '') + '>' + m.label + '</option>').join('')
+        + '</select>'
+      : '';
+    const kartuMetode = terpilih
+      ? '<div class="pro-metode-satu"><span class="ikon">' + proIkon(terpilih.kode) + '</span><span>'
+        + '<span class="label">' + terpilih.label + '</span>'
+        + '<span class="ket">' + (terpilih.catatan || '') + '</span></span></div>'
+      : '';
     const kotakCara = terpilih
       ? '<div class="pro-cara"><div class="pro-cara-judul">' + proIkon(terpilih.kode) + 'Cara pembayaran — ' + terpilih.label + '</div><ol>'
         + (terpilih.langkah || []).map((l, i) => '<li><span class="pro-nomor">' + (i + 1) + '</span><span>' + l + '</span></li>').join('')
         + '</ol></div>'
       : '<div class="pro-cara"><div class="pro-cara-judul">' + PRO_KARTU + 'Cara pembayaran</div>'
-        + '<ol><li><span class="pro-nomor">1</span><span>Pilih salah satu metode di atas untuk melihat langkah pembayarannya.</span></li></ol></div>';
+        + '<ol><li><span class="pro-nomor">1</span><span>Pilih metode pembayaran pada kotak di atas untuk melihat langkahnya.</span></li></ol></div>';
     const tombol = t.configured
       ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol"' + (terpilih || aktif ? '' : ' disabled') + '>'
         + PRO_KARTU + (aktif ? 'Perpanjang sekarang' : 'Bayar sekarang') + '</button>'
@@ -1853,29 +1856,29 @@
       + rinci
       + '</div>'
       + '<div class="pro-kanan">'
-      + (aktif ? '<p class="pro-status">PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</p>' : '')
       + '<p class="pro-judul">Pilih metode pembayaran</p>'
-      + '<ul class="pro-metode" id="pro-metode">' + daftarMetode + '</ul>'
+      + kotakPilih
+      + kartuMetode
       + kotakCara
       + tombol
-      + '<p class="pro-catatan">Pilih satu metode di atas, lalu lanjutkan. Jendela Midtrans langsung membuka metode yang kamu pilih \u2014 tidak perlu memilih dua kali, dan tidak perlu pindah halaman.</p>'
       + '<p class="pro-catatan" id="pro-bayar-status"></p>'
+      + (aktif ? '<p class="pro-status">PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</p>' : '')
       + (belumTerhubung ? '<p class="pro-catatan">' + PRO_KUNCI + '<span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat <b>30 hari</b> sebelum berakhir. Kalau masa PRO habis, akun <b>turun ke FREE</b> dan <b>data tidak pernah dihapus</b>. Perpanjangan menambah dari tanggal berakhir yang masih berlaku \u2014 bukan dari hari pembayaran.</p>'
       + '</div>';
   }
 
-  // Menggambar ulang isi + memasang ulang pengendali klik. Dipakai saat pertama dibuka
-  // DAN setiap kali metode dipilih, supaya kotak "Cara pembayaran" ikut berganti.
+  // Menggambar ulang isi + memasang ulang pengendali. Dipakai saat dibuka dan tiap kali
+  // pilihan metode berubah, supaya kartu metode dan kotak "Cara pembayaran" ikut berganti.
   function proPasang(info, status) {
     const isi = document.getElementById('pro-produk');
     if (!isi) return;
+    const metode = info && Array.isArray(info.metode) ? info.metode : [];
+    if (!proMetodeDipilih && metode.length) proMetodeDipilih = metode[0].kode;   // kotak tidak kosong saat dibuka
     isi.innerHTML = proIsiKanan(info, status);
-    const daftar = document.getElementById('pro-metode');
-    if (daftar) daftar.addEventListener('click', (ev) => {
-      const b = ev.target && ev.target.closest ? ev.target.closest('button[data-metode]') : null;
-      if (!b) return;
-      proMetodeDipilih = b.getAttribute('data-metode');
+    const pilih = document.getElementById('pro-metode-pilih');
+    if (pilih) pilih.addEventListener('change', (ev) => {
+      proMetodeDipilih = ev.target.value;
       proPasang(info, status);
     });
     const tombol = document.getElementById('pro-bayar-tombol');
