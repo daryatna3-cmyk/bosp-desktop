@@ -2028,6 +2028,31 @@ app.get('/api/admin/region/summary', requireRegionalRead, async (req, res) => {
  *        68 (pembayaran masuk = akun otomatis PRO) · permintaan 2026-09-22 (hanya tahunan,
  *        tanpa modal, langsung ke pemilihan pembayaran).
  * ────────────────────────────────────────────────────────────────────────── */
+app.get('/api/pro/info', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  // Angka harga TIDAK ditulis di peramban. Peramban menanyakannya ke sini, dan rute ini
+  // membacanya dari lib/pro-pricing.js — tetap satu sumber angka.
+  try {
+    const tagihan = proPricing.hitungTagihan({ tahun: 1 });
+    const status = await proOrders.statusUntukSesi(req.currentUser);
+    res.json({
+      ok: true,
+      dpp: tagihan.dpp,
+      pajak: tagihan.pajak,
+      taxRate: tagihan.taxRate,
+      gross: tagihan.gross,
+      bulan: tagihan.bulan,
+      keteranganPajak: tagihan.keteranganPajak,
+      mode: midtrans.mode(),
+      configured: midtrans.configured(),
+      snapJsUrl: midtrans.snapJsUrl(),
+      clientKey: midtrans.config().clientKey,
+      pro: status
+    });
+  } catch (error) {
+    res.status(500).json({ ok: false, error: 'Gagal membaca rincian paket PRO.' });
+  }
+});
+
 app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
   if (!midtrans.configured()) {
     return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });

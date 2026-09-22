@@ -1599,175 +1599,241 @@
       : '<svg class="ico-sm"><use href="#i-eye-off"/></svg>';
     btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
   }));
-  /* ---------- Kartu pembanding paket (keputusan 86) ----------
-   * Ditempel dari JS supaya public/index.html DAN public/style.css — keduanya masuk
-   * zona beku — tidak perlu disentuh sama sekali. Pola modalnya mengikuti
-   * openSchoolProfile() di atas, memakai kelas history-modal yang sudah ada.
+  /* ---------- Paket PRO (permintaan pemilik 2026-09-22) ----------
+   * Pemilik: "ubah menjadi 1 tahun saja tidak menampilkan free dan bulanan ... jangan
+   * menampilkan modal kaya yang sekarang ... langsung menampilkan ke pemilihan pembayaran
+   * langsung dengan detail fitur fitur yang bisa diaksesnya" — dan "user tidak kemana mana
+   * lagi, hanya disitu saja semuanya".
    *
-   * Angka batas FREE diambil dari lib/lifetime-quota-contract.js (jangan dikira-kira):
-   *   UPLOAD         -> free_upload_used         batas 1
-   *   DOWNLOAD       -> free_download_used       batas 1   (template lengkap)
-   *   DOWNLOAD_EXCEL -> free_excel_download_used batas 3   (Excel BKU / PAJAK / BHP)
-   *
-   * Harga: keputusan 86 — PRO bulanan Rp14.900 · PRO tahunan Rp149.900.
-   * CTA sengaja jujur: pembayaran Midtrans masih tahap simulator, jadi BELUM ada
-   * tombol bayar yang bisa diklik. Bila pembayaran sudah aktif, cukup ganti PRO_CTA.
+   * Karena itu:
+   *   - HANYA satu paket: PRO 12 bulan. Kartu FREE dan PRO Bulanan TIDAK ditampilkan lagi.
+   *   - ANGKA TIDAK ditulis ulang di sini. Semuanya diambil dari GET /api/pro/info, yang
+   *     membacanya dari lib/pro-pricing.js. Satu sumber angka, tidak bisa saling menyimpang.
+   *   - Daftar bank & QRIS muncul dari jendela Midtrans (Snap) yang terbuka DI ATAS halaman
+   *     ini, jadi sekolah tidak berpindah halaman dan tidak kehilangan tempatnya.
+   *   - TIDAK ADA tombol bayar palsu: bila server belum siap (kunci Midtrans belum ada),
+   *     tombolnya diganti keterangan jujur, bukan dipalsukan bisa diklik.
+   *   - Batas FREE tetap berlaku di belakang layar (lib/lifetime-quota-contract.js): kartunya
+   *     tidak ditampilkan, tetapi aturan jatahnya tidak diubah sama sekali di sini.
    */
-  const PRO_CTA = 'Ajukan lewat admin kecamatan';
-  const PRO_PLAN_CARDS = [
-    {
-      nama: 'FREE',
-      harga: 'Rp0',
-      satuan: 'tanpa batas waktu',
-      tanda: '',
-      punya: [
-        'Unggah PDF 1\u00d7 seumur hidup',
-        'Unduh Excel BKU / PAJAK / BHP 3\u00d7 seumur hidup',
-        'Unduh template lengkap 1\u00d7 seumur hidup',
-        'Tiap jatah dihitung sendiri, tidak saling mengurangi'
-      ],
-      tombol: 'Paket yang kamu pakai',
-      aktif: true
-    },
-    {
-      nama: 'PRO Bulanan',
-      harga: 'Rp14.900',
-      satuan: 'per bulan',
-      tanda: '',
-      // Sejajar dengan TIGA jenis jatah FREE (lib/lifetime-quota-contract.js:11-14:
-      // UPLOAD, DOWNLOAD, DOWNLOAD_EXCEL). PRO membuat ketiganya tanpa batas —
-      // dasarnya canConsume() baris 68 mengembalikan true begitu paketnya PRO.
-      // Tidak ada janji baru yang dikarang di sini.
-      punya: [
-        'Unggah PDF tanpa batas',
-        'Unduh Excel BKU / PAJAK / BHP tanpa batas',
-        'Unduh template lengkap tanpa batas',
-        'Ditagih Rp14.900 setiap bulan'
-      ],
-      tombol: PRO_CTA,
-      aktif: false
-    },
-    {
-      nama: 'PRO Tahunan',
-      harga: 'Rp149.900',
-      satuan: 'per tahun',
-      tanda: 'Paling hemat \u2014 hemat 2 bulan',
-      punya: [
-        'Semua yang ada di PRO Bulanan',
-        'Unggah, unduh Excel & template tanpa batas',
-        'Sekali bayar untuk 12 bulan',
-        'Setara Rp12.492 per bulan'
-      ],
-      tombol: PRO_CTA,
-      aktif: false
-    }
-  ];
+  function rpAja(n) {
+    return 'Rp' + Number(n || 0).toLocaleString('id-ID');
+  }
 
   function installProPlansStyles() {
     if (document.getElementById('bosp-pro-plans-style')) return;
     const style = document.createElement('style');
     style.id = 'bosp-pro-plans-style';
-    // Gaya di bawah ini SENGAJA disalin dari kartu sesi verifikasi (public/style.css:2142
-    // .verif-card + :2150 ::before + :1601 .verif-col) supaya kesan 3D-nya sama persis.
-    // Selain itu, elemennya juga diberi kelas `verif-card` yang sudah ada di style.css —
-    // jadi tidak ada satu pun aturan yang ditulis dua kali untuk latar, sudut, dan kilau.
-    // Hanya bayangan "kaki" 3D-nya yang perlu ditambah, karena aslinya berasal dari
-    // .verif-col yang tidak dipakai di sini. public/style.css TIDAK disentuh.
-    // .modal-tengah: kartu modal diletakkan di TENGAH layar (aslinya .history-modal
-    // menempel ke kanan) dan dibuat lebih pendek — sama seperti panel PENGATURAN AKUN.
-     // Ukuran kartu disamakan dengan panel PENGATURAN AKUN (.account-settings-card).
-     // Ukuran panel itu TERUKUR, bukan perkiraan — ada di
-     // docs/tests/evidence/shots/step7/eyes-chain.json: w=920, h=679.
-     // Permintaan pemilik 2026-09-17 (kedua): lebar -> 1050px, dan yang sejak awal
-     // dikeluhkan adalah TINGGINYA yang kesempitan, bukan lebarnya.
-     //   lebar  : 1050px  (dari 1404px)
-     //   tinggi : 679px   (persis setinggi kartu pengaturan akun)
-     // Kartu dibuat flex-kolom supaya tinggi 679px itu PASTI tercapai, dan yang
-     // menggulir adalah ISI di dalamnya — bukan kartunya yang dipotong.
-     // Kartu profil sekolah tetap selebar panel pengaturan akun (920px), tinggi sama.
-     style.textContent = '#pro-plans-modal .history-modal-card{width:min(1050px,calc(100vw - 32px))}'
-       + '#school-profile-modal .history-modal-card{width:min(920px,calc(100vw - 32px))}'
-       + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
-       + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
-       + '.modal-tengah .history-modal-head{flex:0 0 auto}'
-       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column}'
-      // `.pro-plans-grid` flex:1 -> baris kartu MENGISI tinggi kartu modal, supaya
-      // sisa ruang tidak menggantung di dasar. Sisa itu diserap oleh daftar fitur
-      // di dalam tiap kartu (lihat `.pro-plan-punya` di bawah), bukan dibiarkan kosong.
-      + '.pro-plans-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:stretch;flex:1 1 auto}'
-      + '.pro-plan{display:flex;flex-direction:column;gap:10px;'
-      + 'box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
-      + '.pro-plan-utama{border-color:#bcd4f7}'
-      + '.pro-plan-harga{font-size:22px;font-weight:800;color:#16264c;line-height:1.1;letter-spacing:-.02em}'
-      + '.pro-plan-satuan{color:#647087;font-size:11px;font-weight:600}'
-      + '.pro-plan-tanda{align-self:flex-start;font-size:10px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:3px 8px}'
-      // flex:1 + justify-content:center -> daftar fitur mengambil sisa tinggi kartu
-      // dan isinya ditengahkan, jadi tidak ada blok kosong di bawah tombol.
-      + '.pro-plan-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:11px;color:#536078;line-height:1.5;flex:1 1 auto;justify-content:center}'
-      + '.pro-plan-punya li{position:relative;padding-left:15px}'
-      + '.pro-plan-punya li:before{content:"\\2713";position:absolute;left:0;color:#125bd3;font-weight:900}'
-      + '.pro-plan-tombol{margin-top:auto;white-space:normal;height:auto;min-height:32px;padding:7px 12px;line-height:1.3}'
-      + '.pro-plan-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
-      + '.pro-plan-catatan{margin:12px 2px 0;font-size:11px;line-height:1.55;color:#647087}'
-      + '.sp-stack{display:flex;flex-direction:column;gap:12px}'
-      + '.sp-stack .verif-card{box-shadow:0 14px 22px rgba(29,52,89,.14),0 4px 0 rgba(119,157,214,.25),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.08)}'
-      + '@media (max-width:700px){.pro-plans-grid{grid-template-columns:1fr}}'
-      + 'body[data-theme="dark"] .pro-plan{background:linear-gradient(145deg,#152340,#111c33);border-color:#2a3d5e;'
-      + 'box-shadow:0 14px 22px rgba(0,0,0,.35),0 4px 0 rgba(50,88,143,.35),inset 0 2px 0 rgba(143,177,230,.12)}'
-      + 'body[data-theme="dark"] .pro-plan-utama{border-color:#3f5c8c}'
-      + 'body[data-theme="dark"] .pro-plan-harga{color:#eef4ff}'
-      + 'body[data-theme="dark"] .pro-plan-satuan,body[data-theme="dark"] .pro-plan-punya,body[data-theme="dark"] .pro-plan-catatan{color:#91a2bd}'
-      + 'body[data-theme="dark"] .pro-plan-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}'
-      + 'body[data-theme="dark"] .sp-stack .verif-card{background:linear-gradient(145deg,#152340,#111c33);'
-      + 'box-shadow:0 14px 22px rgba(0,0,0,.35),0 4px 0 rgba(50,88,143,.35),inset 0 2px 0 rgba(143,177,230,.12)}';
+    // Bentuk kartu mengikuti kartu sesi verifikasi (public/style.css) supaya kesan 3D-nya
+    // sama; public/style.css TIDAK disentuh. Tinggi kartu disamakan dengan panel PENGATURAN
+    // AKUN (679px, terukur di docs/tests/evidence/shots/step7/eyes-chain.json).
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1050px,calc(100vw - 32px))}'
+      + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
+      + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
+      + '.modal-tengah .history-modal-head{flex:0 0 auto}'
+      + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column}'
+      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}'
+      + '.pro-produk .verif-card{box-shadow:0 14px 22px rgba(29,52,89,.16),0 4px 0 rgba(119,157,214,.28),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -3px 0 rgba(50,88,143,.10)}'
+      + '.pro-tanda{align-self:flex-start;font-size:10px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:3px 8px}'
+      + '.pro-harga{font-size:30px;font-weight:800;color:#16264c;line-height:1.05;letter-spacing:-.02em}'
+      + '.pro-satuan{color:#647087;font-size:11px;font-weight:600}'
+      + '.pro-setara{color:#125bd3;font-size:11px;font-weight:700;margin-top:2px}'
+      + '.pro-punya{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#536078;line-height:1.5}'
+      + '.pro-punya li{position:relative;padding-left:15px}'
+      + '.pro-punya li:before{content:"\u2713";position:absolute;left:0;color:#125bd3;font-weight:900}'
+      + '.pro-rinci{border-top:1px dashed #cfdbec;padding-top:8px;margin-top:2px;font-size:12px;color:#3d4a63}'
+      + '.pro-rinci div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}'
+      + '.pro-rinci .total{border-top:1px solid #cfdbec;margin-top:4px;padding-top:6px;font-weight:800;color:#16264c;font-size:13.5px}'
+      + '.pro-cara{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:11.5px;color:#3d4a63;line-height:1.5}'
+      + '.pro-cara li{padding:9px 11px;border:1px solid #dbe4f0;border-radius:10px;background:#f7fafe}'
+      + '.pro-cara b{color:#16264c}'
+      + '.pro-bayar-tombol{width:100%;height:auto;min-height:40px;padding:11px 14px;font-size:13px;font-weight:800;white-space:normal;margin-top:10px}'
+      + '.pro-bayar-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
+      + '.pro-catatan{margin:6px 0 0;font-size:11px;line-height:1.55;color:#647087}'
+      + '.pro-status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:5px 11px;margin:0 0 6px}'
+      + '@media (max-width:820px){.pro-produk{grid-template-columns:minmax(0,1fr)}}'
+      + 'body[data-theme="dark"] .pro-produk .verif-card{background:linear-gradient(145deg,#152340,#111c33);border-color:#2a3d5e;box-shadow:0 14px 22px rgba(0,0,0,.35),0 4px 0 rgba(50,88,143,.35),inset 0 2px 0 rgba(143,177,230,.12)}'
+      + 'body[data-theme="dark"] .pro-harga{color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-satuan,body[data-theme="dark"] .pro-punya,body[data-theme="dark"] .pro-catatan{color:#91a2bd}'
+      + 'body[data-theme="dark"] .pro-rinci{color:#c2cfe4;border-top-color:#2a3d5e}'
+      + 'body[data-theme="dark"] .pro-rinci .total{color:#eef4ff;border-top-color:#2a3d5e}'
+      + 'body[data-theme="dark"] .pro-cara li{background:#141f36;border-color:#2a3d5e;color:#c2cfe4}'
+      + 'body[data-theme="dark"] .pro-cara b{color:#eef4ff}'
+      + 'body[data-theme="dark"] .pro-bayar-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}';
     document.head.appendChild(style);
   }
 
-  function openProPlans() {
-    installProPlansStyles();
-    document.getElementById('pro-plans-modal')?.remove();
-    // `verif-card` + `verif-section-title` dipakai langsung dari public/style.css supaya
-    // tampilannya sama dengan kartu sesi verifikasi, termasuk kilau 3D-nya.
-    const isiKartu = PRO_PLAN_CARDS.map(p =>
-      '<div class="verif-card pro-plan' + (p.tanda ? ' pro-plan-utama' : '') + '">'
-      + (p.tanda ? '<span class="pro-plan-tanda">' + p.tanda + '</span>' : '')
-      + '<div class="verif-section-title">' + p.nama + '</div>'
-      + '<div><span class="pro-plan-harga">' + p.harga + '</span>'
-      + '<div class="pro-plan-satuan">' + p.satuan + '</div></div>'
-      + '<ul class="pro-plan-punya">' + p.punya.map(t => '<li>' + t + '</li>').join('') + '</ul>'
-      + '<button type="button" class="btn-blue-action pro-plan-tombol"'
-      + (p.aktif ? ' disabled' : ' data-plan="' + p.nama + '"') + '>' + p.tombol + '</button>'
-      + '</div>'
-    ).join('');
-    const wrap = document.createElement('div');
-    wrap.id = 'pro-plans-modal';
-    // Ditengahkan seperti panel PENGATURAN AKUN + kartu lebih pendek
-    // (permintaan pemilik 2026-09-17).
-    wrap.className = 'history-modal modal-tengah';
-    wrap.setAttribute('role', 'dialog');
-    wrap.setAttribute('aria-label', 'Paket langganan');
-    wrap.innerHTML = '<div class="history-modal-card">'
-      + '<div class="history-modal-head"><div><h3>Paket langganan</h3>'
-      + '<p>Semua akun mulai dari FREE. Naik ke PRO kapan saja.</p></div>'
-      + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
-      + '<div class="history-modal-body"><div class="pro-plans-grid">' + isiKartu + '</div>'
-      // Isi catatan ini = keputusan 45 (masa berlaku 12 bulan) + keputusan 46
-      // (pengingat 30 hari · habis turun ke FREE tanpa menghapus data ·
-      // perpanjangan manual · masa tenggang tidak perlu). Semuanya sudah kau putuskan.
-      + '<p class="pro-plan-catatan">Pembayaran <b>belum aktif</b> di aplikasi ini. Untuk naik ke PRO, hubungi admin '
-      + 'kecamatan. Masa berlaku PRO 12 bulan sejak diaktifkan, dan perpanjangan menambah dari tanggal berakhir yang '
-      + 'masih berlaku \u2014 bukan dari hari pembayaran. Ada pengingat <b>30 hari</b> sebelum masa berakhir. Kalau masa '
-      + 'PRO habis, akun <b>turun ke FREE</b> dan <b>data tidak pernah dihapus</b>. Perpanjangan dilakukan manual oleh '
-      + 'admin, dan tidak ada masa tenggang yang perlu diurus.</p>'
-      + '</div></div>';
-    document.body.appendChild(wrap);
-    wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
-    document.getElementById('pro-plans-close').addEventListener('click', () => wrap.remove());
-    wrap.querySelectorAll('.pro-plan-tombol[data-plan]').forEach(btn => {
-      btn.addEventListener('click', () => toast('Paket ' + btn.dataset.plan + ' belum bisa dibeli dari sini \u2014 hubungi admin kecamatan.'));
+  let proInfoCache = null;
+
+  async function proAmbilInfo() {
+    if (proInfoCache) return proInfoCache;
+    const r = await fetch('/api/pro/info', { headers: { Accept: 'application/json' } });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !j.ok) return null;
+    proInfoCache = j;
+    return j;
+  }
+
+  async function proAmbilStatus() {
+    try {
+      const r = await fetch('/api/auth/me', { headers: { Accept: 'application/json' } });
+      if (!r.ok) return null;
+      const j = await r.json();
+      return j.pro || null;
+    } catch (_) { return null; }
+  }
+
+  function proMuatSnapJs(url, clientKey) {
+    return new Promise((resolve, reject) => {
+      if (window.snap && typeof window.snap.pay === 'function') return resolve();
+      const lama = document.getElementById('bosp-snap-js');
+      if (lama) {
+        lama.addEventListener('load', () => resolve());
+        lama.addEventListener('error', () => reject(new Error('SNAP_JS_GAGAL')));
+        return;
+      }
+      const s = document.createElement('script');
+      s.id = 'bosp-snap-js';
+      s.src = url;
+      s.setAttribute('data-client-key', clientKey || '');
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('SNAP_JS_GAGAL'));
+      document.head.appendChild(s);
     });
   }
 
+  function proPesanKode(kode) {
+    if (kode === 'PRO_PAYMENT_NOT_CONFIGURED') return 'Pembayaran belum aktif di server ini. Hubungi admin kecamatan.';
+    if (kode === 'PRO_ACCOUNT_NOT_LINKED') return 'Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin kecamatan.';
+    if (kode === 'MIDTRANS_CREATE_FAILED') return 'Gagal meminta pembayaran ke Midtrans. Coba lagi sebentar lagi.';
+    return 'Pembayaran belum bisa dimulai. Coba lagi, atau hubungi admin kecamatan.';
+  }
+
+  async function proBayar() {
+    const tombol = document.getElementById('pro-bayar-tombol');
+    const status = document.getElementById('pro-bayar-status');
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyiapkan pembayaran ...'; }
+    try {
+      const r = await fetch('/api/pro/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tahun: 1 })
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || !j.ok) {
+        if (status) status.textContent = proPesanKode(j && j.code);
+        return;
+      }
+      await proMuatSnapJs(j.snapJsUrl, j.clientKey);
+      if (status) status.textContent = 'Jendela pembayaran Midtrans sedang dibuka ...';
+      window.snap.pay(j.token, {
+        onSuccess: () => {
+          if (status) status.textContent = 'Pembayaran diterima. Paket PRO diaktifkan otomatis ...';
+          toast('Pembayaran diterima. Paket PRO diaktifkan otomatis.');
+          proTungguAktivasi();
+        },
+        onPending: () => {
+          if (status) status.textContent = 'Pembayaran belum selesai. Selesaikan sesuai instruksi di jendela Midtrans, lalu buka lagi halaman ini.';
+        },
+        onError: () => {
+          if (status) status.textContent = 'Pembayaran gagal di sisi Midtrans. Coba lagi atau hubungi admin kecamatan.';
+        },
+        onClose: () => {
+          if (status) status.textContent = 'Jendela pembayaran ditutup sebelum selesai. Pesananmu masih menunggu.';
+        }
+      });
+    } catch (error) {
+      if (status) status.textContent = 'Gagal menyiapkan pembayaran: ' + ((error && error.message) || error);
+    } finally {
+      if (tombol) { tombol.disabled = false; tombol.textContent = 'Bayar sekarang'; }
+    }
+  }
+
+  // Setelah bayar, status PRO datang dari notifikasi Midtrans ke SERVER. Jendela di sini
+  // hanya MENANYAKAN status berkala — tidak pernah mengaktifkan sendiri dari peramban.
+  async function proTungguAktivasi() {
+    const status = document.getElementById('pro-bayar-status');
+    for (let i = 0; i < 6; i++) {
+      await new Promise(r => setTimeout(r, 5000));
+      const pro = await proAmbilStatus();
+      if (pro && pro.aktif) {
+        toast('Paket PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '.');
+        openProPlans();
+        return;
+      }
+    }
+    if (status) status.textContent = 'Pembayaran sudah masuk, tetapi pengabaran Midtrans belum diterima server. Tunggu sebentar lalu buka lagi halaman ini.';
+  }
+
+  function proIsiKanan(info, status) {
+    const t = info || {};
+    const pro = status || {};
+    const punya = [
+      '<li>Unggah PDF <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x seumur hidup)</span></li>',
+      '<li>Unduh Excel BKU / PAJAK / BHP <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 3x)</span></li>',
+      '<li>Unduh template lengkap <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x)</span></li>',
+      '<li>Berlaku <b>12 bulan</b> sejak diaktifkan</li>',
+      '<li>Perpanjangan menambah dari <b>tanggal berakhir</b> yang masih berlaku</li>',
+      '<li>Tiap jatah dihitung sendiri, tidak saling mengurangi</li>'
+    ].join('');
+    const rinci = t.gross
+      ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
+        + '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>'
+        + '<div class="total"><span>Total dibayar</span><span>' + rpAja(t.gross) + '</span></div></div>'
+      : '';
+    const aktif = pro && pro.aktif;
+    const tombol = t.configured
+      ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + (aktif ? 'Perpanjang sekarang' : 'Bayar sekarang') + '</button>'
+      : '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>Pembayaran belum aktif</button>';
+    return '<div class="verif-card"><span class="pro-tanda">Satu-satunya paket</span>'
+      + '<div class="verif-section-title">PRO 12 BULAN</div>'
+      + '<div><span class="pro-harga">' + (t.dpp ? rpAja(t.dpp) : 'Memuat harga ...') + '</span>'
+      + '<div class="pro-satuan">per tahun, sebelum pajak</div>'
+      + '<div class="pro-setara">' + (t.dpp ? 'Setara ' + rpAja(Math.round(t.dpp / 12)) + ' per bulan' : '') + '</div></div>'
+      + '<ul class="pro-punya">' + punya + '</ul>'
+      + rinci
+      + '</div>'
+      + '<div>'
+      + (aktif
+        ? '<p class="pro-status">PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</p>'
+        : '<div class="verif-section-title">Pembayaran</div><ul class="pro-cara">'
+          + '<li><b>Virtual Account bank</b><br>Bayar lewat m-banking, ATM, atau teller.</li>'
+          + '<li><b>QRIS</b><br>Pindai dari aplikasi bank atau e-wallet apa pun.</li></ul>')
+      + '<p class="pro-catatan">Daftar bank lengkap muncul di jendela pembayaran Midtrans \u2014 semuanya di halaman ini, tidak perlu pindah ke mana-mana.</p>'
+      + tombol
+      + '<p class="pro-catatan" id="pro-bayar-status"></p>'
+      + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat <b>30 hari</b> sebelum berakhir. Kalau masa PRO habis, akun <b>turun ke FREE</b> dan <b>data tidak pernah dihapus</b>. Perpanjangan menambah dari tanggal berakhir yang masih berlaku \u2014 bukan dari hari pembayaran.</p>'
+      + '</div>';
+  }
+
+  async function openProPlans() {
+    installProPlansStyles();
+    document.getElementById('pro-plans-modal')?.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'pro-plans-modal';
+    wrap.className = 'history-modal modal-tengah';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-label', 'Paket PRO');
+    wrap.innerHTML = '<div class="history-modal-card">'
+      + '<div class="history-modal-head"><div><h3>Paket PRO</h3>'
+      + '<p>Satu paket untuk semua fitur. Bayar sekali, langsung dari sini.</p></div>'
+      + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
+      + '<div class="history-modal-body"><div class="pro-produk" id="pro-produk"></div></div></div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
+    document.getElementById('pro-plans-close').addEventListener('click', () => wrap.remove());
+
+    const isi = document.getElementById('pro-produk');
+    const [info, status] = await Promise.all([proAmbilInfo(), proAmbilStatus()]);
+    if (!document.getElementById('pro-produk')) return; // sudah ditutup sebelum selesai memuat
+    isi.innerHTML = proIsiKanan(info, status);
+    const tombol = document.getElementById('pro-bayar-tombol');
+    if (tombol && info && info.configured) tombol.addEventListener('click', proBayar);
+    if (info && !info.configured) {
+      const ket = document.getElementById('pro-bayar-status');
+      if (ket) ket.textContent = 'Pembayaran belum aktif di server ini (mode uji belum siap). Hubungi admin kecamatan.';
+    }
+  }
   $('#account-upgrade')?.addEventListener('click', () => {
     $('#account-menu')?.classList.add('hidden');
     $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
@@ -1788,6 +1854,7 @@
   updateSidebarYear();
   const initialTheme = localStorage.getItem(THEME_KEY) || 'system';
   applyTheme(initialTheme, false);
+
 
   /* ---------- sidebar ---------- */
   document.querySelectorAll('.nav-item[data-module]').forEach(btn => {
