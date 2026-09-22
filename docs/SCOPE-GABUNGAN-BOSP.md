@@ -5479,6 +5479,53 @@ Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus
 | `data/referensi/kode-rekening.json` (+`.csv`) | **279 kode** | Dari 450 baris → 280 kode unik; **0 kode yang uraiannya berbeda** (170 baris kembar uraiannya identik) → dedup **tidak menghilangkan data** |
 | `data/referensi/kode-kegiatan.json` (+`.csv`) | **169 kode** | Pola kode `02.` / `02.02.01.` |
 
+## V.10c — Fokus KWITANSI: keputusan + peta model data (2026-09-22 malam)
+
+**Koreksi pemilik yang gua terima:** teks terbilang yang gua tulis di pesan (`Seratus Enam Puluh Ribu …` untuk Rp166.389) **salah ketik** — kehilangan satu kata "Enam". Mesin `lib/terbilang.js` mengeluarkan yang benar: **`Seratus Enam Puluh Enam Ribu Tiga Ratus Delapan Puluh Sembilan Rupiah`** (dibuktikan dengan menjalankan mesinnya, bukan diklaim). Kodenya tidak perlu diubah.
+
+**Keputusan pemilik (pesan langsung):**
+
+| Hal | Keputusan |
+|---|---|
+| Fokus sekarang | **HANYA KWITANSI.** *"udah lu fokus saja ke kwitansi"* |
+| SPPD & SI | Dikerjakan **setelah kwitansi jadi**. ("SPPS" = salah ketik, maksudnya **SPPD**; arti **SI** menyusul dari pemilik) |
+| Isi tab `PERSEDIAAN` | Beberapa fitur: Kwitansi, SPPD, SI, dll |
+| **Akses fitur** | **Khusus akun SEKOLAH** dan **hanya aktif kalau akunnya sudah langganan PRO** |
+| **Logo sekolah** | **Pemilik tidak punya logo per sekolah** → aplikasi harus menyediakan **tombol unggah logo** (dipakai di cetakan) |
+
+**Peta model data yang sudah ada di aplikasi (dibaca dari `supabase/schema.sql`) — yang bisa langsung disambung:**
+
+| Yang dibutuhkan kwitansi | Sudah ada di DB? | Nama kolom |
+|---|---|---|
+| Nama sekolah | ✅ | `schools.nama_sekolah` |
+| NPSN | ✅ | `schools.npsn` |
+| Nama kepala sekolah (KSPF) | ✅ | `schools.nama_kepala` |
+| NIP kepala sekolah | ✅ | `schools.nip_kepala` |
+| Nama bendahara | ✅ | `schools.nama_bendahara` |
+| NIP bendahara | ✅ | `schools.nip_bendahara` |
+| Kabupaten (untuk baris "Tahun") | ✅ | `kabupaten.nama` lewat `kecamatan` |
+| Baris BKU: tanggal | ✅ | `bku.tanggal` |
+| Baris BKU: kode rekening | ✅ | `bku.kode_rekening` |
+| Baris BKU: uraian | ✅ | `bku.uraian` |
+| Baris BKU: jumlah | ✅ | `bku.pengeluaran` (kwitansi = uang keluar) |
+| **Baris BKU: nomor bukti** | ❌ **TIDAK ADA di tabel `bku`** | (grid aplikasi menampilkannya) |
+| **Baris BKU: kode kegiatan** | ❌ **TIDAK ADA di tabel `bku`** | (grid aplikasi menampilkannya) |
+| **Baris BKU: satuan / kredit / nama toko** | ❌ **TIDAK ADA** | (dipakai kwitansi: `BKU[Satuan]`, `BKU[Kredit]`, `BKU[Ntoko]`) |
+| Penanda "sudah dikwitansi" (Kwi1/Kwi2) | ❌ **TIDAK ADA** | perlu kolom baru |
+| **Logo sekolah** | ❌ **TIDAK ADA** | perlu kolom + tempat simpan |
+
+> ⚠️ **Yang harus dipastikan lebih dulu (jangan menebak):** kolom BKU yang hilang itu **dipakai di grid aplikasi**, jadi pasti disimpan di suatu tempat. Di skema, `bku` hanya punya `periode_id` + `dataset_id` tambahan, dan `transaction_datasets` cuma menyimpan **metadata** (bukan baris). Jadi lokasi sebenarnya (kemungkinan di `metadata jsonb` dataset atau di sisi klien/localStorage) **wajib dibaca dulu** dari `server.js` + rute yang mengirim baris BKU — kalau tidak, kwitansi akan mengambil kolom yang salah.
+
+**Rencana yang akan dikerjakan (berurutan):**
+
+| # | Pekerjaan | Isi |
+|---|---|---|
+| A2 | Migrasi SQL | tabel acuan `kode_rekening` (279) + `kode_kegiatan` (169), kolom penanda `kwitansi_no`/`kwitansi_at` pada baris BKU, kolom `logo_path` untuk sekolah, kebijakan akses (hanya sekolah + PRO) |
+| A3 | `lib/kwitansi.js` | 3 mode (per baris · per Kode Rekening · manual 50 baris) → baris isi, volume, total, terbilang |
+| A4 | Rute server | ambil data BKU + identitas + acuan; simpan penanda kwitansi; **unggah logo**; semua digerbangi peran sekolah + status PRO |
+| A5 | Tab `PERSEDIAAN` + lembar cetak | disuntik dari JS (index.html & style.css tetap utuh) + tombol cetak + tombol unggah logo |
+| A6 | Uji kontrak | 3 mode, terbilang, penjaga PRO, penjaga peran |
+
 ## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
 
 1. **Kirim ulang kedua berkas `.xlsm`** (KWITANSI + SPPD). Tanpa berkasnya, **tata letak cetakan `A1:M17`** dan **aturan terbilang** hanya bisa ditebak — dan gua **tidak akan** menebak.
