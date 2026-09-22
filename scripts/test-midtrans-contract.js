@@ -257,6 +257,95 @@ uji('daftarMetode() TIDAK membocorkan enabled_payments ke peramban', () => {
   assert.ok(teks.indexOf('enabled') < 0, 'enabled ikut terkirim ke peramban');
 });
 
+/*
+ * KONTRAK PENYELARASAN STATUS (ditambahkan 2026-09-22 setelah uji sandbox pemilik).
+ *
+ * Uji sandbox pemilik menemukan hal yang TIDAK boleh terulang: pembayaran sudah berhasil,
+ * tetapi paket tidak pernah aktif karena notifikasi webhook tidak sampai — dan sekolah
+ * masih bisa membayar lagi. Pemeriksaan di bawah ini mengunci perbaikan itu supaya tidak
+ * bisa hilang lagi tanpa ada yang sadar.
+ */
+console.log('KONTRAK PENYELARASAN STATUS (notifikasi yang hilang)');
+
+const fs = require('fs');
+const path = require('path');
+const bacaSumber = (rel) => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+const SUMBER_SERVER = bacaSumber('server.js');
+const SUMBER_APP = bacaSumber('public/app.js');
+
+uji('ambilStatus() tersedia dan alamat API inti terpisah dari alamat Snap', () => {
+  assert.equal(typeof midtrans.ambilStatus, 'function');
+  delete process.env.MIDTRANS_MODE;
+  assert.equal(midtrans.apiBaseUrl(), 'https://api.sandbox.midtrans.com');
+  assert.notEqual(midtrans.apiBaseUrl(), midtrans.snapApiUrl(), 'API inti tidak boleh sama dengan Snap');
+  process.env.MIDTRANS_MODE = 'production';
+  assert.equal(midtrans.apiBaseUrl(), 'https://api.midtrans.com');
+  assert.equal(midtrans.snapApiUrl(), 'https://app.midtrans.com/snap/v1/transactions');
+  delete process.env.MIDTRANS_MODE;
+});
+
+uji('kunci server TIDAK pernah dibocorkan ke pemanggil status', () => {
+  process.env.MIDTRANS_SERVER_KEY = 'SB-Mid-server-RAHASIA';
+  try { midtrans.ambilStatus(''); } catch (e) { assert.ok(!/RAHASIA/.test(e.message), 'kunci bocor di pesan galat'); }
+  const c = midtrans.config();
+  assert.equal(c.serverKey, 'SB-Mid-server-RAHASIA');
+  assert.equal(JSON.stringify(midtrans.daftarMetode()).indexOf('RAHASIA') < 0, true);
+  delete process.env.MIDTRANS_SERVER_KEY;
+});
+
+uji('rute /api/pro/sinkron ada, khusus sekolah, dan memakai jalur aktivasi yang sama', () => {
+  const i = SUMBER_SERVER.indexOf("app.post('/api/pro/sinkron'");
+  assert.ok(i > 0, 'rute sinkron tidak ada');
+  const blok = SUMBER_SERVER.slice(i, i + 4000);
+  assert.ok(blok.indexOf("requireRole('USER', 'SEKOLAH')") > 0, 'rute sinkron tidak dibatasi role sekolah');
+  assert.ok(blok.indexOf('midtrans.ambilStatus(') > 0, 'rute sinkron tidak menanyakan status ke Midtrans');
+  assert.ok(blok.indexOf('proOrders.aktifkanPro(') > 0, 'rute sinkron tidak memakai activate_pro (jalur kedua!)');
+  assert.ok(blok.indexOf('pro_until_after') > 0, 'penjaga pengulangan aktivasi hilang');
+  assert.ok(blok.indexOf("code: 'PRO_AMOUNT_MISMATCH'") > 0, 'penjaga jumlah pembayaran hilang');
+});
+
+uji('aktivasi HANYA lewat proOrders.aktifkanPro (tidak ada jalur kedua)', () => {
+  const jumlah = (SUMBER_SERVER.match(/aktifkanPro\(/g) || []).length;
+  assert.equal(jumlah, 2, 'aktifkanPro dipakai ' + jumlah + ' kali — harus tepat 2 (webhook + sinkron)');
+  assert.ok(!/pro_until\s*:\s*['"]/.test(SUMBER_SERVER), 'ada penulisan pro_until langsung di server (jalur kedua)');
+});
+
+uji('/api/pro/info mengirim pesanan terakhir supaya halaman bisa berkata jujur', () => {
+  const i = SUMBER_SERVER.indexOf("app.get('/api/pro/info'");
+  const blok = SUMBER_SERVER.slice(i, i + 2600);
+  assert.ok(blok.indexOf('daftarPesananSekolah(') > 0, 'pesanan terakhir tidak dibaca');
+  assert.ok(/\n\s+terakhir\b/.test(blok), 'pesanan terakhir tidak ikut dikirim ke peramban');
+});
+
+uji('halaman MENYATAKAN akun sudah PRO dan tidak menawarkan bayar lagi', () => {
+  assert.ok(SUMBER_APP.indexOf('<b>sudah PRO</b>') > 0, 'tidak ada pernyataan "sudah PRO"');
+  assert.ok(SUMBER_APP.indexOf('tidak perlu membayar lagi') > 0, 'tidak ada penegasan tidak perlu bayar lagi');
+  assert.ok(SUMBER_APP.indexOf('Pembayaran berhasil.') > 0, 'tidak ada pernyataan pembayaran berhasil');
+  assert.ok(SUMBER_APP.indexOf('Perpanjang 12 bulan') > 0, 'saat sudah PRO tidak ada tombol perpanjang');
+  assert.ok(SUMBER_APP.indexOf("'Bayar sekarang'") > 0, 'tombol bayar untuk akun FREE hilang');
+});
+
+uji('pembayaran yang masih menunggu MENAHAN pesanan baru (tidak bisa bayar dua kali)', () => {
+  assert.ok(SUMBER_APP.indexOf('Pesanan baru dibuka setelah pesanan di atas selesai') > 0, 'penahanan pesanan baru hilang');
+  assert.ok(SUMBER_APP.indexOf("setAttribute('disabled'") < 0, 'penonaktifan lewat JS berbeda dari jalur biasa');
+  const i = SUMBER_APP.indexOf('const menunggu =');
+  assert.ok(SUMBER_APP.slice(i, i + 400).indexOf('umurJam < 24') > 0, 'batas kedaluwarsa pesanan menunggu hilang');
+});
+
+uji('lencana PRO disuntik dari JS — index.html/style.css (zona beku) tidak disentuh', () => {
+  assert.ok(SUMBER_APP.indexOf("id = 'bosp-pro-badge-css'") > 0, 'gaya lencana tidak disuntik');
+  assert.ok(SUMBER_APP.indexOf("className = 'pro-chip'") > 0, 'lencana PRO tidak dipasang');
+  assert.ok(SUMBER_APP.indexOf("getElementById('account-upgrade')") > 0, 'lencana tidak menempel di menu akun');
+  assert.ok(SUMBER_APP.indexOf("'Paket PRO aktif'") > 0, 'label menu akun tidak berubah saat PRO aktif');
+});
+
+uji('halaman memakai PENYELARASAN, bukan sekadar menunggu pengabaran webhook', () => {
+  assert.ok(SUMBER_APP.indexOf("fetch('/api/pro/sinkron'") > 0, 'halaman tidak memanggil rute penyelarasan');
+  const i = SUMBER_APP.indexOf('async function proTungguAktivasi');
+  const blok = SUMBER_APP.slice(i, i + 900);
+  assert.ok(blok.indexOf('proSinkron(') > 0, 'menunggu aktivasi tidak menyelaraskan ke Midtrans');
+});
+
 delete process.env.MIDTRANS_SERVER_KEY;
 delete process.env.MIDTRANS_CLIENT_KEY;
 delete process.env.MIDTRANS_MODE;

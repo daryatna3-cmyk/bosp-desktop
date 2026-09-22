@@ -1298,6 +1298,8 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Login gagal');
       showLoggedIn(data.user);
+      // Lencana PRO dipasang dari data yang sudah ada (tanpa permintaan tambahan ke server).
+      proTerapkanMenuAkun(data.pro);
       await bootApplication(false);
     } catch (err) {
       message.textContent = err.message;
@@ -1689,7 +1691,20 @@
       + 'body[data-theme="dark"] .pro-cara-judul{color:#eef4ff}'
       + 'body[data-theme="dark"] .pro-cara li{color:#c2cfe4}'
       + 'body[data-theme="dark"] .pro-nomor{background:#22345a;color:#9cc2ff}'
-      + 'body[data-theme="dark"] .pro-bayar-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}';
+      + 'body[data-theme="dark"] .pro-bayar-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}'
+      + '.pro-banner{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5}'
+      + '.pro-banner .bulat{flex:0 0 auto;width:18px;height:18px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}'
+      + '.pro-banner svg{width:11px;height:11px}'
+      + '.pro-banner-ok{background:#e7f6ec;border:1px solid #bfe6cd;color:#0b5c2e}'
+      + '.pro-banner-ok .bulat{background:#16a34a}'
+      + '.pro-banner-tunggu{background:#fdf4e3;border:1px solid #f3ddb0;color:#8a5a06}'
+      + '.pro-banner-tunggu .bulat{background:#e9a115}'
+      + '.pro-bayar-tombol.pro-perpanjang{background:#eef4ff;border:1.5px solid #125bd3;color:#125bd3}'
+      + '.pro-tombol-baru{text-align:center;background:#f4f7fb;color:#8a97ab;cursor:default}'
+      + 'body[data-theme="dark"] .pro-banner-ok{background:#14301f;border-color:#2c5a3c;color:#9fdcb4}'
+      + 'body[data-theme="dark"] .pro-banner-tunggu{background:#33280f;border-color:#5c4a1f;color:#f0cf8a}'
+      + 'body[data-theme="dark"] .pro-bayar-tombol.pro-perpanjang{background:#182b4d;border-color:#3b6fd4;color:#9cc2ff}'
+      + 'body[data-theme="dark"] .pro-tombol-baru{background:#141f36;color:#8fa1bb}';
     document.head.appendChild(style);
   }
 
@@ -1698,8 +1713,8 @@
   // "gua mau kan pilih metode pembayaran agar user pilih yang mereka mau").
   let proMetodeDipilih = null;
 
-  async function proAmbilInfo() {
-    if (proInfoCache) return proInfoCache;
+  async function proAmbilInfo(paksa) {
+    if (proInfoCache && !paksa) return proInfoCache;
     const r = await fetch('/api/pro/info', { headers: { Accept: 'application/json' } });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j || !j.ok) return null;
@@ -1743,6 +1758,52 @@
     return 'Pembayaran belum bisa dimulai. Coba lagi, atau hubungi admin kecamatan.';
   }
 
+  // ── LENCANA PRO DI MENU AKUN ──────────────────────────────────────────────
+  // index.html dan style.css zona beku, jadi lencana disuntik dari sini (JS), bukan dari HTML.
+  function installProBadgeStyles() {
+    if (document.getElementById('bosp-pro-badge-css')) return;
+    const s = document.createElement('style');
+    s.id = 'bosp-pro-badge-css';
+    s.textContent = [
+      '.pro-chip{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:900;letter-spacing:.06em;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:2px 7px;margin-left:6px;vertical-align:middle}',
+      '#account-menu-name .pro-chip{margin-left:5px}'
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  function proTerapkanMenuAkun(pro) {
+    installProBadgeStyles();
+    const aktif = Boolean(pro && pro.aktif);
+    const tombol = document.getElementById('account-upgrade');
+    const nama = document.getElementById('account-menu-name');
+    document.querySelectorAll('.pro-chip').forEach(x => x.remove());
+    if (!tombol) return;
+    const label = tombol.querySelector('span');
+    const sampai = aktif && pro.proUntil ? new Date(pro.proUntil).toLocaleDateString('id-ID') : '';
+    if (label) label.textContent = aktif ? 'Paket PRO aktif' : 'Upgrade to Pro';
+    tombol.title = aktif ? 'PRO aktif sampai ' + sampai : '';
+    if (!aktif) return;
+    const chip = document.createElement('span');
+    chip.className = 'pro-chip';
+    chip.textContent = 'PRO';
+    chip.title = 'PRO aktif sampai ' + sampai;
+    const panah = tombol.querySelector('.account-menu-arrow');
+    if (panah) tombol.insertBefore(chip, panah); else tombol.appendChild(chip);
+    if (nama) {
+      const chip2 = document.createElement('span');
+      chip2.className = 'pro-chip';
+      chip2.textContent = 'PRO';
+      nama.appendChild(chip2);
+    }
+  }
+
+  // Membaca status terbaru dari server lalu memasang lencananya.
+  async function proSegarkanLencana() {
+    const pro = await proAmbilStatus();
+    proTerapkanMenuAkun(pro);
+    return pro;
+  }
+
   async function proBayar() {
     const tombol = document.getElementById('pro-bayar-tombol');
     const status = document.getElementById('pro-bayar-status');
@@ -1762,41 +1823,52 @@
       if (status) status.textContent = 'Jendela pembayaran Midtrans sedang dibuka ...';
       window.snap.pay(j.token, {
         onSuccess: () => {
-          if (status) status.textContent = 'Pembayaran diterima. Paket PRO diaktifkan otomatis ...';
-          toast('Pembayaran diterima. Paket PRO diaktifkan otomatis.');
-          proTungguAktivasi();
+          if (status) status.textContent = 'Pembayaran diterima. Memverifikasi ke Midtrans ...';
+          toast('Pembayaran diterima. Paket PRO sedang diverifikasi.');
+          proTungguAktivasi(j.orderId);
         },
         onPending: () => {
-          if (status) status.textContent = 'Pembayaran belum selesai. Selesaikan sesuai instruksi di jendela Midtrans, lalu buka lagi halaman ini.';
+          if (status) status.textContent = 'Pembayaran belum selesai. Selesaikan sesuai instruksi di jendela Midtrans.';
+          // Di QRIS/VA jendela sering ditutup sebelum dana masuk; penyelarasan tetap dijalankan
+          // supaya paket aktif tanpa perlu sekolah membuka halaman ini lagi.
+          proTungguAktivasi(j.orderId);
         },
         onError: () => {
           if (status) status.textContent = 'Pembayaran gagal di sisi Midtrans. Coba lagi atau hubungi admin kecamatan.';
         },
         onClose: () => {
-          if (status) status.textContent = 'Jendela pembayaran ditutup sebelum selesai. Pesananmu masih menunggu.';
+          if (status) status.textContent = 'Jendela pembayaran ditutup. Pesanan tetap tersimpan — tekan "Cek status pembayaran" kapan saja.';
+          proMuatUlangPanel();
         }
       });
     } catch (error) {
       if (status) status.textContent = 'Gagal menyiapkan pembayaran: ' + ((error && error.message) || error);
     } finally {
-      if (tombol) { tombol.disabled = false; tombol.textContent = 'Bayar sekarang'; }
+      // Label dikembalikan sesuai keadaan tombol: akun yang sudah PRO memakai "Perpanjang 12 bulan".
+      if (tombol) { tombol.disabled = false; tombol.textContent = tombol.classList.contains('pro-perpanjang') ? 'Perpanjang 12 bulan' : 'Bayar sekarang'; }
     }
   }
 
   // Setelah bayar, status PRO datang dari notifikasi Midtrans ke SERVER. Jendela di sini
   // hanya MENANYAKAN status berkala — tidak pernah mengaktifkan sendiri dari peramban.
-  async function proTungguAktivasi() {
+  async function proTungguAktivasi(orderId) {
     const status = document.getElementById('pro-bayar-status');
+    // Setiap putaran MENANYAKAN status ke Midtrans lewat server (bukan menunggu pengabaran
+    // webhook yang bisa hilang). Begitu Midtrans menyatakan lunas, paket ikut aktif.
     for (let i = 0; i < 6; i++) {
       await new Promise(r => setTimeout(r, 5000));
-      const pro = await proAmbilStatus();
-      if (pro && pro.aktif) {
-        toast('Paket PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '.');
-        openProPlans();
+      const j = await proSinkron(orderId);
+      if (j.ok && j.aktif) {
+        proSuksesBaru = true;
+        toast('Pembayaran berhasil. Paket PRO aktif sampai ' + new Date(j.proUntil).toLocaleDateString('id-ID') + '.');
+        await proSegarkanLencana();
+        await proMuatUlangPanel();
         return;
       }
+      if (status) status.textContent = 'Menunggu pembayaran terverifikasi ... (' + (i + 1) + '/6)';
     }
-    if (status) status.textContent = 'Pembayaran sudah masuk, tetapi pengabaran Midtrans belum diterima server. Tunggu sebentar lalu buka lagi halaman ini.';
+    if (status) status.textContent = 'Pembayaran belum terverifikasi Midtrans. Kalau sudah dibayar, tekan "Cek status pembayaran" lagi beberapa saat kemudian.';
+    await proMuatUlangPanel();
   }
 
   // Ikon digambar sendiri (SVG di dalam berkas) — tidak mengambil gambar dari luar,
@@ -1810,15 +1882,25 @@
   const PRO_CEK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>';
   const PRO_KUNCI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>';
   const PRO_KARTU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>';
+  const PRO_JAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  // Menyala hanya setelah pembayaran berhasil di peramban ini, supaya halaman bisa berkata
+  // "Pembayaran berhasil" — bukan sekadar "sudah PRO" yang membingungkan.
+  let proSuksesBaru = false;
   const PRO_BANK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9.5 19v-5h5v5"/><path d="M3 21h18"/></svg>';
 
   function proIsiKanan(info, status) {
     const t = info || {};
-    const pro = status || {};
-    const aktif = pro && pro.aktif;
+    // Status bisa datang dari /api/pro/info (t.pro) atau dari /api/auth/me. Dipakai yang ada.
+    const pro = status || t.pro || {};
+    const aktif = Boolean(pro && pro.aktif);
     const metode = Array.isArray(t.metode) ? t.metode : [];
     const terpilih = metode.filter(m => m.kode === proMetodeDipilih)[0] || null;
     const bolehBeli = t.bolehBeli !== false;
+    const terakhir = t.terakhir || null;
+    // "Menunggu" hanya untuk pesanan yang MASIH masuk akal ditunggu. VA kedaluwarsa 24 jam;
+    // setelah itu pesanan lama tidak boleh lagi menghalangi sekolah membuat pesanan baru.
+    const umurJam = terakhir && terakhir.created_at ? (Date.now() - new Date(terakhir.created_at).getTime()) / 3600000 : 0;
+    const menunggu = !aktif && terakhir && terakhir.status === 'PENDING' && umurJam < 24;
     const punya = [
       'Unggah PDF <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x seumur hidup)</span>',
       'Unduh Excel BKU / PAJAK / BHP <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 3x)</span>',
@@ -1849,12 +1931,42 @@
         + '</ol></div>'
       : '<div class="pro-cara"><div class="pro-cara-judul">' + PRO_BANK + 'Cara pembayaran</div>'
         + '<ol><li><span class="pro-nomor">1</span><span>Pilih metode pembayaran pada kotak di atas untuk melihat langkahnya.</span></li></ol></div>';
-    const tombol = (t.configured && bolehBeli)
-      ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol"' + ((terpilih || aktif) ? '' : ' disabled') + '>'
-        + PRO_KARTU + (aktif ? 'Perpanjang sekarang' : 'Bayar sekarang') + '</button>'
-      : (bolehBeli
-        ? '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Pembayaran belum aktif</button>'
-        : '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Khusus akun sekolah</button>');
+
+    // ── PENGUMUMAN STATUS: inilah yang menjawab "akun anda sudah PRO / pembayaran sukses".
+    let banner = '';
+    if (aktif) {
+      banner = '<div class="pro-banner pro-banner-ok"><span class="bulat">' + PRO_CEK + '</span><span>'
+        + (proSuksesBaru ? '<b>Pembayaran berhasil.</b> ' : '')
+        + 'Akun ini <b>sudah PRO</b> sampai <b>' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</b> — tidak perlu membayar lagi.'
+        + '</span></div>';
+    } else if (menunggu) {
+      banner = '<div class="pro-banner pro-banner-tunggu"><span class="bulat">' + PRO_JAM + '</span><span>'
+        + 'Ada pembayaran yang belum selesai: <b>' + terakhir.order_id + '</b>. Kalau sudah dibayar, tekan '
+        + '<b>Cek status pembayaran</b> — paket aktif sendiri begitu Midtrans menyatakan lunas.'
+        + '</span></div>';
+    }
+
+    // ── TOMBOL: saat sudah PRO, tombol bayar DIGANTI tombol perpanjang, bukan "Bayar sekarang"
+    //    lagi. Saat ada pembayaran menunggu, pesanan baru ditahan supaya tidak bayar dua kali.
+    let aksi = '';
+    if (!bolehBeli) {
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Khusus akun sekolah</button>';
+    } else if (!t.configured) {
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Pembayaran belum aktif</button>';
+    } else if (aktif) {
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol pro-perpanjang" id="pro-bayar-tombol">' + PRO_KARTU + 'Perpanjang 12 bulan</button>'
+        + '<p class="pro-catatan">Perpanjangan bersifat pilihan dan menambah dari tanggal berakhir '
+        + '(' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '), bukan dari hari ini.</p>';
+    } else if (menunggu) {
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
+        + '<button type="button" class="pro-kotak pro-tombol-baru" id="pro-bayar-tombol" disabled>Pesanan baru dibuka setelah pesanan di atas selesai</button>';
+    } else {
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + PRO_KARTU + 'Bayar sekarang</button>';
+      // Akun yang MASIH FREE tetapi pernah membuat pesanan (mis. notifikasi webhook tidak sampai,
+      // atau pesanannya sudah lama) tetap bisa memeriksa nasib pembayarannya kapan saja.
+      if (terakhir) aksi += '<button type="button" class="pro-kotak" id="pro-cek-tombol">Cek status pembayaran terakhir</button>';
+    }
+
     const belumTerhubung = pro && pro.terhubung === false;
     return '<div class="pro-kartu">'
       + '<span class="pro-tanda"><span class="bulat">' + PRO_CEK + '</span>Satu-satunya paket</span>'
@@ -1868,24 +1980,25 @@
       + '</div>'
       + '<div class="pro-kanan">'
       + '<p class="pro-judul">Pilih metode pembayaran</p>'
+      + banner
       + kotakPilih
       + kartuMetode
       + kotakCara
-      + tombol
-      + '<p class="pro-catatan dgn-ikon" id="pro-bayar-status"></p>'
-      + (aktif ? '<p class="pro-status">PRO aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '</p>' : '')
+      + aksi
+      + '<p class="pro-catatan" id="pro-bayar-status"></p>'
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
-      + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat 30 hari sebelum berakhir. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus. Perpanjangan menambah dari tanggal berakhir yang masih berlaku \u2014 bukan dari hari pembayaran.</p>'
+      + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat 30 hari sebelum berakhir. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus.</p>'
       + '</div>';
   }
 
-  // Menggambar ulang isi + memasang ulang pengendali. Dipakai saat dibuka dan tiap kali
-  // pilihan metode berubah, supaya kartu metode dan kotak "Cara pembayaran" ikut berganti.
+  // Menggambar ulang isi + memasang ulang pengendali. Dipakai saat dibuka, saat pilihan metode
+  // berubah, dan setelah status pembayaran terselaraskan.
   function proPasang(info, status) {
     const isi = document.getElementById('pro-produk');
     if (!isi) return;
-    const metode = info && Array.isArray(info.metode) ? info.metode : [];
+    const t = info || {};
+    const metode = Array.isArray(t.metode) ? t.metode : [];
     if (proMetodeDipilih === null && metode.length) proMetodeDipilih = metode[0].kode;
     isi.innerHTML = proIsiKanan(info, status);
     const pilih = document.getElementById('pro-metode-pilih');
@@ -1894,10 +2007,59 @@
       proPasang(info, status);
     });
     const tombol = document.getElementById('pro-bayar-tombol');
-    if (tombol && info && info.configured) tombol.addEventListener('click', proBayar);
+    if (tombol && info && info.configured && !tombol.disabled) tombol.addEventListener('click', proBayar);
+    const cek = document.getElementById('pro-cek-tombol');
+    if (cek) cek.addEventListener('click', () => proCekStatus(t.terakhir && t.terakhir.order_id));
     const ket = document.getElementById('pro-bayar-status');
     if (ket && info && !info.configured) ket.textContent = 'Pembayaran belum aktif di server ini (kunci Midtrans belum terpasang) — hubungi admin kecamatan.';
     else if (ket && !info) ket.textContent = 'Rincian paket gagal dimuat. Coba tutup lalu buka lagi halaman ini.';
+  }
+
+  // Memuat ulang panel dengan data SEGAR (cache dilewati) — dipakai setelah pembayaran.
+  async function proMuatUlangPanel() {
+    proInfoCache = null;
+    if (!document.getElementById('pro-produk')) return;
+    const [info, status] = await Promise.all([proAmbilInfo(true), proAmbilStatus()]);
+    if (!document.getElementById('pro-produk')) return;
+    proPasang(info, status);
+  }
+
+  // Menanyakan status pesanan LANGSUNG ke Midtrans lewat server. Dipakai karena notifikasi
+  // (webhook) bisa tidak pernah sampai: di uji sandbox pemilik tidak ada satu pun baris [pro]
+  // di log, sehingga pembayaran lunas menggantung dan sekolah bisa membayar dua kali.
+  async function proSinkron(orderId) {
+    try {
+      const r = await fetch('/api/pro/sinkron', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderId ? { orderId } : {})
+      });
+      const j = await r.json().catch(() => null);
+      if (!r.ok || !j || !j.ok) return { ok: false, pesan: (j && j.error) || 'Gagal memeriksa status pembayaran.' };
+      return j;
+    } catch (error) {
+      return { ok: false, pesan: 'Gagal memeriksa status: ' + ((error && error.message) || error) };
+    }
+  }
+
+  // Tombol "Cek status pembayaran".
+  async function proCekStatus(orderId) {
+    const ket = document.getElementById('pro-bayar-status');
+    if (ket) ket.textContent = 'Memeriksa status pembayaran ke Midtrans ...';
+    const j = await proSinkron(orderId);
+    if (j.ok && j.aktif) {
+      proSuksesBaru = true;
+      toast('Pembayaran berhasil. Paket PRO aktif sampai ' + new Date(j.proUntil).toLocaleDateString('id-ID') + '.');
+      await proSegarkanLencana();
+      await proMuatUlangPanel();
+      return;
+    }
+    if (!ket) return;
+    if (!j.ok) { ket.textContent = j.pesan; return; }
+    if (j.status === 'PENDING') { ket.textContent = 'Pembayaran belum masuk untuk pesanan ' + (j.orderId || '') + '.' + (j.message ? ' ' + j.message : ''); return; }
+    if (j.status === 'NONE') { ket.textContent = 'Belum ada pesanan paket PRO untuk akun ini.'; return; }
+    ket.textContent = 'Status pesanan terakhir: ' + (j.status || 'tidak diketahui') + (j.sudahDiaktifkan ? ' (sudah pernah diaktifkan)' : '') + '.';
+    if (!j.aktif) await proMuatUlangPanel();
   }
 
   async function openProPlans() {

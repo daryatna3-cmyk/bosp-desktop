@@ -2043,6 +2043,12 @@ app.get('/api/pro/info', (req, res, next) => {
   try {
     const tagihan = proPricing.hitungTagihan({ tahun: 1 });
     const status = await proOrders.statusUntukSesi(req.currentUser);
+    // Pesanan terakhir ikut dikirim supaya halaman bisa berkata jujur: "ada pembayaran yang
+    // masih menunggu" atau "akun ini sudah PRO" — bukan menawarkan tombol bayar lagi.
+    let terakhir = null;
+    try {
+      if (status && status.schoolId) terakhir = (await proOrders.daftarPesananSekolah(status.schoolId, 1))[0] || null;
+    } catch (_) { terakhir = null; }
     res.json({
       ok: true,
       dpp: tagihan.dpp,
@@ -2057,7 +2063,8 @@ app.get('/api/pro/info', (req, res, next) => {
       clientKey: midtrans.config().clientKey,
       metode: midtrans.daftarMetode(),
       pro: status,
-      bolehBeli: isSchoolRole(req.currentUser)
+      bolehBeli: isSchoolRole(req.currentUser),
+      terakhir
     });
   } catch (error) {
     res.status(500).json({ ok: false, error: 'Gagal membaca rincian paket PRO.' });
@@ -2129,6 +2136,105 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
       return res.status(502).json({ ok: false, code: pesan.split(':')[0], error: 'Gagal meminta pembayaran ke Midtrans: ' + pesan });
     }
     res.status(500).json({ ok: false, error: 'Gagal membuat pesanan PRO: ' + pesan });
+  }
+});
+
+/* MENYELARASKAN STATUS PESANAN DENGAN MIDTRANS — jalur pengaman untuk notifikasi yang hilang.
+ *
+ * Kenapa ini ada: aktivasi PRO di jalur notifikasi webhook TIDAK PERNAH sampai di uji sandbox
+ * pemilik (di log tidak ada satu pun baris [pro]). Notifikasi bisa hilang kalau URL notifikasi
+ * belum diisi di dasbor Midtrans, kalau domain belum bisa dijangkau Midtrans, atau kalau
+ * server sedang mati saat Midtrans mengirim. Akibatnya fatal: sekolah SUDAH BAYAR tetapi
+ * tetap terlihat FREE, dan bisa membayar DUA KALI.
+ *
+ * Rute ini menanyakan status LANGSUNG ke Midtrans, lalu mengaktifkan lewat jalur yang SAMA
+ * seperti notifikasi (activate_pro + penjaga pro_until_after), jadi tetap tidak ada dua jalur
+ * aktivasi yang bisa saling menyimpang. Aman dipanggil berkali-kali: penjaganya pro_until_after.
+ */
+app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  if (!midtrans.configured()) {
+    return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
+  }
+  const user = req.currentUser;
+  try {
+    const konteks = await proOrders.konteksSekolah(user.npsn);
+    if (!konteks.akun || !konteks.school) {
+      return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data.' });
+    }
+    const diminta = String((req.body || {}).orderId || '').trim();
+    let pesanan = null;
+    if (diminta) {
+      pesanan = await proOrders.ambilPesanan(diminta);
+      // Pesanan milik sekolah LAIN tidak boleh diperiksa dari sini.
+      if (!pesanan || String(pesanan.school_id) !== String(konteks.school.id)) {
+        return res.status(404).json({ ok: false, code: 'PRO_ORDER_NOT_FOUND', error: 'Pesanan itu bukan milik akun sekolah ini.' });
+      }
+    } else {
+      pesanan = (await proOrders.daftarPesananSekolah(konteks.school.id, 1))[0] || null;
+    }
+    if (!pesanan) return res.json({ ok: true, status: 'NONE', aktif: false, proUntil: null, message: 'Belum ada pesanan paket PRO untuk akun ini.' });
+    // Sudah pernah diaktifkan → cukup laporkan. TIDAK menanyakan Midtrans lagi dan TIDAK
+    // mengaktifkan ulang, supaya masa berlaku tidak bisa ditambah berkali-kali.
+    if (pesanan.pro_until_after) {
+      const statusAkun = await proOrders.statusAkun(konteks.akun.id);
+      return res.json({ ok: true, status: pesanan.status || 'PAID', aktif: Boolean(statusAkun && statusAkun.aktif), proUntil: pesanan.pro_until_after, orderId: pesanan.order_id, sudahDiaktifkan: true });
+    }
+    let mid = null;
+    try {
+      mid = await midtrans.ambilStatus(pesanan.order_id);
+    } catch (error) {
+      // 404 = Midtrans belum mengenal nomor pesanan ini (mis. kunci sandbox/produksi tertukar).
+      // Dinyatakan apa adanya, bukan diubah menjadi "lunas".
+      if (error && error.statusCode === 404) {
+        return res.json({ ok: true, status: pesanan.status || 'PENDING', aktif: false, orderId: pesanan.order_id, message: 'Midtrans belum mengenal nomor pesanan ini.' });
+      }
+      throw error;
+    }
+    const jumlahMidtrans = Number(mid.gross_amount);
+    if (Number.isFinite(jumlahMidtrans) && Number(pesanan.amount_gross) !== Math.round(jumlahMidtrans)) {
+      await proOrders.perbaruiPesanan(pesanan.order_id, { raw_notification: mid });
+      console.error('[pro] JUMLAH TIDAK COCOK (sinkron) order=' + pesanan.order_id + ' tagihan=' + pesanan.amount_gross + ' midtrans=' + mid.gross_amount);
+      return res.status(409).json({ ok: false, code: 'PRO_AMOUNT_MISMATCH', error: 'Jumlah pembayaran tidak cocok dengan tagihan.' });
+    }
+    const status = midtrans.klasifikasi(mid.transaction_status, mid.fraud_status);
+    const perubahan = {
+      status,
+      raw_notification: mid,
+      payment_type: mid.payment_type || null,
+      midtrans_transaction_id: mid.transaction_id || null,
+      va_numbers: mid.va_numbers || null
+    };
+    if (status === 'PAID') {
+      const hasil = await proOrders.aktifkanPro(pesanan.user_id, pesanan.period_months);
+      let sampai = Array.isArray(hasil) ? hasil[0] : hasil;
+      if (sampai && typeof sampai === 'object') sampai = sampai.pro_until || Object.values(sampai)[0] || null;
+      perubahan.status = 'PAID';
+      perubahan.paid_at = new Date().toISOString();
+      perubahan.pro_until_after = sampai ? String(sampai) : null;
+    }
+    await proOrders.perbaruiPesanan(pesanan.order_id, perubahan);
+    if (status === 'PAID') {
+      await proOrders.catatAudit({
+        actorUserId: pesanan.user_id,
+        action: 'PRO_PAYMENT_PAID_SINKRON',
+        entityType: 'pro_orders',
+        entityId: pesanan.order_id,
+        schoolId: pesanan.school_id,
+        metadata: { payment_type: mid.payment_type || null, gross: mid.gross_amount || null, pro_until_after: perubahan.pro_until_after }
+      });
+    }
+    console.log('[pro] sinkron order=' + pesanan.order_id + ' status=' + status);
+    res.json({
+      ok: true,
+      status,
+      aktif: status === 'PAID',
+      proUntil: perubahan.pro_until_after || null,
+      orderId: pesanan.order_id,
+      paymentType: mid.payment_type || null
+    });
+  } catch (error) {
+    console.error('[pro] gagal menyelaraskan status: ' + ((error && error.message) || error));
+    res.status(500).json({ ok: false, error: 'Gagal memeriksa status pembayaran ke Midtrans.' });
   }
 });
 
