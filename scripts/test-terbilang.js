@@ -135,9 +135,14 @@ console.log(gagal.length === 0
   : 'KONTRAK TERBILANG: GAGAL (' + gagal.length + ')');
 if (gagal.length) { console.log('rincian kegagalan:'); gagal.forEach(g => console.log('  - ' + g)); }
 console.log('');
+// Catatan 2026-09-22 malam: [LACAK] 1500 → "Seratus Lima Puluh Ribu Rupiah" yang dulu diminta
+// di sini MEMANG KELIRU (salah hitung posisi digit). Yang benar "Seribu Lima Ratus Rupiah",
+// dan itu sudah dibuktikan lewat nilai tersimpan 1.200.000 di berkasnya ([BUKTI]).
+// Yang masih perlu dibuktikan tinggal nilai yang benar-benar akan dicetak kwitansi:
 console.log('CARA MEMBUKTIKAN [LACAK] DENGAN EXCEL (sekali saja, 1 menit):');
 console.log('  1. Buka "KWITANSI LPJ 2024 BLENDUNG.xlsm", masuk lembar "Cetak Kwitansi 40T".');
-console.log('  2. Ketik 1500 di sel D17, lihat teks terbilangnya.');
-console.log('  3. Kirim apa yang muncul — kalau BUKAN "Seratus Lima Puluh Ribu Rupiah",');
-console.log('     berarti ada aturan yang salah gua baca dan gua perbaiki di lib/terbilang.js.');
+console.log('  2. Ketik 166389 di sel D17, lihat teks terbilangnya.');
+console.log('  3. Yang diharapkan mesin kita:');
+console.log('     "Seratus Enam Puluh Enam Ribu Tiga Ratus Delapan Puluh Sembilan Rupiah"');
+console.log('     Kalau berbeda, kirim teks yang muncul — berarti ada aturan yang salah gua baca.');
 process.exitCode = gagal.length === 0 ? 0 : 1;

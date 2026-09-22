@@ -1,0 +1,1118 @@
+[
+ {
+  "kode": "5.1.02.01.01.0001",
+  "uraian": "Belanja Bahan-Bahan Bangunan dan Konstruksi"
+ },
+ {
+  "kode": "5.1.02.01.01.0002",
+  "uraian": "Belanja Bahan-Bahan Kimia"
+ },
+ {
+  "kode": "5.1.02.01.01.0004",
+  "uraian": "Belanja Bahan-Bahan Bakar dan Pelumas"
+ },
+ {
+  "kode": "5.1.02.01.01.0005",
+  "uraian": "Belanja Bahan-Bahan Baku Praktek KBM"
+ },
+ {
+  "kode": "5.1.02.01.01.0008",
+  "uraian": "Belanja Bahan-Bahan/Bibit Tanaman"
+ },
+ {
+  "kode": "5.1.02.01.01.0009",
+  "uraian": "Belanja Bahan-Isi Tabung Pemadam Kebakaran"
+ },
+ {
+  "kode": "5.1.02.01.01.0010",
+  "uraian": "Belanja Bahan-Isi Tabung Gas"
+ },
+ {
+  "kode": "5.1.02.01.01.0011",
+  "uraian": "Belanja Bahan-Bahan/Bibit Ternak/Bibit Ikan"
+ },
+ {
+  "kode": "5.1.02.01.01.0012",
+  "uraian": "Belanja Bahan-Bahan Lainnya"
+ },
+ {
+  "kode": "5.1.02.01.01.0013",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Angkutan"
+ },
+ {
+  "kode": "5.1.02.01.01.0016",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Laboratorium"
+ },
+ {
+  "kode": "5.1.02.01.01.0017",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Pemancar"
+ },
+ {
+  "kode": "5.1.02.01.01.0018",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Studio dan Komunikasi"
+ },
+ {
+  "kode": "5.1.02.01.01.0019",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Pertanian"
+ },
+ {
+  "kode": "5.1.02.01.01.0020",
+  "uraian": "Belanja Suku Cadang-Suku Cadang Alat Bengkel"
+ },
+ {
+  "kode": "5.1.02.01.01.0024",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Tulis Kantor"
+ },
+ {
+  "kode": "5.1.02.01.01.0025",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor- Kertas dan Cover"
+ },
+ {
+  "kode": "5.1.02.01.01.0026",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor- Bahan Cetak dan Penggandaan"
+ },
+ {
+  "kode": "5.1.02.01.01.0027",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Benda Pos"
+ },
+ {
+  "kode": "5.1.02.01.01.0029",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Bahan Komputer"
+ },
+ {
+  "kode": "5.1.02.01.01.0030",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Perabot Kantor"
+ },
+ {
+  "kode": "5.1.02.01.01.0031",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Alat Listrik"
+ },
+ {
+  "kode": "5.1.02.01.01.0032",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Perlengkapan Dinas"
+ },
+ {
+  "kode": "5.1.02.01.01.0034",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor- Perlengkapan Pendukung Olahraga"
+ },
+ {
+  "kode": "5.1.02.01.01.0035",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor- Suvenir/Cendera Mata"
+ },
+ {
+  "kode": "5.1.02.01.01.0036",
+  "uraian": "Belanja Alat/Bahan untuk Kegiatan Kantor-Alat/Bahan untuk Kegiatan Kantor Lainnya"
+ },
+ {
+  "kode": "5.1.02.01.01.0037",
+  "uraian": "Belanja Obat-Obat-Obatan"
+ },
+ {
+  "kode": "5.1.02.01.01.0043",
+  "uraian": "Belanja Natura dan Pakan-Natura"
+ },
+ {
+  "kode": "5.1.02.01.01.0045",
+  "uraian": "Belanja Natura dan Pakan-Natura dan Pakan Lainnya"
+ },
+ {
+  "kode": "5.1.02.01.01.0052",
+  "uraian": "Belanja Makanan dan Minuman Rapat"
+ },
+ {
+  "kode": "5.1.02.01.01.0053",
+  "uraian": "Belanja Makanan dan Minuman Jamuan Tamu"
+ },
+ {
+  "kode": "5.1.02.01.01.0055",
+  "uraian": "Belanja Makanan dan Minuman pada Fasilitas Pelayanan Urusan Pendidikan"
+ },
+ {
+  "kode": "5.1.02.01.01.0064",
+  "uraian": "Belanja Pakaian Dinas Lapangan (PDL)"
+ },
+ {
+  "kode": "5.1.02.01.01.0066",
+  "uraian": "Belanja Pakaian Dinas Upacara (PDU)"
+ },
+ {
+  "kode": "5.1.02.01.01.0067",
+  "uraian": "Belanja Pakaian Penyelamatan"
+ },
+ {
+  "kode": "5.1.02.01.01.0069",
+  "uraian": "Belanja Pakaian Teknik"
+ },
+ {
+  "kode": "5.1.02.01.01.0071",
+  "uraian": "Belanja Pakaian Kerja Laboratorium"
+ },
+ {
+  "kode": "5.1.02.01.01.0072",
+  "uraian": "Belanja Pakaian Kerja Bengkel"
+ },
+ {
+  "kode": "5.1.02.01.01.0074",
+  "uraian": "Belanja Pakaian Adat Daerah"
+ },
+ {
+  "kode": "5.1.02.01.01.0075",
+  "uraian": "Belanja Pakaian Batik Tradisional"
+ },
+ {
+  "kode": "5.1.02.01.01.0076",
+  "uraian": "Belanja Pakaian Olahraga"
+ },
+ {
+  "kode": "5.1.02.01.01.0077",
+  "uraian": "Belanja Pakaian Paskibraka"
+ },
+ {
+  "kode": "5.1.02.01.02.0003",
+  "uraian": "Belanja Komponen-Komponen Peralatan"
+ },
+ {
+  "kode": "5.1.02.02.01.0003",
+  "uraian": "Honorarium Narasumber atau Pembahas, Moderator, Pembawa Acara, dan Panitia"
+ },
+ {
+  "kode": "5.1.02.02.01.0004",
+  "uraian": "Honorarium Tim Pelaksana Kegiatan dan Sekretariat Tim Pelaksana Kegiatan"
+ },
+ {
+  "kode": "5.1.02.02.01.0006",
+  "uraian": "Honorarium Penyuluhan atau Pendampingan"
+ },
+ {
+  "kode": "5.1.02.02.01.0007",
+  "uraian": "Honorarium Rohaniwan"
+ },
+ {
+  "kode": "5.1.02.02.01.0008",
+  "uraian": "Honorarium Tim Penyusunan Jurnal, Buletin, Majalah, Pengelola Teknologi Informasi dan Pengelola Website"
+ },
+ {
+  "kode": "5.1.02.02.01.0009",
+  "uraian": "Honorarium Penyelenggara Ujian"
+ },
+ {
+  "kode": "5.1.02.02.01.0011",
+  "uraian": "Honorarium Penyelenggaraan Kegiatan Pendidikan dan Pelatihan"
+ },
+ {
+  "kode": "5.1.02.02.01.0013",
+  "uraian": "Belanja Jasa Tenaga Pendidikan / Honorarium Guru"
+ },
+ {
+  "kode": "5.1.02.02.01.0015",
+  "uraian": "Belanja Jasa Tenaga Laboratorium"
+ },
+ {
+  "kode": "5.1.02.02.01.0016",
+  "uraian": "Belanja Jasa Tenaga Penanganan Prasarana dan Sarana Umum / Upah Tukang"
+ },
+ {
+  "kode": "5.1.02.02.01.0025",
+  "uraian": "Belanja Jasa Tenaga Kesenian dan Kebudayaan"
+ },
+ {
+  "kode": "5.1.02.02.01.0026",
+  "uraian": "Belanja Jasa Tenaga Administrasi"
+ },
+ {
+  "kode": "5.1.02.02.01.0027",
+  "uraian": "Belanja Jasa Tenaga Operator Komputer"
+ },
+ {
+  "kode": "5.1.02.02.01.0029",
+  "uraian": "Belanja Jasa Tenaga Ahli"
+ },
+ {
+  "kode": "5.1.02.02.01.0030",
+  "uraian": "Belanja Jasa Tenaga Kebersihan"
+ },
+ {
+  "kode": "5.1.02.02.01.0031",
+  "uraian": "Belanja Jasa Tenaga Keamanan"
+ },
+ {
+  "kode": "5.1.02.02.01.0035",
+  "uraian": "Belanja Jasa Tenaga Teknisi Mekanik dan Listrik"
+ },
+ {
+  "kode": "5.1.02.02.01.0036",
+  "uraian": "Belanja Jasa Audit/Surveillance ISO"
+ },
+ {
+  "kode": "5.1.02.02.01.0037",
+  "uraian": "Belanja Jasa Juri Perlombaan/Pertandingan"
+ },
+ {
+  "kode": "5.1.02.02.01.0038",
+  "uraian": "Belanja Jasa Tata Rias"
+ },
+ {
+  "kode": "5.1.02.02.01.0041",
+  "uraian": "Belanja Jasa Pemasangan Instalasi Telepon, Air, dan Listrik"
+ },
+ {
+  "kode": "5.1.02.02.01.0049",
+  "uraian": "Belanja Jasa Pencucian Pakaian, Alat Kesenian dan Kebudayaan, serta Alat Rumah Tangga"
+ },
+ {
+  "kode": "5.1.02.02.01.0050",
+  "uraian": "Belanja Jasa Kalibrasi"
+ },
+ {
+  "kode": "5.1.02.02.01.0051",
+  "uraian": "Belanja Jasa Pengolahan Sampah"
+ },
+ {
+  "kode": "5.1.02.02.01.0052",
+  "uraian": "Belanja Jasa Pembersihan, Pengendalian Hama, dan Fumigasi"
+ },
+ {
+  "kode": "5.1.02.02.01.0057",
+  "uraian": "Belanja Jasa Operator Kapal"
+ },
+ {
+  "kode": "5.1.02.02.01.0059",
+  "uraian": "Belanja Tagihan Telepon"
+ },
+ {
+  "kode": "5.1.02.02.01.0060",
+  "uraian": "Belanja Tagihan Air"
+ },
+ {
+  "kode": "5.1.02.02.01.0061",
+  "uraian": "Belanja Tagihan Listrik"
+ },
+ {
+  "kode": "5.1.02.02.01.0062",
+  "uraian": "Belanja Langganan Jurnal/Surat Kabar/Majalah"
+ },
+ {
+  "kode": "5.1.02.02.01.0063",
+  "uraian": "Belanja Kawat/Faksimili/Internet/TV Berlangganan"
+ },
+ {
+  "kode": "5.1.02.02.01.0064",
+  "uraian": "Belanja Paket/Pengiriman"
+ },
+ {
+  "kode": "5.1.02.02.01.0065",
+  "uraian": "Belanja Penambahan Daya"
+ },
+ {
+  "kode": "5.1.02.02.01.0067",
+  "uraian": "Belanja Pembayaran Bea, dan Perizinan"
+ },
+ {
+  "kode": "5.1.02.02.01.0071",
+  "uraian": "Belanja Lembur"
+ },
+ {
+  "kode": "5.1.02.02.03.0002",
+  "uraian": "Belanja Sewa Tanah untuk Bangunan Gedung Perdagangan/Perusahaan/Pendidikan"
+ },
+ {
+  "kode": "5.1.02.02.04.0001",
+  "uraian": "Belanja Sewa Tractor"
+ },
+ {
+  "kode": "5.1.02.02.04.0010",
+  "uraian": "Belanja Sewa Alat Pengangkat"
+ },
+ {
+  "kode": "5.1.02.02.04.0012",
+  "uraian": "Belanja Sewa Alat Besar Darat Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.04.0022",
+  "uraian": "Belanja Sewa Electric Generating Set"
+ },
+ {
+  "kode": "5.1.02.02.04.0023",
+  "uraian": "Belanja Sewa Pompa"
+ },
+ {
+  "kode": "5.1.02.02.04.0031",
+  "uraian": "Belanja Sewa Peralatan Selam"
+ },
+ {
+  "kode": "5.1.02.02.04.0036",
+  "uraian": "Belanja Sewa Kendaraan Bermotor Penumpang"
+ },
+ {
+  "kode": "5.1.02.02.04.0037",
+  "uraian": "Belanja Sewa Kendaraan Bermotor Angkutan Barang"
+ },
+ {
+  "kode": "5.1.02.02.04.0038",
+  "uraian": "Belanja Sewa Kendaraan Bermotor Beroda Dua"
+ },
+ {
+  "kode": "5.1.02.02.04.0039",
+  "uraian": "Belanja Sewa Kendaraan Bermotor Beroda Tiga"
+ },
+ {
+  "kode": "5.1.02.02.04.0117",
+  "uraian": "Belanja Sewa Alat Kantor Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.04.0118",
+  "uraian": "Belanja Sewa Mebel"
+ },
+ {
+  "kode": "5.1.02.02.04.0123",
+  "uraian": "Belanja Sewa Alat Rumah Tangga Lainnya (Home Use)"
+ },
+ {
+  "kode": "5.1.02.02.04.0132",
+  "uraian": "Belanja Sewa Peralatan Studio Audio"
+ },
+ {
+  "kode": "5.1.02.02.04.0133",
+  "uraian": "Belanja Sewa Peralatan Studio Video dan Film"
+ },
+ {
+  "kode": "5.1.02.02.04.0134",
+  "uraian": "Belanja Sewa Peralatan Studio Gambar"
+ },
+ {
+  "kode": "5.1.02.02.04.0137",
+  "uraian": "Belanja Sewa Alat Studio Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.04.0140",
+  "uraian": "Belanja Sewa Alat Komunikasi Radio HF/FM"
+ },
+ {
+  "kode": "5.1.02.02.04.0308",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Bahasa Indonesia"
+ },
+ {
+  "kode": "5.1.02.02.04.0309",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Matematika"
+ },
+ {
+  "kode": "5.1.02.02.04.0310",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:IPA Dasar"
+ },
+ {
+  "kode": "5.1.02.02.04.0311",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:IPA Lanjutan"
+ },
+ {
+  "kode": "5.1.02.02.04.0312",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:IPA Menengah"
+ },
+ {
+  "kode": "5.1.02.02.04.0313",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:IPA Atas"
+ },
+ {
+  "kode": "5.1.02.02.04.0314",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:IPS"
+ },
+ {
+  "kode": "5.1.02.02.04.0315",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Agama"
+ },
+ {
+  "kode": "5.1.02.02.04.0316",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Keterampilan"
+ },
+ {
+  "kode": "5.1.02.02.04.0317",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Kesenian"
+ },
+ {
+  "kode": "5.1.02.02.04.0318",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:Olahraga"
+ },
+ {
+  "kode": "5.1.02.02.04.0319",
+  "uraian": "Belanja Sewa Alat Peraga Praktik Sekolah Bidang Studi:PKN"
+ },
+ {
+  "kode": "5.1.02.02.04.0320",
+  "uraian": "Belanja Sewa Alat Peraga Luar Biasa (Tuna Netra, Terapi Fisik, Tuna Daksa, dan Tuna Rungu)"
+ },
+ {
+  "kode": "5.1.02.02.04.0321",
+  "uraian": "Belanja Sewa Alat Peraga Kejuruan"
+ },
+ {
+  "kode": "5.1.02.02.04.0322",
+  "uraian": "Belanja Sewa Alat Peraga PAUD/TK"
+ },
+ {
+  "kode": "5.1.02.02.04.0355",
+  "uraian": "Belanja Sewa Peralatan Umum"
+ },
+ {
+  "kode": "5.1.02.02.04.0406",
+  "uraian": "Belanja Sewa Komputer Unit Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.04.0411",
+  "uraian": "Belanja Sewa Peralatan Komputer Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.05.0009",
+  "uraian": "Belanja Sewa Bangunan Gedung Tempat Pertemuan"
+ },
+ {
+  "kode": "5.1.02.02.05.0011",
+  "uraian": "Belanja Sewa Bangunan Gedung Tempat Olahraga"
+ },
+ {
+  "kode": "5.1.02.02.05.0030",
+  "uraian": "Belanja Sewa Bangunan Gedung Tempat Kerja Lainnya"
+ },
+ {
+  "kode": "5.1.02.02.12.0001",
+  "uraian": "Belanja Kursus Singkat/Pelatihan"
+ },
+ {
+  "kode": "5.1.02.03.02.0036",
+  "uraian": "Belanja Pemeliharaan Alat Angkutan-Alat Angkutan Darat Bermotor-Kendaraan Bermotor Penumpang"
+ },
+ {
+  "kode": "5.1.02.03.02.0113",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Kantor-Mesin Ketik"
+ },
+ {
+  "kode": "5.1.02.03.02.0115",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Kantor-Alat Reproduksi (Penggandaan) / Pemeliaharaan Printer"
+ },
+ {
+  "kode": "5.1.02.03.02.0116",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Kantor-Alat Penyimpan Perlengkapan Kantor"
+ },
+ {
+  "kode": "5.1.02.03.02.0117",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Kantor-Alat Kantor Lainnya"
+ },
+ {
+  "kode": "5.1.02.03.02.0118",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Rumah Tangga-Mebel"
+ },
+ {
+  "kode": "5.1.02.03.02.0120",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Rumah Tangga-Alat Pembersih"
+ },
+ {
+  "kode": "5.1.02.03.02.0121",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Rumah Tangga-Alat Pendingin"
+ },
+ {
+  "kode": "5.1.02.03.02.0123",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Rumah Tangga-Alat Rumah Tangga Lainnya (Home Use)"
+ },
+ {
+  "kode": "5.1.02.03.02.0124",
+  "uraian": "Belanja Pemeliharaan Alat Kantor dan Rumah Tangga-Alat Rumah Tangga-Alat Pemadam Kebakaran"
+ },
+ {
+  "kode": "5.1.02.03.02.0308",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Bahasa Indonesia"
+ },
+ {
+  "kode": "5.1.02.03.02.0309",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Matematika"
+ },
+ {
+  "kode": "5.1.02.03.02.0310",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:IPA Dasar"
+ },
+ {
+  "kode": "5.1.02.03.02.0311",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:IPA Lanjutan"
+ },
+ {
+  "kode": "5.1.02.03.02.0312",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:IPA Menengah"
+ },
+ {
+  "kode": "5.1.02.03.02.0313",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:IPA Atas"
+ },
+ {
+  "kode": "5.1.02.03.02.0314",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:IPS"
+ },
+ {
+  "kode": "5.1.02.03.02.0315",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Agama"
+ },
+ {
+  "kode": "5.1.02.03.02.0316",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Keterampilan"
+ },
+ {
+  "kode": "5.1.02.03.02.0317",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Kesenian"
+ },
+ {
+  "kode": "5.1.02.03.02.0318",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:Olahraga"
+ },
+ {
+  "kode": "5.1.02.03.02.0319",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Praktik Sekolah Bidang Studi:PKN"
+ },
+ {
+  "kode": "5.1.02.03.02.0320",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Luar Biasa (Tuna Netra, Terapi Fisik, Tuna Daksa, dan Tuna Rungu)"
+ },
+ {
+  "kode": "5.1.02.03.02.0321",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga Kejuruan"
+ },
+ {
+  "kode": "5.1.02.03.02.0322",
+  "uraian": "Belanja Pemeliharaan Alat Laboratorium-Alat Peraga Praktik Sekolah-Alat Peraga PAUD/TK"
+ },
+ {
+  "kode": "5.1.02.03.02.0404",
+  "uraian": "Belanja Pemeliharaan Komputer-Komputer Unit-Komputer Jaringan"
+ },
+ {
+  "kode": "5.1.02.03.02.0405",
+  "uraian": "Belanja Pemeliharaan Komputer-Komputer Unit-Personal Computer"
+ },
+ {
+  "kode": "5.1.02.03.02.0407",
+  "uraian": "Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Mainframe"
+ },
+ {
+  "kode": "5.1.02.03.02.0408",
+  "uraian": "Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Mini Computer"
+ },
+ {
+  "kode": "5.1.02.03.02.0409",
+  "uraian": "Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Personal Computer"
+ },
+ {
+  "kode": "5.1.02.03.02.0410",
+  "uraian": "Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Jaringan"
+ },
+ {
+  "kode": "5.1.02.03.02.0411",
+  "uraian": "Belanja Pemeliharaan Komputer-Peralatan Komputer-Peralatan Komputer Lainnya"
+ },
+ {
+  "kode": "5.1.02.03.02.0463",
+  "uraian": "Belanja Pemeliharaan Alat Peraga-Alat Peraga Pelatihan dan Percontohan-Alat Peraga Pelatihan"
+ },
+ {
+  "kode": "5.1.02.03.02.0504",
+  "uraian": "Belanja Pemeliharaan Peralatan Olahraga-Peralatan Olahraga-Peralatan Olahraga Atletik"
+ },
+ {
+  "kode": "5.1.02.03.02.0505",
+  "uraian": "Belanja Pemeliharaan Peralatan Olahraga-Peralatan Olahraga-Peralatan Permainan"
+ },
+ {
+  "kode": "5.1.02.03.02.0506",
+  "uraian": "Belanja Pemeliharaan Peralatan Olahraga-Peralatan Olahraga-Peralatan Senam"
+ },
+ {
+  "kode": "5.1.02.03.02.0507",
+  "uraian": "Belanja Pemeliharaan Peralatan Olahraga-Peralatan Olahraga-Peralatan Olahraga Air"
+ },
+ {
+  "kode": "5.1.02.03.02.0508",
+  "uraian": "Belanja Pemeliharaan Peralatan Olahraga-Peralatan Olahraga-Peralatan Olahraga Udara"
+ },
+ {
+  "kode": "5.1.02.03.03.0001",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Kantor"
+ },
+ {
+  "kode": "5.1.02.03.03.0002",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gudang"
+ },
+ {
+  "kode": "5.1.02.03.03.0005",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Laboratorium"
+ },
+ {
+  "kode": "5.1.02.03.03.0006",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Kesehatan"
+ },
+ {
+  "kode": "5.1.02.03.03.0008",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Tempat Ibadah"
+ },
+ {
+  "kode": "5.1.02.03.03.0009",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Tempat Pertemuan"
+ },
+ {
+  "kode": "5.1.02.03.03.0010",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Tempat Pendidikan"
+ },
+ {
+  "kode": "5.1.02.03.03.0011",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Tempat Olahraga"
+ },
+ {
+  "kode": "5.1.02.03.03.0013",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung untuk Pos Jaga"
+ },
+ {
+  "kode": "5.1.02.03.03.0016",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Perpustakaan"
+ },
+ {
+  "kode": "5.1.02.03.03.0030",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Gedung Tempat Kerja Lainnya"
+ },
+ {
+  "kode": "5.1.02.03.03.0033",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Bangunan Parkir"
+ },
+ {
+  "kode": "5.1.02.03.03.0036",
+  "uraian": "Belanja Pemeliharaan Bangunan Gedung-Bangunan Gedung Tempat Kerja-Taman"
+ },
+ {
+  "kode": "5.1.02.02.01.0042",
+  "uraian": "Belanja Jasa Pelaksanaan Transaksi Keuangan"
+ },
+ {
+  "kode": "5.1.02.02.01.0066",
+  "uraian": "Belanja Registrasi/Keanggotaan"
+ },
+ {
+  "kode": "5.1.02.02.02.0008",
+  "uraian": "Belanja Asuransi Barang Milik Daerah"
+ },
+ {
+  "kode": "5.1.02.03.04.0075",
+  "uraian": "Belanja Pemeliharaan Instalasi-Instalasi Air Bersih/Air Baku-Instalasi Air Permukaan"
+ },
+ {
+  "kode": "5.1.02.03.04.0076",
+  "uraian": "Belanja Pemeliharaan Instalasi-Instalasi Air Bersih/Air Baku-Instalasi Air Sumber/Mata Air"
+ },
+ {
+  "kode": "5.1.02.03.05.0001",
+  "uraian": "Belanja Pemeliharaan Bahan Perpustakaan-Bahan Perpustakaan Tercetak-Buku Umum"
+ },
+ {
+  "kode": "5.1.02.03.05.0021",
+  "uraian": "Belanja Pemeliharaan Bahan Perpustakaan-Musik-Musik Lainnya"
+ },
+ {
+  "kode": "5.1.02.03.05.0028",
+  "uraian": "Belanja Pemeliharaan Barang Bercorak Kesenian/Kebudayaan/Olahraga-Barang Bercorak Kesenian-Alat Musik"
+ },
+ {
+  "kode": "5.1.02.03.05.0030",
+  "uraian": "Belanja Pemeliharaan Barang Bercorak Kesenian/Kebudayaan/Olahraga-Barang Bercorak Kesenian-Alat Peraga Kesenian"
+ },
+ {
+  "kode": "5.1.02.04.01.0001",
+  "uraian": "Belanja Perjalanan Dinas Biasa / Luar Daerah"
+ },
+ {
+  "kode": "5.1.02.04.01.0003",
+  "uraian": "Belanja Perjalanan Dinas Dalam Kota / Dalam Daerah"
+ },
+ {
+  "kode": "5.1.02.04.01.0004",
+  "uraian": "Belanja Perjalanan Dinas Paket Meeting Dalam Kota"
+ },
+ {
+  "kode": "5.1.02.04.01.0005",
+  "uraian": "Belanja Perjalanan Dinas Paket Meeting Luar Kota"
+ },
+ {
+  "kode": "5.2.02.01.03.0003",
+  "uraian": "Belanja Modal Compressor"
+ },
+ {
+  "kode": "5.2.02.01.03.0004",
+  "uraian": "Belanja Modal Electric Generating Set"
+ },
+ {
+  "kode": "5.2.02.01.03.0005",
+  "uraian": "Belanja Modal Pompa"
+ },
+ {
+  "kode": "5.2.02.03.03.0010",
+  "uraian": "Belanja Modal Alat Timbangan/Biara"
+ },
+ {
+  "kode": "5.2.02.05.01.0001",
+  "uraian": "Belanja Modal Mesin Ketik"
+ },
+ {
+  "kode": "5.2.02.05.01.0002",
+  "uraian": "Belanja Modal Mesin Hitung/Mesin Jumlah"
+ },
+ {
+  "kode": "5.2.02.05.01.0003",
+  "uraian": "Belanja Modal Alat Reproduksi (Penggandaan)"
+ },
+ {
+  "kode": "5.2.02.05.01.0004",
+  "uraian": "Belanja Modal Alat Penyimpan Perlengkapan Kantor"
+ },
+ {
+  "kode": "5.2.02.05.01.0005",
+  "uraian": "Belanja Modal Alat Kantor Lainnya"
+ },
+ {
+  "kode": "5.2.02.05.02.0001",
+  "uraian": "Belanja Modal Mebel"
+ },
+ {
+  "kode": "5.2.02.05.02.0002",
+  "uraian": "Belanja Modal Alat Pengukur Waktu"
+ },
+ {
+  "kode": "5.2.02.05.02.0003",
+  "uraian": "Belanja Modal Alat Pembersih"
+ },
+ {
+  "kode": "5.2.02.05.02.0004",
+  "uraian": "Belanja Modal Alat Pendingin"
+ },
+ {
+  "kode": "5.2.02.05.02.0005",
+  "uraian": "Belanja Modal Alat Dapur"
+ },
+ {
+  "kode": "5.2.02.05.02.0006",
+  "uraian": "Belanja Modal Alat Rumah Tangga Lainnya (Home Use)"
+ },
+ {
+  "kode": "5.2.02.05.02.0007",
+  "uraian": "Belanja Modal Alat Pemadam Kebakaran"
+ },
+ {
+  "kode": "5.2.02.06.01.0001",
+  "uraian": "Belanja Modal Peralatan Studio Audio"
+ },
+ {
+  "kode": "5.2.02.06.01.0002",
+  "uraian": "Belanja Modal Peralatan Studio Video dan Film"
+ },
+ {
+  "kode": "5.2.02.06.01.0003",
+  "uraian": "Belanja Modal Peralatan Studio Gambar"
+ },
+ {
+  "kode": "5.2.02.06.01.0004",
+  "uraian": "Belanja Modal Peralatan Cetak"
+ },
+ {
+  "kode": "5.2.02.06.02.0001",
+  "uraian": "Belanja Modal Alat Komunikasi Telephone"
+ },
+ {
+  "kode": "5.2.02.06.02.0002",
+  "uraian": "Belanja Modal Alat Komunikasi Radio SSB"
+ },
+ {
+  "kode": "5.2.02.06.02.0003",
+  "uraian": "Belanja Modal Alat Komunikasi Radio HF/FM"
+ },
+ {
+  "kode": "5.2.02.06.03.0003",
+  "uraian": "Belanja Modal Peralatan Pemancar VHF/FM"
+ },
+ {
+  "kode": "5.2.02.06.03.0008",
+  "uraian": "Belanja Modal Peralatan Antena VHF/FM"
+ },
+ {
+  "kode": "5.2.02.06.03.0010",
+  "uraian": "Belanja Modal Peralatan Antena SHF/Parabola"
+ },
+ {
+  "kode": "5.2.02.06.03.0019",
+  "uraian": "Belanja Modal Switcher Antena"
+ },
+ {
+  "kode": "5.2.02.08.01.0006",
+  "uraian": "Belanja Modal Alat Laboratorium Bahan Bangunan Konstruksi"
+ },
+ {
+  "kode": "5.2.02.08.01.0011",
+  "uraian": "Belanja Modal Alat Laboratorium Umum"
+ },
+ {
+  "kode": "5.2.02.08.01.0012",
+  "uraian": "Belanja Modal Alat Laboratorium Mikrobiologi"
+ },
+ {
+  "kode": "5.2.02.08.01.0013",
+  "uraian": "Belanja Modal Alat Laboratorium Kimia"
+ },
+ {
+  "kode": "5.2.02.08.01.0020",
+  "uraian": "Belanja Modal Alat Laboratorium Fisika"
+ },
+ {
+  "kode": "5.2.02.08.01.0041",
+  "uraian": "Belanja Modal Alat Laboratorium Pertanian"
+ },
+ {
+  "kode": "5.2.02.08.01.0042",
+  "uraian": "Belanja Modal Alat Laboratorium Elektronika dan Daya"
+ },
+ {
+  "kode": "5.2.02.08.01.0048",
+  "uraian": "Belanja Modal Alat Laboratorium Biologi"
+ },
+ {
+  "kode": "5.2.02.08.03.0001",
+  "uraian": "Alat Peraga Praktek Sekolah Bidang Studi:Bahasa Indonesia"
+ },
+ {
+  "kode": "5.2.02.08.03.0002",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:Matematika"
+ },
+ {
+  "kode": "5.2.02.08.03.0003",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:IPA Dasar"
+ },
+ {
+  "kode": "5.2.02.08.03.0004",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:IPA Lanjutan"
+ },
+ {
+  "kode": "5.2.02.08.03.0005",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:IPA Menengah"
+ },
+ {
+  "kode": "5.2.02.08.03.0006",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:IPA Atas"
+ },
+ {
+  "kode": "5.2.02.08.03.0007",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:IPS"
+ },
+ {
+  "kode": "5.2.02.08.03.0008",
+  "uraian": "Alat Peraga Praktek Sekolah Bidang Studi:Agama"
+ },
+ {
+  "kode": "5.2.02.08.03.0009",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:Keterampilan"
+ },
+ {
+  "kode": "5.2.02.08.03.0010",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:Kesenian"
+ },
+ {
+  "kode": "5.2.02.08.03.0011",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:Olahraga"
+ },
+ {
+  "kode": "5.2.02.08.03.0012",
+  "uraian": "Belanja Modal Alat Peraga Praktek Sekolah Bidang Studi:PKN"
+ },
+ {
+  "kode": "5.2.02.08.03.0013",
+  "uraian": "Belanja Modal Alat Peraga Luar Biasa (Tuna Netra, Terapi Fisik, Tuna Daksa, dan Tuna Rungu)"
+ },
+ {
+  "kode": "5.2.02.08.03.0014",
+  "uraian": "Belanja Modal Alat Peraga Kejuruan"
+ },
+ {
+  "kode": "5.2.02.08.03.0015",
+  "uraian": "Belanja Modal Alat Peraga PAUD/TK"
+ },
+ {
+  "kode": "5.2.02.08.03.0016",
+  "uraian": "Belanja Modal Alat Peraga Praktik Sekolah Lainnya"
+ },
+ {
+  "kode": "5.2.02.10.01.0001",
+  "uraian": "Belanja Modal Komputer Jaringan"
+ },
+ {
+  "kode": "5.2.02.10.01.0002",
+  "uraian": "Belanja Modal Personal Computer"
+ },
+ {
+  "kode": "5.2.02.10.02.0001",
+  "uraian": "Belanja Modal Peralatan Mainframe"
+ },
+ {
+  "kode": "5.2.02.10.02.0002",
+  "uraian": "Belanja Modal Peralatan Mini Computer"
+ },
+ {
+  "kode": "5.2.02.10.02.0003",
+  "uraian": "Belanja Modal Peralatan Personal Computer"
+ },
+ {
+  "kode": "5.2.02.10.02.0004",
+  "uraian": "Belanja Modal Peralatan Jaringan"
+ },
+ {
+  "kode": "5.2.02.10.02.0005",
+  "uraian": "Belanja Modal Peralatan Komputer Lainnya"
+ },
+ {
+  "kode": "5.2.02.16.01.0001",
+  "uraian": "Belanja Modal Alat Peraga Pelatihan"
+ },
+ {
+  "kode": "5.2.02.16.01.0002",
+  "uraian": "Belanja Modal Alat Peraga Percontohan"
+ },
+ {
+  "kode": "5.2.02.18.01.0001",
+  "uraian": "Belanja Modal Rambu Bersuar"
+ },
+ {
+  "kode": "5.2.02.18.01.0002",
+  "uraian": "Belanja Modal Rambu Tidak Bersuar"
+ },
+ {
+  "kode": "5.2.02.19.01.0001",
+  "uraian": "Belanja Modal Peralatan Olahraga Atletik"
+ },
+ {
+  "kode": "5.2.02.19.01.0002",
+  "uraian": "Belanja Modal Peralatan Permainan"
+ },
+ {
+  "kode": "5.2.02.19.01.0003",
+  "uraian": "Belanja Modal Peralatan Senam"
+ },
+ {
+  "kode": "5.2.02.19.01.0004",
+  "uraian": "Belanja Modal Peralatan Olahraga Air"
+ },
+ {
+  "kode": "5.2.02.19.01.0005",
+  "uraian": "Belanja Modal Peralatan Olahraga Udara"
+ },
+ {
+  "kode": "5.2.04.02.06.0005",
+  "uraian": "Belanja Modal Bangunan Pelengkap Air Bersih/Air Baku"
+ },
+ {
+  "kode": "5.2.04.03.01.0005",
+  "uraian": "Belanja Modal Instalasi Air Bersih/Air Baku Lainnya"
+ },
+ {
+  "kode": "5.2.04.03.05.0002",
+  "uraian": "Belanja Modal Instalasi Pembangkit Listrik Tenaga Diesel (PLTD)"
+ },
+ {
+  "kode": "5.2.04.04.02.0002",
+  "uraian": "Belanja Modal Jaringan Distribusi"
+ },
+ {
+  "kode": "5.2.04.04.02.0003",
+  "uraian": "Belanja Modal Jaringan Listrik Lainnya"
+ },
+ {
+  "kode": "5.2.04.04.03.0005",
+  "uraian": "Belanja Modal Jaringan Telepon Lainnya"
+ },
+ {
+  "kode": "5.2.05.01.01.0001",
+  "uraian": "Belanja Modal Buku Umum"
+ },
+ {
+  "kode": "5.2.05.01.01.0002",
+  "uraian": "Belanja Modal Buku Filsafat"
+ },
+ {
+  "kode": "5.2.05.01.01.0003",
+  "uraian": "Belanja Modal Buku Agama"
+ },
+ {
+  "kode": "5.2.05.01.01.0004",
+  "uraian": "Belanja Modal Buku Ilmu Sosial"
+ },
+ {
+  "kode": "5.2.05.01.01.0005",
+  "uraian": "Belanja Modal Buku Ilmu Bahasa"
+ },
+ {
+  "kode": "5.2.05.01.01.0006",
+  "uraian": "Belanja Modal Buku Matematika dan Pengetahuan Alam"
+ },
+ {
+  "kode": "5.2.05.01.01.0007",
+  "uraian": "Belanja Modal Buku Ilmu Pengetahuan Praktis"
+ },
+ {
+  "kode": "5.2.05.01.01.0008",
+  "uraian": "Belanja Modal Buku Arsitektur, Kesenian, dan Olahraga"
+ },
+ {
+  "kode": "5.2.05.01.01.0009",
+  "uraian": "Belanja Modal Buku Geografi, Biografi, dan Sejarah"
+ },
+ {
+  "kode": "5.2.05.01.01.0010",
+  "uraian": "Belanja Modal Serial"
+ },
+ {
+  "kode": "5.2.05.01.02.0001",
+  "uraian": "Belanja Modal Audio Visual"
+ },
+ {
+  "kode": "5.2.05.01.02.0002",
+  "uraian": "Belanja Modal Bentuk Mikro (Microform)"
+ },
+ {
+  "kode": "5.2.05.01.03.0001",
+  "uraian": "Belanja Modal Bahan Kartografi"
+ },
+ {
+  "kode": "5.2.05.01.03.0002",
+  "uraian": "Belanja Modal Naskah (Manuskrip)/Asli"
+ },
+ {
+  "kode": "5.2.05.01.03.0003",
+  "uraian": "Belanja Modal Lukisan dan Ukiran"
+ },
+ {
+  "kode": "5.2.05.01.04.0001",
+  "uraian": "Belanja Modal Karya Musik"
+ },
+ {
+  "kode": "5.2.05.02.01.0001",
+  "uraian": "Belanja Modal Alat Musik"
+ },
+ {
+  "kode": "5.2.05.02.01.0002",
+  "uraian": "Belanja Modal Lukisan"
+ },
+ {
+  "kode": "5.2.05.02.01.0003",
+  "uraian": "Belanja Modal Alat Peraga Kesenian"
+ },
+ {
+  "kode": "5.2.05.02.02.0001",
+  "uraian": "Belanja Modal Pahatan"
+ },
+ {
+  "kode": "5.2.05.02.02.0002",
+  "uraian": "Belanja Modal Maket, Miniatur, Replika, Foto Dokumen, dan Benda Bersejarah"
+ },
+ {
+  "kode": "5.2.05.02.02.0003",
+  "uraian": "Belanja Modal Barang Kerajinan"
+ },
+ {
+  "kode": "5.2.05.08.01.0005",
+  "uraian": "Belanja Modal Software"
+ }
+]
