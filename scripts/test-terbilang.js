@@ -41,6 +41,13 @@ uji('[LACAK] 455000 → "Empat Ratus Lima Puluh Lima Ribu Rupiah"', () => {
 // Koreksi 2026-09-22: gua sempat mengklaim di dokumen bahwa 1.500 menghasilkan
 // "Seratus Lima Puluh Ribu Rupiah" dan menyebutnya keanehan. Itu KELIRU — salah hitung
 // posisi digit. Rumus berkas sekolah menghasilkan bahasa Indonesia yang BENAR.
+// ⭐ BUKTI BARU 2026-09-22 malam: pemilik mengubah berkas, dan sel F6 kini menyimpan HASIL
+// yang dihitung Excel = "Satu Juta Dua Ratus Ribu Rupiah" (D17 = 1.200.000). Ini verifikasi
+// pertama yang benar-benar berasal dari Excel — mesin kita harus sama persis.
+uji('[BUKTI] 1200000 → "Satu Juta Dua Ratus Ribu Rupiah" (nilai TERSIMPAN di berkas)', () => {
+  assert.equal(terbilang(1200000), 'Satu Juta Dua Ratus Ribu Rupiah');
+});
+
 uji('[LACAK] 1500 → "Seribu Lima Ratus Rupiah" (bukan keanehan)', () => {
   assert.equal(terbilang(1500), 'Seribu Lima Ratus Rupiah');
 });

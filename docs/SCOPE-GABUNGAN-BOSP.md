@@ -5440,6 +5440,45 @@ Rumus di sel `Cetak Kwitansi 40T!F6` berhasil ditarik **utuh** (1.955 huruf) dar
 Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus berkasnya**, bukan disesuaikan ke selera. Perbedaannya, sekarang hasilnya memang **sama** dengan bahasa Indonesia yang benar — tidak ada yang perlu "dikorbankan".
 
 
+## V.10b — Keputusan pemilik 2026-09-22 (malam) + hasil bedah berkas yang diperbarui
+
+**Keputusan pemilik (pesan langsung):**
+
+| Hal | Keputusan |
+|---|---|
+| Tab baru | **Namanya `PERSEDIAAN`** — *"buat saja tab PERSEDIAAN yang memuat modul/fitur yang gua rencanakan sekarang"* (satu tab menampung beberapa fitur; KWITANSI ada di dalamnya) |
+| Lembar yang dipakai kwitansi | **Cukup 3 lembar**: `Cetak Kwitansi 40T` · `Kode Rekening` · `Kode Kegiatan`. *"sheet identitas dan bku tunai sudah ada dalam aplikasi tinggal sambungkan saja"* |
+| Sumber identitas & BKU | **Disambungkan ke yang sudah ada di aplikasi** — tidak dibuat ulang |
+
+**Berkas `KWITANSI LPJ 2024 BLENDUNG.xlsm` diperbarui pemilik** (266.893 → **292.971 byte**, 22-09-2026 23:30). Sekarang **6 lembar**:
+
+| Lembar | Baris | Rumus | Peran |
+|---|---:|---:|---|
+| `BKU Tunai` | 932 | 5.807 | **sudah ada di aplikasi** (sumber data; di berkas = tabel bernama `BKU`) |
+| `IDENTITAS` | 8 | 0 | **sudah ada di aplikasi** (identitas sekolah; dipakai lewat `IDENTITAS!C1..C8`) |
+| `Cetak Kwitansi 40T` | 88 | 270 | **DIAMBIL** — form & cetakan |
+| `Kode Rekening` | 450 | 0 | **DIAMBIL** — acuan kode → uraian |
+| `Kode Kegiatan` | 371 | 0 | **DIAMBIL** — acuan kode → uraian |
+| `INPUT BKU TUNAI` | 589 | 0 | tidak diambil (aplikasi sudah punya input BKU) |
+
+**✅ VERIFIKASI TERBILANG DENGAN EXCEL — bukti pertama yang benar-benar dari Excel.** Sel `Cetak Kwitansi 40T!F6` menyimpan **hasil hitungan Excel**: **"Satu Juta Dua Ratus Ribu Rupiah"** (D17 = 1.200.000). Mesin `lib/terbilang.js` menghasilkan **teks yang sama persis** → dimasukkan sebagai `[BUKTI]` di `scripts/test-terbilang.js`. Uji naik ke **17 pemeriksaan, LULUS**.
+
+**Hasil bedah lembar `Cetak Kwitansi 40T`** (dasar modul):
+
+- **Pemilih mode** ada di dua sel: `O2` = teks mode (`Per Kode Rekening` / `Manual (Isi dibawah)` / selain itu = per baris), dan `M2` = angkanya **1 / 2 / 3**.
+- **Tabel isi bernama `Kwi`** — 50 baris (baris 20–69), kolom: `Baris Manual`, `No`, `Jumlah`, `Biaya Satuan`; turunan `Volume` = `Jumlah / Biaya Satuan`.
+- Baris isi menarik data dari tabel **`BKU`** lewat `INDEX(...)`: `BKU[Bukti]`, `BKU[Tanggal]`, `BKU[Uraian]`, `BKU[KodeRek]`, `BKU[KodeKeg]`, `BKU[Satuan]`, `BKU[Kredit]`, `BKU[Ntoko]`, `BKU[Kwi1]`, `BKU[Kwi2]`.
+- **Uraian** dari acuan: `INDEX('Kode Rekening'!C:C, MATCH(kode, 'Kode Rekening'!B:B, 0))`; awalan **`"Keg. "`** dari `'Kode Kegiatan'`.
+- **Kepala & kaki**: `A1 = IDENTITAS!C1` (nama sekolah) · `A2 = IDENTITAS!C4` · `F4 = "KSPF "&IDENTITAS!C1` · `F6 = terbilang` · `C11 = "Lunas dibayar tgl. "&TEXT(tanggal,"DD/MM/YYYY")` · `H11 = IDENTITAS!C2&", "&TAHUN` · `C12 = "Bendahara "&D1` · `A14/A15 = IDENTITAS!C5` + `"NIP. "&IDENTITAS!C6` · `C14/C15 = IDENTITAS!C7` + `"NIP. "&IDENTITAS!C8` · `H15 = BKU[Ntoko]` (nama toko/penyedia).
+- Gabungan sel: `B19:K19`, `B20:K23`, `F9:L10`.
+
+**Data acuan SUDAH DIEKSPOR** (siap impor; tidak perlu membaca ulang berkas `.xlsm`):
+
+| Berkas | Isi | Catatan mutu |
+|---|---|---|
+| `data/referensi/kode-rekening.json` (+`.csv`) | **279 kode** | Dari 450 baris → 280 kode unik; **0 kode yang uraiannya berbeda** (170 baris kembar uraiannya identik) → dedup **tidak menghilangkan data** |
+| `data/referensi/kode-kegiatan.json` (+`.csv`) | **169 kode** | Pola kode `02.` / `02.02.01.` |
+
 ## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
 
 1. **Kirim ulang kedua berkas `.xlsm`** (KWITANSI + SPPD). Tanpa berkasnya, **tata letak cetakan `A1:M17`** dan **aturan terbilang** hanya bisa ditebak — dan gua **tidak akan** menebak.
