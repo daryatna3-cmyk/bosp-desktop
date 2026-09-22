@@ -5431,12 +5431,13 @@ Rumus di sel `Cetak Kwitansi 40T!F6` berhasil ditarik **utuh** (1.955 huruf) dar
 
 **Hasilnya:** `Nol Rupiah` untuk nol, dan mis. **`Seratus Enam Puluh Enam Ribu Tiga Ratus Delapan Puluh Sembilan Rupiah`** untuk Rp166.389.
 
-**Dua keanehan yang WAJIB ditiru** (kalau tidak, hasil kita beda dari berkas sekolah):
+**Tentang penanda `*` pada kelompok RIBU** — kelompok ribu yang bernilai **tepat 1** ditulis `"*"` lalu digit terakhirnya, sehingga 1.000 → `*1 ribu` → "satu ribu" → **"seribu"**, dan 1.500 → **"Seribu Lima Ratus Rupiah"** (satu ribu + lima ratus) — bahasa Indonesia yang **benar**.
 
-- **1.500 → `Seratus Lima Puluh Ribu Rupiah`** (bukan "Seribu Lima Ratus"), karena penanda "seribu" menyala **hanya** kalau kelompok ribu tepat 1.
-- **1.001.000 → `Satu Juta Seribu Rupiah`**.
+> ### ⚠️ KOREKSI 2026-09-22 — klaim "dua keanehan" di bawah ini TERBUKTI SALAH
+> Versi pertama bagian ini menulis bahwa **1.500 → "Seratus Lima Puluh Ribu Rupiah"** dan **1.001.000 → "Satu Juta Seribu Rupiah"**, lalu menyebut keduanya "keanehan yang wajib ditiru". **Itu keliru.** Waktu mesin terbilang benar-benar dijalankan, 1.500 menghasilkan **"Seribu Lima Ratus Rupiah"** — dan itu memang benar. Penyebab kekeliruannya: gua **salah menghitung posisi digit** saat melacak rumus dengan tangan (mengira kelompok ribu menampung "150", padahal menampung "001"). **Rumus berkas sekolah itu sehat, tidak ada keanehan.** Klaim lama dicoret, bukan dihapus, sebagai jejak.
+> Bukti: `scripts/test-terbilang.js` — **16 pemeriksaan LULUS** (termasuk `[BUKTI] 0 → "Nol Rupiah"` yang nilainya tersimpan di berkasnya).
 
-Karena itu mesin terbilang **wajib diuji terhadap hasil berkasnya**, bukan disesuaikan ke bahasa Indonesia yang "lebih benar".
+Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus berkasnya**, bukan disesuaikan ke selera. Perbedaannya, sekarang hasilnya memang **sama** dengan bahasa Indonesia yang benar — tidak ada yang perlu "dikorbankan".
 
 
 ## V.10 — Yang dibutuhkan sebelum kode KWITANSI ditulis
