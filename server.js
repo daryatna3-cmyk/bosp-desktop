@@ -2028,7 +2028,16 @@ app.get('/api/admin/region/summary', requireRegionalRead, async (req, res) => {
  *        68 (pembayaran masuk = akun otomatis PRO) · permintaan 2026-09-22 (hanya tahunan,
  *        tanpa modal, langsung ke pemilihan pembayaran).
  * ────────────────────────────────────────────────────────────────────────── */
-app.get('/api/pro/info', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+app.get('/api/pro/info', (req, res, next) => {
+  // Sengaja TIDAK dikunci ke peran sekolah saja: halaman paket harus tetap bisa
+  // MENAMPILKAN rincian harga dan metode untuk akun apa pun yang sudah login, sambil
+  // menjawab jujur apakah akun ini boleh membeli (bolehBeli). Sebelumnya rute ini
+  // menolak akun non-sekolah sehingga halaman terjebak "Memuat harga ...".
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  req.currentUser = user;
+  next();
+}, async (req, res) => {
   // Angka harga TIDAK ditulis di peramban. Peramban menanyakannya ke sini, dan rute ini
   // membacanya dari lib/pro-pricing.js — tetap satu sumber angka.
   try {
@@ -2047,7 +2056,8 @@ app.get('/api/pro/info', requireRole('USER', 'SEKOLAH'), async (req, res) => {
       snapJsUrl: midtrans.snapJsUrl(),
       clientKey: midtrans.config().clientKey,
       metode: midtrans.daftarMetode(),
-      pro: status
+      pro: status,
+      bolehBeli: isSchoolRole(req.currentUser)
     });
   } catch (error) {
     res.status(500).json({ ok: false, error: 'Gagal membaca rincian paket PRO.' });
