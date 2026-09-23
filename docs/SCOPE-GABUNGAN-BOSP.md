@@ -5686,6 +5686,80 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10p — Lembar disamakan dengan `GAMBAR REFERECE KWITANSI.png` (2026-09-23)
+
+**Permintaan pemilik:** *"lanjut kwitansi, acuan GAMBAR REFERECE KWITANSI.png di root"*.
+
+**Kesalahan gua yang dibetulkan di sini:** sesi sebelumnya (commit `38a6cd3`) sudah memakai gambar itu untuk **logo saja** lalu berhenti — catatan commit-nya sendiri menulis *"Belum selesai: menggeser nama sekolah/alamat dari 51,6mm ke ~46mm"* — dan **perubahan itu tidak dibukukan** ke dokumen (aturan no. 1 & 2 dilanggar). Sekarang seluruh selisih diukur ulang dari gambar acuan, dikerjakan, dan dibukukan.
+
+### Cara mengukur (supaya tidak menebak)
+
+| Alat | Gunanya |
+|---|---|
+| `tmp/ukur-referensi-{1..8}.ps1` | mengukur piksel gambar acuan (System.Drawing): batas kertas, pita baris tinta, tepi kotak pada garis pindai, deteksi warna |
+| `tmp/overlay-referensi.ps1` | menempelkan penggaris mm ke gambar acuan (skala **6,2248 px/mm**) supaya bisa dibaca langsung |
+| `tmp/pratinjau/ukur-lembar.mjs` | mengukur lembar aplikasi di Chrome headless (profil sementara — **tidak menyentuh sesi pemilik**) + tangkapan layar 1:1 dengan skala acuan |
+| `tmp/pratinjau/cek-akhir.mjs` · `cek-cetak.mjs` · `cek-mobile.mjs` | luapan bingkai + galat console · hasil cetak F4 · tampilan sempit 390px |
+| `tmp/banding-tumpuk.ps1` | menumpuk acuan (atas) dan aplikasi (bawah) pada skala yang sama |
+
+Skala acuan dikuatkan dari dua sisi: lebar area dalam 1604px ↔ 258,2mm dan tinggi 688px ↔ 110,3mm (grid lembar) — selisih < 0,5%.
+
+### Selisih terukur → yang dikerjakan
+
+| Bagian | Acuan (gambar pemilik) | Aplikasi sebelum | Aplikasi sesudah |
+|---|---|---|---|
+| Logo | 19,28 × 18,80mm di x 18,96mm, y 3,53mm | 16,5 × 19mm di 18,6mm | **19,2 × 18,7mm di x 18,96mm, y 3,6mm** |
+| Huruf pertama nama sekolah & alamat | x 44,98mm | 49,79mm | **44,99mm** |
+| Pita huruf nama sekolah | y 7,87..12,05mm | 4,88..9,08mm (3,1mm terlalu tinggi) | **≈8,2..12,4mm** |
+| Label "Nomor :" | x 182,98mm · y tengah 10,45mm | x 177,08mm · y tengah 16,49mm | **x 182,98mm · y tengah 9,90mm** |
+| Kotak nomor | x 208,50..234,80mm | x 202,63..228,63mm | **x 208,35..234,35mm** |
+| Kotak tanda tangan (tinggi) | y 75,02..102,98mm → **28,0mm** | y 75,57..97,77mm → 22,2mm | **y 75,57..103,07mm → 27,5mm** |
+| Tepi kiri kotak tanda tangan 1 | 18,0mm | 19,19mm | **18,2mm** |
+| Isi kotak tanda tangan | jabatan 77,11..79,36mm · nama **93,98..96,71mm** · NIP **98,00..101,21mm** | semuanya menempel di bawah jabatan (nama 80,99..85,57) | **jabatan tetap di atas; nama 92,65..97,23 · NIP 97,23..101,81** (kotak barisnya; huruf ±0,5mm di dalamnya) |
+| Garis tanda tangan kotak "Diterima Oleh" | y 96,23..96,87mm | 80,99..81,79mm | **95,24..96,03mm** |
+| "Lunas dibayar tgl." | x 84,9mm | 104,29mm | **86,09mm** |
+| Tempat (kecamatan) | x 166,3mm | 177,08mm | **166,29mm** |
+| Tahun pada baris tempat | di ujung KANAN baris (x ≈228..235mm) | menempel pada nama kecamatan (berakhir 205,55mm) | **di ujung kanan sel (berakhir 236mm)** |
+| Chip "Nominal :" | x 19,60..42,60mm | x 12,51..38,00mm | **x 17,11..42,59mm** |
+| Kotak "Rp. …" | x 54,80..87,90mm (33,1mm) | x 38,99..85,10mm (46,1mm) | **x 54,79..87,89mm (33,1mm)** |
+
+Catatan teknis: `grid-area` berakhiran angka **N** berarti berhenti di tepi KIRI kolom ke-N (dibuktikan dari kotak nominal yang terukur, bukan dikira-kira). Sel yang perlu digeser tapi tidak punya garis grid tepat di angka acuan digeser dengan `margin` + komentar angka ukurannya di CSS.
+
+### Yang SENGAJA tidak diubah (beserta alasan)
+
+| Hal | Acuan | Aplikasi | Alasan |
+|---|---|---|---|
+| **Ukuran huruf** | ±78% dari aplikasi (label "Sudah terima dari" 28,27mm) | 100% (36,30mm) | cetak sudah memakai `zoom:.78` (setelan Excel). Kalau huruf layar dikecilkan 78%, hasil cetak jadi 0,78 × 0,78 = **61%** — hasil cetak berubah dan tidak lagi sama dengan Excel, padahal pemilik bilang *"yang penting hasil cetak tetap kaya sekarang"*. **Butuh keputusan pemilik.** |
+| Nama + NIP di kotak tanda tangan | rata KIRI | rata KANAN | permintaan pemilik sendiri (V.10k) |
+| Judul jabatan & "Diterima Oleh" | rata kiri | rata tengah | tidak pernah diminta berubah |
+| Lebar 3 kotak tanda tangan | tidak sama (71,0 / 76,3 / 64,3mm) | sama (70,59mm) | gambar acuan buatan AI; kotak sama lebar lebih rapi dan "Bendahara SD NEGERI …" tetap satu baris |
+| Kotak terbilang (ujung kanan) | ≈231,7mm | 234,98mm | selisih 3,3mm |
+| Papan judul | x 71,8..178,5mm | x 75,09..179,08mm | selisih ≤3,3mm; bentuk heksagon emasnya memang beda gaya |
+| Ornamen gelombang | melintang tengah-kanan | kanan-atas + kiri-bawah | sudah diputuskan di V.10o |
+| "( nama )" di kotak "Diterima Oleh" | tidak ada | ada | itu kolom isian penerima, bukan hiasan |
+
+### Bukti
+
+```bash
+node scripts/test-kwitansi.js                     # 60 lulus
+node scripts/test-kwitansi-routes.js              # 29 lulus
+node scripts/test-terbilang.js                    # 17 pemeriksaan lulus
+node docs/tests/tools/frozen-zone.js --check      # ZONA BEKU UTUH
+node docs/tests/tools/frozen-zone.js --role-audit # AUDIT ROLE LULUS
+```
+
+- Tangkapan layar skala sama: `tmp/pratinjau/banding-final2.png` (acuan di atas, aplikasi di bawah) · `tmp/pratinjau/app-final.png`
+- Lembar: **0 elemen keluar bingkai**, `scrollHeight` = `clientHeight` = 438, **0 galat console**, 3 kotak tanda tangan, 14 kolom bisa diketik, ukuran lembar tetap 264,85 × 116,93mm.
+- Ketik `1500000` di Nominal → terbilang berubah jadi "Satu Juta Lima Ratus Ribu Rupiah" tanpa muat ulang.
+- Cetak F4: `tmp/pratinjau/cetak-f4-baru.pdf` — **1 halaman, 209,89 × 329,86mm**; lembar 206,29 × 90,88mm (zoom 0,78) → masih muat (ruang 210 × 298mm).
+- Tampilan sempit 390px: **tidak ada luapan mendatar** (lebar dokumen 390 = lebar jendela).
+
+### Pertanyaan untuk pemilik (belum diputuskan)
+
+1. **Ukuran huruf**: mau lembar di layar ikut 78% seperti gambar acuan (hurufnya jadi lebih kecil dari sekarang), atau tetap 100% seperti sekarang supaya hasil cetak tetap sama dengan Excel?
+2. **Awalan "Kec."** pada baris tempat: acuan menulis `Kec. Purwadadi,`, aplikasi menulis apa adanya dari data kecamatan (`Purwadadi,`). Perlu ditambahkan awalan "Kec. " kalau datanya belum memuatnya?
+3. **Isi kotak tanda tangan**: sekarang nama + NIP ditaruh di BAWAH (ruang tanda tangan di tengah) mengikuti gambar acuan. Kalau pemilik lebih suka menempel langsung di bawah jabatan seperti catatan V.10k, tinggal dibalik.
+
 ## V.10o — Ornamen lembar dilengkapi (2026-09-23)
 
 Pemilik: *"masih jauh dengan yang gua mau, gambar referensi sudah jelas"*. Dua kekurangan yang terukur lalu dibetulkan:
