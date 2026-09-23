@@ -310,8 +310,48 @@
        '.kw-nilai-nominal{font-weight:700;font-style:italic;white-space:nowrap;}',
        /* area cetak: F4 (210×330mm) dengan setelan yang sama dengan Excel —
           margin atas 1,26" (=32mm), sisi kanan-kiri 0, rata tengah, skala 78%. */
-       '#bosp-kwitansi-cetak{display:none}',
-       '@page{size:210mm 330mm;margin:32mm 0 0}',
+        /* ── Kartu pilihan sebelum cetak ───────────────────────────────────── */
+        '#kw-pilih-cetak{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(8,24,52,.52);padding:18px}',
+        '#kw-pilih-cetak.terbuka{display:flex}',
+        '.kw-pilih-panel{width:min(920px,96vw);max-height:92vh;overflow:auto;background:#f5faff;border:1px solid #6da9e5;border-radius:14px;box-shadow:0 18px 60px rgba(3,23,76,.42);padding:22px}',
+        '.kw-pilih-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#103d78}',
+        '.kw-pilih-head h3{margin:0;font:800 20px/1.2 Georgia,"Times New Roman",serif}',
+        '.kw-pilih-head p{margin:5px 0 0;color:#526f91;font-size:12px}',
+        '.kw-pilih-close{border:0;background:transparent;color:#315d8d;font-size:22px;cursor:pointer;padding:4px 8px}',
+        '.kw-pilih-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}',
+        '.kw-pilih-card{border:2px solid #a6c8e9;border-radius:10px;background:#fff;padding:10px;cursor:pointer;transition:.15s box-shadow,.15s border-color,.15s transform}',
+        '.kw-pilih-card:hover{border-color:#2876c9;box-shadow:0 8px 22px rgba(10,58,155,.2);transform:translateY(-2px)}',
+        '.kw-pilih-card h4{margin:5px 4px 9px;color:#164b87;font:800 14px/1.2 Georgia,"Times New Roman",serif}',
+        '.kw-pilih-card p{margin:0 4px 5px;color:#607b9c;font-size:11px}',
+        '.kw-pilih-thumb{height:210px;overflow:hidden;border:1px solid #b6d0e9;border-radius:7px;background:#eaf4ff;display:flex;align-items:flex-start;justify-content:center}',
+        '.kw-pilih-thumb .kw-sheet{transform:scale(.31);transform-origin:top center;flex:0 0 auto;margin-top:5px}',
+        '.kw-pilih-foot{margin-top:14px;text-align:right}',
+        '.kw-pilih-cancel{border:1px solid #9bb9d6;background:#fff;color:#315d8d;border-radius:7px;padding:8px 16px;cursor:pointer}',
+        /* Kartu 2: layout reference baru, dipakai hanya untuk cetak. */
+        '.kw-sheet.kartu-2{background-image:linear-gradient(180deg,#ffffff 0,#f8fcff 47%,#dcecff 100%);border-radius:4mm}',
+        '.kw-sheet.kartu-2 .kw-k2-header{grid-area:1/1/4/14;display:grid;grid-template-columns:30mm 1fr 48mm;align-items:center;border-bottom:1.3pt solid #0a3a9b;padding:0 3mm 1.5mm;box-sizing:border-box}',
+        '.kw-sheet.kartu-2 .kw-k2-logo{width:27mm;height:27mm;object-fit:contain}',
+        '.kw-sheet.kartu-2 .kw-k2-school{font-size:18pt;font-weight:800;text-transform:uppercase;color:#062d6c;text-shadow:-.16mm -.16mm 0 #fff,.18mm .18mm 0 #8eb5dd,0 .48mm .34mm rgba(4,28,78,.78)}',
+        '.kw-sheet.kartu-2 .kw-k2-address{font-size:10pt;margin-top:1.2mm}',
+        '.kw-sheet.kartu-2 .kw-k2-number{align-self:start;justify-self:end;display:flex;gap:2mm;align-items:center;margin-top:4mm}',
+        '.kw-sheet.kartu-2 .kw-k2-number-label{font-style:italic;font-weight:700}',
+        '.kw-sheet.kartu-2 .kw-k2-number-value{min-width:25mm;padding:1.2mm 3mm;text-align:center;border:1pt solid #65a8ed;border-radius:2.5mm;background:linear-gradient(180deg,#eaf8ff,#c8e1fa);box-shadow:0 .7mm 1mm rgba(10,58,155,.3) inset,0 .7mm 1mm rgba(10,58,155,.18);font-weight:700}',
+        '.kw-sheet.kartu-2 .kw-k2-title{grid-area:3/3/5/12;z-index:2;align-self:end;justify-self:center;display:flex;padding:1.2mm 13mm;color:#fff;font-size:17pt;font-weight:800;letter-spacing:.34em;background:linear-gradient(180deg,#67a9fa,#0a3a9b 70%,#062761);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);box-shadow:0 .9mm 1.4mm rgba(3,23,76,.5) inset,0 .3mm .2mm rgba(255,255,255,.7) inset}',
+        '.kw-sheet.kartu-2 .kw-k2-main{grid-area:5/1/12/14;display:grid;grid-template-columns:31mm 10mm 1fr;grid-template-rows:10mm 10mm 20mm 1fr;column-gap:2mm;padding:5mm 5mm 0;box-sizing:border-box}',
+        '.kw-sheet.kartu-2 .kw-k2-label{align-self:center;justify-self:start;display:inline-flex;padding:1.1mm 4mm;border:1pt solid #65a8ed;border-radius:3mm;background:linear-gradient(180deg,#eaf8ff,#c1dcf7);box-shadow:0 .6mm 1mm rgba(10,58,155,.32) inset,0 .7mm 1mm rgba(10,58,155,.18);font-weight:700;white-space:nowrap}',
+        '.kw-sheet.kartu-2 .kw-k2-value{align-self:center;font-weight:700}',
+        '.kw-sheet.kartu-2 .kw-k2-money{display:flex;align-items:center;grid-column:3;grid-row:2;padding:1.1mm 3mm;border:1pt solid #65a8ed;border-radius:2.5mm;background:linear-gradient(180deg,#eaf8ff,#c8e1fa);box-shadow:0 .7mm 1mm rgba(10,58,155,.3) inset,0 .7mm 1mm rgba(10,58,155,.18);font:16pt "Brush Script MT","Segoe Script",cursive}',
+        '.kw-sheet.kartu-2 .kw-k2-payment{grid-column:3;grid-row:3;line-height:1.2}',
+        '.kw-sheet.kartu-2 .kw-k2-sign-head{grid-column:1/4;grid-row:4;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;align-items:end}',
+        '.kw-sheet.kartu-2 .kw-k2-sign-label{text-align:center;font-weight:700;margin-bottom:1mm}',
+        '.kw-sheet.kartu-2 .kw-k2-sign-box{height:29mm;border:1.3pt solid #65a8ed;border-radius:3mm;background:linear-gradient(180deg,#eaf8ff,#ffffff 42%,#c8def6);box-shadow:0 .8mm 1.5mm rgba(10,58,155,.32) inset,0 .8mm 1.2mm rgba(10,58,155,.2)}',
+        '.kw-sheet.kartu-2 .kw-k2-sign-foot{grid-column:1/4;display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;text-align:center;font-weight:700}',
+        '.kw-sheet.kartu-2 .kw-k2-sign-foot small{display:block;font-weight:400;font-size:10pt}',
+        '.kw-sheet.kartu-2 .kw-k2-nominal{grid-area:16/1/18/7;display:flex;align-items:center;gap:3mm}',
+        '.kw-sheet.kartu-2 .kw-k2-nominal-label{padding:1.3mm 4mm;color:#fff;border:1pt solid #f0ce5c;border-radius:2.5mm;background:linear-gradient(180deg,#6da7ff,#0a3a9b 72%,#062764);font-weight:700}',
+        '.kw-sheet.kartu-2 .kw-k2-nominal-value{padding:1.3mm 4mm;min-width:38mm;border:1pt solid #65a8ed;border-radius:2.5mm;background:linear-gradient(180deg,#eaf8ff,#c8e1fa);font-weight:700;font-style:italic}',
+        '#bosp-kwitansi-cetak{display:none}',
+        '@page{size:210mm 330mm;margin:32mm 0 0}',
        '@media print{',
        '  body.cetak-kwitansi{background:#fff}',
        '  body.cetak-kwitansi > *{display:none !important}',
@@ -382,6 +422,24 @@
       const cetak = document.createElement('div');
       cetak.id = 'bosp-kwitansi-cetak';
       document.body.appendChild(cetak);
+    }
+
+    // Kartu pilihan desain sebelum mencetak.
+    if (!document.getElementById('kw-pilih-cetak')) {
+      const pilih = document.createElement('div');
+      pilih.id = 'kw-pilih-cetak';
+      pilih.innerHTML = '<div class="kw-pilih-panel" role="dialog" aria-modal="true" aria-labelledby="kw-pilih-title">'
+        + '<div class="kw-pilih-head"><div><h3 id="kw-pilih-title">Pilih desain kwitansi</h3><p>Pilih kartu yang ingin digunakan sebelum mencetak.</p></div><button type="button" class="kw-pilih-close" aria-label="Tutup">×</button></div>'
+        + '<div class="kw-pilih-grid">'
+        + '<button type="button" class="kw-pilih-card" data-desain="1"><div class="kw-pilih-thumb" id="kw-pilih-thumb-1"></div><h4>Kartu 1 — Desain sekarang</h4><p>Memakai tampilan kwitansi aktif.</p></button>'
+        + '<button type="button" class="kw-pilih-card" data-desain="2"><div class="kw-pilih-thumb" id="kw-pilih-thumb-2"></div><h4>Kartu 2 — Desain reference</h4><p>Layout header besar, bidang pembayaran, dan tanda tangan seperti gambar acuan.</p></button>'
+        + '</div><div class="kw-pilih-foot"><button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
+      document.body.appendChild(pilih);
+      pilih.addEventListener('click', e => {
+        const card = e.target.closest('[data-desain]');
+        if (card) mulaiCetak(Number(card.dataset.desain));
+        if (e.target === pilih || e.target.closest('.kw-pilih-close') || e.target.closest('.kw-pilih-cancel')) tutupPilihanCetak();
+      });
     }
 
     // Saat panel baru dipasang ukurannya masih 0 (panel belum tampil), jadi skala
@@ -905,22 +963,59 @@
     }
   }
 
+  function kartuKedua(kw) {
+    const s = kw.sekolah || {};
+    const pej = kw.pejabat || {};
+    const men = pej.mengetahui || {};
+    const ben = pej.bendahara || {};
+    const pene = pej.penerima || {};
+    const escText = v => esc(v == null ? '' : v);
+    const tempat = String(kw.tempat || 'Purwadadi').replace(/^\s*Kec\.?\s*/i, '').trim();
+    const logo = K.logoAda ? '<img class="kw-k2-logo" src="/api/kwitansi/logo?v=' + encodeURIComponent(K.logoUrl || 'active') + '" alt="Logo sekolah" />' : '';
+    return '<div class="kw-sheet kartu-2">'
+      + '<div class="kw-k2-header">'
+      + logo + '<div><div class="kw-k2-school">' + escText(s.nama) + '</div><div class="kw-k2-address">' + escText(s.alamat) + '</div></div>'
+      + '<div class="kw-k2-number"><span class="kw-k2-number-label">Nomor :</span><span class="kw-k2-number-value">' + escText(kw.nomor) + '</span></div>'
+      + '</div><div class="kw-k2-title">K W I T A N S I</div>'
+      + '<div class="kw-k2-main">'
+      + '<span class="kw-k2-label" style="grid-column:1;grid-row:1">Sudah terima dari</span><span style="grid-column:2;grid-row:1">:</span><span class="kw-k2-value" style="grid-column:3;grid-row:1">' + escText(kw.penerima) + '</span>'
+      + '<span class="kw-k2-label" style="grid-column:1;grid-row:2">Uang Sebesar</span><span style="grid-column:2;grid-row:2">:</span><div class="kw-k2-money">' + escText(kw.terbilang) + '</div>'
+      + '<span class="kw-k2-label" style="grid-column:1;grid-row:3">Untuk Pembayaran</span><span style="grid-column:2;grid-row:3">:</span><div class="kw-k2-payment">' + escText(kw.untukPembayaran) + '<br>Keg. ' + escText(kw.keteranganKegiatan) + '</div>'
+      + '<div class="kw-k2-sign-head"><div><div class="kw-k2-sign-label">Mengetahui</div><div class="kw-k2-sign-box">' + escText(men.jabatan) + '</div></div><div><div class="kw-k2-sign-label">Lunas dibayar tgl. ' + escText(kw.tanggalBayar) + '</div><div class="kw-k2-sign-box">' + escText(ben.jabatan) + '</div></div><div><div class="kw-k2-sign-label">Kec. ' + escText(tempat) + ', ' + escText(kw.tahun) + '</div><div class="kw-k2-sign-box">Diterima Oleh</div></div></div>'
+      + '<div class="kw-k2-sign-foot"><div>' + escText(men.nama) + '<small>NIP. ' + escText(men.nip) + '</small></div><div>' + escText(ben.nama) + '<small>NIP. ' + escText(ben.nip) + '</small></div><div></div></div>'
+      + '</div><div class="kw-k2-nominal"><span class="kw-k2-nominal-label">Nominal :</span><span class="kw-k2-nominal-value">Rp. ' + escText(kw.totalTeks) + '</span></div></div>';
+  }
+
+  function tutupPilihanCetak() {
+    const modal = document.getElementById('kw-pilih-cetak');
+    if (modal) modal.classList.remove('terbuka');
+  }
+
+  function bukaPilihanCetak() {
+    const modal = document.getElementById('kw-pilih-cetak');
+    if (!modal) return;
+    $('#kw-pilih-thumb-1').innerHTML = lembarKwitansi(K.kwitansi);
+    $('#kw-pilih-thumb-2').innerHTML = kartuKedua(K.kwitansi);
+    modal.classList.add('terbuka');
+  }
+
+  function mulaiCetak(desain) {
+    tutupPilihanCetak();
+    const wadah = document.getElementById('bosp-kwitansi-cetak');
+    if (!wadah) return;
+    wadah.innerHTML = desain === 2 ? kartuKedua(K.kwitansi) : lembarKwitansi(K.kwitansi);
+    document.body.classList.add('cetak-kwitansi');
+    const bersih = () => document.body.classList.remove('cetak-kwitansi');
+    window.addEventListener('afterprint', bersih, { once: true });
+    setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+  }
+
   function cetak() {
     if (!K.kwitansi || !angka(K.kwitansi.total)) {
       APP.toast('Belum ada nominal untuk dicetak.', true);
       return;
     }
-    const wadah = document.getElementById('bosp-kwitansi-cetak');
-    if (!wadah) return;
-    wadah.innerHTML = lembarKwitansi(K.kwitansi);
-    document.body.classList.add('cetak-kwitansi');
-    const bersih = () => document.body.classList.remove('cetak-kwitansi');
-    window.addEventListener('afterprint', bersih, { once: true });
-    // Jeda kecil supaya lembar cetak selesai digambar sebelum dialog cetak muncul.
-    setTimeout(() => {
-      window.print();
-      setTimeout(bersih, 2000);
-    }, 80);
+    bukaPilihanCetak();
   }
 
   async function unggahLogo(berkas) {
