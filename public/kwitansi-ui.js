@@ -194,7 +194,9 @@
          '.kw-sel.antar{width:100%;padding-right:0}',
          '.kw-sel.antar .kw-tempat{margin-left:0}',
          '.kw-sel.antar .kw-kecil:last-child{margin-left:auto}',
-         '.kw-lunas-chip{margin-left:auto}',
+         /* Kanan chip Lunas harus tepat sama dengan kanan kotak bendahara;
+            cell grid-nya lebih lebar satu kolom, jadi kompensasi 18,2mm. */
+         '.kw-lunas-chip{margin-left:auto;margin-right:18.2mm}',
         /* kotak isian putih (terbilang & nominal) */
         /* kotak isian: gradasi biru + bevel (cekung) seperti field di rancangan */
         '.kw-kotak-isi{background-image:linear-gradient(180deg,#d6ebff 0,#ffffff 28%,#f8fcff 52%,#c5ddf7 100%);border:1.3pt solid #65a8ed;border-top-color:#e9f6ff;border-left-color:#bfe1ff;border-right-color:#3987d6;border-bottom-color:#2d73be;border-radius:2.4mm;box-shadow:0 .9mm 1.8mm rgba(10,58,155,.34) inset,0 -.45mm .8mm rgba(255,255,255,.95) inset,0 1.1mm 1.7mm rgba(10,58,155,.18),0 0 0 .4mm #ffffff inset;margin:0 1mm}',
@@ -258,8 +260,8 @@
            x 166,3mm dan 228..235mm — sel-nya mulai di kolom K = 177,1mm). */
          '.kw-sel.antar{justify-content:space-between}',
          /* Satu chip gabungan kecamatan + tahun, selebar area kotak penerima. */
-         '.kw-tempat-sel{grid-column:11 / 13;justify-content:stretch}',
-         '.kw-tempat-chip{width:100%;justify-content:space-between;box-sizing:border-box}',
+         '.kw-tempat-sel{grid-column:10 / 13;justify-content:stretch}',
+         '.kw-tempat-chip{width:100%;justify-content:space-between;box-sizing:border-box;margin-left:0;margin-right:0}',
          '.kw-tempat-chip .kw-tahun{margin-left:auto}',
          '.kw-tempat{margin-left:0}',
          '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
@@ -590,7 +592,7 @@
          + esc(kw.tanggalBayar || '') + '</span>', 'kw-lunas-sel kw-red-naik'),
        /* Kec. + tahun satu chip: membentang dari sisi kiri sampai sisi kanan
           kotak penerima, dengan hanya kecamatan yang editable. */
-       kotak('11/11/12/13', '<span class="kw-kecil kw-tempat-chip">'
+       kotak('11/10/12/13', '<span class="kw-kecil kw-tempat-chip">'
          + 'Kec. ' + sel('tempat', tempatKecamatan, '', 'Purwadadi')
          + '<span class="kw-tahun">, ' + esc(kw.tahun || '') + '</span></span>', 'kw-tempat-sel kw-red-naik'),
       // baris 12-14 — dua kotak tanda tangan + satu kotak penerima.
