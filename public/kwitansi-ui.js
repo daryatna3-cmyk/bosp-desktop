@@ -375,8 +375,9 @@
        '  body.cetak-kwitansi > *{display:none !important}',
        '  body.cetak-kwitansi > #bosp-kwitansi-cetak{display:block !important}',
          /* Cetak harus mempertahankan dua garis bingkai + bevel 3D seperti layar. */
-         '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;border:1.6pt solid #0751bd !important;outline:1.15pt solid #8fc8ff;outline-offset:-3.2pt;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset !important}',
-       '}'
+          '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;border:1.6pt solid #0751bd !important;outline:1.15pt solid #8fc8ff;outline-offset:-3.2pt;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset !important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}',
+          '  #bosp-kwitansi-cetak .kw-sheet:last-child{break-after:auto;page-break-after:auto}',
+        '}'
     ].join('\n');
     document.head.appendChild(s);
   }
