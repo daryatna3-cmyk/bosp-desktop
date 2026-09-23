@@ -352,6 +352,17 @@
         '.kw-sheet.kartu-2 .kw-k2-nominal{position:absolute;left:0;bottom:0;display:flex;align-items:center;gap:3mm;grid-area:auto;transform:translateY(-1mm)}',
         '.kw-sheet.kartu-2 .kw-k2-nominal-label{padding:1.3mm 4mm;color:#fff;border:1pt solid #f0ce5c;border-radius:2.5mm;background:linear-gradient(180deg,#6da7ff,#0a3a9b 72%,#062764);font-weight:700}',
         '.kw-sheet.kartu-2 .kw-k2-nominal-value{padding:1.3mm 4mm;min-width:38mm;border:1pt solid #65a8ed;border-radius:2.5mm;background:linear-gradient(180deg,#eaf8ff,#c8e1fa);font-weight:700;font-style:italic}',
+        /* Kartu 2 memakai geometri Kartu 1 100%; aturan k2-* di atas adalah legacy
+           dan tidak boleh mengubah display/tinggi/posisi karena markup k2-* sudah tidak
+           dipakai. Yang dibedakan hanya warna, border, dan bayangan visual. */
+        '.kw-sheet.kartu-2{display:grid!important;height:auto;min-height:0;box-sizing:content-box;background-image:linear-gradient(180deg,#ffffff 0,#f3f9ff 47%,#d8eaff 100%);border-radius:4mm}',
+        '.kw-sheet.kartu-2 .kw-label{background-image:linear-gradient(180deg,#f7fcff 0,#d8eaff 54%,#a9c9e8 100%);border-color:#438bd2;box-shadow:0 .65mm 1.2mm rgba(10,58,155,.3) inset,0 .7mm 1.1mm rgba(10,58,155,.2)}',
+        '.kw-sheet.kartu-2 .kw-kotak-isi{background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 35%,#c5def8 100%);border-color:#3789d3;box-shadow:0 .9mm 1.8mm rgba(10,58,155,.4) inset,0 1.1mm 1.7mm rgba(10,58,155,.24)}',
+        '.kw-sheet.kartu-2 .kw-kotak-ttd{background-image:linear-gradient(180deg,#e7f6ff 0,#ffffff 35%,#b9d8f5 100%);border-color:#3789d3;box-shadow:0 1.2mm 2.2mm rgba(10,58,155,.38) inset,0 1.2mm 2mm rgba(10,58,155,.28),0 0 0 .5mm #fff inset}',
+        '.kw-sheet.kartu-2 .kw-judul{background-image:linear-gradient(180deg,#8ac6ff 0,#2877e5 35%,#063b96 72%,#062761 100%);box-shadow:0 1.1mm 2mm rgba(3,23,76,.55),0 .35mm 0 #fff2a8 inset,0 -.45mm 0 #062761 inset}',
+        '.kw-sheet.kartu-2 .kw-nominal-label{background-image:linear-gradient(180deg,#73b2ff 0,#2877e5 35%,#063b96 72%,#062761 100%);border-color:#e5c04b}',
+        '.kw-sheet.kartu-2::before{border-color:#55a5e9!important}',
+        '.kw-sheet.kartu-2::after{border-color:#063b96!important}',
         '#bosp-kwitansi-cetak{display:none}',
         '@page{size:210mm 330mm;margin:32mm 0 0}',
        '@media print{',
@@ -597,7 +608,7 @@
   }
 
   /* ── lembar kwitansi ─────────────────────────────────────────────────────── */
-  function lembarKwitansi(kw) {
+  function lembarKwitansi(kw, gaya = '1') {
     if (!kw) return '<div class="kp-kosong">Isi kwitansi belum bisa dihitung.</div>';
     const s = kw.sekolah || {};
     const pej = kw.pejabat || {};
@@ -639,7 +650,7 @@
      const tempatKecamatan = String(kw.tempat || 'Purwadadi').replace(/^\s*Kec\.?\s*/i, '').trim() || 'Purwadadi';
 
      return [
-       '<div class="kw-sheet">',
+       '<div class="kw-sheet' + (gaya === '2' ? ' kartu-2' : '') + '">',
        // Watermark besar di belakang isi lembar; logo header tetap terpisah.
        K.logoAda
          ? '<img class="kw-logo-watermark" src="/api/kwitansi/logo?v=' + encodeURIComponent(K.logoUrl || 'active') + '" alt="" aria-hidden="true" />'
@@ -965,27 +976,10 @@
     }
   }
 
+  /* Kartu 2 sengaja memakai markup dan geometri Kartu 1 100% sama.
+     Perbedaan hanya kelas visual `kartu-2`, supaya hasil cetak tidak bergeser. */
   function kartuKedua(kw) {
-    const s = kw.sekolah || {};
-    const pej = kw.pejabat || {};
-    const men = pej.mengetahui || {};
-    const ben = pej.bendahara || {};
-    const pene = pej.penerima || {};
-    const escText = v => esc(v == null ? '' : v);
-    const tempat = String(kw.tempat || 'Purwadadi').replace(/^\s*Kec\.?\s*/i, '').trim();
-    const logo = K.logoAda ? '<img class="kw-k2-logo" src="/api/kwitansi/logo?v=' + encodeURIComponent(K.logoUrl || 'active') + '" alt="Logo sekolah" />' : '';
-    return '<div class="kw-sheet kartu-2">'
-      + '<div class="kw-k2-header">'
-      + logo + '<div><div class="kw-k2-school">' + escText(s.nama) + '</div><div class="kw-k2-address">' + escText(s.alamat) + '</div></div>'
-      + '<div class="kw-k2-number"><span class="kw-k2-number-label">Nomor :</span><span class="kw-k2-number-value">' + escText(kw.nomor) + '</span></div>'
-      + '</div><div class="kw-k2-title">K W I T A N S I</div>'
-      + '<div class="kw-k2-main">'
-      + '<span class="kw-k2-label" style="grid-column:1;grid-row:1">Sudah terima dari</span><span style="grid-column:2;grid-row:1">:</span><span class="kw-k2-value" style="grid-column:3;grid-row:1">' + escText(kw.penerima) + '</span>'
-      + '<span class="kw-k2-label" style="grid-column:1;grid-row:2">Uang Sebesar</span><span style="grid-column:2;grid-row:2">:</span><div class="kw-k2-money">' + escText(kw.terbilang) + '</div>'
-      + '<span class="kw-k2-label" style="grid-column:1;grid-row:3">Untuk Pembayaran</span><span style="grid-column:2;grid-row:3">:</span><div class="kw-k2-payment">' + escText(kw.untukPembayaran) + '<br>Keg. ' + escText(kw.keteranganKegiatan) + '</div>'
-      + '<div class="kw-k2-sign-head"><div><div class="kw-k2-sign-label">Mengetahui</div><div class="kw-k2-sign-box">' + escText(men.jabatan) + '</div></div><div><div class="kw-k2-sign-label">Lunas dibayar tgl. ' + escText(kw.tanggalBayar) + '</div><div class="kw-k2-sign-box">' + escText(ben.jabatan) + '</div></div><div><div class="kw-k2-sign-label">Kec. ' + escText(tempat) + ', ' + escText(kw.tahun) + '</div><div class="kw-k2-sign-box">Diterima Oleh</div></div></div>'
-      + '<div class="kw-k2-sign-foot"><div>' + escText(men.nama) + '<small>NIP. ' + escText(men.nip) + '</small></div><div>' + escText(ben.nama) + '<small>NIP. ' + escText(ben.nip) + '</small></div><div></div></div>'
-      + '</div><div class="kw-k2-nominal"><span class="kw-k2-nominal-label">Nominal :</span><span class="kw-k2-nominal-value">Rp. ' + escText(kw.totalTeks) + '</span></div></div>';
+    return lembarKwitansi(kw, '2');
   }
 
   function tutupPilihanCetak() {
