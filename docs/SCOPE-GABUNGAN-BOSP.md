@@ -5686,6 +5686,19 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10o — Ornamen lembar dilengkapi (2026-09-23)
+
+Pemilik: *"masih jauh dengan yang gua mau, gambar referensi sudah jelas"*. Dua kekurangan yang terukur lalu dibetulkan:
+
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Ornamen gelombang | **satu lapis**, hanya kanan-atas (kiri-bawah kosong) | **dua lapis** SVG lewat variabel `--gelombang`: kanan-atas + kiri-bawah, di belakang teks |
+| Garis tanda tangan | 1,3pt (tipis) | **2,6pt** (terukur 3px) di ketiga kotak |
+| Bingkai | satu garis | **berlapis**: biru tua + biru muda + putih (3 cincin inset) |
+| Papan judul | lebar mengikuti teks | **min-width 104mm** (terukur 104,00mm) bertepi emas |
+
+Bukti: `tmp/pratinjau/ornamen2-1440.png` · `scrollHeight` = `clientHeight` = 429 (tanpa luapan) · 0 elemen keluar bingkai · 0 galat console · uji 60 lulus.
+
 ## V.10n — Tampilan lembar diganti sesuai rancangan pemilik: biru-emas (2026-09-23)
 
 Pemilik mengirim gambar rancangan (buatan AI) dan minta **tampilan aplikasi DAN hasil cetak** mengikutinya. Ukuran & posisi tetap dari berkas Excel (area cetak A1:M17: 13 kolom × 17 baris) — yang berubah hanya tampilannya:

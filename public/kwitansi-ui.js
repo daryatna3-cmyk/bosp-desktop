@@ -151,7 +151,11 @@
         '.kw-sheet{--gelombang:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.85%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>")}',
         /* pita gelombang di kepala lembar (seperti rancangan) */
         '.kw-sheet{--pita:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%271200%27 height=%27150%27 viewBox=%270 0 1200 150%27><defs><linearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27><stop offset=%270%27 stop-color=%27%23dcecfe%27/><stop offset=%271%27 stop-color=%27%23ffffff%27/></linearGradient></defs><path d=%27M0 0 H1200 V66 C1000 132 800 26 600 70 C400 114 200 36 0 92 Z%27 fill=%27url(%23a)%27/><path d=%27M0 98 C200 44 400 118 600 76 C800 34 1000 140 1200 74%27 fill=%27none%27 stroke=%27%23a8cdf3%27 stroke-width=%276%27/></svg>")}',
-        '.kw-sheet{background-image:var(--pita),var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat,no-repeat;background-position:center top,right -26mm top -12mm,left -32mm bottom -16mm,center;background-size:100% auto,150mm auto,150mm auto,auto}',
+        /* CATATAN: pita gelombang di kepala lembar DIBUANG — keluhan pemilik, garisnya
+           memotong tulisan "Kp. Sidamukti" dan "Nomor :". Ornamen yang tersisa hanya
+           lengkungan lembut di dua sudut, digeser lebih ke luar supaya tidak
+           menyentuh tulisan. */
+        '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -30mm top -18mm,left -34mm bottom -20mm,center;background-size:145mm auto,145mm auto,auto}',
         '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
         '.kw-sel.tengah{justify-content:center;text-align:center}',
         '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
@@ -163,7 +167,8 @@
         '.kw-ttd-baris{display:flex;gap:3mm;padding:0 1mm}',   /* tinggi 13-15 = 22,2mm */
         '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #7fb0e8;border-radius:3.2mm;background-image:linear-gradient(180deg,#ffffff 0,#eef7ff 55%,#dcebfd 100%);box-shadow:0 1.2mm 2.2mm rgba(10,58,155,.22) inset,0 -.3mm .8mm rgba(255,255,255,.95) inset,0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center}',
         '.kw-ttd-judul{font-weight:700;font-size:11pt;color:#0a2a63}',
-        '.kw-ruang-tanda{height:5.6mm}',
+        /* ruang tanda tangan dipendekkan supaya kotak tidak menyentuh chip "Nominal :" */
+        '.kw-ruang-tanda{height:4.4mm}',
         /* garis tanda tangan seperti pada rancangan */
         '.kw-garis-ttd{border-top:2.6pt solid #17457f;margin:0 5mm 1.2mm}',
         /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
