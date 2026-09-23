@@ -145,6 +145,12 @@
         '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:3mm;border:1.6pt solid #0a3a9b;background-color:#f2f8ff;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.8%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>"),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat;background-position:right -26mm top -12mm,center;background-size:150mm auto,auto;box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;padding:2.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:content-box}',
         /* jaring pengaman: apa pun yang meluber tetap terpotong di dalam bingkai biru */
          '.kw-sheet{overflow:hidden}',
+         /* Dua garis fisik untuk layar dan cetak; pseudo-elements tidak bergantung
+            pada shadow yang browser sering hilangkan saat print. */
+         '.kw-sheet::before,.kw-sheet::after{content:"";position:absolute;pointer-events:none;border-radius:2.2mm;z-index:0}',
+         '.kw-sheet::before{inset:1.1mm;border:1.15pt solid #a9cdf3;box-shadow:0 0 0 .55mm #ffffff inset}',
+         '.kw-sheet::after{inset:2.1mm;border:1.45pt solid #0a3a9b}',
+         '.kw-sheet>*{position:relative;z-index:1}',
          /* Emboss teks seperti pada gambar acuan: highlight tipis di atas + bayangan biru
             di bawah. Ini diwariskan ke teks biasa, bukan hanya ke kotak-kotak. */
          /* 3D tekst pada reference adalah emboss/shadow yang terlihat, tetapi tetap
@@ -188,6 +194,7 @@
          '.kw-sel.antar{width:100%;padding-right:0}',
          '.kw-sel.antar .kw-tempat{margin-left:0}',
          '.kw-sel.antar .kw-kecil:last-child{margin-left:auto}',
+         '.kw-lunas-chip{margin-left:auto}',
         /* kotak isian putih (terbilang & nominal) */
         /* kotak isian: gradasi biru + bevel (cekung) seperti field di rancangan */
         '.kw-kotak-isi{background-image:linear-gradient(180deg,#d6ebff 0,#ffffff 28%,#f8fcff 52%,#c5ddf7 100%);border:1.3pt solid #65a8ed;border-top-color:#e9f6ff;border-left-color:#bfe1ff;border-right-color:#3987d6;border-bottom-color:#2d73be;border-radius:2.4mm;box-shadow:0 .9mm 1.8mm rgba(10,58,155,.34) inset,0 -.45mm .8mm rgba(255,255,255,.95) inset,0 1.1mm 1.7mm rgba(10,58,155,.18),0 0 0 .4mm #ffffff inset;margin:0 1mm}',
@@ -534,10 +541,13 @@
 
     // Setiap potongan teks ditaruh di kotak grid sesuai kolom & barisnya di Excel
     // (`grid-area: baris-mulai/kolom-mulai/baris-akhir/kolom-akhir`).
-    const kotak = (area, isi, kelas) =>
-      '<div class="kw-sel' + (kelas ? ' ' + kelas : '') + '" style="grid-area:' + area + '">' + isi + '</div>';
+     const kotak = (area, isi, kelas) =>
+       '<div class="kw-sel' + (kelas ? ' ' + kelas : '') + '" style="grid-area:' + area + '">' + isi + '</div>';
+     // Data lama kadang sudah menyimpan prefix "Kec."; reference hanya boleh
+     // menampilkan satu prefix di chip gabungan.
+     const tempatKecamatan = String(kw.tempat || 'Purwadadi').replace(/^\s*Kec\.?\s*/i, '').trim() || 'Purwadadi';
 
-    return [
+     return [
       '<div class="kw-sheet">',
       // A1:A2 — logo sekolah
       // CATATAN: kelas `kw-logo-slot` sudah ada di dalam `logo` — jangan dipasang
@@ -575,9 +585,13 @@
        // di kolom G = 104,3mm → terlalu ke kanan 19mm), dan "2026" berdiri sendiri
        // di ujung KANAN baris (x ~228..235mm), tidak menempel pada nama kecamatan.
        kotak('11/2/12/4', '<span class="kw-kecil">Mengetahui</span>', 'kw-red-naik'),
-       /* Lunas dibayar sengaja dihapus dari tampilan sesuai reference terbaru. */
+       /* Lunas tetap ada: reference menempatkannya di atas kotak bendahara. */
+       kotak('11/6/12/11', '<span class="kw-kecil kw-lunas-chip">Lunas dibayar tgl. '
+         + esc(kw.tanggalBayar || '') + '</span>', 'kw-lunas-sel kw-red-naik'),
+       /* Kec. + tahun satu chip: membentang dari sisi kiri sampai sisi kanan
+          kotak penerima, dengan hanya kecamatan yang editable. */
        kotak('11/11/12/13', '<span class="kw-kecil kw-tempat-chip">'
-         + 'Kec. ' + sel('tempat', kw.tempat, '', 'Purwadadi')
+         + 'Kec. ' + sel('tempat', tempatKecamatan, '', 'Purwadadi')
          + '<span class="kw-tahun">, ' + esc(kw.tahun || '') + '</span></span>', 'kw-tempat-sel kw-red-naik'),
       // baris 12-14 — dua kotak tanda tangan + satu kotak penerima.
       // Sesuai permintaan pemilik: judul "Kepala Sekolah"/"Bendahara" dan garis di
