@@ -31,6 +31,8 @@
     baris: [],
     mode: 'baris',
     pilih: new Set(),
+    records: [],
+    recordIndex: 0,
     kodeRekening: '',
     manual: [],
     pilihan: {},
@@ -111,7 +113,19 @@
       '.kp-btn.putih{background:#fff;color:#1a4b8c;border:1px solid var(--line)}',
       '.kp-btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}',
       '.kp-pil{gap:8px;display:flex;align-items:center;margin-left:auto}',
-      /* tata letak dua kolom */
+      /* layar utama: hanya satu lembar kwitansi, seperti sheet Cetak Kwitansi 40T */
+      '.kp-sheet-card{background:#fff;border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden}',
+      '.kp-sheet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}',
+      '.kp-sheet-nav{display:flex;align-items:center;gap:14px;color:#1a4b8c;font:800 12px inherit;letter-spacing:.04em}',
+      '.kp-arrow{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1a4b8c;font:800 20px/1 inherit;cursor:pointer}',
+      '.kp-arrow:hover{background:var(--blue-hover);border-color:#9dc2f5}',
+      '.kp-arrow[disabled]{opacity:.35;cursor:not-allowed}',
+      '.kp-sheet-actions{display:flex;align-items:center;gap:8px}',
+      '.kp-sheet-stage{background:#dfe4ec;min-height:calc(100vh - 190px);padding:24px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
+      'body[data-theme="dark"] .kp-sheet-stage{background:#10192b}',
+      '.kp-sheet-stage .kp-prev-inner{transform-origin:top center}',
+      '@media (max-width:780px){.kp-sheet-toolbar{align-items:flex-start;flex-direction:column}.kp-sheet-actions{width:100%;flex-wrap:wrap}.kp-sheet-stage{padding:10px;justify-content:flex-start}.kp-sheet-stage .kp-prev-inner{transform-origin:top left}}',
+      /* tata letak lama tetap tersedia untuk kode internal yang belum dihapus */
       '.kp-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(420px,1.15fr);gap:18px;align-items:start}',
       '@media (max-width:1180px){.kp-grid{grid-template-columns:1fr}}',
       '.kp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
@@ -223,49 +237,27 @@
     panel.className = 'panel';
     panel.innerHTML = [
       '<div class="page-head">',
-      '  <div class="editor-title-row"><h2>PERSEDIAAN</h2></div>',
-      '  <p class="period">Kwitansi · SPPD · SI — khusus akun sekolah dengan paket PRO aktif</p>',
-      '</div>',
-      '<div class="kp-subtabs">',
-      '  <button type="button" class="kp-sub active" data-sub="kwitansi">KWITANSI</button>',
-      '  <button type="button" class="kp-sub" disabled>SPPD<span class="kp-segera">segera</span></button>',
-      '  <button type="button" class="kp-sub" disabled>SI<span class="kp-segera">segera</span></button>',
+      '  <div class="editor-title-row"><h2>KWITANSI</h2></div>',
+      '  <p class="period">Cetak Kwitansi 40T · gunakan tombol atas/bawah untuk berpindah data</p>',
       '</div>',
       '<div id="kp-kunci" class="kp-kunci hidden"></div>',
       '<div id="kp-isi" class="hidden">',
-      '  <div class="table-card">',
-      '    <div class="kp-bar">',
-      '      <span class="kp-bar-label">Mode</span>',
-      '      <div class="kp-seg" id="kp-mode">',
-      '        <button type="button" data-mode="baris" class="active">Per Baris BKU</button>',
-      '        <button type="button" data-mode="rekening">Per Kode Rekening</button>',
-      '        <button type="button" data-mode="manual">Baris Manual</button>',
+      '  <div class="kp-sheet-card">',
+      '    <div class="kp-sheet-toolbar">',
+      '      <div class="kp-sheet-nav">',
+      '        <button type="button" class="kp-arrow" id="kp-atas" aria-label="Kwitansi sebelumnya" title="Kwitansi sebelumnya">↑</button>',
+      '        <span id="kp-record-label">KWITANSI 0 / 0</span>',
+      '        <button type="button" class="kp-arrow" id="kp-bawah" aria-label="Kwitansi berikutnya" title="Kwitansi berikutnya">↓</button>',
       '      </div>',
-      '      <span class="kp-bar-label" style="margin-left:6px">Nomor</span>',
-      '      <input id="kp-nomor" class="kp-inp" style="width:112px" type="text" autocomplete="off" />',
-      '      <div class="kp-pil">',
+      '      <div class="kp-sheet-actions">',
       '        <input id="kp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />',
       '        <button type="button" class="kp-btn putih" id="kp-logo-btn">Unggah Logo</button>',
       '        <button type="button" class="kp-btn hijau" id="kp-simpan">Simpan</button>',
       '        <button type="button" class="kp-btn" id="kp-cetak">Cetak F4</button>',
       '      </div>',
       '    </div>',
-      '    <div class="kp-grid" style="padding:16px">',
-      '      <div class="table-card" style="margin:0">',
-      '        <div class="kp-head"><h3 id="kp-src-judul">SUMBER DATA</h3><span class="kp-note" id="kp-src-note"></span></div>',
-      '        <div class="kp-body" id="kp-src"></div>',
-      '      </div>',
-      '      <div class="table-card" style="margin:0">',
-      '        <div class="kp-head"><h3>ISIAN KWITANSI</h3><span class="kp-note">bisa diubah sebelum dicetak</span></div>',
-      '        <div class="kp-body" id="kp-isian"></div>',
-      '        <div class="kp-head"><h3>PRATINJAU F4</h3><span class="kp-note">210 × 330 mm</span></div>',
-      '        <div class="kp-body" style="max-height:none">',
-      '          <div class="kp-prev-wrap"><div class="kp-prev-inner" id="kp-prev"></div></div>',
-      '        </div>',
-      '        <div class="kp-head"><h3>KWITANSI TERSIMPAN</h3><span class="kp-note" id="kp-jml">0</span></div>',
-      '        <div class="kp-body" id="kp-daftar"></div>',
-      '      </div>',
-      '    </div>',
+      '    <div class="kp-sheet-stage"><div class="kp-prev-inner" id="kp-prev"></div></div>',
+      '    <div id="kp-daftar" class="hidden"></div>',
       '  </div>',
       '</div>'
     ].join('\n');
@@ -319,8 +311,12 @@
   function muatBaris() {
     K.baris = APP.barisBku() || [];
     K.pilih = new Set();
+    K.records = K.baris
+      .map((r, i) => ({ row: r, sourceIndex: i }))
+      .filter(x => angka(x.row.pengeluaran) > 0);
+    if (K.recordIndex >= K.records.length) K.recordIndex = Math.max(0, K.records.length - 1);
     K.galatSumber = '';
-    const adaUang = K.baris.filter(r => angka(r.pengeluaran) > 0).length;
+    const adaUang = K.records.length;
     if (!K.baris.length) {
       K.galatSumber = 'Belum ada data BKU. Buka tab BKU lalu unggah PDF-nya lebih dulu — kwitansi mengambil baris dari hasil pemetaan PDF itu, bukan dari basis data.';
     } else if (!adaUang) {
@@ -337,7 +333,7 @@
     if (!host) return;
 
     if (K.galatSumber) {
-      judul.textContent = 'SUMBER DATA';
+      judul.textContent = 'KWITANSI';
       note.textContent = '';
       host.innerHTML = `<div class="kp-kosong">${esc(K.galatSumber)}</div>`;
       return;
@@ -524,15 +520,16 @@
   }
 
   function ukurPratinjau() {
-    const wrap = document.querySelector('.kp-prev-wrap');
+    const wrap = document.querySelector('.kp-sheet-stage');
     const inner = $('#kp-prev');
     if (!wrap || !inner) return;
     const lembar = inner.querySelector('.kw-sheet');
     if (!lembar) return;
-    const lebarTersedia = wrap.clientWidth - 24;
+    const lebarTersedia = Math.max(280, wrap.clientWidth - 48);
     const skala = Math.min(1, lebarTersedia / lembar.offsetWidth);
     inner.style.transform = `scale(${skala})`;
-    wrap.style.height = `${Math.round(lembar.offsetHeight * skala) + 24}px`;
+    inner.style.height = `${Math.round(lembar.offsetHeight * skala)}px`;
+    inner.style.width = `${Math.round(lembar.offsetWidth * skala)}px`;
   }
 
   function renderPratinjau() {
@@ -544,13 +541,27 @@
       info.textContent = K.kwitansi ? `Terbilang: ${K.kwitansi.terbilang}` : '';
     }
     ukurPratinjau();
+    renderRecordNav();
+  }
+
+  function renderRecordNav() {
+    const label = $('#kp-record-label');
+    const atas = $('#kp-atas');
+    const bawah = $('#kp-bawah');
+    const total = K.records.length;
+    if (label) label.textContent = total ? `KWITANSI ${K.recordIndex + 1} / ${total}` : 'KWITANSI 0 / 0';
+    if (atas) atas.disabled = total < 2 || K.recordIndex <= 0;
+    if (bawah) bawah.disabled = total < 2 || K.recordIndex >= total - 1;
   }
 
   function renderDaftar() {
     const host = $('#kp-daftar');
     const jml = $('#kp-jml');
     if (!host) return;
+    // Daftar tersimpan tidak ditampilkan di layar utama. Rekor aktif diganti
+    // dengan ↑/↓, persis seperti navigasi sheet/record yang diminta pemilik.
     if (jml) jml.textContent = `${K.daftar.length} tersimpan`;
+    host.classList.add('hidden');
     if (!K.daftar.length) {
       host.innerHTML = '<div class="kp-kosong">Belum ada kwitansi tersimpan. Kwitansi yang disimpan tersimpan terpisah dari data yang disinkron ke basis data.</div>';
       return;
@@ -597,7 +608,9 @@
         body: JSON.stringify({
           mode: K.mode,
           baris: K.baris,
-          pilih: [...K.pilih],
+          pilih: K.mode === 'baris' && K.records.length
+            ? [K.records[K.recordIndex].sourceIndex]
+            : [...K.pilih],
           kodeRekening: K.kodeRekening,
           manual: K.manual,
           identitas: K.identitas,
@@ -618,6 +631,25 @@
     timerHitung = setTimeout(hitung, 350);
   }
 
+  function recordSaatIni() {
+    return K.records[K.recordIndex] || null;
+  }
+
+  function pilihRecord(index) {
+    if (!K.records.length) return;
+    const next = Math.max(0, Math.min(K.records.length - 1, index));
+    if (next === K.recordIndex && K.kwitansi) return;
+    K.recordIndex = next;
+    const rec = recordSaatIni();
+    K.mode = 'baris';
+    K.pilih = rec ? new Set([rec.sourceIndex]) : new Set();
+    K.idTersimpan = null;
+    K.nomorDisentuh = false;
+    K.pilihan = {};
+    K.kwitansi = null;
+    hitung();
+  }
+
   function renderModeAktif() {
     document.querySelectorAll('#kp-mode button').forEach(b => {
       b.classList.toggle('active', b.dataset.mode === K.mode);
@@ -633,7 +665,9 @@
       APP.toast('Nominal masih nol — belum ada yang bisa disimpan.', true);
       return;
     }
-    const nomor = ($('#kp-nomor') && $('#kp-nomor').value || '').trim();
+    // Nomor tetap menjadi bagian dari lembar kwitansi; pada tampilan ringkas
+    // tidak ada panel isian terpisah, jadi ambil dari state yang sedang aktif.
+    const nomor = String(K.nomor || K.kwitansi.nomor || '').trim();
     if (!nomor) {
       APP.toast('Nomor kwitansi masih kosong.', true);
       return;
@@ -848,6 +882,10 @@
       });
     }
 
+    const tombolAtas = $('#kp-atas');
+    const tombolBawah = $('#kp-bawah');
+    if (tombolAtas) tombolAtas.addEventListener('click', () => pilihRecord(K.recordIndex - 1));
+    if (tombolBawah) tombolBawah.addEventListener('click', () => pilihRecord(K.recordIndex + 1));
     const tombolSimpan = $('#kp-simpan');
     if (tombolSimpan) tombolSimpan.addEventListener('click', simpan);
     const tombolCetak = $('#kp-cetak');
@@ -873,6 +911,10 @@
     if (!boleh) return; // panel kunci sudah tampil di tempatnya
 
     muatBaris();
+    // Satu kwitansi langsung aktif; navigasi ↑/↓ mengganti baris BKU yang dibaca.
+    if (K.records.length && K.pilih.size === 0) {
+      K.pilih = new Set([K.records[K.recordIndex].sourceIndex]);
+    }
     renderSumber();
     renderIsian();
     await hitung();
@@ -939,6 +981,8 @@
       APP.toast(pesanGalat(e), true);
     }
     renderModeAktif();
+    muatBaris();
+    if (K.records.length && K.pilih.size === 0) K.pilih = new Set([K.records[K.recordIndex].sourceIndex]);
     renderSumber();
     renderIsian();
     renderDaftar();
