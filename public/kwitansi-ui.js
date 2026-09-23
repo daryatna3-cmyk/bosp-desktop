@@ -173,10 +173,11 @@
         '.kw-garis-ttd{border-top:2.6pt solid #17457f;margin:0 5mm 1.2mm}',
         /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
            22,97mm dari tepi kiri kotak, 3,18mm dari atas, ukuran 20,39 × 23,88mm */
-        '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
-        /* logo duduk di atas "badge" biru bergradasi seperti rancangan */
+        /* posisi & ukuran logo dari GAMBAR REFERECE KWITANSI.png milik pemilik
+           (bukan dari PDF Excel lagi): ±18,6mm dari tepi kiri, ±16,5mm lebarnya */
+        '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.2mm 0 0 18.6mm}',
         /* logonya PNG transparan — JANGAN dikasih kotak/badge, cukup gambar apa adanya */
-        '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain}',
+        '.kw-logo{width:16.5mm;height:19mm;object-fit:contain}',
         '.kw-logo.kosong{display:flex;align-items:center;justify-content:center;text-align:center;color:#9fb2c8;font:600 8px/1.2 inherit;width:20.39mm;height:23.88mm}',
         '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm;text-shadow:0 0 1.6mm #ffffff,0 .3mm .5mm rgba(255,255,255,.95),0 -.2mm .4mm rgba(255,255,255,.8)}',
         '.kw-alamat{font-size:10pt;color:#17457f;padding-left:1mm}',
