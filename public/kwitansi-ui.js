@@ -179,7 +179,9 @@
          /* Area merah: isi uraian panjang dinaikkan sehingga bagian bawahnya tidak
             menempel ke label/kotak tanda tangan. Grid tetap sama; yang berubah hanya
             alignment vertikal isi. */
-         '.kw-red-naik{transform:translateY(-1.5mm)}',
+         /* Naik 5mm tambahan sesuai ukur Browser Relay: blok pembayaran dan chip
+            tanda tangan naik bersama, memberi ruang untuk memperbesar kotak ttd ke atas. */
+         '.kw-red-naik{transform:translateY(-6.5mm)}',
          '.kw-keg-baris{display:block}',
          /* Kotak Lunas harus SAMA persis dengan kotak tanda tangan bendahara.
             Baris ttd dimulai di kolom 2, tiga kotak memakai gap 3mm; kotak kedua
@@ -214,7 +216,10 @@
         /* tiga kotak tanda tangan */
         /* padding kiri/kanan dibuang: di gambar acuan tepi kiri kotak 1 ada di 18,0mm
            (sama dengan tepi kolom B), bukan 19,2mm. Tinggi baris 12–15 = 27,5mm. */
-        '.kw-ttd-baris{display:flex;gap:3mm;padding:0}',
+         /* Area ttd target dari ukur Browser Relay: top 545,1px, bottom 714,9px
+            pada skala 1,38235. Itu setara tinggi 32,5mm; wrapper dinaikkan 5mm
+            dari posisi lama tanpa menabrak chip Lunas/Kecamatan. */
+         '.kw-ttd-baris{display:flex;gap:3mm;padding:0;height:32.5mm;box-sizing:border-box;transform:translateY(-5mm)}',
         '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #5da4e9;border-top-color:#ecf8ff;border-left-color:#b8ddff;border-right-color:#3987d6;border-bottom-color:#2c72bd;border-radius:3.2mm;background-image:linear-gradient(180deg,#d8edff 0,#ffffff 22%,#f2f9ff 55%,#c4dcf5 100%);box-shadow:0 1.25mm 2.3mm rgba(10,58,155,.34) inset,0 -.4mm .8mm rgba(255,255,255,.98) inset,0 1.2mm 2mm rgba(10,58,155,.25),0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center;display:flex;flex-direction:column}',
         /* Isi kotak dirapatkan ke BAWAH: di gambar acuan jabatan ada di y 77,1..79,5mm
            sedangkan nama ada di 94,0..96,7mm dan NIP di 98,0..101,2mm (tinggi kotak
@@ -288,7 +293,10 @@
            pakai margin; sebelumnya chip 12,51..38,00 dan kotaknya 39,00..85,10 —
            jadi chip-nya 4,6mm terlalu ke kiri dan kotaknya 15mm terlalu lebar. */
         '.kw-nominal-label{font-weight:700;color:#fff;white-space:nowrap;background-image:linear-gradient(180deg,#6da7ff 0,#2f72dc 35%,#0a3a9b 72%,#062764 100%);border:1pt solid #f0ce5c;border-top-color:#fff0a5;border-left-color:#ffd96b;border-right-color:#a16d0b;border-bottom-color:#8a5907;border-radius:2.2mm;box-shadow:0 .7mm 1.2mm rgba(3,23,76,.6) inset,0 .65mm 1mm rgba(3,23,76,.22);padding:.6mm 2.6mm;margin-right:-4.6mm;text-shadow:0 .25mm .45mm rgba(0,20,70,.7)}',
-        '.kw-nominal-kotak{margin:0 -1.8mm 0 6mm}',
+         /* Ukur Browser Relay: label Nominal kurang 1,1mm ke kiri; kotak Rp
+            kurang 0,9mm pada tepi kanan dibanding garis kotak ttd #1. */
+         '.kw-nominal-label{transform:translateX(1.1mm)}',
+         '.kw-nominal-kotak{margin:0 -2.7mm 0 6mm}',
         '.kw-rp{font-weight:700;white-space:nowrap}',
         '.kw-nilai-nominal{font-weight:700;white-space:nowrap}',
        '.kw-rp{font-weight:700;font-style:italic;white-space:nowrap}',
@@ -617,6 +625,8 @@
       // Tinggi kotak: di gambar acuan tepi ATAS 75,02mm dan tepi BAWAH 102,98mm
       // (28mm) — jadi baris 12..15, bukan 12..14 (yang hanya 22,2mm dan menyisakan
       // celah kosong di atas baris Nominal).
+      /* Kotak tanda tangan diperluas 5mm ke ATAS; bagian bawah tetap pada baris 16
+         sehingga ruang nama/NIP dan baris Nominal tidak ikut turun. */
       '<div class="kw-ttd-baris" style="grid-area:12/2/16/13">',
       '<div class="kw-kotak-ttd">'
         + '<div class="kw-jabatan">' + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</div>'
