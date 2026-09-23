@@ -147,7 +147,12 @@
          '.kw-sheet{overflow:hidden}',
          /* Emboss teks seperti pada gambar acuan: highlight tipis di atas + bayangan biru
             di bawah. Ini diwariskan ke teks biasa, bukan hanya ke kotak-kotak. */
-         '.kw-sheet{text-shadow:0 .28mm .42mm rgba(8,40,100,.48),0 -.14mm .24mm rgba(255,255,255,.9)}',
+         /* 3D tekst pada reference adalah emboss/shadow yang terlihat, tetapi tetap
+            tajam—bukan blur global yang membuat semua teks berkabut. */
+         /* Emboss reference yang terlihat: highlight putih di kiri-atas, garis biru
+            pada kanan-bawah, lalu bayangan gelap pendek. Dibuat tajam, bukan blur tipis. */
+         '.kw-sheet{text-shadow:-.16mm -.16mm 0 #ffffff,.18mm .18mm 0 #8eb5dd,0 .48mm .34mm rgba(4,28,78,.78)}',
+         '.kw-nama-sekolah,.kw-alamat,.kw-tebal,.kw-kecil,.kw-jabatan,.kw-nama,.kw-nip,.kw-label,.kw-terbilang,.kw-rp,.kw-nilai-nominal,.kw-nomor-label,.kw-nomor-isi{ text-shadow:-.16mm -.16mm 0 #ffffff,.18mm .18mm 0 #8eb5dd,0 .48mm .34mm rgba(4,28,78,.78) }',
          /* 3D reference treatment: raised outer frame with dark blue base, light-blue
            highlight and a soft cast shadow. Shadows do not change the measured grid. */
         '.kw-sheet{border-color:#0751bd;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset}',
@@ -171,7 +176,6 @@
          '.kw-red-naik{transform:translateY(-1.5mm)}',
          '.kw-keg-baris{display:block}',
          '.kw-lunas-sel{justify-content:flex-end;padding-right:0}',
-         '.kw-lunas-sel .kw-kecil{margin-left:auto;margin-right:-18.2mm}',
          '.kw-atas{align-items:flex-start}',
         /* seluruh isi kotak tanda tangan mengikuti reference: rata kiri */
         '.kw-kotak-ttd{text-align:left;align-items:stretch}',
@@ -212,7 +216,7 @@
         '.kw-logo.kosong{display:flex;align-items:center;justify-content:center;text-align:center;color:#9fb2c8;font:600 8px/1.2 inherit;width:19.2mm;height:18.7mm}',
         /* Teks nama & alamat: huruf pertama DIUKUR di x 44,98mm pada gambar acuan;
            sel-nya mulai di x 48,79mm → digeser −4,81mm (padding kiri 1mm tetap). */
-        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm;margin-left:-4.81mm;text-shadow:0 0 1.6mm #ffffff,0 .3mm .5mm rgba(255,255,255,.95),0 -.2mm .4mm rgba(255,255,255,.8)}',
+         '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm;margin-left:-4.81mm}',
         '.kw-alamat{font-size:10pt;color:#17457f;padding-left:1mm;margin-left:-4.81mm}',
         /* "Nomor :" + kotak nomor — DIUKUR dari gambar acuan:
              label "Nomor :" x 182,98..199,20mm · kotak nomor x 208,50..234,80mm
@@ -223,7 +227,9 @@
             sebelumnya hanya penanda scope dan tidak boleh masuk ke UI. */
          '.kw-nomor-label{display:inline-flex;align-items:center;min-height:5.6mm;font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm;padding:.35mm 2.6mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;text-shadow:0 .18mm .3mm rgba(10,58,155,.3)}',
         '.kw-nomor-isi{font-size:12pt;font-weight:700;background-image:linear-gradient(180deg,#e8f6ff 0,#ffffff 42%,#d4e7fa 100%);border:1pt solid #68a9e8;border-top-color:#eefaff;border-left-color:#c8e6ff;border-right-color:#438bd2;border-bottom-color:#3477b8;border-radius:2mm;box-shadow:0 .45mm 1mm rgba(10,58,155,.28) inset,0 .6mm 1.2mm rgba(10,58,155,.18);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
-        '.kw-nomor-sel{margin-right:1.63mm}',
+         /* Hanya pasangan Nomor/BNU01 yang boleh overlap: kotak nomor ditarik
+            sedikit ke kiri sehingga bertumpu pada chip label seperti reference. */
+         '.kw-nomor-sel{margin-right:1.63mm;margin-left:-5.2mm;z-index:2}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
         /* papan judul: bentuk HEKSAGON bergaris EMAS (seperti rancangan) —
            lapisan luar emas + lapisan dalam biru, dua-duanya dipotong heksagon. */
