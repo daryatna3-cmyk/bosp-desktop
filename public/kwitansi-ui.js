@@ -175,7 +175,11 @@
            memotong tulisan "Kp. Sidamukti" dan "Nomor :". Ornamen yang tersisa hanya
            lengkungan lembut di dua sudut, digeser lebih ke luar supaya tidak
            menyentuh tulisan. */
-        '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -30mm top -18mm,left -34mm bottom -20mm,center;background-size:145mm auto,145mm auto,auto}',
+         '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -30mm top -18mm,left -34mm bottom -20mm,center;background-size:145mm auto,145mm auto,auto}',
+         /* Final visual override: watermark logo besar dan ornamen gelombang dibuang.
+            Logo kecil header tetap dirender. */
+         '.kw-sheet{background-image:linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat;background-position:center;background-size:auto}',
+         '.kw-logo-watermark{display:none!important}',
         '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
         '.kw-sel.tengah{justify-content:center;text-align:center}',
          '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
