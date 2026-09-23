@@ -144,8 +144,11 @@
            "Grafik latar belakang", kalau tidak warnanya hilang. */
         '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:3mm;border:1.6pt solid #0a3a9b;background-color:#f2f8ff;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.8%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>"),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat;background-position:right -26mm top -12mm,center;background-size:150mm auto,auto;box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;padding:2.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:content-box}',
         /* jaring pengaman: apa pun yang meluber tetap terpotong di dalam bingkai biru */
-        '.kw-sheet{overflow:hidden}',
-        /* 3D reference treatment: raised outer frame with dark blue base, light-blue
+         '.kw-sheet{overflow:hidden}',
+         /* Emboss teks seperti pada gambar acuan: highlight tipis di atas + bayangan biru
+            di bawah. Ini diwariskan ke teks biasa, bukan hanya ke kotak-kotak. */
+         '.kw-sheet{text-shadow:0 .28mm .42mm rgba(8,40,100,.48),0 -.14mm .24mm rgba(255,255,255,.9)}',
+         /* 3D reference treatment: raised outer frame with dark blue base, light-blue
            highlight and a soft cast shadow. Shadows do not change the measured grid. */
         '.kw-sheet{border-color:#0751bd;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset}',
         /* Ornamen gelombang dipasang DUA lapis — kanan-atas dan kiri-bawah, seperti
@@ -161,14 +164,25 @@
         '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -30mm top -18mm,left -34mm bottom -20mm,center;background-size:145mm auto,145mm auto,auto}',
         '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
         '.kw-sel.tengah{justify-content:center;text-align:center}',
-        '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
-        '.kw-atas{align-items:flex-start}',
+         '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
+         /* Area merah: isi uraian panjang dinaikkan sehingga bagian bawahnya tidak
+            menempel ke label/kotak tanda tangan. Grid tetap sama; yang berubah hanya
+            alignment vertikal isi. */
+         '.kw-red-naik{transform:translateY(-1.5mm)}',
+         '.kw-keg-baris{display:block}',
+         '.kw-lunas-sel{justify-content:flex-end}',
+         '.kw-atas{align-items:flex-start}',
         /* seluruh isi kotak tanda tangan mengikuti reference: rata kiri */
         '.kw-kotak-ttd{text-align:left;align-items:stretch}',
         '.kw-kotak-ttd .kw-jabatan,.kw-kotak-ttd .kw-nama,.kw-kotak-ttd .kw-nip{display:block;width:100%;text-align:left}',
         '.kw-kotak-ttd .kw-jabatan{padding-left:0}',
         '.kw-kotak-ttd .kw-nama.kanan,.kw-kotak-ttd .kw-nip.kanan{ text-align:left }',
-        '.kw-kotak-ttd .kw-garis-ttd{align-self:stretch}',
+         '.kw-kotak-ttd .kw-garis-ttd{align-self:stretch}',
+         /* Area biru: chip tempat/tahun direntangkan ke kanan sampai batas kotak
+            bendahara; tahun tetap menempel di ujung kanan. */
+         '.kw-sel.antar{width:100%;padding-right:0}',
+         '.kw-sel.antar .kw-tempat{margin-left:0}',
+         '.kw-sel.antar .kw-kecil:last-child{margin-left:auto}',
         /* kotak isian putih (terbilang & nominal) */
         /* kotak isian: gradasi biru + bevel (cekung) seperti field di rancangan */
         '.kw-kotak-isi{background-image:linear-gradient(180deg,#d6ebff 0,#ffffff 28%,#f8fcff 52%,#c5ddf7 100%);border:1.3pt solid #65a8ed;border-top-color:#e9f6ff;border-left-color:#bfe1ff;border-right-color:#3987d6;border-bottom-color:#2d73be;border-radius:2.4mm;box-shadow:0 .9mm 1.8mm rgba(10,58,155,.34) inset,0 -.45mm .8mm rgba(255,255,255,.95) inset,0 1.1mm 1.7mm rgba(10,58,155,.18),0 0 0 .4mm #ffffff inset;margin:0 1mm}',
@@ -204,7 +218,8 @@
              keduanya segaris dengan NAMA SEKOLAH (tinggi baris 1–2 = 0..19,8mm),
              bukan di baris 2 seperti sebelumnya (dulu x 177,1 / 202,6 dan 6mm terlalu
              ke bawah). Sel-nya di kolom K/L baris 1–2 → digeser pakai margin. */
-        '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm}',
+         /* Area kuning: label Nomor dibuat chip kuning/putih timbul seperti acuan. */
+         '.kw-nomor-label{display:inline-flex;align-items:center;min-height:5.6mm;font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm;padding:.35mm 2.6mm;border:1pt solid #e6cb1c;border-radius:.8mm;background:linear-gradient(180deg,#fffef0 0,#fffdf1 48%,#fffbd2 100%);box-shadow:0 .3mm .5mm rgba(120,100,0,.22) inset,0 .2mm .3mm rgba(255,255,255,.95) inset;text-shadow:0 .2mm .3mm rgba(10,40,90,.4)}',
         '.kw-nomor-isi{font-size:12pt;font-weight:700;background-image:linear-gradient(180deg,#e8f6ff 0,#ffffff 42%,#d4e7fa 100%);border:1pt solid #68a9e8;border-top-color:#eefaff;border-left-color:#c8e6ff;border-right-color:#438bd2;border-bottom-color:#3477b8;border-radius:2mm;box-shadow:0 .45mm 1mm rgba(10,58,155,.28) inset,0 .6mm 1.2mm rgba(10,58,155,.18);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
         '.kw-nomor-sel{margin-right:1.63mm}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
@@ -228,7 +243,9 @@
            x 166,3mm dan 228..235mm — sel-nya mulai di kolom K = 177,1mm). */
         '.kw-sel.antar{justify-content:space-between}',
         '.kw-tempat{margin-left:-10.8mm}',
-        '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
+         '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
+         /* Area hijau: placeholder penerima tidak boleh tampil sama sekali. */
+         '.kw-kotak-ttd .kw-nama[data-p="namaPenerima"]{display:none!important}',
         '.kw-nip{white-space:nowrap;color:#17457f}',
         /* baris nominal — DIUKUR dari gambar acuan: chip "Nominal :" x 19,60..42,60mm
            dan kotak "Rp. …" x 54,80..87,90mm. Sel-nya (kolom A–B dan C–F) digeser
@@ -522,26 +539,26 @@
       kotak('4/5/5/6', ':'),
       kotak('4/6/5/13', '<span class="kw-tebal">' + sel('penerima', kw.penerima) + '</span>'),
       // baris 6 — Uang Sebesar (kotak abu-abu F6:L6, Brush Script MT 16pt)
-      kotak('6/2/7/5', '<span class="kw-label">Uang Sebesar</span>'),
-      kotak('6/5/7/6', ':'),
-      kotak('6/6/7/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-kotak-isi'),
-      // baris 8 — Untuk Pembayaran
-      kotak('8/2/9/5', '<span class="kw-label">Untuk Pembayaran</span>'),
-      kotak('8/5/9/6', ':'),
-      kotak('8/6/9/13', sel('untukPembayaran', kw.untukPembayaran)),
-      // F9:L10 (gabungan di Excel) — baris "Keg."
-      kotak('9/6/11/13', '<span class="kw-keg-baris">Keg. '
-        + sel('keteranganKegiatan', kw.keteranganKegiatan) + '</span>', 'kw-atas'),
-       // baris 11 — Mengetahui / Lunas dibayar / tempat & tahun.
+       kotak('6/2/7/5', '<span class="kw-label">Uang Sebesar</span>', 'kw-red-naik'),
+       kotak('6/5/7/6', ':', 'kw-red-naik'),
+       kotak('6/6/7/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-kotak-isi kw-red-naik'),
+       // baris 8 — Untuk Pembayaran
+       kotak('8/2/9/5', '<span class="kw-label">Untuk Pembayaran</span>', 'kw-red-naik'),
+       kotak('8/5/9/6', ':', 'kw-red-naik'),
+       kotak('8/6/9/13', sel('untukPembayaran', kw.untukPembayaran), 'kw-red-naik'),
+       // F9:L10 (gabungan di Excel) — baris "Keg."
+       kotak('9/6/11/13', '<span class="kw-keg-baris">Keg. '
+         + sel('keteranganKegiatan', kw.keteranganKegiatan) + '</span>', 'kw-atas kw-red-naik'),
+        // baris 11 — Mengetahui / Lunas dibayar / tempat & tahun.
        // Di gambar acuan: "Lunas dibayar tgl." mulai di x 84,9mm (sel-nya dulu mulai
        // di kolom G = 104,3mm → terlalu ke kanan 19mm), dan "2026" berdiri sendiri
        // di ujung KANAN baris (x ~228..235mm), tidak menempel pada nama kecamatan.
-       kotak('11/2/12/4', '<span class="kw-kecil">Mengetahui</span>'),
+       kotak('11/2/12/4', '<span class="kw-kecil">Mengetahui</span>', 'kw-red-naik'),
        kotak('11/6/12/11', '<span class="kw-kecil">Lunas dibayar tgl. '
-         + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</span>'),
+         + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</span>', 'kw-lunas-sel kw-red-naik'),
        kotak('11/11/12/13', '<span class="kw-kecil kw-tempat">'
          + sel('tempat', kw.tempat, '', 'Purwadadi') + ',</span>'
-         + '<span class="kw-kecil">' + esc(kw.tahun || '') + '</span>', 'antar'),
+         + '<span class="kw-kecil">' + esc(kw.tahun || '') + '</span>', 'antar kw-red-naik'),
       // baris 12-14 — dua kotak tanda tangan + satu kotak penerima.
       // Sesuai permintaan pemilik: judul "Kepala Sekolah"/"Bendahara" dan garis di
       // atas nama DIBUANG (area tanda tangan dipersempit), teks "KSPF SD NEGERI …"
