@@ -249,8 +249,12 @@
         '.kw-kecil{display:inline-flex;align-items:center;min-height:5.6mm;padding:.35mm 2.7mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;color:#17457f;text-shadow:0 .18mm .3mm rgba(10,58,155,.3);white-space:nowrap}',
         /* sel "tempat, tahun": kecamatan di kiri, tahun di ujung kanan (gambar acuan
            x 166,3mm dan 228..235mm — sel-nya mulai di kolom K = 177,1mm). */
-        '.kw-sel.antar{justify-content:space-between}',
-        '.kw-tempat{margin-left:-10.8mm}',
+         '.kw-sel.antar{justify-content:space-between}',
+         /* Satu chip gabungan kecamatan + tahun, selebar area kotak penerima. */
+         '.kw-tempat-sel{grid-column:11 / 13;justify-content:stretch}',
+         '.kw-tempat-chip{width:100%;justify-content:space-between;box-sizing:border-box}',
+         '.kw-tempat-chip .kw-tahun{margin-left:auto}',
+         '.kw-tempat{margin-left:0}',
          '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
          /* Area hijau: placeholder penerima tidak boleh tampil sama sekali. */
          '.kw-kotak-ttd .kw-nama[data-p="namaPenerima"]{display:none!important}',
@@ -274,7 +278,8 @@
        '  body.cetak-kwitansi{background:#fff}',
        '  body.cetak-kwitansi > *{display:none !important}',
        '  body.cetak-kwitansi > #bosp-kwitansi-cetak{display:block !important}',
-        '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;box-shadow:none !important}',
+         /* Cetak harus mempertahankan dua garis bingkai + bevel 3D seperti layar. */
+         '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;border:1.6pt solid #0751bd !important;outline:1.15pt solid #8fc8ff;outline-offset:-3.2pt;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset !important}',
        '}'
     ].join('\n');
     document.head.appendChild(s);
@@ -514,11 +519,18 @@
 
     // Nilai yang bisa ditimpa langsung di lembar — seperti sel Excel yang bisa
     // diketik di atasnya. `data-p` = nama di K.pilihan; `nomor` istimewa.
-    const sel = (nama, teks, kelas, kosong, judul) =>
-      '<span class="kw-edit' + (kelas ? ' ' + kelas : '') + '" data-p="' + nama + '" contenteditable="true"'
-      + ' spellcheck="false" role="textbox" tabindex="0"'
-      + ' data-kosong="' + esc(kosong || '(kosong)') + '"'
-      + ' title="' + esc(judul || 'Klik untuk mengubah') + '">' + esc(teks == null ? '' : teks) + '</span>';
+     // Hanya kecamatan/tempat yang boleh diedit langsung di lembar.
+     // Semua teks lain adalah hasil perhitungan/identitas dan dibuat statis.
+     const sel = (nama, teks, kelas, kosong, judul) => {
+       const editable = nama === 'tempat';
+       const attrs = editable
+         ? ' class="kw-edit' + (kelas ? ' ' + kelas : '') + '" data-p="' + nama + '" contenteditable="true"'
+           + ' spellcheck="false" role="textbox" tabindex="0"'
+           + ' data-kosong="' + esc(kosong || '(kosong)') + '"'
+           + ' title="' + esc(judul || 'Klik untuk mengubah') + '"'
+         : ' class="' + (kelas || '') + '"';
+       return '<span' + attrs + '>' + esc(teks == null ? '' : teks) + '</span>';
+     };
 
     // Setiap potongan teks ditaruh di kotak grid sesuai kolom & barisnya di Excel
     // (`grid-area: baris-mulai/kolom-mulai/baris-akhir/kolom-akhir`).
@@ -563,11 +575,10 @@
        // di kolom G = 104,3mm → terlalu ke kanan 19mm), dan "2026" berdiri sendiri
        // di ujung KANAN baris (x ~228..235mm), tidak menempel pada nama kecamatan.
        kotak('11/2/12/4', '<span class="kw-kecil">Mengetahui</span>', 'kw-red-naik'),
-       kotak('11/6/12/11', '<span class="kw-kecil">Lunas dibayar tgl. '
-         + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</span>', 'kw-lunas-sel kw-red-naik'),
-       kotak('11/11/12/13', '<span class="kw-kecil kw-tempat">'
-         + sel('tempat', kw.tempat, '', 'Purwadadi') + ',</span>'
-         + '<span class="kw-kecil">' + esc(kw.tahun || '') + '</span>', 'antar kw-red-naik'),
+       /* Lunas dibayar sengaja dihapus dari tampilan sesuai reference terbaru. */
+       kotak('11/11/12/13', '<span class="kw-kecil kw-tempat-chip">'
+         + 'Kec. ' + sel('tempat', kw.tempat, '', 'Purwadadi')
+         + '<span class="kw-tahun">, ' + esc(kw.tahun || '') + '</span></span>', 'kw-tempat-sel kw-red-naik'),
       // baris 12-14 — dua kotak tanda tangan + satu kotak penerima.
       // Sesuai permintaan pemilik: judul "Kepala Sekolah"/"Bendahara" dan garis di
       // atas nama DIBUANG (area tanda tangan dipersempit), teks "KSPF SD NEGERI …"
