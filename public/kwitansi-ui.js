@@ -181,7 +181,18 @@
             alignment vertikal isi. */
          '.kw-red-naik{transform:translateY(-1.5mm)}',
          '.kw-keg-baris{display:block}',
-         '.kw-lunas-sel{justify-content:flex-end;padding-right:0}',
+         /* Kotak Lunas harus SAMA persis dengan kotak tanda tangan bendahara.
+            Baris ttd dimulai di kolom 2, tiga kotak memakai gap 3mm; kotak kedua
+            mulai 60,27mm dari sisi kiri baris dan lebarnya 57,27mm. */
+         /* Area Lunas = batas kotak tanda tangan bendahara, bukan seluruh baris.
+            Tepi kiri/kanan harus sama dengan kotak tengah; chip di dalamnya mengisi
+            penuh area tersebut. */
+         /* Hasil ukur Browser Relay di localhost:3000:
+            chip Lunas 926,4..1316,4px; kotak bendahara 905,1..1273,9px.
+            Dengan skala 5,2246px/mm, koreksi tepatnya:
+            kiri -4,08mm dan kanan -8,13mm dari ukuran sebelumnya. */
+         '.kw-lunas-sel{grid-area:11/6/12/11 !important;justify-content:stretch;padding:0;margin-left:5.69mm;margin-right:14.70mm}',
+         '.kw-lunas-sel .kw-lunas-chip{width:100%;box-sizing:border-box;margin:0}',
          '.kw-atas{align-items:flex-start}',
         /* seluruh isi kotak tanda tangan mengikuti reference: rata kiri */
         '.kw-kotak-ttd{text-align:left;align-items:stretch}',
@@ -260,7 +271,10 @@
            x 166,3mm dan 228..235mm — sel-nya mulai di kolom K = 177,1mm). */
          '.kw-sel.antar{justify-content:space-between}',
          /* Satu chip gabungan kecamatan + tahun, selebar area kotak penerima. */
-         '.kw-tempat-sel{grid-column:10 / 13;justify-content:stretch}',
+         /* Hasil ukur Browser Relay: chip kecamatan 1255,6..1658,4px,
+            kotak penerima 1289,6..1658,4px. Majukan kiri 6,51mm; kanan tetap. */
+         '.kw-tempat-sel{grid-column:10 / 13;justify-content:stretch;margin-left:6.51mm}',
+         /* Parent sudah sama lebar dengan kotak penerima; jangan kurangi lagi. */
          '.kw-tempat-chip{width:100%;justify-content:space-between;box-sizing:border-box;margin-left:0;margin-right:0}',
          '.kw-tempat-chip .kw-tahun{margin-left:auto}',
          '.kw-tempat{margin-left:0}',
