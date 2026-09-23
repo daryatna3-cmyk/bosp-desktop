@@ -320,12 +320,17 @@
         '.kw-pilih-close{border:0;background:transparent;color:#315d8d;font-size:22px;cursor:pointer;padding:4px 8px}',
         '.kw-pilih-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}',
         '.kw-pilih-card{border:2px solid #a6c8e9;border-radius:10px;background:#fff;padding:10px;cursor:pointer;transition:.15s box-shadow,.15s border-color,.15s transform}',
+        '.kw-pilih-card:focus{outline:3px solid rgba(40,118,201,.32);outline-offset:2px}',
         '.kw-pilih-card:hover{border-color:#2876c9;box-shadow:0 8px 22px rgba(10,58,155,.2);transform:translateY(-2px)}',
         '.kw-pilih-card h4{margin:5px 4px 9px;color:#164b87;font:800 14px/1.2 Georgia,"Times New Roman",serif}',
         '.kw-pilih-card p{margin:0 4px 5px;color:#607b9c;font-size:11px}',
-        '.kw-pilih-thumb{height:210px;overflow:hidden;border:1px solid #b6d0e9;border-radius:7px;background:#eaf4ff;display:flex;align-items:flex-start;justify-content:center}',
-        '.kw-pilih-thumb .kw-sheet{transform:scale(.31);transform-origin:top center;flex:0 0 auto;margin-top:5px}',
-        '.kw-pilih-foot{margin-top:14px;text-align:right}',
+        /* Preview diperbesar sampai hampir memenuhi wadah kartu; tidak ada ruang kosong
+           besar di bawah sehingga dua kwitansi bisa dibaca sebelum diperbesar. */
+        '.kw-pilih-thumb{height:182px;overflow:hidden;border:1px solid #b6d0e9;border-radius:7px;background:#eaf4ff;display:flex;align-items:flex-start;justify-content:center}',
+        '.kw-pilih-thumb .kw-sheet{transform:scale(.39);transform-origin:top center;flex:0 0 auto;margin-top:4px}',
+        '.kw-pilih-foot{margin-top:14px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}',
+        '.kw-pilih-batch{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:8px 13px;cursor:pointer;font-weight:700}',
+        '.kw-pilih-batch:disabled{opacity:.55;cursor:wait}',
         '.kw-pilih-cancel{border:1px solid #9bb9d6;background:#fff;color:#315d8d;border-radius:7px;padding:8px 16px;cursor:pointer}',
         /* Kartu 2: layout reference baru, dipakai hanya untuk cetak. */
         /* Kartu 2 = landscape seperti gambar reference, bukan portrait. Semua bagian
@@ -444,11 +449,13 @@
       pilih.innerHTML = '<div class="kw-pilih-panel" role="dialog" aria-modal="true" aria-labelledby="kw-pilih-title">'
         + '<div class="kw-pilih-head"><div><h3 id="kw-pilih-title">Pilih desain kwitansi</h3><p>Pilih kartu yang ingin digunakan sebelum mencetak.</p></div><button type="button" class="kw-pilih-close" aria-label="Tutup">×</button></div>'
         + '<div class="kw-pilih-grid">'
-        + '<button type="button" class="kw-pilih-card" data-desain="1"><div class="kw-pilih-thumb" id="kw-pilih-thumb-1"></div><h4>Kartu 1 — Desain sekarang</h4><p>Memakai tampilan kwitansi aktif.</p></button>'
-        + '<button type="button" class="kw-pilih-card" data-desain="2"><div class="kw-pilih-thumb" id="kw-pilih-thumb-2"></div><h4>Kartu 2 — Desain reference</h4><p>Layout header besar, bidang pembayaran, dan tanda tangan seperti gambar acuan.</p></button>'
-        + '</div><div class="kw-pilih-foot"><button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
+        + '<button type="button" class="kw-pilih-card" data-desain="1"><div class="kw-pilih-thumb" id="kw-pilih-thumb-1"></div></button>'
+        + '<button type="button" class="kw-pilih-card" data-desain="2"><div class="kw-pilih-thumb" id="kw-pilih-thumb-2"></div></button>'
+        + '</div><div class="kw-pilih-foot"><button type="button" class="kw-pilih-batch" data-semua="1">Cetak semua Kartu 1</button><button type="button" class="kw-pilih-batch" data-semua="2">Cetak semua Kartu 2</button><button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
       document.body.appendChild(pilih);
       pilih.addEventListener('click', e => {
+        const batch = e.target.closest('[data-semua]');
+        if (batch) { cetakSemua(Number(batch.dataset.semua), batch); return; }
         const card = e.target.closest('[data-desain]');
         if (card) mulaiCetak(Number(card.dataset.desain));
         if (e.target === pilih || e.target.closest('.kw-pilih-close') || e.target.closest('.kw-pilih-cancel')) tutupPilihanCetak();
@@ -990,6 +997,12 @@
   function bukaPilihanCetak() {
     const modal = document.getElementById('kw-pilih-cetak');
     if (!modal) return;
+    // Setiap buka modal mulai dari state bersih; batch sebelumnya tidak boleh
+    // meninggalkan tombol Kartu 1/Kartu 2 dalam status "Menyiapkan...".
+    modal.querySelectorAll('[data-semua]').forEach(btn => {
+      btn.disabled = false;
+      btn.textContent = btn.dataset.semua === '1' ? 'Cetak semua Kartu 1' : 'Cetak semua Kartu 2';
+    });
     $('#kw-pilih-thumb-1').innerHTML = lembarKwitansi(K.kwitansi);
     $('#kw-pilih-thumb-2').innerHTML = kartuKedua(K.kwitansi);
     modal.classList.add('terbuka');
@@ -1004,6 +1017,44 @@
     const bersih = () => document.body.classList.remove('cetak-kwitansi');
     window.addEventListener('afterprint', bersih, { once: true });
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+  }
+
+  async function susunRecordUntukCetak(index) {
+    const rec = K.records[index];
+    if (!rec) return null;
+    const response = await api('/api/kwitansi/susun', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mode: 'rekening', baris: K.baris, pilih: rec.sourceIndexes,
+        kodeRekening: rec.kodeRekening, manual: K.manual,
+        identitas: K.identitas, nomor: String(rec.nomorBukti || ''), pilihan: {}
+      })
+    });
+    return response.kwitansi || null;
+  }
+
+  async function cetakSemua(desain, tombol) {
+    if (!K.records.length) { APP.toast('Belum ada data kwitansi untuk dicetak.', true); return; }
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyiapkan...'; }
+    try {
+      const semua = [];
+      for (let i = 0; i < K.records.length; i++) {
+        const kw = await susunRecordUntukCetak(i);
+        if (kw) semua.push(desain === 2 ? kartuKedua(kw) : lembarKwitansi(kw));
+      }
+      const wadah = document.getElementById('bosp-kwitansi-cetak');
+      if (!wadah || !semua.length) throw new Error('Tidak ada kwitansi yang berhasil disusun.');
+      tutupPilihanCetak();
+      wadah.innerHTML = semua.join('');
+      document.body.classList.add('cetak-kwitansi');
+      const bersih = () => document.body.classList.remove('cetak-kwitansi');
+      window.addEventListener('afterprint', bersih, { once: true });
+      setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+    } catch (e) {
+      APP.toast('Cetak semua gagal: ' + pesanGalat(e), true);
+      if (tombol) { tombol.disabled = false; tombol.textContent = desain === 1 ? 'Cetak semua Kartu 1' : 'Cetak semua Kartu 2'; }
+    }
   }
 
   function cetak() {
