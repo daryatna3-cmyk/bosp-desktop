@@ -145,6 +145,9 @@
         '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:3mm;border:1.6pt solid #0a3a9b;background-color:#f2f8ff;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.8%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>"),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat;background-position:right -26mm top -12mm,center;background-size:150mm auto,auto;box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;padding:2.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:content-box}',
         /* jaring pengaman: apa pun yang meluber tetap terpotong di dalam bingkai biru */
         '.kw-sheet{overflow:hidden}',
+        /* 3D reference treatment: raised outer frame with dark blue base, light-blue
+           highlight and a soft cast shadow. Shadows do not change the measured grid. */
+        '.kw-sheet{border-color:#0751bd;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset}',
         /* Ornamen gelombang dipasang DUA lapis — kanan-atas dan kiri-bawah, seperti
            pada gambar rancangan (sebelumnya hanya satu lapis sehingga sisi kiri
            bawah kosong). Gambar yang sama dipakai lewat variabel. */
@@ -160,14 +163,20 @@
         '.kw-sel.tengah{justify-content:center;text-align:center}',
         '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
         '.kw-atas{align-items:flex-start}',
+        /* seluruh isi kotak tanda tangan mengikuti reference: rata kiri */
+        '.kw-kotak-ttd{text-align:left;align-items:stretch}',
+        '.kw-kotak-ttd .kw-jabatan,.kw-kotak-ttd .kw-nama,.kw-kotak-ttd .kw-nip{display:block;width:100%;text-align:left}',
+        '.kw-kotak-ttd .kw-jabatan{padding-left:0}',
+        '.kw-kotak-ttd .kw-nama.kanan,.kw-kotak-ttd .kw-nip.kanan{ text-align:left }',
+        '.kw-kotak-ttd .kw-garis-ttd{align-self:stretch}',
         /* kotak isian putih (terbilang & nominal) */
         /* kotak isian: gradasi biru + bevel (cekung) seperti field di rancangan */
-        '.kw-kotak-isi{background-image:linear-gradient(180deg,#e6f2ff 0,#ffffff 46%,#dcebfd 100%);border:1.3pt solid #7fb0e8;border-radius:2.4mm;box-shadow:0 1.1mm 2mm rgba(10,58,155,.24) inset,0 -.3mm .8mm rgba(255,255,255,.9) inset,0 0 0 .4mm #ffffff inset;margin:0 1mm}',
+        '.kw-kotak-isi{background-image:linear-gradient(180deg,#d6ebff 0,#ffffff 28%,#f8fcff 52%,#c5ddf7 100%);border:1.3pt solid #65a8ed;border-top-color:#e9f6ff;border-left-color:#bfe1ff;border-right-color:#3987d6;border-bottom-color:#2d73be;border-radius:2.4mm;box-shadow:0 .9mm 1.8mm rgba(10,58,155,.34) inset,0 -.45mm .8mm rgba(255,255,255,.95) inset,0 1.1mm 1.7mm rgba(10,58,155,.18),0 0 0 .4mm #ffffff inset;margin:0 1mm}',
         /* tiga kotak tanda tangan */
         /* padding kiri/kanan dibuang: di gambar acuan tepi kiri kotak 1 ada di 18,0mm
            (sama dengan tepi kolom B), bukan 19,2mm. Tinggi baris 12–15 = 27,5mm. */
         '.kw-ttd-baris{display:flex;gap:3mm;padding:0}',
-        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #7fb0e8;border-radius:3.2mm;background-image:linear-gradient(180deg,#ffffff 0,#eef7ff 55%,#dcebfd 100%);box-shadow:0 1.2mm 2.2mm rgba(10,58,155,.22) inset,0 -.3mm .8mm rgba(255,255,255,.95) inset,0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center;display:flex;flex-direction:column}',
+        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #5da4e9;border-top-color:#ecf8ff;border-left-color:#b8ddff;border-right-color:#3987d6;border-bottom-color:#2c72bd;border-radius:3.2mm;background-image:linear-gradient(180deg,#d8edff 0,#ffffff 22%,#f2f9ff 55%,#c4dcf5 100%);box-shadow:0 1.25mm 2.3mm rgba(10,58,155,.34) inset,0 -.4mm .8mm rgba(255,255,255,.98) inset,0 1.2mm 2mm rgba(10,58,155,.25),0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center;display:flex;flex-direction:column}',
         /* Isi kotak dirapatkan ke BAWAH: di gambar acuan jabatan ada di y 77,1..79,5mm
            sedangkan nama ada di 94,0..96,7mm dan NIP di 98,0..101,2mm (tinggi kotak
            75,0..103,0mm) — jadi ruang tanda tangan ada DI ANTARA jabatan dan nama,
@@ -196,21 +205,25 @@
              bukan di baris 2 seperti sebelumnya (dulu x 177,1 / 202,6 dan 6mm terlalu
              ke bawah). Sel-nya di kolom K/L baris 1–2 → digeser pakai margin. */
         '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm}',
-        '.kw-nomor-isi{font-size:12pt;font-weight:700;background:#fff;border:1pt solid #9cc3ee;border-radius:2mm;box-shadow:0 .3mm .9mm rgba(10,58,155,.2);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
+        '.kw-nomor-isi{font-size:12pt;font-weight:700;background-image:linear-gradient(180deg,#e8f6ff 0,#ffffff 42%,#d4e7fa 100%);border:1pt solid #68a9e8;border-top-color:#eefaff;border-left-color:#c8e6ff;border-right-color:#438bd2;border-bottom-color:#3477b8;border-radius:2mm;box-shadow:0 .45mm 1mm rgba(10,58,155,.28) inset,0 .6mm 1.2mm rgba(10,58,155,.18);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
         '.kw-nomor-sel{margin-right:1.63mm}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
         /* papan judul: bentuk HEKSAGON bergaris EMAS (seperti rancangan) —
            lapisan luar emas + lapisan dalam biru, dua-duanya dipotong heksagon. */
-        '.kw-judul{display:inline-flex;justify-content:center;padding:1.1pt;background-image:linear-gradient(180deg,#f6d98a 0,#e8b33a 40%,#a97a12 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);min-width:104mm;box-shadow:0 1mm 2.2mm rgba(6,26,70,.45)}',
-        '.kw-judul-isi{display:block;font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#7db0f5 0,#1b5fd0 44%,#0a357f 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);padding:1mm 9mm 1mm 9.6mm;text-shadow:0 .35mm .8mm rgba(4,20,60,.55)}',
-        '.kw-label,.kw-tebal,.kw-titik{font-weight:700}',
+        '.kw-judul{display:inline-flex;justify-content:center;padding:1.1pt;background-image:linear-gradient(180deg,#fff0a8 0,#f4c94d 24%,#c78c17 66%,#8d5a08 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);min-width:104mm;box-shadow:0 1.2mm 2.3mm rgba(6,26,70,.5),0 .35mm 0 #fff2a8 inset,0 -.45mm 0 #8e5b0a inset}',
+        '.kw-judul-isi{display:block;font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#9bd0ff 0,#2877e5 34%,#0b3e9b 70%,#062761 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);padding:1mm 9mm 1mm 9.6mm;text-shadow:0 .35mm .8mm rgba(4,20,60,.75);box-shadow:0 .9mm 1.4mm rgba(3,23,76,.5) inset,0 .3mm .2mm rgba(255,255,255,.7) inset,0 -.4mm .3mm rgba(3,23,76,.8) inset}',
+        /* Label 3D seperti gambar acuan: bukan sekadar teks, tetapi chip kecil
+           dengan highlight atas, sisi biru, bevel dalam, dan bayangan bawah. */
+        '.kw-label{display:inline-flex;align-items:center;min-height:5.6mm;padding:.45mm 3.2mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;color:#0a2a63;text-shadow:0 .18mm .3mm rgba(10,58,155,.3);white-space:nowrap}',
+        '.kw-tebal,.kw-titik{font-weight:700}',
         '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
         /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
            flex container memisahkan keduanya dan label "Keg." ikut turun ke baris
            kedua saat teksnya panjang. Ditambah rata ATAS supaya baris pertama
            selalu lurus, mau teksnya 1 baris atau 2 baris. */
         '.kw-keg-baris{display:block}',
-        '.kw-kecil{font-size:10pt;color:#17457f}',
+        /* Tiga label di atas kotak tanda tangan juga berupa chip bevel pada acuan. */
+        '.kw-kecil{display:inline-flex;align-items:center;min-height:5.6mm;padding:.35mm 2.7mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;color:#17457f;text-shadow:0 .18mm .3mm rgba(10,58,155,.3);white-space:nowrap}',
         /* sel "tempat, tahun": kecamatan di kiri, tahun di ujung kanan (gambar acuan
            x 166,3mm dan 228..235mm — sel-nya mulai di kolom K = 177,1mm). */
         '.kw-sel.antar{justify-content:space-between}',
@@ -221,7 +234,7 @@
            dan kotak "Rp. …" x 54,80..87,90mm. Sel-nya (kolom A–B dan C–F) digeser
            pakai margin; sebelumnya chip 12,51..38,00 dan kotaknya 39,00..85,10 —
            jadi chip-nya 4,6mm terlalu ke kiri dan kotaknya 15mm terlalu lebar. */
-        '.kw-nominal-label{font-weight:700;color:#fff;white-space:nowrap;background-image:linear-gradient(180deg,#3b7ce8,#0a3a9b);border:1pt solid #e8b33a;border-radius:2.2mm;padding:.6mm 2.6mm;margin-right:-4.6mm}',
+        '.kw-nominal-label{font-weight:700;color:#fff;white-space:nowrap;background-image:linear-gradient(180deg,#6da7ff 0,#2f72dc 35%,#0a3a9b 72%,#062764 100%);border:1pt solid #f0ce5c;border-top-color:#fff0a5;border-left-color:#ffd96b;border-right-color:#a16d0b;border-bottom-color:#8a5907;border-radius:2.2mm;box-shadow:0 .7mm 1.2mm rgba(3,23,76,.6) inset,0 .65mm 1mm rgba(3,23,76,.22);padding:.6mm 2.6mm;margin-right:-4.6mm;text-shadow:0 .25mm .45mm rgba(0,20,70,.7)}',
         '.kw-nominal-kotak{margin:0 -1.8mm 0 6mm}',
         '.kw-rp{font-weight:700;white-space:nowrap}',
         '.kw-nilai-nominal{font-weight:700;white-space:nowrap}',
@@ -540,18 +553,18 @@
       '<div class="kw-ttd-baris" style="grid-area:12/2/16/13">',
       '<div class="kw-kotak-ttd">'
         + '<div class="kw-jabatan">' + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</div>'
-        + '<div class="kw-nama kanan">' + sel('namaMengetahui', men.nama) + '</div>'
-        + '<div class="kw-nip kanan">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>'
+        + '<div class="kw-nama">' + sel('namaMengetahui', men.nama) + '</div>'
+        + '<div class="kw-nip">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>'
       + '</div>',
       '<div class="kw-kotak-ttd">'
         + '<div class="kw-jabatan">' + sel('jabatanBendahara', ben.jabatan, '', 'Bendahara ' + (s.nama || '')) + '</div>'
-        + '<div class="kw-nama kanan">' + sel('namaBendahara', ben.nama) + '</div>'
-        + '<div class="kw-nip kanan">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>'
+        + '<div class="kw-nama">' + sel('namaBendahara', ben.nama) + '</div>'
+        + '<div class="kw-nip">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>'
       + '</div>',
       '<div class="kw-kotak-ttd">'
         + '<div class="kw-jabatan">Diterima Oleh</div>'
         + '<div class="kw-garis-ttd"></div>'
-        + '<div class="kw-nama kanan">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
+        + '<div class="kw-nama">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
       + '</div>',
       '</div>',
       // baris 17 — Nominal: label biru + kotak putih berisi "Rp." dan angkanya
