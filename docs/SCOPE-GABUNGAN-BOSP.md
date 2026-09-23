@@ -5668,7 +5668,7 @@ Sheet: `BKU Tunai` (**hidden**), `Cetak Kwitansi 40T`, `Kode Rekening`, `Kode Ke
 1. **Koma menggantung** — Excel menulis `S20&", "&S21&", "` sehingga hasilnya berakhiran `", "`; koma terakhir itu dibuang di aplikasi.
 2. **Excel melompat 10 baris** (`page="10"` pada Spin) sehingga kwitansi bisa terlewat; pager kita **satu kelompok = satu langkah**, tidak ada yang terlewat.
 3. **Baris penerimaan memutus kelompok** (di Excel pemutusnya hanya perbedaan tanggal/kode/bukti).
-4. **Nomor otomatis** tetap usulan urut (`BNU01`, `BNU02`, …) seperti V.10f; Excel memakai nomor bukti baris acuan. Bisa diubah satu baris kalau pemilik mau — sekarang nomornya **bisa diketik langsung** di lembar.
+4. ~~**Nomor otomatis** tetap usulan urut (`BNU01`, `BNU02`, …) seperti V.10f~~ — **DIBATALKAN di V.10j**: setelah pemilik menunjuk langsung, nomor kwitansi **wajib** mengikuti nomor bukti baris acuan (sel `L2`), bukan usulan urut.
 
 ### Uji & bukti
 
@@ -5685,6 +5685,29 @@ node docs/tests/tools/frozen-zone.js --role-audit  # AUDIT ROLE LULUS
 Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 kwitansi`** (3 kelompok pada data contoh) · pindah ke halaman 2 mengubah isi lembar dan tombol aktif berpindah · mengetik `1500000` lalu Tab → `Uang Sebesar` menjadi **Satu Juta Lima Ratus Ribu Rupiah** tanpa muat ulang · **0 galat console**, 0 toast.
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
+
+## V.10j — KOREKSI: nomor kwitansi ikut NOMOR BUKTI barisnya (2026-09-23)
+
+**Keluhan pemilik (dua tangkapan layar):** pager sudah diklik sampai halaman 179, tetapi lembar tetap mencetak `Nomor : BNU01` — padahal setiap baris BKU punya nomor buktinya sendiri. Chip identitas yang ditambahkan di V.10i dinilai **tidak menjawab masalah** (menutupi gejala).
+
+**Sebabnya bug nyata, bukan pilihan tampilan:** `pilihRecord()` dan `muatDaftar()` memasang nomor dari **usulan urut toko** (`nomorSaran` → `BNU01`, `BNU02`, …) dan tidak pernah membaca nomor bukti record. Ini persis penyimpangan no. 4 yang gua catat di V.10h — dan **penyimpangan itu keliru: dibatalkan di sini.**
+
+**Perbaikannya mengikuti sel `L2 = INDEX(BKU[Bukti],N1)`:**
+
+| Tempat | Sebelum | Sesudah |
+|---|---|---|
+| `pilihRecord()` | nomor dibiarkan dari usulan toko | `K.nomor = rec.nomorBukti` — ikut berubah setiap pindah data |
+| `muatDaftar()` | `K.nomor = nomorSaran \|\| 'BNU01'` | `K.nomor = nomorBuktiAktif()` |
+| Baris tanpa nomor bukti | — | nomor **kosong** dan diisi tangan (tidak meminjam nomor bukti lain) |
+| Chip identitas di baris judul | ditambahkan di V.10i | **dihapus** sesuai koreksi pemilik |
+
+`nomorSaran` tetap ada di API untuk keperluan toko, tetapi **tidak lagi dipakai lembar**. Penyimpanan memakai `id` internal (bukan nomor), jadi beberapa kwitansi boleh bernomor sama — memang bisa terjadi karena satu nomor bukti dapat memuat beberapa kode rekening (di berkas asli: 11 dari 100 bukti).
+
+**Uji:** bagian **9** baru di `scripts/test-kwitansi.js` — nomor otomatis = bukti baris acuan · pindah baris → nomor ikut berubah · nomor yang diketik pemilik menang · baris tanpa bukti → kosong. **Total 60 lulus.**
+
+**Bukti di peramban** (data BKU asli, tanpa login): halaman 1 `BNU01` · 2 `BNU73` · 3 `BNU31` · 4 `BNU32` · 5 `BNU34` · 6 `BNU35` · 180 `BNU100` · 179 `BNU99`; mengetik `Coba-123` di halaman 6 hanya berlaku di halaman itu (halaman 7 tetap `BNU36`); **0 galat console**. Tangkapan layar: `tmp/pratinjau/nomor-179.png`.
+
+> Urutan halaman di pratinjau berasal dari berkas `.xlsm` (645 baris), sedangkan aplikasi memakai hasil pemetaan PDF (436 baris) — jadi **nomor halaman bisa berbeda** antara keduanya. Yang menentukan: isi tiap halaman memakai nomor bukti barisnya sendiri.
 
 ## V.10i — Pager akhirnya KELIHATAN + identitas data aktif + diuji terhadap berkas asli (2026-09-23)
 

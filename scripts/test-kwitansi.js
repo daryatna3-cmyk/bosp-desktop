@@ -227,6 +227,24 @@ console.log('\n8. PARITAS FORMULA LEMBAR ASLI (sheet "Cetak Kwitansi 40T")');
   cek('rangkaiUraian keduanya', kwitansi.rangkaiUraian('X', ['a', 'b']), 'X : a, b');
 }
 
+console.log('\n9. NOMOR KWITANSI = NOMOR BUKTI BARIS ACUAN (sel L2)');
+{
+  // Tanpa nomor dari pemanggil, mesin WAJIB memakai nomor bukti baris acuan —
+  // bukan usulan urut apa pun. Ini yang bikin nomor sempat tertahan di "BNU01".
+  const perBaris = kwitansi.susunKwitansi({ mode: 'baris', baris: barisBku, pilih: [1], identitas });
+  cek('nomor otomatis = bukti baris yang dipilih', perBaris.nomor, 'BNU02');
+  const perBarisLain = kwitansi.susunKwitansi({ mode: 'baris', baris: barisBku, pilih: [2], identitas });
+  cek('pindah baris → nomor ikut berubah', perBarisLain.nomor, 'BNU03');
+  const diketik = kwitansi.susunKwitansi({ mode: 'baris', baris: barisBku, pilih: [1], nomor: 'BNU-999', identitas });
+  cek('nomor yang diketik pemilik menang', diketik.nomor, 'BNU-999');
+  const tanpaBukti = kwitansi.susunKwitansi({
+    mode: 'baris',
+    baris: [{ tanggal: '2026-03-05', kodeKegiatan: '02.02.01.', kodeRekening: '5.1.02.01.01.0001', nomorBukti: '', uraian: 'Bunga bank', pengeluaran: 5000 }],
+    pilih: [0], identitas
+  });
+  cek('baris tanpa bukti → nomor kosong (diisi tangan)', tanpaBukti.nomor, '');
+}
+
 console.log(`\n${'─'.repeat(60)}`);
 console.log(`LULUS: ${lulus}   GAGAL: ${gagal}`);
 try { fs.rmSync(DIR_UJI, { recursive: true, force: true }); } catch { /* biarkan */ }
