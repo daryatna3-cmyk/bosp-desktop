@@ -5686,6 +5686,36 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10l — Tindak lanjut V.10k: logo, 3D, ukuran layar + 2 bug skala (2026-09-23)
+
+Permintaan pemilik: *"mana pager kelewat logo masih ketepi, tampilan di aplikasi belum 3D. Kalau di aplikasi tampilan kwitansinya mau besar/full agar tidak ada area kosong pun ga apa, cuma yang penting hasil cetak tetap kaya sekarang."*
+
+**Pembanding terukur** (dua PDF pemilik diukur dengan `tmp/banding-pdf.js`, bukan dilihat mata):
+
+| | Excel (dari PDF) | Aplikasi | |
+|---|---|---|---|
+| Kotak | 203,8 × 84,5 mm · margin atas **31,6 mm** · rasio 2,41 | 201,4 × 86,0 mm · margin atas **32 mm** · rasio 2,34 | ±2% |
+| Skala huruf | **78%** (nama 14,0pt · judul 12,5pt · label 8,6pt · alamat 7,8pt) | sama (18/16/11/10pt × 78%) | sama |
+| Label / titik dua / nilai | 7,5% · 28,0% · 33,3% | 7,05% · 27,8% · 33,3% | ≤0,5% |
+| "Nomor :" / kolom kanan | 68,1% · (40,3% & 68,1%) | 68,6% · (40,4% & 68,6%) | ≤0,6% |
+| Terbilang | 12,5pt (→16pt) huruf sambung | sama (Brush Script MT 16pt) | sama |
+
+**Perbaikan yang dikerjakan**
+
+| Hal | Sebelum | Sesudah |
+|---|---|---|
+| Logo | kelas `kw-logo-slot` **terpasang dua kali** → padding 3,4mm ikut dobel, logo 7,33mm dari tepi | sekali → **3,93mm** (≈4mm, sama dengan Excel) |
+| Efek 3D di layar | bayangan tipis | bayangan bertingkat (`26px 46px -18px` + `9px 18px -10px`) + gradasi + garis tepi 1px |
+| Ukuran lembar di layar | dibatasi maksimal 100% | **dibesarkan sebisa mungkin** → 97,99% lebar area, terpusat (selisih 0,33px) |
+| Latar area | abu rata | gradasi radial halus (efek meja) |
+
+**Dua bug yang ketemu karena verifikasi** (dan sudah dibetulkan):
+
+1. **Skala dobel** — lebar/tinggi pembungkus dikali skala *lalu* transform membesarkannya lagi → lembar 1,41× lalu melebar 1,94×, sisi kiri (termasuk logo) terpotong 268px dan tak bisa di-scroll. Kini ukuran pembungkus hanya dipadatkan saat **mengecil**.
+2. **Skala tidak terpasang saat pemuatan pertama** — `ukurPratinjau()` jalan saat panel belum tampil (lebar lembar 0) → `scale(Infinity)` diabaikan, lembar tampil 100% dan meluber sampai jendela di-resize. Kini ada penjaga ukuran minimum + **`ResizeObserver`** yang menghitung ulang begitu area pratinjau punya ukuran. Dibuktikan: **dua kali muat ulang tanpa resize** → `scale(1.40984)` langsung benar, tanpa luapan, terpusat.
+
+Bukti: `tmp/pratinjau/final7-1440.png`, `final5-1440.png`, `letak-390.png`. Uji: 60 + 29 lulus, zona beku & role audit lulus.
+
 ## V.10k — Lembar kwitansi disamakan dengan berkas Excel + tata letak panel dibenahi (2026-09-23)
 
 **Permintaan pemilik (dengan dua PDF pembanding: `KWITANSI DARI FILE EXCEL.pdf` vs `KWITANSI DARI APLIKASI.pdf`):**

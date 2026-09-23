@@ -102,9 +102,10 @@
        '#panel-persediaan #kp-isi{display:flex;flex-direction:column;flex:1 1 auto;gap:10px}',
        '.kp-aksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
        '.kp-sheet-card{background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
-       '.kp-sheet-stage{background:#dfe4ec;flex:1 1 auto;min-height:260px;padding:18px;display:flex;justify-content:center;align-items:flex-start;overflow:auto;border-radius:12px}',
+       '.kp-sheet-stage{background:radial-gradient(120% 100% at 50% 0,#e8edf5 0,#dfe4ec 60%,#d7dde8 100%);flex:1 1 auto;min-height:260px;padding:14px;display:flex;justify-content:center;align-items:center;overflow:auto;border-radius:12px}',
        'body[data-theme="dark"] .kp-sheet-stage{background:#10192b}',
-       '.kp-sheet-stage .kp-prev-inner{transform-origin:top center}',
+       /* skala dari titik TENGAH supaya lembar tetap terpusat setelah dibesarkan */
+       '.kp-sheet-stage .kp-prev-inner{transform-origin:center center}',
        '.kp-sheet-footer{margin-top:auto}',
        '@media (max-width:780px){#panel-persediaan.active{min-height:0}.kp-aksi{width:100%}.kp-sheet-stage{padding:10px;justify-content:flex-start}.kp-sheet-stage .kp-prev-inner{transform-origin:top left}}',
       /* daftar kwitansi tersimpan (dipakai Buka/Hapus) */
@@ -141,15 +142,16 @@
           ──────────────────────────────────────────────────────────────────────── */
        '.kw-sheet{width:258.2mm;background:#fff;color:#000;border:1.5pt solid #000;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.15;display:grid;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
        /* tampilan layar saja: kertas putih berdimensi (3D) — dimatikan saat mencetak */
-       '.kw-sheet{box-shadow:0 16px 34px -14px rgba(10,28,58,.5),0 1px 0 rgba(255,255,255,.9) inset;background-image:linear-gradient(180deg,#fff 0,#fff 74%,#f1f4f9 100%)}',
+       '.kw-sheet{box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(10,28,58,.07) inset,0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1px rgba(8,24,52,.07);background-image:linear-gradient(180deg,#fff 0,#fff 70%,#edf1f8 100%);border-radius:2px}',
        '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
        '.kw-sel.tengah{justify-content:center;text-align:center}',
        '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
        '.kw-atas{align-items:flex-start}',
        '.kw-hl{background:#eaeaea}',
-       '.kw-logo-slot{align-items:center;justify-content:center}',
-       '.kw-logo{max-width:18mm;max-height:17.5mm;object-fit:contain}',
-       '.kw-logo.kosong{border:1px dashed #c3ccd8;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8b97a8;font:600 8px/1.2 inherit;width:18mm;height:17.5mm}',
+       /* posisi logo di lembar asli: ±3,4mm dari tepi kiri & atas kotak, besar ±19mm */
+       '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.4mm 0 0 3.4mm}',
+       '.kw-logo{width:19mm;height:19mm;object-fit:contain}',
+       '.kw-logo.kosong{border:1px dashed #c3ccd8;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8b97a8;font:600 8px/1.2 inherit;width:19mm;height:19mm}',
        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding-left:1mm}',
        '.kw-alamat{font-size:10pt;padding-left:1mm}',
        '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
@@ -236,6 +238,11 @@
       cetak.id = 'bosp-kwitansi-cetak';
       document.body.appendChild(cetak);
     }
+
+    // Saat panel baru dipasang ukurannya masih 0 (panel belum tampil), jadi skala
+    // pratinjau belum bisa dihitung. Pantau area-nya supaya begitu panel muncul
+    // skala langsung dipasang — tanpa perlu jendela di-resize.
+    pantauUkuranPratinjau();
   }
 
   /* ── pemuatan data ───────────────────────────────────────────────────────── */
@@ -419,11 +426,13 @@
     return [
       '<div class="kw-sheet">',
       // A1:A2 — logo sekolah
-      kotak('1/1/3/2', logo, 'kw-logo-slot'),
+      // CATATAN: kelas `kw-logo-slot` sudah ada di dalam `logo` — jangan dipasang
+      // lagi di kotak grid, kalau tidak padding 3,4mm-nya dobel.
+      kotak('1/1/3/2', logo, 'kw-atas'),
       // D1:L1 — nama sekolah (Times New Roman 18pt tebal)
-      kotak('1/4/2/13', '<span class="kw-nama-sekolah">' + esc(s.nama || '') + '</span>', 'kw-atas'),
+      kotak('1/4/2/13', '<span class="kw-nama-sekolah">' + esc(s.nama || '') + '</span>'),
       // D2:L2 — alamat (10pt)
-      kotak('2/4/3/13', '<span class="kw-alamat">' + esc(s.alamat || '') + '</span>', 'kw-atas'),
+      kotak('2/4/3/13', '<span class="kw-alamat">' + esc(s.alamat || '') + '</span>'),
       // K2 — "Nomor :" (11pt tebal miring)
       kotak('2/11/3/12', '<span class="kw-nomor-label">Nomor :</span>'),
       // L2 — nomor kwitansi (12pt tebal bergaris bawah, kotak abu-abu)
@@ -474,17 +483,39 @@
     ].join('\n');
   }
 
+  let pengamatPratinjau = null;
+
+  /** Hitung ulang skala setiap kali area pratinjau berubah ukuran (termasuk saat
+      panel baru dibuka) — supaya tidak bergantung pada event resize jendela. */
+  function pantauUkuranPratinjau() {
+    const wrap = document.querySelector('.kp-sheet-stage');
+    if (!wrap || pengamatPratinjau || typeof ResizeObserver !== 'function') return;
+    pengamatPratinjau = new ResizeObserver(() => ukurPratinjau());
+    pengamatPratinjau.observe(wrap);
+  }
+
   function ukurPratinjau() {
     const wrap = document.querySelector('.kp-sheet-stage');
     const inner = $('#kp-prev');
     if (!wrap || !inner) return;
     const lembar = inner.querySelector('.kw-sheet');
-    if (!lembar) return;
-    const lebarTersedia = Math.max(280, wrap.clientWidth - 36);
-    const skala = Math.min(1, lebarTersedia / lembar.offsetWidth);
+    // Panel belum tampil → lembar belum punya ukuran; jangan dipaksa, tunggu
+    // ResizeObserver yang memanggil ulang.
+    if (!lembar || lembar.offsetWidth < 40) return;
+    // Dibesarkan sebisa mungkin (boleh melebihi 100%) supaya area kosong sesedikit
+    // mungkin — pemilik minta lembarnya tampil besar di layar, cetakannya tetap.
+    const lebarTersedia = Math.max(280, wrap.clientWidth - 28);
+    const tinggiTersedia = Math.max(160, wrap.clientHeight - 28);
+    const skala = Math.max(0.2, Math.min(
+      lebarTersedia / lembar.offsetWidth,
+      tinggiTersedia / lembar.offsetHeight
+    ));
     inner.style.transform = `scale(${skala})`;
-    inner.style.height = `${Math.round(lembar.offsetHeight * skala)}px`;
-    inner.style.width = `${Math.round(lembar.offsetWidth * skala)}px`;
+    // Ukuran pembungkus HANYA dipadatkan saat mengecil (supaya area gulir pas).
+    // Saat membesar jangan dikali lagi — transform sudah membesarkannya, kalau
+    // lebarnya ikut dikali maka lebarnya berlipat dua dan sisi kiri terpotong.
+    inner.style.height = `${Math.round(lembar.offsetHeight * (skala < 1 ? skala : 1))}px`;
+    inner.style.width = `${Math.round(lembar.offsetWidth * (skala < 1 ? skala : 1))}px`;
   }
 
   function renderPratinjau() {
