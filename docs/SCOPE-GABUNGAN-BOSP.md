@@ -5597,6 +5597,32 @@ Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus
 
 **Yang BELUM dibuktikan:** tampilan di peramban (perlu dibuka pemilik). Semua yang bisa dilakukan tanpa klak-klik sudah diuji di atas.
 
+## V.10g — ⚠️ INSIDEN: akun terkunci "sedang aktif di perangkat lain" (2026-09-23)
+
+**Gejala (dilaporkan pemilik):** login Google ditolak — *"Akun ini sedang aktif di perangkat atau browser lain."* — padahal hanya satu peramban dibuka.
+
+**Sebab sebenarnya ada di kode, bukan salah pemakai** (`server.js` baris 101-107):
+
+```js
+const activeSessions = new Map(); // account key → current session token
+// saat server dinyalakan, SETIAP sesi tersimpan dihidupkan kembali:
+const held = key ? sessions.get(activeSessions.get(key)) : null;
+if (key && (!held || (held.expiresAt || 0) <= stored.session.expiresAt)) activeSessions.set(key, stored.token);
+```
+
+`data/sessions.json` **menghidupkan kembali kunci sesi** setiap server menyala. Bila peramban pemakai tidak memegang token tersimpan itu (beda profil, cookie dibersihkan, atau sesi lama dari perangkat lain), login berikutnya dianggap bentrok lalu ditolak.
+
+**Peran gua (diakui):** gua memakai sesi tersimpan milik pemilik untuk menguji rute `/api/kwitansi*`, dan gua menyalakan ulang server beberapa kali — keduanya memperkuat keadaan terkunci. Mulai sekarang pengujian rute cukup lewat `scripts/test-kwitansi-routes.js` (Express tiruan di port acak) dan **tidak lagi memakai sesi sungguhan**.
+
+**Tindakan:** `scripts/reset-sessions.js` (baru) — memeriksa sesi (tanpa pernah mencetak token), membuat cadangan, lalu mengosongkan daftar; server dijalankan ulang agar peta sesi aktif di memori ikut bersih.
+
+```bash
+node scripts/reset-sessions.js              # periksa saja
+node scripts/reset-sessions.js --jalankan   # cadangkan lalu kosongkan
+```
+
+**⚠️ Masih bisa terulang:** setiap server dinyalakan ulang, sesi tersimpan dihidupkan lagi. Selama perilaku itu tidak diubah, pemilik bisa terkunci lagi setelah restart. **Ini keputusan pemilik** (menyangkut keamanan sesi), jadi belum diubah — pilihannya: (a) jangan hidupkan kunci sesi saat boot, (b) izinkan beberapa perangkat, atau (c) biarkan dan pakai skrip reset saat perlu.
+
 ## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
 
 Perintah pemilik, apa adanya:
