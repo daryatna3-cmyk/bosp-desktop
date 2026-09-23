@@ -5686,6 +5686,48 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10i — Pager akhirnya KELIHATAN + identitas data aktif + diuji terhadap berkas asli (2026-09-23)
+
+**Keluhan pemilik (dengan tangkapan layar):**
+
+> *"gua mau pindah ke data kwitansi lainnya kaya gimana? sementara pager seperti tab BKU nya belum ada. perpindahan pager gua minta data per nomor bukti dan per kode kegiatan yang pungsinya sama seperti file excel bawaannya"*
+
+**Sebabnya bukan pager hilang**, tapi kartu tidak dibatasi tinggi: lembar F4 (330 mm) membuat halaman memanjang sehingga footer + pager berada jauh di bawah lipatan layar. Pager sudah ada sejak V.10h, cuma tak terjangkau.
+
+| Perbaikan | Berkas |
+|---|---|
+| Kartu dibatasi tinggi viewport (`max-height:calc(100vh - 215px)`; `140px` di layar sempit) dan lembar menggeser **di dalam** kartu → **footer + pager selalu terlihat**, sama seperti tab BKU | `public/kwitansi-ui.js` |
+| **Chip identitas data aktif** di baris judul: `Bukti BNU01 · Rek 5.1.02.02.01.0013 · Keg 07.12.03.` | `public/kwitansi-ui.js` |
+| Data kelompok pager kini menyimpan `tanggal`/`kodeRekening`/`kodeKegiatan`/`nomorBukti` (bahan chip) | `public/kwitansi-ui.js` |
+
+### Bukti paritas terhadap berkas asli pemilik
+
+`node tmp/pratinjau/buat-data-asli.js` — memakai **BKU asli** (sheet `BKU Tunai`, 645 baris; 325 baris pengeluaran) dan nilai yang **sudah dihitung Excel sendiri** di lembar `Cetak Kwitansi 40T` untuk kelompok yang sedang aktif (`N1=12`, nomor `BNU01`):
+
+| Nilai | Excel | Aplikasi | |
+|---|---|---|---|
+| Nomor (`L2`) | BNU01 | BNU01 | SAMA |
+| Untuk Pembayaran (`F8`) | Belanja Jasa Tenaga Pendidikan / Honorarium Guru | sama | SAMA |
+| Keg. (`F9`, tanpa awalan "Keg. ") | Pembayaran Honor tenaga administrasi | sama | SAMA |
+| Nominal (`D17`) | 1.200.000 | 1.200.000 | SAMA |
+| Terbilang (`F6`) | Satu Juta Dua Ratus Ribu Rupiah | sama | SAMA |
+
+### Basis pager — diukur, bukan ditafsirkan
+
+| Basis pengelompokan | Jumlah kwitansi |
+|---|---|
+| **`Kwi1` Excel = tanggal + kode REKENING + nomor bukti** | **180** ← yang dipakai aplikasi |
+| tanggal + nomor bukti + kode **KEGIATAN** | 139 |
+| tanggal + nomor bukti saja | 138 |
+
+Arti angka ini: **11 dari 100 nomor bukti memuat lebih dari satu kode rekening** (mis. `BNU10`: 3 kode rekening, 26 baris; `BNU24`: 3 kode rekening, 24 baris). Jadi basis pengelompokan menentukan jumlah dan isi kwitansi, bukan sekadar tampilan. Aplikasi mengikuti Excel (`Kwi1`); kalau pemilik mau basis lain, itu perubahan satu baris kunci di `muatBaris()`.
+
+### Bukti di peramban (data asli, tanpa login)
+
+Footer **`Menampilkan 1 dari 180 kwitansi`** terlihat **tanpa menggulir halaman** (`pageScrollY = 0`). Saat lembar digeser di dalam kartu (`scrollTop` 36 → 347 → 0), posisi footer + pager **tidak bergerak**. Klik halaman 2 → chip berubah jadi `Bukti BNU73 · Rek 5.1.02.02.01.0013 · Keg 07.12.03.`; chevron kanan → `Bukti BNU31 · Rek 5.1.02.02.01.0061 · Keg 06.07.01.`. **0 galat console**, di 1440 px maupun 390 px. Tangkapan layar: `tmp/pratinjau/pager-1440.png`, `tmp/pratinjau/pager-390.png`.
+
+> `/kwitansi-ui.js` dilayani dengan `Cache-Control: no-cache, no-store, must-revalidate` (`server.js:439`) → cukup muat ulang biasa, tidak perlu hard refresh.
+
 ## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
 
 Perintah pemilik, apa adanya:

@@ -96,15 +96,18 @@
       '.kp-btn.putih{background:#fff;color:#1a4b8c;border:1px solid var(--line)}',
       '.kp-btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}',
       /* layar utama: hanya satu lembar kwitansi, seperti sheet Cetak Kwitansi 40T */
-      '.kp-sheet-card{background:#fff;border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden}',
+      /* Kartu dibatasi tinggi viewport supaya LEMBAR-nya yang menggeser sendiri dan
+         PAGER di bawah lembar selalu kelihatan — sama seperti tab BKU. */
+      '.kp-sheet-card{background:#fff;border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 215px)}',
       '.kp-sheet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}',
       '.kp-sheet-caption{display:flex;align-items:center;gap:12px;color:#1a4b8c;font:800 12px inherit;letter-spacing:.04em}',
       '.kp-sheet-caption span{font:600 11px inherit;color:var(--muted);letter-spacing:0}',
+      '.kp-chip{margin-left:4px;padding:3px 9px;border-radius:999px;background:var(--blue-hover);color:#1a4b8c;font:800 11px ui-monospace,Consolas,monospace;white-space:nowrap}',
       '.kp-sheet-actions{display:flex;align-items:center;gap:8px}',
-      '.kp-sheet-stage{background:#dfe4ec;min-height:calc(100vh - 190px);padding:24px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
+      '.kp-sheet-stage{background:#dfe4ec;flex:1 1 auto;min-height:240px;padding:24px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
       'body[data-theme="dark"] .kp-sheet-stage{background:#10192b}',
       '.kp-sheet-stage .kp-prev-inner{transform-origin:top center}',
-      '@media (max-width:780px){.kp-sheet-toolbar{align-items:flex-start;flex-direction:column}.kp-sheet-actions{width:100%;flex-wrap:wrap}.kp-sheet-stage{padding:10px;justify-content:flex-start}.kp-sheet-stage .kp-prev-inner{transform-origin:top left}}',
+      '@media (max-width:780px){.kp-sheet-toolbar{align-items:flex-start;flex-direction:column}.kp-sheet-actions{width:100%;flex-wrap:wrap}.kp-sheet-stage{padding:10px;justify-content:flex-start}.kp-sheet-stage .kp-prev-inner{transform-origin:top left}.kp-sheet-card{max-height:calc(100vh - 140px)}}',
       /* daftar kwitansi tersimpan (dipakai Buka/Hapus) */
       '.kp-rows{border:1px solid var(--line);border-radius:10px;overflow:hidden}',
       '.kp-kosong{padding:26px 16px;text-align:center;color:var(--muted);font:600 12.5px inherit}',
@@ -212,7 +215,7 @@
       '  <div id="kp-galat" class="kp-galat hidden"></div>',
       '  <div class="kp-sheet-card">',
       '    <div class="kp-sheet-toolbar">',
-      '      <div class="kp-sheet-caption"><b>CETAK KWITANSI 40T</b><span>data Kode Rekening dan Kode Kegiatan dipakai di belakang layar</span></div>',
+      '      <div class="kp-sheet-caption"><b>CETAK KWITANSI 40T</b><span id="kp-aktif" class="kp-chip">—</span></div>',
       '      <div class="kp-sheet-actions">',
       '        <button type="button" class="kp-link" id="kp-otomatis" disabled title="Buangkan semua ubahan, kembali ke hitungan otomatis dari baris BKU">Kembalikan otomatis</button>',
       '        <input id="kp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />',
@@ -296,7 +299,14 @@
         sebelumnya.total += angka(row.pengeluaran);
         sebelumnya.akhir = sourceIndex;
       } else {
-        sebelumnya = { kunci, akhir: sourceIndex, sourceIndexes: [sourceIndex], rows: [row], total: angka(row.pengeluaran), kodeRekening: String(row.kodeRekening || '').trim() };
+        sebelumnya = {
+          kunci, akhir: sourceIndex, sourceIndexes: [sourceIndex], rows: [row],
+          total: angka(row.pengeluaran),
+          tanggal: String(row.tanggal || '').trim(),
+          kodeRekening: String(row.kodeRekening || '').trim(),
+          kodeKegiatan: String(row.kodeKegiatan || '').trim(),
+          nomorBukti: String(row.nomorBukti || '').trim()
+        };
         records.push(sebelumnya);
       }
     });
@@ -482,6 +492,18 @@
     const pager = $('#kp-pager');
     const total = K.records.length;
     if (label) label.textContent = total ? `Menampilkan ${K.recordIndex + 1} dari ${total} kwitansi` : 'Menampilkan 0 dari 0 kwitansi';
+
+    // Identitas data yang sedang tampil — supaya jelas kwitansi ini milik nomor
+    // bukti & kode yang mana, persis yang dicetak di lembar.
+    const chip = $('#kp-aktif');
+    const rec = K.records[K.recordIndex];
+    if (chip) {
+      chip.textContent = rec
+        ? `Bukti ${rec.nomorBukti || '-'} · Rek ${rec.kodeRekening || '-'} · Keg ${rec.kodeKegiatan || '-'}`
+        : '—';
+      chip.title = 'Kwitansi dibuat per nomor bukti + kode rekening (seperti Kwi1 lembar asli); baris "Keg." diambil dari kode kegiatan.';
+    }
+
     if (!pager) return;
     pager.innerHTML = '';
     const make = (icon, page, disabled) => {
