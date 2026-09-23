@@ -170,7 +170,8 @@
             alignment vertikal isi. */
          '.kw-red-naik{transform:translateY(-1.5mm)}',
          '.kw-keg-baris{display:block}',
-         '.kw-lunas-sel{justify-content:flex-end}',
+         '.kw-lunas-sel{justify-content:flex-end;padding-right:0}',
+         '.kw-lunas-sel .kw-kecil{margin-left:auto;margin-right:-18.2mm}',
          '.kw-atas{align-items:flex-start}',
         /* seluruh isi kotak tanda tangan mengikuti reference: rata kiri */
         '.kw-kotak-ttd{text-align:left;align-items:stretch}',
@@ -218,8 +219,9 @@
              keduanya segaris dengan NAMA SEKOLAH (tinggi baris 1–2 = 0..19,8mm),
              bukan di baris 2 seperti sebelumnya (dulu x 177,1 / 202,6 dan 6mm terlalu
              ke bawah). Sel-nya di kolom K/L baris 1–2 → digeser pakai margin. */
-         /* Area kuning: label Nomor dibuat chip kuning/putih timbul seperti acuan. */
-         '.kw-nomor-label{display:inline-flex;align-items:center;min-height:5.6mm;font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm;padding:.35mm 2.6mm;border:1pt solid #e6cb1c;border-radius:.8mm;background:linear-gradient(180deg,#fffef0 0,#fffdf1 48%,#fffbd2 100%);box-shadow:0 .3mm .5mm rgba(120,100,0,.22) inset,0 .2mm .3mm rgba(255,255,255,.95) inset;text-shadow:0 .2mm .3mm rgba(10,40,90,.4)}',
+         /* Label Nomor pada reference adalah chip biru-putih bevel; warna kuning
+            sebelumnya hanya penanda scope dan tidak boleh masuk ke UI. */
+         '.kw-nomor-label{display:inline-flex;align-items:center;min-height:5.6mm;font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap;margin-left:5.9mm;padding:.35mm 2.6mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;text-shadow:0 .18mm .3mm rgba(10,58,155,.3)}',
         '.kw-nomor-isi{font-size:12pt;font-weight:700;background-image:linear-gradient(180deg,#e8f6ff 0,#ffffff 42%,#d4e7fa 100%);border:1pt solid #68a9e8;border-top-color:#eefaff;border-left-color:#c8e6ff;border-right-color:#438bd2;border-bottom-color:#3477b8;border-radius:2mm;box-shadow:0 .45mm 1mm rgba(10,58,155,.28) inset,0 .6mm 1.2mm rgba(10,58,155,.18);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
         '.kw-nomor-sel{margin-right:1.63mm}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
@@ -246,6 +248,7 @@
          '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
          /* Area hijau: placeholder penerima tidak boleh tampil sama sekali. */
          '.kw-kotak-ttd .kw-nama[data-p="namaPenerima"]{display:none!important}',
+         '.kw-kotak-ttd .kw-nama.penerima-placeholder{display:none!important}',
         '.kw-nip{white-space:nowrap;color:#17457f}',
         /* baris nominal — DIUKUR dari gambar acuan: chip "Nominal :" x 19,60..42,60mm
            dan kotak "Rp. …" x 54,80..87,90mm. Sel-nya (kolom A–B dan C–F) digeser
@@ -581,7 +584,7 @@
       '<div class="kw-kotak-ttd">'
         + '<div class="kw-jabatan">Diterima Oleh</div>'
         + '<div class="kw-garis-ttd"></div>'
-        + '<div class="kw-nama">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
+         + (pene.nama ? '<div class="kw-nama">' + sel('namaPenerima', pene.nama) + '</div>' : '')
       + '</div>',
       '</div>',
       // baris 17 — Nominal: label biru + kotak putih berisi "Rp." dan angkanya
