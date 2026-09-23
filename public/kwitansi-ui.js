@@ -142,22 +142,27 @@
            papan judul, kotak isian, dan tiga kotak tanda tangan.
            Warna ikut tercetak (print-color-adjust:exact) → di dialog cetak centang
            "Grafik latar belakang", kalau tidak warnanya hilang. */
-        '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:4mm;border:2pt solid #0a3a9b;background-color:#f4f9ff;background-image:radial-gradient(120% 70% at 104% 0,rgba(186,216,247,.85) 0,rgba(186,216,247,0) 58%),radial-gradient(95% 65% at -8% 102%,rgba(186,216,247,.7) 0,rgba(186,216,247,0) 60%),linear-gradient(180deg,#ffffff 0,#f6fbff 55%,#e6f1fe 100%);grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
-        /* tampilan layar saja: kertas berdimensi (3D) — dimatikan saat mencetak */
-        '.kw-sheet{box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1pt rgba(255,255,255,.75) inset}',
+        '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:4.5mm;border:1.6pt solid #0a3a9b;background-color:#f2f8ff;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.8%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>"),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat;background-position:right -26mm top -12mm,center;background-size:150mm auto,auto;box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.4mm #0a3a9b inset;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;padding:1.6mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;box-sizing:content-box}',
         /* jaring pengaman: apa pun yang meluber tetap terpotong di dalam bingkai biru */
         '.kw-sheet{overflow:hidden}',
+        /* Ornamen gelombang dipasang DUA lapis — kanan-atas dan kiri-bawah, seperti
+           pada gambar rancangan (sebelumnya hanya satu lapis sehingga sisi kiri
+           bawah kosong). Gambar yang sama dipakai lewat variabel. */
+        '.kw-sheet{--gelombang:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.85%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>")}',
+        '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -26mm top -12mm,left -32mm bottom -16mm,center;background-size:150mm auto,150mm auto,auto}',
         '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
         '.kw-sel.tengah{justify-content:center;text-align:center}',
         '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
         '.kw-atas{align-items:flex-start}',
         /* kotak isian putih (terbilang & nominal) */
-        '.kw-kotak-isi{background-image:linear-gradient(180deg,#ffffff,#eef6ff);border:1pt solid #9cc3ee;border-radius:2.2mm;box-shadow:0 .4mm 1mm rgba(10,58,155,.16) inset;margin:0 1mm}',
+        '.kw-kotak-isi{background-image:linear-gradient(180deg,#ffffff,#eaf4ff 70%,#dcebfd);border:1.2pt solid #7fb0e8;border-radius:2.2mm;box-shadow:0 .5mm 1.2mm rgba(10,58,155,.2) inset,0 0 0 .3mm #ffffff inset;margin:0 1mm}',
         /* tiga kotak tanda tangan */
         '.kw-ttd-baris{display:flex;gap:3mm;padding:0 1mm}',   /* tinggi 13-15 = 22,2mm */
-        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1pt solid #9cc3ee;border-radius:3mm;background-image:linear-gradient(180deg,#ffffff,#f0f7ff);box-shadow:0 .5mm 1.4mm rgba(10,58,155,.14);padding:1mm 2mm;text-align:center}',
-        '.kw-ttd-judul{font-weight:700;font-size:11pt}',
-        '.kw-ruang-tanda{height:7.4mm}',
+        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.2pt solid #7fb0e8;border-radius:3mm;background-image:linear-gradient(180deg,#ffffff,#e6f2fe);box-shadow:0 .6mm 1.6mm rgba(10,58,155,.18),0 0 0 .3mm #ffffff inset;padding:1mm 2mm;text-align:center}',
+        '.kw-ttd-judul{font-weight:700;font-size:11pt;color:#0a2a63}',
+        '.kw-ruang-tanda{height:5.6mm}',
+        /* garis tanda tangan seperti pada rancangan */
+        '.kw-garis-ttd{border-top:2.6pt solid #17457f;margin:0 5mm 1.2mm}',
         /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
            22,97mm dari tepi kiri kotak, 3,18mm dari atas, ukuran 20,39 × 23,88mm */
         '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
@@ -168,7 +173,7 @@
         '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
         '.kw-nomor-isi{font-size:12pt;font-weight:700;background:#fff;border:1pt solid #9cc3ee;border-radius:2mm;box-shadow:0 .3mm .9mm rgba(10,58,155,.2);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
-        '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#3b7ce8 0,#1258cc 46%,#0a3a9b 100%);border:1pt solid #e8b33a;border-radius:2.6mm;padding:.9mm 7mm .9mm 7.6mm;box-shadow:0 .6mm 1.6mm rgba(6,26,70,.35),0 .2mm 0 rgba(255,255,255,.55) inset;text-shadow:0 .3mm .6mm rgba(4,20,60,.5)}',
+        '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#4a8bf0 0,#1258cc 44%,#0a3a9b 100%);border:1.4pt solid #e8b33a;border-radius:2.6mm;padding:.9mm 7mm .9mm 7.6mm;min-width:104mm;box-shadow:0 .7mm 1.8mm rgba(6,26,70,.4),0 .3mm 0 rgba(255,255,255,.6) inset,0 -.4mm 1mm rgba(4,20,60,.35) inset;text-shadow:0 .3mm .6mm rgba(4,20,60,.5)}',
         '.kw-label,.kw-tebal,.kw-titik{font-weight:700}',
         '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
         /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
@@ -445,7 +450,7 @@
       '<div class="kw-sel' + (kelas ? ' ' + kelas : '') + '" style="grid-area:' + area + '">' + isi + '</div>';
     const kotakTtd = (judul, isi) =>
       '<div class="kw-kotak-ttd"><div class="kw-ttd-judul">' + judul + '</div>'
-      + '<div class="kw-ruang-tanda"></div>' + isi + '</div>';
+      + '<div class="kw-ruang-tanda"></div><div class="kw-garis-ttd"></div>' + isi + '</div>';
 
     return [
       '<div class="kw-sheet">',

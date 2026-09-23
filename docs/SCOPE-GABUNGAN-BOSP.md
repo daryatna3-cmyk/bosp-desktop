@@ -5686,6 +5686,25 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10n — Tampilan lembar diganti sesuai rancangan pemilik: biru-emas (2026-09-23)
+
+Pemilik mengirim gambar rancangan (buatan AI) dan minta **tampilan aplikasi DAN hasil cetak** mengikutinya. Ukuran & posisi tetap dari berkas Excel (area cetak A1:M17: 13 kolom × 17 baris) — yang berubah hanya tampilannya:
+
+| Bagian | Sebelum | Sesudah |
+|---|---|---|
+| Bingkai lembar | garis hitam 1,5pt | **bingkai biru 2pt + sudut membulat**; latar putih → biru muda bergradasi |
+| Judul | teks Times New Roman bergaris bawah | **papan judul biru bergradasi, tepi emas**, teks putih berspasi |
+| Terbilang & Nominal | kotak abu-abu `#eaeaea` | **kotak putih membulat** bertepi biru (terbilang tetap Brush Script MT 16pt) |
+| Tanda tangan | nama & NIP lepas | **tiga kotak**: Kepala Sekolah / Bendahara / Diterima Oleh — masing-masing berisi judul, ruang tanda tangan, nama bergaris bawah, NIP |
+| Nomor kwitansi | kotak abu-abu | kotak putih membulat bertepi biru |
+| Cetak | hitam-putih | **warna ikut tercetak** (`print-color-adjust:exact`) → di dialog cetak **"Grafik latar belakang" wajib tercentang** |
+
+Font tetap serif (Georgia + Times New Roman) dan ukuran asal Excel (18/16/12/11/10pt) tetap dipakai. Isian tetap bisa diketik langsung (semua `sel()` dipertahankan), kotak judul tanda tangan pun bisa diubah.
+
+**Cacat dari perubahan ini yang ketemu saat verifikasi dan sudah dibetulkan:** label "Nominal :" terbelah dua baris lalu **meluber 9,5px keluar bingkai** dan menumpuk kotak tanda tangan. Diperbaiki: label dipindah ke kolom A+B (kolom A di baris itu kosong) + `white-space:nowrap`, dan lembar diberi `overflow:hidden` sebagai jaring pengaman. Hasil ukur akhir: label satu baris, **2,2px di dalam bingkai**, `scrollHeight` = `clientHeight` (417px), **0 elemen keluar bingkai**, **0 galat console**.
+
+Bukti: `tmp/pratinjau/desain2-1440.png`.
+
 ## V.10m — Logo (posisi terukur), baris "Keg." 2 baris, dan pager di dasar (2026-09-23)
 
 Pemilik mengulang tiga hal yang belum tuntas — semuanya **diaudit dengan angka**, bukan perkiraan.
