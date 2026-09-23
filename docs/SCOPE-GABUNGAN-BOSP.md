@@ -5548,6 +5548,55 @@ Yang tetap berlaku dari bagian ini: mesin terbilang **wajib diuji terhadap rumus
 > ⚠️ **Risiko yang masih berlaku:** payload BKU (sumber baris kwitansi) hanya hidup **24 jam** di memori server. Kwitansi yang sudah **disimpan** aman (berkas sendiri). Tapi kwitansi yang belum disimpan akan kehilangan sumbernya bila payload kedaluwarsa.
 
 
+## V.10f — Kwitansi TERPASANG di localhost (2026-09-23) — A4 & A5 selesai
+
+**Berkas baru:**
+
+| Berkas | Isi |
+|---|---|
+| `lib/kwitansi-routes.js` | 8 rute `/api/kwitansi*`. Logika ditaruh di sini supaya `server.js` (zona beku) hanya bertambah 8 baris |
+| `public/kwitansi-ui.js` | Seluruh tab PERSEDIAAN: menu sidebar, panel, 3 mode, isian, pratinjau F4, tombol simpan/unggah logo/cetak. Gaya CSS disuntik dari JS |
+
+**Berkas yang disentuh (seminimal mungkin):**
+
+| Berkas | Perubahan |
+|---|---|
+| `server.js` | +1 `require`, +1 blok `kwitansiRoutes.pasang(app, {...})` sebelum `app.listen` |
+| `public/app.js` | +1 cabang `persediaan` di `switchModule`, +`aktifkanPersediaan()` (dengan percobaan ulang), +jembatan `window.BospApp`, +pemuat skrip |
+
+`index.html` dan `style.css` **TIDAK disentuh** — menu dan panel dibuat dari JS.
+
+**Penjaga akses (ditegakkan SERVER, bukan hanya tampilan):**
+
+| Keadaan | Hasil |
+|---|---|
+| Akun sekolah + PRO aktif | ✅ boleh |
+| Akun sekolah, PRO belum aktif | ⛔ 402 `PRO_REQUIRED` (panel menampilkan keterangan terkunci) |
+| Admin wilayah (KECAMATAN / KABUPATEN) | ⛔ 403 `ROLE_FORBIDDEN` |
+| Tanpa sesi | ⛔ 401 |
+| Sekolah tanpa NPSN | ⛔ 403 |
+
+**Cara membuka:** `npm start` → http://localhost:3000 → login akun sekolah → menu **PERSEDIAAN** (di sidebar, setelah BHP). Kalau panel belum PRO, tab tetap muncul tetapi terkunci.
+
+> ⚠️ **Syarat agar kwitansi berisi:** baris diambil dari hasil pemetaan PDF di tab BKU. Jadi urutannya: **upload PDF di tab BKU dulu**, baru buka PERSEDIAAN. Kalau belum ada, halaman mengatakannya terus terang — bukan mengambil dari basis data.
+
+**Bug yang dicegah sebelum sempat muncul:**
+
+1. **Halaman kosong.** Kalau tab terakhir yang tersimpan adalah PERSEDIAAN padahal modulnya belum selesai dimuat, `switchModule` dulu akan meninggalkan area konten kosong. Sekarang ada percobaan ulang, dan kalau tetap gagal kembali ke BKU.
+2. **Salah hitung karena fokus.** Menghitung ulang tidak lagi menggambar ulang seluruh isian (dulu akan melompatkan kursor saat mengetik); hanya nilai yang belum disentuh yang diperbarui.
+3. **Logo hilang.** Bila berkas logo tidak terbaca, kotak penanda "LOGO SEKOLAH" menggantikannya supaya kwitansi tidak tampak rusak.
+
+**Uji yang dijalankan (semua lulus):**
+
+| Uji | Hasil |
+|---|---|
+| `scripts/test-kwitansi.js` | **45 lulus** — mesin + penyimpanan terpisah |
+| `scripts/test-kwitansi-routes.js` | **29 lulus** — Express SUNGGUHAN di port acak: rute terdaftar (200, bukan 404), hitung, simpan, daftar, nomor menerus, unggah/baca logo, seluruh penjaga akses, nominal nol ditolak |
+| `scripts/test-terbilang.js` | **17 lulus** — tidak rusak |
+| Uji dengan sesi sekolah nyata (`data/sessions.json`) | `/api/auth/me` 200 (pro aktif) · `/api/kwitansi` 200 (`nomorSaran=BNU01`) · `/api/school/profile` 200 · `/api/kwitansi/susun` → **total 1.200.000, "Satu Juta Dua Ratus Ribu Rupiah"** |
+
+**Yang BELUM dibuktikan:** tampilan di peramban (perlu dibuka pemilik). Semua yang bisa dilakukan tanpa klak-klik sudah diuji di atas.
+
 ## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
 
 Perintah pemilik, apa adanya:

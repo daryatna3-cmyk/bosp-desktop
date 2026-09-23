@@ -85,6 +85,7 @@ const proPricing = require('./lib/pro-pricing');
 const midtrans = require('./lib/midtrans');
 const proOrders = require('./lib/pro-orders');
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
+const kwitansiRoutes = require('./lib/kwitansi-routes');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
@@ -4102,6 +4103,20 @@ app.post('/api/school/profile', async (req, res) => {
     console.error('[school-profile:post]', e);
     res.status(500).json({ error: 'Gagal menyimpan profil sekolah: ' + e.message, code: 'SCHOOL_PROFILE_SAVE_FAILED' });
   }
+});
+
+/*
+ * Tab PERSEDIAAN — kwitansi (dan nanti SPPD / SI).
+ * Logikanya ada di `lib/kwitansi-routes.js` supaya berkas ini tidak digemukkan;
+ * di sini cukup menyambungkan penjaga yang sudah ada. Rute ini TIDAK menyentuh
+ * tabel `bku`: barisnya datang dari hasil pemetaan PDF di halaman, dan hasil
+ * kwitansinya disimpan pada berkas sendiri (lib/kwitansi-store.js).
+ */
+kwitansiRoutes.pasang(app, {
+  getCurrentUser,
+  isSchoolRole,
+  proOrders,
+  upload
 });
 
 app.listen(PORT, () => {

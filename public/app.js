@@ -2216,7 +2216,33 @@
       $('#panel-admin-account').classList.add('active');
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
+    } else if (mod === 'persediaan') {
+      aktifkanPersediaan();
     }
+  }
+
+  /**
+   * Panel PERSEDIAAN dibuat oleh `kwitansi-ui.js` (index.html zona beku), jadi saat
+   * tab tersimpan yang terakhir adalah PERSEDIAAN panelnya bisa BELUM ada ketika
+   * halaman dimuat. Tanpa percobaan ulang, area konten akan kosong melompong —
+   * itu bug yang pernah terjadi pada tab lain. Jadi: tunggu sebentar, lalu menyerah
+   * dengan kembali ke BKU (bukan meninggalkan halaman kosong).
+   */
+  function aktifkanPersediaan(percobaan) {
+    const n = percobaan || 0;
+    const panel = document.getElementById('panel-persediaan');
+    if (panel) {
+      panel.classList.add('active');
+      if (window.BospKwitansi && typeof window.BospKwitansi.tampilkan === 'function') {
+        window.BospKwitansi.tampilkan();
+      }
+      return;
+    }
+    if (n < 40) {
+      setTimeout(() => aktifkanPersediaan(n + 1), 150);
+      return;
+    }
+    switchModule('bku');
   }
 
   /* ========== EDITOR BKU/BHP ========== */
@@ -5391,5 +5417,34 @@ const viewLoading = new Set();
       if (schoolGoogleUpdateFailed) toast('Email Google dipilih, tetapi akun sekolah gagal diperbarui.', true);
       if (schoolGoogleInvalid) toast('Sesi akun sekolah tidak valid. Silakan login ulang.', true);
     } catch (e) { showLoggedOut(); }
+  })();
+
+  /* ========== JEMBATAN TAB PERSEDIAAN (KWITANSI) ==========
+   * Seluruh isi tab PERSEDIAAN ada di berkas terpisah `kwitansi-ui.js` supaya berkas
+   * ini tidak bertambah besar. Di sini hanya dibuka hal-hal yang memang dibutuhkan
+   * modul itu (state baris BKU hasil pemetaan PDF, pengalih tab, dan alat tampilan).
+   * `index.html` dan `style.css` TIDAK disentuh: menu dan panelnya dibuat dari JS.
+   */
+  window.BospApp = {
+    state,
+    switchModule,
+    toast,
+    esc,
+    sum,
+    fmtNum,
+    parseMoney,
+    // Baris BKU hasil pemetaan PDF — sumber kwitansi, sama seperti yang tampil di tab BKU.
+    barisBku: () => (state.bku || []).map(r => ({ ...r })),
+    metaSekolah: () => ({ ...(state.meta || {}) }),
+    userAktif: () => state.currentUser || null
+  };
+
+  (function muatModulPersediaan() {
+    if (document.getElementById('bosp-kwitansi-js')) return;
+    const s = document.createElement('script');
+    s.id = 'bosp-kwitansi-js';
+    s.src = 'kwitansi-ui.js?v=1';
+    s.defer = true;
+    document.head.appendChild(s);
   })();
 })();
