@@ -5686,6 +5686,44 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10k — Lembar kwitansi disamakan dengan berkas Excel + tata letak panel dibenahi (2026-09-23)
+
+**Permintaan pemilik (dengan dua PDF pembanding: `KWITANSI DARI FILE EXCEL.pdf` vs `KWITANSI DARI APLIKASI.pdf`):**
+
+> *"lu bandingkan tampilan kedua kwitansi… masih jauh beda dari format teks ukuran dan tata letaknya, gua mau sama dengan hasil file excel. Dan di aplikasi hanya menampilkan 1 kotak saja… jangan semua ukuran F4 yang lu tampilkan karena percuma discroll ke bawah cuma area kosong, nah kalau dicetak baru F4. Dan kalimat di bawah ini lu buang: (1) "Cetak Kwitansi 40T · gunakan pager…" (2) "CETAK KWITANSI 40T nomor otomatis dari nomor bukti…". Pindahkan tombol upload logo, simpan, cetak F4 ke atas agar sejajar dengan judul halaman KWITANSI. Terus baris pager lu turunin ke bawah sampai seperti tab BKU/BHP. Dan buat tampilannya seperti 3D, tapi hasil cetak masih sama dengan bawaan Excel."*
+
+### Penyebab "format teks & tata letak jauh beda"
+
+Lembar lama dibangun dengan **perkiraan** (`width:210mm;min-height:330mm`, font Segoe UI, judul 17pt, nama sekolah 16pt, garis dobelt di bawah judul, tanpa kotak pinggir). Sekarang **seluruh ukurannya diambil dari berkas Excel asli** (`tmp/nota-gaya.js`, `tmp/nota-lanjutan.js`), bukan dari tangkapan layar:
+
+| Sumber di `.xlsm` | Nilai asli | Dipakai di aplikasi |
+|---|---|---|
+| Area cetak | `'Cetak Kwitansi 40T'!$A$1:$M$17` (13 kolom × 17 baris) | kotak lembar, `border:1.5pt` (garis "medium") |
+| Lebar kolom A..M | 9,14 · 10 · 5,14 · 11,71 · 7 · 9,14×6 · 21,29 · 11,29 karakter | `grid-template-columns: 18,2mm 19,8mm 10,8mm 23mm 14,3mm 18,2mm×6 40,7mm 22,2mm` (total 258,2mm) |
+| Tinggi baris 1..17 | 37,5pt · 18,75 · 27 · 27,75 · 15 · 21 · 6,75 · 16,5 · 20,25 · 9 · 15 · 15 · 33 · 15 · 15 · 2,25 · 18pt | `grid-template-rows` dalam mm (13,2/6,6/9,5/9,8/5,3/7,4/2,4/5,8/7,1/3,2/5,3/5,3/11,6/5,3/5,3/0,8/6,4) |
+| Font | **Times New Roman**: nama sekolah 18pt tebal · judul 16pt tebal bergaris bawah · nomor 12pt tebal bergaris bawah · alamat 10pt · jabatan 10pt · label 11pt tebal · terbilang **Brush Script MT 16pt** | sama, `font-family:"Times New Roman",Times,serif` |
+| Warna kotak | `#EAEAEA` (F6:L6 terbilang, L2 nomor, C17:D17 nominal) | `background:#eaeaea` |
+| Gabungan sel | `F9:L10` (baris "Keg.") | `grid-area:9/6/11/13` |
+| Sel kontrol | `K2` label "Nomor :" 11pt tebal miring · `L2` nilai · `B17` "Nominal :" · `C17` "Rp." · `D17` nilai | posisi & gaya sama |
+
+### Tata letak panel (permintaan langsung pemilik)
+
+| Permintaan | Pelaksanaan |
+|---|---|
+| Hanya **1 kotak** di layar, tanpa area F4 kosong | lembar kini setinggi isinya (±95mm); `scrollHeight` halaman = tinggi viewport (tidak ada halaman kosong) |
+| **F4 hanya saat dicetak** | `@page{size:210mm 330mm;margin:32mm 0 0}` (margin atas 1,26" seperti Excel, sisi 0, rata tengah) + `zoom:.78` (setelan skala Excel) |
+| Tombol **Unggah Logo / Simpan / Cetak F4** sejajar judul "KWITANSI" | dipindah ke `.page-head` panel (`.kp-aksi`); judul Y 24–50, tombol Y 18–55 |
+| **Baris pager turun ke bawah** seperti tab BKU/BHP | `#panel-persediaan` flex kolom `min-height:calc(100vh - 150px)`; footer Y 719–768 = dasar panel |
+| Tampilan **3D**, cetakan tetap seperti Excel | layar: `box-shadow: 0 16px 34px -14px` + gradasi halus; cetak: `box-shadow:none;background:#fff` |
+| Buang 2 kalimat | `.period` dihapus; keterangan di dalam kartu (toolbar) dihapus seluruhnya |
+
+### Bukti
+
+- **Layar** (1440 & 390 px, 0 galat console): kotak lembar 976×421 px, halaman tidak bisa di-scroll, pager di dasar panel — `tmp/pratinjau/letak-1440.png`, `letak-390.png`.
+- **Cetak**: `tmp/pratinjau/cetak-f4.png` (kwitansi di bagian atas halaman, berkotak garis hitam, tanpa bayangan) · hasil hitung aturan cetak: `zoom 0,78` · kotak **201,39mm × 86,52mm** · rata tengah.
+- **Urutan `@page`** diperiksa dari `document.styleSheets`: `style.css` (margin `14mm 12mm`) → style inline kecil → **`kwitansi-ui.js` (margin `32mm 0 0`) = paling akhir, jadi yang menang**; keduanya menyebut ukuran sama `210mm 330mm`.
+- Catatan dari pemeriksaan: **Ctrl+P biasa tidak menjalankan persiapan cetak aplikasi** (DOM cetak dibangun oleh tombol **Cetak F4**) — jadi cetak selalu lewat tombol itu.
+
 ## V.10j — KOREKSI: nomor kwitansi ikut NOMOR BUKTI barisnya (2026-09-23)
 
 **Keluhan pemilik (dua tangkapan layar):** pager sudah diklik sampai halaman 179, tetapi lembar tetap mencetak `Nomor : BNU01` — padahal setiap baris BKU punya nomor buktinya sendiri. Chip identitas yang ditambahkan di V.10i dinilai **tidak menjawab masalah** (menutupi gejala).
