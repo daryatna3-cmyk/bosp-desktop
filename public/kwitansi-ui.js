@@ -136,43 +136,53 @@
       '.kp-sim-row .kp-uang{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}',
       '.kp-mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:700 11px inherit;cursor:pointer;color:#1a4b8c}',
       '.kp-mini.bahaya{color:var(--red)}',
-       /* ── LEMBAR KWITANSI ──────────────────────────────────────────────────────
-          Mengikuti KOTAK AREA CETAK A1:M17 lembar asli `Cetak Kwitansi 40T`:
-          · lebar 13 kolom A..M dan tinggi 17 baris dipakai apa adanya dari berkas
-            Excel (sudah dikonversi ke mm, sudah termasuk skala 78% saat dicetak)
-          · font dari berkas: Times New Roman (nama sekolah 18pt, judul 16pt,
-            label 11pt, jabatan 10pt) dan terbilang pakai Brush Script MT 16pt
-          · kotak luar = garis tepi "medium" pada A1:M17
-          ──────────────────────────────────────────────────────────────────────── */
-       '.kw-sheet{width:258.2mm;background:#fff;color:#000;border:1.5pt solid #000;font-family:"Times New Roman",Times,serif;font-size:11pt;line-height:1.15;display:grid;grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
-       /* tampilan layar saja: kertas putih berdimensi (3D) — dimatikan saat mencetak */
-       '.kw-sheet{box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(10,28,58,.07) inset,0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1px rgba(8,24,52,.07);background-image:linear-gradient(180deg,#fff 0,#fff 70%,#edf1f8 100%);border-radius:2px}',
-       '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
-       '.kw-sel.tengah{justify-content:center;text-align:center}',
-       '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
-       '.kw-atas{align-items:flex-start}',
-       '.kw-hl{background:#eaeaea}',
-       /* Posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
-          pada skala 100% logo ada di 22,97mm dari tepi kiri kotak, 3,18mm dari
-          tepi atas, ukurannya 20,39 × 23,88mm. Bukan ditaruh mepet tepi. */
-       '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
-       '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain}',
-       '.kw-logo.kosong{border:1px dashed #c3ccd8;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8b97a8;font:600 8px/1.2 inherit;width:20.39mm;height:23.88mm}',
-       '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding-left:1mm}',
-       '.kw-alamat{font-size:10pt;padding-left:1mm}',
-       '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
-       '.kw-nomor-isi{font-size:12pt;font-weight:700;text-decoration:underline;background:#eaeaea;padding:.2mm 1.6mm;min-width:26mm;text-align:center}',
-       '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.9mm;white-space:nowrap}',
-       '.kw-label,.kw-tebal{font-weight:700}',
-       '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 1.6mm;width:100%}',
-       /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
-          flex container memisahkan keduanya dan label "Keg." ikut turun ke baris
-          kedua saat teksnya panjang. Ditambah rata ATAS supaya baris pertama
-          selalu lurus, mau teksnya 1 baris atau 2 baris. */
-       '.kw-keg-baris{display:block}',
-       '.kw-kecil{font-size:10pt}',
-       '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.5px}',
-       '.kw-nip{white-space:nowrap}',
+        /* ── LEMBAR KWITANSI (tampilan sesuai rancangan pemilik) ───────────────────
+           Ukuran & posisi tetap dari berkas Excel (area cetak A1:M17: lebar 13 kolom
+           A..M, tinggi 17 baris). Yang berubah hanya TAMPILANNYA: bingkai biru-emas,
+           papan judul, kotak isian, dan tiga kotak tanda tangan.
+           Warna ikut tercetak (print-color-adjust:exact) → di dialog cetak centang
+           "Grafik latar belakang", kalau tidak warnanya hilang. */
+        '.kw-sheet{width:258.2mm;color:#0a2a63;font-family:Georgia,"Times New Roman",Times,serif;font-size:11pt;line-height:1.18;display:grid;position:relative;border-radius:4mm;border:2pt solid #0a3a9b;background-color:#f4f9ff;background-image:radial-gradient(120% 70% at 104% 0,rgba(186,216,247,.85) 0,rgba(186,216,247,0) 58%),radial-gradient(95% 65% at -8% 102%,rgba(186,216,247,.7) 0,rgba(186,216,247,0) 60%),linear-gradient(180deg,#ffffff 0,#f6fbff 55%,#e6f1fe 100%);grid-template-columns:18.2mm 19.8mm 10.8mm 23mm 14.3mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 18.2mm 40.7mm 22.2mm;grid-template-rows:13.2mm 6.6mm 9.5mm 9.8mm 5.3mm 7.4mm 2.4mm 5.8mm 7.1mm 3.2mm 5.3mm 5.3mm 11.6mm 5.3mm 5.3mm .8mm 6.4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+        /* tampilan layar saja: kertas berdimensi (3D) — dimatikan saat mencetak */
+        '.kw-sheet{box-shadow:0 26px 46px -18px rgba(8,24,52,.6),0 9px 18px -10px rgba(8,24,52,.42),0 0 0 1pt rgba(255,255,255,.75) inset}',
+        /* jaring pengaman: apa pun yang meluber tetap terpotong di dalam bingkai biru */
+        '.kw-sheet{overflow:hidden}',
+        '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
+        '.kw-sel.tengah{justify-content:center;text-align:center}',
+        '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
+        '.kw-atas{align-items:flex-start}',
+        /* kotak isian putih (terbilang & nominal) */
+        '.kw-kotak-isi{background-image:linear-gradient(180deg,#ffffff,#eef6ff);border:1pt solid #9cc3ee;border-radius:2.2mm;box-shadow:0 .4mm 1mm rgba(10,58,155,.16) inset;margin:0 1mm}',
+        /* tiga kotak tanda tangan */
+        '.kw-ttd-baris{display:flex;gap:3mm;padding:0 1mm}',   /* tinggi 13-15 = 22,2mm */
+        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1pt solid #9cc3ee;border-radius:3mm;background-image:linear-gradient(180deg,#ffffff,#f0f7ff);box-shadow:0 .5mm 1.4mm rgba(10,58,155,.14);padding:1mm 2mm;text-align:center}',
+        '.kw-ttd-judul{font-weight:700;font-size:11pt}',
+        '.kw-ruang-tanda{height:7.4mm}',
+        /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
+           22,97mm dari tepi kiri kotak, 3,18mm dari atas, ukuran 20,39 × 23,88mm */
+        '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
+        '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain}',
+        '.kw-logo.kosong{border:1pt dashed #9cc3ee;border-radius:2mm;background-image:linear-gradient(180deg,#fff,#eef6ff);display:flex;align-items:center;justify-content:center;text-align:center;color:#7d9cc4;font:600 8px/1.2 inherit;width:20.39mm;height:23.88mm}',
+        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm}',
+        '.kw-alamat{font-size:10pt;color:#17457f;padding-left:1mm}',
+        '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
+        '.kw-nomor-isi{font-size:12pt;font-weight:700;background:#fff;border:1pt solid #9cc3ee;border-radius:2mm;box-shadow:0 .3mm .9mm rgba(10,58,155,.2);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
+        /* papan judul KWITANSI (biru gradasi, tepi emas) */
+        '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#3b7ce8 0,#1258cc 46%,#0a3a9b 100%);border:1pt solid #e8b33a;border-radius:2.6mm;padding:.9mm 7mm .9mm 7.6mm;box-shadow:0 .6mm 1.6mm rgba(6,26,70,.35),0 .2mm 0 rgba(255,255,255,.55) inset;text-shadow:0 .3mm .6mm rgba(4,20,60,.5)}',
+        '.kw-label,.kw-tebal,.kw-titik{font-weight:700}',
+        '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
+        /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
+           flex container memisahkan keduanya dan label "Keg." ikut turun ke baris
+           kedua saat teksnya panjang. Ditambah rata ATAS supaya baris pertama
+           selalu lurus, mau teksnya 1 baris atau 2 baris. */
+        '.kw-keg-baris{display:block}',
+        '.kw-kecil{font-size:10pt;color:#17457f}',
+        '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.2px}',
+        '.kw-nip{white-space:nowrap;color:#17457f}',
+        /* baris nominal */
+        '.kw-nominal-label{font-weight:700;color:#fff;white-space:nowrap;background-image:linear-gradient(180deg,#3b7ce8,#0a3a9b);border:1pt solid #e8b33a;border-radius:2.2mm;padding:.6mm 2.6mm}',
+        '.kw-rp{font-weight:700;white-space:nowrap}',
+        '.kw-nilai-nominal{font-weight:700;white-space:nowrap}',
        '.kw-rp{font-weight:700;font-style:italic;white-space:nowrap}',
        '.kw-nilai-nominal{font-weight:700;font-style:italic;white-space:nowrap;}',
        /* area cetak: F4 (210×330mm) dengan setelan yang sama dengan Excel —
@@ -183,7 +193,7 @@
        '  body.cetak-kwitansi{background:#fff}',
        '  body.cetak-kwitansi > *{display:none !important}',
        '  body.cetak-kwitansi > #bosp-kwitansi-cetak{display:block !important}',
-       '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;box-shadow:none !important;background:#fff;background-image:none;border:1.5pt solid #000}',
+        '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;box-shadow:none !important}',
        '}'
     ].join('\n');
     document.head.appendChild(s);
@@ -433,6 +443,9 @@
     // (`grid-area: baris-mulai/kolom-mulai/baris-akhir/kolom-akhir`).
     const kotak = (area, isi, kelas) =>
       '<div class="kw-sel' + (kelas ? ' ' + kelas : '') + '" style="grid-area:' + area + '">' + isi + '</div>';
+    const kotakTtd = (judul, isi) =>
+      '<div class="kw-kotak-ttd"><div class="kw-ttd-judul">' + judul + '</div>'
+      + '<div class="kw-ruang-tanda"></div>' + isi + '</div>';
 
     return [
       '<div class="kw-sheet">',
@@ -458,7 +471,7 @@
       // baris 6 — Uang Sebesar (kotak abu-abu F6:L6, Brush Script MT 16pt)
       kotak('6/2/7/5', '<span class="kw-label">Uang Sebesar</span>'),
       kotak('6/5/7/6', ':'),
-      kotak('6/6/7/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-hl'),
+      kotak('6/6/7/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-kotak-isi'),
       // baris 8 — Untuk Pembayaran
       kotak('8/2/9/5', '<span class="kw-label">Untuk Pembayaran</span>'),
       kotak('8/5/9/6', ':'),
@@ -467,30 +480,35 @@
       kotak('9/6/11/13', '<span class="kw-keg-baris">Keg. '
         + sel('keteranganKegiatan', kw.keteranganKegiatan) + '</span>', 'kw-atas'),
       // baris 11 — Mengetahui / Lunas dibayar / tempat & tahun
-      kotak('11/2/12/4', 'Mengetahui'),
-      kotak('11/7/12/11', 'Lunas dibayar tgl. ' + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt')),
-      kotak('11/11/12/13', sel('tempat', kw.tempat, '', 'Purwadadi')
-        + ',&nbsp;&nbsp;&nbsp;' + esc(kw.tahun || '')),
-      // baris 12 — jabatan (10pt) / Diterima Oleh
+      kotak('11/2/12/4', '<span class="kw-kecil">Mengetahui</span>'),
+      kotak('11/7/12/11', '<span class="kw-kecil">Lunas dibayar tgl. '
+        + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</span>'),
+      kotak('11/11/12/13', '<span class="kw-kecil">' + sel('tempat', kw.tempat, '', 'Purwadadi')
+        + ',&nbsp;&nbsp;&nbsp;' + esc(kw.tahun || '') + '</span>'),
+      // baris 12 — jabatan
       kotak('12/2/13/6', '<span class="kw-kecil">'
         + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</span>'),
       kotak('12/7/13/11', '<span class="kw-kecil">'
         + sel('jabatanBendahara', ben.jabatan, '', 'Bendahara ' + (s.nama || '')) + '</span>'),
-      kotak('12/11/13/13', 'Diterima Oleh'),
-      // baris 13 sengaja kosong — ruang tanda tangan (tinggi 11,6mm seperti Excel)
-      // baris 14 — nama (11pt tebal bergaris bawah)
-      kotak('14/2/15/6', '<span class="kw-nama">' + sel('namaMengetahui', men.nama) + '</span>'),
-      kotak('14/7/15/11', '<span class="kw-nama">' + sel('namaBendahara', ben.nama) + '</span>'),
-      kotak('14/11/15/13', sel('namaPenerima', pene.nama, '', '(          )')),
-      // baris 15 — NIP
-      kotak('15/2/16/6', '<span class="kw-nip">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</span>'),
-      kotak('15/7/16/11', '<span class="kw-nip">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</span>'),
-      // baris 17 — Nominal (kotak abu-abu C17:D17)
-      kotak('17/2/18/3', 'Nominal :'),
-      kotak('17/3/18/4', '<span class="kw-rp">Rp.</span>', 'kw-hl kanan'),
-      kotak('17/4/18/5', '<span class="kw-nilai-nominal">'
-        + sel('total', kw.totalTeks || '0', '', '0', 'Klik untuk mengubah nominal — terbilang ikut berubah')
-        + '</span>', 'kw-hl tengah'),
+      kotak('12/11/13/13', '<span class="kw-kecil">Diterima Oleh</span>'),
+      // baris 13-15 — tiga kotak tanda tangan: judul, ruang tanda tangan, nama & NIP
+      '<div class="kw-ttd-baris" style="grid-area:13/2/16/13">',
+      kotakTtd('<span class="kw-ttd-judul">' + sel('kotakKepala', 'Kepala Sekolah') + '</span>',
+        '<div class="kw-nama">' + sel('namaMengetahui', men.nama) + '</div>'
+        + '<div class="kw-nip">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>'),
+      kotakTtd('<span class="kw-ttd-judul">' + sel('kotakBendahara', 'Bendahara') + '</span>',
+        '<div class="kw-nama">' + sel('namaBendahara', ben.nama) + '</div>'
+        + '<div class="kw-nip">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>'),
+      kotakTtd('<span class="kw-ttd-judul">Diterima Oleh</span>',
+        '<div class="kw-nama">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
+        + '<div class="kw-nip">&nbsp;</div>'),
+      '</div>',
+      // baris 17 — Nominal: label biru + kotak putih berisi "Rp." dan angkanya
+      // Label "Nominal :" diberi kolom A+B supaya kotak birunya tidak terbelah dua
+      // baris dan tidak meluber ke luar bingkai (kolom A di baris ini kosong).
+      kotak('17/1/18/3', '<span class="kw-nominal-label">Nominal :</span>', 'kanan'),
+      kotak('17/3/18/6', '<span class="kw-rp">Rp.</span>'
+        + sel('total', kw.totalTeks || '0', 'kw-nilai-nominal', '0', 'Klik untuk mengubah nominal — terbilang ikut berubah'), 'kw-kotak-isi tengah'),
       '</div>'
     ].join('\n');
   }
