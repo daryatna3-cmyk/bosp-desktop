@@ -166,9 +166,9 @@
         /* tiga kotak tanda tangan */
         '.kw-ttd-baris{display:flex;gap:3mm;padding:0 1mm}',   /* tinggi 13-15 = 22,2mm */
         '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #7fb0e8;border-radius:3.2mm;background-image:linear-gradient(180deg,#ffffff 0,#eef7ff 55%,#dcebfd 100%);box-shadow:0 1.2mm 2.2mm rgba(10,58,155,.22) inset,0 -.3mm .8mm rgba(255,255,255,.95) inset,0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center}',
-        '.kw-ttd-judul{font-weight:700;font-size:11pt;color:#0a2a63}',
-        /* ruang tanda tangan dipendekkan supaya kotak tidak menyentuh chip "Nominal :" */
-        '.kw-ruang-tanda{height:4.4mm}',
+        '.kw-jabatan{font-size:10pt;color:#17457f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+        '.kw-kotak-ttd .kanan{text-align:right}',
+        '.kw-garis-ttd{margin-top:2mm}',
         /* garis tanda tangan seperti pada rancangan */
         '.kw-garis-ttd{border-top:2.6pt solid #17457f;margin:0 5mm 1.2mm}',
         /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
@@ -461,9 +461,6 @@
     // (`grid-area: baris-mulai/kolom-mulai/baris-akhir/kolom-akhir`).
     const kotak = (area, isi, kelas) =>
       '<div class="kw-sel' + (kelas ? ' ' + kelas : '') + '" style="grid-area:' + area + '">' + isi + '</div>';
-    const kotakTtd = (judul, isi) =>
-      '<div class="kw-kotak-ttd"><div class="kw-ttd-judul">' + judul + '</div>'
-      + '<div class="kw-ruang-tanda"></div><div class="kw-garis-ttd"></div>' + isi + '</div>';
 
     return [
       '<div class="kw-sheet">',
@@ -503,23 +500,27 @@
         + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</span>'),
       kotak('11/11/12/13', '<span class="kw-kecil">' + sel('tempat', kw.tempat, '', 'Purwadadi')
         + ',&nbsp;&nbsp;&nbsp;' + esc(kw.tahun || '') + '</span>'),
-      // baris 12 — jabatan
-      kotak('12/2/13/6', '<span class="kw-kecil">'
-        + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</span>'),
-      kotak('12/7/13/11', '<span class="kw-kecil">'
-        + sel('jabatanBendahara', ben.jabatan, '', 'Bendahara ' + (s.nama || '')) + '</span>'),
-      kotak('12/11/13/13', '<span class="kw-kecil">Diterima Oleh</span>'),
-      // baris 13-15 — tiga kotak tanda tangan: judul, ruang tanda tangan, nama & NIP
-      '<div class="kw-ttd-baris" style="grid-area:13/2/16/13">',
-      kotakTtd('<span class="kw-ttd-judul">' + sel('kotakKepala', 'Kepala Sekolah') + '</span>',
-        '<div class="kw-nama">' + sel('namaMengetahui', men.nama) + '</div>'
-        + '<div class="kw-nip">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>'),
-      kotakTtd('<span class="kw-ttd-judul">' + sel('kotakBendahara', 'Bendahara') + '</span>',
-        '<div class="kw-nama">' + sel('namaBendahara', ben.nama) + '</div>'
-        + '<div class="kw-nip">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>'),
-      kotakTtd('<span class="kw-ttd-judul">Diterima Oleh</span>',
-        '<div class="kw-nama">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
-        + '<div class="kw-nip">&nbsp;</div>'),
+      // baris 12-14 — dua kotak tanda tangan + satu kotak penerima.
+      // Sesuai permintaan pemilik: judul "Kepala Sekolah"/"Bendahara" dan garis di
+      // atas nama DIBUANG (area tanda tangan dipersempit), teks "KSPF SD NEGERI …"
+      // dan "Bendahara SD NEGERI …" diletakkan DI DALAM kotak tanpa mengubah
+      // posisinya, dan nama + NIP mengikuti di bawahnya dengan RATA KANAN.
+      '<div class="kw-ttd-baris" style="grid-area:12/2/15/13">',
+      '<div class="kw-kotak-ttd">'
+        + '<div class="kw-jabatan">' + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</div>'
+        + '<div class="kw-nama kanan">' + sel('namaMengetahui', men.nama) + '</div>'
+        + '<div class="kw-nip kanan">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>'
+      + '</div>',
+      '<div class="kw-kotak-ttd">'
+        + '<div class="kw-jabatan">' + sel('jabatanBendahara', ben.jabatan, '', 'Bendahara ' + (s.nama || '')) + '</div>'
+        + '<div class="kw-nama kanan">' + sel('namaBendahara', ben.nama) + '</div>'
+        + '<div class="kw-nip kanan">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>'
+      + '</div>',
+      '<div class="kw-kotak-ttd">'
+        + '<div class="kw-jabatan">Diterima Oleh</div>'
+        + '<div class="kw-garis-ttd"></div>'
+        + '<div class="kw-nama kanan">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>'
+      + '</div>',
       '</div>',
       // baris 17 — Nominal: label biru + kotak putih berisi "Rp." dan angkanya
       // Label "Nominal :" diberi kolom A+B supaya kotak birunya tidak terbelah dua
