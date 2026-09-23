@@ -179,7 +179,7 @@
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
         /* papan judul: bentuk HEKSAGON bergaris EMAS (seperti rancangan) —
            lapisan luar emas + lapisan dalam biru, dua-duanya dipotong heksagon. */
-        '.kw-judul{display:inline-flex;padding:1.1pt;background-image:linear-gradient(180deg,#f6d98a 0,#e8b33a 40%,#a97a12 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);min-width:104mm;box-shadow:0 1mm 2.2mm rgba(6,26,70,.45)}',
+        '.kw-judul{display:inline-flex;justify-content:center;padding:1.1pt;background-image:linear-gradient(180deg,#f6d98a 0,#e8b33a 40%,#a97a12 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);min-width:104mm;box-shadow:0 1mm 2.2mm rgba(6,26,70,.45)}',
         '.kw-judul-isi{display:block;font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#7db0f5 0,#1b5fd0 44%,#0a357f 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);padding:1mm 9mm 1mm 9.6mm;text-shadow:0 .35mm .8mm rgba(4,20,60,.55)}',
         '.kw-label,.kw-tebal,.kw-titik{font-weight:700}',
         '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
