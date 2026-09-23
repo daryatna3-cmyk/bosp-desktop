@@ -97,11 +97,15 @@
       '.kp-btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}',
        /* Kerangka panel: tombol sejajar judul halaman, baris PAGER turun ke dasar
           (menempel di bawah) seperti tab BKU/BHP. */
-       '#panel-persediaan.active{display:flex;flex-direction:column;min-height:calc(100vh - 150px)}',
+       /* Panel dibuat setinggi area yang tersedia: 100vh − tinggi topbar (68px) −
+          padding atas/bawah .content (24px + 44px) = 100vh − 136px. Kartu lalu
+          meregang sampai dasar, jadi baris pager duduk paling bawah seperti tab
+          BKU/BHP (bukan menggantung di tengah). */
+       '#panel-persediaan.active{display:flex;flex-direction:column;min-height:calc(100vh - 136px)}',
        '#panel-persediaan .page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
        '#panel-persediaan #kp-isi{display:flex;flex-direction:column;flex:1 1 auto;gap:10px}',
        '.kp-aksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-       '.kp-sheet-card{background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;flex:1 1 auto;min-height:0}',
+       '.kp-sheet-card{background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;flex:1 1 auto;min-height:0;margin-bottom:-22px}',
        '.kp-sheet-stage{background:radial-gradient(120% 100% at 50% 0,#e8edf5 0,#dfe4ec 60%,#d7dde8 100%);flex:1 1 auto;min-height:260px;padding:14px;display:flex;justify-content:center;align-items:center;overflow:auto;border-radius:12px}',
        'body[data-theme="dark"] .kp-sheet-stage{background:#10192b}',
        /* skala dari titik TENGAH supaya lembar tetap terpusat setelah dibesarkan */
@@ -148,10 +152,12 @@
        '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
        '.kw-atas{align-items:flex-start}',
        '.kw-hl{background:#eaeaea}',
-       /* posisi logo di lembar asli: ±3,4mm dari tepi kiri & atas kotak, besar ±19mm */
-       '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.4mm 0 0 3.4mm}',
-       '.kw-logo{width:19mm;height:19mm;object-fit:contain}',
-       '.kw-logo.kosong{border:1px dashed #c3ccd8;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8b97a8;font:600 8px/1.2 inherit;width:19mm;height:19mm}',
+       /* Posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
+          pada skala 100% logo ada di 22,97mm dari tepi kiri kotak, 3,18mm dari
+          tepi atas, ukurannya 20,39 × 23,88mm. Bukan ditaruh mepet tepi. */
+       '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
+       '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain}',
+       '.kw-logo.kosong{border:1px dashed #c3ccd8;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#8b97a8;font:600 8px/1.2 inherit;width:20.39mm;height:23.88mm}',
        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.02em;text-transform:uppercase;padding-left:1mm}',
        '.kw-alamat{font-size:10pt;padding-left:1mm}',
        '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
@@ -159,6 +165,11 @@
        '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.9mm;white-space:nowrap}',
        '.kw-label,.kw-tebal{font-weight:700}',
        '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 1.6mm;width:100%}',
+       /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
+          flex container memisahkan keduanya dan label "Keg." ikut turun ke baris
+          kedua saat teksnya panjang. Ditambah rata ATAS supaya baris pertama
+          selalu lurus, mau teksnya 1 baris atau 2 baris. */
+       '.kw-keg-baris{display:block}',
        '.kw-kecil{font-size:10pt}',
        '.kw-nama{font-weight:700;text-decoration:underline;text-underline-offset:1.5px}',
        '.kw-nip{white-space:nowrap}',
@@ -453,7 +464,8 @@
       kotak('8/5/9/6', ':'),
       kotak('8/6/9/13', sel('untukPembayaran', kw.untukPembayaran)),
       // F9:L10 (gabungan di Excel) — baris "Keg."
-      kotak('9/6/11/13', 'Keg. ' + sel('keteranganKegiatan', kw.keteranganKegiatan)),
+      kotak('9/6/11/13', '<span class="kw-keg-baris">Keg. '
+        + sel('keteranganKegiatan', kw.keteranganKegiatan) + '</span>', 'kw-atas'),
       // baris 11 — Mengetahui / Lunas dibayar / tempat & tahun
       kotak('11/2/12/4', 'Mengetahui'),
       kotak('11/7/12/11', 'Lunas dibayar tgl. ' + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt')),

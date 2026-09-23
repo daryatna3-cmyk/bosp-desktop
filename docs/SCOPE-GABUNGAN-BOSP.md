@@ -5686,6 +5686,34 @@ Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 k
 
 > **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
 
+## V.10m — Logo (posisi terukur), baris "Keg." 2 baris, dan pager di dasar (2026-09-23)
+
+Pemilik mengulang tiga hal yang belum tuntas — semuanya **diaudit dengan angka**, bukan perkiraan.
+
+### 1. Logo: posisinya diukur dari PDF Excel, bukan ditaruh di tepi
+
+Di V.10l logo gua taruh 3,93mm dari tepi kiri kotak — **itu keliru**. Diukur dari PDF Excel pemilik (`tmp/ukur-logo.js`, mengambil matriks gambar di dalam PDF):
+
+| | Excel (skala 100%) | Sebelum | Sesudah |
+|---|---|---|---|
+| Jarak tepi **kiri** logo dari tepi kiri kotak | **22,97 mm** | 3,93 mm | **22,97 mm** ✓ |
+| Jarak tepi **atas** logo dari tepi atas kotak | **3,18 mm** | 2,9 mm | **3,18 mm** ✓ |
+| Ukuran logo | **20,39 × 23,88 mm** | 19 × 19 mm | **20,39 × 23,88 mm** ✓ |
+| Jarak logo ke huruf pertama nama sekolah | ±5 mm | ±26 mm (jauh) | **5,44 mm** ✓ |
+
+Sebab keliru sejak awal: logo dianggap "kotak A1" (kolom A lebarnya 18,2mm), padahal di berkas aslinya logo adalah **gambar mengambang** yang duduk di dalam kotak, ±23mm dari tepi. Nilainya sekarang diambil apa adanya dari PDF (lihat komentar di CSS).
+
+### 2. Baris "Keg." saat teksnya 2 baris
+
+Sebelumnya "Keg." dan teksnya adalah **dua item flex terpisah** (teks "Keg. " dan `<span>` isian), sehingga flex container menengahkan masing-masing → ketika teksnya membungkus jadi 2 baris, label "Keg." ikut turun ke baris kedua.
+Perbaikan: keduanya dibungkus **satu aliran inline** (`.kw-keg-baris{display:block}`) + kotaknya **rata atas** (`kw-atas`). Bukti angka di halaman 7 (teks 126 karakter, 2 baris): `top(.kw-keg-baris) = top(.kw-edit) = 512,27` = **baris pertama** (baris kedua mulai 535,69) ✓.
+
+### 3. Baris pager turun ke dasar (samakan tab BKU/BHP)
+
+Tinggi panel dihitung dari kerangka aplikasi, bukan dikira-kira: **100vh − topbar 68px − padding `.content` (24px atas + 44px bawah) = `calc(100vh - 136px)`** (sebelumnya `- 150px`), ditambah kartu `margin-bottom:-22px` supaya baris pager duduk paling bawah. Hasil terukur: tepi bawah baris pager = **878px** dari jendela 900px → **sisa 22px** (sebelumnya 66px) — setara tab BKU ✓.
+
+Bukti: `tmp/pratinjau/partA-logo-1440.png`, `keg-2baris.png`, `akhir-1440.png` · 0 galat console · uji 60 + 29 lulus.
+
 ## V.10l — Tindak lanjut V.10k: logo, 3D, ukuran layar + 2 bug skala (2026-09-23)
 
 Permintaan pemilik: *"mana pager kelewat logo masih ketepi, tampilan di aplikasi belum 3D. Kalau di aplikasi tampilan kwitansinya mau besar/full agar tidak ada area kosong pun ga apa, cuma yang penting hasil cetak tetap kaya sekarang."*
