@@ -69,7 +69,7 @@ console.log('\n1. Mode PER BARIS BKU');
   cek('terbilang', hasil.terbilang, 'Delapan Ratus Ribu Rupiah');
   cek('kode rekening dominan dipakai', hasil.kodeRekening, '5.1.02.01.01.0001');
   cek('"Sudah terima dari" = KSPF + nama sekolah', hasil.penerima, 'KSPF SD NEGERI BLENDUNG');
-  cek('uraian "Untuk Pembayaran" dari daftar acuan', hasil.untukPembayaran, 'Belanja Bahan-Bahan Bangunan dan Konstruksi');
+  cek('mode per baris memakai uraian BKU langsung', hasil.untukPembayaran, 'Belanja bahan bangunan');
   cek('baris penerimaan tidak ikut', hasil.barisSumber.length, 2);
   cek('NIP bendahara terbawa dari identitas', hasil.pejabat.bendahara.nip, '19680105 198803 2 006');
 }
@@ -182,6 +182,49 @@ console.log('\n6. Penyimpanan TERPISAH dari Supabase (tombol simpan)');
   cek('jenis berkas selain gambar ditolak', tolakJenis, true);
   cek('logo dihapus', store.hapusLogo(npsn), true);
   cek('setelah dihapus tidak ada', store.ambilLogo(npsn), null);
+}
+
+console.log('\n8. PARITAS FORMULA LEMBAR ASLI (sheet "Cetak Kwitansi 40T")');
+{
+  const RK = '5.1.02.01.01.0001';
+  const KG = '02.02.01.';
+  const URAIAN_REK = 'Belanja Bahan-Bahan Bangunan dan Konstruksi';
+  const URAIAN_KEG = 'Kegiatan pemberdayaan perpustakaan terutama untuk pengembangan minat baca peserta didik';
+
+  // F9 pada mode per baris = "Keg. " & Uraian BKU (BUKAN lookup Kode Kegiatan).
+  const perBaris = kwitansi.susunKwitansi({ mode: 'baris', baris: barisBku, pilih: [1], identitas });
+  cek('F9 mode per baris memakai Uraian BKU', perBaris.keteranganKegiatan, 'Belanja bahan bangunan lanjutan');
+
+  // N1 lembar asli = baris ACUAN (Kwi1 = baris pertama kelompok), jadi tanggal &
+  // tahun mengikuti baris pertama, bukan baris terakhir yang ikut tercentang.
+  const campur = kwitansi.susunKwitansi({ mode: 'baris', baris: barisBku, pilih: [0, 2], identitas });
+  cek('tanggal dari baris acuan (baris pertama)', campur.tanggalBayar, '05/03/2026');
+  cek('tahun dari baris acuan', campur.tahun, '2026');
+
+  // Satu kelompok Kwi1/Kwi2 → tanggal acuan, total kelompok, nomor bukti acuan.
+  const kelompok = kwitansi.susunKwitansi({
+    mode: 'rekening', baris: barisBku, pilih: [0, 1], kodeRekening: RK, identitas
+  });
+  cek('kelompok: total = jumlah anggota kelompok', kelompok.total, 800000);
+  cek('kelompok: nomor = Bukti baris acuan (INDEX(BKU[Bukti],N1))', kelompok.nomor, 'BNU01');
+  cek('kelompok: tanggal acuan', kelompok.tanggalBayar, '05/03/2026');
+
+  // F8/F9 mode manual = uraian kode & daftar uraian baris manual dipisah ", ".
+  const manual = kwitansi.susunKwitansi({
+    mode: 'manual',
+    manual: [
+      { uraian: 'Bunga A', volume: 1, biayaSatuan: 400000 },
+      { uraian: 'Bunga B', volume: 1, biayaSatuan: 400000 }
+    ],
+    pilihan: { kodeRekening: RK, kodeKegiatan: KG }
+  });
+  cek('F8 manual = uraian kode + daftar uraian baris', manual.untukPembayaran, `${URAIAN_REK} : Bunga A, Bunga B`);
+  cek('F9 manual = uraian kode kegiatan + daftar uraian baris', manual.keteranganKegiatan, `${URAIAN_KEG} : Bunga A, Bunga B`);
+
+  // rangkaiUraian: tanpa uraian resmi, tanda pisah " : " tidak dipakai.
+  cek('rangkaiUraian tanpa uraian resmi', kwitansi.rangkaiUraian('', ['a', 'b']), 'a, b');
+  cek('rangkaiUraian tanpa daftar', kwitansi.rangkaiUraian('X', []), 'X');
+  cek('rangkaiUraian keduanya', kwitansi.rangkaiUraian('X', ['a', 'b']), 'X : a, b');
 }
 
 console.log(`\n${'─'.repeat(60)}`);

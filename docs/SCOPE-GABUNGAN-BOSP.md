@@ -5623,6 +5623,69 @@ node scripts/reset-sessions.js --jalankan   # cadangkan lalu kosongkan
 
 **⚠️ Masih bisa terulang:** setiap server dinyalakan ulang, sesi tersimpan dihidupkan lagi. Selama perilaku itu tidak diubah, pemilik bisa terkunci lagi setelah restart. **Ini keputusan pemilik** (menyangkut keamanan sesi), jadi belum diubah — pilihannya: (a) jangan hidupkan kunci sesi saat boot, (b) izinkan beberapa perangkat, atau (c) biarkan dan pakai skrip reset saat perlu.
 
+## V.10h — KWITANSI: paritas formula lembar asli + pager model BKU (2026-09-23, lanjutan sesi yang terputus)
+
+**Permintaan pemilik (kutipan, sesi 2026-09-22 22:20–22:45):**
+
+> *"pungsinya belum sama. lu pelajari dulu file aslinya yang ada di root… lu cek sheet INPUT BKU TUNAI lalu cek sheet Cetak Kwitansi apa saja formula yang ada… untuk tampilan arah atas bawah mending lu ganti dan pakai pager seperti yang ada di tab BKU saja agar tampilannya rapih"*
+
+Sesi itu terputus karena jaringan. Pager + pengelompokan `Kwi1/Kwi2` sudah masuk berkas tetapi **belum di-commit**; sekarang diteruskan **sekaligus formula aslinya dibaca ulang dari `.xlsm` pemilik** (bukan dari catatan lama di `tmp/`).
+
+### Hasil baca ulang `.xlsm` di root (`KWITANSI LPJ 2024 BLENDUNG.xlsm`)
+
+Sheet: `BKU Tunai` (**hidden**), `Cetak Kwitansi 40T`, `Kode Rekening`, `Kode Kegiatan`, `INPUT BKU TUNAI`, `IDENTITAS`. Area cetak `A1:S119`, kertas `paperSize="10000"`, `scale="78"`, portrait.
+
+| Sel / kolom | Formula asli | Artinya |
+|---|---|---|
+| `BKU Tunai!AH` (Kwi1) | `IF(AND(Tanggal<>"",Tanggal=OFFSET(-1),KodeRek=OFFSET(-1),Bukti=OFFSET(-1)), MAX(prev), BKU[Row])` | satu kelompok = baris **berturut-turut** dengan **tanggal + kode rekening + nomor bukti** sama; isinya nomor baris pertama kelompok |
+| `BKU Tunai!AI` (Kwi2) | `IF(Kwi1='Cetak Kwitansi 40T'!$N$1, MAX(prev)+1, "")` | nomor urut anggota **kelompok yang sedang aktif**; kosong untuk kelompok lain — itu sebabnya `SUMIFS` di bawah hanya menjumlah kelompok aktif |
+| `O1` | nilai `16`, dikendalikan **Spin button** — `xl/ctrlProps/ctrlProp1.xml`: `objectType="Spin" fmlaLink="$O$1" max="20000" page="10" val="16"` | pemilih data; `O1` = nomor baris lembar BKU (= yang pemilik sebut "klik arah atas bawah") |
+| `N1` | `IF(N2=1,O1-4,IF(N2=2,INDEX(BKU[Kwi1],O1-4),O20))` | baris **acuan**; di mode per-kode-rekening = baris pertama kelompok |
+| `N2` | `IF(O2="Per Kode Rekening",2,IF(O2="Manual (Isi dibawah)",3,1))` | tiga mode: per baris / per kode rekening / manual |
+| `L2` | `INDEX(BKU[Bukti],N1)` | Nomor kwitansi otomatis = **nomor bukti baris acuan** (di berkas: `BNU01`) |
+| `F6` | terbilang dari `D17` | "Uang Sebesar" = terbilang nominal |
+| `F8` | `IF(N2=1,INDEX(BKU[Uraian],N1), INDEX('Kode Rekening'!C, MATCH(INDEX(BKU[KodeRek],N1),…)))` | mode per baris → **Uraian BKU**; mode lain → lookup Kode Rekening |
+| `F9` | `"Keg. "&IF(N2=1,INDEX(BKU[Uraian],N1), INDEX('Kode Kegiatan'!B, MATCH(INDEX(BKU[KodeKeg],N1),…)))` | sama polanya: per baris pakai Uraian BKU, selain itu lookup Kode Kegiatan |
+| `G11`, `K11` | `TEXT(INDEX(BKU[Tanggal],N1),"DD/MM/YYYY")` · `…&TEXT(…,"YYYY")` | tanggal lunas & tahun dari **baris acuan** |
+| `D17` | `IF(N2=1,INDEX(BKU[Kredit],N1), IF(N2=2,SUMIFS(BKU[Kredit],BKU[Kwi2],">0",BKU[Kwi2],"<10000"), SUM(Kwi[Jumlah])))` | nominal = baris itu (mode 1) atau **jumlah seluruh anggota kelompok** (mode 2) |
+| `K15` | `IF(INDEX(BKU[Ntoko],N1)=0,"",INDEX(BKU[Ntoko],N1))` | nama toko di kolom "Diterima Oleh" — **tidak ada sumbernya di aplikasi** (BKU hasil mapping PDF tidak memuat nama toko) |
+
+### Yang diperbaiki (paritas fungsi)
+
+| Perbaikan | Berkas |
+|---|---|
+| `F9` kini **bergantung mode** (per baris = Uraian BKU; per rekening = lookup Kode Kegiatan; manual = lookup + daftar uraian baris) | `lib/kwitansi.js` |
+| Tanggal & tahun diambil dari **baris acuan (baris pertama kelompok)**, bukan baris terakhir yang tercentang | `lib/kwitansi.js` |
+| Mode manual: uraian kode + daftar uraian baris manual dirangkai koma (`rangkaiUraian`) | `lib/kwitansi.js` |
+| **Nilai di lembar bisa diketik langsung** (Nomor, Sudah terima dari, Untuk Pembayaran, Keg., tempat, tgl. lunas, nama+NIP kedua pejabat, Diterima Oleh, Nominal). Mengetik **Nominal** langsung mengubah **Uang Sebesar** tanpa memuat ulang — meniru `D17 → F6` | `public/kwitansi-ui.js` |
+| Tombol **Kembalikan otomatis** (aktif hanya bila ada ubahan) — pengganti Ctrl+Z Excel | `public/kwitansi-ui.js` |
+| **Pager** menggantikan tombol ↑/↓, memakai komponen `.pager`/`.page-btn` milik tab BKU; satu langkah = satu kwitansi | `public/kwitansi-ui.js` |
+| Sisa kode panel lama (`#kp-src`, `#kp-isian`, `#kp-mode`, `.kp-mrow`, `.kp-arrow`, `.kp-inp`, dst.) **dihapus**; pesan "belum ada data BKU" pindah ke banner `#kp-galat` | `public/kwitansi-ui.js` |
+| Kolom tengah tanda tangan dilebarkan supaya `Bendahara <nama sekolah>` satu baris seperti kolom G lembar asli | `public/kwitansi-ui.js` |
+
+### Penyimpangan yang DISENGAJA (dicatat, bukan kelupaan)
+
+1. **Koma menggantung** — Excel menulis `S20&", "&S21&", "` sehingga hasilnya berakhiran `", "`; koma terakhir itu dibuang di aplikasi.
+2. **Excel melompat 10 baris** (`page="10"` pada Spin) sehingga kwitansi bisa terlewat; pager kita **satu kelompok = satu langkah**, tidak ada yang terlewat.
+3. **Baris penerimaan memutus kelompok** (di Excel pemutusnya hanya perbedaan tanggal/kode/bukti).
+4. **Nomor otomatis** tetap usulan urut (`BNU01`, `BNU02`, …) seperti V.10f; Excel memakai nomor bukti baris acuan. Bisa diubah satu baris kalau pemilik mau — sekarang nomornya **bisa diketik langsung** di lembar.
+
+### Uji & bukti
+
+```bash
+node scripts/test-kwitansi.js           # 56 lulus (11 di antaranya bagian "8. PARITAS FORMULA LEMBAR ASLI")
+node scripts/test-kwitansi-routes.js    # 29 lulus
+node scripts/test-terbilang.js          # 17 pemeriksaan lulus
+node docs/tests/tools/frozen-zone.js --check       # ZONA BEKU UTUH
+node docs/tests/tools/frozen-zone.js --role-audit  # AUDIT ROLE LULUS
+```
+
+**Pratinjau tanpa login (alat baru):** `node tmp/pratinjau/server.js 4180` — memuat `public/kwitansi-ui.js` dan `lib/kwitansi.js` yang **sama** dengan yang dipakai aplikasi, hanya sumber datanya contoh. Jadi tampilan bisa diperiksa **tanpa memakai sesi pemilik** (menjawab insiden V.10g). Tangkapan layar: `tmp/pratinjau/desktop-1440.png` (1440 px) dan `tmp/pratinjau/mobile-390.png` (390 px).
+
+Hasil pemeriksaan di peramban sungguhan: pager menulis **`Menampilkan 1 dari 3 kwitansi`** (3 kelompok pada data contoh) · pindah ke halaman 2 mengubah isi lembar dan tombol aktif berpindah · mengetik `1500000` lalu Tab → `Uang Sebesar` menjadi **Satu Juta Lima Ratus Ribu Rupiah** tanpa muat ulang · **0 galat console**, 0 toast.
+
+> **V.10f** menyebut "tampilan di peramban belum dibuktikan" — pernyataan itu **sudah tidak berlaku**, buktinya ada di atas.
+
 ## V.10d — ⛔ KOREKSI ARSITEKTUR DARI PEMILIK (2026-09-23) — **KWITANSI JANGAN AMBIL DARI DATABASE**
 
 Perintah pemilik, apa adanya:
@@ -5673,3 +5736,5 @@ Perintah pemilik, apa adanya:
 ## V.11 — Catatan berkas
 
 **Berkas `.xlsm` mentahnya sudah TIDAK ADA di workspace** (hanya ada hasil bedahnya di `tmp/`). Bila modul ini dikerjakan, **minta pemilik mengirim ulang kedua berkas** supaya angka acuan (450 kode rekening, 171 kode kegiatan, format cetakan) bisa diverifikasi lagi dari sumbernya.
+
+> **KOREKSI 2026-09-23:** catatan di atas **tidak berlaku lagi** — pemilik sudah mengirim ulang kedua berkas dan keduanya **ada di root**: `KWITANSI LPJ 2024 BLENDUNG.xlsm` dan `APLIKASI SPPD 5.2 2025.xlsm`. Berkas KWITANSI itulah yang dipakai untuk membaca ulang formula di **V.10h** (alat bedah tanpa Excel: `tmp/ambil-rumus-kwitansi.js`).

@@ -20,16 +20,13 @@
   if (!APP) return;
   if (window.BospKwitansi && window.BospKwitansi.__terpasang) return;
 
-  const MAKS_MANUAL = 50;
-  const BARIS_MANUAL_AWAL = 8;
-
   const K = {
     user: null,
     pro: null,
     npsn: '',
     identitas: null,
     baris: [],
-    mode: 'baris',
+    mode: 'rekening',
     pilih: new Set(),
     records: [],
     recordIndex: 0,
@@ -92,65 +89,33 @@
     const s = document.createElement('style');
     s.id = 'bosp-kwitansi-css';
     s.textContent = [
-      /* sub-tab */
-      '.kp-subtabs{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}',
-      '.kp-sub{border:1px solid var(--line);background:#fff;color:var(--muted);font:700 12px/1 inherit;letter-spacing:.04em;padding:9px 16px;border-radius:999px;cursor:pointer}',
-      '.kp-sub.active{background:linear-gradient(180deg,#4a95fb,#0f50c5);border-color:transparent;color:#fff;box-shadow:0 6px 14px -6px rgba(15,80,197,.7)}',
-      '.kp-sub[disabled]{opacity:.55;cursor:not-allowed}',
-      '.kp-sub .kp-segera{font-weight:600;font-size:10px;opacity:.8;margin-left:6px}',
       /* bar alat */
-      '.kp-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}',
-      '.kp-bar-label{font:700 11px/1 inherit;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}',
-      '.kp-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}',
-      '.kp-seg button{border:0;background:transparent;padding:9px 14px;font:600 12px inherit;color:var(--muted);cursor:pointer;border-right:1px solid var(--line)}',
-      '.kp-seg button:last-child{border-right:0}',
-      '.kp-seg button.active{background:var(--blue-hover);color:#1a4b8c;font-weight:800}',
-      '.kp-inp{border:1px solid var(--line);border-radius:9px;padding:9px 11px;font:600 13px inherit;color:var(--ink);background:#fff;min-width:0}',
-      '.kp-inp:focus{outline:2px solid #9dc2f5;outline-offset:0}',
       '.kp-btn{border:0;border-radius:9px;padding:10px 16px;font:700 12px inherit;letter-spacing:.03em;cursor:pointer;color:#fff;background:linear-gradient(180deg,#4a95fb,#0f50c5)}',
       '.kp-btn:hover{filter:brightness(1.06)}',
       '.kp-btn.hijau{background:linear-gradient(180deg,#43b581,#2f855a)}',
       '.kp-btn.putih{background:#fff;color:#1a4b8c;border:1px solid var(--line)}',
       '.kp-btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}',
-      '.kp-pil{gap:8px;display:flex;align-items:center;margin-left:auto}',
       /* layar utama: hanya satu lembar kwitansi, seperti sheet Cetak Kwitansi 40T */
       '.kp-sheet-card{background:#fff;border-radius:14px;box-shadow:var(--shadow-card);overflow:hidden}',
       '.kp-sheet-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fff}',
-      '.kp-sheet-nav{display:flex;align-items:center;gap:14px;color:#1a4b8c;font:800 12px inherit;letter-spacing:.04em}',
-      '.kp-arrow{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#1a4b8c;font:800 20px/1 inherit;cursor:pointer}',
-      '.kp-arrow:hover{background:var(--blue-hover);border-color:#9dc2f5}',
-      '.kp-arrow[disabled]{opacity:.35;cursor:not-allowed}',
+      '.kp-sheet-caption{display:flex;align-items:center;gap:12px;color:#1a4b8c;font:800 12px inherit;letter-spacing:.04em}',
+      '.kp-sheet-caption span{font:600 11px inherit;color:var(--muted);letter-spacing:0}',
       '.kp-sheet-actions{display:flex;align-items:center;gap:8px}',
       '.kp-sheet-stage{background:#dfe4ec;min-height:calc(100vh - 190px);padding:24px;display:flex;justify-content:center;align-items:flex-start;overflow:auto}',
       'body[data-theme="dark"] .kp-sheet-stage{background:#10192b}',
       '.kp-sheet-stage .kp-prev-inner{transform-origin:top center}',
       '@media (max-width:780px){.kp-sheet-toolbar{align-items:flex-start;flex-direction:column}.kp-sheet-actions{width:100%;flex-wrap:wrap}.kp-sheet-stage{padding:10px;justify-content:flex-start}.kp-sheet-stage .kp-prev-inner{transform-origin:top left}}',
-      /* tata letak lama tetap tersedia untuk kode internal yang belum dihapus */
-      '.kp-grid{display:grid;grid-template-columns:minmax(320px,1fr) minmax(420px,1.15fr);gap:18px;align-items:start}',
-      '@media (max-width:1180px){.kp-grid{grid-template-columns:1fr}}',
-      '.kp-head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
-      '.kp-head h3{margin:0;font-size:14px;font-weight:800;color:#10234a;letter-spacing:.01em}',
-      'body[data-theme="dark"] .kp-head h3{color:#e8eefc}',
-      '.kp-head .kp-note{font:600 11.5px inherit;color:var(--muted);margin-left:auto}',
-      '.kp-body{padding:14px 16px;max-height:60vh;overflow:auto}',
-      /* daftar baris BKU */
+      /* daftar kwitansi tersimpan (dipakai Buka/Hapus) */
       '.kp-rows{border:1px solid var(--line);border-radius:10px;overflow:hidden}',
-      '.kp-row{display:grid;grid-template-columns:30px 84px 108px 1fr 100px;gap:8px;padding:9px 10px;font:600 11.5px/1.35 inherit;border-bottom:1px solid var(--grid);align-items:center}',
-      '.kp-row:last-child{border-bottom:0}',
-      '.kp-row.head{background:var(--row-alt);font-weight:800;color:#1a4b8c;text-transform:uppercase;font-size:10px;letter-spacing:.04em}',
-      '.kp-row.off{opacity:.42}',
-      '.kp-row .kp-nb{color:var(--muted)}',
-      '.kp-row .kp-uang{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}',
-      '.kp-pilih{cursor:pointer;display:flex;align-items:center;gap:10px}',
       '.kp-kosong{padding:26px 16px;text-align:center;color:var(--muted);font:600 12.5px inherit}',
       '.kp-kode{font-family:ui-monospace,Consolas,monospace;font-size:11px}',
-      /* manual */
-      '.kp-mrow{display:grid;grid-template-columns:1fr 62px 74px 100px 106px 28px;gap:6px;margin-bottom:6px}',
-      '.kp-mrow .kp-inp{padding:7px 9px;font-size:12px;font-weight:500}',
-      '.kp-hapus{border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--red);font-weight:800}',
-      /* pratinjau F4 */
-      '.kp-prev-wrap{position:relative;background:#dfe4ec;border-radius:10px;padding:12px;overflow:hidden}',
-      'body[data-theme="dark"] .kp-prev-wrap{background:#10192b}',
+      /* nilai di lembar yang bisa diketik langsung — meniru sel Excel yang bisa ditimpa */
+      '.kw-edit{cursor:text;border-radius:3px;outline:none}',
+      '.kw-edit:hover{background:#f2f6fc;box-shadow:0 0 0 1px #dbe4f2 inset}',
+      '.kw-edit:focus{background:#fffbe8;box-shadow:0 0 0 2px #e0c351 inset}',
+      '.kw-edit:empty::before{content:attr(data-kosong);color:#b7c0cd;font-style:italic;font-weight:500}',
+      '.kp-link{border:0;background:transparent;color:var(--muted);font:700 11px inherit;cursor:pointer;text-decoration:underline;padding:4px 2px}',
+      '.kp-link[disabled]{opacity:.45;cursor:default;text-decoration:none}',
       '.kp-prev-inner{position:relative;transform-origin:top left}',
       /* kunci PRO */
       '.kp-kunci{margin:18px 0;padding:26px;border:1px dashed var(--line);border-radius:14px;text-align:center;background:#fff}',
@@ -184,8 +149,10 @@
       '.kw-nilai.tebal{font-weight:700}',
       '.kw-nilai.hl{background:#e9e9e9;padding:.4mm 1.5mm}',
       '.kw-keg{font-size:10.5pt;margin:0 0 9mm 50mm}',
-      '.kw-ttd{display:flex;gap:6mm;font-size:10.5pt}',
-      '.kw-ttd > div{flex:1 1 0;min-width:0}',
+      /* Kolom tengah dibuat lebih lebar — "Bendahara <nama sekolah>" harus satu baris,
+         seperti posisi kolom G pada lembar aslinya. */
+      '.kw-ttd{display:grid;grid-template-columns:1fr 1.28fr 1fr;gap:6mm;font-size:10.5pt}',
+      '.kw-ttd > div{min-width:0}',
       '.kw-ttd .kanan{text-align:left;padding-left:12mm}',
       '.kw-tengah{text-align:left;padding-left:6mm}',
       '.kw-ruang{height:22mm}',
@@ -238,18 +205,16 @@
     panel.innerHTML = [
       '<div class="page-head">',
       '  <div class="editor-title-row"><h2>KWITANSI</h2></div>',
-      '  <p class="period">Cetak Kwitansi 40T · gunakan tombol atas/bawah untuk berpindah data</p>',
+      '  <p class="period">Cetak Kwitansi 40T · gunakan pager di bawah lembar untuk berpindah data</p>',
       '</div>',
       '<div id="kp-kunci" class="kp-kunci hidden"></div>',
       '<div id="kp-isi" class="hidden">',
+      '  <div id="kp-galat" class="kp-galat hidden"></div>',
       '  <div class="kp-sheet-card">',
       '    <div class="kp-sheet-toolbar">',
-      '      <div class="kp-sheet-nav">',
-      '        <button type="button" class="kp-arrow" id="kp-atas" aria-label="Kwitansi sebelumnya" title="Kwitansi sebelumnya">↑</button>',
-      '        <span id="kp-record-label">KWITANSI 0 / 0</span>',
-      '        <button type="button" class="kp-arrow" id="kp-bawah" aria-label="Kwitansi berikutnya" title="Kwitansi berikutnya">↓</button>',
-      '      </div>',
+      '      <div class="kp-sheet-caption"><b>CETAK KWITANSI 40T</b><span>data Kode Rekening dan Kode Kegiatan dipakai di belakang layar</span></div>',
       '      <div class="kp-sheet-actions">',
+      '        <button type="button" class="kp-link" id="kp-otomatis" disabled title="Buangkan semua ubahan, kembali ke hitungan otomatis dari baris BKU">Kembalikan otomatis</button>',
       '        <input id="kp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />',
       '        <button type="button" class="kp-btn putih" id="kp-logo-btn">Unggah Logo</button>',
       '        <button type="button" class="kp-btn hijau" id="kp-simpan">Simpan</button>',
@@ -257,6 +222,10 @@
       '      </div>',
       '    </div>',
       '    <div class="kp-sheet-stage"><div class="kp-prev-inner" id="kp-prev"></div></div>',
+      '    <div class="table-footer kp-sheet-footer" id="kp-footer">',
+      '      <span id="kp-record-label">Menampilkan 0 dari 0 kwitansi</span>',
+      '      <div class="pager" id="kp-pager"></div>',
+      '    </div>',
       '    <div id="kp-daftar" class="hidden"></div>',
       '  </div>',
       '</div>'
@@ -303,17 +272,35 @@
     K.daftar = j.daftar || [];
     K.logoAda = Boolean(j.logoAda);
     if (!K.nomorDisentuh) K.nomor = j.nomorSaran || 'BNU01';
-    const kolom = $('#kp-nomor');
-    if (kolom && !K.nomorDisentuh) kolom.value = K.nomor;
     return j;
   }
 
   function muatBaris() {
     K.baris = APP.barisBku() || [];
     K.pilih = new Set();
-    K.records = K.baris
-      .map((r, i) => ({ row: r, sourceIndex: i }))
-      .filter(x => angka(x.row.pengeluaran) > 0);
+    // Meniru Kwi1/Kwi2 pada workbook: baris berurutan hanya menjadi satu record
+    // bila tanggal + kode rekening + nomor bukti sama. Baris nol tetap menjadi
+    // pemutus kelompok, seperti rumus OFFSET pada tabel BKU asli.
+    const records = [];
+    let sebelumnya = null;
+    K.baris.forEach((row, sourceIndex) => {
+      if (angka(row.pengeluaran) <= 0) {
+        sebelumnya = null;
+        return;
+      }
+      const kunci = [row.tanggal || '', row.kodeRekening || '', row.nomorBukti || ''].join('|');
+      const sama = sebelumnya && sebelumnya.kunci === kunci && sebelumnya.akhir === sourceIndex - 1;
+      if (sama) {
+        sebelumnya.sourceIndexes.push(sourceIndex);
+        sebelumnya.rows.push(row);
+        sebelumnya.total += angka(row.pengeluaran);
+        sebelumnya.akhir = sourceIndex;
+      } else {
+        sebelumnya = { kunci, akhir: sourceIndex, sourceIndexes: [sourceIndex], rows: [row], total: angka(row.pengeluaran), kodeRekening: String(row.kodeRekening || '').trim() };
+        records.push(sebelumnya);
+      }
+    });
+    K.records = records;
     if (K.recordIndex >= K.records.length) K.recordIndex = Math.max(0, K.records.length - 1);
     K.galatSumber = '';
     const adaUang = K.records.length;
@@ -325,131 +312,64 @@
     return adaUang;
   }
 
-  /* ── panel sumber (kiri) ─────────────────────────────────────────────────── */
-  function renderSumber() {
-    const host = $('#kp-src');
-    const judul = $('#kp-src-judul');
-    const note = $('#kp-src-note');
-    if (!host) return;
-
+  /* ── pesan bila sumber baris belum siap (pengganti panel sumber lama) ──── */
+  function renderGalat() {
+    const el = $('#kp-galat');
+    if (!el) return;
     if (K.galatSumber) {
-      judul.textContent = 'KWITANSI';
-      note.textContent = '';
-      host.innerHTML = `<div class="kp-kosong">${esc(K.galatSumber)}</div>`;
-      return;
+      el.textContent = K.galatSumber;
+      el.classList.remove('hidden');
+    } else {
+      el.textContent = '';
+      el.classList.add('hidden');
     }
-
-    if (K.mode === 'manual') {
-      judul.textContent = 'BARIS MANUAL';
-      note.textContent = `${K.manual.length} baris (maks ${MAKS_MANUAL})`;
-      const baris = K.manual.map((m, i) => [
-        '<div class="kp-mrow">',
-        `<input class="kp-inp" data-m="${i}" data-f="uraian" placeholder="Uraian pembayaran" value="${esc(m.uraian || '')}" />`,
-        `<input class="kp-inp" data-m="${i}" data-f="volume" placeholder="Vol" value="${esc(m.volume ?? '')}" />`,
-        `<input class="kp-inp" data-m="${i}" data-f="satuan" placeholder="Satuan" value="${esc(m.satuan || '')}" />`,
-        `<input class="kp-inp" data-m="${i}" data-f="biayaSatuan" placeholder="Biaya satuan" value="${esc(m.biayaSatuan ?? '')}" />`,
-        `<input class="kp-inp" data-m="${i}" data-f="jumlah" placeholder="Jumlah" value="${esc(m.jumlah ?? '')}" />`,
-        `<button type="button" class="kp-hapus" data-hapus="${i}" title="Hapus baris">&times;</button>`,
-        '</div>'
-      ].join('')).join('');
-      host.innerHTML = baris + '<button type="button" class="kp-mini" id="kp-tambah" style="margin-top:8px">+ Tambah baris</button>';
-      return;
-    }
-
-    if (K.mode === 'rekening') {
-      judul.textContent = 'PILIH KODE REKENING';
-      const peta = new Map();
-      for (const r of K.baris) {
-        const kode = String(r.kodeRekening || '').trim();
-        if (!kode || angka(r.pengeluaran) <= 0) continue;
-        const kini = peta.get(kode) || { kode, total: 0, jumlah: 0, uraian: '' };
-        kini.total += angka(r.pengeluaran);
-        kini.jumlah += 1;
-        // Contoh uraian dari baris BKU-nya sendiri — supaya kode tidak tampil telanjang
-        // tanpa keterangan. Uraian resmi kode rekening tetap diisi oleh mesin kwitansi.
-        if (!kini.uraian && String(r.uraian || '').trim()) kini.uraian = String(r.uraian).trim();
-        peta.set(kode, kini);
-      }
-      const daftar = [...peta.values()].sort((a, b) => b.total - a.total);
-      note.textContent = `${daftar.length} kode rekening`;
-      if (!daftar.length) {
-        host.innerHTML = '<div class="kp-kosong">Tidak ada baris pengeluaran dengan kode rekening.</div>';
-        return;
-      }
-      host.innerHTML = [
-        '<div class="kp-rows">',
-        '<div class="kp-row head"><span></span><span class="kp-kode">KODE</span><span>JML</span><span>URAIAN</span><span class="kp-uang">TOTAL</span></div>',
-        ...daftar.map(d => [
-          `<label class="kp-row kp-pilih ${K.kodeRekening === d.kode ? '' : 'off'}">`,
-          `<input type="radio" name="kp-rek" value="${esc(d.kode)}" ${K.kodeRekening === d.kode ? 'checked' : ''} />`,
-          `<span class="kp-kode">${esc(d.kode)}</span>`,
-          `<span class="kp-nb">${d.jumlah} baris</span>`,
-          `<span class="kp-nb">${esc(d.uraian || '-')}</span>`,
-          `<span class="kp-uang">${rupiah(d.total)}</span>`,
-          '</label>'
-        ].join('')),
-        '</div>'
-      ].join('');
-      return;
-    }
-
-    // mode: per baris BKU
-    judul.textContent = 'BARIS BKU';
-    const layak = K.baris.map((r, i) => ({ r, i })).filter(x => angka(x.r.pengeluaran) > 0);
-    note.textContent = `${K.pilih.size} dari ${layak.length} baris dicentang`;
-    host.innerHTML = [
-      '<div class="kp-rows">',
-      '<div class="kp-row head"><span></span><span>TGL</span><span class="kp-kode">KODE REK</span><span>URAIAN</span><span class="kp-uang">JUMLAH</span></div>',
-      ...layak.map(({ r, i }) => [
-        `<label class="kp-row kp-pilih ${K.pilih.has(i) ? '' : 'off'}">`,
-        `<input type="checkbox" data-baris="${i}" ${K.pilih.has(i) ? 'checked' : ''} />`,
-        `<span class="kp-nb">${esc(r.tanggal || '-')}</span>`,
-        `<span class="kp-kode">${esc(r.kodeRekening || '-')}</span>`,
-        `<span>${esc(r.uraian || '-')}<br><span class="kp-nb">No. ${esc(r.nomorBukti || '-')}</span></span>`,
-        `<span class="kp-uang">${rupiah(r.pengeluaran)}</span>`,
-        '</label>'
-      ].join('')),
-      '</div>'
-    ].join('');
   }
 
-  /* ── isian kwitansi (kanan) ──────────────────────────────────────────────── */
-  function isian() {
-    return K.pilihan || {};
+  /* ── ubahan langsung di lembar (pengganti panel isian yang dihapus) ─────── */
+  function adaUbahan() {
+    return Boolean(K.nomorDisentuh || Object.keys(K.pilihan).length);
   }
 
-  function renderIsian() {
-    const host = $('#kp-isian');
-    if (!host) return;
-    const p = isian();
-    const id = K.identitas || {};
-    const f = (nama, label, nilai, lebar) => [
-      '<div style="margin-bottom:9px">',
-      `<div class="kp-bar-label" style="margin-bottom:4px">${esc(label)}</div>`,
-      `<input class="kp-inp" style="width:${lebar || '100%'}" data-p="${nama}" value="${esc(nilai == null ? '' : nilai)}" />`,
-      '</div>'
-    ].join('');
+  function perbaruiTombolOtomatis() {
+    const btn = $('#kp-otomatis');
+    if (btn) btn.disabled = !adaUbahan();
+  }
 
-    host.innerHTML = [
-      f('penerima', 'Sudah terima dari', p.penerima != null ? p.penerima : `KSPF ${id.namaSekolah || ''}`),
-      f('untukPembayaran', 'Untuk Pembayaran', p.untukPembayaran != null ? p.untukPembayaran : (K.kwitansi ? K.kwitansi.untukPembayaran : '')),
-      f('keteranganKegiatan', 'Keg. (keterangan kegiatan)', p.keteranganKegiatan != null ? p.keteranganKegiatan : (K.kwitansi ? K.kwitansi.keteranganKegiatan : '')),
-      '<div style="display:flex;gap:8px">',
-      `<div style="flex:1">${f('namaMengetahui', 'Nama KSPF / Kepala', p.namaMengetahui != null ? p.namaMengetahui : id.namaKepala)}</div>`,
-      `<div style="flex:1">${f('nipMengetahui', 'NIP KSPF', p.nipMengetahui != null ? p.nipMengetahui : id.nipKepala)}</div>`,
-      '</div>',
-      '<div style="display:flex;gap:8px">',
-      `<div style="flex:1">${f('namaBendahara', 'Nama Bendahara', p.namaBendahara != null ? p.namaBendahara : id.namaBendahara)}</div>`,
-      `<div style="flex:1">${f('nipBendahara', 'NIP Bendahara', p.nipBendahara != null ? p.nipBendahara : id.nipBendahara)}</div>`,
-      '</div>',
-      '<div style="display:flex;gap:8px">',
-      `<div style="flex:1">${f('tanggalBayar', 'Lunas dibayar tgl.', p.tanggalBayar != null ? p.tanggalBayar : (K.kwitansi ? K.kwitansi.tanggalBayar : ''))}</div>`,
-      `<div style="flex:1">${f('tempat', 'Tempat', p.tempat != null ? p.tempat : (id.kecamatan || ''))}</div>`,
-      `<div style="flex:1">${f('namaPenerima', 'Diterima oleh (nama)', p.namaPenerima)}</div>`,
-      '</div>',
-      f('total', 'Nominal (Rp) — boleh ditimpa', p.total != null ? p.total : (K.kwitansi ? K.kwitansi.total : ''), '180px'),
-      '<div class="kp-note" id="kp-terbilang" style="margin-top:2px"></div>'
-    ].join('');
+  /** Simpan satu nilai yang diketik pemilik langsung di lembar kwitansi. */
+  function terapkan(nama, nilai) {
+    const teks = String(nilai == null ? '' : nilai).replace(/\s+/g, ' ').trim();
+    if (nama === 'nomor') {
+      K.nomor = teks;
+      K.nomorDisentuh = true;
+      if (K.kwitansi) K.kwitansi.nomor = teks;
+      return;
+    }
+    if (!nama) return;
+    if (teks === '') delete K.pilihan[nama];
+    else K.pilihan[nama] = teks;
+  }
+
+  /** Kembalikan seluruh nilai ke hitungan otomatis dari baris BKU. */
+  async function kembalikanOtomatis() {
+    K.pilihan = {};
+    K.nomorDisentuh = false;
+    try { await muatDaftar(); } catch (_) { /* nomor dibiarkan apa adanya */ }
+    perbaruiTombolOtomatis();
+    await hitung();
+  }
+
+  /** Badan permintaan ke server — satu sumber, dipakai hitung() dan ketik nominal. */
+  function badanSusun() {
+    return {
+      mode: K.mode,
+      baris: K.baris,
+      pilih: K.records.length ? K.records[K.recordIndex].sourceIndexes : [...K.pilih],
+      kodeRekening: K.kodeRekening,
+      manual: K.manual,
+      identitas: K.identitas,
+      nomor: K.nomor,
+      pilihan: K.pilihan
+    };
   }
 
   /* ── lembar kwitansi ─────────────────────────────────────────────────────── */
@@ -471,6 +391,14 @@
         + '</span>'
       : '<span class="kw-logo-slot"><span class="kw-logo kosong" style="display:flex">LOGO<br>SEKOLAH</span></span>';
 
+    // Nilai yang bisa ditimpa langsung di lembar — seperti sel Excel yang bisa
+    // diketik di atasnya. `data-p` = nama di K.pilihan; `nomor` istimewa.
+    const sel = (nama, teks, kelas, kosong, judul) =>
+      '<span class="kw-edit' + (kelas ? ' ' + kelas : '') + '" data-p="' + nama + '" contenteditable="true"'
+      + ' spellcheck="false" role="textbox" tabindex="0"'
+      + ' data-kosong="' + esc(kosong || '(kosong)') + '"'
+      + ' title="' + esc(judul || 'Klik untuk mengubah') + '">' + esc(teks == null ? '' : teks) + '</span>';
+
     return [
       '<div class="kw-sheet">',
       '  <div class="kw-head">',
@@ -479,42 +407,46 @@
       `      <div class="kw-nama-sekolah">${esc(s.nama || '')}</div>`,
       s.alamat ? `      <div class="kw-alamat">${esc(s.alamat)}</div>` : '',
       '    </div>',
-      `    <div class="kw-nomor">Nomor : <span class="kw-nomor-isi">${esc(kw.nomor || '')}</span></div>`,
+      '    <div class="kw-nomor">Nomor : <span class="kw-nomor-isi">'
+        + sel('nomor', kw.nomor, '', '(nomor)', 'Klik untuk mengubah nomor kwitansi') + '</span></div>',
       '  </div>',
       '  <div class="kw-judul">Kwitansi</div>',
       '  <div class="kw-garis"></div>',
       '  <div class="kw-baris"><div class="kw-label">Sudah terima dari</div><div class="kw-titik">:</div>',
-      `    <div class="kw-nilai tebal">${esc(kw.penerima || '')}</div></div>`,
+      '    <div class="kw-nilai tebal">' + sel('penerima', kw.penerima) + '</div></div>',
       '  <div class="kw-baris"><div class="kw-label">Uang Sebesar</div><div class="kw-titik">:</div>',
-      `    <div class="kw-nilai tebal hl">${esc(kw.terbilang || '')}</div></div>`,
+      '    <div class="kw-nilai tebal hl"><span id="kw-terbilang">' + esc(kw.terbilang || '') + '</span></div></div>',
       '  <div class="kw-baris"><div class="kw-label">Untuk Pembayaran</div><div class="kw-titik">:</div>',
-      `    <div class="kw-nilai">${esc(kw.untukPembayaran || '')}</div></div>`,
-      kw.keteranganKegiatan ? `  <div class="kw-keg">Keg. ${esc(kw.keteranganKegiatan)}</div>` : '<div style="height:9mm"></div>',
+      '    <div class="kw-nilai">' + sel('untukPembayaran', kw.untukPembayaran) + '</div></div>',
+      '  <div class="kw-keg">Keg. ' + sel('keteranganKegiatan', kw.keteranganKegiatan) + '</div>',
       '  <div class="kw-ttd">',
       '    <div>',
       '      <div>Mengetahui</div>',
-      `      <div>${esc(men.jabatan || '')}</div>`,
+      '      <div>' + sel('jabatanMengetahui', men.jabatan, '', 'KSPF ' + (s.nama || '')) + '</div>',
       '      <div class="kw-ruang"></div>',
-      `      <div class="kw-nama">${esc(men.nama || '')}</div>`,
-      `      <div class="kw-nip">${men.nip ? 'NIP. ' + esc(men.nip) : '&nbsp;'}</div>`,
+      '      <div class="kw-nama">' + sel('namaMengetahui', men.nama) + '</div>',
+      '      <div class="kw-nip">NIP. ' + sel('nipMengetahui', men.nip, '', '(nip)') + '</div>',
       '    </div>',
       '    <div class="kw-tengah">',
-      `      <div>Lunas dibayar tgl. ${esc(kw.tanggalBayar || '')}</div>`,
-      `      <div>${esc(ben.jabatan || '')}</div>`,
+      '      <div>Lunas dibayar tgl. ' + sel('tanggalBayar', kw.tanggalBayar, '', 'hh/bb/tttt') + '</div>',
+      '      <div>' + sel('jabatanBendahara', ben.jabatan, '', 'Bendahara ' + (s.nama || '')) + '</div>',
       '      <div class="kw-ruang"></div>',
-      `      <div class="kw-nama">${esc(ben.nama || '')}</div>`,
-      `      <div class="kw-nip">${ben.nip ? 'NIP. ' + esc(ben.nip) : '&nbsp;'}</div>`,
+      '      <div class="kw-nama">' + sel('namaBendahara', ben.nama) + '</div>',
+      '      <div class="kw-nip">NIP. ' + sel('nipBendahara', ben.nip, '', '(nip)') + '</div>',
       '    </div>',
       '    <div class="kanan">',
-      `      <div>${esc(kw.tempat || '')},&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${esc(kw.tahun || '')}</div>`,
+      '      <div>' + sel('tempat', kw.tempat, '', 'Purwadadi')
+        + ',&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;' + esc(kw.tahun || '') + '</div>',
       '      <div>Diterima Oleh</div>',
       '      <div class="kw-ruang"></div>',
-      `      <div class="kw-nama">${pene.nama ? esc(pene.nama) : '( ' + '&nbsp;'.repeat(18) + ' )'}</div>`,
+      '      <div class="kw-nama">' + sel('namaPenerima', pene.nama, '', '( nama )') + '</div>',
       '      <div class="kw-nip">&nbsp;</div>',
       '    </div>',
       '  </div>',
       '  <div class="kw-nominal"><span>Nominal :</span><b>Rp.</b>',
-      `    <span class="kw-nilai-nominal">${esc(kw.totalTeks || '0')}</span></div>`,
+      '    <span class="kw-nilai-nominal">'
+        + sel('total', kw.totalTeks || '0', '', '0', 'Klik untuk mengubah nominal — terbilang ikut berubah')
+        + '</span></div>',
       '</div>'
     ].join('\n');
   }
@@ -542,24 +474,58 @@
     }
     ukurPratinjau();
     renderRecordNav();
+    perbaruiTombolOtomatis();
   }
 
   function renderRecordNav() {
     const label = $('#kp-record-label');
-    const atas = $('#kp-atas');
-    const bawah = $('#kp-bawah');
+    const pager = $('#kp-pager');
     const total = K.records.length;
-    if (label) label.textContent = total ? `KWITANSI ${K.recordIndex + 1} / ${total}` : 'KWITANSI 0 / 0';
-    if (atas) atas.disabled = total < 2 || K.recordIndex <= 0;
-    if (bawah) bawah.disabled = total < 2 || K.recordIndex >= total - 1;
+    if (label) label.textContent = total ? `Menampilkan ${K.recordIndex + 1} dari ${total} kwitansi` : 'Menampilkan 0 dari 0 kwitansi';
+    if (!pager) return;
+    pager.innerHTML = '';
+    const make = (icon, page, disabled) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn';
+      b.disabled = disabled;
+      b.setAttribute('aria-label', icon === 'chev-l' ? 'Kwitansi sebelumnya' : 'Kwitansi berikutnya');
+      b.innerHTML = `<svg class="ico"><use href="#i-${icon}"/></svg>`;
+      if (!disabled) b.addEventListener('click', () => pilihRecord(page - 1));
+      return b;
+    };
+    const button = (page) => {
+      const b = document.createElement('button');
+      b.className = 'page-btn' + (page === K.recordIndex + 1 ? ' active' : '');
+      b.textContent = String(page);
+      b.dataset.page = String(page);
+      if (page !== K.recordIndex + 1) b.addEventListener('click', () => pilihRecord(page - 1));
+      return b;
+    };
+    pager.appendChild(make('chev-l', K.recordIndex, K.recordIndex <= 0));
+    const pages = [];
+    for (let p = 1; p <= total; p++) {
+      if (total <= 7 || p === 1 || p === total || Math.abs(p - (K.recordIndex + 1)) <= 1) pages.push(p);
+    }
+    let previous = 0;
+    for (const p of pages) {
+      if (p - previous > 1) {
+        const dots = document.createElement('span');
+        dots.className = 'page-ellipsis';
+        dots.textContent = '…';
+        pager.appendChild(dots);
+      }
+      pager.appendChild(button(p));
+      previous = p;
+    }
+    pager.appendChild(make('chev-r', K.recordIndex + 2, K.recordIndex >= total - 1));
   }
 
   function renderDaftar() {
     const host = $('#kp-daftar');
     const jml = $('#kp-jml');
     if (!host) return;
-    // Daftar tersimpan tidak ditampilkan di layar utama. Rekor aktif diganti
-    // dengan ↑/↓, persis seperti navigasi sheet/record yang diminta pemilik.
+    // Daftar tersimpan tidak ditampilkan di layar utama: layar hanya memuat satu
+    // lembar kwitansi, dan pindah data memakai pager di bawah lembar.
     if (jml) jml.textContent = `${K.daftar.length} tersimpan`;
     host.classList.add('hidden');
     if (!K.daftar.length) {
@@ -582,46 +548,25 @@
 
   /* ── hitung + jaga fokus saat mengetik ───────────────────────────────────── */
   let timerHitung = null;
-
-  function sinkronFieldOtomatis() {
-    if (!K.kwitansi) return;
-    const pasangan = {
-      untukPembayaran: K.kwitansi.untukPembayaran,
-      keteranganKegiatan: K.kwitansi.keteranganKegiatan,
-      tanggalBayar: K.kwitansi.tanggalBayar,
-      total: K.kwitansi.total
-    };
-    for (const [nama, nilai] of Object.entries(pasangan)) {
-      if (K.pilihan[nama] !== undefined && K.pilihan[nama] !== '') continue;
-      const kolom = document.querySelector(`#kp-isian [data-p="${nama}"]`);
-      if (kolom && document.activeElement !== kolom) kolom.value = nilai == null ? '' : nilai;
-    }
-  }
+  let timerNominal = null;
+  let urutHitung = 0;
 
   async function hitung() {
     if (!K.identitas) return;
     if (timerHitung) { clearTimeout(timerHitung); timerHitung = null; }
+    const saya = ++urutHitung;
     try {
       const j = await api('/api/kwitansi/susun', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mode: K.mode,
-          baris: K.baris,
-          pilih: K.mode === 'baris' && K.records.length
-            ? [K.records[K.recordIndex].sourceIndex]
-            : [...K.pilih],
-          kodeRekening: K.kodeRekening,
-          manual: K.manual,
-          identitas: K.identitas,
-          nomor: K.nomor,
-          pilihan: K.pilihan
-        })
+        body: JSON.stringify(badanSusun())
       });
+      if (saya !== urutHitung) return; // jawaban lama: sudah tidak relevan
       K.kwitansi = j.kwitansi;
       renderPratinjau();
-      sinkronFieldOtomatis();
+      renderGalat();
     } catch (e) {
+      if (saya !== urutHitung) return;
       APP.toast(pesanGalat(e), true);
     }
   }
@@ -629,6 +574,36 @@
   function hitungTertunda() {
     if (timerHitung) clearTimeout(timerHitung);
     timerHitung = setTimeout(hitung, 350);
+  }
+
+  /**
+   * Ketik nominal di lembar: hitung ulang terbilang TANPA menggambar ulang lembar,
+   * supaya kursor tidak melompat — persis perilaku sel D17 → F6 di Excel.
+   */
+  async function hitungNominal() {
+    if (!K.identitas) return;
+    const saya = ++urutHitung;
+    try {
+      const j = await api('/api/kwitansi/susun', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(badanSusun())
+      });
+      if (saya !== urutHitung) return;
+      K.kwitansi = j.kwitansi;
+      const diLembar = $('#kw-terbilang');
+      if (diLembar) diLembar.textContent = j.kwitansi.terbilang || '';
+      const catatan = $('#kp-terbilang');
+      if (catatan) catatan.textContent = `Terbilang: ${j.kwitansi.terbilang || ''}`;
+      perbaruiTombolOtomatis();
+    } catch (e) {
+      /* galat dilaporkan saat fokus meninggalkan sel */
+    }
+  }
+
+  function hitungNominalTertunda() {
+    if (timerNominal) clearTimeout(timerNominal);
+    timerNominal = setTimeout(hitungNominal, 300);
   }
 
   function recordSaatIni() {
@@ -641,21 +616,16 @@
     if (next === K.recordIndex && K.kwitansi) return;
     K.recordIndex = next;
     const rec = recordSaatIni();
-    K.mode = 'baris';
-    K.pilih = rec ? new Set([rec.sourceIndex]) : new Set();
+    // Formula Excel N2=2: satu record pager = satu kelompok Kwi1/Kwi2.
+    // Mode ini hanya internal; pengguna tetap melihat satu sheet kwitansi.
+    K.mode = 'rekening';
+    K.kodeRekening = rec ? rec.kodeRekening : '';
+    K.pilih = rec ? new Set(rec.sourceIndexes) : new Set();
     K.idTersimpan = null;
     K.nomorDisentuh = false;
     K.pilihan = {};
     K.kwitansi = null;
     hitung();
-  }
-
-  function renderModeAktif() {
-    document.querySelectorAll('#kp-mode button').forEach(b => {
-      b.classList.toggle('active', b.dataset.mode === K.mode);
-    });
-    const kolom = $('#kp-nomor');
-    if (kolom && kolom.value !== K.nomor) kolom.value = K.nomor;
   }
 
   /* ── simpan / cetak / logo ───────────────────────────────────────────────── */
@@ -754,11 +724,10 @@
         namaPenerima: (pej.penerima || {}).nama
       };
       K.kwitansi = kw;
-      renderModeAktif();
-      renderSumber();
-      renderIsian();
+      renderGalat();
       renderPratinjau();
       renderDaftar();
+      perbaruiTombolOtomatis();
       const info = $('#kp-terbilang');
       if (info) info.textContent = `Terbilang: ${kw.terbilang}`;
       APP.toast(`Kwitansi ${kw.nomor || ''} dibuka.`);
@@ -792,85 +761,55 @@
     if (kejadianTerpasang) return;
     kejadianTerpasang = true;
 
-    document.querySelectorAll('#kp-mode button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        K.mode = btn.dataset.mode;
-        K.pilih = new Set();
-        K.kodeRekening = '';
-        if (K.mode === 'manual' && !K.manual.length) {
-          K.manual = Array.from({ length: BARIS_MANUAL_AWAL }, () => ({ uraian: '', volume: '', satuan: '', biayaSatuan: '', jumlah: '' }));
+    // Nilai pada lembar diketik langsung (menggantikan panel isian yang dihapus):
+    // persis seperti sel Excel yang bisa ditimpa sebelum dicetak.
+    const papan = $('#kp-prev');
+    const selEdit = t => (t && t.closest ? t.closest('.kw-edit') : null);
+    if (papan) {
+      papan.addEventListener('focusin', e => {
+        const sel = selEdit(e.target);
+        if (sel) sel.dataset.asli = sel.textContent;
+      });
+      papan.addEventListener('keydown', e => {
+        const sel = selEdit(e.target);
+        if (!sel) return;
+        if (e.key === 'Enter') { e.preventDefault(); sel.blur(); }
+        else if (e.key === 'Escape') {
+          e.preventDefault();
+          sel.textContent = sel.dataset.asli == null ? '' : sel.dataset.asli;
+          sel.blur();
         }
-        K.pilihan = {};
-        renderModeAktif();
-        renderSumber();
-        renderIsian();
+      });
+      // Tempel selalu sebagai teks biasa — jangan membawa format dari luar.
+      papan.addEventListener('paste', e => {
+        const sel = selEdit(e.target);
+        if (!sel) return;
+        e.preventDefault();
+        const teks = ((e.clipboardData || window.clipboardData).getData('text') || '').replace(/\s+/g, ' ');
+        document.execCommand('insertText', false, teks);
+      });
+      papan.addEventListener('input', e => {
+        const sel = selEdit(e.target);
+        if (!sel || sel.dataset.p !== 'total') return;
+        // Nominal: terbilang ikut berubah saat itu juga (D17 → F6 di Excel).
+        terapkan('total', sel.textContent);
+        perbaruiTombolOtomatis();
+        hitungNominalTertunda();
+      });
+      papan.addEventListener('focusout', e => {
+        const sel = selEdit(e.target);
+        if (!sel) return;
+        const sebelum = String(sel.dataset.asli == null ? '' : sel.dataset.asli).replace(/\s+/g, ' ').trim();
+        const sesudah = String(sel.textContent || '').replace(/\s+/g, ' ').trim();
+        if (sesudah === sebelum) { perbaruiTombolOtomatis(); return; }
+        terapkan(sel.dataset.p, sesudah);
+        perbaruiTombolOtomatis();
         hitung();
       });
-    });
-
-    const sumber = $('#kp-src');
-    if (sumber) {
-      sumber.addEventListener('change', e => {
-        const t = e.target;
-        if (t.dataset && t.dataset.baris !== undefined) {
-          const i = Number(t.dataset.baris);
-          if (t.checked) K.pilih.add(i); else K.pilih.delete(i);
-          renderSumber();
-          hitung();
-          return;
-        }
-        if (t.name === 'kp-rek') {
-          K.kodeRekening = t.value;
-          renderSumber();
-          hitung();
-        }
-      });
-      sumber.addEventListener('input', e => {
-        const t = e.target;
-        if (t.dataset && t.dataset.m !== undefined && t.dataset.f) {
-          const i = Number(t.dataset.m);
-          if (!K.manual[i]) return;
-          K.manual[i][t.dataset.f] = t.value;
-          hitungTertunda();
-        }
-      });
-      sumber.addEventListener('click', e => {
-        const t = e.target;
-        if (t.id === 'kp-tambah') {
-          if (K.manual.length >= MAKS_MANUAL) { APP.toast(`Maksimal ${MAKS_MANUAL} baris manual.`, true); return; }
-          K.manual.push({ uraian: '', volume: '', satuan: '', biayaSatuan: '', jumlah: '' });
-          renderSumber();
-          return;
-        }
-        if (t.dataset && t.dataset.hapus !== undefined) {
-          K.manual.splice(Number(t.dataset.hapus), 1);
-          if (!K.manual.length) K.manual.push({ uraian: '', volume: '', satuan: '', biayaSatuan: '', jumlah: '' });
-          renderSumber();
-          hitung();
-        }
-      });
     }
 
-    const isianHost = $('#kp-isian');
-    if (isianHost) {
-      isianHost.addEventListener('input', e => {
-        const t = e.target;
-        if (!t.dataset || !t.dataset.p) return;
-        const nilai = t.value;
-        if (nilai === '') delete K.pilihan[t.dataset.p];
-        else K.pilihan[t.dataset.p] = nilai;
-        hitungTertunda();
-      });
-    }
-
-    const kolomNomor = $('#kp-nomor');
-    if (kolomNomor) {
-      kolomNomor.addEventListener('input', () => {
-        K.nomor = kolomNomor.value;
-        K.nomorDisentuh = true;
-        if (K.kwitansi) { K.kwitansi.nomor = K.nomor; renderPratinjau(); }
-      });
-    }
+    const tombolOtomatis = $('#kp-otomatis');
+    if (tombolOtomatis) tombolOtomatis.addEventListener('click', kembalikanOtomatis);
 
     const tombolLogo = $('#kp-logo-btn');
     const berkasLogo = $('#kp-logo-file');
@@ -882,10 +821,6 @@
       });
     }
 
-    const tombolAtas = $('#kp-atas');
-    const tombolBawah = $('#kp-bawah');
-    if (tombolAtas) tombolAtas.addEventListener('click', () => pilihRecord(K.recordIndex - 1));
-    if (tombolBawah) tombolBawah.addEventListener('click', () => pilihRecord(K.recordIndex + 1));
     const tombolSimpan = $('#kp-simpan');
     if (tombolSimpan) tombolSimpan.addEventListener('click', simpan);
     const tombolCetak = $('#kp-cetak');
@@ -911,12 +846,13 @@
     if (!boleh) return; // panel kunci sudah tampil di tempatnya
 
     muatBaris();
-    // Satu kwitansi langsung aktif; navigasi ↑/↓ mengganti baris BKU yang dibaca.
+    // Satu kwitansi langsung aktif; pager di bawah lembar mengganti kelompok Kwi1/Kwi2.
     if (K.records.length && K.pilih.size === 0) {
-      K.pilih = new Set([K.records[K.recordIndex].sourceIndex]);
+      K.mode = 'rekening';
+      K.kodeRekening = K.records[K.recordIndex].kodeRekening;
+      K.pilih = new Set(K.records[K.recordIndex].sourceIndexes);
     }
-    renderSumber();
-    renderIsian();
+    renderGalat();
     await hitung();
     try {
       await muatDaftar();
@@ -956,7 +892,7 @@
     K.user = me.user;
     K.pro = me.pro || null;
     K.npsn = String(me.user.npsn || '').trim();
-    K.manual = Array.from({ length: BARIS_MANUAL_AWAL }, () => ({ uraian: '', volume: '', satuan: '', biayaSatuan: '', jumlah: '' }));
+    K.manual = [];
 
     pasangMenu();
     pasangPanel();
@@ -980,11 +916,13 @@
     } catch (e) {
       APP.toast(pesanGalat(e), true);
     }
-    renderModeAktif();
     muatBaris();
-    if (K.records.length && K.pilih.size === 0) K.pilih = new Set([K.records[K.recordIndex].sourceIndex]);
-    renderSumber();
-    renderIsian();
+    if (K.records.length && K.pilih.size === 0) {
+      K.mode = 'rekening';
+      K.kodeRekening = K.records[K.recordIndex].kodeRekening;
+      K.pilih = new Set(K.records[K.recordIndex].sourceIndexes);
+    }
+    renderGalat();
     renderDaftar();
     await hitung();
 
