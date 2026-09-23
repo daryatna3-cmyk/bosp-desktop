@@ -151,6 +151,9 @@
          '.kw-sheet::before{inset:1.1mm;border:1.15pt solid #a9cdf3;box-shadow:0 0 0 .55mm #ffffff inset}',
          '.kw-sheet::after{inset:2.1mm;border:1.45pt solid #0a3a9b}',
          '.kw-sheet>*{position:relative;z-index:1}',
+         /* Watermark logo besar: satu warna biru muda seperti ornamen, transparan,
+            berada di belakang seluruh isi dan tetap ikut tercetak. */
+         '.kw-logo-watermark{position:absolute!important;z-index:0!important;pointer-events:none;user-select:none;width:132mm;height:132mm;object-fit:contain;left:50%;top:54%;transform:translate(-50%,-50%);opacity:.13;filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4) brightness(1.45);mix-blend-mode:multiply}',
          /* Emboss teks seperti pada gambar acuan: highlight tipis di atas + bayangan biru
             di bawah. Ini diwariskan ke teks biasa, bukan hanya ke kotak-kotak. */
          /* 3D tekst pada reference adalah emboss/shadow yang terlihat, tetapi tetap
@@ -572,8 +575,12 @@
      const tempatKecamatan = String(kw.tempat || 'Purwadadi').replace(/^\s*Kec\.?\s*/i, '').trim() || 'Purwadadi';
 
      return [
-      '<div class="kw-sheet">',
-      // A1:A2 — logo sekolah
+       '<div class="kw-sheet">',
+       // Watermark besar di belakang isi lembar; logo header tetap terpisah.
+       K.logoAda
+         ? '<img class="kw-logo-watermark" src="/api/kwitansi/logo?v=' + encodeURIComponent(K.logoUrl || 'active') + '" alt="" aria-hidden="true" />'
+         : '',
+       // A1:A2 — logo sekolah
       // CATATAN: kelas `kw-logo-slot` sudah ada di dalam `logo` — jangan dipasang
       // lagi di kotak grid, kalau tidak padding 3,4mm-nya dobel.
       kotak('1/1/3/2', logo, 'kw-atas'),
