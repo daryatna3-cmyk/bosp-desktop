@@ -149,16 +149,19 @@
            pada gambar rancangan (sebelumnya hanya satu lapis sehingga sisi kiri
            bawah kosong). Gambar yang sama dipakai lewat variabel. */
         '.kw-sheet{--gelombang:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%27600%27 height=%27260%27 viewBox=%270 0 600 260%27><g fill=%27none%27 stroke=%27%23b9d7f7%27 stroke-width=%2715%27 opacity=%27.85%27><path d=%27M340 -40 C430 40 530 20 680 95%27/><path d=%27M300 -60 C410 40 510 10 680 60%27/><path d=%27M-40 300 C60 215 165 245 285 180%27/><path d=%27M-40 335 C70 235 175 270 305 200%27/></g><g fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%278%27 opacity=%27.9%27><path d=%27M370 -40 C455 40 555 25 700 100%27/><path d=%27M-40 285 C70 205 175 235 295 172%27/></g></svg>")}',
-        '.kw-sheet{background-image:var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat;background-position:right -26mm top -12mm,left -32mm bottom -16mm,center;background-size:150mm auto,150mm auto,auto}',
+        /* pita gelombang di kepala lembar (seperti rancangan) */
+        '.kw-sheet{--pita:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%271200%27 height=%27150%27 viewBox=%270 0 1200 150%27><defs><linearGradient id=%27a%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27><stop offset=%270%27 stop-color=%27%23dcecfe%27/><stop offset=%271%27 stop-color=%27%23ffffff%27/></linearGradient></defs><path d=%27M0 0 H1200 V66 C1000 132 800 26 600 70 C400 114 200 36 0 92 Z%27 fill=%27url(%23a)%27/><path d=%27M0 98 C200 44 400 118 600 76 C800 34 1000 140 1200 74%27 fill=%27none%27 stroke=%27%23a8cdf3%27 stroke-width=%276%27/></svg>")}',
+        '.kw-sheet{background-image:var(--pita),var(--gelombang),var(--gelombang),linear-gradient(180deg,#ffffff 0,#f8fcff 48%,#e4f0fe 100%);background-repeat:no-repeat,no-repeat,no-repeat,no-repeat;background-position:center top,right -26mm top -12mm,left -32mm bottom -16mm,center;background-size:100% auto,150mm auto,150mm auto,auto}',
         '.kw-sel{display:flex;align-items:center;min-width:0;overflow:visible}',
         '.kw-sel.tengah{justify-content:center;text-align:center}',
         '.kw-sel.kanan{justify-content:flex-end;text-align:right}',
         '.kw-atas{align-items:flex-start}',
         /* kotak isian putih (terbilang & nominal) */
-        '.kw-kotak-isi{background-image:linear-gradient(180deg,#ffffff,#eaf4ff 70%,#dcebfd);border:1.2pt solid #7fb0e8;border-radius:2.2mm;box-shadow:0 .5mm 1.2mm rgba(10,58,155,.2) inset,0 0 0 .3mm #ffffff inset;margin:0 1mm}',
+        /* kotak isian: gradasi biru + bevel (cekung) seperti field di rancangan */
+        '.kw-kotak-isi{background-image:linear-gradient(180deg,#e6f2ff 0,#ffffff 46%,#dcebfd 100%);border:1.3pt solid #7fb0e8;border-radius:2.4mm;box-shadow:0 1.1mm 2mm rgba(10,58,155,.24) inset,0 -.3mm .8mm rgba(255,255,255,.9) inset,0 0 0 .4mm #ffffff inset;margin:0 1mm}',
         /* tiga kotak tanda tangan */
         '.kw-ttd-baris{display:flex;gap:3mm;padding:0 1mm}',   /* tinggi 13-15 = 22,2mm */
-        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.2pt solid #7fb0e8;border-radius:3mm;background-image:linear-gradient(180deg,#ffffff,#e6f2fe);box-shadow:0 .6mm 1.6mm rgba(10,58,155,.18),0 0 0 .3mm #ffffff inset;padding:1mm 2mm;text-align:center}',
+        '.kw-kotak-ttd{flex:1 1 0;min-width:0;border:1.4pt solid #7fb0e8;border-radius:3.2mm;background-image:linear-gradient(180deg,#ffffff 0,#eef7ff 55%,#dcebfd 100%);box-shadow:0 1.2mm 2.2mm rgba(10,58,155,.22) inset,0 -.3mm .8mm rgba(255,255,255,.95) inset,0 0 0 .5mm #ffffff inset;padding:1mm 2mm;text-align:center}',
         '.kw-ttd-judul{font-weight:700;font-size:11pt;color:#0a2a63}',
         '.kw-ruang-tanda{height:5.6mm}',
         /* garis tanda tangan seperti pada rancangan */
@@ -166,14 +169,18 @@
         /* posisi & besar logo DIUKUR dari PDF Excel pemilik (tmp/ukur-logo.js):
            22,97mm dari tepi kiri kotak, 3,18mm dari atas, ukuran 20,39 × 23,88mm */
         '.kw-logo-slot{align-items:flex-start;justify-content:flex-start;padding:3.18mm 0 0 22.97mm}',
-        '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain}',
+        /* logo duduk di atas "badge" biru bergradasi seperti rancangan */
+        '.kw-logo{width:20.39mm;height:23.88mm;object-fit:contain;background-image:linear-gradient(180deg,#4a8bf0,#0a357f 60%,#061f52);border-radius:3mm;padding:1.5mm;box-shadow:0 0 0 .8mm #ffffff inset,0 0 0 1.6mm #a9cdf3 inset,0 1mm 2.2mm rgba(6,26,70,.45)}',
         '.kw-logo.kosong{border:1pt dashed #9cc3ee;border-radius:2mm;background-image:linear-gradient(180deg,#fff,#eef6ff);display:flex;align-items:center;justify-content:center;text-align:center;color:#7d9cc4;font:600 8px/1.2 inherit;width:20.39mm;height:23.88mm}',
-        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm}',
+        '.kw-nama-sekolah{font-size:18pt;font-weight:700;letter-spacing:.01em;text-transform:uppercase;padding-left:1mm;text-shadow:0 0 1.6mm #ffffff,0 .3mm .5mm rgba(255,255,255,.95),0 -.2mm .4mm rgba(255,255,255,.8)}',
         '.kw-alamat{font-size:10pt;color:#17457f;padding-left:1mm}',
         '.kw-nomor-label{font-size:11pt;font-weight:700;font-style:italic;white-space:nowrap}',
         '.kw-nomor-isi{font-size:12pt;font-weight:700;background:#fff;border:1pt solid #9cc3ee;border-radius:2mm;box-shadow:0 .3mm .9mm rgba(10,58,155,.2);padding:.4mm 2.4mm;min-width:26mm;text-align:center}',
         /* papan judul KWITANSI (biru gradasi, tepi emas) */
-        '.kw-judul{font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#4a8bf0 0,#1258cc 44%,#0a3a9b 100%);border:1.4pt solid #e8b33a;border-radius:2.6mm;padding:.9mm 7mm .9mm 7.6mm;min-width:104mm;box-shadow:0 .7mm 1.8mm rgba(6,26,70,.4),0 .3mm 0 rgba(255,255,255,.6) inset,0 -.4mm 1mm rgba(4,20,60,.35) inset;text-shadow:0 .3mm .6mm rgba(4,20,60,.5)}',
+        /* papan judul: bentuk HEKSAGON bergaris EMAS (seperti rancangan) —
+           lapisan luar emas + lapisan dalam biru, dua-duanya dipotong heksagon. */
+        '.kw-judul{display:inline-flex;padding:1.1pt;background-image:linear-gradient(180deg,#f6d98a 0,#e8b33a 40%,#a97a12 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);min-width:104mm;box-shadow:0 1mm 2.2mm rgba(6,26,70,.45)}',
+        '.kw-judul-isi{display:block;font-size:16pt;font-weight:700;letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;color:#fff;background-image:linear-gradient(180deg,#7db0f5 0,#1b5fd0 44%,#0a357f 100%);clip-path:polygon(3.5% 0,96.5% 0,100% 50%,96.5% 100%,3.5% 100%,0 50%);padding:1mm 9mm 1mm 9.6mm;text-shadow:0 .35mm .8mm rgba(4,20,60,.55)}',
         '.kw-label,.kw-tebal,.kw-titik{font-weight:700}',
         '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
         /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
@@ -468,7 +475,7 @@
       kotak('2/12/3/13', '<span class="kw-nomor-isi">'
         + sel('nomor', kw.nomor, '', '(nomor)', 'Klik untuk mengubah nomor kwitansi') + '</span>', 'tengah'),
       // baris 3 — judul (16pt tebal bergaris bawah)
-      kotak('3/2/4/13', '<span class="kw-judul">K W I T A N S I</span>', 'tengah'),
+      kotak('3/2/4/13', '<span class="kw-judul"><span class="kw-judul-isi">K W I T A N S I</span></span>', 'tengah'),
       // baris 4 — Sudah terima dari
       kotak('4/2/5/5', '<span class="kw-label">Sudah terima dari</span>'),
       kotak('4/5/5/6', ':'),
