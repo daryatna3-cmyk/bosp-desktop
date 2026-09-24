@@ -4303,3 +4303,19 @@ Seluruh jalur sisi server yang dibaca kode disisir (`path.join(__dirname…)` / 
 1. **Deploy wajib menyertakan `data/referensi/`** (`kode-rekening.json`, `kode-kegiatan.json`). Ini dicatat juga di runbook `docs/PEMASANGAN-VPS-IDCLOUDHOST.md` Langkah 4a-bis.
 2. **Uji terima wajib membandingkan ISI, bukan hanya keberadaan elemen.** Uji terima 2026-09-24 (bagian 11) menyatakan LULUS karena elemen dan angkanya benar, tetapi **tidak memeriksa isi** kolom "Untuk Pembayaran"/keterangan kegiatan — di situlah cacatnya bersembunyi. Uji tanpa pembanding isi **tidak cukup**.
 3. **`data/` bukan hanya "jangan ditimpa", tetapi juga "periksa apa yang wajib ada".** Daftar-masuk eksplisit harus memuat daftar **berkas data** yang dibutuhkan, bukan hanya berkas kode.
+
+### 12.8 Di mana sumber yang SAH untuk berkas acuan itu?
+
+Temuan penting yang mengubah aturan pemasangan: **`data/` di-`.gitignore` (`.gitignore:13` → `/data/`)**, sehingga `data/referensi/` **tidak akan pernah ada pada clone bersih**. Sementara itu **`public/data/kode-rekening.json` dan `public/data/kode-kegiatan.json` DILACAK GIT** (`git ls-files public/data/` mengembalikan keduanya) dan **byte-identik** dengan versi di `data/referensi/`:
+
+| Berkas | Hash |
+|---|---|
+| `data/referensi/kode-rekening.json` = `public/data/kode-rekening.json` | `3e5d9ce9616c2c692f2fe7a46105960d11a1a161b4ac756c4b5e4a00490df47d` |
+| `data/referensi/kode-kegiatan.json` = `public/data/kode-kegiatan.json` | `d5399d22e607a4fe5d4c6f6b03a21b2e0f745a273e16c16239e9ae44edf1dee9` |
+
+Kesimpulan yang dipakai: **sumber sah = `public/data/`** (ikut git, ikut setiap deploy kode), dan **`data/referensi/` adalah salinan yang dibaca aplikasi**. Karena itu jalur pemasangan yang benar adalah **menyalin dari `public/data/`**, bukan menyimpan satu-satunya salinan di folder yang di-abaikan git.
+
+**Dua pilihan perbaikan jangka panjang — MENUNGGU KEPUTUSAN PEMILIK (belum dikerjakan):**
+
+1. **Salin saat memasang** (jalan yang dipakai sekarang): tiap deploy jalankan penyalinan `public/data/kode-{rekening,kegiatan}.json` → `data/referensi/`. Sederhana, tanpa mengubah konfigurasi produksi.
+2. **Arahkan lewat `.env`** (lebih rapi): setel **`BOSP_REFERENSI_DIR=/srv/bosp/public/data`** di `/srv/bosp/.env`. Kode sudah mendukungnya (`lib/kwitansi.js:40-42`), sehingga berkas acuan **selalu** ikut bersama deploy kode dan tidak ada lagi salinan kembar yang bisa berbeda. **Konsekuensi:** menyentuh `.env` produksi (berkas ber-izin `600` milik `bosp`) ⇒ butuh izin pemilik dan **wajib restart** sesudahnya.
