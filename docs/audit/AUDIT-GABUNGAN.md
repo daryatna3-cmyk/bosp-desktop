@@ -4319,3 +4319,83 @@ Kesimpulan yang dipakai: **sumber sah = `public/data/`** (ikut git, ikut setiap 
 
 1. **Salin saat memasang** (jalan yang dipakai sekarang): tiap deploy jalankan penyalinan `public/data/kode-{rekening,kegiatan}.json` → `data/referensi/`. Sederhana, tanpa mengubah konfigurasi produksi.
 2. **Arahkan lewat `.env`** (lebih rapi): setel **`BOSP_REFERENSI_DIR=/srv/bosp/public/data`** di `/srv/bosp/.env`. Kode sudah mendukungnya (`lib/kwitansi.js:40-42`), sehingga berkas acuan **selalu** ikut bersama deploy kode dan tidak ada lagi salinan kembar yang bisa berbeda. **Konsekuensi:** menyentuh `.env` produksi (berkas ber-izin `600` milik `bosp`) ⇒ butuh izin pemilik dan **wajib restart** sesudahnya.
+
+## 13. Addendum — pencabutan temuan yang salah, pengerasan acuan, warna teks TRIWULAN, dan cek zona beku (2026-09-24)
+
+### 13.1 PENCABUTAN — temuan "tombol Kartu 1 · ringan macet" adalah SALAH
+
+Pemilik mempertanyakan sumber temuan ini: *"Tombol 'Kartu 1 · ringan' yang macet berlabel. lu lihat dari mana macetnya gua sudah coba berulang kali tidak menemukan itu bro."*
+
+**Pemilik benar, dan temuan itu dicabut.** Bukti dari kode — `public/kwitansi-ui.js:1101-1110`:
+
+```js
+function bukaPilihanCetak() {
+  const modal = document.getElementById('kw-pilih-cetak');
+  if (!modal) return;
+  // Setiap buka modal mulai dari state bersih; batch sebelumnya tidak boleh
+  // meninggalkan tombol Kartu 1/Kartu 2 dalam status "Menyiapkan...".
+  modal.querySelectorAll('[data-semua]').forEach(btn => {
+    btn.disabled = false;
+    const kartu = btn.dataset.semua === '1' ? 'Kartu 1' : 'Kartu 2';
+    btn.textContent = `${kartu} · ${btn.dataset.mode === 'ringan' ? 'ringan' : '3D penuh'}`;
+  });
+```
+
+Tombol-tombol itu **selalu** dikembalikan ke keadaan normal **setiap kali modal dibuka** — dan itu memang disengaja, tertulis di komentarnya. Satu-satunya tempat tombol itu bisa terlihat adalah **di dalam modal**. Jadi keadaan `disabled` + label *"Menyiapkan mode ringan..."* yang dilaporkan agen peramban hanya ada **selagi modal tertutup**, yaitu keadaan yang **tidak dapat dilihat pengguna** — karena itu pemilik tidak pernah bisa menemukannya.
+
+**Akar kesalahannya ada pada gua, bukan pada pengukuran agen:** `catch` di `:1166-1172` memang memulihkan label, dan jalur sukses memang tidak — tetapi itu **tidak relevan**, karena pemulihan sesungguhnya terjadi di `bukaPilihanCetak()` sebelum tombol terlihat lagi. Gua membaca potongan kode yang benar lalu **melewatkan fungsi yang membatalkannya**, dan menaikkan hasil ukur DOM menjadi "cacat kosmetik yang terlihat" tanpa menguji apakah keadaannya bisa terlihat.
+
+**Aturan yang ditambahkan:** **hasil ukur DOM ≠ pengalaman pengguna.** Sebelum menyebut sesuatu cacat, wajib dipastikan dulu keadaan itu **bisa dijangkau pengguna** (di layar, atau lewat langkah yang jelas). Keadaan antar-langkah yang tersembunyi bukan cacat.
+
+### 13.2 Pengerasan berkas acuan — jalur cadangan `public/data/`
+
+Supaya cacat bagian 12 tidak bisa terulang pada pemasangan/clone berikutnya, `lib/kwitansi.js` sekarang mencoba **dua** lokasi berurutan: `REFERENSI_DIR` (utama, bisa ditimpa lewat `BOSP_REFERENSI_DIR`) lalu **`REFERENSI_CADANGAN = path.join(__dirname, '..', 'public', 'data')`** yang **DILACAK GIT**, sehingga acuan selalu ikut bersama pemasangan kode. Kalau yang dipakai cadangan, satu peringatan ditulis ke log supaya penyimpangan tetap terlihat (tidak diam-diam).
+
+| Uji | Hasil |
+|---|---|
+| `node --check lib/kwitansi.js` + `public/kwitansi-ui.js` | lulus |
+| Uji kontrak jalur normal | **60 uji kwitansi · 34 uji rute · 17 uji terbilang — semua LULUS, 0 GAGAL** |
+| Uji jalur cadangan (`BOSP_REFERENSI_DIR` diarahkan ke folder tidak ada) | `uraianRekening('5.1.02.02.01.0061')` → **`"Belanja Tagihan Listrik"`** · `uraianKegiatan('06.07.01.')` → **`"Pembayaran daya listrik"`** · jumlah **279 / 169** · peringatan cadangan **muncul** |
+
+**Peringatan nomor baris (penting supaya tidak menyesatkan):** penyisipan blok cadangan **menggeser** nomor baris di `lib/kwitansi.js`. Referensi lama di dokumen ini dan di tempat lain menyebut `bacaDaftar()` di `:47-56` dan rantai cadangan di `:262-266`; **setelah pengerasan ini** letaknya menjadi:
+
+| Bagian | Sebelum | Sesudah |
+|---|---|---|
+| `const REFERENSI_DIR` | `:40-42` | `:40-42` (**tetap**) |
+| `const REFERENSI_CADANGAN` | — | `:49` |
+| `function bacaDaftar` | `:47-56` | **`:54-71`** (peringatan cadangan `:61`, peringatan gagal total `:68`) |
+| rantai `untukPembayaran = …` | `:262-266` | **`:276-279`** |
+
+### 13.3 Scope tambahan pemilik — teks TRIWULAN I–IV dibuat gelap
+
+Permintaan: *"scope tambahan gua mau teks TRIWULAN I-IV jangan warna putih agar kelihatan saat memilih."* Sebabnya bukan kekurangan gradien kita, melainkan: **daftar `<option>` yang terbuka digambar oleh sistem**, sehingga teks putih (`color:#fff` pada `select`) jatuh di atas **latar putih** dan tidak terbaca.
+
+Perbaikan — **satu aturan** ditambahkan di `public/kwitansi-ui.js`:
+
+```
+.kp-periode select option{color:#2b1a4d;background:#fff}
+```
+
+Yang **tidak** diubah: tampilan select saat **tertutup** tetap putih di atas gradien seperti desain yang sudah disetujui. Hanya `<option>` yang digelapkan, karena hanya bagian itu yang digambar sistem.
+
+| Bukti | Hasil |
+|---|---|
+| `node --check` | lulus |
+| Uji kontrak | **60 + 34 + 17 LULUS, 0 GAGAL** |
+| Hash berkas | lokal = server = **`5c536143aaa611d6cc0a43ec7b4ab7d7742d019aa997c54ac29a3207ccd305bf`** |
+| Dilayani internet | `curl -s https://kertas-kerja.my.id/kwitansi-ui.js` → grep `select option` = **1**, cuplikan `.kp-periode select option{color:#2b1a4d;background:#fff}` **cocok** |
+| Titik balik | `/srv/bosp-rollback/pre-twi-20260924.tar.gz` |
+| Restart | `systemctl is-active bosp` → `active`, `/healthz` → `uptime_s: 6` |
+
+### 13.4 Cek zona beku — hasil dan artinya
+
+`node docs/tests/tools/frozen-zone.js --check` **GAGAL (exit 1)** dengan **1 item**: `GAGAL file template/current.xlsx`.
+
+**Yang penting: itu bukan pelanggaran, dan bukan akibat deploy ini maupun kerja hari ini.**
+
+- **Seluruh 12 region zona beku OK**, termasuk ketiga region TERKUNCI jalur unduhan (`server.js:2744-2765`, `:2789-2801`, `:3697-3727`) dan region `public/app.js` (`:2546-2577`, `:2591-2632`, `:2680-2700`, `:3147-3160`, `:3282-3292`). **Jalur unduhan utuh.**
+- **Seluruh berkas zona beku lain OK** (`lib/engine.js`, `lib/xlsx-ops.js`, `lib/exporter.js`, `lib/admin-exporter.js`, `lib/parser.js`, `lib/sync-period-gate.js`, `lib/transaction-dataset-contract.js`, `lib/regional-upload-contract.js`, `lib/lifetime-quota-contract.js`, `public/index.html`, `public/style.css`, `public/public/account-settings.css`, `public/periode-resolver.js`, dan semua template xlsx).
+- Yang gagal **hanya** `template/current.xlsx` — dan berkas itu **memang berubah terus menurut desainnya**: keputusan **42** dan **72** mencatat bahwa aplikasi **menulis** berkas itu berulang kali (≥7 titik tulis), dan berkas itu di-`.gitignore` (`.gitignore:14`). Jadi pemeriksaan "harus identik" atas berkas itu **pasti gagal setelah pemakaian normal** — ia membandingkan berkas hidup dengan sidik jari lama.
+- Deploy hari ini **tidak menyentuh `template/` sama sekali**: daftar-masuk 27 berkas (dan 2 berkas susulan) tidak memuat satu pun berkas `template/`.
+
+**Yang perlu diputuskan pemilik (belum dikerjakan):** karena pemeriksaan zona beku kini **selalu** merah oleh `template/current.xlsx`, gate "harus ZONA BEKU UTUH sebelum menyentuh `server.js`/`public/app.js`" **tidak akan pernah bisa lulus** — dan gate yang selalu merah akan diabaikan orang. Usulan: `template/current.xlsx` dikeluarkan dari daftar "harus identik" (atau dibandingkan dengan pembanding yang bergerak), sementara region unduhan tetap diperiksa ketat. **Gua tidak mengubahnya tanpa izin** karena ini menyangkut alat penjaga, bukan kode aplikasi.
