@@ -17,6 +17,10 @@ node_modules/
 /template/versions/
 /template/registry.json
 /sample/*.xlsx
+# Dokumen sekolah NYATA (BKU/RKAS). Dulu ikut ter-commit sejak awal sehingga sekarang ada di
+# riwayat git — JANGAN push ke remote publik. Aturan ini mencegah dokumen BARU ikut lagi.
+# Rincian & pilihan pembersihan: docs/PINDAH-LAPTOP.md
+/sample/*.pdf
 /backup/
 
 # Supabase local secrets/config and generated PII seed output
