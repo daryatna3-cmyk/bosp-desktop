@@ -4584,3 +4584,36 @@ Pemilik: *"emang haruskah bro selebar itu? kan dari dulu gua paling benci ada ar
 **Bukti uji:** `node --check` OK · uji kontrak profil **exit 0** · `frozen-zone --check` **exit 0 (ZONA BEKU UTUH)** · `--role-audit` **exit 0**.
 
 **Pelajaran tambahan:** cacat ini muncul karena **nama kelas dikarang** (`history-modal-header`) alih-alih menyalin pola yang sudah ada di aplikasi. Sama seperti temuan 15.2 (kartu "ditempa ulang") — akarnya satu: **membuat gaya/struktur baru padahal pola yang benar sudah tersedia**.
+
+### 15.11 Susulan ketiga — MODE GELAP (pemilik: *"kenapa kamu fokus ke mode terang doang"*)
+
+**Pemilik benar, dan ini kelalaian gua.** Seluruh pengukuran di 15.3-15.10 hanya **mode terang** — bahkan aturan tema gelap untuk kolom isian (15.9) gua **tulis tanpa pernah diuji**. Padahal aplikasi ini menyimpan tema di `localStorage["bosp-theme"]` dan memasang `body[data-theme]`, dan **pemilik memakai tema gelap** — jadi mode gelap adalah mode **utamanya**, bukan tambahan.
+
+**Cacat yang ditemukan (terukur):** aturan tema gelap di `public/style.css` (baris **3572-3606**) **dibatasi selector `.verification-container`**, sehingga panel profil masih memakai **kulit terang** saat tema gelap:
+
+| Elemen | Panel profil gelap SEBELUM | Sesi verifikasi gelap |
+|---|---|---|
+| `.verif-card` latar | `linear-gradient(145deg, rgba(255,255,255,.99), rgba(241,247,255,.97))` ← kartu **nyaris putih** di atas latar gelap | `linear-gradient(145deg, rgba(30,55,98,.70), rgba(8,23,52,.78))` |
+| `.verif-card` border | putih | `rgba(111,169,255,.34)` |
+| `.verif-section-title` | `rgb(22,38,76)` ← navy gelap, **nyaris tak terbaca** | `rgb(238,244,255)` |
+| `.verif-section-sub` | `rgb(100,112,135)` | `rgb(145,162,189)` |
+| `.verif-note-card` | gradien terang + border putih | `rgba(18,50,92,.68)` + `rgba(111,169,255,.30)` |
+
+**Perbaikan:** nilai blok gelap itu **disalin apa adanya** (gradien kartu, border, bayangan 3 lapis, `backdrop-filter`, warna judul/sub/catatan) ke lingkup `#school-profile-body` di dalam gaya yang disuntik dari `public/app.js`. Tema gelap **tidak** dibuat dengan menggelapkan mode terang secara asal.
+
+**Hasil sesudah (berdampingan, tema gelap, viewport 1920×855): 10 dari 11 properti SAMA** — kartu (gradien · border · bayangan), judul, sub, baris catatan (latar · border), isian (latar · teks), label.
+
+**1 perbedaan yang SENGAJA dipertahankan — `.icb-title` (judul di baris catatan):**
+
+| | Nilai |
+|---|---|
+| Panel profil | `rgb(207,225,251)` — terang, **terbaca** |
+| Sesi verifikasi | `rgb(23,59,114)` — **navy gelap di atas kartu gelap** |
+
+Nilai `rgb(207,225,251)` gua ambil dari aturan kartu catatan itu sendiri (blok gelap memakai `color:#cfe1fb` untuk isinya). **Nilai sesi verifikasi justru cacat kontras** — teks navy `#173b72` di atas latar `rgba(18,50,92,.68)` hampir tidak terbaca; asalnya aturan lama di `style.css` (sekitar baris 2609) dan **bukan** akibat pekerjaan ini. Gua **tidak menyalin cacatnya**. **Menunggu keputusan pemilik:** sesi verifikasi ikut dibetulkan (bisa lewat aturan suntikan dari `app.js` — `public/style.css` tidak perlu disentuh), atau dibiarkan.
+
+**Alat:** `frozen-zone --check` → **ZONA BEKU UTUH** · `--role-audit` (sebelum commit) → **LULUS**: 1 hunk diklasifikasi *"performa/umum — boleh SEMUA role"*, **0 hunk UI tanpa gate**. Catatan: `--role-audit` yang dijalankan SETELAH commit melaporkan *"TIDAK DAPAT DISIMPULKAN: 2 file tidak dapat dibaca"* — itu karena tidak ada lagi perubahan tak-ter-commit untuk diperiksa, **bukan** kegagalan. · Uji kontrak profil → **OK**.
+
+**Catatan kejadian:** balasan sebelumnya putus karena **permintaan jaringan gagal** tepat setelah suntingan terpasang; suntingannya sudah masuk lalu diverifikasi di sesi lanjutan.
+
+**Pelajaran permanen:** setiap perubahan tampilan **wajib diukur di DUA tema** — dan untuk aplikasi ini **mode gelap lebih utama** karena itulah yang dipakai pemilik.
