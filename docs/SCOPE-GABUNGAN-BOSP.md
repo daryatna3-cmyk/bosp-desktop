@@ -6058,3 +6058,32 @@ Perintah pemilik, apa adanya:
 **Cacat deploy yang ditemukan SESUDAH uji terima — sudah ditutup (2026-09-24).** Pemilik melaporkan *"masih banyak kode yang error pas naik ke server … banyak yang berbeda dengan localhost"* dengan tangkapan layar dua kwitansi yang berbeda pada kolom **"Untuk Pembayaran"**. Yang dibuktikan lebih dulu: **kodenya tidak berbeda** — `app.js`, `style.css`, `index.html`, dan `kwitansi-ui.js`yang **dilayani produksi byte-identik** dengan lokalhost, dan headernya `Cache-Control: no-cache, no-store, must-revalidate` (jadi cache peramban juga bukan sebabnya). Akarnya **data**: server **tidak punya `/srv/bosp/data/referensi/`**, padahal `lib/kwitansi.js:40-42` membaca `kode-rekening.json` + `kode-kegiatan.json` dari sana. `bacaDaftar()` (`:47-56`) menelan galat dan mengembalikan `[]`, sehingga `uraianRekening()`/`uraianKegiatan()` kosong dan penyusun jatuh ke cadangan **uraian mentah baris BKU** (`:262-266`) — kena **dua kolom**: "Untuk Pembayaran" dan keterangan kegiatan. Bukti: log produksi `[kwitansi] daftar acuan tidak terbaca (/srv/bosp/data/referensi/kode-rekening.json) — uraian kode akan kosong: ENOENT`. Perbaikan: kedua berkas diunggah (hash `3e5d9ce9…` / `d5399d22…`) + restart (wajib — daftar di-cache di memori dan `[]` bersifat *truthy*). Bukti sesudah: `/api/kwitansi/acuan` → `{"ok":true,"rekening":279,"kegiatan":169}`; `uraianRekening('5.1.02.02.01.0061')` → `"Belanja Tagihan Listrik"`; `uraianKegiatan('06.07.01.')` → `"Pembayaran daya listrik"`; kwitansi **BNU30** produksi = lokalhost pada **21 sel** (uraian mentahnya dulu `Materai-Materai 10.000`). Rincian + penyisiran seluruh jalur server ada di `docs/audit/AUDIT-GABUNGAN.md` **bagian 12**. **`data/referensi/` kini masuk daftar-masuk deploy** (runbook Langkah 4a-bis poin 6).
 
 **SPPD dan SI tidak termasuk pekerjaan KWITANSI ini.** Keduanya tetap fitur berikutnya di dalam PERSEDIAAN; SPPD dikerjakan setelah KWITANSI naik dan lulus uji produksi, sedangkan SI masih menunggu definisi scope dari pemilik.
+
+## K.12 Tampilan: header sesi verifikasi & kartu Profil Sekolah (permintaan 2026-09-24)
+
+**Permintaan pemilik:** (1) logo & teks header sesi "Verifikasi Daftar Sekolah" diperbesar seperti sesi login; (2) usulan kalimat hero sesi login yang cocok dengan fitur sekarang; (3) kartu "Profil Sekolah" dibuat seperti kartu sesi verifikasi — *"dulu gua sudah buat scope yang tinggal copy semua card disesi verifikasi untuk digunakan di profil sekolah. ini malah buat kartu baru."*
+
+**Kalimat hero (2): pemilik memilih "Biarkan dulu"** ⇒ tidak dikerjakan, dan `public/index.html` **tidak disentuh sama sekali**.
+
+**Pelaksanaan (1) & (3): seluruhnya di `public/app.js`.** `public/style.css` dan `public/index.html` adalah berkas **ZONA BEKU** ⇒ aturan tampilan **disuntik dari JS** (`installTampilanVerifikasiStyles()`), pola yang sama dengan `kwitansi-ui.js` dan `installProPlansStyles()`. Kartu memakai kelas yang **sudah ada** di `style.css`; **tidak ada gaya kartu baru** yang diciptakan.
+
+```text
+Header sesi verifikasi:  logo 68->84px  ·  h1 24->40px  ·  p 12->16px
+  @media (min-width:601px) and (max-width:1200px) : 58px / 26px / 13px
+  @media (max-width:600px)                        : 52px / 20px / 11,5px
+
+Panel Profil Sekolah:
+  #school-profile-modal .history-modal-card  width: min(1000px, calc(100vw - 32px))
+  .sp-stack  grid 2 kolom setara; Identitas Sekolah & baris catatan membentang penuh
+  @media (max-width:820px) : kembali 1 kolom
+
+Kelas yang dipakai : .verif-card .verif-card-heading .verif-card-icon .verif-section-title
+                     .verif-section-sub .verif-data-fields .verif-note-card
+                     .verif-note-content .icb-title .btn-save-action
+Ikon baris catatan : /ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png
+Kolom editable     : #sp-kepala #sp-nip-kepala #sp-bendahara #sp-nip-bendahara (placeholder "-")
+```
+
+**Yang TIDAK berubah:** `public/index.html` · `public/style.css` · kalimat hero sesi login · seluruh 12 region zona beku (3 region TERKUNCI jalur unduhan tetap byte-identik).
+
+**Bukti terukur:** `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.9** dan `docs/audit/AUDIT-GABUNGAN.md` **bagian 15**.

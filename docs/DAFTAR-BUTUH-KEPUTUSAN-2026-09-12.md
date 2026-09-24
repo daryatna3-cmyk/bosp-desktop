@@ -321,6 +321,20 @@ Disisir dengan bukti (kode, berkas, `.env`, daftar tugas terjadwal, riwayat comm
 
 ---
 
+## B.9 · Tampilan aplikasi — permintaan pemilik 2026-09-24
+
+| Item | Status resmi | Bukti / batas |
+|---|---|---|
+| **Header sesi verifikasi diperbesar** | ✅ **SELESAI 2026-09-24** | Permintaan: *"logo dan teksnya diperbesar seperti di sesi login agar terlihat jelas."* Dikerjakan di `public/app.js` (disuntik dari JS) karena `public/style.css` berkas **ZONA BEKU**. Terukur: logo **68px → 84px**, judul **24px → 40px**, subjudul **12px → 16px**; judul tetap **1 baris** (tinggi 42,39px vs line-height 42,4px); ada versi 601–1200px (58/26/13) dan ≤600px (52/20/11,5). |
+| **Kartu Profil Sekolah = kartu sesi verifikasi** | ✅ **SELESAI 2026-09-24** | Permintaan: *"dulu gua sudah buat scope yang tinggal copy semua card disesi verifikasi untuk digunakan di profil sekolah. ini malah buat kartu baru."* Penyebab lama: hanya kelas luarnya dipakai, isinya ditempa ulang (tanpa `.verif-data-fields`, Kepala/Bendahara bertumpuk, baris catatan tanpa ikon + tombol biru). Sekarang: isian dibungkus `.verif-data-fields` · panel dilebarkan ke **1000px** · grid **2 kolom setara** sehingga Kepala & Bendahara **berdampingan** (left 473 vs 967, top sama) · baris catatan memakai `.icb-title` **berikon** + tombol hijau `.btn-save-action` · Identitas & catatan **full width** · tanpa guliran mendatar · **0 galat console**. |
+| **Kalimat hero sesi login** | ⏸️ **DITUNDA ATAS PERMINTAAN PEMILIK** | Tiga usulan sudah diajukan (fokus hasil/dokumen · proses otomatis · peran berjenjang). Pemilik memilih **"Biarkan dulu"** dan cara mengubahnya **"Belum perlu diputuskan"** ⇒ **`public/index.html` TIDAK disentuh** dan kalimat tidak diubah. |
+
+**Perbaikan uji yang menyertai (kadalwarsa):** `scripts/test-school-profile-contract.js` masih menuntut kolom `L,M,N,O` **dan melarang kolom `E`**, padahal fungs alamat yang pemilik minta (baris *Alamat sekolah* di B.8) menulis `E` ⇒ uji itu **GAGAL** dan terbukti **tidak pernah dijalankan lagi sejak fungs alamat masuk**. Diselaraskan ke `E,L,M,N,O` (E keluar dari daftar terlarang; **B/C/D/F/P/Q/R tetap terlarang**) + catatan alasan di berkas ujinya. Uji lulus kembali.
+
+**Kesehatan uji:** `scripts/test-*.js` **67 berkas → 66 lulus, 1 gagal** (`test-isolation.js` — uji integrasi yang butuh login akun nyata; **tidak membaca `public/app.js`**, jadi bukan akibat pekerjaan ini). `frozen-zone --check` → **ZONA BEKU UTUH** (18 berkas + 12 region) · `--role-audit` → **LULUS** · `--school-guard` menandai 2 hunk untuk **review manual** (perubahan murni tampilan; hasil review: tidak ada UI admin yang terbuka untuk akun sekolah — rincian di `docs/audit/AUDIT-GABUNGAN.md` bagian 15.6).
+
+**Batas:** perubahan tampilan ini **belum diunggah ke produksi**.
+
 # C. PERTENTANGAN — SUDAH DISELESAIKAN
 
 Empat belas pasangan dokumen pernah saling bertabrakan. **Tiga belas sudah beres**, dan **satu** (nomor 14) ternyata **bukan pertentangan** melainkan beda cara ukur. Nomor 12 (hosting A/B) sudah keluar dari daftar tunggu karena diputuskan lewat keputusan **42** — tidak ada lagi yang menunggu jawabanmu di bagian ini.

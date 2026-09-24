@@ -4447,3 +4447,76 @@ Nama sheet workbook hidup **sama** dengan template kosongnya (11 sheet: `DAFTAR 
 
 - Usulan di **bagian 13.4 sudah TERLAKSANA** (bagian ini menggantikannya).
 - Gate *"harus ZONA BEKU UTUH sebelum menyentuh `server.js`/`public/app.js`"* **kini bisa benar-benar dipenuhi lagi**, dan merahnya kembali bermakna: kalau `--check` menyebut `template/current.xlsx`, artinya workbook itu **benar-benar rusak/terpotong/tertimpa** — bukan lagi sekadar "wajar dipakai".
+
+## 15. Addendum — tampilan: header sesi verifikasi & kartu Profil Sekolah (2026-09-24)
+
+### 15.1 Permintaan pemilik dan keputusannya
+
+Tiga permintaan sekaligus: **(1)** logo & teks header sesi "Verifikasi Daftar Sekolah" diperbesar seperti sesi login; **(2)** usulan kalimat hero sesi login yang cocok dengan fitur sekarang; **(3)** tampilan "Profil Sekolah" dibuat seperti kartu sesi verifikasi — *"dulu gua sudah buat scope yang tinggal copy semua card disesi verifikasi untuk digunakan di profil sekolah. ini malah buat kartu baru."*
+
+Keputusan pemilik atas pertanyaan yang gua ajukan: **(2) → "Biarkan dulu"** dan cara mengubahnya → **"Belum perlu diputuskan"**. Karena itu **`public/index.html` tidak disentuh sama sekali** dan kalimat hero tidak diubah.
+
+### 15.2 Diagnosis item 3 — mengapa kelihatan "kartu baru"
+
+Kode lama memang memakai kelas `verif-card`, tetapi **isinya ditempa ulang**, jadi yang terpakai hanya kulitnya:
+
+| Bagian | Sesi verifikasi (gambar acuan) | Profil sekolah (sebelum) |
+|---|---|---|
+| Bingkai + kepala kartu | `.verif-card` + `.verif-card-heading` + `.verif-card-icon` | ✅ sama |
+| Kolom isian | dibungkus `.verif-data-fields` | ❌ tidak dibungkus |
+| Kepala + Bendahara | **berdampingan** | ❌ bertumpuk 1 kolom |
+| Baris catatan | `.verif-note-card` → `.icb-title` **berikon** + `.btn-save-action` | ❌ struktur sendiri + `.btn-blue-action` |
+
+Penilaian pemilik **benar**.
+
+### 15.3 Yang dikerjakan — hanya `public/app.js`
+
+`public/style.css` dan `public/index.html` adalah **berkas ZONA BEKU**, jadi aturan tampilan **disuntik dari JS** (`installTampilanVerifikasiStyles()` — pola yang sama dengan `kwitansi-ui.js` dan `installProPlansStyles()`). Kartu memakai kelas yang **sudah ada** di `style.css`; tidak ada gaya kartu baru yang diciptakan.
+
+```text
+Header sesi verifikasi (disuntik): logo 68px→84px · h1 24px→40px · p 12px→16px
+  @media (min-width:601px) and (max-width:1200px) → 58px / 26px / 13px
+  @media (max-width:600px)                        → 52px / 20px / 11.5px
+
+Panel Profil Sekolah:
+  #school-profile-modal .history-modal-card  width: min(1000px, calc(100vw - 32px))
+  .sp-stack  grid 2 kolom setara; Identitas Sekolah & baris catatan membentang penuh
+  @media (max-width:820px) → kembali 1 kolom
+```
+
+Markup profil diubah: isian read-only dibungkus `.verif-data-fields`; baris catatan memakai `.icb-title` **berikon** (`/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png`) dan tombol `.btn-save-action` (hijau, seperti sesi verifikasi); kolom yang dapat diubah diberi `placeholder="-"`.
+
+### 15.4 Bukti terukur (DOM, viewport 1920×855, DPR 1)
+
+| Butir | Hasil |
+|---|---|
+| `.verif-header-logo` | **84 × 84 px** |
+| `.verif-title-block h1` | **40px**, warna `rgb(20,42,87)`, 900, line-height 42,4px |
+| Judul pecah baris? | **tidak** — tinggi 42,39px vs line-height 42,4px ⇒ **1 baris** |
+| `.verif-title-block p` | **16px** |
+| `#school-profile-modal .history-modal-card` | lebar **1000 px** (sebelumnya 560) |
+| `.sp-stack` | `display:grid`, `grid-template-columns: **480px 480px**` |
+| Kepala vs Bendahara | `left` **473** vs **967**, `top` **sama** 374,9 ⇒ **BERDAMPINGAN** |
+| Identitas Sekolah & `.verif-note-card` | lebar **974 px** = lebar `.sp-stack` ⇒ **full width** |
+| Guliran mendatar | `scrollWidth` 1920 = `innerWidth` 1920 ⇒ **tidak ada** |
+| Galat console | **0** |
+
+**Catatan metode (jujur):** dua percobaan pengukuran pertama **salah** karena halamannya tidak benar-benar dimuat ulang sehingga panel terukur masih versi lama. Percobaan ketiga memakai **navigasi** ke URL bervariasi (`?v=cek2`) **dan lebih dulu membuktikan berkasnya baru** (`await fetch('/app.js')` memuat penanda `repeat(2,minmax` dan `min(1000px`). Angka di tabel ini berasal dari percobaan yang sudah terbukti itu.
+
+### 15.5 Uji kontrak kadalwarsa — ditemukan dan diperbaiki
+
+`scripts/test-school-profile-contract.js` menuntut kolom yang boleh ditulis **persis `L,M,N,O`** dan **memasukkan `E` ke daftar kolom TERLARANG**. Padahal fungs alamat yang diminta pemilik (Buku Keputusan **B.8**: *"Alamat dapat dilengkapi dan disimpan ke profil sekolah"*) menulis kolom **E** juga, sehingga `server.js` menulis **`E,L,M,N,O`** ⇒ uji itu **GAGAL** — dan buktinya **tidak pernah dijalankan lagi sejak fungs alamat masuk**. Diperbaiki: harapan menjadi `E,L,M,N,O`, kolom `E` dikeluarkan dari daftar terlarang (**B/C/D/F/P/Q/R tetap terlarang**), plus catatan alasan di berkas ujinya. Uji **lulus kembali**.
+
+### 15.6 Catatan alat: `--school-guard` meminta review manual
+
+`--school-guard` menandai **2 hunk** di `public/app.js` sebagai *"TIDAK ada penanda gate role"* (exit 1). Sebabnya: perubahan itu murni tampilan (CSS yang disuntik + markup panel) dan tidak memuat penanda role seperti `currentUser.role`. **Hasil review manual: tidak ada UI/jalur admin yang terbuka untuk akun sekolah** — panel itu sendiri hanya dipasang untuk akun sekolah (`if (!isSchoolRole(user)) return;`, yang diuji oleh uji kontrak profil), dan gaya header hanya menyentuh halaman verifikasi pra-masuk. Alat yang memang khusus mencari UI/filter ter-gate, `--role-audit`, menyatakan **LULUS** (0 hunk UI tanpa gate). Gua **tidak** menambahkan penanda palsu hanya supaya alatnya hijau.
+
+### 15.7 Kesehatan uji
+
+- `scripts/test-*.js`: **67 berkas — 66 lulus, 1 gagal.** Yang gagal `test-isolation.js`: uji integrasi yang butuh **login ke akun nyata** dan gagal di tahap login; berkas itu **tidak membaca `public/app.js`**, jadi bukan akibat pekerjaan ini.
+- `frozen-zone --check` → **ZONA BEKU UTUH** (18 berkas + 12 region) · `--role-audit` → **LULUS**.
+
+### 15.8 Yang belum
+
+- **Kalimat hero sesi login:** menunggu keputusan pemilik (tiga usulan sudah diajukan: fokus hasil/dokumen, proses otomatis, peran berjenjang).
+- **Perubahan tampilan ini belum diunggah ke produksi.**
