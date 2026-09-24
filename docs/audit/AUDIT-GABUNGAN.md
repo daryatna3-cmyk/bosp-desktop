@@ -4399,3 +4399,51 @@ Yang **tidak** diubah: tampilan select saat **tertutup** tetap putih di atas gra
 - Deploy hari ini **tidak menyentuh `template/` sama sekali**: daftar-masuk 27 berkas (dan 2 berkas susulan) tidak memuat satu pun berkas `template/`.
 
 **Yang perlu diputuskan pemilik (belum dikerjakan):** karena pemeriksaan zona beku kini **selalu** merah oleh `template/current.xlsx`, gate "harus ZONA BEKU UTUH sebelum menyentuh `server.js`/`public/app.js`" **tidak akan pernah bisa lulus** — dan gate yang selalu merah akan diabaikan orang. Usulan: `template/current.xlsx` dikeluarkan dari daftar "harus identik" (atau dibandingkan dengan pembanding yang bergerak), sementara region unduhan tetap diperiksa ketat. **Gua tidak mengubahnya tanpa izin** karena ini menyangkut alat penjaga, bukan kode aplikasi.
+
+## 14. Addendum — alat penjaga zona beku: `template/current.xlsx` dipindah ke pemeriksaan STRUKTUR (2026-09-24)
+
+### 14.1 Keputusan pemilik dan pagarnya
+
+Pemilik memilih **usulan A** dari bagian 13.4 dengan satu pagar yang mengikat:
+
+> *"ok gua ikuti usulan lu bro. tapi dengan catatan jangan sampai merubah hasil mapping/render dan hasil unduhan yang sekarang. gua dulu cape membetulkan jalur itu kerana kesentuh mulu saat bangun ini aplikasi, sebelum ada zona beku di buat."*
+
+Karena itu seluruh perubahan dibatasi pada **satu berkas alat**: `docs/tests/tools/frozen-zone.js`. **Tidak ada berkas aplikasi yang disentuh.**
+
+### 14.2 Yang diubah — dan yang DIPASTIKAN tidak berubah
+
+| | |
+|---|---|
+| **Diubah** | `docs/tests/tools/frozen-zone.js`: `template/current.xlsx` dikeluarkan dari `FROZEN_FILES` (diganti komentar penanda), ditambah `STRUCTURAL_FILES` + pembaca ZIP ringan (`bacaEntriZip`, `bacaIsiEntri`, `bacaNamaSheet`) + `checkStructural()`; `check()` melewati entri baseline untuk berkas struktural lalu memeriksanya secara struktur |
+| **TIDAK diubah** | **`FROZEN_REGIONS` tidak disentuh satu baris pun** — 12 region, termasuk 3 region TERKUNCI jalur unduhan (`server.js:2744-2765`, `:2789-2801`, `:3697-3727`) dan region `public/app.js:3147-3160`, `:3282-3292`, tetap diperiksa byte-identik. Seluruh 18 berkas beku lain (13 kode/CSS + 4 template statis) juga tetap di-hash |
+| **TIDAK di-`--init` ulang** | Baseline **tidak direkam ulang**. `check()` cukup melewati entri byte milik berkas struktural, sehingga patokan berkas lain (dan seluruh region) tetap yang lama — tidak ada patokan baru yang bisa "mengesahkan" keadaan yang salah |
+| **Bukti tidak menyentuh aplikasi** | `git status --short` hanya memuat ` M docs/tests/tools/frozen-zone.js`. `server.js`, `public/app.js`, `public/style.css`, `public/index.html`, dan semua `template/*.xlsx` **tidak muncul** = byte-nya tidak berubah. Tambahan: alat ini **tidak dirujuk kode aplikasi sama sekali** (0 rujukan di `server.js`/`lib/`/`public/`) dan **satu-satunya berkas yang ia tulis adalah baseline-nya sendiri** |
+
+**Bukti mekanis atas pagar pemilik:** ke-18 berkas beku dan ke-12 region yang **berisi seluruh logika mapping, render tabel, dan jalur unduhan** diverifikasi **byte-identik**. Karena byte-nya identik, hasil mapping/render/unduhan **tidak mungkin berubah**.
+
+### 14.3 Bukti hasil
+
+| Perintah | Hasil |
+|---|---|
+| `--check` | **ZONA BEKU UTUH** — 18 berkas OK · **12 region OK** · struktur `template/current.xlsx` **OK** · **exit 0** |
+| `--role-audit` | **AUDIT ROLE LULUS** — `server.js` & `public/app.js` "tidak ada perubahan" · exit 0 |
+| `--school-guard` | **PENJAGA ROLE LULUS** — 0 hunk · exit 0 |
+| Uji positif | `bacaNamaSheet('template/current.xlsx')` → **11 sheet terbaca** |
+| Uji negatif 1 | berkas bukan xlsx → **DITOLAK**: *"bukan berkas ZIP/xlsx (magic bytes salah — mungkin tertimpa berkas lain)"* |
+| Uji negatif 2 | xlsx terpotong (5.000 byte pertama) → **DITOLAK**: *"EOCD tidak ditemukan — berkas terpotong / tidak utuh"* |
+
+Uji positif/negatif dijalankan terhadap **fungsi dari berkas yang benar-benar dikirim** (dimuat lewat `eval` sumber aslinya), bukan salinan kode. Berkas uji dibuat di `tmp/` dan **workbook asli hanya DIBACA**, tidak pernah ditulis.
+
+### 14.4 Batas jujur
+
+Nama sheet workbook hidup **sama** dengan template kosongnya (11 sheet: `DAFTAR SEKOLAH · KODE REKENING · BKU · PAJAK · Rekap_Semester I · RO · REKAP BELANJA · BA REKON · LAM BA REKON · SPTJM · BHP`). Jadi pemeriksaan struktur mampu menangkap **berkas hilang / terpotong / tertimpa berkas bukan-xlsx**, tetapi **TIDAK mampu** membedakan workbook hidup dari salinan template kosong. Sifat "kosong atau berisi" sengaja **tidak** dijadikan syarat, karena pada pemasangan baru `current.xlsx` memang salinan template yang belum berisi sekolah — memaksakan syarat itu akan memunculkan alarm palsu.
+
+### 14.5 Dua kesalahan teknis yang ditemukan dan ditutup di pekerjaan ini
+
+1. **ExcelJS tidak layak dipakai alat penjaga.** Percobaan membaca `template/current.xlsx` (8,8 MB) dengan ExcelJS **kehabisan memori** — proses berhenti dengan **exit 134** (stack `v8::Isolate::ReportExternalAllocationLimitReached`). Karena itu pembacaan nama sheet dibuat sendiri di atas **`zlib` bawaan Node**: hanya membuka daftar entri ZIP lalu meng-inflate **`xl/workbook.xml`** (6.019 byte padat → 34.739 byte), tanpa memuat seluruh workbook.
+2. **Karakter `\b` berubah menjadi BACKSPACE saat ditulis lewat alat edit.** Regex `/<sheet\b[^>]*\bname="([^"]*)"/g` tersimpan dengan **dua karakter kode 8 (backspace)** dan **nol backslash**, sehingga regex itu tidak pernah cocok — pemeriksaan struktur **selalu gagal palsu** ("tidak ada nama sheet yang terbaca") padahal XML-nya benar. Ketahuan setelah membandingkan hasil: regex yang ditulis manual di skrip uji menemukan **11 nama**, sedangkan fungsi di alat penjaga **0**; lalu dipastikan dengan memeriksa **kode karakter** baris tersebut (`…104,101,101,116,8,91…` = ada kode 8). **Perbaikan:** regex diganti menjadi **tanpa backslash sama sekali** — `/<sheet[^>]*name="([^"]*)"/g` — dan verifikasi ulang menunjukkan **0 backspace**. **Pelajaran: penulisan escape backslash lewat alat edit tidak dapat dipercaya; verifikasi dengan kode karakter, jangan dengan tampilan.**
+
+### 14.6 Status
+
+- Usulan di **bagian 13.4 sudah TERLAKSANA** (bagian ini menggantikannya).
+- Gate *"harus ZONA BEKU UTUH sebelum menyentuh `server.js`/`public/app.js`"* **kini bisa benar-benar dipenuhi lagi**, dan merahnya kembali bermakna: kalau `--check` menyebut `template/current.xlsx`, artinya workbook itu **benar-benar rusak/terpotong/tertimpa** — bukan lagi sekadar "wajar dipakai".
