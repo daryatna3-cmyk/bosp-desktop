@@ -4668,3 +4668,111 @@ Error: Region SALAH SASARAN: server.js 2744-2765 (TERKUNCI — UNDUH card 1: /ap
 ```
 
 Nomor baris region itu **sudah basi**. Selama ini tidak terlihat karena `--check` memverifikasi region lewat **pencarian potongan** (isi potongannya masih ada di berkas), **bukan** lewat nomor baris — jadi `--check` tetap hijau sementara `--init` **mustahil dijalankan**. Karena `--init` tidak bisa dipakai, dua entri hash (`public/index.html`, `public/style.css`) diperbarui **terarah** lewat skrip dengan normalisasi **sama persis** seperti alatnya (`readNorm`: baca utf8 + ubah CRLF→LF); perubahan `frozen-zone-baseline.json` **hanya 2 baris** (2 sisip, 2 hapus), **tidak ada region yang disentuh**, dan `--check` membuktikan hasilnya UTUH. **Membiarkan ini berarti `--init` tetap tidak bisa dipakai di kemudian hari.**
+
+### 15.13 Alat penjaga: nomor baris 12 region diperbaiki supaya `--init` bisa dipakai lagi
+
+**Permintaan pemilik:** *"Perbaiki nomor baris region frozen-zone.js supaya --init bisa dipakai lagi."*
+
+**Akar masalah.** `--init` **berhenti** dengan:
+
+```text
+Error: Region SALAH SASARAN: server.js 2744-2765 (TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP))
+  tidak memuat penanda wajib: app.post('/api/export-excel'
+  Artinya nomor barisnya sudah bergeser. Perbaiki from/to lebih dulu.
+```
+
+Seluruh **12 region** bergeser — bukan satu:
+
+| Berkas | Pergeseran |
+|---|---|
+| `server.js` | **+308** (2 region) dan **+318** (1 region) |
+| `public/app.js` | **+81** … **+424** (7 region) |
+
+`--check` **tidak pernah mengeluh** karena ia memverifikasi region lewat **pencarian potongan** (isi potongannya masih ada di berkas), **bukan** lewat nomor baris. Jadi `--check` hijau sementara `--init` mustahil dijalankan.
+
+**Cara perbaikan — supaya KODE YANG DIKUNCI tidak berubah.** Nomor baru tidak dikira-kira: potongan asli yang tersimpan di baseline **dicari di dalam berkas**, lalu rentang barunya dihitung dari posisi temuan itu.
+
+| Bukti | Hasil |
+|---|---|
+| Potongan ketemu | **12 dari 12** region, masing-masing **tepat 1 kemunculan** |
+| Potongan utuh | **12 dari 12** `utuh: ya` |
+| Hash potongan vs baseline lama | **12 dari 12 sama** ⇒ **0 isi berbeda** |
+
+⇒ Setelah `--init`, **tidak ada satu pun kode yang berubah statusnya**: yang berubah hanya koordinat, bukan apa yang dikunci.
+
+**Penguatan:** `mustInclude` kini dipasang di **seluruh 12 region** (sebelumnya hanya 5 region TERKUNCI). Ini menutup persis lubang yang bikin masalah ini tak terlihat: region tanpa penanda direkam apa pun isinya, sehingga salah sasaran bisa lolos diam-diam. Penanda dipilih dari isi potongan masing-masing dan **diuji dulu** (12/12 lolos) sebelum ditulis.
+
+**Bukti pagar sesudah:** `--init` → **exit 0** ("18 file, 12 region") · `--check` → **ZONA BEKU UTUH** (18 berkas + 12 region, termasuk 3 region TERKUNCI jalur unduhan) · `--role-audit` → **LULUS** · `--school-guard` → **exit 0**. Commit `8e85aa9`.
+
+**TEMUAN SAMPINGAN YANG BELUM DIPUTUSKAN — label tidak cocok dengan isi pada 7 region.** Saat menelusuri potongan, terlihat bahwa 7 region berisi potongan yang **tidak sesuai labelnya**:
+
+| Label region | Isi potongan sebenarnya |
+|---|---|
+| `public/app.js` — definisi kolom & mapping tabel | memuat `NOWRAP_FIELDS`/`MODULES`, tetapi **tidak** memuat `SHEET_MODULES`/`DOC_SHEETS` |
+| `public/app.js` — render sel tabel (cell renderer) | alur unggah berkas / `pdfReviewFilename` / `state.meta` |
+| `public/app.js` — payload export + header download | **render sel tabel** (`derivedKdjns`, `td.className`, `NOWRAP_FIELDS`) |
+| `public/app.js` — download: fetch, blob, nama file | penyetelan lebar kolom `editorTable` |
+| `public/app.js` — updateDownloadProgress | `regionalSchoolList` |
+| `server.js` — export routes akun sekolah | middleware unggah template (`templateUploadMiddleware`) |
+| `server.js` — export routes admin + /api/export-full | `regionalPayloadByNpns.entries()` |
+
+**Yang penting:** **5 region TERKUNCI jalur unduhan (`/api/export-excel`, `/api/export-pdf`, `/api/export-full`, `bindTopDownload`, tombol `dl-full`) isinya BENAR** — hanya nomor barisnya yang bergeser. Jadi **jalur unduhan tetap terjaga**. Yang terdampak hanya **cakupan sisi klien** (payload export, fetch/blob, progress) yang lebih sempit daripada yang tertulis di label. **Gua tidak mengubah sasaran tanpa izin** (aturan zona beku 5: menemukan cacat ≠ izin memperbaiki) — perbaikannya hanya koordinat + penanda, dan sasarannya **tetap sama persis**. **Pilihan untuk pemilik:** biarkan, atau arahkan ulang 7 region itu ke kode yang sesuai labelnya (mengubah `FROZEN_REGIONS` + `--init`).
+
+### 15.14 Tampilan: kontras "Catatan" + kalimat verifikasi + hero ADMINISTRASI SEKOLAH dengan 3D lebih dalam
+
+**Permintaan pemilik (satu pesan, tiga bagian):** *"Judul 'Catatan' di sesi verifikasi — masih cacat kontras (navy gelap di atas kartu gelap); dibetulkan saja. dan ganti teks 'Lengkapi dan verifikasi data sekolah sebelum dapat mengelola Dana BOS' menjadi 'Lengkapi dan verifikasi data sekolah sebelum membuat/mendaftarkan akun'"* · *"Tehts hero & gaya sudah seperti referensi. tambah efek 3D-nya agar lebih dalam lagi, dan teks MANAJEMEN lu ganti dengan ADMINISTRASI balikan ukuran font seperti semula agar tidak kepanjangan bro."*
+
+**(a) Kontras judul "Catatan".** Cacat terkonfirmasi dan sebabnya satu baris: `public/style.css:2609`
+
+| | Nilai | Terbaca? |
+|---|---|---|
+| Sebelum | `color: #173b72` — navy **gelap** di atas kartu `rgba(18,50,92,.68)` | **tidak** |
+| Sesudah | `color: #cfe1fb` | **ya** |
+
+Nilai `#cfe1fb` dipilih dari aturan kartu catatan itu sendiri (blok gelap memakai `color:#cfe1fb` untuk isinya) **dan sama dengan** yang sudah dipakai panel Profil Sekolah ⇒ **"1 perbedaan sengaja"** yang dulu dicatat di audit 15.11 **tidak berlaku lagi**. Terukur di peramban: mode gelap `rgb(207,225,251)` · mode terang `rgb(61,95,150)` (tidak berubah) · tangkapan layar `tmp/verif-catatan-gelap.png` menunjukkan judul **terbaca jelas**.
+
+**(b) Kalimat sesi verifikasi.** `public/index.html` — `Lengkapi dan verifikasi data sekolah sebelum dapat mengelola Dana BOS` → **`Lengkapi dan verifikasi data sekolah sebelum membuat/mendaftarkan akun`** (h1 `Verifikasi Daftar Sekolah` tidak diubah). Terbukti tersaji di **produksi**.
+
+**(c) Hero: ADMINISTRASI SEKOLAH + 3D lebih dalam.** Judul `MANAJEMEN SEKOLAH` → **`ADMINISTRASI SEKOLAH`**. Efek 3D dinaikkan dari **4 lapis** bayangan menjadi **9 lapis**:
+
+```css
+text-shadow: 0 1px 0 #fff, 0 2px 0 #e6effd, 0 3px 0 #cfe0f8, 0 4px 0 #b9d1f2, 0 6px 0 #9dbde8,
+             0 8px 0 #7fa2d8, 0 11px 0 rgba(46,91,161,.42), 0 15px 0 rgba(36,76,140,.22),
+             0 22px 22px rgba(24,61,126,.32);
+```
+
+Tiga tingkat diuji lebih dulu di peramban, dan **kedalamannya diukur dengan membandingkan piksel** tiap variasi terhadap keadaan awal (bukan dinilai dari gambar yang diperkecil):
+
+| Variasi | Piksel berbeda | Jangkauan bayangan di bawah huruf |
+|---|---|---|
+| V1 | 2.870 | **3 px** |
+| V2 | 17.430 | **20 px** |
+| **V3 (dipakai)** | **22.400** | **28 px** |
+
+**Soal "balikan ukuran font seperti semula" — ukuran font TIDAK PERNAH berubah.** Baris `font-size` di `.login-hero-title` tidak pernah disentuh (terlihat di diff commit `621659a`: yang ditambahkan hanya `-webkit-text-stroke`). Yang bertambah hanya **panjang teks**, karena kata penggantinya lebih panjang:
+
+| Judul | Lebar terukur | Baris |
+|---|---|---|
+| `KEUANGAN SEKOLAH` (asli) | 528,84 px | 1 |
+| `MANAJEMEN SEKOLAH` | 569,69 px | 1 |
+| **`ADMINISTRASI SEKOLAH`** | **602 px** | **1** (`scrollWidth` 602 = `clientWidth` 602) |
+
+⇒ Tetap **satu baris**, ukuran tetap **52px**, dan paragraf tetap **3 baris / tinggi 76,78px** (tidak ada pergeseran tata letak). Mode gelap **identik** dengan mode terang untuk seluruh metrik judul. **Bila pemilik ingin panjangnya kembali seperti judul asli, ukuran harus turun** (52px → sekitar 45,7px) — itu keputusan pemilik, bukan sesuatu yang gua lakukan sendiri.
+
+### 15.15 Deploy 2026-09-25 — daftar-masuk 4 berkas, dipasang atomik
+
+| Langkah | Bukti |
+|---|---|
+| Perbandingan hash | **146 berkas** dibanding (`server.js`, `package.json`, `lib/`, `public/`, `scripts/`) → **142 identik**, **4 beda**, 0 hanya-lokal, 0 hanya-server |
+| Daftar-masuk | `public/app.js` · `public/index.html` · `public/style.css` · `scripts/test-school-profile-contract.js` |
+| Titik balik | `/srv/bosp-rollback/pre-tampilan-20260925.tar.gz` — **139.319 byte**, memuat 4 berkas; hash **sebelum** unggah dicatat |
+| Cara pasang | unggah ke **nama sementara** → `chmod --reference=<asli>` → `mv -f` (**ganti atomik**, mode berkas terjaga) ⇒ tidak ada berkas separuh-tertulis yang tersaji ke pengguna |
+| Bukti sesudah pasang | perbandingan penuh diulang: **146 dari 146 identik, 0 beda** |
+| Restart | `sudo systemctl restart bosp` (akun `daryatna`, sudo NOPASSWD) — `uptime_s` **15.642 → 4**, status **active** |
+| Berkas data (aturan 11) | `/srv/bosp/data/referensi/` **utuh**: `kode-kegiatan.json` 17.901 B · `kode-rekening.json` 29.336 B — **tidak disentuh** (deploy hanya menyentuh berkas kode) |
+| Sesi | `data/sessions.json` ada (64 B) — restart tidak menghapus sesi |
+| **Ukur dari luar internet** | `https://kertas-kerja.my.id/` menyajikan **`SISTEM DIGITAL` · `ADMINISTRASI SEKOLAH` · paragraf baru · `Lengkapi dan verifikasi data sekolah sebelum membuat/mendaftarkan akun`** — dan `style.css` publik memuat **`#cfe1fb`** serta bayangan **`0 22px 22px`** |
+
+**Catatan jujur — galat di jurnal server SEBELUM deploy ini (bukan akibat perubahan ini):** `TokenError: Malformed auth code.` dari `passport-oauth2` (`OAuth2Strategy.parseErrorResponse`), tercatat **2026-09-24 23:46:48** — percobaan **Login dengan Google** dengan kode otorisasi yang tidak sah/kedaluwarsa. Ditangani oleh Passport (bukan crash layanan), tetapi **belum pernah dilaporkan**; kalau pemilik mau, ini bisa disisir terpisah.
+
+**Cara pemasangan yang dipakai konsisten dengan runbook:** `data/` dan `template/` **tidak disentuh sama sekali** (template berisi buku kerja produksi hidup), dan daftar-masuk **eksplisit** — bukan `tar` seluruh proyek.
