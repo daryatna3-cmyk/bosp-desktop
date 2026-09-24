@@ -1451,7 +1451,7 @@ table.editable td[contenteditable]:focus { background: #fef9c3; }
 }
 .login-hero-title {
   color: #1e3a8a; font-size: 52px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; -webkit-text-stroke: 1px currentColor; /* bobot 900 tak terwujud: font stack hanya punya muka Regular+Bold */
-  text-shadow: 0 1px 0 #fff, 0 2px 0 #b9d1f2, 0 4px 0 rgba(46,91,161,.28), 0 7px 10px rgba(24,61,126,.24);
+  text-shadow: 0 1px 0 #fff, 0 2px 0 #e6effd, 0 3px 0 #cfe0f8, 0 4px 0 #b9d1f2, 0 6px 0 #9dbde8, 0 8px 0 #7fa2d8, 0 11px 0 rgba(46,91,161,.42), 0 15px 0 rgba(36,76,140,.22), 0 22px 22px rgba(24,61,126,.32); /* 3D lebih dalam — permintaan pemilik 2026-09-25 (jangkauan bayangan 3px -> 28px di bawah huruf) */
 }
 .login-hero-brand p {
   color: #405878; font-size: 16px; line-height: 1.6; margin-top: 20px; max-width: 480px; font-weight: 600;
@@ -2606,7 +2606,7 @@ body:has(.login-screen.register-mode) {
   body[data-theme="dark"] .verification-container .info-alert-inline { background: linear-gradient(180deg, #dbeafe, #bfdbfe); color: #173b72; }
   body[data-theme="dark"] .verification-container .verif-note-card { background: linear-gradient(180deg, #dbeafe, #bfdbfe); }
   body[data-theme="dark"] .verification-container .verif-note-card p,
-  body[data-theme="dark"] .verification-container .icb-title { color: #173b72; }
+  body[data-theme="dark"] .verification-container .icb-title { color: #cfe1fb; } /* #173b72 = navy gelap di atas kartu gelap, praktis tak terbaca — dibetulkan 2026-09-25 atas permintaan pemilik */
   body[data-theme="dark"] .search-input:focus,
   body[data-theme="dark"] input:focus,
   body[data-theme="dark"] select:focus,
