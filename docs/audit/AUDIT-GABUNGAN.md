@@ -5015,3 +5015,73 @@ Jendela tambahan **ditutup** dan tidak ada perubahan paksa yang tertinggal.
 Dua hal di atas gua catat karena keduanya contoh nyata bahwa **uji juga perlu diuji** — uji yang lulus bisa lulus karena sebab yang salah.
 
 **Pagar:** `--check` → **ZONA BEKU UTUH** · `--role-audit` → **LULUS** · `--school-guard` → **exit 0** · `public/style.css` + baseline ter-commit di `ada6389` · uji baru di `53a20cf`. **Perubahan CSS-nya belum diunggah ke produksi.**
+
+### 15.22 Pindah laptop: bebas & aman — alat, runbook, dan satu temuan penting
+
+**Permintaan pemilik:** *"sekarang lu atur supaya gua bisa pindah pindah laptop dengan bebas dan aman bro."*
+
+#### (a) TEMUAN PALING PENTING — dokumen sekolah SUDAH ada di riwayat git
+
+`git ls-files sample` menunjukkan **8 dokumen sekolah NYATA** ikut terlacak:
+
+| Berkas terlacak | Keterangan |
+|---|---|
+| `sample/BKU KORANJI.pdf` (2,96 MB) · `sample/BHP KKORANJI.pdf` | BKU & BHP sekolah nyata |
+| `sample/RKAS SDN KORANJI.pdf` · `sample/RKAS SDN KALIMEKAR.pdf` · `sample/RKAS SDN SIDAMEKAR.pdf` | RKAS tiga sekolah nyata |
+| `sample/SAMPEL BKU SIDA.pdf` (2,59 MB) · `sample/SAMPEL BHP SIDA.pdf` · `sample/sample-bku-bhp.pdf` | dokumen contoh dari sekolah |
+
+ditambah **63 gambar referensi** — total **72 MB** di dalam riwayat, dan itu ada di **seluruh 581 commit**.
+Sebabnya: `.gitignore` **hanya** mengecualikan `/sample/*.xlsx`, sehingga PDF-nya ikut setiap commit sejak awal.
+
+**Bersih (hasil pemeriksaan):** `data/` · `_private/` · `backup/` = **0 berkas terlacak**; `template/` = 7 berkas terlacak, **semuanya template KOSONG** (aset aplikasi, aman); `.env`, `Akun Admin.xlsx`, `template/current.xlsx` **tidak** terlacak.
+
+**Yang sudah dikerjakan:** `.gitignore` menambah `/sample/*.pdf` — mencegah dokumen **baru** ikut lagi. Ini memuat komentar yang menunjuk ke runbook. **Berkas lama tetap ada di riwayat** sampai riwayat ditulis ulang.
+
+**Pilihan untuk pemilik (belum diputuskan):**
+
+| Pilihan | Perintah inti | Catatan |
+|---|---|---|
+| **A. Salinan riwayat ke perangkat sendiri — DISARANKAN** | `git clone --mirror . "<tujuan>\bosp-riwayat.git"` | Cadangan riwayat penuh **tanpa** menitipkan data sekolah ke pihak ketiga |
+| B. Remote privat | `git remote add origin <url>` + `git push -u origin master` | Data sekolah ikut terunggah |
+| C. Bersihkan riwayat | `git filter-repo` / BFG buang `sample/*.pdf`, force-push | Paling bersih, tetapi **menulis ulang 581 commit** |
+
+#### (b) Supaya "BEBAS" — alat ter-commit dan TIDAK memaku jalur
+
+| Alat | Gunanya |
+|---|---|
+| `npm run periksa-laptop` | daftar periksa laptop baru (Node vs `engines`, dependensi, `.env` + kunci wajib, `data/referensi`, `template/current.xlsx`, remote git, rahasia ter-commit, dokumen sekolah di riwayat, jalur absolut, zona beku) |
+| `npm run siapkan-pindah -- --tujuan "<folder>"` | salin berkas non-git + **buktikan sha256** + manifest + petunjuk |
+| `npm run banding-hash` | daftar-masuk deploy (lokal vs server) |
+| `npm run periksa-region` · `npm run cari-region` | perawatan nomor baris 12 region zona beku |
+
+Sebelumnya alat-alat ini hidup di `tmp/` yang **tidak dilacak git** — jadi hilang begitu pindah laptop. Sekarang di `scripts/` dan `scripts/deploy/`, didaftarkan di `package.json`, dan `engines.node >= 22` ditambahkan (laptop ini v22.23.2).
+
+**Bukti tidak memaku jalur:** `node D:\tes\scripts\deploy\periksa-region.js` **dijalankan dari `D:\`** (di luar folder proyek) → tetap benar. Akar proyek dihitung dari lokasi berkas (`__dirname`).
+
+#### (c) Runbook
+
+`docs/PINDAH-LAPTOP.md` — ringkasan cepat, keadaan sekarang, **temuan §2**, daftar berkas yang tidak ikut git, kunci SSH, langkah lengkap untuk laptop lama & baru, daftar alat, **dampak ke server (tidak ada)**, dan daftar "jangan dilakukan". Didaftarkan di peta dokumen `docs/README.md`.
+
+#### (d) Bukti alat dijalankan
+
+| Yang dijalankan | Hasil |
+|---|---|
+| `siapkan-pindah` ke folder uji | **207 berkas · 243,46 MB · SEMUA COCOK (sha256)** + `MANIFEST-PINDAH.txt` + `CARA-PAKAI.txt`; folder uji dipindah ke **Recycle Bin** |
+| `periksa-laptop` | **stabil 3×** → tepat **1** kegagalan: *remote git belum ada*. Melaporkan Node 22.23.2 · `.env` 13 kunci · `data/referensi` ada · `template/current.xlsx` 8,8 MB · rahasia ter-commit bersih · **PERINGATAN 8 dokumen sekolah** · **ZONA BEKU UTUH** |
+| `periksa-region` | **SEMUA REGION SESUAI SASARAN (12 region)** |
+| `cari-region` | 12 region: `dari-to` baru = lama, isi sama ⇒ tidak ada yang bergeser |
+| `--check` | **ZONA BEKU UTUH** (18 berkas + 12 region + struktur) |
+
+**Catatan kejujuran:** satu kali jalannya, `periksa-laptop` melaporkan **3** kegagalan. Gua uji ulang **3 kali berturut-turut** → semuanya **1** kegagalan, jadi angka 3 itu **transien** (efek lingkungan pada perintah gabungan saat itu), bukan cacat alat. Gua catat supaya tidak jadi teka-teki di kemudian hari.
+
+#### (e) Dampak ke SERVER: tidak ada
+
+Produksi tetap hidup dan **pengguna tidak ter-logout** — sesi disimpan di **server** (`/srv/bosp/data/sessions.json`), bukan di laptop. Yang berubah hanya **cara mengunggah**: kunci SSH harus ada di laptop baru, dan skrip bantu deploy kini **sudah ikut ter-commit** sehingga tidak perlu ditulis ulang.
+
+#### (f) Koreksi catatan gua sendiri
+
+Di balasan sebelumnya gua sebut `scripts/test-admin-export-sheet-cache.js` "memaku `D:\tes`" sebagai berkas yang perlu disesuaikan saat pindah. Setelah diperiksa, jalur itu ternyata **hanya ada di dalam komentar** (baris 81: *"hasil uji bisa mendarat di D:\tes dan mengotori working tree"*) — **bukan kode**. Jadi berkas itu **tidak** merusak portabilitas. Gua betulkan di sini supaya catatannya tidak salah.
+
+#### (g) Zona beku tidak tersentuh
+
+18 berkas zona beku **tidak** mencakup `package.json`, `.gitignore`, `docs/README.md`, maupun `scripts/` — jadi seluruh pekerjaan ini di luar zona beku, dan `--check` tetap **UTUH**. Commits: `902a0e0` (alat + runbook) · `8e16649` (pelindung `.gitignore`).
