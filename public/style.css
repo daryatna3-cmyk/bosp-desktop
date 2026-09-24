@@ -1450,7 +1450,7 @@ table.editable td[contenteditable]:focus { background: #fef9c3; }
   text-shadow: 0 1px 0 #fff, 0 2px 0 rgba(93,137,205,.28), 0 4px 6px rgba(29,64,125,.2);
 }
 .login-hero-title {
-  color: #1e3a8a; font-size: 52px; line-height: 1; font-weight: 900; letter-spacing: -0.02em;
+  color: #1e3a8a; font-size: 52px; line-height: 1; font-weight: 900; letter-spacing: -0.02em; -webkit-text-stroke: 1px currentColor; /* bobot 900 tak terwujud: font stack hanya punya muka Regular+Bold */
   text-shadow: 0 1px 0 #fff, 0 2px 0 #b9d1f2, 0 4px 0 rgba(46,91,161,.28), 0 7px 10px rgba(24,61,126,.24);
 }
 .login-hero-brand p {
