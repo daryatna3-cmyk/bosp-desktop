@@ -92,12 +92,16 @@
     const s = document.createElement('style');
     s.id = 'bosp-kwitansi-css';
     s.textContent = [
-      /* bar alat */
-      '.kp-btn{border:0;border-radius:9px;padding:10px 16px;font:700 12px inherit;letter-spacing:.03em;cursor:pointer;color:#fff;background:linear-gradient(180deg,#4a95fb,#0f50c5)}',
-      '.kp-btn:hover{filter:brightness(1.06)}',
-      '.kp-btn.hijau{background:linear-gradient(180deg,#43b581,#2f855a)}',
-      '.kp-btn.putih{background:#fff;color:#1a4b8c;border:1px solid var(--line)}',
-      '.kp-btn[disabled]{opacity:.5;cursor:not-allowed;filter:none}',
+      /* bar alat — satu bahasa bevel 3D, warna dibedakan per fungsi */
+      '.kp-btn,.kp-mini-btn,.kp-upload-bku,.kw-pilih-batch,.kw-pilih-cancel{appearance:none;border:1px solid transparent;border-radius:9px;padding:9px 14px;font:800 12px inherit;letter-spacing:.02em;cursor:pointer;color:#fff;background:linear-gradient(180deg,#67b0ff 0%,#2876df 46%,#0c48b5 100%);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(4,30,90,.65) inset,0 2px 0 #063b95,0 4px 8px rgba(8,43,112,.24);text-shadow:0 1px 1px rgba(3,27,78,.55);transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}',
+      '.kp-btn:hover,.kp-mini-btn:hover,.kp-upload-bku:hover,.kw-pilih-batch:hover,.kw-pilih-cancel:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(4,30,90,.65) inset,0 3px 0 #063b95,0 6px 12px rgba(8,43,112,.28)}',
+      '.kp-btn:active,.kp-mini-btn:active,.kp-upload-bku:active,.kw-pilih-batch:active,.kw-pilih-cancel:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 -1px 0 rgba(4,30,90,.55) inset,0 1px 0 #063b95,0 2px 4px rgba(8,43,112,.2)}',
+      '#kp-cetak{background:linear-gradient(180deg,#67b0ff 0%,#2876df 46%,#0c48b5 100%);border-color:#2366bd}',
+      '#kp-logo-btn{background:linear-gradient(180deg,#ffd878 0%,#e9a72d 46%,#a85d06 100%);border-color:#c9891e;color:#fff7d8;text-shadow:0 1px 1px rgba(88,45,0,.7);box-shadow:0 1px 0 rgba(255,255,255,.88) inset,0 -1px 0 rgba(112,54,0,.62) inset,0 2px 0 #8b4c03,0 4px 8px rgba(122,70,5,.25)}',
+      '#kp-alamat-simpan{background:linear-gradient(180deg,#6ed59c 0%,#2fa866 46%,#187044 100%);border-color:#278d59}',
+      '.kp-btn.hijau{background:linear-gradient(180deg,#6ed59c 0%,#2fa866 46%,#187044 100%)}',
+      '.kp-btn.putih{background:linear-gradient(180deg,#ffd878 0%,#e9a72d 46%,#a85d06 100%);color:#fff7d8;border-color:#c9891e}',
+      '.kp-btn[disabled],.kp-mini-btn[disabled],.kp-upload-bku[disabled]{opacity:.5;cursor:not-allowed;filter:none;transform:none}',
        /* Kerangka panel: tombol sejajar judul halaman, baris PAGER turun ke dasar
           (menempel di bawah) seperti tab BKU/BHP. */
        /* Panel dibuat setinggi area yang tersedia: 100vh − tinggi topbar (68px) −
@@ -126,14 +130,15 @@
       '.kw-edit:empty::before{content:attr(data-kosong);color:#b7c0cd;font-style:italic;font-weight:500}',
       '.kp-link{border:0;background:transparent;color:var(--muted);font:700 11px inherit;cursor:pointer;text-decoration:underline;padding:4px 2px}',
       '.kp-link[disabled]{opacity:.45;cursor:default;text-decoration:none}',
-      '.kp-periode{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
-      '.kp-periode label,.kp-alamat-label{font:700 11px inherit;color:var(--muted)}',
-      '.kp-periode select,.kp-alamat-input{border:1px solid var(--line);border-radius:7px;background:#fff;color:#164b87;font:700 11px inherit;padding:7px 9px}',
-      '.kp-alamat{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
-      '.kp-alamat-input{width:min(260px,38vw);font-weight:600}',
-      '.kp-mini-btn{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:7px 10px;cursor:pointer;font:700 11px inherit}',
+      '.kp-periode,.kp-alamat{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 6px;border:1px solid #c1d0e2;border-radius:9px;background:linear-gradient(180deg,#ffffff 0%,#eef4fb 48%,#d7e2ef 100%);box-shadow:0 1px 0 #fff inset,0 1px 0 rgba(78,108,142,.25),0 3px 7px rgba(48,78,119,.12)}',
+      '.kp-periode label,.kp-alamat-label{font:800 11px inherit;color:var(--muted)}',
+      '.kp-periode select{appearance:none;border:1px solid #7956b7;border-radius:8px;background:linear-gradient(180deg,#d9c5ff 0%,#9d78dc 45%,#68429c 100%);color:#fff;font:800 11px inherit;padding:8px 28px 8px 10px;box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 -1px 0 rgba(47,24,87,.55) inset,0 2px 0 #4b2f7d,0 4px 8px rgba(64,40,112,.22);text-shadow:0 1px 1px rgba(40,20,80,.6);cursor:pointer}',
+      '.kp-periode select:hover{filter:brightness(1.07);transform:translateY(-1px)}',
+      '.kp-alamat-input{width:min(260px,38vw);font-weight:600;border:1px solid #70a8a0;border-radius:8px;background:linear-gradient(180deg,#faffff 0%,#e5f5f0 48%,#c4dfd6 100%);color:#165743;padding:8px 10px;box-shadow:0 2px 3px rgba(16,91,69,.22) inset,0 1px 0 #fff inset,0 2px 0 rgba(20,100,73,.25);outline:none}',
+      '.kp-alamat-input:focus{border-color:#278d59;box-shadow:0 2px 4px rgba(16,91,69,.3) inset,0 0 0 2px rgba(47,168,102,.22)}',
+      '.kp-mini-btn{padding:8px 11px;background:linear-gradient(180deg,#6ed59c 0%,#2fa866 46%,#187044 100%);border-color:#278d59}',
       '.kp-galat-aksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}',
-      '.kp-upload-bku{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:7px 11px;cursor:pointer;font:700 11px inherit}',
+      '.kp-upload-bku{background:linear-gradient(180deg,#ffbc70 0%,#e57927 46%,#98420d 100%);border-color:#b65a1d;color:#fff7e8;text-shadow:0 1px 1px rgba(88,35,0,.7);box-shadow:0 1px 0 rgba(255,255,255,.88) inset,0 -1px 0 rgba(112,54,0,.62) inset,0 2px 0 #7b3509,0 4px 8px rgba(122,70,5,.25)}',
       '.kp-prev-inner{position:relative;transform-origin:top left}',
       /* kunci PRO */
       '.kp-kunci{margin:18px 0;padding:26px;border:1px dashed var(--line);border-radius:14px;text-align:center;background:#fff}',
@@ -340,10 +345,10 @@
         '.kw-pilih-thumb{height:182px;overflow:hidden;border:1px solid #b6d0e9;border-radius:7px;background:#eaf4ff;display:flex;align-items:flex-start;justify-content:center}',
         '.kw-pilih-thumb .kw-sheet{transform:scale(.39);transform-origin:top center;flex:0 0 auto;margin-top:4px}',
         '.kw-pilih-foot{margin-top:14px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}',
-        '.kw-pilih-batch{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:8px 13px;cursor:pointer;font-weight:700}',
-        '.kw-pilih-batch.ringan{border-color:#4d9b73;background:#edf9f1;color:#24633f}',
+        '.kw-pilih-batch{background:linear-gradient(180deg,#67b0ff 0%,#2876df 46%,#0c48b5 100%);border-color:#2366bd}',
+        '.kw-pilih-batch.ringan{background:linear-gradient(180deg,#aee6c2 0%,#51ad72 46%,#257044 100%);border-color:#398a59}',
         '.kw-pilih-batch:disabled{opacity:.55;cursor:wait}',
-        '.kw-pilih-cancel{border:1px solid #9bb9d6;background:#fff;color:#315d8d;border-radius:7px;padding:8px 16px;cursor:pointer}',
+        '.kw-pilih-cancel{background:linear-gradient(180deg,#eef3fa 0%,#bdccdf 48%,#8296b1 100%);border-color:#8296b1;color:#193a62;text-shadow:0 1px 0 rgba(255,255,255,.75)}',
         /* Mode ringan khusus batch: buang efek rasterisasi yang paling mahal,
            tetapi JANGAN membuang gradient/background. Gradient biru pada judul,
            Nominal, dan chip tetap menjadi alas teks putih agar selalu terbaca. */
