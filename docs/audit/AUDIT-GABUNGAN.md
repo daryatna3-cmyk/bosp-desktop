@@ -4844,3 +4844,72 @@ Kesimpulan yang bisa dipegang: ini **lubang di alatnya**, bukan kelalaian sesi t
 **Kesimpulan:** permintaan itu **bukan** kegagalan login akun Super Admin — nilai parameternya **bukan bentuk Google yang asli** (mirip URL asli yang diacak), dan datang dari IP lain. **Tidak ada sesi yang terbentuk** dari permintaan itu dan **tidak ada bukti akses tak sah**; dampaknya hanya (i) satu jawaban **500** dan (ii) baris galat di jurnal.
 
 **Sebab 500-nya:** `server.js:2464-2465` memakai `passport.authenticate('google', { session: false, failureRedirect: '/?login=google-fail' })`. `failureRedirect` hanya menangani **kegagalan autentikasi** (`done(null,false)`), sedangkan `TokenError` **dilempar** (`done(err)`) sehingga naik ke penangan galat Express ⇒ **500**. **Menunggu keputusan pemilik:** tangkap galatnya lalu alihkan ke `/?login=google-fail` (kecil & aman) — gua tidak mengubahnya tanpa izin.
+
+### 15.18 `--check` diperkuat: region salah sasaran kini terdeteksi lebih awal
+
+**Permintaan pemilik:** *"--check diperkuat supaya ikut memeriksa nomor baris region (bukan hanya --init) — supaya pergeseran terlihat lebih awal? perkuat saja bro."*
+
+**Akar yang ditutup.** Semua metode sebelumnya hanya bisa melihat *apakah potongan masih ada di berkas* — jadi region yang nomor barisnya sudah bergeser tetap dilaporkan **OK**. Hanya `--init` yang memeriksa nomor baris, dan `--init` jarang dijalankan. Akibatnya pergeseran **12 region** bisa lolos berpuluh sesi (lihat 15.16).
+
+**Yang diubah:**
+1. `init()` kini menyimpan **`mustInclude`** di tiap entri region di baseline (sebelumnya hanya disimpan di kode, tidak di baseline).
+2. `check()` kini **sesudah** uji potongan juga menguji: apakah rentang `from`-`to` **saat ini** masih memuat penandanya? Kalau tidak → tambah satu kegagalan, dan **cetak letak sebenarnya** potongan itu.
+
+Kalau salah sasaran, keluarannya:
+
+```text
+OK     region     public/app.js:600-700  (definisi kolom & mapping tabel (...))
+GAGAL  SALAH SASARAN  public/app.js  (definisi kolom & mapping tabel (...))
+       penanda wajib tidak ada di rentang 600-700: const DOC_SHEETS = new Set(
+       potongannya sekarang ada di baris 739-791 -> perbaiki from/to di FROZEN_REGIONS, lalu jalankan --init
+```
+
+Baris `OK` pertama **bukan** kegagalan penulisan: itu memang uji potongan yang lama — dan ia **tetap hijau** justru karena itulah lubangnya. Bagian yang menangkap pergeseran adalah baris `GAGAL SALAH SASARAN`.
+
+**Bukti dengan uji sengaja (bukan klaim).** Baseline **dicadangkan lebih dulu**, satu region dipatch ke rentang yang sengaja salah, `--check` dijalankan, lalu baseline **dikembalikan apa adanya**:
+
+| Langkah | Hasil |
+|---|---|
+| Patch: `public/app.js` region `739-791` → `600-700` | — |
+| `--check` pada keadaan yang sengaja salah | **GAGAL SALAH SASARAN** + petunjuk *"potongannya sekarang ada di baris 739-791"* · **exit 1** |
+| Baseline dikembalikan (`739-791`) | — |
+| `--check` lagi | **ZONA BEKU UTUH** · **exit 0** |
+
+**Catatan jujur dari proses ini:** saat menulis perubahan, gua memakai konstanta `LF` yang **ternyata tidak ada** di berkas itu. `node --check` **lolos** (itu hanya memeriksa sintaks), tetapi kodenya akan **meledak saat dijalankan** (`ReferenceError`). Gua menangkapnya **sebelum menjalankan `--check`** dengan memeriksa kode karakter + mendaftar simbol yang dipakai, lalu menambahkan `const LF = String.fromCharCode(10)` — sengaja ditulis lewat `fromCharCode` supaya tidak bergantung pada escape backslash di berkas (pernah ada kejadian escape `\b` tersimpan sebagai backspace). Pelajaran yang sama seperti biasa: **"lolos syntax" bukan berarti "jalan"**.
+
+**Pagar sesudah:** `--init` → **exit 0** ("18 file, 12 region") · `--check` → **ZONA BEKU UTUH**, 12 region **semuanya memuat penandanya** · `--role-audit` → **LULUS** · `--school-guard` → **exit 0**. Commit `a425c8f`.
+
+**Yang MASIH belum diperiksa `--check`** (biar jelas batasnya): `--check` tidak membandingkan **isi** region dengan hash yang direkam — itu tetap tugas `--init`. Yang sekarang bisa ia lakukan: menangkap **nomor baris yang salah sasaran**, yang selama ini jadi jalan lolosnya.
+
+### 15.19 Dua teks diubah: footer dan baris "Belum punya akun"
+
+**(a) Footer.** `public/index.html:300`
+
+| | Teks |
+|---|---|
+| Sebelum | `© 2026 Sistem Informasi Dana BOS. Semua hak dilindungi.` |
+| Sesudah | `© 2026 Sistem Digital Administrari. Semua hak dilindungi.` |
+
+Ditulis **persis** seperti yang pemilik tulis, termasuk kata **"Administrari"** — tidak dibetulkan sendiri menjadi "Administrasi" karena mengubah isi teks pemilik tanpa izin justru pernah jadi sumber kesalahan di proyek ini. Kalau memang salah ketik, perbaikannya satu perintah.
+
+**(b) Baris "Belum punya akun".** `public/index.html:139`
+
+| | Markup |
+|---|---|
+| Sebelum | `Belum punya akun? <button id="show-register" class="link-btn">Hubungi administrator</button>` |
+| Sesudah | `Belum punya akun? Klik Login dengan Google atau Klik <button id="show-register" class="link-btn">di Sini</button>` |
+
+**Soal "pungsi dari teks 'Hubungi administrator' lu pindahkan ke 'di Sini'":** frasa *"Hubungi administrator"* itu bukan tautan surel — ia **tombol `#show-register`** yang fungsinya **membuka formulir verifikasi/daftar**. Karena tombolnya **tetap elemen yang sama** dan hanya labelnya yang berubah, **fungsinya otomatis pindah** ke "di Sini". Sebelum mengubah, dipastikan lebih dulu bahwa `public/app.js` **tidak** bergantung pada teks tombol itu: ia hanya `classList.add/remove('hidden')` dan memasang satu `addEventListener('click', () => openRegisterMode(false))` (baris 1246, 1288, 1305, 1348, 1582).
+
+**Uji fungsi (bukan asumsi):**
+
+| Langkah | Hasil |
+|---|---|
+| Klik `#show-register` ("di Sini") | `.login-screen.register-mode` **ada** · `.verification-container` **terlihat** · tombol "Batal" ada |
+| Klik `#btn-back-register` | `register-mode` hilang · form login kembali terlihat |
+
+**Ukuran sesudah (viewport 1920×911):** baris itu **satu baris visual** — `div.login-card-footer` 378×15 — tombol "di Sini" 37,28×15, `color rgb(40,105,197)`, `cursor: pointer`. Terang dan gelap **identik** (layar login berlatar ilustrasi tetap, jadi tema hanya mengubah `body`). **0 galat console** · tema dikembalikan ke keadaan awal.
+
+**Sisa pemakaian frasa "Hubungi administrator"** — **tidak diubah** karena tidak diminta: `public/app.js:1397` (pesan galat ketika Google belum dikonfigurasi di server) dan `public/panduan.html:276`. Kalau mau diseragamkan, tinggal bilang.
+
+**Belum diunggah ke produksi** — menunggu perintah deploy.
