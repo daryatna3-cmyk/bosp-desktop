@@ -1004,8 +1004,19 @@
       btn.disabled = false;
       btn.textContent = btn.dataset.semua === '1' ? 'Cetak semua Kartu 1' : 'Cetak semua Kartu 2';
     });
-    $('#kw-pilih-thumb-1').innerHTML = lembarKwitansi(K.kwitansi);
-    $('#kw-pilih-thumb-2').innerHTML = kartuKedua(K.kwitansi);
+    // Render satu kali saja. Kartu 2 memakai clone DOM yang sama dengan kelas visual
+    // berbeda; geometri dan isi tetap identik tanpa membangun HTML kedua kalinya.
+    const thumb1 = $('#kw-pilih-thumb-1');
+    const thumb2 = $('#kw-pilih-thumb-2');
+    const html = lembarKwitansi(K.kwitansi);
+    thumb1.innerHTML = html;
+    const sheet2 = thumb1.firstElementChild ? thumb1.firstElementChild.cloneNode(true) : null;
+    if (sheet2) {
+      sheet2.classList.add('kartu-2');
+      thumb2.replaceChildren(sheet2);
+    } else {
+      thumb2.replaceChildren();
+    }
     modal.classList.add('terbuka');
   }
 
