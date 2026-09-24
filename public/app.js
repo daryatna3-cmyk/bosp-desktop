@@ -46,7 +46,20 @@
       + '#school-profile-modal .history-modal-card{width:min(1000px,calc(100vw - 32px))}'
       + '.sp-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
       + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}'
-      + '@media (max-width:820px){.sp-stack{grid-template-columns:minmax(0,1fr)}}';
+      + '@media (max-width:820px){.sp-stack{grid-template-columns:minmax(0,1fr)}}'
+      /* --- 3. Gaya KOLOM ISIAN, disalin dari aturan ber-scope
+       * `.verification-container input` di style.css (baris 1621-1631). Tanpa ini
+       * isian panel profil jatuh ke gaya bawaan peramban: sudut 0px, tinggi 19px,
+       * border "2px inset #767676", font 13,33px — terukur 2026-09-24. Nilainya
+       * SENGAJA sama persis dengan sesi verifikasi. --- */
+      + '#school-profile-body input{width:100%;padding:9px 11px;border:1px solid #e4e8ee;border-radius:6px;background:#f5f6f8;color:#273654;font-size:12px;font-weight:500;transition:all .2s;outline:none;box-sizing:border-box}'
+      + '#school-profile-body input:focus{border-color:#4a8bea;background:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.08)}'
+      + '#school-profile-body input[readonly]{background:#f5f6f8;color:#64748b;cursor:default}'
+      + '#school-profile-body .form-group{gap:6px;margin-bottom:14px}'
+      + '#school-profile-body .form-group label{color:#17264b;font-size:11px;font-weight:700}'
+      + 'body[data-theme="dark"] #school-profile-body input,body[data-theme="dark"] #school-profile-body input[readonly]{background:rgba(12,29,63,.86)!important;border-color:#416aa4!important;color:#e5edf9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.30),0 0 0 1px rgba(111,169,255,.08)!important}'
+      + 'body[data-theme="dark"] #school-profile-body input:focus{background:rgba(25,55,102,.92)!important;border-color:#6ea4ff!important;color:#f3f8ff!important;box-shadow:0 0 0 3px rgba(79,131,232,.20),inset 0 1px 0 rgba(210,232,255,.12)!important}'
+      + 'body[data-theme="dark"] #school-profile-body .form-group label{color:#eef4ff!important}';
     (document.head || document.documentElement).appendChild(style);
   }
   installTampilanVerifikasiStyles();
