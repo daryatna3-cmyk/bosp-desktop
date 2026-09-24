@@ -21,10 +21,118 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const BASELINE_PATH = path.join(__dirname, 'frozen-zone-baseline.json');
+
+// ---- File yang TIDAK dibekukan byte-nya, tetapi diperiksa STRUKTURNYA (bukan identik) ----
+//
+// `template/current.xlsx` adalah WORKBOOK HIDUP: aplikasi menulisnya berkali-kali menurut
+// desainnya (keputusan 42/72) dan berkas itu di-`.gitignore`. Menuntut hash-nya "tidak pernah
+// berubah" berarti menuntut sifat yang bertentangan dengan desainnya sendiri — pemeriksaan
+// "harus identik" PASTI gagal setelah pemakaian normal, penjaga selalu merah, dan peringatannya
+// kehilangan makna: merahnya tampak sama entah tidak ada yang terjadi entah jalur unduhan rusak.
+//
+// PENTING — YANG TIDAK BERUBAH: FROZEN_REGIONS di bawah TIDAK disentuh sama sekali. Seluruh
+// region jalur unduhan (3 region TERKUNCI) dan region definisi kolom/mapping/render tetap
+// diperiksa byte-identik seperti sebelumnya. Memindahkan berkas ini hanya mengganti CARA
+// memeriksanya, bukan menurunkan perlindungan atas KODE.
+//
+// BATAS JUJUR: nama sheet workbook hidup SAMA dengan template kosong (11 sheet, diperiksa
+// 2026-09-24), jadi pemeriksaan ini mampu menangkap berkas HILANG, TERPOTONG, atau TERTIMPA
+// berkas yang bukan xlsx — tetapi TIDAK mampu membedakan workbook hidup dari salinan template
+// kosong. Itu memang di luar jangkauan pemeriksaan struktur.
+const STRUCTURAL_FILES = [
+  {
+    path: 'template/current.xlsx',
+    label: 'workbook hidup — diperiksa struktur, bukan byte',
+    requiredSheets: ['DAFTAR SEKOLAH', 'KODE REKENING', 'BKU', 'BHP']
+  }
+];
+
+// --- Pembaca ZIP ringan untuk memeriksa struktur .xlsx ---
+// Hanya memakai `zlib` bawaan Node. ExcelJS sengaja TIDAK dipakai: ia kehabisan memori
+// saat membaca workbook 8,8 MB (dicoba 2026-09-24, exit 134).
+// Yang dibaca hanya daftar entri ZIP + isi `xl/workbook.xml` (kecil) untuk mengambil nama sheet.
+function bacaEntriZip(buf) {
+  if (buf.length < 22) throw new Error('berkas terlalu kecil untuk ZIP');
+  if (!(buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 3 && buf[3] === 4)) {
+    throw new Error('bukan berkas ZIP/xlsx (magic bytes salah — mungkin tertimpa berkas lain)');
+  }
+  const minPos = Math.max(0, buf.length - 65557);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= minPos; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('EOCD tidak ditemukan — berkas terpotong / tidak utuh');
+  const jumlah = buf.readUInt16LE(eocd + 10);
+  let pos = buf.readUInt32LE(eocd + 16);
+  const entri = [];
+  for (let n = 0; n < jumlah; n++) {
+    if (pos + 46 > buf.length || buf.readUInt32LE(pos) !== 0x02014b50) {
+      throw new Error('central directory rusak pada entri ke-' + (n + 1));
+    }
+    const panjangNama = buf.readUInt16LE(pos + 28);
+    entri.push({
+      nama: buf.toString('utf8', pos + 46, pos + 46 + panjangNama),
+      metode: buf.readUInt16LE(pos + 10),
+      ukuranPadat: buf.readUInt32LE(pos + 20),
+      offsetLokal: buf.readUInt32LE(pos + 42)
+    });
+    pos += 46 + panjangNama + buf.readUInt16LE(pos + 30) + buf.readUInt16LE(pos + 32);
+  }
+  return entri;
+}
+
+function bacaIsiEntri(buf, entri) {
+  if (buf.readUInt32LE(entri.offsetLokal) !== 0x04034b50) throw new Error('local file header rusak');
+  const mulai = entri.offsetLokal + 30
+    + buf.readUInt16LE(entri.offsetLokal + 26)
+    + buf.readUInt16LE(entri.offsetLokal + 28);
+  const padat = buf.subarray(mulai, mulai + entri.ukuranPadat);
+  if (entri.metode === 0) return padat;
+  if (entri.metode === 8) return zlib.inflateRawSync(padat);
+  throw new Error('metode kompresi ZIP tidak didukung: ' + entri.metode);
+}
+
+function bacaNamaSheet(abs) {
+  const buf = fs.readFileSync(abs);
+  const entri = bacaEntriZip(buf);
+  const wbEntri = entri.find(e => e.nama === 'xl/workbook.xml');
+  if (!wbEntri) throw new Error('bukan workbook xlsx: xl/workbook.xml tidak ada di dalam ZIP');
+  const xml = bacaIsiEntri(buf, wbEntri).toString('utf8');
+  const nama = [];
+  const pola = /<sheet[^>]*name="([^"]*)"/g;
+  let m;
+  while ((m = pola.exec(xml)) !== null) nama.push(m[1]);
+  if (!nama.length) throw new Error('tidak ada nama sheet yang terbaca dari xl/workbook.xml');
+  return nama;
+}
+
+// Mengembalikan jumlah kegagalan (0 = lolos).
+function checkStructural() {
+  let gagal = 0;
+  for (const s of STRUCTURAL_FILES) {
+    const keluhan = [];
+    try {
+      const abs = path.join(ROOT, s.path);
+      if (!fs.existsSync(abs)) throw new Error('berkas hilang');
+      if (fs.statSync(abs).size === 0) throw new Error('berkas kosong');
+      const ada = bacaNamaSheet(abs);
+      const kurang = s.requiredSheets.filter(n => !ada.includes(n));
+      if (kurang.length) keluhan.push('sheet wajib tidak ditemukan: ' + kurang.join(', '));
+    } catch (e) {
+      keluhan.push(e.message);
+    }
+    const ok = keluhan.length === 0;
+    console.log((ok ? 'OK     ' : 'GAGAL  ') + 'struktur   ' + s.path + '  (' + s.label + ')'
+      + (ok ? '' : ' -> ' + keluhan.join('; ')));
+    if (!ok) gagal++;
+  }
+  return gagal;
+}
 
 // ---- File yang tidak boleh berubah sama sekali ----
 const FROZEN_FILES = [
@@ -41,7 +149,9 @@ const FROZEN_FILES = [
   'public/style.css',
   'public/account-settings.css',
   'public/periode-resolver.js',
-  'template/current.xlsx',
+  // 'template/current.xlsx' → DIPINDAHKAN ke STRUCTURAL_FILES di bawah: diperiksa STRUKTURNYA, bukan byte-nya.
+  // Alasan: berkas ini WORKBOOK HIDUP yang ditulis aplikasi berkali-kali (keputusan 42/72) dan di-`.gitignore`,
+  // sehingga tuntutan "harus identik" PASTI gagal setelah pemakaian normal (terbukti 2026-09-24).
   'template/Template Kertas Kerja BOSP.xlsx',
   'template/Template Kertas Kerja BOSP Admin Lengkap.xlsx',
   'template/Template Kertas Kerja BOSP Admin Persekolah.xlsx',
@@ -138,7 +248,11 @@ function check() {
   let failed = 0;
 
   console.log('== ZONA BEKU: FILE (harus identik) ==');
+  // Berkas STRUCTURAL_FILES sengaja DILEWATI di sini: entri byte di baseline diabaikan
+  // dan digantikan pemeriksaan struktur di bawah. Baseline TIDAK perlu direkam ulang.
+  const structuralPaths = new Set(STRUCTURAL_FILES.map(s => s.path));
   for (const f of baseline.files) {
+    if (structuralPaths.has(f.path)) continue;
     const abs = path.join(ROOT, f.path);
     if (!fs.existsSync(abs)) { console.log('GAGAL  hilang      ' + f.path); failed++; continue; }
     const ok = sha256(readNorm(abs)) === f.sha256;
@@ -157,6 +271,10 @@ function check() {
   }
 
   console.log('');
+  console.log('');
+  console.log('== ZONA BEKU: STRUKTUR (berkas hidup — bentuknya wajib utuh) ==');
+  failed += checkStructural();
+
   console.log(failed === 0
     ? 'ZONA BEKU UTUH: tidak ada file/region kritis yang berubah.'
     : 'PERINGATAN: ' + failed + ' item zona beku berubah. Periksa sebelum lanjut.');
