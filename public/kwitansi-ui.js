@@ -1031,28 +1031,23 @@
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
   }
 
-  async function susunRecordUntukCetak(index) {
-    const rec = K.records[index];
-    if (!rec) return null;
-    const response = await api('/api/kwitansi/susun', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        mode: 'rekening', baris: K.baris, pilih: rec.sourceIndexes,
-        kodeRekening: rec.kodeRekening, manual: K.manual,
-        identitas: K.identitas, nomor: String(rec.nomorBukti || ''), pilihan: {}
-      })
-    });
-    return response.kwitansi || null;
-  }
-
   async function cetakSemua(desain, tombol) {
     if (!K.records.length) { APP.toast('Belum ada data kwitansi untuk dicetak.', true); return; }
     if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyiapkan...'; }
     try {
+      // Satu request batch untuk seluruh record, bukan satu request per kwitansi.
+      const items = K.records.map(rec => ({
+        mode: 'rekening', baris: K.baris, pilih: rec.sourceIndexes,
+        kodeRekening: rec.kodeRekening, manual: K.manual,
+        identitas: K.identitas, nomor: String(rec.nomorBukti || ''), pilihan: {}
+      }));
+      const response = await api('/api/kwitansi/susun-batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items })
+      });
       const semua = [];
-      for (let i = 0; i < K.records.length; i++) {
-        const kw = await susunRecordUntukCetak(i);
+      for (const kw of (response.kwitansi || [])) {
         if (kw) semua.push(desain === 2 ? kartuKedua(kw) : lembarKwitansi(kw));
       }
       const wadah = document.getElementById('bosp-kwitansi-cetak');

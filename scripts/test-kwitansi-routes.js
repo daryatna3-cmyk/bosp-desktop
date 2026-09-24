@@ -117,6 +117,21 @@ const barisBku = [
       cek('nama sekolah terbawa', r.json.kwitansi.sekolah.nama, 'SD NEGERI BLENDUNG');
     }
 
+    console.log('\n2b. Susun batch — satu request untuk banyak kwitansi');
+    {
+      const r = await panggil('POST', '/api/kwitansi/susun-batch', {
+        items: [
+          { mode: 'baris', baris: barisBku, pilih: [0, 1], identitas, nomor: 'BNU01' },
+          { mode: 'baris', baris: barisBku, pilih: [1], identitas, nomor: 'BNU02' }
+        ]
+      });
+      cek('batch status 200', r.status, 200);
+      cek('batch jumlah 2', r.json.jumlah, 2);
+      cek('batch nomor mengikuti sumber pertama', r.json.kwitansi[0].nomor, 'BNU01');
+      cek('batch nomor mengikuti sumber kedua', r.json.kwitansi[1].nomor, 'BNU02');
+      cek('batch total kedua', r.json.kwitansi[1].total, 800000);
+    }
+
     console.log('\n3. Tombol SIMPAN → tersimpan TERPISAH dari Supabase');
     {
       const susun = await panggil('POST', '/api/kwitansi/susun', {
