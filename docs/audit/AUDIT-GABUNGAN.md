@@ -4776,3 +4776,71 @@ Tiga tingkat diuji lebih dulu di peramban, dan **kedalamannya diukur dengan memb
 **Catatan jujur — galat di jurnal server SEBELUM deploy ini (bukan akibat perubahan ini):** `TokenError: Malformed auth code.` dari `passport-oauth2` (`OAuth2Strategy.parseErrorResponse`), tercatat **2026-09-24 23:46:48** — percobaan **Login dengan Google** dengan kode otorisasi yang tidak sah/kedaluwarsa. Ditangani oleh Passport (bukan crash layanan), tetapi **belum pernah dilaporkan**; kalau pemilik mau, ini bisa disisir terpisah.
 
 **Cara pemasangan yang dipakai konsisten dengan runbook:** `data/` dan `template/` **tidak disentuh sama sekali** (template berisi buku kerja produksi hidup), dan daftar-masuk **eksplisit** — bukan `tar` seluruh proyek.
+
+### 15.16 Tujuh region diarahkan ulang ke kode yang sesuai labelnya
+
+**Permintaan pemilik:** *"7 region penjaga yang labelnya tidak cocok — arahkan ulang."* Sekaligus pertanyaan yang wajar: *"kenapa diakun/chat sebelumnya temuan itu tidak ada terdeteksi dan terlaporkan sama gua."*
+
+**Pemetaan baru (semua terverifikasi dengan membaca isinya, bukan menebak dari nomor):**
+
+| Label | Dulu mengunci (salah) | Sekarang mengunci | Penanda |
+|---|---|---|---|
+| definisi kolom & mapping tabel | 703-755 — hanya sampai awal `MODULES` | **739-791** — `NOWRAP_FIELDS` + `MODULES` + `SHEET_MODULES` + `DOC_SHEETS` | `const DOC_SHEETS = new Set(` |
+| render sel tabel (cell renderer) | 2592-2613 — alur unggah berkas | **2982-3001** — loop pembuat/pengisi `<td>` | `NOWRAP_FIELDS.has(f[0])` |
+| payload ekspor — isi yang dikirim | 2993-3024 — render sel tabel | **3469-3495** — `payload()` + `payloadArkas()` + `payloadFull()` | `function payloadArkas()` |
+| download: fetch, blob, nama file | 3038-3079 — penyetelan lebar kolom | **3516-3554** — `fetch` → `blob` → nama dari `Content-Disposition` → pemicu unduh | `URL.createObjectURL(blob)` |
+| updateDownloadProgress | 3127-3147 — `regionalSchoolList` | **3621-3639** — persentase → lebar bar | `function updateDownloadProgress` |
+| export routes akun sekolah | 2683-2729 — middleware unggah template | **3052-3109** — ketiga rute sekolah | `app.post('/api/export-arkas'` |
+| export routes admin + /api/export-full | 3419-3511 — `regionalPayloadByNpsn` | **3934-4035** — `sendAdminExport` + rute admin + `/api/export-full` | `async function sendAdminExport` |
+
+Setiap penanda terverifikasi: **ada di dalam rentangnya** dan **muncul hanya 1× di seluruh berkas**.
+
+**Temuan penting yang menyertai:** rute **`/api/export-arkas` (server.js 3076-3094)** ternyata **tidak dikunci region mana pun** — sebuah lubang di jalur unduhan. Karena label *"export routes akun sekolah"* memang menyebut **routes**, region itu kini mencakup **ketiga** rute sekolah ⇒ lubangnya tertutup. Tumpang tindih dengan card 1 & card 2 (dan card 3 untuk region admin) **disengaja**: jalur unduhan kini terjaga **dua lapis**.
+
+**Satu label diubah, dan ini disengaja:** *"payload export + header download (isi yang dikirim)"* → *"payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim"*. Sebabnya: header permintaan (`'Content-Type': 'application/json'`) **menyatu di dalam `fetch`** pada region unduhan (baris 3516), bukan di blok payload. Kalau label dipaksa mencakup header, rentangnya harus menelan blok **TAHAPAN PROGRES** (3497-3513) yang justru **sengaja dibiarkan bebas** supaya indikator progres masih boleh disetel. Jadi labelnya yang diselaraskan — bukan rentangnya yang dipaksa.
+
+**Pagar sesudah:** `--init` → **exit 0** · `--check` → **ZONA BEKU UTUH** · `--role-audit` → **LULUS** · `--school-guard` → **exit 0**.
+
+**Jawaban jujur atas "kenapa dulu tidak terdeteksi":** bukan karena tidak ada yang memeriksa, tetapi karena **tidak ada satu pun alat yang bisa melihatnya**:
+
+1. **`--check` tidak pernah bisa melihatnya.** Ia memverifikasi region dengan **mencari potongan** di dalam berkas, **bukan** memeriksa nomor barisnya. Selama potongan itu masih ada di suatu tempat, `--check` **hijau** — walau nomornya menunjuk kode yang sama sekali lain. Jadi setiap sesi yang menjalankan `--check` (dan itu yang selalu dijalankan sebelum menyentuh berkas beku) **mendapat lampu hijau yang benar untuk hal yang salah**.
+2. **`--init` tidak pernah dijalankan lagi.** Hanya `--init` yang memeriksa nomor baris — dan ia menolak merekam kalau `mustInclude` tidak ada di rentangnya. Setelah 2026-09-24 alat ini diperbaiki (`template/current.xlsx` diperiksa struktur), baseline **sengaja tidak direkam ulang**, sehingga penolakan itu **tidak pernah terpicu**.
+3. **Tidak ada alat yang memeriksa kecocokan label ↔ isi.** Ini yang paling menentukan: **label region tidak pernah divalidasi oleh apa pun**. Region tanpa `mustInclude` merekam apa pun yang ada di rentangnya — jadi salah sasaran bisa tersimpan dan lolos selamanya. Dari 12 region, **hanya 5** yang punya penanda sebelum hari ini; **ketujuhnya yang salah sasaran justru yang tanpa penanda**.
+4. **Sesi-sesi sebelumnya tidak punya pemicunya.** Pekerjaan sebelumnya berfokus pada tugas tertentu (deploy KWITANSI, perapian tampilan) — tidak ada alasan menjalankan `--init` atau menyisir seluruh region satu per satu. Temuan ini muncul **hanya karena pemilik memerintahkan `--init` diperbaiki**, dan itu memaksa gua menelusuri **ke-12 region**, bukan satu.
+
+Kesimpulan yang bisa dipegang: ini **lubang di alatnya**, bukan kelalaian sesi tertentu. Dan lubang itu **sudah ditutup hari ini**: **12 dari 12 region sekarang punya `mustInclude`**, sehingga pergeseran berikutnya akan **langsung ketahuan** saat `--init`. (Sisa yang masih mungkin lolos: `--check` tetap tidak memeriksa nomor baris — **bisa ditambah** kalau pemilik mau, lihat daftar tunggu keputusan.)
+
+### 15.17 Kalimat sesi verifikasi dipendekkan + sisiran jurnal OAuth
+
+**(a) Kalimat.** Permintaan: *"kalau sesi verifikasi lu ganti saja kalimat 'membuat/mendaftarkan' menjadi 'membuat' saja agar pendek dan tidak membuat logo dan judul hero naik keatas."*
+
+`public/index.html`: *"Lengkapi dan verifikasi data sekolah sebelum membuat/mendaftarkan akun"* → **"Lengkapi dan verifikasi data sekolah sebelum membuat akun"**.
+
+**Bukti terukur (viewport 1920×855, terang = gelap identik):**
+
+| Elemen | Sebelum | Sesudah |
+|---|---|---|
+| Paragraf | 560 × **48** — **2 baris**, baris kedua hanya **"akun"** | 458,8 × **24** — **1 baris** |
+| Blok teks (induk `<p>`) | 560 × **99,39** | 458,8 × **75,39** |
+| `<h1>` | 560 × 42,39 @ y 22 | 458,8 × 42,39 @ y 26,3 |
+| Logo | 84 × 84 @ y **29,69** | 84 × 84 @ y **22** |
+| `div.verif-header` | tinggi 99,39 | tinggi **84** — ditentukan logo |
+
+⇒ Baris **"akun" yang menggantung hilang**, dan header menyusut **15,4px** sehingga isi di bawahnya naik **15,4px**. Logo kini menjadi penentu tinggi header (84px) dan blok teks tercentang di tengahnya (26,3 + 75,39 ≈ 22 + 84).
+
+**Tidak terpotong — diperiksa dengan angka, bukan tafsiran gambar:** `scrollWidth` **459** = `clientWidth` **459**; `Range.getBoundingClientRect().width` = 458,797 = `el.getBoundingClientRect().width` ⇒ **rata sampai tepi kanan, sisa ruang 0px**. Sisa 0px itu gua catat sebagai hal yang perlu diketahui: geometrinya kini pas di batas, sehingga kalau ukuran font atau `letter-spacing` diubah sedikit saja, kalimatnya akan membungkus lagi jadi 2 baris.
+
+**(b) Naik ke produksi.** Daftar-masuk **1 berkas** (`public/index.html`), dipasang **atomik**; hash lokal = server **cocok**; titik balik `/srv/bosp-rollback/pre-kalimat-verifikasi-20260925.tar.gz` (12.161 byte). Diperiksa dari internet: `kertas-kerja.my.id` menyajikan **"…sebelum membuat akun"** dan **tidak lagi** memuat "mendaftarkan".
+
+**(c) Sisiran jurnal OAuth.** Permintaan: *"sisir saja paling itu akun Super Admin yang login."* Hasil sisiran **seluruh** log nginx:
+
+| | Nilai |
+|---|---|
+| Total panggilan `/auth/google/callback` | **42** (6 + 6 + 6 + 24 per berkas) |
+| Pola yang GAGAL (500) | `?authuser=5&code=8%2F6E…` — nilai `iss`/`scope` **kacau** (mis. `iss=kPmVQ://TITjAnYS.cmgDAL.dPJ`), referer `accounts.google.com` |
+| Pola yang BERHASIL | `?iss=https%3A%2F%2Faccounts.google.com&code=4%2F0A…` |
+| Ciri khas yang gagal | datang dari **IP BERBEDA** dari pemilik, dan **beberapa detik sesudah** login sah (mis. 24 Sep 23:46:42 sah dari `103.152.232.240` → 23:46:48 gagal dari `114.4.160.138`) |
+
+**Kesimpulan:** permintaan itu **bukan** kegagalan login akun Super Admin — nilai parameternya **bukan bentuk Google yang asli** (mirip URL asli yang diacak), dan datang dari IP lain. **Tidak ada sesi yang terbentuk** dari permintaan itu dan **tidak ada bukti akses tak sah**; dampaknya hanya (i) satu jawaban **500** dan (ii) baris galat di jurnal.
+
+**Sebab 500-nya:** `server.js:2464-2465` memakai `passport.authenticate('google', { session: false, failureRedirect: '/?login=google-fail' })`. `failureRedirect` hanya menangani **kegagalan autentikasi** (`done(null,false)`), sedangkan `TokenError` **dilempar** (`done(err)`) sehingga naik ke penangan galat Express ⇒ **500**. **Menunggu keputusan pemilik:** tangkap galatnya lalu alihkan ke `/?login=google-fail` (kecil & aman) — gua tidak mengubahnya tanpa izin.
