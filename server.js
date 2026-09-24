@@ -4043,8 +4043,9 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
  * Batas yang dijaga di sini:
  *   - hanya akun sekolah, dan hanya untuk dirinya sendiri (NPSN diambil dari sesinya,
  *     TIDAK dari kiriman browser, supaya tidak bisa mengubah sekolah lain),
- *   - hanya kolom L (nama kepala), M (NIP kepala), N (nama bendahara), O (NIP bendahara),
- *   - identitas sekolah (NPSN, nama, alamat, kecamatan) TIDAK dapat diubah dari sini.
+ *   - kolom L (nama kepala), M (NIP kepala), N (nama bendahara), O (NIP bendahara),
+ *     dan kolom E (alamat) dapat diperbarui oleh sekolah sendiri,
+ *   - identitas NPSN, nama sekolah, dan kecamatan tetap tidak dapat diubah dari sini.
  */
 function schoolProfileFromFound(found) {
   const c = found.cells || {};
@@ -4081,10 +4082,11 @@ app.post('/api/school/profile', async (req, res) => {
     if (!user || !isSchoolRole(user) || !user.npsn) {
       return res.status(403).json({ error: 'Hanya akun sekolah yang boleh memperbarui profil sekolah.', code: 'SCHOOL_PROFILE_FORBIDDEN' });
     }
-    const { kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    const { kepalaSekolah, nipKepala, bendahara, nipBendahara, alamat } = req.body || {};
     const found = await findSchoolByNpsn(user.npsn);
     if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan pada DAFTAR SEKOLAH.', code: 'SCHOOL_PROFILE_NOT_FOUND' });
     const cells = {};
+    if (alamat != null) cells['E' + found.row.r] = String(alamat).trim();
     if (kepalaSekolah != null) cells['L' + found.row.r] = String(kepalaSekolah).trim();
     if (nipKepala != null) cells['M' + found.row.r] = String(nipKepala).trim();
     if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
@@ -4094,6 +4096,7 @@ app.post('/api/school/profile', async (req, res) => {
     }
     await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
     const updated = schoolProfileFromFound(found);
+    if (alamat != null) updated.alamat = String(alamat).trim();
     if (kepalaSekolah != null) updated.kepalaSekolah = String(kepalaSekolah).trim();
     if (nipKepala != null) updated.nipKepala = String(nipKepala).trim();
     if (bendahara != null) updated.bendahara = String(bendahara).trim();

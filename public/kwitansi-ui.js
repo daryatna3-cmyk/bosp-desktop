@@ -9,8 +9,8 @@
  *
  * SUMBER DATA: baris BKU diambil dari `BospApp.barisBku()` — yaitu hasil pemetaan
  * PDF yang sama dengan yang tampil di tab BKU. TIDAK ada pembacaan ke tabel `bku`
- * di Supabase, sesuai arahan pemilik 2026-09-23: sekolah cukup sekali sinkron, dan
- * kwitansi menyimpan hasilnya sendiri lewat tombol SIMPAN.
+ * di Supabase, sesuai arahan pemilik: kwitansi selalu mengikuti data BKU aktif
+ * dan difilter dari kolom TANGGAL berdasarkan triwulan pilihan user.
  *
  * AKSES: akun sekolah + paket PRO aktif (server menegakkan lewat `/api/kwitansi*`).
  */
@@ -30,6 +30,8 @@
     pilih: new Set(),
     records: [],
     recordIndex: 0,
+    triwulan: 1,
+    alamat: '',
     kodeRekening: '',
     manual: [],
     pilihan: {},
@@ -41,7 +43,8 @@
     logoAda: false,
     logoUrl: '',
     memuat: false,
-    galatSumber: ''
+    galatSumber: '',
+    galatUpload: false
   };
 
   /* ── alat kecil ──────────────────────────────────────────────────────────── */
@@ -123,6 +126,14 @@
       '.kw-edit:empty::before{content:attr(data-kosong);color:#b7c0cd;font-style:italic;font-weight:500}',
       '.kp-link{border:0;background:transparent;color:var(--muted);font:700 11px inherit;cursor:pointer;text-decoration:underline;padding:4px 2px}',
       '.kp-link[disabled]{opacity:.45;cursor:default;text-decoration:none}',
+      '.kp-periode{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.kp-periode label,.kp-alamat-label{font:700 11px inherit;color:var(--muted)}',
+      '.kp-periode select,.kp-alamat-input{border:1px solid var(--line);border-radius:7px;background:#fff;color:#164b87;font:700 11px inherit;padding:7px 9px}',
+      '.kp-alamat{display:flex;align-items:center;gap:6px;flex-wrap:wrap}',
+      '.kp-alamat-input{width:min(260px,38vw);font-weight:600}',
+      '.kp-mini-btn{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:7px 10px;cursor:pointer;font:700 11px inherit}',
+      '.kp-galat-aksi{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}',
+      '.kp-upload-bku{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:7px 11px;cursor:pointer;font:700 11px inherit}',
       '.kp-prev-inner{position:relative;transform-origin:top left}',
       /* kunci PRO */
       '.kp-kunci{margin:18px 0;padding:26px;border:1px dashed var(--line);border-radius:14px;text-align:center;background:#fff}',
@@ -430,10 +441,10 @@
       '<div class="page-head">',
       '  <div class="editor-title-row"><h2>KWITANSI</h2></div>',
       '  <div class="kp-aksi">',
-      '    <button type="button" class="kp-link" id="kp-otomatis" disabled title="Buangkan semua ubahan, kembali ke hitungan otomatis dari baris BKU">Kembalikan otomatis</button>',
+      '    <div class="kp-periode"><label for="kp-triwulan">Periode</label><select id="kp-triwulan" aria-label="Pilih triwulan"><option value="1">TRIWULAN I</option><option value="2">TRIWULAN II</option><option value="3">TRIWULAN III</option><option value="4">TRIWULAN IV</option></select></div>',
+      '    <div class="kp-alamat"><label class="kp-alamat-label" for="kp-alamat">Alamat</label><input id="kp-alamat" class="kp-alamat-input" type="text" maxlength="180" placeholder="Tambahkan alamat sekolah" /><button type="button" class="kp-mini-btn" id="kp-alamat-simpan">Simpan alamat</button></div>',
       '    <input id="kp-logo-file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />',
       '    <button type="button" class="kp-btn putih" id="kp-logo-btn">Unggah Logo</button>',
-      '    <button type="button" class="kp-btn hijau" id="kp-simpan">Simpan</button>',
       '    <button type="button" class="kp-btn" id="kp-cetak">Cetak F4</button>',
       '  </div>',
       '</div>',
@@ -505,15 +516,21 @@
         namaBendahara: s.bendahara || '',
         nipBendahara: s.nipBendahara || ''
       };
+      K.alamat = K.identitas.alamat;
+      const alamat = $('#kp-alamat');
+      if (alamat) alamat.value = K.alamat;
     } catch (e) {
       // Profil sekolah belum lengkap bukan alasan menghentikan halaman: seluruh
       // isian kwitansi tetap bisa diketik manual, dan itu memang disediakan.
       K.identitas = {
         npsn: K.npsn,
         namaSekolah: (APP.metaSekolah().namaSekolah || ''),
-        alamat: '', kecamatan: (APP.metaSekolah().kecamatan || ''),
+        alamat: (APP.metaSekolah().alamat || ''), kecamatan: (APP.metaSekolah().kecamatan || ''),
         namaKepala: '', nipKepala: '', namaBendahara: '', nipBendahara: ''
       };
+      K.alamat = K.identitas.alamat;
+      const alamat = $('#kp-alamat');
+      if (alamat) alamat.value = K.alamat;
     }
   }
 
@@ -533,8 +550,22 @@
     return rec ? String(rec.nomorBukti || '').trim() : '';
   }
 
+  function parseTanggal(nilai) {
+    const teks = String(nilai == null ? '' : nilai).trim();
+    const m = /^(?:(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})|(\d{4})[-/.](\d{1,2})[-/.](\d{1,2}))$/.exec(teks);
+    if (!m) return null;
+    const hari = Number(m[1] || m[6]), bulan = Number(m[2] || m[5]), tahun = Number(m[3] || m[4]);
+    const tanggal = new Date(tahun, bulan - 1, hari);
+    return tanggal.getFullYear() === tahun && tanggal.getMonth() === bulan - 1 && tanggal.getDate() === hari
+      ? { hari, bulan, tahun } : null;
+  }
+
   function muatBaris() {
-    K.baris = APP.barisBku() || [];
+    const semuaBaris = APP.barisBku() || [];
+    K.baris = semuaBaris.filter(row => {
+      const tanggal = parseTanggal(row && row.tanggal);
+      return tanggal && Math.floor((tanggal.bulan - 1) / 3) + 1 === Number(K.triwulan);
+    });
     K.pilih = new Set();
     // Meniru Kwi1/Kwi2 pada workbook: baris berurutan hanya menjadi satu record
     // bila tanggal + kode rekening + nomor bukti sama. Baris nol tetap menjadi
@@ -567,11 +598,17 @@
     K.records = records;
     if (K.recordIndex >= K.records.length) K.recordIndex = Math.max(0, K.records.length - 1);
     K.galatSumber = '';
+    K.galatUpload = false;
+    const semuaAda = semuaBaris.length > 0;
     const adaUang = K.records.length;
-    if (!K.baris.length) {
-      K.galatSumber = 'Belum ada data BKU. Buka tab BKU lalu unggah PDF-nya lebih dulu — kwitansi mengambil baris dari hasil pemetaan PDF itu, bukan dari basis data.';
+    if (!semuaAda) {
+      K.galatSumber = 'Belum ada data BKU. Unggah PDF BKU terlebih dahulu agar kwitansi dapat dibuat.';
+      K.galatUpload = true;
+    } else if (!K.baris.length) {
+      K.galatSumber = `Belum ada data BKU untuk TRIWULAN ${['I', 'II', 'III', 'IV'][Number(K.triwulan) - 1]}. Unggah PDF BKU yang memuat periode tersebut terlebih dahulu.`;
+      K.galatUpload = true;
     } else if (!adaUang) {
-      K.galatSumber = 'Data BKU sudah ada, tetapi belum ada baris pengeluaran. Kwitansi hanya untuk uang keluar.';
+      K.galatSumber = 'Data triwulan tersedia, tetapi belum ada baris pengeluaran. Kwitansi hanya untuk uang keluar.';
     }
     return adaUang;
   }
@@ -581,12 +618,22 @@
     const el = $('#kp-galat');
     if (!el) return;
     if (K.galatSumber) {
-      el.textContent = K.galatSumber;
+      el.innerHTML = `<div>${esc(K.galatSumber)}</div>` + (K.galatUpload
+        ? '<div class="kp-galat-aksi"><button type="button" class="kp-upload-bku" id="kp-upload-bku">Upload File PDF BKU</button></div>'
+        : '');
       el.classList.remove('hidden');
     } else {
       el.textContent = '';
       el.classList.add('hidden');
     }
+    const upload = $('#kp-upload-bku');
+    if (upload) upload.addEventListener('click', () => {
+      APP.switchModule('bku');
+      setTimeout(() => {
+        const tombol = document.getElementById('btn-upload');
+        if (tombol) tombol.click();
+      }, 120);
+    });
   }
 
   /* ── ubahan langsung di lembar (pengganti panel isian yang dihapus) ─────── */
@@ -891,6 +938,12 @@
 
   async function hitung() {
     if (!K.identitas) return;
+    if (!K.records.length) {
+      K.kwitansi = null;
+      renderPratinjau();
+      renderGalat();
+      return;
+    }
     if (timerHitung) { clearTimeout(timerHitung); timerHitung = null; }
     const saya = ++urutHitung;
     try {
@@ -967,6 +1020,30 @@
     K.pilihan = {};
     K.kwitansi = null;
     hitung();
+  }
+
+  /* Alamat sekolah disimpan ke profil, bukan ke berkas kwitansi. */
+  async function simpanAlamat() {
+    const input = $('#kp-alamat');
+    const alamat = String(input ? input.value : '').replace(/\s+/g, ' ').trim();
+    if (!alamat) { APP.toast('Alamat sekolah belum diisi.', true); return; }
+    const tombol = $('#kp-alamat-simpan');
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyimpan...'; }
+    try {
+      const j = await api('/api/school/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ alamat })
+      });
+      K.alamat = alamat;
+      K.identitas.alamat = alamat;
+      APP.toast('Alamat sekolah tersimpan.');
+      renderPratinjau();
+    } catch (e) {
+      APP.toast(pesanGalat(e), true);
+    } finally {
+      if (tombol) { tombol.disabled = false; tombol.textContent = 'Simpan alamat'; }
+    }
   }
 
   /* ── simpan / cetak / logo ───────────────────────────────────────────────── */
@@ -1224,8 +1301,27 @@
       });
     }
 
-    const tombolOtomatis = $('#kp-otomatis');
-    if (tombolOtomatis) tombolOtomatis.addEventListener('click', kembalikanOtomatis);
+    const tombolAlamat = $('#kp-alamat-simpan');
+    if (tombolAlamat) tombolAlamat.addEventListener('click', simpanAlamat);
+    const pilihanTriwulan = $('#kp-triwulan');
+    if (pilihanTriwulan) {
+      pilihanTriwulan.value = String(K.triwulan);
+      pilihanTriwulan.addEventListener('change', () => {
+        K.triwulan = Number(pilihanTriwulan.value) || 1;
+        K.recordIndex = 0;
+        K.kwitansi = null;
+        muatBaris();
+        if (K.records.length) {
+          K.mode = 'rekening';
+          K.kodeRekening = K.records[0].kodeRekening;
+          K.pilih = new Set(K.records[0].sourceIndexes);
+          K.nomor = String(K.records[0].nomorBukti || '').trim();
+        }
+        renderGalat();
+        renderRecordNav();
+        hitung();
+      });
+    }
 
     const tombolLogo = $('#kp-logo-btn');
     const berkasLogo = $('#kp-logo-file');
@@ -1237,8 +1333,6 @@
       });
     }
 
-    const tombolSimpan = $('#kp-simpan');
-    if (tombolSimpan) tombolSimpan.addEventListener('click', simpan);
     const tombolCetak = $('#kp-cetak');
     if (tombolCetak) tombolCetak.addEventListener('click', cetak);
 
