@@ -4104,6 +4104,7 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 
 ## 8. Status
 
+- **AUDIT KANONIK KWITANSI (2026-09-24):** implementasi KWITANSI **DONE 100% di localhost**, belum deploy produksi. Cakupan yang terbukti dari source/test dan hasil sesi: filter TRIWULAN I–IV dari kolom `TANGGAL` BKU, peringatan periode kosong + upload PDF BKU menuju tab BKU, alamat sekolah persisten, penghapusan tombol Simpan/Kembalikan otomatis dari UI, cetak F4/multi-cetak, pilihan mode 3D penuh/ringan dengan teks putih tetap terbaca, dan kontrol 3D berwarna. Bukti kontrak: 60 uji kwitansi, 34 uji routes, 17 uji terbilang, syntax check, dan `git diff --check`. **Batas audit:** belum ada bukti hash server atau uji terima produksi; status produksi tetap `NOT STARTED` sampai deployment dilakukan.
 - Penyelarasan sidik jari template: **SELESAI 2026-09-15** — `--check` ZONA BEKU UTUH (exit 0).
 - **Gerbang `--role-audit` tidak dapat dijalankan** di lingkungan sesi ini (`spawnSync git` → `EPERM`; git CLI sendiri normal). Setiap catatan 2026-09-15 yang menyebut "`--role-audit` LULUS" **dicabut**. Perlu ditelusuri: kalau lingkungan ini memang konsisten menolak sub-proses, klaim "`--role-audit` LULUS" dari sesi-sesi lain yang berjalan di lingkungan yang sama juga perlu diragukan.
 - Tiga region (dua `TERKUNCI` di klien + satu di server) kembali ke kode sasarannya: **SELESAI 2026-09-15**, 12/12 region lulus uji, tanpa perubahan kode aplikasi.

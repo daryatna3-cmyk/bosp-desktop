@@ -6005,3 +6005,35 @@ Perintah pemilik, apa adanya:
 **Berkas `.xlsm` mentahnya sudah TIDAK ADA di workspace** (hanya ada hasil bedahnya di `tmp/`). Bila modul ini dikerjakan, **minta pemilik mengirim ulang kedua berkas** supaya angka acuan (450 kode rekening, 171 kode kegiatan, format cetakan) bisa diverifikasi lagi dari sumbernya.
 
 > **KOREKSI 2026-09-23:** catatan di atas **tidak berlaku lagi** — pemilik sudah mengirim ulang kedua berkas dan keduanya **ada di root**: `KWITANSI LPJ 2024 BLENDUNG.xlsm` dan `APLIKASI SPPD 5.2 2025.xlsm`. Berkas KWITANSI itulah yang dipakai untuk membaca ulang formula di **V.10h** (alat bedah tanpa Excel: `tmp/ambil-rumus-kwitansi.js`).
+
+## V.12 — KWITANSI SELESAI DI LOCALHOST, BELUM DEPLOY PRODUKSI (2026-09-24)
+
+**Status kanonik:** fitur KWITANSI telah selesai dan diuji di `localhost`; status ini **bukan** klaim bahwa kode sudah naik ke server produksi.
+
+### Cakupan yang sudah selesai
+
+- Tombol **Simpan kwitansi** dihapus dari UI. Fungsi backend lama tidak dihapus agar data lama tetap aman.
+- Tombol **Kembalikan otomatis** dihapus dari UI.
+- Data kwitansi membaca payload BKU aktif, bukan tabel BKU Supabase.
+- Pilihan **TRIWULAN I–IV** memfilter baris berdasarkan bulan dari kolom `TANGGAL` BKU.
+- Triwulan tanpa data menampilkan peringatan dan tombol **Upload File PDF BKU**.
+- Tombol upload memakai fungsi upload BKU yang sudah ada; setelah upload sukses alurnya menuju tab BKU.
+- Alamat sekolah dapat dilengkapi dan disimpan ke profil sekolah; tetap dipakai sampai diubah.
+- Cetak menggunakan F4 `210 × 330 mm`, satu kwitansi per halaman saat multi-cetak.
+- Multi-cetak memiliki pilihan **3D penuh** dan **ringan**; mode ringan mempertahankan alas warna untuk teks putih.
+- Kontrol toolbar dan kotak input/select memakai gaya 3D berwarna yang berbeda per fungsi.
+
+### Validasi yang sudah selesai
+
+- `scripts/test-kwitansi.js`: **60 lulus**.
+- `scripts/test-kwitansi-routes.js`: **34 lulus**.
+- `scripts/test-terbilang.js`: **17 lulus**.
+- `node --check public/kwitansi-ui.js` dan `node --check server.js`: lulus.
+- `git diff --check`: bersih.
+- Bukti visual dan pengujian dilakukan di localhost; produksi belum dipakai untuk status fitur ini.
+
+### Sisa yang jelas dan hanya satu tahap
+
+**Deploy + uji terima produksi** — belum dikerjakan. Setelah pemasangan, wajib memeriksa hash berkas lokal/server, akses tab PERSEDIAAN, filter empat triwulan, pesan periode kosong, pemindahan upload ke tab BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, dan mode ringan/teks putih.
+
+**SPPD dan SI tidak termasuk pekerjaan KWITANSI ini.** Keduanya tetap fitur berikutnya di dalam PERSEDIAAN; SPPD dikerjakan setelah KWITANSI naik dan lulus uji produksi, sedangkan SI masih menunggu definisi scope dari pemilik.

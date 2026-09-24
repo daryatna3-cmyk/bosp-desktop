@@ -275,6 +275,24 @@ Disisir dengan bukti (kode, berkas, `.env`, daftar tugas terjadwal, riwayat comm
 | 19 | Rencana pemasangan VPS **IDCloudhost** | ✅ **SELESAI — dokumen DAN eksekusi (diperbarui 2026-09-21)** | ⚠️ **Koreksi:** status lama *"eksekusi belum dijalankan"* dan bukti *"belum diuji di server mana pun"* **SUDAH TIDAK BERLAKU** — VPS **terpasang dan berjalan di produksi sejak 2026-09-20** (`https://kertas-kerja.my.id`, `103.55.37.172`, layanan `bosp` via **systemd**, HTTPS **certbot**, cron cadangan **01:30** + pemantauan `/healthz`). **Verifikasi 2026-09-21:** `bosp` **active** · RAM tersedia **1427 MB** · **swap 0/2047 MB** · diska **27% terpakai (14 GB bebas)** · `Deployment env check PASS (production)`. Dokumentasi: `docs/PEMASANGAN-VPS-IDCLOUDHOST.md` | `docs/PEMASANGAN-VPS-IDCLOUDHOST.md` (ditulis 2026-09-19; jumlah baris sengaja tidak dicantumkan karena terus bertambah) · penyedia pindah dari Biznet Gio ke IDCloudhost (**keputusan 101**) · 2 Core / 2 GB / 20 GB + **Ubuntu 24.04 LTS** · memuat langkah pemasangan, pengelola proses (systemd, satu instance), HTTPS (certbot), domain + alamat balikan Google, penjadwal cadangan & `/healthz`, prosedur stop/start hemat biaya, dan uji terima 13 butir. **⚠️ Belum diuji di server mana pun** — ditulis tanpa akses VPS |
 | 20 | Kerangka Midtrans (kodenya) | ⏳ **BELUM** | Diperiksa 2026-09-19: **tidak ada** dependensi pembayaran di `package.json`; yang sudah ada hanya contoh kunci sandbox di `.env.example` (keputusan **95c/96e**) |
 
+## B.8 · KWITANSI — status implementasi lokal (2026-09-24)
+
+| Item | Status resmi | Bukti / batas |
+|---|---|---|
+| Fitur KWITANSI | ✅ **DONE 100% — LOCAL** | Implementasi dan pengujian selesai di `localhost`; belum menjadi status produksi |
+| Sumber data | ✅ **SELESAI** | Membaca payload BKU aktif yang sudah diunggah/dipetakan, bukan tabel BKU Supabase |
+| Filter periode | ✅ **SELESAI** | TRIWULAN I–IV membaca bulan dari kolom `TANGGAL` BKU |
+| Data periode kosong | ✅ **SELESAI** | Peringatan + tombol upload PDF BKU; setelah upload, otomatis pindah ke tab BKU memakai fungsi upload yang sudah ada |
+| Alamat sekolah | ✅ **SELESAI** | Alamat dapat dilengkapi dan disimpan ke profil sekolah; tetap ada sampai diubah |
+| Kontrol tampilan | ✅ **SELESAI** | Tombol Simpan kwitansi dan Kembalikan otomatis dihapus dari UI; tombol/backend lama tidak dihapus agar data lama aman |
+| Cetak | ✅ **SELESAI** | F4 `210 × 330 mm`, multi-cetak satu kwitansi per halaman, pilihan 3D penuh/ringan, mode ringan tetap menjaga teks putih terbaca |
+| Validasi lokal | ✅ **SELESAI** | 60 uji kwitansi · 34 uji routes · 17 uji terbilang · syntax check · `git diff --check` |
+| Deploy & uji terima produksi | ⏳ **NOT STARTED** | Belum diunggah ke server; setelah deploy wajib cek hash, endpoint, tampilan, filter triwulan, alamat, dan cetak PDF |
+
+**Kesimpulan status:** KWITANSI sudah **DONE 100% di localhost**, tetapi keseluruhan fitur belum boleh disebut selesai produksi sampai baris **Deploy & uji terima produksi** selesai.
+
+⚠️ **KOREKSI 2026-09-24:** catatan lama di bagian scope KWITANSI yang masih menyebut tombol Simpan/Kembalikan otomatis, penyimpanan kwitansi sebagai alur aktif, atau A4/A5 belum selesai adalah **riwayat lama**. Status yang berlaku untuk implementasi saat ini adalah tabel B.8 di atas.
+
 ⚠️ **KOREKSI 2026-09-21 — ringkasan ini pernah SALAH dan itu salah satu sumber kebingungan.** Versi sebelumnya menghitung baris **12** dan **14** sebagai "selesai". Itu **keliru**: baris **12** (`template/backups/` berisi sandi sekolah teks biasa) masih ❌ dan baris **14** (RLS & akses silang) masih ❓. Kesalahan itu terjadi karena catatan **blok `@media print`** dan **cetak LAM BA REKON** dikira berada di tabel ini padahal keduanya ada di daftar berbeda. **Aturan yang mencegahnya berulang ada di `docs/README.md` §6.0.**
 
 **Ringkasan — diperbarui 2026-09-21 (ketiga kali):** dari 20 baris — **14 selesai** (1, 2, 3, 4, **5**, **7**, **8**, 10, **12**, **13**, **15**, **17**, **18**, **19** — baris **15** sudah **naik dan terpasang di produksi**), **1 sebagian** (**9** pemantauan — pengawas luar jalan & teruji; kanal WA & pemeriksa dalam VM belum), **1 ditunda pemilik** (6), **1 belum bisa dipastikan dari sini** (**14** RLS & akses silang), dan **2 belum** (**16** staging · **20** kerangka Midtrans). *(Baris **11** dihitung terpisah karena statusnya "terbukti aman", bukan pekerjaan — jadi 14+1+1+1+2 = 19 ditambah baris 11 = 20.)* **Baris 18 ditutup oleh pemilik 2026-09-21** (uji beban dinilai cukup) dan **baris 12 & 13 dikerjakan** (berkas sandi teks-biasa dipindahkan ke Recycle Bin). **Tidak ada satu pun dari 20 baris ini yang menunggu keputusan pemilik** — semuanya pekerjaan atau pemeriksaan, kecuali baris 6 yang sudah diputuskan untuk ditunda. **Urutan berikutnya menurut Bagian E:** setelah STEP 9, **Bagian L** (penataan struktur project).
