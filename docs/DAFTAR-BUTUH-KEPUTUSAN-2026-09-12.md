@@ -279,7 +279,7 @@ Disisir dengan bukti (kode, berkas, `.env`, daftar tugas terjadwal, riwayat comm
 
 | Item | Status resmi | Bukti / batas |
 |---|---|---|
-| Fitur KWITANSI | ✅ **DONE 100% — LOCAL** | Implementasi dan pengujian selesai di `localhost`; belum menjadi status produksi |
+| Fitur KWITANSI | ✅ **DONE 100% — LOCAL** · kodenya **SUDAH DI PRODUKSI** (2026-09-24) · uji terima **PENDING VERIFICATION** | Implementasi dan pengujian lokal selesai; berkasnya sudah naik ke VPS 2026-09-24, sisa satu: uji terima pemilik di produksi |
 | Sumber data | ✅ **SELESAI** | Membaca payload BKU aktif yang sudah diunggah/dipetakan, bukan tabel BKU Supabase |
 | Filter periode | ✅ **SELESAI** | TRIWULAN I–IV membaca bulan dari kolom `TANGGAL` BKU |
 | Data periode kosong | ✅ **SELESAI** | Peringatan + tombol upload PDF BKU; setelah upload, otomatis pindah ke tab BKU memakai fungsi upload yang sudah ada |
@@ -287,9 +287,10 @@ Disisir dengan bukti (kode, berkas, `.env`, daftar tugas terjadwal, riwayat comm
 | Kontrol tampilan | ✅ **SELESAI** | Tombol Simpan kwitansi dan Kembalikan otomatis dihapus dari UI; tombol/backend lama tidak dihapus agar data lama aman |
 | Cetak | ✅ **SELESAI** | F4 `210 × 330 mm`, multi-cetak satu kwitansi per halaman, pilihan 3D penuh/ringan, mode ringan tetap menjaga teks putih terbaca |
 | Validasi lokal | ✅ **SELESAI** | 60 uji kwitansi · 34 uji routes · 17 uji terbilang · syntax check · `git diff --check` |
-| Deploy & uji terima produksi | ⏳ **NOT STARTED** | Belum diunggah ke server; setelah deploy wajib cek hash, endpoint, tampilan, filter triwulan, alamat, dan cetak PDF |
+| **Deploy ke produksi** | ✅ **SELESAI 2026-09-24** | 27 berkas (18 baru + 9 berubah) diunggah ke `bosp@103.55.37.172:/srv/bosp` memakai **daftar-masuk eksplisit**. Hash **27/27 identik** lokal↔server. Layanan di-restart (`uptime_s` kembali 7) dan **2 sesi dimuat ulang** dari `data/sessions.json` — tidak ada pengguna ter-logout. Dari internet: `kwitansi-ui.js` **HTTP 200 (89.607 byte)** · `data/kode-rekening.json` **HTTP 200** · `/api/kwitansi` menjawab **`AUTH_REQUIRED`** (rute terdaftar, bukan 404). Titik balik: `/srv/bosp-rollback/pre-kwitansi-20260924.tar.gz` |
+| **Uji terima produksi** | ⏳ **PENDING** | Belum dijalankan — butuh sesi akun sekolah PRO di peramban pemilik: tab PERSEDIAAN, filter empat triwulan, pesan periode kosong + upload BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, mode ringan & teks putih |
 
-**Kesimpulan status:** KWITANSI sudah **DONE 100% di localhost**, tetapi keseluruhan fitur belum boleh disebut selesai produksi sampai baris **Deploy & uji terima produksi** selesai.
+**Kesimpulan status (diperbarui 2026-09-24):** KWITANSI **DONE 100% di localhost** dan kodenya **sudah terpasang di produksi** (hash 27/27 identik, layanan hidup, rute terjawab). Keseluruhan fitur tetap **belum boleh disebut selesai produksi** sampai baris **Uji terima produksi** selesai — itulah satu-satunya sisa.
 
 ⚠️ **KOREKSI 2026-09-24:** catatan lama di bagian scope KWITANSI yang masih menyebut tombol Simpan/Kembalikan otomatis, penyimpanan kwitansi sebagai alur aktif, atau A4/A5 belum selesai adalah **riwayat lama**. Status yang berlaku untuk implementasi saat ini adalah tabel B.8 di atas.
 

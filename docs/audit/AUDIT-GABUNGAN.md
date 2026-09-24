@@ -4111,3 +4111,75 @@ Definisi region di tool (`FROZEN_REGIONS`) diselaraskan ke rentang yang sama, se
 - Sembilan region yang rentangnya bergeser: **SELESAI 2026-09-15** — ditegakkan ulang (9/9, tanpa yang dilewati), 12/12 region lulus uji ulang, `--check` ZONA BEKU UTUH, dan **nol perubahan kode aplikasi** (hanya `frozen-zone.js` + baseline).
 - Celah uji `--check` (tidak memeriksa rentang): **✅ DIPUTUSKAN 2026-09-16 (keputusan 69 / D8 — penjaga diperketat)** — kini statusnya **pekerjaan belum dikerjakan** (Buku Keputusan **B.1 nomor 16**), bukan menunggu keputusan pemilik.
 - Buka kembali temuan ini bila: template berubah lagi tanpa direkam ulang, salah satu jalur unduhan tab UNDUH disentuh, atau region idx 0-8 diselaraskan.
+
+---
+
+# AUDIT DEPLOY KWITANSI KE PRODUKSI (2026-09-24)
+
+> Catatan kanal: audit baru ditambahkan **di sini**, bukan dibuat sebagai berkas baru (aturan kerja §6.4). Status resmi tetap mengikuti `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md`.
+
+## 1. Ringkasan
+
+Kode KWITANSI **diunggah ke produksi** `bosp@103.55.37.172:/srv/bosp` dan **terbukti hidup**. Uji terima produksi **belum** dijalankan. Tidak ada berkas di luar daftar yang disentuh, dan **tidak ada berkas data kerja produksi yang ditimpa**.
+
+## 2. Titik balik (rollback point)
+
+- `/srv/bosp-rollback/pre-kwitansi-20260924.tar.gz` — 142.171 byte, dibuat **sebelum** penimpaan, berisi versi server dari `server.js`, `package.json`, `public/app.js`, `lib/midtrans.js`, dan `lib/lifetime-quota-contract.js`.
+
+## 3. Set unggah — dari perbandingan hash, bukan tebakan
+
+- Dibandingkan **383 berkas kode lokal** vs **128 berkas di server** (`server.js`, `lib/`, `public/`, `scripts/`, `package.json`).
+- Hasil: **18 berkas baru + 9 berkas berubah = 27 berkas**.
+- Berkas **baru:** `lib/kwitansi.js` · `lib/kwitansi-routes.js` · `lib/kwitansi-store.js` · `lib/terbilang.js` · `public/kwitansi-ui.js` · `public/data/kode-rekening.json` · `public/data/kode-kegiatan.json` · `scripts/test-kwitansi.js` · `scripts/test-kwitansi-routes.js` · `scripts/test-terbilang.js` · `scripts/test-midtrans-contract.js` · `scripts/test-session-persistence-contract.js` · `scripts/test-env-rewrite.js` · `scripts/migrasi-akun-sekolah.js` · `scripts/reset-sessions.js` · `scripts/deploy/pasang-pro.sh` · `scripts/deploy/pindah-produksi.sh` · `scripts/deploy/kembali-ke-sandbox.sh`.
+- Berkas **berubah:** `server.js` · `public/app.js` · `lib/lifetime-quota-contract.js` · `lib/midtrans.js` · `package.json` · `scripts/e2e-test.js` · `scripts/migrate-passwords.js` · `scripts/test-lifetime-quota.js` · `scripts/test-lifetime-quota-excel-contract.js`.
+- **Tidak perlu `npm ci`:** `package.json` hanya bertambah satu skrip uji (`test-midtrans-contract`); blok `dependencies` **tidak berubah** dan `package-lock.json` sudah identik.
+
+## 4. Arah perbedaan dipastikan lebih dulu
+
+Berkas server diunduh, lalu `git diff --no-index` lokal-vs-server:
+
+- `lib/lifetime-quota-contract.js` — server masih `FREE_UPLOAD_LIMIT = 1` dan memuat komentar batas unduh lama; repo sudah `FREE_UPLOAD_LIMIT = 3` (perubahan atas perintah pemilik 2026-09-20). ⇒ **repo lebih baru.**
+- `package.json` — repo memuat skrip `test-midtrans-contract` yang belum ada di server. ⇒ **repo lebih baru.**
+- `public/app.js` — `0 insertions / 55 deletions` ⇒ berkas server **subset** dari repo; **repo lebih baru.**
+- `server.js` — repo menambah impor `kwitansi-routes`, blok `kwitansiRoutes.pasang(...)`, dan dukungan `alamat` di `/api/school/profile`. ⇒ **repo lebih baru.**
+
+**Kesimpulan yang dipakai:** unggahan ini **menaikkan** produksi, bukan menurunkannya.
+
+## 5. Bahaya yang dihindari (dan kenapa metodenya bukan `tar` seluruh proyek)
+
+1. **Langkah 4a runbook mengakui lubangnya sendiri** (4a-bis poin 5): perintah `tar` di 4a **tidak mengecualikan `Akun Admin.xlsx`** yang memuat kredensial admin. Dokumen sendiri menyuruh memakai **daftar-masuk eksplisit**.
+2. **`template/current.xlsx` adalah buku kerja produksi** (akun sekolah, alamat, nama kepala/bendahara). `tar` seluruh proyek akan **menimpanya**. Karena itu deploy ini memakai daftar-masuk dari 27 berkas — tidak menyentuh `template/`, `data/`, `sample/`, `supabase/`, `.env`, maupun berkas root lain.
+3. **Isi tarball diperiksa sebelum kirim:** 27 entri, **tanpa** `.env`, `Akun Admin.xlsx`, `_private/`, `node_modules/`, `template/`, `data/`.
+
+## 6. Bukti unggah
+
+- Tarball: **27 berkas, 223.260 byte.**
+- `sha256sum` 27 berkas di server vs `Get-FileHash` 27 berkas lokal → **SEMUA HASH COCOK (27/27)**.
+- Pemilik berkas setelah ekstraksi: **`bosp:bosp`**.
+
+## 7. Bukti hidup (dari luar VM)
+
+| Uji | Hasil |
+|---|---|
+| `systemctl is-active bosp` | `active` |
+| `GET /healthz` (dalam VM) | `{"ok":true,...,"uptime_s":7}` — proses baru |
+| Muat sesi setelah restart | `[session-store] 2 sesi dimuat dari /srv/bosp/data/sessions.json` ⇒ **tidak ada pengguna ter-logout** |
+| `https://kertas-kerja.my.id/kwitansi-ui.js` | **HTTP 200**, **89.607 byte** (sama persis dengan lokal) |
+| `https://kertas-kerja.my.id/data/kode-rekening.json` | **HTTP 200**, 29.336 byte |
+| `GET /api/kwitansi` (tanpa sesi) | `{"error":"Sesi login tidak ditemukan.","code":"AUTH_REQUIRED"}` ⇒ rute **terdaftar & dijaga**, bukan 404 |
+| `GET /api/kwitansi/acuan` (tanpa sesi) | idem |
+
+## 8. Catatan proses — satu kesalahan yang harus diingat
+
+**Restart pertama tidak terjadi, dan hampir lolos sebagai "selesai".** Perintah yang memuat karakter **`%`** (mis. `-w '%{http_code}'`, `stat -c '%s'`) **jatuh ke shell lain**: keluaran hilang total dengan exit code 1, sehingga rangkaian perintah berhenti **sebelum** `systemctl restart`. Keadaannya baru terbaca dari dua angka: `uptime_s` **175081** (≈48,6 jam) dan log terakhir **2026-09-22 18:50** — jadi proses masih memakai kode lama padahal berkas sudah tergantikan. **Aturan yang diambil: perintah server tidak boleh memuat `%`; pakai `curl -sI | head -1` atau `wc -c`.**
+
+## 9. Yang belum & batas audit ini
+
+- **Uji terima produksi BELUM dijalankan** (tab PERSEDIAAN, filter empat triwulan, pesan periode kosong + upload BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, mode ringan & teks putih) — butuh sesi **akun sekolah PRO** di peramban pemilik.
+- Audit ini **tidak** memverifikasi perilaku fitur; ia hanya membuktikan **berkas, hash, layanan, dan keterjangkauan rute**.
+- Perbandingan hash **tidak mencakup** `template/`, `data/`, `sample/`, `supabase/`, dan berkas root — folder-folder itu memang **di luar** cakupan deploy ini dan tidak disentuh.
+
+## 10. Status
+
+- **Deploy ke produksi: ✅ SELESAI 2026-09-24.**
+- **Uji terima produksi: ⏳ PENDING** — satu-satunya sisa; status resmi di **Buku Keputusan B.8**, scope di **V.12**.

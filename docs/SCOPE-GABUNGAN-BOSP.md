@@ -6032,8 +6032,10 @@ Perintah pemilik, apa adanya:
 - `git diff --check`: bersih.
 - Bukti visual dan pengujian dilakukan di localhost; produksi belum dipakai untuk status fitur ini.
 
-### Sisa yang jelas dan hanya satu tahap
+### Sisa yang jelas
 
-**Deploy + uji terima produksi** — belum dikerjakan. Setelah pemasangan, wajib memeriksa hash berkas lokal/server, akses tab PERSEDIAAN, filter empat triwulan, pesan periode kosong, pemindahan upload ke tab BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, dan mode ringan/teks putih.
+**Deploy ke produksi — ✅ SELESAI 2026-09-24.** 27 berkas (18 baru + 9 berubah) diunggah ke `bosp@103.55.37.172:/srv/bosp` memakai **daftar-masuk eksplisit** — bukan `tar` seluruh proyek, justru supaya `template/current.xlsx` (buku kerja produksi) dan `Akun Admin.xlsx` **tidak ikut terkirim**. Hash **27/27 identik** lokal↔server; layanan `bosp` di-restart (`uptime_s` kembali 7, 2 sesi dimuat ulang dari `data/sessions.json` sehingga tidak ada pengguna ter-logout); dari internet `kwitansi-ui.js` **HTTP 200 (89.607 byte)** dan `data/kode-rekening.json` **HTTP 200**; `/api/kwitansi` menjawab `AUTH_REQUIRED` — rute terdaftar, bukan 404. Titik balik: `/srv/bosp-rollback/pre-kwitansi-20260924.tar.gz`.
+
+**Uji terima produksi — ⏳ PENDING.** Wajib memeriksa tab PERSEDIAAN, filter empat triwulan, pesan periode kosong, pemindahan upload ke tab BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, dan mode ringan/teks putih.
 
 **SPPD dan SI tidak termasuk pekerjaan KWITANSI ini.** Keduanya tetap fitur berikutnya di dalam PERSEDIAAN; SPPD dikerjakan setelah KWITANSI naik dan lulus uji produksi, sedangkan SI masih menunggu definisi scope dari pemilik.
