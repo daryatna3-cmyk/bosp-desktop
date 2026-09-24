@@ -1967,7 +1967,7 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
   }
   .login-hero-brand { gap: 10px; }
   .login-hero-logo { width: 58px; height: 58px; }
-  .login-hero-kicker { font-size: 11px; }
+  .login-hero-kicker { font-size: 15px; } /* proporsional dengan judul 32px di blok ini (rasio 0,46 = sama dengan layar lebar 24/52); dulu 11px = rasio 0,34 sehingga terlihat kekecilan */
   .login-hero-title { font-size: 32px; }
   .login-hero-brand p { font-size: 11px; line-height: 1.45; margin-top: 12px; }
   .login-benefits {
