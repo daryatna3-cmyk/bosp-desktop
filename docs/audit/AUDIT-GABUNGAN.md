@@ -4520,3 +4520,33 @@ Markup profil diubah: isian read-only dibungkus `.verif-data-fields`; baris cata
 
 - **Kalimat hero sesi login:** menunggu keputusan pemilik (tiga usulan sudah diajukan: fokus hasil/dokumen, proses otomatis, peran berjenjang).
 - **Perubahan tampilan ini belum diunggah ke produksi.**
+
+### 15.9 Susulan — kolom isian panel profil ternyata TIDAK ter-gaya (ditemukan dan diperbaiki)
+
+Pemilik menanyakan: *"menurut lu itu hasil yang sekarang sudah rapih dan stylenya sama dengan kartu sesi verifikasi?"* Gua jawab **belum** — lalu **mengukur**, dan pengukuran itu **mengoreksi gua sendiri**:
+
+| Yang gua duga dari cuplikan gambar | Hasil ukur DOM |
+|---|---|
+| Ikon kartu beda (tampak terang di cuplikan) | ❌ **DUGAAN GUA SALAH.** `.verif-card-icon` **identik**: `linear-gradient(145deg, rgb(57,136,244), rgb(18,91,211))`, 38×38 px, `color:#fff`, border `1px solid rgba(255,255,255,.65)`, bayangan sama |
+| Badan kartu beda | ❌ hampir sama — `.verif-card` identik (gradien, border, radius 13px, bayangan), hanya `padding` beda **2px** |
+| Kolom isian beda | ✅ **BENAR, dan ini cacat nyata** |
+
+**Cacat yang ditemukan:** isian panel profil **jatuh ke gaya bawaan peramban** — `border: 2px inset rgb(118,118,118)`, `border-radius: 0px`, `height: 19px`, `font-size: 13,33px`. Sebabnya: gaya isian di `public/style.css` **dibatasi selector** `.verification-container input` (baris 1621-1631), sedangkan panel profil **bukan** bagian dari `.verification-container` — jadi satu pun aturan tidak berlaku. Inilah yang membuat hasilnya terlihat belum rapih.
+
+**Perbaikan:** aturan isian **disalin** ke lingkup `#school-profile-body` di dalam gaya yang disuntik dari `public/app.js`, **nilainya sama persis** dengan aslinya — termasuk varian **tema gelap** (`body[data-theme="dark"]`) — bukan gaya baru yang diciptakan.
+
+**Bukti sesudah (dibandingkan berdampingan; viewport 1920×855):**
+
+| Properti | Panel Profil | Sesi Verifikasi |
+|---|---|---|
+| borderRadius · height · fontSize | **6px · 34px · 12px** | 6px · 34px · 12px |
+| border | `1px solid rgb(228,232,238)` | sama |
+| backgroundColor | `rgb(245,246,248)` | sama |
+| color editable / readonly | `rgb(39,54,84)` / `rgb(100,116,139)` | sama |
+| label | `rgb(23,38,75)` · 11px · 700 | sama |
+
+**Catatan metode:** karena tab pemilik sedang **login**, `#login-screen` ber-`display:none` sehingga nilai render pembanding tidak terukur; agen **menampilkannya sementara lalu mengembalikannya**. Nilai `border` yang dilaporkan **bukan** keadaan fokus (fokus dipindah dulu ke BODY). Mode verifikasi **ditutup kembali** setelah pengukuran.
+
+**Sisa beda 2px — sengaja, belum diubah:** `padding` kartu profil `14px 15px 13px` (nilai dasar `.verif-card`), sedangkan sesi verifikasi `12px 13px 11px` karena kartunya sempit (susunan 3 kolom). Panel profil selebar 1000px, jadi nilai dasar dipakai. Kalau pemilik mau sama persis, ini satu baris.
+
+**Pelajaran:** gambar yang diperkecil/dikompres **tidak layak dipakai menilai perbedaan gaya**. Dua dugaan gua dari cuplikan ternyata salah; yang benar justru hal yang **tidak** terlihat jelas di cuplikan (gaya kolom isian).
