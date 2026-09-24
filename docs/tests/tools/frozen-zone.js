@@ -160,24 +160,36 @@ const FROZEN_FILES = [
 ];
 
 // ---- Potongan kritis di dalam file yang akan diedit ----
-// Nomor baris DIPERBAIKI 2026-09-25 atas permintaan pemilik (*"Perbaiki nomor baris region
-// frozen-zone.js supaya --init bisa dipakai lagi"*). Seluruh 12 region sudah bergeser —
-// server.js +308/+318 baris, public/app.js +81…+424 baris — sehingga --init MENOLAK merekam
-// baseline (region TERKUNCI 2744-2765 tidak lagi memuat penandanya). Nomor baru dicari dengan
-// MENELUSURI potongan aslinya di dalam berkas, jadi KODE YANG DIKUNCI TETAP SAMA PERSIS:
-// setiap potongan ketemu tepat 1 kali, utuh, dan hash-nya sama dengan baseline lama.
-// Setiap region kini memakai `mustInclude` supaya pergeseran begini tidak bisa lolos diam-diam.
+// Nomor baris DIPERBAIKI 2026-09-25 dalam DUA tahap, keduanya atas permintaan pemilik.
+//
+// TAHAP 1 (*"Perbaiki nomor baris region frozen-zone.js supaya --init bisa dipakai lagi"*):
+// seluruh 12 region sudah bergeser — server.js +308/+318 baris, public/app.js +81…+424 —
+// sehingga --init MENOLAK merekam baseline. Nomor baru dicari dengan MENELUSURI potongan
+// aslinya, jadi kode yang dikunci tetap sama.
+//
+// TAHAP 2 (*"7 region penjaga yang labelnya tidak cocok — arahkan ulang"*): tujuh region
+// ternyata mengunci potongan yang TIDAK sesuai labelnya (mis. berlabel 'updateDownloadProgress'
+// tetapi berisi `regionalSchoolList`; berlabel 'payload export' tetapi berisi render sel tabel).
+// Ketujuhnya kini diarahkan ulang ke kode yang BENAR-BENAR sesuai labelnya, dan setiap penanda
+// dipilih dari isi kode itu sendiri (diverifikasi: ADA di dalam rentang dan muncul HANYA 1x di
+// seluruh berkas). Efek samping yang menguntungkan: rute `/api/export-arkas` — yang sebelumnya
+// TIDAK dikunci region mana pun — kini ikut terjaga lewat region 'export routes akun sekolah'.
+//
+// CATATAN: label 'payload export + header download' diubah menjadi 'payload ekspor … — isi yang
+// dikirim' karena header permintaan tidak berada di blok yang berurutan (ia menyatu di dalam
+// `fetch` pada region 'download: fetch, blob …'). Kalau dipaksa mencakup header, rentangnya
+// harus menelan blok TAHAPAN PROGRES yang justru sengaja TIDAK dibekukan.
 const FROZEN_REGIONS = [
-  { path: 'public/app.js', from: 703, to: 755, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)', mustInclude: 'NOWRAP_FIELDS' },
-  { path: 'public/app.js', from: 2592, to: 2613, label: 'render sel tabel (cell renderer)', mustInclude: 'pdfReviewFilename' },
+  { path: 'public/app.js', from: 739, to: 791, label: 'definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)', mustInclude: 'const DOC_SHEETS = new Set(' },
+  { path: 'public/app.js', from: 2982, to: 3001, label: 'render sel tabel (cell renderer)', mustInclude: 'NOWRAP_FIELDS.has(f[0])' },
   // Jalur download/export sisi client dipecah menjadi tiga wilayah supaya blok
   // TAHAPAN PROGRES (indikator UI yang boleh disetel) tidak ikut beku, sementara
   // bagian yang menentukan HASIL unduhan tetap terkunci.
-  { path: 'public/app.js', from: 2993, to: 3024, label: 'payload export + header download (isi yang dikirim)', mustInclude: 'NOWRAP_FIELDS.has(f[0])' },
-  { path: 'public/app.js', from: 3038, to: 3079, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'editorTable.style.tableLayout' },
-  { path: 'public/app.js', from: 3127, to: 3147, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function regionalSchoolList()' },
-  { path: 'server.js', from: 2683, to: 2729, label: 'export routes akun sekolah', mustInclude: 'templateUploadMiddleware' },
-  { path: 'server.js', from: 3419, to: 3511, label: 'export routes admin + /api/export-full', mustInclude: 'regionalPayloadByNpsn.entries()' },
+  { path: 'public/app.js', from: 3469, to: 3495, label: 'payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim', mustInclude: 'function payloadArkas()' },
+  { path: 'public/app.js', from: 3516, to: 3554, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'URL.createObjectURL(blob)' },
+  { path: 'public/app.js', from: 3621, to: 3639, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function updateDownloadProgress' },
+  { path: 'server.js', from: 3052, to: 3109, label: 'export routes akun sekolah (export-excel + export-arkas + export-pdf)', mustInclude: "app.post('/api/export-arkas'" },
+  { path: 'server.js', from: 3934, to: 4035, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
 
   // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
   //
