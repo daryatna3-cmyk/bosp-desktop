@@ -1,0 +1,154 @@
+# PINDAH LAPTOP — Kertas Kerja BOSP
+
+Runbook ini membuat proyek bisa **dipindah antar laptop dengan bebas dan aman**, tanpa menebak-nebak
+berkas mana yang harus dibawa. Dibuat 2026-09-25. Contoh jalur memakai `D:\tes` — sesuaikan bila beda.
+
+---
+
+## 0. Ringkasan cepat
+
+```text
+laptop LAMA                                              laptop BARU
+-----------                                              -----------
+npm run siapkan-pindah -- --tujuan "E:\bosp-pindah"
+   -> .env · data/ · template/ · _private/ · backup/ · sample/ · Akun Admin.xlsx
+   -> + MANIFEST-PINDAH.txt (sha256 tiap berkas, sudah DIBUKTIKAN cocok)
+   -> + CARA-PAKAI.txt
+git clone --mirror . "E:\bosp-pindah\bosp-riwayat.git"    (salinan riwayat)
+pindahkan kunci SSH lewat USB (TERPISAH)                  pasang Node.js 22
+                                                          git clone "E:\bosp-pindah\bosp-riwayat.git" bosp
+                                                          npm install
+                                                          salin isi folder pindahan ke folder proyek
+                                                          pasang kunci SSH ke ~/.ssh/bosp_vps2
+                                                          npm run periksa-laptop   -> harus SIAP
+                                                          npm start                -> localhost:3000
+```
+
+---
+
+## 1. Keadaan sekarang (yang harus diketahui)
+
+| Hal | Keadaan |
+|---|---|
+| Riwayat git | **581 commit**, cabang `master`, tanpa remote |
+| Node.js | **v22.23.2** — `package.json` sudah menyatakan `engines: { "node": ">=22" }` |
+| Berkas di luar git | ± **244 MB** (data, template, backup, sample, `_private`) |
+| Kode aplikasi | **tidak memaku jalur** — pakai `__dirname`/relatif, jadi aman dipindah folder |
+
+---
+
+## 2. ⚠️ PENTING — dokumen sekolah SUDAH ada di riwayat git
+
+`git ls-files sample` menunjukkan **8 dokumen sekolah NYATA** ikut terlacak sejak awal:
+
+```text
+sample/BKU KORANJI.pdf              sample/RKAS SDN KORANJI.pdf
+sample/BHP KKORANJI.pdf             sample/RKAS SDN SIDAMEKAR.pdf
+sample/RKAS SDN KALIMEKAR.pdf       sample/SAMPEL BKU SIDA.pdf
+sample/SAMPEL BHP SIDA.pdf          sample/sample-bku-bhp.pdf
+```
+
+ditambah **63 gambar referensi** — total **72 MB** di dalam riwayat. `.gitignore` dulu hanya
+mengecualikan `/sample/*.xlsx`, sehingga PDF-nya ikut ke **setiap commit sejak awal**.
+
+**Konsekuensinya:**
+
+- **JANGAN push ke remote PUBLIK.**
+- Remote **privat** pun berarti data keuangan sekolah dititipkan ke pihak ketiga — pertimbangkan izin/etika.
+- Menghapus berkasnya sekarang **tidak** menghapusnya dari riwayat; itu perlu penulisan ulang riwayat.
+
+**Pilihan (pilih satu sesuai kebijakan lu):**
+
+| Pilihan | Caranya | Catatan |
+|---|---|---|
+| **A. Salinan riwayat ke perangkat sendiri — DISARANKAN** | `git clone --mirror . "E:\bosp-riwayat.git"` (disk lain / USB / laptop kedua) | Dapat cadangan riwayat penuh **tanpa** menitipkan data sekolah ke mana pun |
+| B. Remote privat | buat repo privat → `git remote add origin <url>` → `git push -u origin master` | Data sekolah ikut terunggah; pastikan benar-benar privat |
+| C. Bersihkan riwayat | `git filter-repo` / BFG untuk membuang `sample/*.pdf`, lalu force-push | Paling bersih, tetapi **menulis ulang 581 commit** — jangan tanpa cadangan & rencana |
+
+Sejak **2026-09-25** `.gitignore` sudah menambah `/sample/*.pdf` supaya dokumen **baru** tidak ikut
+lagi. Berkas lama tetap ada di riwayat sampai pilihan C dijalankan.
+
+---
+
+## 3. Berkas yang TIDAK ikut lewat git (wajib dibawa)
+
+| Item | Ukuran | Kalau lupa |
+|---|---|---|
+| `.env` | kecil | aplikasi tidak jalan; login Google gagal |
+| `data/` | 0,47 MB | `data/referensi/kode-*.json` hilang ⇒ **uraian kwitansi jadi kosong** |
+| `template/` | 49 MB | `current.xlsx` (buku kerja hidup) + riwayat versinya hilang |
+| `_private/` | 29 MB | kredensial admin & roster sumber |
+| `backup/` | 69 MB | |
+| `sample/` | 95 MB | |
+| `Akun Admin.xlsx` | — | ada di root proyek |
+
+**Tidak perlu dibawa:** `node_modules/` — cukup `npm install` di laptop baru.
+
+---
+
+## 4. Kunci SSH (pindahkan TERPISAH)
+
+- Berkas: `~/.ssh/bosp_vps2` (tanpa passphrase). Dipakai untuk `bosp@` **dan** `daryatna@` (sudo NOPASSWD).
+- **Jangan** taruh di folder pindahan, cloud, atau WhatsApp/email. Pakai USB, lalu jaga.
+- Tanpa kunci ini lu tetap bisa **kerja lokal**, tetapi **tidak bisa deploy/SSH**.
+
+---
+
+## 5. Langkah lengkap
+
+**Di laptop LAMA**
+
+1. `git status` → pastikan tidak ada perubahan yang belum ter-commit.
+2. `npm run siapkan-pindah -- --tujuan "E:\bosp-pindah"` → menyalin + **membuktikan dengan sha256** + menulis `MANIFEST-PINDAH.txt` & `CARA-PAKAI.txt`.
+3. Salinan riwayat: `git clone --mirror . "E:\bosp-pindah\bosp-riwayat.git"` (pilihan A).
+4. Pindahkan kunci SSH ke USB, terpisah dari folder pindahan.
+5. Setelah selesai, **hapus folder pindahan** dari media perantara (isinya rahasia).
+
+**Di laptop BARU**
+
+6. Pasang **Node.js 22**.
+7. Dapatkan kode: `git clone "E:\bosp-pindah\bosp-riwayat.git" bosp` — atau salin folder proyek termasuk `.git`.
+8. `npm install`
+9. Salin isi folder pindahan ke dalam folder proyek (menimpa/melengkapi).
+10. Pasang kunci SSH ke `~/.ssh/bosp_vps2`.
+11. `npm run periksa-laptop` → harus **SIAP**.
+12. `npm start` → buka `http://localhost:3000`.
+13. **Sebelum deploy pertama:** `npm run banding-hash` → periksa daftar-masuknya dulu.
+
+---
+
+## 6. Alat yang disediakan (semua sudah ter-commit, tidak memaku jalur)
+
+| Perintah | Gunanya |
+|---|---|
+| `npm run periksa-laptop` | daftar periksa kesiapan laptop: Node, dependensi, `.env` lengkap, `data/referensi`, `template/current.xlsx`, remote git, rahasia yang ter-commit, dokumen sekolah di riwayat, zona beku |
+| `npm run siapkan-pindah -- --tujuan "<folder>"` | menyalin berkas non-git + membuktikan dengan sha256 + menulis manifest & petunjuk |
+| `npm run banding-hash` | bandingkan hash lokal vs server → **daftar-masuk** deploy |
+| `npm run periksa-region` | apakah nomor baris 12 region zona beku masih menunjuk kode yang benar |
+| `npm run cari-region` | cari nomor baris baru kalau ada region yang bergeser |
+| `node docs/tests/tools/frozen-zone.js --check` | **ZONA BEKU UTUH?** |
+
+Kunci SSH & host bisa diatur lewat env bila berbeda: `BOSP_SSH_KEY`, `BOSP_SSH_HOST`, `BOSP_REMOTE_DIR`.
+
+---
+
+## 7. Yang berubah di SERVER: TIDAK ADA
+
+Server tidak peduli laptop mana yang mengunggah. **Produksi tetap hidup** dan **pengguna tidak
+ter-logout** — sesi login disimpan di server (`/srv/bosp/data/sessions.json`), bukan di laptop.
+
+Yang berubah hanya **cara lu mengunggah**:
+
+- kunci SSH harus ada di laptop baru;
+- skrip bantu deploy harus tersedia — sekarang **sudah ter-commit** di `scripts/deploy/`, jadi ikut sendiri.
+
+---
+
+## 8. Jangan dilakukan
+
+- ❌ Menjadikan `node_modules/`, `data/`, `template/`, `_private/` ikut ter-commit.
+- ❌ Menaruh `.env` atau kunci SSH di cloud/pesan.
+- ❌ Push ke remote publik (§2).
+- ❌ Menjalankan hal yang **menulis** data dari laptop baru dengan `.env` yang sama — ia menunjuk
+  **Supabase produksi yang sama**.
+- ❌ Deploy dari laptop baru sebelum `npm run periksa-laptop` melaporkan **SIAP**.
