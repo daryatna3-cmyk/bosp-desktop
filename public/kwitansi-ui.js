@@ -377,12 +377,8 @@
          /* Cetak harus mempertahankan dua garis bingkai + bevel 3D seperti layar. */
           '  #bosp-kwitansi-cetak .kw-sheet{zoom:.78;margin:0 auto;transform:none !important;border:1.6pt solid #0751bd !important;outline:1.15pt solid #8fc8ff;outline-offset:-3.2pt;box-shadow:0 3.2mm 5.5mm -2.2mm rgba(8,24,52,.72),0 1.1mm 0 #06449f,0 1.8mm 0 #8fc8ff,0 0 0 1.1mm #ffffff inset,0 0 0 1.5mm #a9cdf3 inset,0 0 0 2.1mm #0a3a9b inset,0 0 0 .7mm rgba(255,255,255,.85) inset !important;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always}',
           '  #bosp-kwitansi-cetak .kw-sheet:last-child{break-after:auto;page-break-after:auto}',
-          /* Multi-cetak 180 halaman: posisi/ukuran/border tetap, tetapi efek mahal
-             dimatikan khusus batch agar Chrome tidak menghitung 180 shadow dan emboss
-             berlapis sebelum preview PDF tampil. Cetak satu lembar tetap penuh. */
-          '  body.cetak-batch #bosp-kwitansi-cetak .kw-sheet,body.cetak-batch #bosp-kwitansi-cetak .kw-sheet *{text-shadow:none !important;box-shadow:none !important}',
-          '  body.cetak-batch #bosp-kwitansi-cetak .kw-sheet{background-image:none !important;background-color:#f8fcff !important}',
-          '  body.cetak-batch #bosp-kwitansi-cetak .kw-kotak-isi,body.cetak-batch #bosp-kwitansi-cetak .kw-kotak-ttd,body.cetak-batch #bosp-kwitansi-cetak .kw-label,body.cetak-batch #bosp-kwitansi-cetak .kw-kecil,body.cetak-batch #bosp-kwitansi-cetak .kw-nomor-label,body.cetak-batch #bosp-kwitansi-cetak .kw-nomor-isi,body.cetak-batch #bosp-kwitansi-cetak .kw-nominal-label,body.cetak-batch #bosp-kwitansi-cetak .kw-rp,body.cetak-batch #bosp-kwitansi-cetak .kw-nilai-nominal,body.cetak-batch #bosp-kwitansi-cetak .kw-judul,body.cetak-batch #bosp-kwitansi-cetak .kw-judul-isi{background-image:none !important}',
+          /* Batch dan cetak satu lembar harus memakai visual yang sama. Jangan
+             mematikan emboss, bevel, gradient, atau bayangan pada dokumen resmi. */
         '}'
     ].join('\n');
     document.head.appendChild(s);
