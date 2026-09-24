@@ -134,6 +134,11 @@
       '.kp-periode label,.kp-alamat-label{font:800 11px inherit;color:var(--muted)}',
       '.kp-periode select{appearance:none;border:1px solid #7956b7;border-radius:8px;background:linear-gradient(180deg,#d9c5ff 0%,#9d78dc 45%,#68429c 100%);color:#fff;font:800 11px inherit;padding:8px 28px 8px 10px;box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 -1px 0 rgba(47,24,87,.55) inset,0 2px 0 #4b2f7d,0 4px 8px rgba(64,40,112,.22);text-shadow:0 1px 1px rgba(40,20,80,.6);cursor:pointer}',
       '.kp-periode select:hover{filter:brightness(1.07);transform:translateY(-1px)}',
+      /* Daftar pilihan yang TERBUKA digambar oleh sistem (bukan oleh gradien kita),
+         sehingga teks putih jatuh di atas latar putih dan tidak terbaca. Hanya
+         <option> yang dibuat gelap; tampilan select saat TERTUTUP tetap putih di
+         atas gradien seperti desain yang sudah disetujui. */
+      '.kp-periode select option{color:#2b1a4d;background:#fff}',
       '.kp-alamat-input{width:min(260px,38vw);font-weight:600;border:1px solid #70a8a0;border-radius:8px;background:linear-gradient(180deg,#faffff 0%,#e5f5f0 48%,#c4dfd6 100%);color:#165743;padding:8px 10px;box-shadow:0 2px 3px rgba(16,91,69,.22) inset,0 1px 0 #fff inset,0 2px 0 rgba(20,100,73,.25);outline:none}',
       '.kp-alamat-input:focus{border-color:#278d59;box-shadow:0 2px 4px rgba(16,91,69,.3) inset,0 0 0 2px rgba(47,168,102,.22)}',
       '.kp-mini-btn{padding:8px 11px;background:linear-gradient(180deg,#6ed59c 0%,#2fa866 46%,#187044 100%);border-color:#278d59}',
