@@ -7,6 +7,47 @@
 
 (function () {
   const $ = sel => document.querySelector(sel);
+
+  /* ---------- Gaya tampilan yang TIDAK boleh lewat berkas zona beku ----------
+   * Permintaan pemilik 2026-09-24:
+   *   1. Logo & judul header sesi "Verifikasi Daftar Sekolah" diperbesar mengikuti
+   *      skala sesi login supaya terlihat jelas.
+   *   2. Susunan kartu "Profil Sekolah" dibuat seperti kartu sesi verifikasi:
+   *      Identitas Sekolah selebar baris, lalu Kepala + Bendahara berdampingan.
+   * public/style.css adalah berkas ZONA BEKU, jadi aturannya disuntik dari sini —
+   * pola yang sama dengan kwitansi-ui.js dan installProPlansStyles().
+   * Gaya yang dipakai sudah ADA di style.css (.verif-card, .verif-data-fields,
+   * .verif-note-card, .icb-title, .btn-save-action) — di sini hanya ukuran header
+   * dan susunan kolom panel profil yang ditambahkan.
+   */
+  function installTampilanVerifikasiStyles() {
+    if (document.getElementById('bosp-verif-tampilan-style')) return;
+    const style = document.createElement('style');
+    style.id = 'bosp-verif-tampilan-style';
+    style.textContent =
+      /* --- 1. header sesi verifikasi, mengikuti skala sesi login --- */
+      '.verif-brand-title{gap:18px}'
+      + '.verif-header-logo{width:84px;height:84px;flex:0 0 84px}'
+      + '.verif-title-block h1{font-size:40px;line-height:1.06;font-weight:900;letter-spacing:-.02em}'
+      + '.verif-title-block p{font-size:16px;margin-top:9px;font-weight:600;line-height:1.5;max-width:560px}'
+      + '@media (min-width:601px) and (max-width:1200px){'
+      + '.verif-header-logo{width:58px;height:58px;flex:0 0 58px}'
+      + '.verif-brand-title{gap:12px}'
+      + '.verif-title-block h1{font-size:26px}'
+      + '.verif-title-block p{font-size:13px;margin-top:6px}'
+      + '}'
+      + '@media (max-width:600px){'
+      + '.verif-header-logo{width:52px;height:52px;flex:0 0 52px}'
+      + '.verif-brand-title{gap:10px}'
+      + '.verif-title-block h1{font-size:20px}'
+      + '.verif-title-block p{font-size:11.5px;margin-top:4px}'
+      + '}'
+      /* --- 2. susunan panel Profil Sekolah (Kepala + Bendahara berdampingan) --- */
+      + '.sp-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}'
+      + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}';
+    (document.head || document.documentElement).appendChild(style);
+  }
+  installTampilanVerifikasiStyles();
   const $$ = sel => Array.from(document.querySelectorAll(sel));
 
   const state = {
@@ -950,9 +991,11 @@
             + '<div><div class="verif-section-title">Identitas Sekolah</div>'
             + '<p class="verif-section-sub">Kolom identitas sekolah tidak dapat diubah dari sini.</p></div>'
             + '</div>'
+            + '<div class="verif-data-fields">'
             + '<div class="form-group"><label>NPSN</label><input value="' + amanHtml(s.npsn) + '" readonly /></div>'
             + '<div class="form-group"><label>Nama Sekolah</label><input value="' + amanHtml(s.namaSekolah) + '" readonly /></div>'
             + '<div class="form-group"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
+            + '</div>'
             + '</div>'
             + '<div class="verif-card">'
             + '<div class="verif-card-heading">'
@@ -960,8 +1003,8 @@
             + '<div><div class="verif-section-title">Kepala Sekolah</div>'
             + '<p class="verif-section-sub">Perbarui bila terjadi pergantian, misalnya karena pensiun.</p></div>'
             + '</div>'
-            + '<div class="form-group"><label>Nama Kepala Sekolah</label><input id="sp-kepala" value="' + amanHtml(s.kepalaSekolah) + '" /></div>'
-            + '<div class="form-group"><label>NIP Kepala Sekolah</label><input id="sp-nip-kepala" value="' + amanHtml(s.nipKepala) + '" /></div>'
+            + '<div class="form-group"><label>Nama Kepala Sekolah</label><input id="sp-kepala" placeholder="-" value="' + amanHtml(s.kepalaSekolah) + '" /></div>'
+            + '<div class="form-group"><label>NIP Kepala Sekolah</label><input id="sp-nip-kepala" placeholder="-" value="' + amanHtml(s.nipKepala) + '" /></div>'
             + '</div>'
             + '<div class="verif-card">'
             + '<div class="verif-card-heading">'
@@ -969,15 +1012,15 @@
             + '<div><div class="verif-section-title">Bendahara Sekolah</div>'
             + '<p class="verif-section-sub">Perbarui bila terjadi pergantian, misalnya karena pensiun.</p></div>'
             + '</div>'
-            + '<div class="form-group"><label>Nama Bendahara</label><input id="sp-bendahara" value="' + amanHtml(s.bendahara) + '" /></div>'
-            + '<div class="form-group"><label>NIP Bendahara</label><input id="sp-nip-bendahara" value="' + amanHtml(s.nipBendahara) + '" /></div>'
+            + '<div class="form-group"><label>Nama Bendahara</label><input id="sp-bendahara" placeholder="-" value="' + amanHtml(s.bendahara) + '" /></div>'
+            + '<div class="form-group"><label>NIP Bendahara</label><input id="sp-nip-bendahara" placeholder="-" value="' + amanHtml(s.nipBendahara) + '" /></div>'
             + '</div>'
             + '<div class="verif-card verif-note-card">'
             + '<div class="verif-note-content">'
-            + '<div class="icb-title">Simpan perubahan</div>'
+            + '<div class="icb-title"><img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Catatan" class="verif-status-img" /> Simpan perubahan</div>'
             + '<p>Perubahan langsung berlaku setelah disimpan.</p>'
             + '</div>'
-            + '<button type="button" id="sp-save" class="btn-blue-action">Simpan Perubahan</button>'
+            + '<button type="button" id="sp-save" class="btn-save-action">Simpan</button>'
             + '</div>'
             + '</div>';
           document.getElementById('sp-save').addEventListener('click', async () => {

@@ -43,12 +43,17 @@ for (const [nama, blok] of [['GET', ruteGet[0]], ['POST', rutePost[0]]]) {
   assert.ok(!/req\.body[^\n]*npsn/.test(blok), nama + ' TIDAK boleh menerima NPSN dari kiriman browser');
 }
 
-/* ---------- 2. Hanya empat kolom yang boleh ditulis ---------- */
+/* ---------- 2. Hanya kolom yang disetujui yang boleh ditulis ----------
+ * Diperbarui 2026-09-24: kolom **E (alamat)** ditambahkan karena fungs alamat
+ * yang diminta pemilik — "alamat sekolah dapat dilengkapi dan disimpan ke
+ * profil sekolah, tetap dipakai sampai diubah" (Buku Keputusan B.8). Sisanya
+ * (NPSN B, nama C, kecamatan F, dan kolom akun P/Q/R) TETAP terlarang.
+ */
 
 const penulisan = rutePost[0].match(/cells\['([A-Z])' \+ found\.row\.r\]/g) || [];
 const kolom = penulisan.map(x => x.match(/'([A-Z])'/)[1]).sort().join(',');
-assert.strictEqual(kolom, 'L,M,N,O', 'hanya kolom L, M, N, O yang boleh ditulis (kepala + bendahara)');
-for (const terlarang of ['B', 'C', 'D', 'E', 'F', 'P', 'Q', 'R']) {
+assert.strictEqual(kolom, 'E,L,M,N,O', 'hanya kolom E, L, M, N, O yang boleh ditulis (alamat + kepala + bendahara)');
+for (const terlarang of ['B', 'C', 'D', 'F', 'P', 'Q', 'R']) {
   assert.ok(
     !new RegExp("cells\\['" + terlarang + "' \\+ found\\.row\\.r\\]").test(rutePost[0]),
     'kolom ' + terlarang + ' (identitas/akun) TIDAK boleh diubah dari penanda profil sekolah'
@@ -120,4 +125,4 @@ assert.ok(
   'harus ada pemberitahuan setelah berhasil disimpan'
 );
 
-console.log('OK  kontrak profil sekolah oleh akun sekolah (hanya 4 kolom, NPSN dari sesi, langsung simpan) — semua syarat terpenuhi');
+console.log('OK  kontrak profil sekolah oleh akun sekolah (hanya kolom E/L/M/N/O, NPSN dari sesi, langsung simpan) — semua syarat terpenuhi');
