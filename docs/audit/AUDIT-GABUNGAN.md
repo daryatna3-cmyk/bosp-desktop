@@ -4550,3 +4550,37 @@ Pemilik menanyakan: *"menurut lu itu hasil yang sekarang sudah rapih dan styleny
 **Sisa beda 2px — sengaja, belum diubah:** `padding` kartu profil `14px 15px 13px` (nilai dasar `.verif-card`), sedangkan sesi verifikasi `12px 13px 11px` karena kartunya sempit (susunan 3 kolom). Panel profil selebar 1000px, jadi nilai dasar dipakai. Kalau pemilik mau sama persis, ini satu baris.
 
 **Pelajaran:** gambar yang diperkecil/dikompres **tidak layak dipakai menilai perbedaan gaya**. Dua dugaan gua dari cuplikan ternyata salah; yang benar justru hal yang **tidak** terlihat jelas di cuplikan (gaya kolom isian).
+
+### 15.10 Susulan kedua — header panel SALAH NAMA KELAS, dan panelnya terlalu lebar
+
+Pemilik: *"emang haruskah bro selebar itu? kan dari dulu gua paling benci ada area kosong. mana kalimat 'Profil SekolahTutup' masih mepet di pijokan kaga jelas pula."*
+
+**Dua cacat nyata, dua-duanya diperbaiki:**
+
+**(1) Header tak ter-gaya karena SALAH NAMA KELAS.** Modal profil dibangun dengan `<div class="history-modal-header">` dan tombol `class="history-close-btn"` — padahal pola modal di aplikasi ini adalah **`history-modal-head`** yang berisi `<h3>` + `<p>` + tombol **`history-close`** (lihat `public/index.html:451` dan `:457`). Kelas yang salah itu **tidak punya satu pun aturan** di `public/style.css`, sehingga judulnya jatuh menjadi teks polos di pojok dan tombol "Tutup" menempel di sebelahnya. **Diperbaiki** ke pola yang benar; **id tombol `school-profile-close` dipertahankan** supaya pengendali klik yang sudah ada tetap bekerja.
+
+| Sesudah perbaikan | Nilai terukur |
+|---|---|
+| `.history-modal-head h3` | ADA — teks **"Profil Sekolah"** |
+| `.history-modal-head p` | ADA — teks **"Identitas sekolah, kepala sekolah, dan bendahara."** |
+| `.history-modal-header` (kelas lama) | jumlah **0** ⇒ tidak ada lagi |
+| Tombol `.history-close` | teks **"×"** · **15,2 × 26,0 px** · berada di **kanan kartu** (right-edge 1279 vs kartu 620–1300) ⇒ **21,0 px** dari tepi kanan |
+
+**(2) Panel terlalu lebar ⇒ banyak area kosong.** Lebar `min(1000px, …)` menyisakan ruang mati: isian NPSN melar ~954 px hanya untuk 8 angka. **Diperkecil ke `min(680px, calc(100vw - 32px))`** dan **isian identitas disusun 2 kolom** (NPSN | Nama Sekolah berdampingan; Alamat membentang penuh) supaya tidak ada lagi bidang melar yang kosong.
+
+| Sesudah perbaikan | Nilai terukur |
+|---|---|
+| `.history-modal-card` | **680 px** |
+| `.sp-stack` | `grid-template-columns: **320px 320px**` |
+| Kartu Kepala Sekolah | **320 px** (skala sama dengan kartu sesi verifikasi) |
+| `.verif-data-fields` | `grid-template-columns: **307px 307px**` |
+| NPSN & Nama Sekolah | **307 px** masing-masing, **berdampingan** (`top` sama 286,9) |
+| Alamat | **622 px**, membentang penuh |
+| Guliran mendatar | **0** (`scrollWidth` 1920 = `innerWidth` 1920) |
+| Galat console | **0** |
+
+**Catatan metode:** `#show-register` tidak terjangkau saat pemilik login (`#login-screen` ber-`display:none`), jadi agen **menampilkannya sementara lalu mengembalikannya persis** ke keadaan semula untuk menangkap kartu pembanding; mode register ditutup lewat `#btn-back-register`. **Tidak ada data yang diisi maupun disimpan** (kolom Password terisi sandi acak adalah perilaku aplikasi sendiri saat mode register dibuka).
+
+**Bukti uji:** `node --check` OK · uji kontrak profil **exit 0** · `frozen-zone --check` **exit 0 (ZONA BEKU UTUH)** · `--role-audit` **exit 0**.
+
+**Pelajaran tambahan:** cacat ini muncul karena **nama kelas dikarang** (`history-modal-header`) alih-alih menyalin pola yang sudah ada di aplikasi. Sama seperti temuan 15.2 (kartu "ditempa ulang") — akarnya satu: **membuat gaya/struktur baru padahal pola yang benar sudah tersedia**.
