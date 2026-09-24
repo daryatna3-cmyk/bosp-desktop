@@ -152,3 +152,37 @@ Yang berubah hanya **cara lu mengunggah**:
 - ❌ Menjalankan hal yang **menulis** data dari laptop baru dengan `.env` yang sama — ia menunjuk
   **Supabase produksi yang sama**.
 - ❌ Deploy dari laptop baru sebelum `npm run periksa-laptop` melaporkan **SIAP**.
+
+---
+
+## 9. Salinan riwayat yang sudah dibuat (2026-09-25)
+
+Atas pilihan pemilik (**opsi A**), salinan riwayat penuh sudah dibuat di laptop ini:
+
+```text
+D:\bosp-riwayat.git     761,27 MB · 584 commit · HEAD fc4a5cd
+```
+
+Diverifikasi: **jumlah commit dan HEAD sama** dengan repo asli, dan `git fsck --connectivity-only` **exit 0**.
+
+⚠️ **Salinan ini berada di DISK YANG SAMA dengan proyeknya** — laptop ini hanya punya `C:` dan `D:`.
+
+| Melindungi dari | TIDAK melindungi dari |
+|---|---|
+| salah hapus folder proyek | disk rusak |
+| folder rusak | laptop hilang / dicuri |
+| pemasangan ulang Windows di `C:` | kebakaran / bencana |
+
+⇒ **Segera salin folder `D:\bosp-riwayat.git` ke perangkat lain** (USB / disk eksternal).
+Kalau tidak keberatan menitipkan data sekolah ke pihak ketiga, buat remote privat dan push dari salinan ini.
+
+Cara memakainya di laptop baru (folder itu adalah repo *bare* yang bisa langsung di-clone):
+
+```text
+git clone "D:\bosp-riwayat.git" bosp
+cd bosp
+npm install
+```
+
+Setelah punya salinan di perangkat lain, `D:\bosp-riwayat.git` boleh dihapus dari laptop ini
+untuk menghemat 761 MB.

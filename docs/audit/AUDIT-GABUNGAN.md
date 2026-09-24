@@ -5085,3 +5085,71 @@ Di balasan sebelumnya gua sebut `scripts/test-admin-export-sheet-cache.js` "mema
 #### (g) Zona beku tidak tersentuh
 
 18 berkas zona beku **tidak** mencakup `package.json`, `.gitignore`, `docs/README.md`, maupun `scripts/` — jadi seluruh pekerjaan ini di luar zona beku, dan `--check` tetap **UTUH**. Commits: `902a0e0` (alat + runbook) · `8e16649` (pelindung `.gitignore`).
+
+### 15.23 Deploy CSS kicker + salinan riwayat git (opsi A) — dan dua koreksi atas pemeriksaan gua sendiri
+
+**Permintaan pemilik:** *"gua ikuti saran lu bro"* — menutup dua butir yang menunggu: deploy CSS kicker proporsional, dan pilihan **A** untuk riwayat git.
+
+#### (a) Deploy kicker — 8 berkas
+
+| Langkah | Bukti |
+|---|---|
+| Daftar-masuk | `package.json` + `public/style.css` (BEDA) dan **6 berkas baru**: `scripts/periksa-laptop.js`, `scripts/siapkan-pindah.js`, `scripts/test-oauth-callback-contract.js`, `scripts/deploy/banding-hash.js`, `scripts/deploy/periksa-region.js`, `scripts/deploy/cari-region.js` |
+| Cara pasang | unggah ke nama sementara → jaga mode → **`mv`** (atomik) |
+| Titik balik | `/srv/bosp-rollback/pre-kicker-css-20260925.tar.gz` (48.179 byte: `package.json` + `public/style.css`) |
+| Hash sesudah pasang | **152/152 identik · 0 beda · 0 hanya-lokal · 0 hanya-server** |
+| Restart | **TIDAK dilakukan** — `style.css` statis dibaca dari cakram tiap permintaan, bukan kode backend; jadi downtime dihindari tanpa mengorbankan kesegaran |
+| Versi Node server | **v22.23.2** — **sama persis** dengan laptop ⇒ `engines.node >= 22` akurat untuk keduanya |
+
+**Bukti dari dalam server:**
+
+```text
+ukuran style.css tersaji : 283486
+aturan kicker 15px       : 1        <- .login-hero-kicker { font-size: 15px; }
+verifikasi kalimat baru  : 1
+footer Administrasi      : 1
+```
+
+**Bukti dari jalur publik** (`https://kertas-kerja.my.id/style.css`, berkas hasil pengambilan publik 273.938 byte):
+
+```text
+aturan kicker 15px ada : True
+aturan kicker 24px ada : True
+```
+
+(Catatan: "sisa `font-size: 11px` = 29" yang muncul di pemeriksaan server itu **milik elemen lain** di stylesheet, bukan kicker — 11px milik kicker sudah tidak ada.)
+
+#### (b) Salinan riwayat git — opsi A
+
+```text
+git clone --mirror . D:\bosp-riwayat.git
+```
+
+| Diperiksa | Hasil |
+|---|---|
+| Jumlah commit salinan vs asli | **584 = 584** |
+| HEAD salinan vs asli | **`fc4a5cd…` = `fc4a5cd…`** |
+| Ukuran | **761,27 MB** |
+| Keutuhan objek | `git fsck --no-progress --connectivity-only` → **exit 0** |
+
+**⚠️ Batasan yang harus dinyatakan apa adanya.** Laptop ini hanya punya `C:` (59,4 GB bebas) dan `D:` (41,1 GB bebas) — **keduanya disk lokal yang sama**, tidak ada USB/disk eksternal/Drive jaringan terpasang. Jadi salinan ini:
+
+| Melindungi dari | TIDAK melindungi dari |
+|---|---|
+| salah hapus folder proyek | disk rusak |
+| folder rusak | laptop hilang / dicuri |
+| pemasangan ulang Windows di `C:` | bencana fisik |
+
+⇒ **Masih perlu disalin ke USB/disk eksternal.** Catatan ini ditambahkan sebagai **§9 `docs/PINDAH-LAPTOP.md`** dan **pengingatnya sengaja ditinggal di NEXT ACTION** blueprint supaya tidak terlupa.
+
+#### (c) Dua koreksi atas pemeriksaan gua sendiri
+
+1. **Pemeriksaan CSS pertama SALAH.** Di PowerShell, `$hasil.Length` pada larik menghitung **jumlah baris** (bukan karakter), dan `.Contains()` pada larik membandingkan **utuh per elemen** — bukan pencarian bagian teks. Akibatnya dua pemeriksaan memberi **"False" palsu** dan sempat tampak seolah aturan 15px tidak tersaji. Diulang dengan menggabung teks lebih dulu (`-join`), dan hasilnya benar.
+2. **`curl.exe` dari lingkungan ini sempat mengembalikan 0 karakter** untuk `style.css`, sehingga pembuktian dipindah ke **pemeriksaan dari dalam server** (`curl` di server, `wc -c`) ditambah **berkas hasil pengambilan publik**. Kesimpulannya tidak berubah — tetapi jalurnya harus benar dulu sebelum disimpulkan.
+
+Keduanya contoh yang sama seperti sebelumnya: **alat ukur bisa memberi jawaban salah dengan yakin**, jadi hasilnya perlu diperiksa ulang dengan cara berbeda sebelum dipakai menyimpulkan.
+
+#### (d) Commit
+
+- `902a0e0` alat + runbook · `8e16649` pelindung `.gitignore` · `fc4a5cd` dokumen 15.22
+- Dokumen 15.23 ini + baris keputusan + changelog + NEXT ACTION pada commit berikutnya
