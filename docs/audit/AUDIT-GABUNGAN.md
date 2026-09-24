@@ -4220,3 +4220,86 @@ Dijalankan langsung di `https://kertas-kerja.my.id` memakai **sesi akun sekolah 
 - **Deploy ke produksi: ✅ SELESAI.**
 - **Uji terima produksi: ✅ SELESAI — diterima pemilik.** Fitur KWITANSI boleh disebut **DONE 100%**.
 - Sisa: **dua temuan kosmetik** di atas — **bukan penghalang**, menunggu keputusan pemilik (perbaiki atau biarkan).
+
+## 12. Addendum — cacat deploy: DATA ACUAN kwitansi tidak ikut terpasang (2026-09-24)
+
+### 12.1 Gejala yang dilaporkan pemilik
+
+Pemilik menempelkan tangkapan layar **dua kwitansi berdampingan** dan melaporkan: *"ini yang patal bro. ko masih banyak kode yang error pas naik ke server. tadi saat gua cek kembali banyak yang berbeda dengan localhost."* Bedanya terlihat pada kolom **"Untuk Pembayaran"**: satu sisi menampilkan uraian panjang resmi (`Belanja Alat/Bahan … Keg. Pelaksanaan Pendaftaran Peserta Didik Baru (PPDB)`), sisi lain menampilkan teks pendek (`Brosur Kecil- Keg.`).
+
+### 12.2 Yang dibuktikan lebih dulu: KODE tidak berbeda
+
+| Berkas | Hash lokal | Hash yang dilayani produksi |
+|---|---|---|
+| `public/app.js` | `2020f04989b5cfa7a6f35bfffd37af707ebcdc55cf6cedb3e5e742bdcb4b5f4b` | **sama** |
+| `public/style.css` | `70f8464b3d10e1a016c6e949ca11dec6057b3425334cfc16a41a55805c8ac57c` | **sama** |
+| `public/index.html` | `42d8d9772c9fb23666928ce92f83c1b9b1eb86b12f7bd60ec78e9fddc7e5adc5` | **sama** |
+| `public/kwitansi-ui.js` | `8f312d201e0dfaad305de984209aee980c180e48092427262e03327374fa959b` | **sama** |
+
+Header `public/app.js` = **`Cache-Control: no-cache, no-store, must-revalidate`** ⇒ **cache peramban juga bukan penyebabnya**. Jadi tuduhan "kode error di server" **tidak terbukti** — dan itu penting supaya perbaikan diarahkan ke tempat yang benar.
+
+### 12.3 Akar masalah (terbukti dari log produksi)
+
+`lib/kwitansi.js:40-42` membaca daftar acuan dari **folder sisi server**:
+
+```
+const REFERENSI_DIR = process.env.BOSP_REFERENSI_DIR
+  ? path.resolve(process.env.BOSP_REFERENSI_DIR)
+  : path.join(__dirname, '..', 'data', 'referensi');
+```
+
+`/srv/bosp/data` berisi **hanya** `kwitansi/` dan `sessions.json` — **tidak ada `referensi/`**. `bacaDaftar()` (`lib/kwitansi.js:47-56`) **menelan galat** dan mengembalikan `[]`, dengan peringatan ke log. Log produksi:
+
+```
+Sep 24 19:36:32 node[33183]: [kwitansi] daftar acuan tidak terbaca
+  (/srv/bosp/data/referensi/kode-rekening.json) — uraian kode akan kosong:
+  ENOENT: no such file or directory, open '/srv/bosp/data/referensi/kode-rekening.json'
+Sep 24 19:36:32 node[33183]: [kwitansi] daftar acuan tidak terbaca
+  (/srv/bosp/data/referensi/kode-kegiatan.json) — uraian kode akan kosong: ENOENT …
+```
+
+Akibatnya `uraianRekening()` dan `uraianKegiatan()` mengembalikan teks **kosong**, dan penyusun kwitansi jatuh ke cadangan (`lib/kwitansi.js:262-266`):
+
+```
+untukPembayaran = bersihkanTeks(pilihan.untukPembayaran, 300)
+  || (modeSah === MODE.BARIS
+    ? barisSumber.map(baris => baris.uraian).find(Boolean)
+    : uraianRekening(kodeRekening) || barisSumber.map(baris => baris.uraian).find(Boolean))
+  || '';
+```
+
+⇒ di mode **Per Kode Rekening**, produksi menampilkan **uraian MENTAH baris BKU**, sedangkan laptop pemilik menampilkan **uraian RESMI kode rekening**. Kolom yang kena **dua**: **"Untuk Pembayaran"** dan **keterangan kegiatan** (`keteranganKegiatan` juga memakai `uraianKegiatan`, lihat `:284-290`).
+
+### 12.4 Mengapa ini lolos dari deploy 2026-09-24
+
+Deploy memakai **daftar-masuk eksplisit** yang disusun dari perbandingan hash `server.js`, `lib/`, `public/`, `scripts/`, `package.json`. Folder **`data/` sengaja tidak dibandingkan** (memang tidak boleh ditimpa: berisi `sessions.json`, logo sekolah, dan simpanan kwitansi). Konsekuensinya **isi `data/` yang memang WAJIB ada tidak ikut terdeteksi** — bukan hanya isi yang harus dilindungi. **Itu kelalaian pada metode deploy, bukan pada kode.**
+
+### 12.5 Perbaikan & bukti sesudah
+
+| Langkah | Bukti |
+|---|---|
+| Isi `/srv/bosp/data` sebelum | hanya `kwitansi/` + `sessions.json` |
+| Berkas diunggah | `kode-rekening.json` **29.336 B** hash `3e5d9ce9616c2c692f2fe7a46105960d11a1a161b4ac756c4b5e4a00490df47d` · `kode-kegiatan.json` **17.901 B** hash `d5399d22e607a4fe5d4c6f6b03a21b2e0f745a273e16c16239e9ae44edf1dee9` — **keduanya identik** dengan versi lokal |
+| Restart | wajib: daftar di-cache di memori (`_rekening`/`_kegiatan`) dan `[]` bersifat *truthy*, sehingga **tidak** akan mencoba memuat ulang dalam proses yang sama. Setelah restart: `uptime_s` **6**, `1 sesi dimuat`, `active` |
+| Lookup diuji langsung di server | `uraianRekening('5.1.02.02.01.0061')` → **`"Belanja Tagihan Listrik"`** · `uraianKegiatan('06.07.01.')` → **`"Pembayaran daya listrik"`** (sebelumnya `""`) |
+| API | `GET /api/kwitansi/acuan` → **`{"ok":true,"rekening":279,"kegiatan":169}`** |
+| Tampilan | kwitansi **BNU30** TRIWULAN I: produksi vs lokalhost identik pada **21 sel** kartu, termasuk "Untuk Pembayaran" **`Belanja Alat/Bahan untuk Kegiatan Kantor-Benda Pos`** dan keterangan kegiatan **`Keg. Bea materai, administrasi bank`** — sedangkan uraian MENTAH baris BKU untuk nomor itu adalah `Materai-Materai 10.000` |
+
+### 12.6 Penyisiran: adakah folder server lain yang juga kurang?
+
+Seluruh jalur sisi server yang dibaca kode disisir (`path.join(__dirname…)` / `path.resolve(…)` di `server.js` + `lib/*.js`):
+
+| Jalur | Status di `/srv/bosp` | Dampak |
+|---|---|---|
+| `data/referensi/` | **kurang → sudah dipasang** | **cacat aktif** (dua kolom kwitansi) |
+| `data/` (sessions, kwitansi, logo) | ada | — |
+| `template/` (10 berkas xlsx + `registry.json` + `versions/`) | ada | — |
+| `public/` · `sample/ref` | ada | — |
+| `Contoh File Pdf/` | **tidak ada — DISENGAJA** | fitur *Review PDF* hanya kehilangan berkas contoh; kegagalannya ditangani (`catch (_) { continue; }`), aplikasi tetap jalan (tercatat di runbook 4a-bis poin 3) |
+| `1. REKAPAN Kertas Kerja 2025 Semester I SDN KEC. PURWADADI.xlsx` | **tidak ada — belum berdampak** | `lib/admin-exporter.js:7` menunjuknya, **tetapi `exportAdminWorkbook` hanya di-*import* (`server.js:23`) dan TIDAK pernah dipanggil** — jadi jalur ini belum hidup. Menurut blueprint **§2.5** berkas itu memang hanya acuan struktur. **Jangan dicatat sebagai cacat aktif**; berkas ini harus ikut bila jalur ekspor admin nanti dinyalakan. |
+
+### 12.7 Aturan yang ditambahkan supaya tidak terulang
+
+1. **Deploy wajib menyertakan `data/referensi/`** (`kode-rekening.json`, `kode-kegiatan.json`). Ini dicatat juga di runbook `docs/PEMASANGAN-VPS-IDCLOUDHOST.md` Langkah 4a-bis.
+2. **Uji terima wajib membandingkan ISI, bukan hanya keberadaan elemen.** Uji terima 2026-09-24 (bagian 11) menyatakan LULUS karena elemen dan angkanya benar, tetapi **tidak memeriksa isi** kolom "Untuk Pembayaran"/keterangan kegiatan — di situlah cacatnya bersembunyi. Uji tanpa pembanding isi **tidak cukup**.
+3. **`data/` bukan hanya "jangan ditimpa", tetapi juga "periksa apa yang wajib ada".** Daftar-masuk eksplisit harus memuat daftar **berkas data** yang dibutuhkan, bukan hanya berkas kode.

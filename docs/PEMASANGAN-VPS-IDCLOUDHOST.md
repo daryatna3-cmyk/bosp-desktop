@@ -807,6 +807,8 @@ scp bosp-deploy.tar.gz bosp@<IP_VPS>:/tmp/
 
 5. **`Akun Admin.xlsx` (berisi kredensial admin) TIDAK boleh ikut tarball.** Perintah `tar` pada 4a di bawah **tidak mengecualikannya** — itu **lubang pada dokumen ini**. Pemakaian yang benar: **sebutkan berkas yang diikutkan secara eksplisit** (daftar-masuk), bukan mengandalkan daftar pengecualian. Dibuktikan berhasil: tarball 243 entri, pemeriksaan otomatis menyatakan **BERSIH** (tanpa `.env`, `Akun Admin.xlsx`, `_private`, `node_modules`, `.git`).
 
+6. **`data/referensi/` WAJIB ikut — ini pernah terlupakan dan bikin dua kolom kwitansi salah (2026-09-24).** `lib/kwitansi.js:40-42` membaca daftar acuan dari **folder sisi server** `data/referensi/` (bukan dari `public/`). Kalau folder itu tidak ada, `bacaDaftar()` menelan galat (`:47-56`) → `uraianRekening()`/`uraianKegiatan()` kosong → kolom **"Untuk Pembayaran"** dan **keterangan kegiatan** jatuh ke **uraian mentah baris BKU**. Dua berkas yang wajib ada: **`kode-rekening.json`** (29.336 B) dan **`kode-kegiatan.json`** (17.901 B) — sumbernya di repo: `data/referensi/`. Sesudah memasang, **restart layanan wajib** (daftar di-cache di memori dan `[]` bersifat *truthy*, jadi proses lama **tidak** akan memuat ulang). Cara memastikan sudah benar: `GET /api/kwitansi/acuan` menjawab `{"ok":true,"rekening":279,"kegiatan":169}`. Rincian lengkap: `docs/audit/AUDIT-GABUNGAN.md` bagian 12.
+
 ### 4b. Buka di server
 
 ```bash
