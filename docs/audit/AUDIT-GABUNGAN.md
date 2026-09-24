@@ -4913,3 +4913,49 @@ Ditulis **persis** seperti yang pemilik tulis, termasuk kata **"Administrari"** 
 **Sisa pemakaian frasa "Hubungi administrator"** — **tidak diubah** karena tidak diminta: `public/app.js:1397` (pesan galat ketika Google belum dikonfigurasi di server) dan `public/panduan.html:276`. Kalau mau diseragamkan, tinggal bilang.
 
 **Belum diunggah ke produksi** — menunggu perintah deploy.
+
+### 15.20 Empat permintaan ditutup, lalu deploy: kicker 24px · typo footer · galat OAuth · penerbitan
+
+**(a) Teks "SISTEM DIGITAL" diperbesar — `.login-hero-kicker` 16px → 24px.** Permintaan: *"udah cukup bro. mending lu naikan lagi ukuran font kalimat 'SISTEM DIGITAL'"*; untuk judul hero pemilik memilih **dibiarkan** (602px @ 52px, satu baris). Diuji lebih dulu di peramban pada 20 / 22 / 24px sebelum menulis:
+
+| Ukuran | Tinggi kicker | Judul `y` | Blok brand | `.login-benefits` |
+|---|---|---|---|---|
+| 16px (asli) | 20 | 74 | 172,78 | y 709 |
+| 20px | 24 | 78 | 176,78 | y **709** |
+| 22px | 26 | 80 | 178,78 | y **709** |
+| **24px (dipakai)** | **29** | **83** | **181,78** | y **709** |
+
+⇒ Kicker tetap **satu baris** (tinggi 29px ≈ 24 × 1,2) dan **baris kartu di bawahnya tidak bergeser sama sekali** — celah brand→benefits menyerap pertumbuhan +9px. Tidak ada pergeseran horizontal (x dan lebar tetap). Mode gelap **identik** (layar login mempertahankan latarnya sendiri `rgb(248,251,255)`, jadi tema tidak menyentuh hero/footer). **0 galat console.**
+
+**(b) Typo footer.** Pemilik memastikan *"Administrari"* itu **typo** ⇒ sekarang **`© 2026 Sistem Digital Administrasi. Semua hak dilindungi.`** Perlu dicatat sebagai kebiasaan kerja: teks itu sebelumnya ditulis **persis apa adanya** karena **mengubah isi teks pemilik tanpa konfirmasi** pernah menjadi sumber kesalahan di proyek ini — jadi menunggu satu kata konfirmasi lebih benar daripada menebak.
+
+**(c) Galat OAuth — 500 menjadi pengalihan bersih.** `server.js`, rute `/auth/google/callback` (baris ±2464, **di luar** seluruh region beku — terbukti: `--check` hanya menandai `index.html` + `style.css`).
+
+| | Kode | Perilaku |
+|---|---|---|
+| Sebelum | `passport.authenticate('google', { session:false, failureRedirect:'/?login=google-fail' })` | `failureRedirect` hanya menangani **kegagalan autentikasi**; galat yang **dilempar** (`TokenError`) naik ke penangan galat Express ⇒ **500** |
+| Sesudah | callback kustom `passport.authenticate('google', {session:false}, (err,user) => …)` | galat **ditangkap** ⇒ `res.redirect('/?login=google-fail')`; jalur **sukses tidak berubah** (`req.user = user; next()`), jadi perilaku akun sekolah identik |
+
+Ditambah `console.warn('[auth/google/callback] gagal:', err.message)` — **hanya pesan galat**, tanpa kode otorisasi (jangan sampai rahasia masuk jurnal).
+
+**Bukti sebelum → sesudah:**
+
+| | Permintaan | Jawaban |
+|---|---|---|
+| Lokal, kode lama | `/auth/google/callback?code=bogus&authuser=5` | `HTTP/1.1 500 Internal Server Error` |
+| **Produksi, sesudah perbaikan** | sama | **`HTTP/1.1 302 Found` + `Location: /?login=google-fail`** |
+
+Pagar: `--role-audit` → **LULUS** (hunk diklasifikasi *performa/umum — boleh SEMUA role*, 0 hunk UI tanpa gate) · `--school-guard` → **minta review manual** (itu perilaku normalnya untuk hunk tanpa penanda gate); **hasil review manual: AMAN** — perubahan terjadi **sebelum autentikasi**, tidak menambah/menghapus gating role, tidak mengubah jalur sukses, dan tidak membuka data. Satu-satunya perubahan perilaku adalah **500 → pengalihan bersih**.
+
+**Celah yang perlu diketahui pemilik: TIDAK ADA satu pun uji di `scripts/` dan `docs/tests/` yang menyentuh `/auth/google/callback`, `passport`, atau `login=google-fail`** (hasil penyisiran). Jalur ini dijaga hanya oleh pembacaan kode + uji langsung. Kalau mau, bisa ditambah uji kecil yang memastikan callback dengan kode tidak sah menjawab **302**, bukan 500 — supaya tidak diam-diam rusak lagi.
+
+**(d) Deploy.** Daftar-masuk dari perbandingan hash penuh: **146 berkas dibanding → 143 identik, 3 beda** (`public/index.html`, `public/style.css`, `server.js`). Dipasang **atomik** (unggah ke nama sementara → `chmod --reference` → `mv`) dengan mode terjaga (`server.js` tetap `rw-rw-rw-`, `index.html` `rw-r--r--`, `style.css` `rw-rw-r--`).
+
+| Bukti | Hasil |
+|---|---|
+| Hash sesudah pasang | **146 / 146 cocok, 0 beda** |
+| Titik balik | `/srv/bosp-rollback/pre-font-oauth-20260925.tar.gz` — 116.963 byte, memuat 3 berkas |
+| Restart | `uptime_s` **75 → 4**, status **active** |
+| Dari internet | judul **ADMINISTRASI SEKOLAH** · kicker **24px** · *"…sebelum membuat akun"* · *"…Klik Login dengan Google atau Klik di Sini"* · footer *"© 2026 Sistem Digital **Administrasi**. Semua hak dilindungi."* · callback palsu **302** |
+
+Deploy ini sekaligus **menuntaskan gelombang tampilan sebelumnya** yang masih tertahan di laptop: header sesi verifikasi diperbesar, kartu Profil Sekolah, tema gelap panel profil, hero **3D 9 lapis**, dan kontras judul **Catatan**.
