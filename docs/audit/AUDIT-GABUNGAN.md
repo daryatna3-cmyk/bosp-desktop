@@ -4959,3 +4959,59 @@ Pagar: `--role-audit` → **LULUS** (hunk diklasifikasi *performa/umum — boleh
 | Dari internet | judul **ADMINISTRASI SEKOLAH** · kicker **24px** · *"…sebelum membuat akun"* · *"…Klik Login dengan Google atau Klik di Sini"* · footer *"© 2026 Sistem Digital **Administrasi**. Semua hak dilindungi."* · callback palsu **302** |
 
 Deploy ini sekaligus **menuntaskan gelombang tampilan sebelumnya** yang masih tertahan di laptop: header sesi verifikasi diperbesar, kartu Profil Sekolah, tema gelap panel profil, hero **3D 9 lapis**, dan kontras judul **Catatan**.
+
+### 15.21 Kicker proporsional di layar sempit + uji kontrak untuk jalur OAuth
+
+**Permintaan pemilik:** *"Mau dinaikkan proporsional juga, seesuaikan ukurannya saat layar diperkecil jangan dikunci dengan 1 ukuran"* · *"uji saja bro"*.
+
+**(a) Kicker proporsional.** Hero ternyata hanya punya **dua** ukuran: dasar 52px/24px (judul/kicker) dan satu penimpa di `@media (min-width:601px) and (max-width:1200px)` sebesar 32px/**11px**. Rasio kicker terhadap judul karena itu **tidak konsisten**:
+
+| Band lebar | Judul | Kicker SEBELUM | Rasio | Kicker SESUDAH | Rasio |
+|---|---|---|---|---|---|
+| ≤ 600px | 52px | 24px | 0,46 | 24px (tak diubah) | 0,46 |
+| **601-1200px** | 32px | **11px** | **0,34** ✗ | **15px** | **0,47** |
+| > 1200px | 52px | 24px | 0,46 | 24px (tak diubah) | 0,46 |
+
+Hanya band tengah yang salah, jadi hanya band itu yang diubah. Band ≤600px **tidak perlu** disentuh karena judulnya di sana tetap 52px — rasionya sudah benar. Jadi hasilnya bukan "satu ukuran", melainkan **dua ukuran yang mengikuti breakpoint judulnya sendiri**.
+
+**Bukti terukur — bukan tafsiran gambar.** Diukur di **dua lebar layar** dengan membuka **jendela baru** (jendela pemilik **tidak diubah ukurannya**):
+
+| Sumber | Lebar | Kicker | Judul | Rasio |
+|---|---|---|---|---|
+| Jendela sekarang | 1920px | **24px** | **52px** | 0,4615 |
+| Jendela baru (di-resize) | 1000px | **15px** | **32px** | **0,46875** |
+| Aturan dasar `/style.css` | — | 24px | — | — |
+| `@media (601-1200px)` di `/style.css` | aktif pada 1000px | 15px | — | — |
+
+Jendela tambahan **ditutup** dan tidak ada perubahan paksa yang tertinggal.
+
+**Catatan pilihan desain:** ini penskalaan **bertahap** (mengikuti breakpoint judulnya), bukan **mulus**. Kalau pemilik mau skalanya mulus di antara breakpoint, gantinya `clamp()` berbasis `vw` untuk kicker **dan** judul sekaligus — gua tidak melakukannya sendiri karena judulnya tidak diminta diubah, dan mengubah kicker saja dengan `clamp()` akan membuat rasionya melenceng di lebar tertentu.
+
+**(b) Uji kontrak jalur OAuth.** Berkas baru `scripts/test-oauth-callback-contract.js` (gaya sama seperti uji kontrak lain di proyek ini) mengunci **5 syarat**:
+
+1. rute `/auth/google/callback` ada;
+2. memakai **bentuk callback kustom** `(err, user)` — inilah yang membuat galat yang dilempar bisa ditangkap;
+3. cabang galat / tanpa user **mengalihkan** ke `/?login=google-fail`;
+4. jalur **sukses tidak berubah**: `req.user = user` lalu `next()`;
+5. **`failureRedirect:` tidak boleh kembali** ke rute itu.
+
+**Lapisan kedua — perilaku sungguhan — sengaja TIDAK menyala secara bawaan**, hanya bila env `BOSP_TEST_BASE` diisi. Alasannya prinsipil: jawaban uji perilaku bergantung pada **proses yang sedang berjalan**, bukan pada kode di cakram — dan di proyek ini proses lama pernah memakai kode lama, sehingga uji seperti itu bisa memberi **alarm palsu tepat setelah suntingan backend**. Bawaan yang deterministik (kontrak sumber) + lapisan perilaku yang dijalankan sesuai kebutuhan itu pembagian yang jujur.
+
+**Bukti ujinya benar-benar menjaga (uji regresi sengaja):**
+
+| Langkah | Hasil |
+|---|---|
+| Pola lama dipasang kembali (**hanya** baris middleware) | — |
+| Uji kontrak | **GAGAL**, pesannya tepat: *"rute harus memakai bentuk callback kustom (err, user) supaya galat yang dilempar bisa ditangkap"* |
+| `server.js` dipulihkan dari cadangan | `git diff --exit-code -- server.js` → **bersih** (byte-identik dengan commit) |
+| Uji kontrak lagi | **LULUS**, exit 0 |
+| Lapisan perilaku ke produksi (`BOSP_TEST_BASE=https://kertas-kerja.my.id`) | **status 302 · `Location: /?login=google-fail`** |
+
+**Dua catatan jujur dari proses penulisan uji ini:**
+
+1. Uji itu **mula-mula gagal bukan karena bug** — melainkan karena **komentar penjelasan gua sendiri** di `server.js` memuat kata "failureRedirect". Pemeriksaannya diperketat menjadi `failureRedirect:` (sebagai kode), bukan sekadar kata di komentar.
+2. Percobaan regresi **pertama** gua salah rancang: skripnya mengembalikan seluruh blok rute sehingga **ikut menghapus penangan suksesnya** — jadi yang teruji kerusakan yang berbeda (dan ujinya gagal pada syarat pembatas blok, bukan pada syarat yang dimaksud). Skrip diperbaiki agar **hanya middleware** yang dikembalikan, dan barulah gagal pada syarat yang tepat.
+
+Dua hal di atas gua catat karena keduanya contoh nyata bahwa **uji juga perlu diuji** — uji yang lulus bisa lulus karena sebab yang salah.
+
+**Pagar:** `--check` → **ZONA BEKU UTUH** · `--role-audit` → **LULUS** · `--school-guard` → **exit 0** · `public/style.css` + baseline ter-commit di `ada6389` · uji baru di `53a20cf`. **Perubahan CSS-nya belum diunggah ke produksi.**
