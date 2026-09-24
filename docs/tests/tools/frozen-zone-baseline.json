@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-09-24T19:22:27.440Z",
+  "createdAt": "2026-09-24T19:22:29.361Z",
   "root": "D:\\tes",
   "files": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "26031a5f6a8052fb145b23bd533d2151fdd50d63dd96f80c580f9b294c25fcca"
+      "sha256": "df2f2c0e03de226cfc9606f1b4768ba5633b474849b7ef7cad7bc5f2cadbec4a"
     },
     {
       "path": "public/style.css",
