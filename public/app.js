@@ -43,8 +43,10 @@
       + '.verif-title-block p{font-size:11.5px;margin-top:4px}'
       + '}'
       /* --- 2. susunan panel Profil Sekolah (Kepala + Bendahara berdampingan) --- */
-      + '.sp-stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}'
-      + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}';
+      + '#school-profile-modal .history-modal-card{width:min(1000px,calc(100vw - 32px))}'
+      + '.sp-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
+      + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}'
+      + '@media (max-width:820px){.sp-stack{grid-template-columns:minmax(0,1fr)}}';
     (document.head || document.documentElement).appendChild(style);
   }
   installTampilanVerifikasiStyles();
