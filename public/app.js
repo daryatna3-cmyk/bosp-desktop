@@ -43,7 +43,7 @@
       + '.verif-title-block p{font-size:11.5px;margin-top:4px}'
       + '}'
       /* --- 2. susunan panel Profil Sekolah (Kepala + Bendahara berdampingan) --- */
-      + '#school-profile-modal .history-modal-card{width:min(1000px,calc(100vw - 32px))}'
+      + '#school-profile-modal .history-modal-card{width:min(680px,calc(100vw - 32px))}'
       + '.sp-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
       + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}'
       + '@media (max-width:820px){.sp-stack{grid-template-columns:minmax(0,1fr)}}'
@@ -57,6 +57,11 @@
       + '#school-profile-body input[readonly]{background:#f5f6f8;color:#64748b;cursor:default}'
       + '#school-profile-body .form-group{gap:6px;margin-bottom:14px}'
       + '#school-profile-body .form-group label{color:#17264b;font-size:11px;font-weight:700}'
+      /* Isian identitas disusun 2 kolom supaya tidak melar dan menyisakan area kosong
+       * (permintaan pemilik 2026-09-24: "gua paling benci ada area kosong"). */
+      + '#school-profile-body .verif-data-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}'
+      + '#school-profile-body .sp-lebar{grid-column:1/-1}'
+      + '@media (max-width:820px){#school-profile-body .verif-data-fields{grid-template-columns:minmax(0,1fr)}}'
       + 'body[data-theme="dark"] #school-profile-body input,body[data-theme="dark"] #school-profile-body input[readonly]{background:rgba(12,29,63,.86)!important;border-color:#416aa4!important;color:#e5edf9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.30),0 0 0 1px rgba(111,169,255,.08)!important}'
       + 'body[data-theme="dark"] #school-profile-body input:focus{background:rgba(25,55,102,.92)!important;border-color:#6ea4ff!important;color:#f3f8ff!important;box-shadow:0 0 0 3px rgba(79,131,232,.20),inset 0 1px 0 rgba(210,232,255,.12)!important}'
       + 'body[data-theme="dark"] #school-profile-body .form-group label{color:#eef4ff!important}';
@@ -978,8 +983,8 @@
       wrap.className = 'history-modal modal-tengah';
       wrap.setAttribute('role', 'dialog');
       wrap.innerHTML = '<div class="history-modal-card">'
-        + '<div class="history-modal-header"><b>Profil Sekolah</b>'
-        + '<button type="button" id="school-profile-close" class="history-close-btn">Tutup</button></div>'
+        + '<div class="history-modal-head"><div><h3>Profil Sekolah</h3><p>Identitas sekolah, kepala sekolah, dan bendahara.</p></div>'
+        + '<button type="button" id="school-profile-close" class="history-close" aria-label="Tutup">&times;</button></div>'
         + '<div class="history-modal-body" id="school-profile-body">Memuat profil sekolah...</div></div>';
       document.body.appendChild(wrap);
       wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
@@ -1009,7 +1014,7 @@
             + '<div class="verif-data-fields">'
             + '<div class="form-group"><label>NPSN</label><input value="' + amanHtml(s.npsn) + '" readonly /></div>'
             + '<div class="form-group"><label>Nama Sekolah</label><input value="' + amanHtml(s.namaSekolah) + '" readonly /></div>'
-            + '<div class="form-group"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
+            + '<div class="form-group sp-lebar"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
             + '</div>'
             + '</div>'
             + '<div class="verif-card">'
