@@ -1446,7 +1446,7 @@ table.editable td[contenteditable]:focus { background: #fef9c3; }
 .login-hero-brand { display: flex; align-items: flex-start; gap: 20px; }
 .login-hero-logo { display: block; width: 84px; height: 84px; overflow: visible !important; filter: drop-shadow(0 5px 0 rgba(30,73,145,.22)) drop-shadow(0 8px 10px rgba(0,0,0,.14)); }
 .login-hero-kicker {
-  color: #173a7b; font-size: 16px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px;
+  color: #173a7b; font-size: 24px; font-weight: 900; letter-spacing: 0.05em; margin-bottom: 4px; /* 16px -> 24px atas permintaan pemilik 2026-09-25 (terukur: blok +9px, kartu di bawah tidak bergeser) */
   text-shadow: 0 1px 0 #fff, 0 2px 0 rgba(93,137,205,.28), 0 4px 6px rgba(29,64,125,.2);
 }
 .login-hero-title {
