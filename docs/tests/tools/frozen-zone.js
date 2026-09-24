@@ -26,6 +26,9 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const BASELINE_PATH = path.join(__dirname, 'frozen-zone-baseline.json');
+// Ditulis lewat String.fromCharCode supaya TIDAK bergantung pada escape backslash di berkas
+// (pernah terjadi: escape backslash-b tersimpan sebagai backspace sehingga pemeriksaan gagal palsu).
+const LF = String.fromCharCode(10);
 
 // ---- File yang TIDAK dibekukan byte-nya, tetapi diperiksa STRUKTURNYA (bukan identik) ----
 //
@@ -245,7 +248,7 @@ function init() {
         '  Artinya nomor barisnya sudah bergeser. Perbaiki from/to lebih dulu.'
       );
     }
-    return { path: r.path, from: r.from, to: r.to, label: r.label, sha256: sha256(snippet), snippet };
+    return { path: r.path, from: r.from, to: r.to, label: r.label, mustInclude: r.mustInclude || null, sha256: sha256(snippet), snippet };
   });
 
   const baseline = {
@@ -286,6 +289,26 @@ function check() {
     const ok = occurrences >= 1;
     console.log((ok ? 'OK     ' : 'GAGAL  ') + 'region     ' + r.path + ':' + r.from + '-' + r.to + '  (' + r.label + ')');
     if (!ok) failed++;
+
+    // PEMERIKSAAN SALAH SASARAN (ditambahkan 2026-09-25 atas permintaan pemilik).
+    // Sebelum ini HANYA --init yang memeriksa nomor baris, sehingga nomor yang sudah bergeser
+    // bisa lolos berpuluh sesi tanpa ketahuan: potongannya masih ada di berkas, jadi baris di
+    // atas tetap OK. Sekarang --check ikut memeriksa, dan sekaligus MENUNJUKKAN letak barunya.
+    if (r.mustInclude) {
+      const sliceNow = current.split(LF).slice(r.from - 1, r.to).join(LF);
+      if (!sliceNow.includes(r.mustInclude)) {
+        failed++;
+        const idx = current.indexOf(r.snippet);
+        console.log('GAGAL  SALAH SASARAN  ' + r.path + '  (' + r.label + ')');
+        console.log('       penanda wajib tidak ada di rentang ' + r.from + '-' + r.to + ': ' + r.mustInclude);
+        if (idx >= 0) {
+          const dari = current.slice(0, idx).split(LF).length;
+          const sampai = dari + r.snippet.split(LF).length - 1;
+          console.log('       potongannya sekarang ada di baris ' + dari + '-' + sampai
+            + ' -> perbaiki from/to di FROZEN_REGIONS, lalu jalankan --init');
+        }
+      }
+    }
   }
 
   console.log('');
