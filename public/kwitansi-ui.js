@@ -330,8 +330,22 @@
         '.kw-pilih-thumb .kw-sheet{transform:scale(.39);transform-origin:top center;flex:0 0 auto;margin-top:4px}',
         '.kw-pilih-foot{margin-top:14px;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}',
         '.kw-pilih-batch{border:1px solid #2876c9;background:#e9f4ff;color:#174f8c;border-radius:7px;padding:8px 13px;cursor:pointer;font-weight:700}',
+        '.kw-pilih-batch.ringan{border-color:#4d9b73;background:#edf9f1;color:#24633f}',
         '.kw-pilih-batch:disabled{opacity:.55;cursor:wait}',
         '.kw-pilih-cancel{border:1px solid #9bb9d6;background:#fff;color:#315d8d;border-radius:7px;padding:8px 16px;cursor:pointer}',
+        /* Mode ringan khusus batch: buang efek rasterisasi yang paling mahal,
+           tetapi JANGAN membuang gradient/background. Gradient biru pada judul,
+           Nominal, dan chip tetap menjadi alas teks putih agar selalu terbaca. */
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-sheet,body.cetak-ringan #bosp-kwitansi-cetak .kw-sheet *{box-shadow:none !important;text-shadow:none !important}',
+        /* Mode ringan memakai warna datar, bukan gradient berlapis. Bagian yang
+           memuat teks putih diberi alas warna biru solid supaya tetap terbaca. */
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-sheet{contain:layout;background:#f8fcff !important;background-image:none !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-sheet *{background-image:none !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-label,body.cetak-ringan #bosp-kwitansi-cetak .kw-kecil,body.cetak-ringan #bosp-kwitansi-cetak .kw-nomor-label{background-color:#eaf4ff !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-kotak-isi,body.cetak-ringan #bosp-kwitansi-cetak .kw-kotak-ttd{background-color:#f3f9ff !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-judul{background-color:#c78c17 !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-judul-isi{color:#fff !important;background-color:#0b3e9b !important}',
+        'body.cetak-ringan #bosp-kwitansi-cetak .kw-nominal-label{color:#fff !important;background-color:#0a3a9b !important}',
         /* Kartu 2: layout reference baru, dipakai hanya untuk cetak. */
         /* Kartu 2 = landscape seperti gambar reference, bukan portrait. Semua bagian
            memakai koordinat lembar yang sama agar tidak collapse/terpotong. */
@@ -450,15 +464,20 @@
       const pilih = document.createElement('div');
       pilih.id = 'kw-pilih-cetak';
       pilih.innerHTML = '<div class="kw-pilih-panel" role="dialog" aria-modal="true" aria-labelledby="kw-pilih-title">'
-        + '<div class="kw-pilih-head"><div><h3 id="kw-pilih-title">Pilih desain kwitansi</h3><p>Pilih kartu yang ingin digunakan sebelum mencetak.</p></div><button type="button" class="kw-pilih-close" aria-label="Tutup">×</button></div>'
+        + '<div class="kw-pilih-head"><div><h3 id="kw-pilih-title">Pilih desain kwitansi</h3><p>Pilih kartu dan mode cetak. 3D penuh mempertahankan semua efek visual; mode ringan lebih cepat untuk data banyak dan tetap menjaga warna teks putih.</p></div><button type="button" class="kw-pilih-close" aria-label="Tutup">×</button></div>'
         + '<div class="kw-pilih-grid">'
         + '<button type="button" class="kw-pilih-card" data-desain="1"><div class="kw-pilih-thumb" id="kw-pilih-thumb-1"></div></button>'
         + '<button type="button" class="kw-pilih-card" data-desain="2"><div class="kw-pilih-thumb" id="kw-pilih-thumb-2"></div></button>'
-        + '</div><div class="kw-pilih-foot"><button type="button" class="kw-pilih-batch" data-semua="1">Cetak semua Kartu 1</button><button type="button" class="kw-pilih-batch" data-semua="2">Cetak semua Kartu 2</button><button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
+        + '</div><div class="kw-pilih-foot">'
+        + '<button type="button" class="kw-pilih-batch" data-semua="1" data-mode="penuh">Cetak semua Kartu 1 · 3D penuh</button>'
+        + '<button type="button" class="kw-pilih-batch ringan" data-semua="1" data-mode="ringan">Cetak semua Kartu 1 · ringan</button>'
+        + '<button type="button" class="kw-pilih-batch" data-semua="2" data-mode="penuh">Cetak semua Kartu 2 · 3D penuh</button>'
+        + '<button type="button" class="kw-pilih-batch ringan" data-semua="2" data-mode="ringan">Cetak semua Kartu 2 · ringan</button>'
+        + '<button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
       document.body.appendChild(pilih);
       pilih.addEventListener('click', e => {
         const batch = e.target.closest('[data-semua]');
-        if (batch) { cetakSemua(Number(batch.dataset.semua), batch); return; }
+        if (batch) { cetakSemua(Number(batch.dataset.semua), batch.dataset.mode === 'ringan', batch); return; }
         const card = e.target.closest('[data-desain]');
         if (card) mulaiCetak(Number(card.dataset.desain));
         if (e.target === pilih || e.target.closest('.kw-pilih-close') || e.target.closest('.kw-pilih-cancel')) tutupPilihanCetak();
@@ -1004,7 +1023,8 @@
     // meninggalkan tombol Kartu 1/Kartu 2 dalam status "Menyiapkan...".
     modal.querySelectorAll('[data-semua]').forEach(btn => {
       btn.disabled = false;
-      btn.textContent = btn.dataset.semua === '1' ? 'Cetak semua Kartu 1' : 'Cetak semua Kartu 2';
+      const kartu = btn.dataset.semua === '1' ? 'Kartu 1' : 'Kartu 2';
+      btn.textContent = `${kartu} · ${btn.dataset.mode === 'ringan' ? 'ringan' : '3D penuh'}`;
     });
     // Render satu kali saja. Kartu 2 memakai clone DOM yang sama dengan kelas visual
     // berbeda; geometri dan isi tetap identik tanpa membangun HTML kedua kalinya.
@@ -1033,9 +1053,9 @@
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
   }
 
-  async function cetakSemua(desain, tombol) {
+  async function cetakSemua(desain, ringan, tombol) {
     if (!K.records.length) { APP.toast('Belum ada data kwitansi untuk dicetak.', true); return; }
-    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyiapkan...'; }
+    if (tombol) { tombol.disabled = true; tombol.textContent = ringan ? 'Menyiapkan mode ringan...' : 'Menyiapkan 3D penuh...'; }
     try {
       // Satu request batch untuk seluruh record, bukan satu request per kwitansi.
       const items = K.records.map(rec => ({
@@ -1057,12 +1077,16 @@
       tutupPilihanCetak();
       wadah.innerHTML = semua.join('');
       document.body.classList.add('cetak-kwitansi', 'cetak-batch');
-      const bersih = () => document.body.classList.remove('cetak-kwitansi', 'cetak-batch');
+      if (ringan) document.body.classList.add('cetak-ringan');
+      const bersih = () => document.body.classList.remove('cetak-kwitansi', 'cetak-batch', 'cetak-ringan');
       window.addEventListener('afterprint', bersih, { once: true });
       setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
     } catch (e) {
       APP.toast('Cetak semua gagal: ' + pesanGalat(e), true);
-      if (tombol) { tombol.disabled = false; tombol.textContent = desain === 1 ? 'Cetak semua Kartu 1' : 'Cetak semua Kartu 2'; }
+      if (tombol) {
+        tombol.disabled = false;
+        tombol.textContent = `${desain === 1 ? 'Kartu 1' : 'Kartu 2'} · ${ringan ? 'ringan' : '3D penuh'}`;
+      }
     }
   }
 
