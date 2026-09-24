@@ -4183,3 +4183,40 @@ Berkas server diunduh, lalu `git diff --no-index` lokal-vs-server:
 
 - **Deploy ke produksi: ✅ SELESAI 2026-09-24.**
 - **Uji terima produksi: ⏳ PENDING** — satu-satunya sisa; status resmi di **Buku Keputusan B.8**, scope di **V.12**.
+
+## 11. Addendum — hasil uji terima produksi (2026-09-24)
+
+Dijalankan langsung di `https://kertas-kerja.my.id` memakai **sesi akun sekolah PRO** milik pemilik (SD NEGERI SIDAMEKAR), **read-only**: tidak ada berkas yang diunggah, tidak ada data yang disimpan, tidak ada tombol pembayaran yang diklik, dan tidak ada cetak nyata. Semua angka diambil dari **DOM** (`getComputedStyle` / `getBoundingClientRect`), bukan dari tangkapan layar. Pemilik menyatakan *"sudah aman sih bro"* sebelum pengukuran ini; pengukuran dilakukan untuk memberi **bukti berangka**, bukan untuk menggantikan pendapat pemilik.
+
+| Butir uji | Hasil terukur |
+|---|---|
+| Tab PERSEDIAAN | `#panel-persediaan.panel.active` · `document.body[data-module]="persediaan"` · **tidak ada panel lain** ber-`active` |
+| Galat console | **0** (`errors = []`, tidak ada pesan console) |
+| Permintaan gagal | **1** → `GET /api/settings` **403**. **Bukan cacat:** `server.js:3891` mengunci rute itu dengan `requireSuperAdmin`, jadi akun sekolah memang tidak boleh membacanya |
+| Filter periode | `#kp-triwulan` = `TRIWULAN I` `II` `III` `IV` (urutan benar) |
+| TRIWULAN I | isi muncul — **31 kwitansi** |
+| TRIWULAN II | isi muncul — **149 kwitansi** |
+| TRIWULAN III & IV | **peringatan periode kosong** — *"Belum ada data BKU untuk TRIWULAN III. Unggah PDF BKU yang memuat periode tersebut terlebih dahulu."* + tombol **"Upload File PDF BKU"** (`#kp-upload-bku`) |
+| Alamat persisten | `Jl. Zaenal Mukti, Kp. Sidamukti Desa Wanakerta Kec. Purwadadi - Subang 41261` — **kartu = input** pada TRIWULAN I, II, dan kembali ke I |
+| Lembar kwitansi | lebar **258,2 mm** (CSS `.kw-sheet`; 975,86 px @3,7795 px/mm) |
+| Guliran mendatar | **tidak ada** (`scrollWidth` 1920 = `innerWidth` 1920) |
+| Pemisah halaman | `@media print` memuat `break-after: page` / `page-break-after: always`, dan `.kw-sheet:last-child { break-after: auto }` |
+| **Mode ringan** | `body.cetak-ringan` aktif → `.kw-judul-isi` `color rgb(255,255,255)` + **`backgroundColor rgb(11,62,155)`** · `.kw-nominal-label` `color rgb(255,255,255)` + **`backgroundColor rgb(10,58,155)`** ⇒ **teks putih tetap beralas warna, TIDAK transparan** |
+| Mode 3D penuh (pembanding) | kedua teks sama-sama `color rgb(255,255,255)` dengan `backgroundColor rgba(0,0,0,0)` — alasnya datang dari gradien induk |
+
+### Batas metode (dinyatakan terbuka)
+
+1. **Mode ringan tidak bisa dibaca tanpa memicu alur cetak.** Kelas `cetak-ringan` hanya dipasang sesaat sebelum `window.print()` lalu dicabut oleh `setTimeout(bersih, 2000)`. Pada percobaan pertama, `Runtime.evaluate` **timeout total** karena renderer terblokir **dialog print sistem** (Escape dikirim tiga kali tetap timeout; tab dimuat ulang untuk pulih). Pengukuran akhir memakai **`window.print` di-stub (no-op)** sehingga snapshot bisa diambil tepat saat `cetak-ringan` terpasang. **Stub tidak mengubah logika kelas maupun CSS** — yang diukur tetap aturan CSS asli dari `kwitansi-ui.js`, tetapi harus dicatat bahwa **dialog cetak aslinya tidak pernah dibuka**.
+2. **Mode 3D penuh / ringan TIDAK punya pengalih di layar** — keempat pilihan hanya ada di modal "Pilih desain kwitansi" yang `display:none` sampai tombol cetak diklik. Jadi *"tampilan 3D"* pada tab PERSEDIAAN tidak dapat "dipilih" langsung; itu memang rancangannya.
+3. **Warna lima kontrol tidak terbaca lewat `backgroundColor`** — kelimanya `rgba(0,0,0,0)` karena warnanya berasal dari `background-image` gradien. Jadi "kontrol 3D berwarna" **tidak dibuktikan** oleh pengukuran ini; bila gradien gagal dimuat, tidak ada warna cadangan.
+
+### Dua temuan kosmetik
+
+1. **Tombol "Kartu 1 · ringan" macet berlabel *"Menyiapkan mode ringan..."*** setelah cetak ringan **berhasil** (`disabled = true`). Labelnya pulih hanya saat modal dibuka ulang. Sebabnya di kode: `kwitansi-ui.js:1140` memasang label+`disabled`, sedangkan `bersih()` di `:1163` hanya mencabut kelas body dan **tidak memulihkan tombol**. Dampak: **kosmetik saja** — hasil cetak dan data tidak terpengaruh.
+2. **Alamat kartu pernah tampil terpotong** (`Kp. Sidamukti`) di tab yang sudah lama terbuka, padahal input `#kp-alamat` sudah berisi alamat lengkap. **Tidak terulang** setelah muat ulang, dan **tidak terulang** pada ketiga langkah pengukuran ulang. **Belum terbukti cacat** — belum ada langkah reproduksi; jangan dicatat sebagai bug sebelum bisa direproduksi.
+
+### Status setelah addendum
+
+- **Deploy ke produksi: ✅ SELESAI.**
+- **Uji terima produksi: ✅ SELESAI — diterima pemilik.** Fitur KWITANSI boleh disebut **DONE 100%**.
+- Sisa: **dua temuan kosmetik** di atas — **bukan penghalang**, menunggu keputusan pemilik (perbaiki atau biarkan).

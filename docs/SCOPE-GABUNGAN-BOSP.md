@@ -6036,6 +6036,19 @@ Perintah pemilik, apa adanya:
 
 **Deploy ke produksi — ✅ SELESAI 2026-09-24.** 27 berkas (18 baru + 9 berubah) diunggah ke `bosp@103.55.37.172:/srv/bosp` memakai **daftar-masuk eksplisit** — bukan `tar` seluruh proyek, justru supaya `template/current.xlsx` (buku kerja produksi) dan `Akun Admin.xlsx` **tidak ikut terkirim**. Hash **27/27 identik** lokal↔server; layanan `bosp` di-restart (`uptime_s` kembali 7, 2 sesi dimuat ulang dari `data/sessions.json` sehingga tidak ada pengguna ter-logout); dari internet `kwitansi-ui.js` **HTTP 200 (89.607 byte)** dan `data/kode-rekening.json` **HTTP 200**; `/api/kwitansi` menjawab `AUTH_REQUIRED` — rute terdaftar, bukan 404. Titik balik: `/srv/bosp-rollback/pre-kwitansi-20260924.tar.gz`.
 
-**Uji terima produksi — ⏳ PENDING.** Wajib memeriksa tab PERSEDIAAN, filter empat triwulan, pesan periode kosong, pemindahan upload ke tab BKU, alamat persisten, tampilan 3D, cetak satu lembar, multi-cetak F4, dan mode ringan/teks putih.
+**Uji terima produksi — ✅ SELESAI 2026-09-24, DITERIMA PEMILIK.** Dijalankan pada akun sekolah PRO (**SD NEGERI SIDAMEKAR**) langsung di `https://kertas-kerja.my.id`, diukur dari DOM — bukan dari tangkapan layar.
+
+| Butir | Hasil terukur |
+|---|---|
+| Tab PERSEDIAAN | `#panel-persediaan.panel.active`, `body[data-module="persediaan"]`, **tidak ada panel lain yang ikut aktif** |
+| Filter empat triwulan | `#kp-triwulan` memuat **TRIWULAN I–IV**; **I = 31** · **II = 149** kwitansi · **III & IV kosong** |
+| Periode kosong | peringatan *"Belum ada data BKU untuk TRIWULAN III. Unggah PDF BKU yang memuat periode tersebut terlebih dahulu."* + tombol **"Upload File PDF BKU"** (`#kp-upload-bku`) — **sesuai rencana** |
+| Alamat persisten | `Jl. Zaenal Mukti, Kp. Sidamukti Desa Wanakerta Kec. Purwadadi - Subang 41261` — **kartu = input** pada ketiga langkah pengukuran |
+| Ukuran lembar | **258,2 mm** (CSS `.kw-sheet`); **tanpa guliran mendatar** @1920 (`scrollWidth` 1920 = `innerWidth`) |
+| Pemisah halaman | `@media print` memuat `break-after: page` / `page-break-after: always` + `.kw-sheet:last-child { break-after: auto }` |
+| **Mode ringan** | `body.cetak-ringan` aktif → `.kw-judul-isi` `color rgb(255,255,255)` + **`backgroundColor rgb(11,62,155)`** · `.kw-nominal-label` `color rgb(255,255,255)` + **`backgroundColor rgb(10,58,155)`** ⇒ **teks putih tetap beralas warna, tidak transparan** |
+| Kesehatan halaman | **0 galat console** · **0 permintaan gagal** (satu `GET /api/settings` → **403** memang benar: `server.js:3891` `requireSuperAdmin`) |
+
+**Dua temuan kosmetik (bukan penghalang, menunggu keputusan pemilik):** (1) tombol **"Kartu 1 · ringan"** tetap `disabled` berlabel *"Menyiapkan mode ringan..."* setelah cetak ringan berhasil — `kwitansi-ui.js:1140` memasang label, `bersih()` di `:1163` tidak memulihkannya; (2) alamat kartu pernah tampil terpotong di tab lama, **tidak terulang** setelah muat ulang maupun pada pengukuran ulang → belum terbukti cacat.
 
 **SPPD dan SI tidak termasuk pekerjaan KWITANSI ini.** Keduanya tetap fitur berikutnya di dalam PERSEDIAAN; SPPD dikerjakan setelah KWITANSI naik dan lulus uji produksi, sedangkan SI masih menunggu definisi scope dari pemilik.
