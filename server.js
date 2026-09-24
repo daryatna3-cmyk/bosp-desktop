@@ -2462,7 +2462,17 @@ if (googleConfigured) {
 
   // Callback setelah user memilih & menyetujui akun Google
   app.get('/auth/google/callback',
-    passport.authenticate('google', { session: false, failureRedirect: '/?login=google-fail' }),
+    // Ditangani sendiri (bukan hanya failureRedirect) supaya galat yang DILEMPAR — mis. TokenError
+    // dari kode otorisasi yang tidak sah — tidak berakhir sebagai 500. Sebabnya nyata: di jurnal
+    // produksi ada 42 panggilan callback dengan parameter kacau, dan yang gagal dijawab 500.
+    (req, res, next) => {
+      passport.authenticate('google', { session: false }, (err, user) => {
+        if (err) console.warn('[auth/google/callback] gagal:', (err && err.message) || err);
+        if (err || !user) return res.redirect('/?login=google-fail');
+        req.user = user;
+        return next();
+      })(req, res, next);
+    },
     async (req, res) => {
       const { email, existingUser } = req.user;
       const adminPending = getPendingAdminGoogle(req);
