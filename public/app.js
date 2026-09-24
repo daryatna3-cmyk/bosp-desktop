@@ -64,7 +64,27 @@
       + '@media (max-width:820px){#school-profile-body .verif-data-fields{grid-template-columns:minmax(0,1fr)}}'
       + 'body[data-theme="dark"] #school-profile-body input,body[data-theme="dark"] #school-profile-body input[readonly]{background:rgba(12,29,63,.86)!important;border-color:#416aa4!important;color:#e5edf9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.30),0 0 0 1px rgba(111,169,255,.08)!important}'
       + 'body[data-theme="dark"] #school-profile-body input:focus{background:rgba(25,55,102,.92)!important;border-color:#6ea4ff!important;color:#f3f8ff!important;box-shadow:0 0 0 3px rgba(79,131,232,.20),inset 0 1px 0 rgba(210,232,255,.12)!important}'
-      + 'body[data-theme="dark"] #school-profile-body .form-group label{color:#eef4ff!important}';
+      + 'body[data-theme="dark"] #school-profile-body .form-group label{color:#eef4ff!important}'
+      /* --- 4. TEMA GELAP untuk permukaan kartu. Aturan gelap di style.css (baris
+       * 3572-3606) dibatasi `.verification-container`, jadi panel profil masih
+       * memakai kulit TERANG saat tema gelap: kartu nyaris putih, judul rgb(22,38,76)
+       * nyaris tak terbaca. Nilai di bawah DISALIN apa adanya dari blok itu. --- */
+      + 'body[data-theme="dark"] #school-profile-body .verif-card{'
+      + 'background:linear-gradient(145deg,rgba(30,55,98,.70),rgba(8,23,52,.78))!important;'
+      + 'border-color:rgba(111,169,255,.34)!important;'
+      + 'color:#e5edf9!important;'
+      + 'box-shadow:0 18px 42px rgba(0,0,0,.38),inset 0 1px 0 rgba(210,232,255,.14),inset 0 -2px 0 rgba(0,0,0,.22)!important;'
+      + '-webkit-backdrop-filter:blur(18px) saturate(135%)!important;'
+      + 'backdrop-filter:blur(18px) saturate(135%)!important}'
+      + 'body[data-theme="dark"] #school-profile-body .verif-section-title,'
+      + 'body[data-theme="dark"] #school-profile-body .verif-data-title{color:#eef4ff!important}'
+      + 'body[data-theme="dark"] #school-profile-body .verif-section-sub,'
+      + 'body[data-theme="dark"] #school-profile-body .verif-note-card p{color:#91a2bd!important}'
+      + 'body[data-theme="dark"] #school-profile-body .verif-note-card{'
+      + 'background:rgba(18,50,92,.68)!important;'
+      + 'border-color:rgba(111,169,255,.30)!important;'
+      + 'color:#cfe1fb!important}'
+      + 'body[data-theme="dark"] #school-profile-body .icb-title{color:#cfe1fb!important}';
     (document.head || document.documentElement).appendChild(style);
   }
   installTampilanVerifikasiStyles();
