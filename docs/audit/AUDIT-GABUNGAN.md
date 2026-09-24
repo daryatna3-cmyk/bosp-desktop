@@ -4617,3 +4617,54 @@ Nilai `rgb(207,225,251)` gua ambil dari aturan kartu catatan itu sendiri (blok g
 **Catatan kejadian:** balasan sebelumnya putus karena **permintaan jaringan gagal** tepat setelah suntingan terpasang; suntingannya sudah masuk lalu diverifikasi di sesi lanjutan.
 
 **Pelajaran permanen:** setiap perubahan tampilan **wajib diukur di DUA tema** — dan untuk aplikasi ini **mode gelap lebih utama** karena itulah yang dipakai pemilik.
+
+### 15.12 Hero sesi login: teks baru + judul dipertebal (pemilik: *"ganti dengan itu saja bro … lu buat blod bro agar efek 3d nya kelihatan jelas"*)
+
+**Perubahan yang diminta:**
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| kicker | `SISTEM ADMINISTRASI` | **`SISTEM DIGITAL`** |
+| judul | `KEUANGAN SEKOLAH` | **`MANAJEMEN SEKOLAH`** |
+| paragraf | *Kelola keuangan sekolah dengan sistem, terintegrasi, aman, akurat, dan transparan dalam satu platform.* | *Kelola kebutuhan administrasi sekolah dengan lebih mudah, efisien, dan terorganisir melalui satu platform.* |
+
+**Zona beku dibuka — dan kenapa tidak bisa dihindari.** Kata-katanya tinggal di `public/index.html`, dan berkas itu **berkas beku**. Menyuntik teks dari `app.js` (pola yang dipakai untuk perubahan tampilan sebelumnya) akan membuat **kata-kata lama berkedip** sebelum diganti, karena `app.js` disajikan `Cache-Control: no-store` (`server.js:438-440`) sehingga **wajib diunduh ulang setiap muat halaman**. Untuk gaya alasannya lebih tegas: `-webkit-text-stroke` yang disuntik dari `app.js` akan tampil **sesudah** halaman tergambar ⇒ judul "melompat" jadi lebih tebal. Jadi: **teks → `index.html`**, **ketebalan → `style.css`** — keduanya **atas permintaan pemilik** (aturan zona beku 5). Tidak satu pun jalur mapping/render/unduhan tersentuh.
+
+**Kenapa "bold" tidak bisa dicapai dengan menaikkan angka — TERUKUR.** Judul **sudah** `font-weight:900` (`style.css:1453`, dan `getComputedStyle` membenarkannya). Uji canvas dengan `font-family` yang sama persis:
+
+| Bobot | tinta (piksel) |
+|---|---|
+| 300 | 6.615 |
+| 400 | 6.615 |
+| 600 | 9.327 |
+| 700 | 9.327 |
+| 800 | 9.327 |
+| 900 | 9.327 |
+
+⇒ Hanya ada **dua tingkat**: Regular (300/400) dan Bold (600–900). Rantai `Inter, "Segoe UI", …` **tidak punya Inter** (`document.fonts` tidak memuatnya) sehingga jatuh ke Segoe UI, dan **angka 900 tidak pernah terwujud**. Menaikkan angka **tidak akan mengubah apa pun**.
+
+**Cara yang dipakai:** `-webkit-text-stroke: 1px currentColor` pada `.login-hero-title`. Diuji lebih dulu di peramban (**5 variasi**, tinta diukur pada pita piksel yang sama, teks yang sama):
+
+| Variasi | tinta | selisih vs tanpa stroke |
+|---|---|---|
+| tanpa stroke | 22,35% | — |
+| 0,6px | 26,16% | +17% |
+| **1px** | **26,85%** | **+20%** ← dipakai |
+| 1px + `paint-order:stroke` | 23,26% | +4% |
+| 1,4px + `paint-order:stroke` | 23,63% | +6% |
+
+`paint-order:stroke` justru **memangkas** hasilnya ⇒ tidak dipakai. Kotak tata letak **tidak berubah** di semua variasi (`getBoundingClientRect` identik), jadi tidak ada pergeseran tata letak.
+
+**Bukti sesudah (viewport 1920×855):** `/index.html` memuat `MANAJEMEN SEKOLAH` dan **tidak lagi** `KEUANGAN SEKOLAH` · DOM: kicker `SISTEM DIGITAL` · judul `MANAJEMEN SEKOLAH` · paragraf benar · `webkitTextStroke: 1px rgb(30,58,138)` · judul **tetap 1 baris** (scrollWidth 570 = clientWidth 570) · paragraf **tetap 3 baris, tinggi 76,78px — sama seperti sebelum** ⇒ tanpa pergeseran · **mode gelap bit-identik dengan mode terang (MD5 sama)** karena hero berlatar **foto**, bukan warna ⇒ tema tidak menyentuhnya (**bukan** regresi) · `#login-form`, tombol Masuk & Google ada · **0 galat console** · mode dikembalikan ke keadaan awal.
+
+**Penjaga:** `--check` → **ZONA BEKU UTUH, exit 0** (18 berkas + 12 region, termasuk **3 region TERKUNCI jalur unduhan**) · `--role-audit` → **AUDIT ROLE LULUS** · `--school-guard` → **exit 0**.
+
+**Cacat alat yang terbongkar — BELUM diperbaiki, menunggu keputusan pemilik.** `--init` **menolak jalan**:
+
+```text
+Error: Region SALAH SASARAN: server.js 2744-2765 (TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP))
+  tidak memuat penanda wajib: app.post('/api/export-excel'
+  Artinya nomor barisnya sudah bergeser. Perbaiki from/to lebih dulu.
+```
+
+Nomor baris region itu **sudah basi**. Selama ini tidak terlihat karena `--check` memverifikasi region lewat **pencarian potongan** (isi potongannya masih ada di berkas), **bukan** lewat nomor baris — jadi `--check` tetap hijau sementara `--init` **mustahil dijalankan**. Karena `--init` tidak bisa dipakai, dua entri hash (`public/index.html`, `public/style.css`) diperbarui **terarah** lewat skrip dengan normalisasi **sama persis** seperti alatnya (`readNorm`: baca utf8 + ubah CRLF→LF); perubahan `frozen-zone-baseline.json` **hanya 2 baris** (2 sisip, 2 hapus), **tidak ada region yang disentuh**, dan `--check` membuktikan hasilnya UTUH. **Membiarkan ini berarti `--init` tetap tidak bisa dipakai di kemudian hari.**
