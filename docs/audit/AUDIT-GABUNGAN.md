@@ -5266,3 +5266,38 @@ Ini **menutup butir terakhir yang belum terbukti** di §15.24(e). Sebelumnya gua
 **Saran operasional yang gua tambahkan:** sesekali **cabut SSD-nya** dari laptop. Selama terus tercolok, satu insiden (maling, kebakaran, atau lonjakan listrik) bisa menghabiskan laptop **dan** salinannya sekaligus.
 
 **Diperbarui:** `docs/PINDAH-LAPTOP.md` §10 (paragraf "belum bisa dipastikan" ditandai sudah dipastikan, dan paragraf saran `diskmgmt.msc` dinyatakan tidak berlaku lagi) · changelog + NEXT ACTION + baris keputusan pada commit berikutnya.
+
+### 15.26 Checklist pindah ke PC baru — dan satu sifat penting: salinan jadi basi selama masih bekerja
+
+**Permintaan pemilik:** *"sekarang buatkan langkah perpindahannya dengan jelas bro. dan sementara gua masih menggunakan laptop ini untuk melanjutkan projectnya. sambil menunggu rakit PC nya jadi."*
+
+Dibuat **`docs/CHECKLIST-PINDAH-PC.md`** — langkah yang bisa dicentang, 4 fase, ditautkan dari
+`PINDAH-LAPTOP.md` (sebagai rujukan/detail) dan dari peta `docs/README.md`:
+
+| Fase | Isi |
+|---|---|
+| **0 — sambil menunggu PC jadi** | kerja seperti biasa + kebiasaan **menyegarkan salinan SSD** tiap kemajuan penting |
+| **1 — di laptop lama saat PC siap** | pastikan `git status` bersih → **segarkan salinan + bundle** (wajib `SEMUA COCOK`) → siapkan kunci SSH ke flashdisk terpisah → cabut SSD |
+| **2 — di PC baru** | Node 22 → `git clone` dari bundle → `npm install` → salin isi folder pindahan → pasang kunci SSH → `periksa-laptop` (**wajib `SIAP`**) → `npm start` |
+| **3 — verifikasi akhir** | `--check` **ZONA BEKU UTUH** → `banding-hash` sebelum deploy pertama → deploy pakai prosedur biasa (titik balik dulu) |
+
+**Sifat penting yang ditutup checklist ini.** Karena proyek **masih dikerjakan di laptop ini**,
+salinan di SSD **menjadi basi seiring waktu** — dan itu **sudah terjadi**: salinan dibuat saat
+**584 commit**, sedangkan repo sekarang **587 commit** (tertinggal 3). Salinan basi **tidak merusak
+apa pun**; yang berbahaya adalah **lupa menyegarkan tepat sebelum pindah**. Karena itu:
+
+- **Fase 0** menjadikan penyegaran sebagai kebiasaan, bukan kejutan di akhir;
+- **Fase 1 nomor 2** **mewajibkan** penyegaran tepat sebelum pindah, dan **berhenti** kalau hasilnya bukan `SEMUA COCOK`;
+- alatnya **idempoten** (berkas yang sha256-nya sama dilewati, ditandai `COCOK*`), jadi menyegarkan berulang itu **murah**.
+
+**Keadaan yang dikonfirmasi pemilik dan diverifikasi:**
+
+| Hal | Bukti |
+|---|---|
+| SSD eksternal **dipindah/dicabut** setelah dipakai | drive `E:` **tidak terpasang** saat diperiksa |
+| Kedua `bosp-riwayat.git` yang basi **dihapus** | `D:\bosp-riwayat.git` → **sudah tidak ada**; yang di `E:` tidak bisa diperiksa karena SSD tercabut |
+| Repo | **587 commit**, working tree bersih |
+
+**Ditambahkan juga:** saran **"pilih SATU mesin untuk deploy"** setelah pindah, supaya tidak ada dua
+versi yang saling menimpa, dan pengingat bahwa peringatan *"8 dokumen sekolah di riwayat git"* pada
+`periksa-laptop` itu **wajar, bukan kegagalan**.

@@ -1,4 +1,6 @@
 # PINDAH LAPTOP — Kertas Kerja BOSP
+> **Mau langsung langkah-langkahnya?** Buka **[CHECKLIST-PINDAH-PC.md](CHECKLIST-PINDAH-PC.md)** — urutan yang bisa dicentang (4 fase).
+> Dokumen yang sedang lu baca ini adalah **rujukan**: alasan, ukuran, dan batasan-batasannya.
 
 Runbook ini membuat proyek bisa **dipindah antar laptop dengan bebas dan aman**, tanpa menebak-nebak
 berkas mana yang harus dibawa. Dibuat 2026-09-25. Contoh jalur memakai `D:\tes` — sesuaikan bila beda.

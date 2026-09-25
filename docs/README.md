@@ -51,6 +51,7 @@ Dokumen teknis di root project: `../BOSP-PROJECT-CANONICAL-PLAN.md` (roadmap/sta
 | `PANDUAN-SEKOLAH.md` | **Panduan satu halaman untuk sekolah** — alur harian (masuk → unggah PDF → Review PDF → Sinkron → unduh Excel), batas 30 MB, dan apa yang harus disiapkan saat menghubungi admin. Dibuat 2026-09-21 |
 | `PEMASANGAN-VPS-IDCLOUDHOST.md` | **Runbook VPS IDCloudhost** — 12 langkah dari pesan VPS sampai **uji terima 13 butir**, jebakan, dan prosedur hemat biaya (Langkah 12, **diparkir**). Dipakai untuk **apa pun yang menyangkut server**. |
 | `PINDAH-LAPTOP.md` | **Runbook pindah laptop** — berkas yang tidak ikut lewat git (`.env`, `data/`, `template/`, `_private/`, `backup/`, `sample/`), kunci SSH, salinan riwayat git, **peringatan dokumen sekolah di riwayat git**, dan alat `periksa-laptop` · `siapkan-pindah` · `banding-hash` · `periksa-region`. Dibuat **2026-09-25** |
+| `CHECKLIST-PINDAH-PC.md` | **Checklist pindah ke PC baru** — urutan langkah yang bisa dicentang: **Fase 0** sambil menunggu PC jadi · **Fase 1** di laptop lama (segarkan salinan SSD tepat sebelum pindah) · **Fase 2** di PC baru · **Fase 3** verifikasi akhir, plus daftar "jangan dilakukan". Dibuat **2026-09-25** |
 | `HITUNGAN-UKURAN-DATA-SUPABASE.md` | Hitungan ukuran data + batas Free |
 | `SUPABASE-FREE-DAN-KEEPALIVE.md` | Soal kuota Free dan penjaga agar project tidak dijedah |
 | `analysis/DEPLOYMENT-CHECKLIST.md` | Gate staging & production + prosedur rollback (bagian STEP 9) |
