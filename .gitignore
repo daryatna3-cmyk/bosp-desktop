@@ -62,3 +62,6 @@ _probe-*.js
 
 bosp-serve.*
 
+# Folder sementara uji otomatis. Di sebagian shell Windows, TEMP/TMP menunjuk ke AKAR PROYEK,
+# sehingga uji yang membuat folder sementara bisa meninggalkannya di sini kalau gagal di tengah.
+/bosp-uji-*/

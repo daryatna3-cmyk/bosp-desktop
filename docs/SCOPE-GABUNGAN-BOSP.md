@@ -6285,19 +6285,26 @@ satu sekolah satu logo, tidak diunggah dua kali.
 | 8 | Daftar pegawai | **Diisi sekolah lewat MODAL** (mirip template), diisi manual, **tersimpan**; **Kepala & Bendahara otomatis ikut** | modal `#sppd-modal-pegawai` — kolom **Nama · NIP · Golongan · Jabatan**; disimpan ke `data/pegawai/<npsn>.json` |
 | 9 | Cetak | **SPPD: tiga dokumen SEKALIGUS.** **Daftar Penerima: satu dokumen sendiri, ikut rumusnya yang benar** | **dua tombol cetak terpisah** ⇒ **§9.1 D** |
 
-### 9.1 Empat titik yang TIDAK boleh ditebak (masih menunggu)
+### 9.1 Empat titik lanjutan — SUDAH DIJAWAB (2026-09-25)
 
-> Dua di antaranya **bersinggungan antar-jawaban** — kalau ditebak, hasilnya salah dan harus dibongkar ulang.
-> Usulan gua ada di kolom pilihan **pertama (i)**.
+**Spec SPPD sekarang LENGKAP — tidak ada lagi yang menggantung.**
 
-| Kode | Masalahnya | Pilihan |
-|---|---|---|
-| **A** | Jawaban **2** dan **3** bersinggungan: kalau `PENGELUARAN` baris BKU **sudah jumlah total** yang dibayar, mengalikannya dengan jumlah hari = **terhitung dobel** | **(i)** `PENGELUARAN` = **tarif per hari** ⇒ Kotor = tarif × jumlah hari · **(ii)** `PENGELUARAN` = **total dibayar** ⇒ **tidak** dikali lagi (persis acuan) · **(iii)** perjalanan multi-hari = **satu baris BKU per hari** ⇒ jumlah hari = banyak baris, Kotor = jumlah barisnya |
-| **B** | "Tergantung data BKU" — **angka jumlah hari** itu diambil dari mana | **(i)** tanggal berangkat = tanggal baris BKU, **tanggal kembali boleh disunting** ⇒ hari = kembali − berangkat + 1 · **(ii)** tanggal kembali otomatis dari baris BKU lain (kalau ada) · **(iii)** ada **kolom isian "Jumlah Hari"** langsung (angka), tidak memakai tanggal |
-| **C** | **Format lengkap** nomor surat — yang pemilik sebut baru **angka urutnya** | **(i)** tetap seperti contoh `KP.06.01 /<urut>-<SDN.Nama.Kecamatan>`, yang naik hanya angkanya; **tidak reset** · **(ii)** sama, tetapi **reset tiap tahun** · **(iii)** pemilik menuliskan seluruh formatnya sendiri |
-| **D** | Isi **Daftar Penerima** — karena satu surat = satu orang, satu nomor bisa berisi **beberapa orang** (yang tiga kuncinya sama) | **(i)** menampilkan **semua orang dengan nomor surat yang sama**, ikut rumus acuan, **3 cacatnya dibetulkan** (jumlahkan seluruh baris · `E16` konsisten · PPh 23 ikut) · **(ii)** **selalu 1 baris** (1 nomor = 1 orang) · **(iii)** mencetak **semua SPPD dalam satu periode** |
+| Kode | Pertanyaan | ✅ Jawaban pemilik | Akibat pada pembangunan |
+|---|---|---|---|
+| **A** | `PENGELUARAN` baris BKU itu **tarif harian** atau **total**? | **Tarif per hari** | `Jumlah Kotor = (PENGELUARAN baris BKU) × jumlah hari`. Karena `PENGELUARAN` **memang tarif**, tidak ada pengalian ganda |
+| **B** | Angka **jumlah hari** diambil dari mana? | **Sunting tanggal kembali** | Tanggal berangkat otomatis = tanggal baris BKU; **tanggal kembali boleh disunting**; `jumlah hari = kembali − berangkat + 1` |
+| **C** | **Format lengkap** nomor surat & apakah reset? | **Tetap, tidak reset** | `KP.06.01 /<urut>-<SDN.Nama.Kecamatan>`; angka urut **per sekolah**, **tidak pernah reset**; angka **naik** hanya bila (TANGGAL + KODE KEGIATAN + KODE REKENING) berbeda |
+| **D** | Isi **Cetak Daftar Penerima SPPD** | **Semua orang ber-nomor sama** | Menampilkan **semua penerima dengan nomor surat yang sama**; rumus acuan dipakai **dengan 3 cacatnya dibetulkan**: baris JUMLAH menjumlah **seluruh** baris (bukan `SUM(I12:I12)`), `E16` konsisten dengan `F16`, kolom **PPh 23\*** ikut dijumlah (nilainya 0) |
 
-**Butir 🟢 (10–15) belum dijawab pemilik** ⇒ gua pakai **usulan bawaan** pada tabel arsip di bawah.
+**Aturan hitung yang mengikat seluruh modul:**
+
+```text
+jumlah hari      = tanggal kembali − tanggal berangkat + 1
+Jumlah Kotor     = tarif harian (PENGELUARAN baris BKU) × jumlah hari
+Jumlah Penerimaan= Jumlah Kotor − PPh 23          (PPh 23 = 0 sesuai jawaban pemilik)
+```
+
+**Butir 🟢 10–15 tetap memakai usulan bawaan** pada tabel arsip di bawah (pemilik tidak menjawabnya).
 
 ### 9b. Daftar pertanyaan asli (arsip — sudah dijawab, disimpan sebagai jejak)
 
