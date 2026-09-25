@@ -5282,8 +5282,8 @@ Dibuat **`docs/CHECKLIST-PINDAH-PC.md`** — langkah yang bisa dicentang, 4 fase
 | **3 — verifikasi akhir** | `--check` **ZONA BEKU UTUH** → `banding-hash` sebelum deploy pertama → deploy pakai prosedur biasa (titik balik dulu) |
 
 **Sifat penting yang ditutup checklist ini.** Karena proyek **masih dikerjakan di laptop ini**,
-salinan di SSD **menjadi basi seiring waktu** — dan itu **sudah terjadi**: salinan dibuat saat
-**584 commit**, sedangkan repo sekarang **587 commit** (tertinggal 3). Salinan basi **tidak merusak
+salinan di SSD **menjadi basi seiring waktu** — dan itu **sudah terjadi**: bundle salinan di `e5d509c`
+(**commit ke-585**), sedangkan repo sekarang **commit ke-588** (tertinggal 3). Salinan basi **tidak merusak
 apa pun**; yang berbahaya adalah **lupa menyegarkan tepat sebelum pindah**. Karena itu:
 
 - **Fase 0** menjadikan penyegaran sebagai kebiasaan, bukan kejutan di akhir;
@@ -5296,8 +5296,182 @@ apa pun**; yang berbahaya adalah **lupa menyegarkan tepat sebelum pindah**. Kare
 |---|---|
 | SSD eksternal **dipindah/dicabut** setelah dipakai | drive `E:` **tidak terpasang** saat diperiksa |
 | Kedua `bosp-riwayat.git` yang basi **dihapus** | `D:\bosp-riwayat.git` → **sudah tidak ada**; yang di `E:` tidak bisa diperiksa karena SSD tercabut |
-| Repo | **587 commit**, working tree bersih |
+| Repo | **588 commit**, working tree bersih |
 
 **Ditambahkan juga:** saran **"pilih SATU mesin untuk deploy"** setelah pindah, supaya tidak ada dua
 versi yang saling menimpa, dan pengingat bahwa peringatan *"8 dokumen sekolah di riwayat git"* pada
 `periksa-laptop` itu **wajar, bukan kegagalan**.
+
+### 15.27 Pemeriksaan salinan SSD (baca-saja) — hasilnya terbagi dua, dan daftar yang disalin manual
+
+**Permintaan pemilik:** *"coba bro cek ssd eksternal gua apa sudah yang terbaru? dan yang disalin manual itu file/folder mana kalau dilaptop ini menjalankan perubahan."*
+
+**Cara (sengaja baca-saja — tidak menulis satu byte pun ke SSD):** hash sha256 tiap berkas non-git di
+laptop dibandingkan dengan `MANIFEST-PINDAH.txt` di `E:\bosp-pindah`; ref bundle dibaca dengan
+`git bundle list-heads`; "berkas terlantar" dihitung sebagai **semua berkas proyek − berkas terlacak git − daftar salinan**.
+
+#### Jawaban 1 — apakah salinan SSD sudah terbaru? **Terbagi dua**
+
+| Bagian | Keadaan |
+|---|---|
+| **Berkas non-git** (yang disalin manual) | ✅ **SUDAH TERBARU** — **301/301 identik (sha256)**, **0 `BEDA`**, **0 hilang** |
+| **Riwayat git** (`riwayat-git.bosp.bundle`) | ⚠️ **TERTINGGAL 3 commit** — bundle `e5d509c` = **commit ke-585**; laptop `c13118e` = **commit ke-588** |
+| Isi yang tertinggal | `7a77eec` (set pindahan) · `4c7de5e` (kepastian `E:`) · `c13118e` (checklist pindah) — **semuanya dokumen** |
+| Sambungan riwayat | ✅ `e5d509c` **masih leluhur `HEAD`** (`git merge-base --is-ancestor` = ya) ⇒ clone dari bundle lalu lanjut **mulus, tidak bercabang** |
+| Berkas baru di laptop | **12**, **semuanya di `tmp/`** (buangan sesi: skrip + potongan dokumen) ⇒ tidak penting |
+
+⇒ Menyalin bundle sekarang = **kehilangan 3 commit dokumen pindahan** (termasuk `CHECKLIST-PINDAH-PC.md`).
+Itu sebabnya **FASE 0/1** di checklist mewajibkan penyegaran tepat sebelum pindah.
+
+**Koreksi atas catatan gua sendiri (penting supaya tidak salah lagi).** §15.26 dan baris keputusan
+*Checklist langkah pindah* sempat menulis "salinan dibuat saat **584** commit, repo sekarang **587**".
+Yang benar: **585 → 588**. Angka **584 itu milik mirror lama** `D:\bosp-riwayat.git` (HEAD `fc4a5cd`),
+dan `fc4a5cd` memang **induk** dari `e5d509c` — jadi 584 benar **untuk mirror itu**, salah kalau
+dilekatkan ke bundle SSD. Sudah dibetulkan di §15.26 (`commit ke-585` / **588 commit**) dan di
+baris keputusan + NEXT ACTION. Selisihnya tetap **3 commit** — angka itulah yang berpengaruh.
+
+#### Jawaban 2 — berkas/folder mana yang disalin MANUAL?
+
+**Aturannya sederhana:** apa pun **di luar** 11 butir di bawah ini **lewat git** (⇒ ikut bundle);
+apa pun **di dalamnya** **tidak dilacak git** (⇒ disalin manual).
+
+| Butir | Berkas | Ukuran | Terakhir berubah |
+|---|---|---|---|
+| `.env` | 1 | 0,00 MB | *(rahasia: Supabase · Google · Midtrans)* |
+| `data/` | 9 | 0,47 MB | 2026-09-24 17:53 |
+| `template/` | 8 | 49,17 MB | 2026-09-24 10:08 |
+| `_private/` | 95 | 29,12 MB | 2026-09-19 16:57 |
+| `backup/` | 18 | 69,47 MB | 2026-09-17 16:11 |
+| `sample/` | 75 | 95,21 MB | 2026-09-21 18:11 |
+| `tmp/` | 104 | 21,41 MB | 2026-09-25 05:24 |
+| `Akun Admin.xlsx` | 1 | 0,01 MB | — |
+| `APLIKASI SPPD 5.2 2025.xlsm` | 1 | 0,24 MB | — |
+| `KWITANSI LPJ 2024 BLENDUNG.xlsm` | 1 | 0,28 MB | — |
+| `GAMBAR REFERECE KWITANSI.png` | 1 | 1,68 MB | 2026-09-23 11:26 |
+| **TOTAL** | **314** | **267,07 MB** | |
+
+**Tetapi tidak semuanya hidup.** Diukur dari waktu ubah — inilah yang **bergerak kalau laptop ini dipakai**:
+
+| Bagian | Kapan bergerak |
+|---|---|
+| `data/sessions.json` | **setiap login** |
+| `data/kwitansi/*.json` + `data/kwitansi/logo/*.png` | **setiap kwitansi dibuat/diunggah** |
+| `data/referensi/kode-*.json`·`.csv` | bila daftar kode diubah |
+| `template/current.xlsx` | **buku kerja hidup** — ditulis aplikasi |
+| `template/backups/`·`versions/`·`registry.json` | bila admin menyimpan template |
+| `backup/` | bila backup dijalankan |
+| `_private/srv-run.log` | saat server jalan |
+| `tmp/` | **buangan sesi kerja gua** (bukan data proyek) |
+| `.env` · `sample/` · 2 `.xlsm` acuan · gambar acuan · `Akun Admin.xlsx` | **statis** |
+
+Catatan kecil: **78 berkas di dalam folder salinan ternyata juga dilacak git** (71 di `sample/`,
+7 di `template/`) ⇒ berkas-berkas itu ikut **dua jalur** (bundle **dan** salinan manual). Tidak berbahaya,
+hanya berarti salinan manual adalah **himpunan lebih besar** dari yang benar-benar perlu.
+
+#### Temuan baru — 110 berkas **TERLANTAR**
+
+Berkas yang **tidak dilacak git** **dan** **tidak ada di daftar salinan** ⇒ **tidak akan ikut pindah ke mana pun**.
+
+| Kelompok | Jumlah | Penilaian |
+|---|---|---|
+| `node-compile-cache/` | 69 | cache Node — **bisa dibuat ulang**, abaikan |
+| `docs/` | 16 | ⚠️ **bukti yang dirujuk dokumen audit** (`docs/evidence/ui-17-ui-09/*.png` · `docs/tests/evidence/verifikasi-uraian-kunci-2026-09-20/*`) ⇒ kalau hilang, rujukan AUDIT jadi menggantung |
+| akar proyek | 16 | skrip coret-coretan gua (`app68.js`·`audit.js`·`dump_sheet.js`·`measure_*.js`) + **`bosp-deploy.tar.gz`** + tangkapan layar + `restore.log`/`scp-bosp.log` |
+| `supabase/` | 2 | ⚠️ `seed-all-schools.sql` · `seed-purwadadi.sql` — **sengaja** di-`gitignore` (memuat PII), tapi **tidak disalin juga** ⇒ hilang tanpa jejak |
+| `scripts/` | 3 | `_audit_xlsx_*.py`·`_inspect_xlsx_cells.py` — skrip periksa sekali pakai |
+| `temp/` | 2 | unggahan sementara (gambar) |
+| `kgok-31209235/` | 2 | 🔴 **kunci privat `bosp_vps`** — lihat di bawah |
+
+#### 🔴 Temuan keamanan — kunci privat basi di dalam proyek
+
+`kgok-31209235/` memuat pasangan kunci: **`bosp_vps` (privat, 444 byte)** dan `bosp_vps.pub`
+(**0 byte — rusak**). Dibandingkan dengan kunci yang aktif dipakai deploy:
+
+| Kunci | Ukuran | sha256 (16 pertama) | Status |
+|---|---|---|---|
+| `kgok-31209235/bosp_vps` (proyek) | 444 byte | `5f05f75e00227c2c` | **basi** — tidak cocok dengan kunci aktif mana pun |
+| `~/.ssh/bosp_vps` | 444 byte | `6cdab4576dc0e8f0` | basi (kunci lama) |
+| **`~/.ssh/bosp_vps2`** | **399 byte** | `602b41360f8578f4` | ✅ **kunci aktif** (dipakai deploy) |
+
+⇒ Kunci di folder proyek itu **kunci lama yang sudah digantikan `bosp_vps2`**, dan `.pub`-nya rusak.
+Karena **tidak** dilacak git **dan tidak** masuk daftar salinan, ia **tidak akan ikut pindah** — tetapi
+**kunci privat tidak layak bergeletakan di dalam pohon proyek**. Gua **tidak menghapusnya sendiri**:
+itu tindakan merusak pada berkas pemilik ⇒ **menunggu keputusan**.
+
+#### Menunggu keputusan pemilik
+
+1. **`supabase/seed-*.sql` + `docs/**/evidence/`** (16 berkas bukti rujukan audit) — tambahkan ke daftar salinan?
+2. **`kgok-31209235/`** (kunci privat basi) — hapus?
+3. **Mode `--periksa` (baca-saja)** pada `siapkan-pindah.js` — supaya pemeriksaan seperti ini bisa
+   dijalankan sendiri **tanpa** ikut menyegarkan salinan?
+
+### 15.28 TEMUAN SERIUS — dua dokumen acuan kehilangan isi, dan penandanya **tidak terlihat** saat dirender
+
+**Ditemukan tak sengaja 2026-09-25**, saat memeriksa ujung `BOSP-PROJECT-CANONICAL-PLAN.md` untuk menambah changelog.
+
+#### Apa yang terjadi
+
+Dua dokumen **acuan utama** proyek memuat **penanda mesin** yang menggantikan isi nyata:
+
+| Berkas | Baris | Penanda | Isi yang hilang | Masuk repo sejak |
+|---|---|---|---|---|
+| `docs/DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | 89 | `<omitted chars="2412" />` | **2.412 karakter** — baris keputusan **63, 64, 65** | commit `85988ed` (2026-09-16) |
+| `BOSP-PROJECT-CANONICAL-PLAN.md` | 1409 | `<omitted chars="2513" />` | **2.513 karakter** — sisa baris changelog **2026-09-24** | commit `48bf458` (2026-09-24) |
+
+**KENAPA TIDAK ADA YANG MELIHAT SELAMA 9 HARI:** `<omitted chars="…" />` berbentuk **tag HTML**.
+Saat Markdown dirender, tag itu **dibuang tanpa jejak** ⇒ yang tampil **baris kosong**, dan mata
+membacanya sebagai *"oh, cuma jarak antar-bagian"*. Bukan teks yang aneh, melainkan **tidak ada teks** —
+jadi tidak ada yang terasa janggal. Ini bukan kelalaian pemilik; ini cacat yang **menyembunyikan dirinya sendiri**.
+
+#### Cara memastikan (bukti, bukan dugaan)
+
+1. `git rev-list --reverse HEAD -- <berkas>` → periksa **tiap** revisi: jumlah baris, ukuran, jumlah penanda,
+   dan apakah **baris terakhir** memuat penanda.
+2. Pada `48bf458` (PLAN): **3 baris ditambahkan, 0 dihapus** ⇒ penanda **DISISIPKAN**, bukan menggantikan isi lama.
+   Baris pertama yang disisipkan panjangnya **2.124 karakter** dan **berakhir di tengah kalimat** — `**(d) "`.
+   ⇒ **sisa** 2.513 karakter itulah yang digantikan penanda.
+3. Pada `85988ed` (DAFTAR): **13 ditambahkan, 8 dihapus** — tetapi **kedelapan baris yang dihapus bukan**
+   isi keputusan 63–65 (yang dihapus adalah judul B.1, teks bagian D, dan ringkasan). ⇒ baris 63–65
+   **memang tidak pernah ditulis**; penanda disisipkan sebagai gantinya.
+
+⇒ **Isi itu tidak pernah ada di repo** — tidak bisa dipulihkan dari riwayat. Yang **masih ada** adalah
+**substansinya**, di berkas lain.
+
+#### ⚠️ Satu kesalahan penyelidikan yang gua buat dan perbaiki sendiri
+
+Pemeriksaan pertama gua menyimpulkan *"penanda sudah ada sebelum commit itu"* — **salah**. Sebabnya:
+`execSync` di Windows menjalankan **`cmd.exe`**, dan di `cmd` karakter **`^` adalah escape** ⇒
+perintah `git diff <rev>^ <rev>` yang gua kirim dari dalam skrip **diam-diam berubah** menjadi
+`git diff <rev> <rev>` ⇒ diff sebuah commit dengan dirinya sendiri = **kosong**, dan gua salah membacanya.
+Diperbaiki dengan memakai **`~1`**. Pelajaran: **jangan pakai `^` di dalam perintah yang dijalankan lewat `cmd.exe`.**
+
+#### Substitusi yang dipasang (bukan karangan, hanya penunjuk)
+
+Kedua penanda **diganti dengan catatan yang KELIHATAN** (emoji ⛔ + teks) yang menyebut: berapa karakter
+yang hilang · apa isinya · commit & tanggalnya · **dan di mana substansinya masih bisa dibaca**:
+
+| Berkas | Substitusi menyebut sumber |
+|---|---|
+| DAFTAR (baris 89, kini satu baris tabel **63–65**) | butir **B.1 nomor 13, 14, 15** dan **bagian D nomor 6** di berkas yang sama + pesan commit `85988ed` |
+| PLAN (baris 1409, kini blok kutipan) | `docs/audit/AUDIT-GABUNGAN.md` bagian **15** dan `docs/SCOPE-GABUNGAN-BOSP.md` **K.12 / B.9** |
+
+**Yang gua TIDAK lakukan:** menulis ulang isi yang hilang seolah-olah itu teks asli. Itu **mengarang**,
+bukan memulihkan. ⇒ **menunggu keputusan pemilik.**
+
+#### Sisir menyeluruh (supaya tidak ada yang terlewat)
+
+Diperiksa **semua** berkas teks proyek (`*.md` · `*.js` · `*.json` · `*.html` · `*.css` · `*.txt` · `*.sql` · `*.py` · `*.yml/.yaml`),
+di luar `node_modules` · `.git` · `node-compile-cache`:
+
+⇒ **hanya dua berkas itu**. **Tidak satu pun berkas kode** yang terkena (`public/` · `lib/` · `scripts/` · `server.js` bersih).
+Jadi **kemampuan aplikasi tidak terpengaruh** — yang rusak **dokumen**, bukan program.
+
+#### Menunggu keputusan pemilik
+
+1. **Tulis ulang** baris keputusan 63–65 dan sisa baris changelog 2026-09-24 dari sumber di atas
+   (gua susun, pemilik periksa), **atau** biarkan dengan catatan penunjuk seperti sekarang?
+2. **Pasang penjaga** supaya ini tidak bisa terjadi lagi tanpa ketahuan — mis. aturan di suite uji yang
+   **GAGAL bila ada berkas dokumen memuat `<omitted chars`**. Gua sarankan **ya** (murah, sekali pasang)?
+   ⚠️ Catatan untuk yang memasangnya: penjaga **harus mengabaikan kemunculan di dalam backtick**, sebab
+   catatan pengganti di §15.28 ini **sendiri menyebut** penandanya (supaya bisa dibicarakan). Yang dicari
+   adalah kemunculan **telanjang** — sebuah baris yang **isinya hanya** penanda itu.

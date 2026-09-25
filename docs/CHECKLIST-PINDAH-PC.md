@@ -29,6 +29,38 @@ Aman dijalankan berulang — **idempoten**: berkas yang isinya sudah sama **dile
 `COCOK*`), jadi hanya yang berubah yang disalin. Bundle riwayat git dibuat ulang otomatis dan
 diverifikasi git. Hasil yang benar: **`HASIL: SEMUA COCOK (dibuktikan dengan sha256)`**.
 
+### Mau tahu dulu, belum siap menyegarkan? (baca-saja)
+
+Pemeriksaan **tanpa menulis apa pun** ke SSD. Perhatikan: **dua bagian diperiksa terpisah**, karena
+salinan bisa **terbaru di berkas** tetapi **basi di riwayat**.
+
+**a. Berkas non-git** — bandingkan hash tiap berkas dengan `MANIFEST-PINDAH.txt` di dalam SSD
+(di dalamnya sudah tercatat **sha256 setiap berkas**).
+
+> Belum ada perintah satu-langkah untuk ini — pemeriksaan yang dilakukan asisten **2026-09-25**
+> memakai skrip sementara di `tmp/`, yang **tidak dijanjikan selalu ada**. Dua cara yang tersedia
+> sekarang: (i) jalankan `siapkan-pindah` — ia **aman & idempoten**, berkas yang sudah identik
+> ditandai **`COCOK*`**, jadi yang tersisa tanpa tanda itulah yang berubah; atau (ii) minta
+> **mode `--periksa` (baca-saja)** ditambahkan ke `siapkan-pindah.js` — **menunggu keputusan pemilik**
+> (AUDIT §15.27).
+
+**b. Riwayat git** — bandingkan ref bundle dengan commit laptop:
+
+```text
+git bundle list-heads "E:\bosp-pindah\riwayat-git.bosp.bundle"
+git rev-parse HEAD
+```
+
+Beda hash ⇒ **bundle basi**; cek juga apakah masih menyambung (harus keluar `ya`):
+
+```text
+git merge-base --is-ancestor <hash-bundle> HEAD ; if ($?) { "ya" }
+```
+
+> **Keadaan terukur 2026-09-25 (contoh nyata):** berkas non-git **301/301 identik** ✅ ·
+> bundle **commit ke-585**, laptop **commit ke-588** ⇒ **riwayat tertinggal 3 commit** ⚠️
+> (ketiganya dokumen). Jadi jawabannya bisa **terbagi dua** — jangan berhenti di satu angka.
+
 ---
 
 ## FASE 1 — DI LAPTOP LAMA (saat PC sudah siap)
