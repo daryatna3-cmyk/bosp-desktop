@@ -181,47 +181,121 @@
 .sp-modal-body { padding: 14px; max-height: calc(100vh - 170px); overflow: auto; }
 .sp-catatan { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
 
-/* Lembar dokumen (juga dipakai saat mencetak) */
-.sp-lembar { background: #fff; color: #111; padding: 26px 30px; border-radius: 6px; margin-bottom: 14px;
-  font-family: "Times New Roman", Times, serif; font-size: 12.5px; line-height: 1.45; }
+/* ── DOKUMEN CETAK — meniru berkas acuan: F4 potret, huruf Times, garis hitam.
+   Lebar kertas di layar SAMA dengan lebar cetak (210mm − 2×11mm), jadi yang
+   dilihat di Review itulah yang keluar di kertas. ─────────────────────────── */
+.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 8mm 11mm;
+  border-radius: 4px; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.32; }
 .sp-lembar * { box-sizing: border-box; }
-.sp-kop { display: flex; align-items: center; gap: 12px; border-bottom: 2.5px solid #111; padding-bottom: 7px; }
-.sp-kop img { width: 62px; height: 62px; object-fit: contain; }
-.sp-kop-teks { flex: 1; text-align: center; line-height: 1.25; }
-.sp-kop-teks .k1 { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
-.sp-kop-teks .k2 { font-size: 15px; font-weight: 700; letter-spacing: .04em; }
-.sp-kop-teks .k3 { font-size: 17px; font-weight: 700; letter-spacing: .06em; }
-.sp-kop-teks .k4 { font-size: 11.5px; }
-.sp-judul { text-align: center; margin: 14px 0 2px; }
-.sp-judul .j1 { font-size: 15px; font-weight: 700; letter-spacing: .16em; text-decoration: underline; }
-.sp-judul .j2 { font-size: 12.5px; }
-.sp-sppd-list { width: 100%; border-collapse: collapse; margin-top: 10px; }
-.sp-sppd-list td { vertical-align: top; padding: 2px 0; }
-.sp-sppd-list td.no { width: 18px; }
-.sp-sppd-list td.lbl { width: 44%; }
-.sp-sppd-list td.titik { width: 8px; }
-.sp-ttd { margin-top: 16px; display: flex; justify-content: flex-end; gap: 36px; }
-.sp-ttd-kotak { min-width: 240px; text-align: left; }
-.sp-ttd-kotak .nm { margin-top: 52px; font-weight: 700; text-decoration: underline; }
-.sp-penerima { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 11px; }
-.sp-penerima th, .sp-penerima td { border: 1px solid #111; padding: 3px 5px; }
-.sp-penerima th { background: #eceff3; text-align: center; font-weight: 700; }
-.sp-penerima td.num { text-align: right; font-variant-numeric: tabular-nums; }
-.sp-penerima tr.jumlah td { font-weight: 700; background: #f4f6f9; }
-.sp-travel { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 11.5px; }
-.sp-travel th, .sp-travel td { border: 1px solid #111; padding: 3px 6px; }
-.sp-travel th { background: #eceff3; text-align: center; }
+.sp-lembar p { margin: 0 0 7pt; }
+.sp-lembar b { font-weight: 700; }
+
+/* kepala surat */
+.sp-kop { display: flex; align-items: center; gap: 10pt; }
+.sp-kop img { width: 50pt; height: 60pt; object-fit: contain; }
+.sp-kop-teks { flex: 1; text-align: center; line-height: 1.26; letter-spacing: .06em; }
+.sp-kop-teks .k1 { font-size: 11.5pt; font-weight: 700; }
+.sp-kop-teks .k2 { font-size: 11.5pt; font-weight: 700; }
+.sp-kop-teks .k3 { font-size: 16pt; font-weight: 700; }
+.sp-kop-teks .k4 { font-size: 9.5pt; letter-spacing: .02em; }
+.sp-kop-garis { border-top: 2.4pt solid #111; border-bottom: .8pt solid #111; height: 1.8pt; margin: 3pt 0 10pt; }
+
+/* judul dokumen */
+.sp-lembar .sp-judul { text-align: center; margin: 12pt 0 3pt; }
+.sp-lembar .sp-judul .j1 { font-size: 12pt; font-weight: 700; text-decoration: underline; }
+.sp-lembar .sp-judul .j2 { font-size: 11pt; }
+.sp-renggang { letter-spacing: .3em; }
+
+/* tabel label tanpa kotak (Nomor · Dikeluarkan di · Nama/NIP · butir Laporan) */
+.sp-tbl { width: 100%; border-collapse: collapse; }
+.sp-tbl td { vertical-align: top; padding: 0; }
+.sp-tbl td.k { padding-right: 4pt; }
+.sp-tbl td.t { width: 9pt; }
+
+/* SPPD — baris 1.–9. */
+.sp-kepala-sppd { margin-top: 8pt; }
+.sp-kepala-sppd td.k { width: 76pt; }
+.sp-borang { width: 100%; border-collapse: collapse; margin-top: 7pt; }
+.sp-borang td { border: 1px solid #111; padding: 2pt 6pt; vertical-align: top; }
+.sp-borang td.no { width: 20pt; }
+.sp-borang td.lbl { width: 48%; }
+.sp-borang .sp-lbl-wrap { display: inline-block; padding-left: 12pt; text-indent: -12pt; }
+.sp-coret { font-size: 10pt; margin: 1pt 0 0; }
+.sp-keluar { width: 60%; margin: 10pt 0 0 auto; }
+.sp-keluar td.k { width: 98pt; }
+.sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; }
+.sp-jarak { height: 18pt; }
+.sp-ruang-ttd { height: 42pt; }
+.sp-nama-ttd { font-weight: 700; text-decoration: underline; }
+
+/* tabel perjalanan Berangkat / Tiba di */
+.sp-perjalanan { width: 100%; border-collapse: collapse; margin-top: 14pt; }
+.sp-perjalanan td { border: 1px solid #111; padding: 3pt 6pt; vertical-align: top; }
+.sp-perjalanan td.rom { width: 16pt; }
+.sp-perhatian { margin: 6pt 0 0; font-size: 8.5pt; line-height: 1.5; text-align: justify; }
+
+/* Surat Tugas */
+.sp-st-isi { margin-left: 26pt; }
+/* calc(100% - 42pt) WAJIB: width 100% + margin-left membuat tabel 42pt lebih
+   lebar dari kertas (terukur meluber 14px pada uji cetak). */
+.sp-st-field { width: calc(100% - 42pt); margin-left: 42pt; }
+.sp-st-field td { padding: 5pt 0; }
+.sp-st-field td.k { width: 118pt; }
+.sp-ttd-kanan { width: 62%; margin: 24pt 0 0 auto; }
+
+/* Laporan Perjalanan Dinas */
+.sp-lap-kepala td.k { width: 98pt; }
+.sp-lap-butir td { padding: 1.5pt 0; }
+.sp-lap-butir td.no { width: 20pt; }
+.sp-lap-butir td.k { width: 158pt; }
+.sp-uraian-butir { margin: 0 0 26pt; }
+.sp-garis-isi { position: relative; border-bottom: .8pt solid #111; height: 13pt; margin-left: 20pt; }
+.sp-garis-isi .nomor { position: absolute; left: -20pt; bottom: 1pt; }
+
+/* Daftar Penerima Uang Harian */
+/* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
+   11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
+.sp-lembar.sp-lanskap { width: 330mm; max-width: none; }
+.sp-penerima { width: 100%; border-collapse: collapse; font-size: 10pt; }
+.sp-penerima th, .sp-penerima td { border: 1px solid #111; padding: 2.5pt 4pt; vertical-align: middle; }
+.sp-penerima th { text-align: center; font-weight: 700; background: transparent; }
+.sp-penerima td.c { text-align: center; }
+.sp-penerima td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.sp-penerima tr.jumlah td { font-weight: 700; }
+.sp-pen-kepala { margin-top: 12pt; }
+.sp-pen-kepala td.k { width: 104pt; }
+.sp-ttd-dua { display: flex; gap: 18pt; margin-top: 24pt; }
+.sp-ttd-dua .kiri { flex: 1; }
+.sp-ttd-dua .kanan { width: 32%; }
+
+/* paling akhir: tabel label memang tidak berkotak */
+.sp-lembar .sp-tbl td { border: 0; }
 
 body.sp-cetak { background: #fff !important; }
 body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
 body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 #bosp-sppd-cetak { display: none; }
+
+/* CETAK — F4 potret seperti berkas acuan.
+   WAJIB: aturan cetak global di style.css memberi SETIAP td/th garis abu-abu
+   (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
+   SPPD memang kacau. */
 @media print {
-  @page { size: A4 portrait; margin: 12mm; }
+  @page { size: 210mm 330mm; margin: 8mm 11mm; }
+  @page lanskap { size: 330mm 210mm; margin: 8mm 12mm; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; }
-  .sp-lembar { page-break-after: always; border-radius: 0; padding: 0; margin: 0; }
-  .sp-lembar:last-child { page-break-after: auto; }
+  .sp-lembar { width: auto !important; max-width: none !important; padding: 0 !important;
+    margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    background: #fff !important; page-break-after: always; break-after: page; }
+  .sp-lembar:last-child { page-break-after: auto; break-after: auto; }
+  .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important; }
+  .sp-lembar table { width: 100% !important; font-size: inherit !important; }
+  .sp-lembar td, .sp-lembar th { border: 1px solid #111 !important;
+    background: transparent !important; color: #111 !important; }
+  .sp-lembar tr, .sp-lembar td { page-break-inside: avoid; break-inside: avoid; }
+  .sp-lembar .sp-tbl td { border: 0 !important; }
 }
 `;
     document.head.appendChild(st);
@@ -685,11 +759,18 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     renderTabel();
   }
 
+  /**
+   * Identitas sekolah yang dikirim ke server. `kabupaten` WAJIB ikut — Surat Tugas
+   * menulis "Kepala SPF … Kabupaten Subang", dan sebelum ini kolom itu kosong.
+   * `namaBendahara`/`nipBendahara` ikut supaya blok tanda tangan Daftar Penerima utuh.
+   */
   function identitasKirim() {
     const i = S.identitas || {};
     return {
       nama: i.namaSekolah || '', npsn: S.npsn, alamat: i.alamat || '',
-      kecamatan: i.kecamatan || '', namaKepala: i.namaKepala || '', nipKepala: i.nipKepala || ''
+      kecamatan: i.kecamatan || '', kabupaten: i.kabupaten || '',
+      namaKepala: i.namaKepala || '', nipKepala: i.nipKepala || '',
+      namaBendahara: i.namaBendahara || '', nipBendahara: i.nipBendahara || ''
     };
   }
 
@@ -810,163 +891,309 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const i = S.identitas || {};
     const logo = S.logoAda
       ? '<img src="/api/kwitansi/logo?t=' + esc(S.logoUrl) + '" alt="Logo" onerror="this.style.display=\'none\'">'
-      : '<div style="width:62px"></div>';
+      : '<div style="width:50pt"></div>';
     return [
       '<div class="sp-kop">', logo,
       '<div class="sp-kop-teks">',
-      '<div class="k1">PEMERINTAH DAERAH KABUPATEN ' + esc(up(i.kabupaten || '')) + '</div>',
+      // `trim()` penting: tanpa itu spasi sisa setelah "KABUPATEN" membuat baris ini
+      // terbelah dua saat nama kabupaten belum terisi.
+      '<div class="k1">' + esc(('PEMERINTAH DAERAH KABUPATEN ' + up(i.kabupaten || '')).trim()) + '</div>',
       '<div class="k2">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>',
       '<div class="k1">SATUAN PENDIDIKAN FORMAL</div>',
       '<div class="k3">' + esc(up(i.namaSekolah || '')) + '</div>',
       '<div class="k4">' + esc(i.alamat || '') + '</div>',
-      '</div></div>'
+      '</div></div>',
+      '<div class="sp-kop-garis"></div>'
     ].join('');
   }
 
+  /* ── alat dokumen: tanggal, uang, uraian rekening ────────────────────────── */
+
+  /** `12-08-2024` — meniru sel `O26`/`O27` pada berkas acuan. */
+  function tglPendek(nilai) {
+    const t = iso(nilai);
+    return t ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
+  }
+
+  /** `12 Agustus 2024` — meniru `TEXT(...,"dd mmmm yyyy")` pada berkas acuan. */
+  function tglPanjang(nilai) {
+    const t = iso(nilai);
+    if (!t) return '';
+    return (+t.slice(8, 10)) + ' ' + NAMA_BULAN[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+  }
+
+  /** `Rp 95.000` seperti kolom uang pada berkas acuan. */
+  const rupiahRp = (n) => 'Rp ' + rupiah(n);
+
+  /** Uraian "Rincian Objek" dari daftar kode rekening (mis. `5.1.02.04.01.0003`). */
+  function uraianRekening(kode) {
+    const k = up(kode);
+    if (!k) return '';
+    const ketemu = (S.referensi.rekening || []).find(x => up(x.kode) === k);
+    return ketemu ? teks(ketemu.uraian) : '';
+  }
+
+  /**
+   * Nama kecamatan TANPA awalan "Kec."/"Kecamatan"/"Kab." — berkas acuan menulis
+   * "Purwadadi, 12 Agustus 2024", padahal profil sekolah menyimpan "Kec. Purwadadi".
+   */
+  function namaKec() {
+    const i = S.identitas || {};
+    return teks(i.kecamatan).replace(/^(kecamatan|kec\.?|kabupaten|kab\.?)\s+/i, '');
+  }
+
+  /** Satu baris label + titik dua, sama seperti blok label pada berkas acuan. */
+  const selLabel = (k, v) => '<tr><td class="k">' + k + '</td><td class="t">:</td><td>' + v + '</td></tr>';
+
+  /**
+   * DOKUMEN 1 — SURAT PERINTAH PERJALANAN DINAS.
+   * Susunannya meniru sel `Cetak SPPD!B10`–`C59` berkas acuan: baris 1.–9. di dalam
+   * kotak, "Coret yang tidak perlu", blok "Dikeluarkan di" di kanan, tabel perjalanan
+   * I/II, lalu catatan PERHATIAN.
+   */
   function lembarSppd(d) {
     const s = d.surat; const i = d.identitas;
-    const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label + '</td><td class="titik">:</td><td>' + (nilai || '') + '</td></tr>';
+    const sekolah = i.nama || '';
+    const lama = Math.max(1, Number(d.lama && d.lama.hari) || 1);
+    const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label
+      + '</td><td>' + (nilai || '') + '</td></tr>';
+    const ttdNama = '<div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div><div>NIP. ' + esc(i.nipKepala || '') + '</div>';
+
     return [
       '<div class="sp-lembar">', kop(),
+      '<table class="sp-tbl sp-kepala-sppd">',
+      selLabel('Nomor', esc(s.nomor || '')),
+      selLabel('Lembar ke', '1'),
+      '</table>',
       '<div class="sp-judul"><div class="j1">SURAT PERINTAH PERJALANAN DINAS</div><div class="j2">(SPPD)</div></div>',
-      '<div class="sp-judul"><div class="j2">Nomor : ' + esc(s.nomor || '') + '</div></div>',
-      '<table class="sp-sppd-list">',
-      baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(i.nama)),
-      baris('2.', 'Nama pegawai yang diperintah', esc(s.pegawai.nama)),
-      baris('3.', 'a. Pangkat dan golongan', esc(s.pegawai.pangkatGolongan)),
-      baris('', 'b. Jabatan/Instansi', esc(s.pegawai.jabatan)),
-      baris('', 'c. NIP', esc(s.pegawai.nip)),
+      '<table class="sp-borang">',
+      baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(sekolah)),
+      baris('2.', 'Nama / NIP pegawai yang diberi perintah', '<b>' + esc(s.pegawai.nama) + '</b>'),
+      baris('3.', 'a.&nbsp;&nbsp;<span class="sp-lbl-wrap">Jabatan &amp; Gol Ruang Gaji menurut '
+        + 'PP No. 6 Tahun 1997</span>', esc(s.pegawai.pangkatGolongan)),
+      baris('', 'b.&nbsp;&nbsp;Jabatan / Instansi', esc(s.pegawai.jabatan)),
+      baris('', 'c.&nbsp;&nbsp;Tingkat Biaya Perjalanan Dinas', 'Anggaran BOS'),
       baris('4.', 'Maksud perjalanan dinas', esc(s.maksud)),
       baris('5.', 'Alat angkut yang dipergunakan', 'Kendaraan Pribadi'),
-      baris('6.', 'a. Tempat berangkat', esc(i.nama)),
-      baris('', 'b. Tempat tujuan', esc(s.tempatTujuan)),
-      baris('7.', 'a. Lamanya perjalanan dinas', esc(d.lama.teks) + ' (' + esc(String(d.lama.hari)) + ' hari)'),
-      baris('', 'b. Tanggal berangkat', esc(d.lampiran.berangkatPanjang)),
-      baris('', 'c. Tanggal harus kembali', esc(d.lampiran.kembaliPanjang)),
+      baris('6.', 'a.&nbsp;&nbsp;Tempat berangkat', 'a. ' + esc(sekolah)),
+      baris('', 'b.&nbsp;&nbsp;Tempat tujuan', 'b. ' + esc(s.tempatTujuan)),
+      baris('7.', 'a.&nbsp;&nbsp;Lamanya perjalanan dinas', 'a. ' + esc(String(lama)) + ' hari'),
+      baris('', 'b.&nbsp;&nbsp;Tanggal berangkat', 'b. ' + esc(tglPendek(s.berangkat))),
+      baris('', 'c.&nbsp;&nbsp;Tanggal harus kembali', 'c. ' + esc(tglPendek(s.kembali))),
       baris('8.', 'Pembebanan Anggaran', ''),
-      baris('', 'a. Instansi', 'Anggaran BOS'),
-      baris('', 'b. Mata anggaran', esc(s.kodeRekening) + ' / ' + esc(s.kodeKegiatan)),
-      baris('9.', 'Keterangan lain-lain', esc(s.waktu)),
+      baris('', 'a.&nbsp;&nbsp;Instansi', 'a. ' + esc(sekolah)),
+      baris('', 'b.&nbsp;&nbsp;Mata Anggaran', 'b. 5.2.2.15.01'),
+      baris('9.', 'Kerangan lain-lain', 'Lihat Lembar berikutnya'),
       '</table>',
-      '<div class="sp-ttd"><div class="sp-ttd-kotak">',
-      '<div>Dikeluarkan di : ' + esc(i.kecamatan || '') + '</div>',
-      '<div>Pada tanggal : ' + esc(d.lampiran.tanggalPanjang) + '</div>',
-      '<div>KSPF ' + esc(i.nama) + '</div>',
-      '<div class="nm">' + esc(i.namaKepala) + '</div>',
-      '<div>NIP. ' + esc(i.nipKepala) + '</div>',
-      '</div></div>',
+      '<p class="sp-coret">Coret yang tidak perlu</p>',
+      '<div class="sp-keluar">',
+      '  <table class="sp-tbl">',
+      selLabel('Dikeluarkan di', esc(namaKec())),
+      selLabel('Pada tanggal', esc(tglPanjang(s.tanggalBuat))),
+      '  </table>',
+      '  <div class="garis">KSPF ' + esc(sekolah) + '</div>',
+      '  <div class="sp-ruang-ttd"></div>',
+      '  ' + ttdNama,
+      '</div>',
+      '<table class="sp-perjalanan">',
+      '  <tr><td class="rom">I</td>',
+      '    <td><div>Berangkat</div><div>Dari ' + esc(sekolah) + '</div>'
+        + '<div>Pada Tanggal ' + esc(tglPanjang(s.berangkat)) + '</div>'
+        + '<div class="sp-ruang-ttd"></div>' + ttdNama + '</td>',
+      '    <td><div>Tiba di</div><div>' + esc(s.tempatTujuan) + '</div>'
+        + '<div>Tanggal ' + esc(tglPanjang(s.berangkat)) + '</div>'
+        + '<div class="sp-ruang-ttd"></div>'
+        + '<div>&hellip;...................................</div><div>NIP.</div></td></tr>',
+      '  <tr><td class="rom">II</td>',
+      '    <td><div>Tiba di ' + esc(sekolah) + '</div><div>( Tempat Kedudukan )</div>'
+        + '<div>Tanggal ' + esc(tglPanjang(s.kembali)) + '</div>'
+        + '<div class="sp-ruang-ttd"></div>' + ttdNama + '</td>',
+      '    <td></td></tr>',
+      '</table>',
+      '<p class="sp-perhatian">PERHATIAN : Pejabat yang berwenang memberi SPPD Pegawai yang melakukan '
+        + 'Perjalanan Dinas para Pejabat yang menyerahkan tanggal tiba<br>serta Bendaharawan '
+        + 'bertanggungjawab berdasarkan peraturan &ndash; peraturan keuangan Negara apabila Negara '
+        + 'menderita kerugian akibat kesalahan.</p>',
       '</div>'
     ].join('');
   }
 
+  /**
+   * DOKUMEN 2 — SURAT TUGAS.
+   * Meniru `Cetak SPPD!A63`–`P107`: judul berjarak huruf, satu kalimat penugasan,
+   * blok Nama/NIP/Jabatan, kalimat "Untuk … Pada :" + Hari/Tanggal/Waktu/Tempat,
+   * penutup, lalu blok tanda tangan di kanan.
+   */
   function lembarSuratTugas(d) {
     const s = d.surat; const i = d.identitas;
+    const sekolah = i.nama || '';
     return [
       '<div class="sp-lembar">', kop(),
-      '<div class="sp-judul"><div class="j1">S U R A T   T U G A S</div><div class="j2">NOMOR : ' + esc(s.nomor || '') + '</div></div>',
-      '<p style="margin-top:14px">Kepala SPF ' + esc(i.nama) + ' dengan ini menugaskan kepada:</p>',
-      '<table class="sp-penerima"><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Jabatan</th></tr></thead><tbody>',
-      '<tr><td style="text-align:center">1</td><td>' + esc(s.pegawai.nama) + '</td><td>' + esc(s.pegawai.nip) + '</td><td>' + esc(s.pegawai.jabatan) + '</td></tr>',
-      '</tbody></table>',
-      '<p style="margin-top:12px">Untuk ' + esc(s.maksud) + ' Pada :</p>',
-      '<table class="sp-sppd-list">',
-      '<tr><td style="width:22%">Hari / Tanggal</td><td class="titik">:</td><td>' + esc(s.hariNama) + ', ' + esc(d.lampiran.tanggalPanjang) + '</td></tr>',
-      '<tr><td>Tanggal</td><td class="titik">:</td><td>' + esc(d.lampiran.berangkatPanjang) + ' s.d. ' + esc(d.lampiran.kembaliPanjang) + '</td></tr>',
-      '<tr><td>Waktu</td><td class="titik">:</td><td>' + esc(s.waktu) + '</td></tr>',
-      '<tr><td>Tempat</td><td class="titik">:</td><td>' + esc(s.tempatTujuan) + '</td></tr>',
+      '<div class="sp-judul"><div class="j1 sp-renggang">SURAT TUGAS</div></div>',
+      '<div class="sp-judul" style="margin-top:0"><div class="j2">NOMOR : ' + esc(s.nomor || '') + '</div></div>',
+      '<p class="sp-st-isi">Yang Bertandatangan Kepala SPF ' + esc(sekolah) + ' Kabupaten '
+        + esc(i.kabupaten || '') + ' Menugaskan Kepada:</p>',
+      '<table class="sp-tbl sp-st-field">',
+      selLabel('Nama', '<b>' + esc(s.pegawai.nama) + '</b>'),
+      selLabel('NIP', esc(s.pegawai.nip)),
+      selLabel('Jabatan', esc(s.pegawai.jabatan)),
       '</table>',
-      '<p style="margin-top:12px">Demikian surat tugas ini dibuat untuk dilaksanakan dengan penuh tanggung jawab.</p>',
-      '<div class="sp-ttd"><div class="sp-ttd-kotak">',
-      '<div>' + esc(i.kecamatan || '') + ', ' + esc(d.lampiran.tanggalPanjang) + '</div>',
-      '<div>Kepala SPF ' + esc(i.nama) + '</div>',
-      '<div class="nm">' + esc(i.namaKepala) + '</div>',
-      '<div>NIP. ' + esc(i.nipKepala) + '</div>',
-      '</div></div>',
+      '<p class="sp-st-isi">Untuk&nbsp;&nbsp;' + esc(s.maksud) + ' Pada :</p>',
+      '<table class="sp-tbl sp-st-field">',
+      selLabel('Hari', esc(s.hariNama)),
+      selLabel('Tanggal', esc(tglPanjang(s.tanggalBuat))),
+      selLabel('Waktu', esc(s.waktu)),
+      selLabel('Tempat', esc(s.tempatTujuan)),
+      '</table>',
+      '<p class="sp-st-isi" style="margin-top:16pt">Demikian&nbsp; untuk&nbsp; dilaksanakan&nbsp; dengan&nbsp; penuh&nbsp; '
+        + 'rasa&nbsp; tanggung&nbsp; jawab&nbsp; dan&nbsp; segera&nbsp; memberi&nbsp; laporannya.</p>',
+      '<div class="sp-ttd-kanan">',
+      '  <div>' + esc(namaKec()) + ', ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
+      '  <div>Kepala SPF ' + esc(sekolah) + '</div>',
+      '  <div class="sp-ruang-ttd"></div>',
+      '  <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
+      '  <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
+      '</div>',
       '</div>'
     ].join('');
   }
 
+  /**
+   * DOKUMEN 3 — LAPORAN PERJALANAN DINAS.
+   * Meniru `Cetak SPPD!A124`–`Q175`. Bagian "URAIAN HASIL PERJALANAN DINAS" di berkas
+   * acuan memang berupa garis-garis kosong untuk ditulis tangan, jadi di sini pun
+   * disediakan 6 garis tiap butir (1., 2., 3.) — bukan teks contoh.
+   */
   function lembarLaporan(d) {
     const s = d.surat; const i = d.identitas;
-    const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label + '</td><td class="titik">:</td><td>' + (nilai || '') + '</td></tr>';
+    const sekolah = i.nama || '';
+    const tahun = (iso(s.tanggalBuat) || iso(s.berangkat) || '').slice(0, 4);
+    const butir = (no, k, v) => '<tr><td class="no">' + no + '</td><td class="k">' + k + '</td><td class="t">:</td><td>' + v + '</td></tr>';
+    const ruang = (no) => {
+      let isi = '<div class="sp-garis-isi"><span class="nomor">' + no + '</span></div>';
+      for (let n = 0; n < 5; n += 1) isi += '<div class="sp-garis-isi"></div>';
+      return '<div class="sp-uraian-butir">' + isi + '</div>';
+    };
     return [
-      '<div class="sp-lembar">', kop(),
-      '<div class="sp-judul"><div class="j1">LAPORAN PERJALANAN DINAS</div></div>',
-      '<table class="sp-sppd-list" style="margin-top:12px">',
-      baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(i.nama)),
-      baris('2.', 'Nama pegawai yang diperintah', esc(s.pegawai.nama)),
-      baris('3.', 'a. Pangkat dan golongan', esc(s.pegawai.pangkatGolongan)),
-      baris('', 'b. Jabatan/Instansi', esc(s.pegawai.jabatan)),
-      baris('4.', 'Maksud perjalanan dinas', esc(s.maksud)),
-      baris('5.', 'Alat angkut yang dipergunakan', 'Kendaraan Pribadi'),
-      baris('6.', 'a. Tempat berangkat', esc(i.nama)),
-      baris('', 'b. Tempat tujuan', esc(s.tempatTujuan)),
-      baris('7.', 'a. Lamanya perjalanan dinas', esc(d.lama.teks) + ' (' + esc(String(d.lama.hari)) + ' hari)'),
-      baris('', 'b. Tanggal berangkat', esc(d.lampiran.berangkatPanjang)),
-      baris('', 'c. Tanggal harus kembali', esc(d.lampiran.kembaliPanjang)),
+      '<div class="sp-lembar">',
+      '<div class="sp-judul"><div class="j1 sp-renggang">LAPORAN PERJALANAN DINAS</div>',
+      '<div class="j2 sp-renggang">TAHUN ' + esc(tahun) + '</div></div>',
+      '<table class="sp-tbl sp-lap-kepala" style="margin-top:14pt">',
+      selLabel('Kepada Yth.', 'Kepala SPF ' + esc(sekolah)),
+      selLabel('Dasar', 'Surat Perintah Perjalanan Dinas Nomor: ' + esc(s.nomor || '')),
       '</table>',
-      '<p style="margin-top:12px"><b>LAPORAN HASIL PELAKSANAAN TUGAS:</b></p>',
-      '<p style="margin:6px 0 0">URAIAN HASIL PERJALANAN DINAS:</p>',
-      '<div style="min-height:56px;margin-top:4px">&mdash;</div>',
-      '<div class="sp-ttd"><div class="sp-ttd-kotak">',
-      '<div>' + esc(i.kecamatan || '') + ', ' + esc(d.lampiran.tanggalPanjang) + '</div>',
-      '<div>KSPF ' + esc(i.nama) + '</div>',
-      '<div class="nm">' + esc(i.namaKepala) + '</div>',
-      '<div>NIP. ' + esc(i.nipKepala) + '</div>',
-      '</div></div>',
-      '<table class="sp-travel" style="margin-top:18px">',
-      '<thead><tr><th colspan="2">Berangkat dari</th><th colspan="2">Tiba di</th></tr>',
-      '<tr><th>Tanggal</th><th>Pejabat yang memberi tugas</th><th>Tanggal</th><th>Pejabat yang menerima tugas</th></tr></thead>',
-      '<tbody><tr><td>' + esc(d.lampiran.berangkatPanjang) + '</td><td>' + esc(s.pegawai.nama) + '</td><td>'
-      + esc(d.lampiran.kembaliPanjang) + '</td><td>' + esc(s.pegawai.nama) + '</td></tr>',
-      '<tr><td colspan="4" style="text-align:center">I. ' + esc(i.nama) + ' &nbsp;&nbsp; II. ' + esc(s.tempatTujuan) + '</td></tr></tbody>',
+      '<p class="sp-renggang" style="margin-top:20pt">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
+      '<table class="sp-tbl sp-lap-butir">',
+      butir('1.', 'Tujuan perjalanan', esc(s.maksud)),
+      butir('2.', 'Tempat tujuan', esc(s.tempatTujuan)),
+      butir('3.', 'Pada Hari dan tanggal', esc(tglPanjang(s.tanggalBuat))),
+      butir('4.', 'Nama Petugas', esc(s.pegawai.nama)),
       '</table>',
+      '<p class="sp-renggang" style="margin-top:24pt">URAIAN HASIL PERJALANAN DINAS:</p>',
+      ruang('1.'), ruang('2.'), ruang('3.'),
+      '<div class="sp-ttd-kanan">',
+      '  <div>' + esc(namaKec()) + ',&nbsp; ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
+      '  <div>Yang melaksanakan tugas</div>',
+      '  <div class="sp-ruang-ttd"></div>',
+      '  <div class="sp-nama-ttd">' + esc(s.pegawai.nama) + '</div>',
+      '  <div>NIP: ' + esc(s.pegawai.nip) + '</div>',
+      '</div>',
       '</div>'
     ].join('');
   }
 
+  /**
+   * DOKUMEN 4 — DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS.
+   * Meniru lembar `Daftar Penerima SPPD` berkas acuan: judul, Rincian Objek / Kode
+   * Rekening / Nomor Bukti, tabel 11 kolom + baris JUMLAH, lalu dua blok tanda tangan
+   * (KSPF "Setuju Bayar," dan Bendahara "Lunas Bayar Tgl.").
+   * Lambang batas kertas A4 mendatar dipakai di acuan; di sini tetap satu blok yang
+   * bisa dicetak mendatar sendiri.
+   */
   function lembarPenerima(p) {
     const i = S.identitas || {};
     const j = p.jumlah || {};
-    const isi = p.baris.map((b, n) => [
+    const surat = (p.surat && p.surat[0]) || {};
+    const baris = p.baris || [];
+    const sekolah = i.namaSekolah || '';
+    const kodeRek = teks(surat.kodeRekening) || '5.1.02.04.01.0003';
+    const rincian = uraianRekening(kodeRek) || 'Belanja Perjalanan Dinas Dalam Kota / Dalam Daerah';
+    const bukti = baris.map(b => teks(b.noBukti)).filter(Boolean);
+    const tanggal = tglPanjang(surat.tanggalBuat || surat.berangkat);
+    const totalTarif = baris.reduce((n, b) => n + (Number(b.tarif) || 0), 0);
+    const uang = (n) => rupiahRp(n);
+
+    const isiBaris = baris.map((b, n) => [
       '<tr>',
-      '<td style="text-align:center">' + (n + 1) + '</td>',
+      '<td class="c">' + (n + 1) + '</td>',
       '<td>' + esc(b.nama) + '</td>',
-      '<td>' + esc(b.nip) + '</td>',
-      '<td>' + esc(b.jabatan) + '</td>',
-      '<td style="text-align:center">' + esc(b.noBukti) + '</td>',
-      '<td class="num">' + b.volumeHari + '</td>',
-      '<td class="num">' + b.volumeUnit + '</td>',
-      '<td class="num">' + rupiah(b.tarif) + '</td>',
-      '<td class="num">' + rupiah(b.kotor) + '</td>',
-      '<td class="num">' + rupiah(b.pph23) + '</td>',
-      '<td class="num">' + rupiah(b.penerimaan) + '</td>',
+      '<td>' + esc(b.nip || '-') + '</td>',
+      '<td>' + esc(b.jabatan || '-') + '</td>',
+      '<td class="c">' + b.volumeHari + '</td>',
+      '<td class="c">' + b.volumeUnit + '</td>',
+      '<td class="n">' + uang(b.tarif) + '</td>',
+      '<td class="n">' + uang(b.kotor) + '</td>',
+      '<td class="n">' + (Number(b.pph23) ? uang(b.pph23) : '') + '</td>',
+      '<td class="n">' + uang(b.penerimaan) + '</td>',
+      '<td></td>',
       '</tr>'
     ].join('')).join('');
 
     return [
-      '<div class="sp-lembar">', kop(),
-      '<div class="sp-judul"><div class="j1">DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS</div></div>',
-      '<div class="sp-judul"><div class="j2">BANTUAN OPERASIONAL SEKOLAH (BOS)</div>',
-      '<div class="j2">NOMOR : ' + esc(p.nomor) + '</div></div>',
-      '<table class="sp-penerima"><thead>',
-      '<tr><th rowspan="2">No</th><th rowspan="2">Nama</th><th rowspan="2">NIP</th><th rowspan="2">Jabatan</th><th rowspan="2">No Bukti</th>',
-      '<th colspan="2">VOLUME</th><th rowspan="2">JUMLAH<br>HARGA SATUAN</th><th rowspan="2">JUMLAH<br>KOTOR</th><th rowspan="2">PPh 23*</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th></tr>',
-      '<tr><th>Jumlah Hari</th><th>Jumlah Unit</th></tr>',
-      '</thead><tbody>',
-      isi,
-      '<tr class="jumlah"><td colspan="5" style="text-align:center">JUMLAH</td>',
-      '<td class="num">' + (j.volumeHari || 0) + '</td>',
-      '<td class="num">' + (j.volumeUnit || 0) + '</td>',
+      '<div class="sp-lembar sp-lanskap">',
+      '<div class="sp-judul"><div class="j1 sp-renggang">DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS</div>',
+      '<div class="j2 sp-renggang">BANTUAN OPERASIONAL SEKOLAH (BOS) ' + esc(up(sekolah)) + '</div></div>',
+      '<table class="sp-tbl sp-pen-kepala" style="margin-top:16pt">',
+      selLabel('Rincian Objek', esc(rincian) + (teks(surat.maksud) ? '<br>' + esc(surat.maksud) : '')),
+      selLabel('Kode Rekening', esc(kodeRek)),
+      selLabel('Nomor Bukti', esc(bukti.length ? bukti.join(', ') : teks(surat.noBukti))),
+      '</table>',
+      '<table class="sp-penerima" style="margin-top:14pt">',
+      /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
+      '<colgroup><col style="width:8.4%"><col style="width:17.3%"><col style="width:13.4%"><col style="width:11.8%">',
+      '<col style="width:6.6%"><col style="width:6.3%"><col style="width:10.4%"><col style="width:6.9%">',
+      '<col style="width:6.9%"><col style="width:7.3%"><col style="width:4.6%"></colgroup>',
+      '<thead>',
+      '<tr>',
+      '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
+      '<th>VOLUME</th><th>VOLUME</th>',
+      '<th rowspan="2">JUMLAH<br>HARGA SATUAN</th><th rowspan="2">JUMLAH<br>KOTOR</th>',
+      '<th rowspan="2">PPH 23*)</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th><th rowspan="2">TANDA TANGAN</th>',
+      '</tr>',
+      '<tr><th>(Jumlah Hari)</th><th>(Jumlah Unit)</th></tr>',
+      '</thead>',
+      '<tbody>',
+      isiBaris,
+      '<tr class="jumlah">',
+      '<td class="c" colspan="4">JUMLAH</td>',
+      '<td class="c">' + (j.volumeHari || 0) + '</td>',
+      '<td class="c">' + (j.volumeUnit || 0) + '</td>',
+      '<td class="n">' + uang(totalTarif) + '</td>',
+      '<td class="n">' + uang(j.kotor || 0) + '</td>',
+      '<td class="n">' + (Number(j.pph23) ? uang(j.pph23) : '-') + '</td>',
+      '<td class="n">' + uang(j.penerimaan || 0) + '</td>',
       '<td></td>',
-      '<td class="num">' + rupiah(j.kotor) + '</td>',
-      '<td class="num">' + rupiah(j.pph23) + '</td>',
-      '<td class="num">' + rupiah(j.penerimaan) + '</td></tr>',
+      '</tr>',
       '</tbody></table>',
-      (j.hariSeragam === false ? '<p style="font-size:10px;margin:4px 0 0">Catatan: lama perjalanan antar-penerima berbeda; kolom Jumlah Hari menampilkan yang terpanjang.</p>' : ''),
-      '<div class="sp-ttd" style="gap:36px">',
-      '<div class="sp-ttd-kotak"><div>Mengetahui,</div><div>Kepala SPF ' + esc(i.namaSekolah || '') + '</div><div class="nm">' + esc(i.namaKepala || '') + '</div><div>NIP. ' + esc(i.nipKepala || '') + '</div></div>',
-      '<div class="sp-ttd-kotak"><div>Bendahara,</div><div>&nbsp;</div><div class="nm">' + esc(i.namaBendahara || '') + '</div><div>NIP. ' + esc(i.nipBendahara || '') + '</div></div>',
+      (j.hariSeragam === false
+        ? '<p style="font-size:9pt;margin:5pt 0 0">Catatan: lama perjalanan antar-penerima berbeda; kolom Jumlah Hari menampilkan yang terpanjang.</p>'
+        : ''),
+      '<div class="sp-ttd-dua">',
+      '  <div class="kiri">',
+      '    <div>Setuju Bayar,</div>',
+      '    <div>KSPF ' + esc(sekolah) + '</div>',
+      '    <div class="sp-ruang-ttd"></div>',
+      '    <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
+      '    <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
+      '  </div>',
+      '  <div class="kanan">',
+      '    <div>' + esc(namaKec()) + ', ' + esc(tanggal) + '</div>',
+      '    <div>Lunas Bayar Tgl. ' + esc(tanggal) + '</div>',
+      '    <div>Bendahara</div>',
+      '    <div class="sp-ruang-ttd"></div>',
+      '    <div class="sp-nama-ttd">' + esc(i.namaBendahara || '') + '</div>',
+      '    <div>NIP. ' + esc(i.nipBendahara || '') + '</div>',
+      '  </div>',
       '</div>',
       '</div>'
     ].join('');
@@ -987,7 +1214,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       });
       const d = j.dokumen;
       const html = lembarSppd(d) + lembarSuratTugas(d) + lembarLaporan(d);
-      bukaModal('Review SPPD — tiga dokumen', '<p class="sp-catatan">Dokumen contoh. Kalau ada yang kurang atau masih kacau, arahkan — nanti gua rapikan.</p>' + html, { bisaCetak: true, cetak: html });
+      bukaModal('Review SPPD — tiga dokumen',
+        '<p class="sp-catatan">Susunannya mengikuti berkas acuan <b>CETAK SPPD.pdf</b>: SPPD · Surat Tugas · Laporan '
+        + '(F4 potret, satu dokumen satu halaman). Bagian <i>Uraian Hasil Perjalanan Dinas</i> sengaja dikosongkan '
+        + 'bergaris — sama seperti acuan, untuk ditulis tangan.</p>' + html, { bisaCetak: true, cetak: html });
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
@@ -1023,23 +1253,31 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /* ── muat data ───────────────────────────────────────────────────────────── */
+  /**
+   * Identitas sekolah untuk kepala surat & tanda tangan.
+   * Profil sekolah jadi sumber pertama, `meta` yang sudah dimuat aplikasi jadi CADANGAN.
+   * Cadangan ini wajib: tanpa itu kop terbelah jadi dua baris ("PEMERINTAH DAERAH KABUPATEN"
+   * tanpa nama kabupaten) dan Surat Tugas kehilangan kata "Kabupaten <nama>".
+   */
   async function muatIdentitas() {
-    try {
-      const j = await api('/api/school/profile');
-      const s = j.school || {};
-      S.identitas = {
-        npsn: s.npsn || S.npsn, namaSekolah: s.namaSekolah || '', alamat: s.alamat || '',
-        kecamatan: s.kecamatan || '', kabupaten: s.kabupaten || '',
-        namaKepala: s.kepalaSekolah || '', nipKepala: s.nipKepala || '',
-        namaBendahara: s.bendahara || '', nipBendahara: s.nipBendahara || ''
-      };
-    } catch (_) {
-      const m = APP.metaSekolah ? APP.metaSekolah() : {};
-      S.identitas = {
-        npsn: S.npsn, namaSekolah: m.namaSekolah || '', alamat: m.alamat || '', kecamatan: m.kecamatan || '',
-        kabupaten: m.kabupaten || '', namaKepala: '', nipKepala: '', namaBendahara: '', nipBendahara: ''
-      };
-    }
+    const m = APP.metaSekolah ? (APP.metaSekolah() || {}) : {};
+    let s = {};
+    try { const j = await api('/api/school/profile'); s = j.school || {}; } catch (_) { s = {}; }
+    const pilih = (...nilai) => {
+      for (const v of nilai) { const t = teks(v); if (t) return t; }
+      return '';
+    };
+    S.identitas = {
+      npsn: pilih(s.npsn, m.npsn) || S.npsn,
+      namaSekolah: pilih(s.namaSekolah, m.namaSekolah),
+      alamat: pilih(s.alamat, m.alamat),
+      kecamatan: pilih(s.kecamatan, m.kecamatan),
+      kabupaten: pilih(s.kabupaten, m.kabupaten),
+      namaKepala: pilih(s.kepalaSekolah, m.kepalaSekolah, m.namaKepala),
+      nipKepala: pilih(s.nipKepala, m.nipKepala),
+      namaBendahara: pilih(s.bendahara, m.bendahara),
+      nipBendahara: pilih(s.nipBendahara, m.nipBendahara)
+    };
   }
 
   async function muatPegawai() {
