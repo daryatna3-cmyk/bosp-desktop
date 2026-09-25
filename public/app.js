@@ -5530,4 +5530,14 @@ const viewLoading = new Set();
     s.defer = true;
     document.head.appendChild(s);
   })();
+
+  // Sub-tab SPPD di dalam PERSEDIAAN (berkas terpisah, pola sama seperti kwitansi-ui.js).
+  (function muatModulSppd() {
+    if (document.getElementById('bosp-sppd-js')) return;
+    const s = document.createElement("script");
+    s.id = 'bosp-sppd-js';
+    s.src = 'sppd-ui.js?v=1';
+    s.defer = true;
+    document.head.appendChild(s);
+  })();
 })();

@@ -86,6 +86,7 @@ const midtrans = require('./lib/midtrans');
 const proOrders = require('./lib/pro-orders');
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const kwitansiRoutes = require('./lib/kwitansi-routes');
+const sppdRoutes = require('./lib/sppd-routes');
 const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
@@ -4130,6 +4131,19 @@ kwitansiRoutes.pasang(app, {
   isSchoolRole,
   proOrders,
   upload
+});
+
+/*
+ * SPPD menumpang di tab PERSEDIAAN yang sama. Logikanya ada di `lib/sppd-routes.js`
+ * supaya berkas ini tidak digemukkan. Penjaganya SAMA PERSIS dengan kwitansi
+ * (akun sekolah + paket PRO aktif). Rute ini juga tidak menyentuh tabel `bku`:
+ * barisnya datang dari hasil pemetaan PDF di halaman, dan hasilnya disimpan pada
+ * berkas sendiri (lib/sppd-store.js + lib/pegawai-store.js).
+ */
+sppdRoutes.pasang(app, {
+  getCurrentUser,
+  isSchoolRole,
+  proOrders
 });
 
 app.listen(PORT, () => {
