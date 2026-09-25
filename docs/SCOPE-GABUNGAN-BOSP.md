@@ -6095,6 +6095,9 @@ Kolom editable     : #sp-kepala #sp-nip-kepala #sp-bendahara #sp-nip-bendahara (
 > disimpan di `tmp/`; yang baru ada di `docs/analysis/BEDAH-APLIKASI-SPPD-5.2-2025-2026-09-25.md`).
 > **Perintah pemilik:** *"sekarang lu pelajari dulu scope SPPD biar sekali jadi pemasangannya."*
 > Bagian V.1–V.12 di atas tetap berlaku sebagai riwayat; **V.13 yang dipakai untuk membangun.**
+
+---
+
 ## V.13 — Scope eksekusi modul SPPD (disusun 2026-09-25, bekal "sekali jadi")
 
 **Dibuat:** 2026-09-25 · **Status:** ⛔ **belum ada kode** — dokumen ini **bekal** sebelum satu baris pun ditulis
