@@ -4,27 +4,30 @@
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
  *
  * Dimuat oleh `app.js` (lihat "JEMBATAN TAB PERSEDIAAN"). `index.html` dan `style.css`
- * adalah ZONA BEKU, jadi sub-tab, papan langkah, dan seluruh gayanya dibuat dari berkas ini.
+ * adalah ZONA BEKU, jadi sub-tab, papan, dan seluruh gayanya dibuat dari berkas ini.
  *
- * ALURNYA MENGIKUTI PAPAN `Menu` DI BERKAS ACUANNYA (dikonfirmasi pemilik 2026-09-25).
- * Berkas `APLIKASI SPPD 5.2 2025.xlsm` **digerakkan tombol**, dan tiap lembar punya tombol
- * navigasi. Peta tombolnya sudah dibaca dari relasi gambarnya (lihat
- * `docs/analysis/ALUR-SPPD-2026-09-25.md`):
+ * YANG DITAMPILKAN — arahan pemilik 2026-09-25:
+ *   "menampilkan 1 sheet saja diaplikasi yaitu sheet DATA SPPD… untuk dokumen lu taro di tombol riview."
+ *   ⇒ Halaman ini **HANYA** menampilkan lembar **DATA SPPD**. Ketiga dokumen (SPPD · Surat Tugas ·
+ *     Laporan) dan dokumen Daftar Penerima berada di balik **tombol Review** berbentuk modal,
+ *     sama seperti modal kwitansi.
  *
- *   MENU → [BKU SPPD] · [DATA PEGAWAI] · [DATA SPPD] · [CETAK SPPD] · [CETAK DAFTAR SPPD]
- *   dan tombol `DATA PEGAWAI` menuju **nama tetap `#pegawai`** — tabel pegawai yang menempel
- *   di lembar `Data sppd` kolom S–V. Di tiga lembar bahkan ada tombol peringatan
- *   **"ISI DATA PEGAWAI DULU"**, karena Pangkat/Jabatan/NIP adalah `VLOOKUP` ke tabel itu.
+ * PUNGSI INTI LEMBAR INI — juga arahan pemilik:
+ *   "sheet itu hanya menampilkan semua data yang ada mengandung kalimat
+ *    'Uang Harian Perjalanan Dinas' yang ada di tab BKU. dan semuanya langsung menampilkan
+ *    semua data itu. bukan kaya yang lu buat tambah baris satu persatu."
+ *   ⇒ Baris **muncul sendiri** dari baris BKU yang uraiannya memuat **"Uang Harian Perjalanan Dinas"**,
+ *     semuanya sekaligus. Di berkas Excel pun begitu: baris `Data sppd` adalah rumus yang menarik
+ *     dari `BKU SPPD` (`='BKU SPPD'!A9`, `!B9`, `!D9`, `!G9`).
+ *   ⇒ Yang tinggal diisi manusia: **Nomor Surat · Pegawai · Tempat tujuan · Waktu** (juga begitu di Excel).
+ *     Nomor surat diusulkan otomatis tetapi **tetap bisa ditimpa**.
  *
- * ⇒ Karena itu halaman ini berupa **5 langkah berurutan** dengan papan langkah sebagai MENU:
- *   1. BKU SPPD         → baris BKU yang akan dibuatkan SPPD
- *   2. DATA PEGAWAI     → WAJIB lebih dulu (Nama · NIP · Golongan · Jabatan)
- *   3. DATA SPPD        → isian 7 kolom seperti lembar aslinya
- *   4. CETAK SPPD       → pilih baris → TIGA dokumen (SPPD · Surat Tugas · Laporan)
- *   5. CETAK DAFTAR SPPD→ pilih nomor surat → SATU dokumen (Daftar Penerima Uang Harian)
+ * KOLOM — meniru lembar `Data sppd` berkas acuan: hanya **7 kolom** yang tampil (A · B · C · D · G · H · K);
+ * 10 kolom lain **disembunyikan** di berkas aslinya karena otomatis (VLOOKUP ke tabel pegawai,
+ * tarikan dari BKU, atau hasil hitungan). Di sini kolom otomatis itu terkunci dan hanya tampil
+ * kalau tombol "Lihat kolom otomatis" dinyalakan.
  *
- * SEMUA HITUNGAN UANG ADA DI SERVER (`lib/sppd.js`) lewat `/api/sppd/pratinjau` dan
- * `/api/sppd/penerima`. Halaman ini hanya menampilkan nomor surat yang akan dipakai.
+ * SEMUA HITUNGAN UANG ADA DI SERVER (`lib/sppd.js`) lewat `/api/sppd/pratinjau` dan `/api/sppd/penerima`.
  */
 
 (function () {
@@ -35,9 +38,9 @@
   const S = {
     user: null, pro: null, npsn: '', identitas: null,
     referensi: { kegiatan: [], rekening: [] },
-    pegawai: [], daftar: [], kelompok: [], terakhir: 0, awalan: '', akhiran: '',
-    baris: [], tersimpan: [], aktif: -1, tab: 'kwitansi', tampilOtomatis: false,
-    langkah: 'datasppd', triwulan: 1, cetakBaris: 0, cetakNomor: '',
+    pegawai: [], daftar: [], tersimpan: [], kelompok: [],
+    terakhir: 0, awalan: '', akhiran: '',
+    baris: [], aktif: 0, tab: 'kwitansi', tampilOtomatis: false,
     logoAda: false, logoUrl: '', siap: false, cetakAktif: null
   };
 
@@ -107,12 +110,6 @@
     return d > 0 ? d : 0;
   }
 
-  function triwulanDari(isoStr) {
-    const t = iso(isoStr);
-    if (!t) return 0;
-    return Math.floor((+t.slice(5, 7) - 1) / 3) + 1;
-  }
-
   const up = (s) => String(s == null ? '' : s).trim().toUpperCase();
   const teks = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 
@@ -134,16 +131,6 @@
 .sp-tab:hover { color: var(--ink); }
 .sp-tab.aktif { color: var(--ink); border-bottom-color: var(--blue-from); }
 
-/* PAPAN LANGKAH — meniru papan tombol di lembar "Menu" berkas acuan. */
-.sp-langkah { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 12px;
-  padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
-.sp-langkah .sp-lbl { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--muted); margin-right: 4px; }
-.sp-langkah button { appearance: none; border: 1px solid var(--line); background: var(--surface-1); color: var(--ink);
-  font: inherit; font-size: 12px; font-weight: 700; letter-spacing: .03em; padding: 7px 12px; border-radius: 8px; cursor: pointer; }
-.sp-langkah button:hover { background: var(--hover); }
-.sp-langkah button.aktif { background: var(--blue-from); border-color: var(--blue-from); color: #fff; }
-.sp-langkah button .sp-n { opacity: .65; margin-right: 5px; }
-
 .sp-aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .sp-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
 .sp-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--line); }
@@ -151,15 +138,13 @@
 .sp-card-head .sp-flex { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .sp-card-isi { padding: 11px 12px; }
 .sp-nomor-teks { font-size: 11.5px; color: var(--muted); }
-.sp-scroll { max-height: 46vh; overflow: auto; }
 .sp-kosong { padding: 14px; color: var(--muted); font-size: 12.5px; }
-.sp-wajib { padding: 9px 11px; border-radius: 8px; background: rgba(220, 60, 60, .10);
-  border: 1px solid var(--red); color: var(--ink); font-size: 12.5px; margin: 0 0 10px; }
 .sp-petunjuk { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
 .sp-petunjuk b { color: var(--ink); }
+.sp-scroll { max-height: 60vh; overflow: auto; }
 
 /* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
-.sp-sheet-wrap { overflow: auto; max-height: 58vh; }
+.sp-sheet-wrap { overflow: auto; max-height: 62vh; }
 .sp-sheet { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; }
 .sp-sheet th { position: sticky; top: 0; z-index: 2; background: var(--surface-3); color: var(--muted);
   font-weight: 700; font-size: 10.5px; letter-spacing: .03em; text-align: left; padding: 6px 6px;
@@ -171,21 +156,30 @@
 .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
 .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 5px 6px; color: var(--muted); }
 .sp-sheet .sp-baca { padding: 5px 6px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.sp-sheet .sp-baru td { background: rgba(59, 130, 246, .07); }
-.sp-baris-hapus { appearance: none; border: 0; background: transparent; color: var(--red); font: inherit;
-  font-size: 15px; line-height: 1; cursor: pointer; padding: 4px 8px; }
 .sp-sheet td.w-no { width: 38px; text-align: center; }
 .sp-sheet td.w-aksi { width: 42px; }
+.sp-baris-hapus { appearance: none; border: 0; background: transparent; color: var(--red); font: inherit;
+  font-size: 15px; line-height: 1; cursor: pointer; padding: 4px 8px; }
 
-/* Tabel biasa (BKU · pegawai) */
+/* Tabel biasa (daftar pegawai di dalam modal) */
 .sp-tabel { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 .sp-tabel th, .sp-tabel td { padding: 5px 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
 .sp-tabel th { position: sticky; top: 0; background: var(--surface-3); color: var(--muted); font-weight: 700; font-size: 11.5px; z-index: 1; }
-.sp-tabel tbody tr:hover { background: var(--hover); }
-.sp-tabel td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sp-tabel input { width: 100%; box-sizing: border-box; padding: 4px 6px; border-radius: 6px;
   border: 1px solid var(--line); background: var(--surface-1); color: var(--ink); font: inherit; font-size: 12px; }
 .sp-tabel input[readonly] { color: var(--muted); background: var(--surface-3); }
+
+/* MODAL — pratinjau dokumen & daftar pegawai */
+.sp-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(4, 10, 22, .62); display: flex;
+  align-items: flex-start; justify-content: center; padding: 22px; overflow: auto; }
+.sp-modal[hidden] { display: none; }
+.sp-modal-kotak { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: var(--shadow-card); width: min(1040px, 100%); }
+.sp-modal-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.sp-modal-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+.sp-modal-head .sp-flex { margin-left: auto; display: flex; gap: 8px; }
+.sp-modal-body { padding: 14px; max-height: calc(100vh - 170px); overflow: auto; }
+.sp-catatan { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
 
 /* Lembar dokumen (juga dipakai saat mencetak) */
 .sp-lembar { background: #fff; color: #111; padding: 26px 30px; border-radius: 6px; margin-bottom: 14px;
@@ -233,15 +227,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     document.head.appendChild(st);
   }
 
-  /* ── papan langkah (MENU) ────────────────────────────────────────────────── */
-  const LANGKAH = [
-    { kunci: 'bku', judul: 'BKU SPPD' },
-    { kunci: 'pegawai', judul: 'DATA PEGAWAI' },
-    { kunci: 'datasppd', judul: 'DATA SPPD' },
-    { kunci: 'cetaksppd', judul: 'CETAK SPPD' },
-    { kunci: 'cetakdaftar', judul: 'CETAK DAFTAR SPPD' }
-  ];
-
+  /* ── kerangka: sub-tab + HANYA lembar DATA SPPD + modal ───────────────────── */
   function pasangKerangka() {
     const panel = document.getElementById('panel-persediaan');
     if (!panel) return false;
@@ -266,14 +252,25 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       isi.id = 'sppd-isi';
       isi.innerHTML = [
         '<div class="page-head">',
-        '  <div class="editor-title-row"><h2>SPPD</h2></div>',
-        '  <div class="sp-aksi"><span class="sp-nomor-teks" id="sp-ringkas"></span></div>',
+        '  <div class="editor-title-row"><h2>DATA SPPD</h2></div>',
+        '  <div class="sp-aksi">',
+        '    <button type="button" class="kp-btn putih" id="sp-pegawai-btn">Daftar Pegawai</button>',
+        '    <button type="button" class="kp-btn putih" id="sp-lihat-otomatis">Lihat kolom otomatis</button>',
+        '    <button type="button" class="kp-btn putih" id="sp-review-btn">Review SPPD</button>',
+        '    <button type="button" class="kp-btn putih" id="sp-penerima-btn">Review Daftar Penerima SPPD</button>',
+        '    <button type="button" class="kp-btn" id="sp-simpan">Simpan</button>',
+        '  </div>',
         '</div>',
         '<div id="sp-kunci" class="kp-kunci hidden"></div>',
         '<div id="sp-isi" class="hidden">',
         '  <div id="sp-galat" class="kp-galat hidden"></div>',
-        '  <div class="sp-langkah" id="sp-papan"></div>',
-        '  <div id="sp-langkah-isi"></div>',
+        '  <div class="sp-card">',
+        '    <div class="sp-card-head"><h3>DATA SPPD</h3><span class="sp-nomor-teks" id="sp-label"></span></div>',
+        '    <div class="sp-card-isi" style="padding:0">',
+        '      <div style="padding:11px 12px 0"><p class="sp-petunjuk" id="sp-petunjuk"></p></div>',
+        '      <div class="sp-sheet-wrap"><table class="sp-sheet" id="sp-tabel-sppd"></table></div>',
+        '    </div>',
+        '  </div>',
         '</div>'
       ].join('\n');
       panel.appendChild(isi);
@@ -284,38 +281,27 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       cetak.id = 'bosp-sppd-cetak';
       document.body.appendChild(cetak);
     }
-    renderPapan();
-    return true;
-  }
-
-  function renderPapan() {
-    const papan = $('#sp-papan');
-    if (!papan) return;
-    papan.innerHTML = '<span class="sp-lbl">MENU</span>'
-      + LANGKAH.map((l, i) => `<button type="button" data-langkah="${l.kunci}" class="${S.langkah === l.kunci ? 'aktif' : ''}">`
-        + `<span class="sp-n">${i + 1}</span>${esc(l.judul)}</button>`).join('');
-    const r = $('#sp-ringkas');
-    if (r) {
-      const baru = S.baris.filter(b => !b.id).length;
-      r.textContent = S.baris.length ? `${S.baris.length} baris` + (baru ? ` · ${baru} belum disimpan` : ' · semua tersimpan') : '';
+    if (!document.getElementById('sp-modal')) {
+      const m = document.createElement('div');
+      m.id = 'sp-modal';
+      m.className = 'sp-modal';
+      m.hidden = true;
+      m.innerHTML = [
+        '<div class="sp-modal-kotak">',
+        '  <div class="sp-modal-head"><h3 id="sp-modal-judul"></h3>',
+        '    <div class="sp-flex">',
+        '      <button type="button" class="kp-btn" id="sp-modal-aksi" hidden></button>',
+        '      <button type="button" class="kp-btn" id="sp-modal-cetak" hidden>Cetak</button>',
+        '      <button type="button" class="kp-btn putih" id="sp-modal-tutup">Tutup</button>',
+        '    </div>',
+        '  </div>',
+        '  <div class="sp-modal-body" id="sp-modal-isi"></div>',
+        '</div>'
+      ].join('\n');
+      document.body.appendChild(m);
+      m.addEventListener('click', (ev) => { if (ev.target === m) tutupModal(); });
     }
-  }
-
-  function pilihLangkah(kunci) {
-    if (!LANGKAH.some(l => l.kunci === kunci)) return;
-    S.langkah = kunci;
-    renderPapan();
-    renderLangkah();
-  }
-
-  function renderLangkah() {
-    const host = $('#sp-langkah-isi');
-    if (!host) return;
-    if (S.langkah === 'bku') return renderLangkahBku(host);
-    if (S.langkah === 'pegawai') return renderLangkahPegawai(host);
-    if (S.langkah === 'datasppd') return renderLangkahDataSppd(host);
-    if (S.langkah === 'cetaksppd') return renderLangkahCetakSppd(host);
-    return renderLangkahCetakDaftar(host);
+    return true;
   }
 
   function pilihTab(nama) {
@@ -323,7 +309,30 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const panel = document.getElementById('panel-persediaan');
     if (panel) panel.classList.toggle('sp-sppd', nama === 'sppd');
     document.querySelectorAll('#sppd-tabs .sp-tab').forEach(b => b.classList.toggle('aktif', b.dataset.tab === nama));
-    if (nama === 'sppd') renderLangkah();
+    if (nama === 'sppd') renderSemua();
+  }
+
+  /* ── modal ───────────────────────────────────────────────────────────────── */
+  function bukaModal(judul, html, opsi = {}) {
+    const m = document.getElementById('sp-modal');
+    if (!m) return;
+    document.getElementById('sp-modal-judul').textContent = judul;
+    document.getElementById('sp-modal-isi').innerHTML = html;
+    const cetak = document.getElementById('sp-modal-cetak');
+    cetak.hidden = !opsi.bisaCetak;
+    S.modalCetak = opsi.cetak || null;
+    const aksi = document.getElementById('sp-modal-aksi');
+    aksi.hidden = !opsi.aksi;
+    if (opsi.aksi) aksi.textContent = opsi.aksi;
+    S.modalAksi = opsi.onAksi || null;
+    m.hidden = false;
+  }
+
+  function tutupModal() {
+    const m = document.getElementById('sp-modal');
+    if (m) m.hidden = true;
+    S.modalAksi = null;
+    S.modalCetak = null;
   }
 
   function cetakLembar(html) {
@@ -336,11 +345,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
   }
 
-  /* ══ LANGKAH 1 — BKU SPPD ════════════════════════════════════════════════════
-   * Di berkas aslinya, lembar `BKU SPPD` berisi baris BKU yang DITEMPEL (0 rumus) dan
-   * punya autofilter — dari sanalah `Data sppd` menarik tanggal, kode kegiatan,
-   * no bukti, dan uang harian. Di aplikasi, sumbernya sama: baris BKU hasil pemetaan PDF.
-   */
+  /* ── sumber: baris BKU yang memuat "Uang Harian Perjalanan Dinas" ─────────── */
   function barisBku() {
     const semua = (APP.barisBku ? APP.barisBku() : []) || [];
     return semua.map((r, i) => ({
@@ -354,21 +359,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     })).filter(r => r.tanggal);
   }
 
-  /**
-   * INTI FITUR INI (koreksi pemilik 2026-09-25):
-   * lembar DATA SPPD **menarik sendiri** SEMUA baris BKU yang uraiannya memuat
-   * **"Uang Harian Perjalanan Dinas"** — semuanya sekaligus, TIDAK ditambah satu per satu.
-   * Di berkas Excel pun begitu: baris `Data sppd` itu rumus yang menarik dari `BKU SPPD`.
-   */
   const COCOK_UANG_HARIAN = /uang harian perjalanan dinas/i;
-
-  function barisUangHarian() {
-    return barisBku().filter(r => COCOK_UANG_HARIAN.test(r.uraian));
-  }
+  const barisUangHarian = () => barisBku().filter(r => COCOK_UANG_HARIAN.test(r.uraian));
 
   /**
-   * Susun lembar isian = baris BKU (otomatis) + isian yang sudah tersimpan (digabung lewat No Bukti).
-   * Pemilik hanya perlu melengkapi Nomor Surat · Pegawai · Tempat tujuan · Waktu.
+   * Susun lembar = SELURUH baris BKU yang cocok (otomatis) + isian tersimpan (digabung lewat No Bukti).
+   * Pemilik tidak menambah baris satu per satu — semuanya tampil sekaligus.
    */
   function bangunBaris() {
     const auto = barisUangHarian();
@@ -404,8 +400,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       return rec;
     });
 
-    // SPPD yang sudah tersimpan tetapi baris BKU-nya tidak ada lagi (mis. BKU diunggah ulang)
-    // tetap DITAMPILKAN di bawah supaya tidak ada data yang hilang diam-diam.
+    // SPPD tersimpan yang baris BKU-nya tidak ada lagi (mis. BKU diunggah ulang) tetap ditampilkan.
     for (const t of (S.tersimpan || [])) {
       if (t.noBukti && dipakai.has(t.noBukti)) continue;
       const rec = barisKosong();
@@ -418,125 +413,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       baris.push(rec);
     }
     S.baris = baris;
+    if (S.aktif >= S.baris.length) S.aktif = 0;
   }
 
-  /** Langkah 1 bersifat MENUNJUKKAN sumbernya — barisnya sendiri muncul otomatis di langkah 3. */
-  function renderLangkahBku(host) {
-    const semua = barisBku();
-    const cocok = barisUangHarian();
-
-    host.innerHTML = [
-      '<div class="sp-card">',
-      '  <div class="sp-card-head"><h3>1 · BKU SPPD</h3>',
-      '    <div class="sp-flex"><button type="button" class="kp-mini-btn" id="sp-buka-datasppd">Buka lembar DATA SPPD</button></div></div>',
-      '  <div class="sp-card-isi">',
-      '    <p class="sp-petunjuk">Baris di bawah ini <b>muncul sendiri</b> di lembar DATA SPPD — <b>tidak perlu ditambahkan satu per satu</b>. '
-      + 'Yang ditarik adalah baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b>, karena hanya baris itu yang merupakan perjalanan dinas. '
-      + 'Di berkas Excel pun begitu: baris `Data sppd` adalah rumus yang menarik dari `BKU SPPD`.</p>',
-      '    <p class="sp-nomor-teks">' + cocok.length + ' dari ' + semua.length + ' baris BKU memuat "Uang Harian Perjalanan Dinas"</p>',
-      '    <div class="sp-scroll"><table class="sp-tabel" id="sp-tabel-bku"></table></div>',
-      '  </div></div>'
-    ].join('\n');
-
-    const tabel = $('#sp-tabel-bku');
-    if (!tabel) return;
-    if (!cocok.length) {
-      tabel.innerHTML = '<tbody><tr><td class="sp-kosong">Belum ada baris BKU yang memuat <b>"Uang Harian Perjalanan Dinas"</b>. '
-        + 'Unggah PDF BKU di tab <b>BKU</b> dulu, lalu kembali ke sini.</td></tr></tbody>';
-      return;
-    }
-    tabel.innerHTML = [
-      '<thead><tr><th>Tanggal</th><th>No Bukti</th><th>Kode Kegiatan</th><th>Kode Rekening</th><th>Uraian</th>',
-      '<th style="text-align:right">Uang Harian</th></tr></thead><tbody>',
-      cocok.map(r => '<tr>'
-        + `<td>${esc(r.tanggal)}</td><td>${esc(r.noBukti)}</td>`
-        + `<td>${esc(r.kodeKegiatan) || '<span style="color:var(--red)">kosong</span>'}</td>`
-        + `<td>${esc(r.kodeRekening)}</td><td>${esc(r.uraian.slice(0, 70))}</td>`
-        + `<td class="num">${rupiah(r.tarif)}</td></tr>`).join(''),
-      '</tbody>'
-    ].join('');
-  }
-
-  /* ══ LANGKAH 2 — DATA PEGAWAI ════════════════════════════════════════════════
-   * Di berkas aslinya tombol ini menuju nama tetap `#pegawai`, dan tiga lembar memasang
-   * peringatan "ISI DATA PEGAWAI DULU" — sebab Pangkat/Jabatan/NIP adalah VLOOKUP ke sini.
-   */
-  function renderLangkahPegawai(host) {
-    const kepalaAda = Boolean(teks((S.identitas || {}).namaKepala));
-    const bendaharaAda = Boolean(teks((S.identitas || {}).namaBendahara));
-
-    const barisPegawai = (p, i) => [
-      `<tr data-i="${i}">`,
-      `<td><input class="sp-peg-nama" value="${esc(p.nama || '')}"${p.sumber === 'profil' ? ' readonly title="dari profil sekolah"' : ''}></td>`,
-      `<td><input class="sp-peg-nip" value="${esc(p.nip || '')}"${p.sumber === 'profil' ? ' readonly' : ''}></td>`,
-      `<td><input class="sp-peg-gol" value="${esc(p.pangkatGolongan || p.golongan || '')}"></td>`,
-      `<td><input class="sp-peg-jab" value="${esc(p.jabatan || '')}"></td>`,
-      `<td style="text-align:center;width:40px">${p.sumber === 'profil'
-        ? '<span class="sp-nomor-teks">profil</span>'
-        : '<button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button>'}</td>`,
-      '</tr>'
-    ].join('');
-
-    host.innerHTML = [
-      '<div class="sp-card">',
-      '  <div class="sp-card-head"><h3>2 · DATA PEGAWAI</h3>',
-      '    <div class="sp-flex"><button type="button" class="kp-mini-btn" id="sp-peg-tambah">+ Tambah baris</button>',
-      '      <button type="button" class="kp-btn" id="sp-peg-simpan">Simpan</button></div></div>',
-      '  <div class="sp-card-isi">',
-      (!kepalaAda || !bendaharaAda)
-        ? '<p class="sp-wajib"><b>Lengkapi dulu:</b> profil sekolah belum memuat '
-          + [!kepalaAda ? 'nama Kepala Sekolah' : '', !bendaharaAda ? 'nama Bendahara' : ''].filter(Boolean).join(' dan ')
-          + '. Keduanya otomatis ikut ke daftar ini — isi di <b>Pengaturan → Profil Sekolah</b>, atau tambahkan manual di bawah.</p>'
-        : '',
-      '    <p class="sp-petunjuk">Langkah ini <b>wajib lebih dulu</b> — di berkas aslinya pun ada peringatan <b>"ISI DATA PEGAWAI DULU"</b>. '
-        + 'Pangkat/Golongan, Jabatan, dan NIP di lembar Data SPPD diambil dari sini secara otomatis. '
-        + 'Kepala Sekolah &amp; Bendahara ikut sendiri dari profil sekolah (tidak bisa dihapus di sini, supaya tidak ada dua sumber yang berbeda).</p>',
-      '    <table class="sp-tabel" id="sp-tabel-pegawai">',
-      '      <thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Golongan</th><th>Jabatan</th><th></th></tr></thead>',
-      '      <tbody>' + S.pegawai.map(barisPegawai).join('') + '</tbody>',
-      '    </table>',
-      '  </div></div>'
-    ].join('\n');
-
-    const tbody = document.querySelector('#sp-tabel-pegawai tbody');
-    const pasangHapus = () => tbody.querySelectorAll('.sp-peg-hapus').forEach(b => b.addEventListener('click', () => b.closest('tr').remove()));
-    pasangHapus();
-    const tambah = $('#sp-peg-tambah');
-    if (tambah) tambah.addEventListener('click', () => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = '<td><input class="sp-peg-nama"></td><td><input class="sp-peg-nip"></td><td><input class="sp-peg-gol"></td><td><input class="sp-peg-jab"></td>'
-        + '<td style="text-align:center"><button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button></td>';
-      tbody.appendChild(tr);
-      pasangHapus();
-      tr.querySelector('input').focus();
-    });
-    const simpan = $('#sp-peg-simpan');
-    if (simpan) simpan.addEventListener('click', simpanPegawai);
-  }
-
-  async function simpanPegawai() {
-    const tbody = document.querySelector('#sp-tabel-pegawai tbody');
-    if (!tbody) return;
-    const daftar = [...tbody.querySelectorAll('tr')].map(tr => ({
-      nama: tr.querySelector('.sp-peg-nama').value,
-      nip: tr.querySelector('.sp-peg-nip').value,
-      pangkatGolongan: tr.querySelector('.sp-peg-gol').value,
-      jabatan: tr.querySelector('.sp-peg-jab').value
-    }));
-    try {
-      const j = await api('/api/sppd/pegawai/simpan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pegawai: daftar })
-      });
-      APP.toast(`${j.jumlah} pegawai tersimpan` + (j.dilewati ? `, ${j.dilewati} baris kosong dilewati.` : '.'));
-      await muatPegawai();
-      renderLangkah();
-    } catch (e) { APP.toast(pesanGalat(e), true); }
-  }
-
-  /* ══ LANGKAH 3 — DATA SPPD ═══════════════════════════════════════════════════
-   * Lembar isian yang meniru lembar `Data sppd`: HANYA 7 kolom yang tampil (A · B · C · D · G · H · K);
-   * 10 kolom lain DISEMBUNYIKAN di berkas aslinya karena sudah otomatis.
-   */
+  /* ── kolom lembar (meniru lembar aslinya) ─────────────────────────────────── */
   const KOLOM = [
     { kunci: 'no', judul: 'No', tipe: 'no', tampil: true, lebar: '44px' },
     { kunci: 'nomor', judul: 'Nomor Surat', tipe: 'nomor', tampil: true, lebar: '236px' },
@@ -582,8 +462,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   /**
    * Akhiran nomor surat (mis. `SDN.Sidamekar.Purwadadi`), meniru `lib/sppd.js`.
-   * Dipakai sebagai CADANGAN saat sekolah belum pernah menyimpan SPPD.
-   * Awalan "Kec."/"Kecamatan"/"Kabupaten" dibuang supaya sama dengan contoh acuan.
+   * Dipakai sebagai CADANGAN saat sekolah belum pernah menyimpan SPPD. Awalan
+   * "Kec."/"Kecamatan"/"Kabupaten" dibuang supaya sama dengan contoh acuan.
    */
   function akhiranSekolah() {
     if (S.akhiran) return S.akhiran;
@@ -604,7 +484,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     return [kode, judul, kec].filter(Boolean).join('.');
   }
 
-  /** Nomor surat yang AKAN dipakai — dihitung dari daftar yang sudah dimuat (tanpa jaringan). */
+  /**
+   * Nomor surat: MENGUSULKAN, boleh ditimpa. Nomor SAMA bila TANGGAL + KODE KEGIATAN +
+   * KODE REKENING sama — itulah yang dipakai dokumen Daftar Penerima sebagai kunci untuk
+   * menampilkan berapa orang yang berangkat dalam satu kegiatan pada tanggal yang sama.
+   */
   function nomorUntuk(rec) {
     if (!iso(rec.tanggalBuat)) return '';
     const ada = (S.daftar || []).find(s => s.sidikJari === sidikJari(rec));
@@ -663,40 +547,28 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     }
   }
 
-  function renderLangkahDataSppd(host) {
-    // Lembar ini SELALU disusun ulang dari baris BKU + isian yang sudah tersimpan,
-    // supaya apa yang tampil selalu sama dengan isi BKU — seperti rumus di berkas aslinya.
-    bangunBaris();
-
-    const jml = barisUangHarian().length;
-    const kurang = S.baris.filter(b => !teks(b.nama)).length;
-
-    host.innerHTML = [
-      '<div class="sp-card">',
-      '  <div class="sp-card-head"><h3>3 · DATA SPPD</h3>',
-      '    <div class="sp-flex">',
-      '      <button type="button" class="kp-mini-btn" id="sp-lihat-otomatis">Lihat kolom otomatis</button>',
-      '      <button type="button" class="kp-mini-btn" id="sp-ke-cetak">Review &amp; cetak</button>',
-      '      <button type="button" class="kp-btn" id="sp-simpan">Simpan</button>',
-      '    </div></div>',
-      '  <div class="sp-card-isi" style="padding:0">',
-      '    <div style="padding:11px 12px 0">',
-      '      <p class="sp-petunjuk">Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah — ',
-      '        <b>' + jml + ' baris</b>, muncul sendiri, tidak ditambahkan satu per satu. Tanggal, kode, no bukti, dan uang harian ikut dari BKU. ',
-      '        Yang tinggal dilengkapi: <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>'
-      + (kurang ? ' — <span style="color:var(--muted)">' + kurang + ' baris belum ada pegawainya</span>.' : '.') + '</p>',
-      '    </div>',
-      '    <div class="sp-sheet-wrap"><table class="sp-sheet" id="sp-tabel-sppd"></table></div>',
-      '  </div></div>'
-    ].join('\n');
-    renderTabel();
-  }
-
   function renderTabel() {
     const tabel = $('#sp-tabel-sppd');
     if (!tabel) return;
     const kol = kolomTerpakai();
 
+    const jml = barisUangHarian().length;
+    const kurang = S.baris.filter(b => !teks(b.nama)).length;
+    const petunjuk = $('#sp-petunjuk');
+    if (petunjuk) {
+      petunjuk.innerHTML = 'Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah — '
+        + '<b>' + jml + ' baris</b>, muncul sendiri, tidak ditambahkan satu per satu. Tanggal, kode, no bukti, dan uang harian ikut dari BKU. '
+        + 'Yang tinggal dilengkapi: <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>'
+        + (kurang ? ' — ' + kurang + ' baris belum ada pegawainya.' : '.');
+    }
+    const label = $('#sp-label');
+    if (label) {
+      const baru = S.baris.filter(b => !b.id).length;
+      label.textContent = S.baris.length
+        ? S.baris.length + ' baris' + (baru ? ' · ' + baru + ' belum disimpan' : ' · semua tersimpan')
+          + (S.tampilOtomatis ? ' · ' + kol.length + ' kolom (otomatis ikut tampil)' : ' · 7 kolom seperti lembar aslinya')
+        : '';
+    }
     const tombol = $('#sp-lihat-otomatis');
     if (tombol) tombol.textContent = S.tampilOtomatis ? 'Sembunyikan kolom otomatis' : 'Lihat kolom otomatis';
 
@@ -708,7 +580,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const isiBaris = S.baris.length
       ? S.baris.map((rec, i) => `<tr data-i="${i}" class="${rec.id ? '' : 'sp-baru'}">`
         + kol.map(k => selHtml(k, rec, i)).join('')
-        + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Hapus baris">&times;</button></td></tr>`).join('')
+        + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Kosongkan isian baris ini">&times;</button></td></tr>`).join('')
       : '<tr><td class="sp-kosong" colspan="' + (kol.length + 1) + '">Belum ada baris yang bisa ditarik dari BKU. '
         + 'Baris muncul otomatis kalau tab <b>BKU</b> sudah memuat baris dengan uraian <b>"Uang Harian Perjalanan Dinas"</b> — '
         + 'unggah PDF BKU di tab itu dulu, lalu kembali ke sini.</td></tr>';
@@ -786,7 +658,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
     tabel.addEventListener('click', (ev) => {
       const b = ev.target.closest('[data-hapus]');
-      if (b) hapusBaris(Number(b.dataset.hapus));
+      if (b) kosongkanBaris(Number(b.dataset.hapus));
     });
 
     tabel.addEventListener('focusin', (ev) => {
@@ -795,18 +667,22 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     });
   }
 
-  async function hapusBaris(i) {
+  /** Baris datang dari BKU, jadi "×" hanya MENGOSONGKAN isian manusia — bukan menghapus data SPPD. */
+  async function kosongkanBaris(i) {
     const rec = S.baris[i];
     if (!rec) return;
-    if (rec.id) {
-      try {
-        await api('/api/sppd/hapus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rec.id }) });
-        await muatDaftar();
-      } catch (e) { APP.toast(pesanGalat(e), true); return; }
-    }
-    S.baris.splice(i, 1);
+    if (!rec.id) { APP.toast('Baris ini belum disimpan, isiannya sudah kosong.'); return; }
+    try {
+      await api('/api/sppd/hapus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: rec.id }) });
+      await muatTersimpan();
+      renderSemua();
+      APP.toast('Isian SPPD untuk baris ini dihapus.');
+    } catch (e) { APP.toast(pesanGalat(e), true); }
+  }
+
+  function renderSemua() {
+    bangunBaris();
     renderTabel();
-    APP.toast(rec.id ? 'SPPD dihapus.' : 'Baris dibuang.');
   }
 
   function identitasKirim() {
@@ -834,10 +710,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   async function simpanSemua() {
-    const siap = S.baris.map(b => b).filter(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan));
+    const siap = S.baris.filter(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan));
     const lewat = S.baris.length - siap.length;
     if (!siap.length) {
-      APP.toast('Belum ada baris yang bisa disimpan (butuh tanggal, pegawai, dan kode kegiatan).', true);
+      APP.toast('Belum ada baris yang bisa disimpan — pilih dulu Pegawai-nya (butuh pegawai dan kode kegiatan).', true);
       return;
     }
     const tombol = $('#sp-simpan');
@@ -855,119 +731,81 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         } catch (e) { gagal += 1; APP.toast(b.nama + ': ' + pesanGalat(e), true); }
       }
       await muatDaftar();
-      renderPapan();
-      renderLangkah();
-      APP.toast(`${tersimpan} baris tersimpan` + (lewat ? `, ${lewat} baris dilewati (belum lengkap)` : '') + (gagal ? `, ${gagal} gagal` : '.'));
+      await muatTersimpan();
+      renderSemua();
+      APP.toast(tersimpan + ' baris tersimpan' + (lewat ? ', ' + lewat + ' baris dilewati (belum dipilih pegawainya)' : '') + (gagal ? ', ' + gagal + ' gagal' : '.'));
     } finally {
       if (tombol) tombol.disabled = false;
     }
   }
 
-  /* ══ LANGKAH 4 — CETAK SPPD ══════════════════════════════════════════════════
-   * Meniru `Cetak SPPD` yang dikendalikan satu sel "Nomor Urut": pilih barisnya, lalu
-   * KETIGA dokumen menarik diri sendiri.
-   */
-  function barisSiapCetak() {
-    return S.baris.filter(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan));
+  /* ── modal: daftar pegawai ───────────────────────────────────────────────── */
+  function bukaModalPegawai() {
+    const barisPegawai = (p, i) => [
+      `<tr data-i="${i}">`,
+      `<td><input class="sp-peg-nama" value="${esc(p.nama || '')}"${p.sumber === 'profil' ? ' readonly title="dari profil sekolah"' : ''}></td>`,
+      `<td><input class="sp-peg-nip" value="${esc(p.nip || '')}"${p.sumber === 'profil' ? ' readonly' : ''}></td>`,
+      `<td><input class="sp-peg-gol" value="${esc(p.pangkatGolongan || p.golongan || '')}"></td>`,
+      `<td><input class="sp-peg-jab" value="${esc(p.jabatan || '')}"></td>`,
+      `<td style="text-align:center;width:40px">${p.sumber === 'profil'
+        ? '<span class="sp-nomor-teks">profil</span>'
+        : '<button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button>'}</td>`,
+      '</tr>'
+    ].join('');
+
+    const kepalaAda = Boolean(teks((S.identitas || {}).namaKepala));
+    const bendaharaAda = Boolean(teks((S.identitas || {}).namaBendahara));
+
+    bukaModal('Daftar pegawai', [
+      (!kepalaAda || !bendaharaAda)
+        ? '<p class="sp-catatan" style="color:var(--ink)"><b>Lengkapi dulu:</b> profil sekolah belum memuat '
+          + [!kepalaAda ? 'nama Kepala Sekolah' : '', !bendaharaAda ? 'nama Bendahara' : ''].filter(Boolean).join(' dan ')
+          + '. Keduanya otomatis ikut ke daftar ini — isi di <b>Pengaturan → Profil Sekolah</b>, atau tambahkan manual di bawah.</p>'
+        : '',
+      '<p class="sp-catatan">Pangkat/Golongan, Jabatan, dan NIP di lembar DATA SPPD diambil dari daftar ini secara otomatis '
+      + '(di berkas Excel pun ada peringatan <b>"ISI DATA PEGAWAI DULU"</b>). Kepala Sekolah &amp; Bendahara ikut sendiri dari profil sekolah.</p>',
+      '<table class="sp-tabel" id="sp-tabel-pegawai">',
+      '<thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Golongan</th><th>Jabatan</th><th></th></tr></thead>',
+      '<tbody>' + S.pegawai.map(barisPegawai).join('') + '</tbody>',
+      '</table>',
+      '<div class="sp-aksi" style="margin-top:10px"><button type="button" class="kp-mini-btn" id="sp-peg-tambah">+ Tambah baris</button></div>'
+    ].join(''), { aksi: 'Simpan daftar pegawai', onAksi: simpanPegawai });
+
+    const tbody = document.querySelector('#sp-tabel-pegawai tbody');
+    const pasangHapus = () => tbody.querySelectorAll('.sp-peg-hapus').forEach(b => b.addEventListener('click', () => b.closest('tr').remove()));
+    pasangHapus();
+    const tambah = document.getElementById('sp-peg-tambah');
+    if (tambah) tambah.addEventListener('click', () => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td><input class="sp-peg-nama"></td><td><input class="sp-peg-nip"></td><td><input class="sp-peg-gol"></td><td><input class="sp-peg-jab"></td>'
+        + '<td style="text-align:center"><button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button></td>';
+      tbody.appendChild(tr);
+      pasangHapus();
+      tr.querySelector('input').focus();
+    });
   }
 
-  function renderLangkahCetakSppd(host) {
-    const siap = barisSiapCetak();
-    if (!siap.length) {
-      host.innerHTML = '<div class="sp-card"><div class="sp-card-head"><h3>4 · CETAK SPPD</h3></div>'
-        + '<div class="sp-card-isi"><p class="sp-kosong">Belum ada baris yang lengkap. Isi dulu di langkah <b>3 · DATA SPPD</b> '
-        + '(butuh tanggal, pegawai, dan kode kegiatan).</p></div></div>';
-      return;
-    }
-    if (!Number.isInteger(S.cetakBaris) || S.cetakBaris >= siap.length) S.cetakBaris = 0;
-    const opsi = siap.map((b, i) => `<option value="${i}"${i === S.cetakBaris ? ' selected' : ''}>`
-      + `${i + 1}. ${esc(b.nama)} — ${esc(b.tanggalBuat)} — ${esc(b.nomor || '(nomor belum ada)')}</option>`).join('');
-
-    host.innerHTML = [
-      '<div class="sp-card">',
-      '  <div class="sp-card-head"><h3>4 · CETAK SPPD</h3>',
-      '    <div class="sp-flex">',
-      '      <div class="kp-periode"><label for="sp-pilih-baris">Nomor Urut</label><select id="sp-pilih-baris">' + opsi + '</select></div>',
-      '      <button type="button" class="kp-btn" id="sp-cetak-tiga" disabled>Cetak tiga dokumen</button>',
-      '    </div></div>',
-      '  <div class="sp-card-isi"><div id="sp-wadah-tiga"><p class="sp-kosong">Sedang menyusun dokumen…</p></div></div>',
-      '</div>'
-    ].join('\n');
-
-    const sel = $('#sp-pilih-baris');
-    if (sel) sel.addEventListener('change', () => { S.cetakBaris = Number(sel.value) || 0; isiTigaDokumen(); });
-    isiTigaDokumen();
-  }
-
-  async function isiTigaDokumen() {
-    const wadah = $('#sp-wadah-tiga');
-    if (!wadah) return;
-    const siap = barisSiapCetak();
-    const b = siap[S.cetakBaris];
-    if (!b) { wadah.innerHTML = '<p class="sp-kosong">Tidak ada baris yang dipilih.</p>'; return; }
+  async function simpanPegawai() {
+    const tbody = document.querySelector('#sp-tabel-pegawai tbody');
+    if (!tbody) return;
+    const daftar = [...tbody.querySelectorAll('tr')].map(tr => ({
+      nama: tr.querySelector('.sp-peg-nama').value,
+      nip: tr.querySelector('.sp-peg-nip').value,
+      pangkatGolongan: tr.querySelector('.sp-peg-gol').value,
+      jabatan: tr.querySelector('.sp-peg-jab').value
+    }));
     try {
-      const j = await api('/api/sppd/pratinjau', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadBaris(b))
+      const j = await api('/api/sppd/pegawai/simpan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pegawai: daftar })
       });
-      const d = j.dokumen;
-      const html = lembarSppd(d) + lembarSuratTugas(d) + lembarLaporan(d);
-      wadah.innerHTML = html;
-      const tombol = $('#sp-cetak-tiga');
-      if (tombol) {
-        tombol.disabled = false;
-        tombol.onclick = () => cetakLembar(html);
-      }
-    } catch (e) {
-      wadah.innerHTML = '<p class="sp-wastempel sp-kosong">' + esc(pesanGalat(e)) + '</p>';
-    }
+      APP.toast(j.jumlah + ' pegawai tersimpan' + (j.dilewati ? ', ' + j.dilewati + ' baris kosong dilewati.' : '.'));
+      await muatPegawai();
+      tutupModal();
+      renderTabel();
+    } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
-  /* ══ LANGKAH 5 — CETAK DAFTAR SPPD ═══════════════════════════════════════════
-   * Meniru `Daftar Penerima SPPD` yang dikendalikan sel G1 (nomor surat).
-   */
-  function renderLangkahCetakDaftar(host) {
-    const nomorAda = (S.kelompok || []).filter(k => k.jumlah > 0 && !String(k.nomor).startsWith('(tanpa nomor)'));
-    if (!nomorAda.length) {
-      host.innerHTML = '<div class="sp-card"><div class="sp-card-head"><h3>5 · CETAK DAFTAR SPPD</h3></div>'
-        + '<div class="sp-card-isi"><p class="sp-kosong">Belum ada SPPD tersimpan. Simpan dulu di langkah <b>3 · DATA SPPD</b>, '
-        + 'lalu kembali ke sini.</p></div></div>';
-      return;
-    }
-    if (!S.cetakNomor || !nomorAda.some(k => k.nomor === S.cetakNomor)) S.cetakNomor = nomorAda[0].nomor;
-    const opsi = nomorAda.map(k => `<option value="${esc(k.nomor)}"${k.nomor === S.cetakNomor ? ' selected' : ''}>`
-      + `${esc(k.nomor)} — ${k.jumlah} penerima</option>`).join('');
-
-    host.innerHTML = [
-      '<div class="sp-card">',
-      '  <div class="sp-card-head"><h3>5 · CETAK DAFTAR SPPD</h3>',
-      '    <div class="sp-flex">',
-      '      <div class="kp-periode"><label for="sp-pilih-nomor">Nomor Surat</label><select id="sp-pilih-nomor">' + opsi + '</select></div>',
-      '      <button type="button" class="kp-btn" id="sp-cetak-daftar" disabled>Cetak daftar penerima</button>',
-      '    </div></div>',
-      '  <div class="sp-card-isi"><div id="sp-wadah-daftar"><p class="sp-kosong">Sedang menyusun dokumen…</p></div></div>',
-      '</div>'
-    ].join('\n');
-
-    const sel = $('#sp-pilih-nomor');
-    if (sel) sel.addEventListener('change', () => { S.cetakNomor = sel.value; isiDaftarPenerima(); });
-    isiDaftarPenerima();
-  }
-
-  async function isiDaftarPenerima() {
-    const wadah = $('#sp-wadah-daftar');
-    if (!wadah) return;
-    try {
-      const j = await api('/api/sppd/penerima?nomor=' + encodeURIComponent(S.cetakNomor));
-      const html = lembarPenerima(j);
-      wadah.innerHTML = html;
-      const tombol = $('#sp-cetak-daftar');
-      if (tombol) { tombol.disabled = false; tombol.onclick = () => cetakLembar(html); }
-    } catch (e) {
-      wadah.innerHTML = '<p class="sp-kosong">' + esc(pesanGalat(e)) + '</p>';
-    }
-  }
-
-  /* ══ DOKUMEN ═════════════════════════════════════════════════════════════════ */
+  /* ── dokumen (di balik tombol Review) ────────────────────────────────────── */
   function kop() {
     const i = S.identitas || {};
     const logo = S.logoAda
@@ -1134,7 +972,57 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     ].join('');
   }
 
-  /* ══ MUAT DATA ═══════════════════════════════════════════════════════════════ */
+  /* ── tombol Review ───────────────────────────────────────────────────────── */
+  function barisTerpilih() {
+    if (Number.isInteger(S.aktif) && S.aktif >= 0 && S.baris[S.aktif]) return S.baris[S.aktif];
+    return S.baris.find(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan)) || null;
+  }
+
+  async function bukaReviewSppd() {
+    const b = barisTerpilih();
+    if (!b) { APP.toast('Belum ada baris lengkap. Pilih dulu Pegawai-nya.', true); return; }
+    try {
+      const j = await api('/api/sppd/pratinjau', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadBaris(b))
+      });
+      const d = j.dokumen;
+      const html = lembarSppd(d) + lembarSuratTugas(d) + lembarLaporan(d);
+      bukaModal('Review SPPD — tiga dokumen', '<p class="sp-catatan">Dokumen contoh. Kalau ada yang kurang atau masih kacau, arahkan — nanti gua rapikan.</p>' + html, { bisaCetak: true, cetak: html });
+    } catch (e) { APP.toast(pesanGalat(e), true); }
+  }
+
+  function bukaReviewPenerima() {
+    const nomorAda = (S.kelompok || []).filter(k => k.jumlah > 0 && !String(k.nomor).startsWith('(tanpa nomor)'));
+    if (!nomorAda.length) {
+      bukaModal('Review Daftar Penerima SPPD', '<p class="sp-catatan">Belum ada SPPD tersimpan. Pilih Pegawai lalu tekan <b>Simpan</b> dulu, baru buka lagi.</p>');
+      return;
+    }
+    const opsi = nomorAda.map(k => `<option value="${esc(k.nomor)}">${esc(k.nomor)} — ${k.jumlah} penerima</option>`).join('');
+    bukaModal('Review Daftar Penerima SPPD',
+      '<p class="sp-catatan">Nomor surat adalah kunci untuk menampilkan berapa orang yang berangkat dalam satu kegiatan pada tanggal yang sama.</p>'
+      + '<div class="sp-aksi" style="margin-bottom:10px"><div class="kp-periode"><label for="sp-pilih-nomor">Nomor Surat</label>'
+      + `<select id="sp-pilih-nomor">${opsi}</select></div>`
+      + '<button type="button" class="kp-mini-btn" id="sp-muat-penerima">Muat</button></div>'
+      + '<div id="sp-penerima-wadah"></div>');
+    const tombol = document.getElementById('sp-muat-penerima');
+    if (tombol) tombol.addEventListener('click', muatPenerimaReview);
+    muatPenerimaReview();
+  }
+
+  async function muatPenerimaReview() {
+    const sel = document.getElementById('sp-pilih-nomor');
+    const wadah = document.getElementById('sp-penerima-wadah');
+    if (!sel || !wadah) return;
+    try {
+      const j = await api('/api/sppd/penerima?nomor=' + encodeURIComponent(sel.value));
+      const html = lembarPenerima(j);
+      wadah.innerHTML = html;
+      const c = document.getElementById('sp-modal-cetak');
+      if (c) { c.hidden = false; S.modalCetak = html; }
+    } catch (e) { wadah.innerHTML = '<p class="sp-catatan">' + esc(pesanGalat(e)) + '</p>'; }
+  }
+
+  /* ── muat data ───────────────────────────────────────────────────────────── */
   async function muatIdentitas() {
     try {
       const j = await api('/api/school/profile');
@@ -1170,16 +1058,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     S.akhiran = j.akhiran || '';
   }
 
-  async function muatReferensi() {
-    try {
-      const j = await api('/api/sppd/referensi');
-      S.referensi = { kegiatan: j.kegiatan || [], rekening: j.rekening || [] };
-    } catch (_) { S.referensi = { kegiatan: [], rekening: [] }; }
-  }
-
-  /** Isian tersimpan dimuat, lalu DIGABUNG dengan baris BKU supaya lembar langsung berisi. */
-  async function muatBarisTersimpan() {
-    if (!S.daftar.length) { S.tersimpan = []; bangunBaris(); return; }
+  /** Isian tersimpan ditarik, lalu DIGABUNG dengan baris BKU supaya lembar langsung berisi. */
+  async function muatTersimpan() {
+    if (!S.daftar.length) { S.tersimpan = []; return; }
     const hasil = [];
     for (const s of S.daftar) {
       try {
@@ -1192,39 +1073,37 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
           maksud: r.maksud, tempatTujuan: r.tempatTujuan,
           berangkat: iso(r.berangkat), kembali: iso(r.kembali), waktu: r.waktu || '',
           kodeKegiatan: r.kodeKegiatan, kodeRekening: r.kodeRekening, noBukti: r.noBukti,
-          tarif: r.tarif, pph23: r.pph23, dariBku: ''
+          tarif: r.tarif, pph23: r.pph23
         });
       } catch (_) { /* satu baris gagal dibaca jangan menghentikan sisanya */ }
     }
     S.tersimpan = hasil;
-    bangunBaris();
   }
 
-  /* ══ KEJADIAN & MULAI ════════════════════════════════════════════════════════ */
+  async function muatReferensi() {
+    try {
+      const j = await api('/api/sppd/referensi');
+      S.referensi = { kegiatan: j.kegiatan || [], rekening: j.rekening || [] };
+    } catch (_) { S.referensi = { kegiatan: [], rekening: [] }; }
+  }
+
+  /* ── kejadian & mulai ────────────────────────────────────────────────────── */
   function pasangKejadianHalaman() {
-    const papan = $('#sp-papan');
-    if (papan && !papan.dataset.kejadian) {
-      papan.dataset.kejadian = '1';
-      papan.addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-langkah]');
-        if (b) pilihLangkah(b.dataset.langkah);
-      });
-    }
-    const isi = $('#sp-langkah-isi');
-    if (isi && !isi.dataset.kejadian) {
-      isi.dataset.kejadian = '1';
-      isi.addEventListener('change', (ev) => {
-        if (ev.target.id === 'sp-triwulan') { S.triwulan = Number(ev.target.value) || 1; renderLangkah(); }
-      });
-      isi.addEventListener('click', (ev) => {
-        const id = ev.target.id;
-        if (id === 'sp-buka-datasppd') return pilihLangkah('datasppd');
-        if (id === 'sp-simpan') return simpanSemua();
-        if (id === 'sp-lihat-otomatis') { S.tampilOtomatis = !S.tampilOtomatis; return renderTabel(); }
-        if (id === 'sp-ke-cetak') { S.cetakBaris = 0; return pilihLangkah('cetaksppd'); }
-        if (id === 'sp-peg-simpan') return simpanPegawai();
-      });
-    }
+    const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+    bind('sp-simpan', simpanSemua);
+    bind('sp-pegawai-btn', bukaModalPegawai);
+    bind('sp-review-btn', bukaReviewSppd);
+    bind('sp-penerima-btn', bukaReviewPenerima);
+    bind('sp-lihat-otomatis', () => { S.tampilOtomatis = !S.tampilOtomatis; renderTabel(); });
+    bind('sp-modal-tutup', tutupModal);
+    bind('sp-modal-aksi', () => { if (typeof S.modalAksi === 'function') S.modalAksi(); });
+    bind('sp-modal-cetak', () => { if (S.modalCetak) cetakLembar(S.modalCetak); });
+
+    const tabel = $('#sp-tabel-sppd');
+    if (tabel) tabel.addEventListener('focusin', (ev) => {
+      const i = Number(ev.target.dataset && ev.target.dataset.i);
+      if (Number.isInteger(i)) S.aktif = i;
+    });
   }
 
   function tampilkanKunci(pesan) {
@@ -1275,15 +1154,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       await muatIdentitas();
       await Promise.all([muatReferensi(), muatPegawai().catch(() => { })]);
       await muatDaftar();
-      await muatBarisTersimpan();
+      await muatTersimpan();
     } catch (e) {
       APP.toast(pesanGalat(e), true);
     }
     S.siap = true;
-    renderPapan();
-    if (S.tab === 'sppd') renderLangkah();
+    if (S.tab === 'sppd') renderSemua();
   }
 
-  window.BospSppd = { mulai, pilihTab, pilihLangkah, __terpasang: true, keadaan: S };
+  window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S };
   mulai();
 })();
