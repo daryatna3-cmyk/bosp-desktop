@@ -6269,7 +6269,37 @@ satu sekolah satu logo, tidak diunggah dua kali.
 
 ---
 
-## 9. Keputusan yang gua butuhkan dari pemilik
+## 9. Keputusan pemilik — SUDAH DIJAWAB (2026-09-25)
+
+**Kesembilan butir 🔴 sudah dijawab pemilik.** Dikunci di sini supaya tidak ada tafsir ganda.
+
+| # | Pertanyaan | ✅ Jawaban pemilik | Akibat pada pembangunan |
+|---|---|---|---|
+| 1 | Satu surat = satu orang? | **Satu surat = satu orang** | SPPD · Surat Tugas · Laporan dicetak **per orang** |
+| 2 | Uang harian dari mana? | **Dari baris BKU** (seperti kwitansi) | nominal bersumber dari baris BKU — tidak diketik ulang |
+| 3 | Dikali jumlah hari? | **Ya — dikali jumlah hari** | `Jumlah Kotor = harga satuan × jumlah hari` ⚠️ bersinggungan dengan butir 2 ⇒ **§9.1 A** |
+| 4 | PPh 23\* | **Diisi 0** | kolomnya tetap ada (ikut acuan), nilainya 0 |
+| 5 | Boleh lebih dari 1 hari? | **Boleh — tergantung data BKU** | tanggal berangkat & kembali mengikuti data BKU, tidak dipaku 1 hari ⇒ **§9.1 B** |
+| 6 | Nomor surat & naik otomatis | **Naik otomatis**; angka `15` di contoh itu **urut keluaran nomor surat SPPD**; **nomornya SAMA bila TANGGAL + KODE KEGIATAN + KODE REKENING sama** | nomor **tidak diketik** — **diturunkan** dari tiga kunci itu ⇒ **§9.1 C** |
+| 7 | Siapa yang boleh membuat | **Sekolah sendiri + PRO aktif** (seperti kwitansi) | penjaga sama dengan kwitansi: `401` · `403 ROLE_FORBIDDEN` · `403 SCHOOL_SCOPE_REQUIRED` · `402 PRO_REQUIRED` |
+| 8 | Daftar pegawai | **Diisi sekolah lewat MODAL** (mirip template), diisi manual, **tersimpan**; **Kepala & Bendahara otomatis ikut** | modal `#sppd-modal-pegawai` — kolom **Nama · NIP · Golongan · Jabatan**; disimpan ke `data/pegawai/<npsn>.json` |
+| 9 | Cetak | **SPPD: tiga dokumen SEKALIGUS.** **Daftar Penerima: satu dokumen sendiri, ikut rumusnya yang benar** | **dua tombol cetak terpisah** ⇒ **§9.1 D** |
+
+### 9.1 Empat titik yang TIDAK boleh ditebak (masih menunggu)
+
+> Dua di antaranya **bersinggungan antar-jawaban** — kalau ditebak, hasilnya salah dan harus dibongkar ulang.
+> Usulan gua ada di kolom pilihan **pertama (i)**.
+
+| Kode | Masalahnya | Pilihan |
+|---|---|---|
+| **A** | Jawaban **2** dan **3** bersinggungan: kalau `PENGELUARAN` baris BKU **sudah jumlah total** yang dibayar, mengalikannya dengan jumlah hari = **terhitung dobel** | **(i)** `PENGELUARAN` = **tarif per hari** ⇒ Kotor = tarif × jumlah hari · **(ii)** `PENGELUARAN` = **total dibayar** ⇒ **tidak** dikali lagi (persis acuan) · **(iii)** perjalanan multi-hari = **satu baris BKU per hari** ⇒ jumlah hari = banyak baris, Kotor = jumlah barisnya |
+| **B** | "Tergantung data BKU" — **angka jumlah hari** itu diambil dari mana | **(i)** tanggal berangkat = tanggal baris BKU, **tanggal kembali boleh disunting** ⇒ hari = kembali − berangkat + 1 · **(ii)** tanggal kembali otomatis dari baris BKU lain (kalau ada) · **(iii)** ada **kolom isian "Jumlah Hari"** langsung (angka), tidak memakai tanggal |
+| **C** | **Format lengkap** nomor surat — yang pemilik sebut baru **angka urutnya** | **(i)** tetap seperti contoh `KP.06.01 /<urut>-<SDN.Nama.Kecamatan>`, yang naik hanya angkanya; **tidak reset** · **(ii)** sama, tetapi **reset tiap tahun** · **(iii)** pemilik menuliskan seluruh formatnya sendiri |
+| **D** | Isi **Daftar Penerima** — karena satu surat = satu orang, satu nomor bisa berisi **beberapa orang** (yang tiga kuncinya sama) | **(i)** menampilkan **semua orang dengan nomor surat yang sama**, ikut rumus acuan, **3 cacatnya dibetulkan** (jumlahkan seluruh baris · `E16` konsisten · PPh 23 ikut) · **(ii)** **selalu 1 baris** (1 nomor = 1 orang) · **(iii)** mencetak **semua SPPD dalam satu periode** |
+
+**Butir 🟢 (10–15) belum dijawab pemilik** ⇒ gua pakai **usulan bawaan** pada tabel arsip di bawah.
+
+### 9b. Daftar pertanyaan asli (arsip — sudah dijawab, disimpan sebagai jejak)
 
 > **Kolom "usulan gua" = jawaban bawaan.** Kalau pemilik bilang *"ikut lu aja"*, gua kerjakan sesuai kolom itu
 > dan **SPPD bisa langsung jalan tanpa bertanya lagi**. Butir **🔴** = **menghambat** (bentuk isian/aturan hitung
