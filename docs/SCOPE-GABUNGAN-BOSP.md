@@ -6087,3 +6087,232 @@ Kolom editable     : #sp-kepala #sp-nip-kepala #sp-bendahara #sp-nip-bendahara (
 **Yang TIDAK berubah:** `public/index.html` · `public/style.css` · kalimat hero sesi login · seluruh 12 region zona beku (3 region TERKUNCI jalur unduhan tetap byte-identik).
 
 **Bukti terukur:** `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.9** dan `docs/audit/AUDIT-GABUNGAN.md` **bagian 15**.
+
+---
+
+> **TAMBAHAN 2026-09-25.** Bagian **V.13** di bawah ini adalah **scope eksekusi modul SPPD yang siap dikerjakan** —
+> disusun sesudah berkas `APLIKASI SPPD 5.2 2025.xlsm` **dibedah ulang sampai tuntas** (bedah pertama hilang karena
+> disimpan di `tmp/`; yang baru ada di `docs/analysis/BEDAH-APLIKASI-SPPD-5.2-2025-2026-09-25.md`).
+> **Perintah pemilik:** *"sekarang lu pelajari dulu scope SPPD biar sekali jadi pemasangannya."*
+> Bagian V.1–V.12 di atas tetap berlaku sebagai riwayat; **V.13 yang dipakai untuk membangun.**
+## V.13 — Scope eksekusi modul SPPD (disusun 2026-09-25, bekal "sekali jadi")
+
+**Dibuat:** 2026-09-25 · **Status:** ⛔ **belum ada kode** — dokumen ini **bekal** sebelum satu baris pun ditulis
+**Perintah pemilik:** *"sekarang lu pelajari dulu scope SPPD biar sekali jadi pemasangannya."*
+
+**Rujukan:** bagan **V.3–V.7** di atas · [bedah mentah `.xlsm` SPPD](analysis/BEDAH-APLIKASI-SPPD-5.2-2025-2026-09-25.md) — **masuk repo, bukan di `tmp/`** ·
+pola modul KWITANSI yang **sudah jadi & sudah di produksi** (`lib/kwitansi*.js`, `public/kwitansi-ui.js`).
+
+---
+
+## 1. Kenapa dokumen ini ada
+
+Modul KWITANSI memakan **banyak sesi** karena scope-nya ditemukan **sambil jalan** (beberapa kali
+salah tafsir isi berkas, beberapa kali bongkar-tata-letak). Untuk SPPD, gua **bedah ulang berkasnya
+dulu sampai tuntas** (bedah lama sudah hilang dari `tmp/`), lalu tulis semuanya di sini —
+supaya yang dikerjakan **satu gelombang**: model data → mesin → tiga dokumen → uji → pasang.
+
+**Yang dipegang dari bedah ulang itu: 6 lembar · 24 defined name · 1.148 rumus · sebagian besar
+sudah dibaca DAN diverifikasi cocok.** Yang **tidak** terbaca hanya kode makro VBA (31.744 byte) —
+dan itu **tidak menghalangi**, karena seluruh tata letak & aturan hitungnya **terbaca dari rumus**.
+
+---
+
+## 2. Fakta keras berkas acuan (bukan tafsiran)
+
+| Hal | Nilai |
+|---|---|
+| Berkas | `APLIKASI SPPD 5.2 2025.xlsm` — **249.548 byte** |
+| SHA-256 | `EB75C3E5C35C58E098EB89C721DC5116E82447E8656BB37ADC3B76077B5046BB` |
+| Lembar | **6**: `Menu` · `Data sppd` · `BKU SPPD` · `Cetak SPPD` · `Daftar Penerima SPPD` · `Data Daftar Penerima` |
+| Defined names | **24** (termasuk 2 `_FilterDatabase`, 2 `Print_Area`) |
+| Total sel berrumus | **1.148** — Menu 0 · Data sppd **594** · BKU SPPD **0** · Cetak SPPD **61** · Daftar Penerima SPPD **61** · Data Daftar Penerima **432** |
+| Area cetak | **`Cetak SPPD!$A$4:$Y$177`** (portrait, rata tengah horizontal) · **`Daftar Penerima SPPD!$A$3:$K$26`** (landscape, skala 83%) |
+| Tabel Excel | `Table2` = `Data sppd!A4:Q58` (**17 kolom**, 1 header + **54 baris data**) · `Table3` = `Data sppd!S4:V19` (4 kolom: Nama · NIP · Golongan · Jabatan) |
+| Identitas sekolah | lembar `Menu` `I7:I21` → name: `nsekolah` · `npsn` · `alamat` · `telp` · `pos` · `kel` · `kec` · `kab` · `dinas` · `upt` · `ks` · `nipks` (+ Bendahara `I20`/`I21`, **tanpa** defined name) |
+| Label bantu | `kabupaten`=`Menu!B14` ("Kabupaten") · `kecamatan`/`kelurahan` = label; `kab`/`kec`/`kel` = nilai. Jadi kepala surat = `"PEMERINTAH DAERAH "&kabupaten&" "&kab` → "PEMERINTAH DAERAH KABUPATEN SUBANG" |
+
+**Tiga dokumen ada dalam SATU lembar `Cetak SPPD`** (batas presisi dari sel penandanya):
+
+| # | Dokumen | Baris | Penanda |
+|---|---|---|---|
+| 1 | **SPPD** | `10`–`59` | `B13`="SURAT PERINTAH PERJALANAN DINAS", `B14`="(SPPD)", nomor urut 1.–9. di `B15`–`B31` |
+| 2 | **SURAT TUGAS** | `63`–`107` | kepala surat berulang `A63:A67`, `A71`="S U R A T   T U G A S", `A72`=`="NOMOR : "&F10` |
+| 3 | **LAPORAN PERJALANAN DINAS** | `124`–`175` | `A124` judul, `A130`="LAPORAN HASIL PELAKSANAAN TUGAS:", `A138`="URAIAN HASIL PERJALANAN DINAS:" |
+
+---
+
+## 3. Aturan hitung yang WAJIB dipatuhi
+
+| Aturan | Rumus asli | Catatan |
+|---|---|---|
+| **Lama perjalanan** | `Cetak SPPD!N25` = `="a. "&O27-O26+1` · `O26`=tanggal berangkat · `O27`=tanggal kembali | **kembali − berangkat + 1** |
+| Pemilih dokumen | `Cetak SPPD!W1` = nomor urut; label `T1`="Nomor Urut" | seluruh isi dokumen ditarik `=VLOOKUP($W$1,Table2[],n,0)` |
+| Nomor bukti pembayaran | `Daftar Penerima SPPD!C9` = `=N6&", "&N7&", "&N8&", "&N9` | gabungan nomor bukti para penerima |
+| Pemilih penerima | `G1` = nomor surat; `C12` dst = `=IFERROR(INDEX(data1,SMALL(IF(data2=$G$1,ROW(data2)),ROW(x)),n),"")` | `data2` = kolom nomor-surat `'Data Daftar Penerima'!$J$6:$J$215` |
+| Uang harian per orang | `G12` ← `Data Daftar Penerima!H` ← `Data sppd!P` ← **`BKU SPPD!G` (PENGELUARAN)** | jadi **nilainya berasal dari baris BKU**, bukan dihitung |
+| Jumlah kotor | `H12` = **rumus yang sama dengan `G12`** ⇒ **Kotor = Harga Satuan × 1** | tidak ada perkalian |
+| Jumlah penerimaan | `J12` = rumus yang sama lagi ⇒ **Penerimaan = Kotor** | PPH 23 = 0 pada berkas ini |
+| Baris JUMLAH | `F16`=`SUM(F12:F15)` · `G16`=`SUM(G12:G15)` · `H16`=`SUM(H12:H15)` · `J16`=`SUM(J12:J15)` | — |
+
+### ⚠️ Cacat di berkas acuan yang **TIDAK boleh ditiru**
+
+| # | Cacat | Bukti | Yang benar |
+|---|---|---|---|
+| 1 | **PPH 23\* tidak pernah berisi** — kolom `I` **tidak punya rumus sama sekali** | 432 rumus lembar lain tidak satu pun menyentuh `I` | harus bisa diisi/dihitung (⚠️ butuh aturan dari pemilik) |
+| 2 | `I16` hanya menjumlah **satu sel** | `=SUM(I12:I12)` padahal tetangganya `I12:I15` | jumlahkan seluruh baris penerima |
+| 3 | `E16` **ditulis tangan `1`**, padahal `F16`=4 | `E16` angka biasa; `F16`=`SUM(F12:F15)` | konsisten: jumlahkan seluruh baris |
+| 4 | **Lama perjalanan selalu 1 hari** | `Data sppd!I` dan `J` **keduanya** = `Table2[[#This Row],[Tanggal Buat]]` ⇒ `O27−O26+1` selalu 1 | tanggal berangkat & kembali harus **benar-benar bisa berbeda** |
+| 5 | Judul & header `Data Daftar Penerima` **tidak cocok isinya** | `B3`="DATABASE SISWA", header `G6`="Jenis Kelamin" padahal isinya `Jabatan` | abaikan lembar itu (lihat §4) |
+| 6 | Rentang rapuh | `data2`/`VII_B2` berakhir baris **215** padahal data berhenti baris **61**; `data1` mulai `$B$1` (di atas judul `B3`); `VII_B2` **tidak dipakai rumus mana pun** | jangan ditiru |
+
+---
+
+## 4. Yang bisa dihemat (temuan bedah ulang)
+
+**Lembar `Data Daftar Penerima` TIDAK PERLU dibuat.** Isinya **432 rumus** yang **semuanya** salinan
+langsung dari `Data sppd` (`= 'Data sppd'!G5`, `!D5`, `!C5`, `!O5`, `!F5`, `!P5`, `!M5`, `!B5`) —
+8 rumus × 54 baris. Fungsinya cuma **tabel bantu** supaya `INDEX/SMALL/IF` bisa menyaring per nomor
+surat. Di aplikasi, penyaringan itu **cukup dilakukan di JavaScript**.
+
+⇒ **Yang dibangun menyusut dari 6 lembar jadi 3 hal:** *daftar pegawai* · *data SPPD* · *cetakan*.
+
+**Yang sudah ada di aplikasi dan bisa langsung dipakai:**
+
+| Kebutuhan SPPD | Sudah ada? | Bukti |
+|---|---|---|
+| Nama sekolah · NPSN · Nama/NIP Kepala · Nama/NIP Bendahara | ✅ | `supabase/schema.sql` kolom `schools.*` |
+| Alamat sekolah (persisten, bisa disunting + disimpan) | ✅ | halaman KWITANSI: `#kp-alamat` + tombol simpan |
+| Kabupaten & Kecamatan | ✅ | tabel `kabupaten.nama` · `kecamatan.nama` |
+| **Logo sekolah** (unggah + simpan + tampil di cetakan) | ✅ | `lib/kwitansi-store.js` → `data/kwitansi/logo/<npsn>.<ext>` |
+| **Daftar 169 kode kegiatan** | ✅ | `data/referensi/kode-kegiatan.json` — **`07.05.06.` ADA** (dan `06.05.14.` juga ADA) |
+| **Daftar 279 kode rekening** | ✅ | `data/referensi/kode-rekening.json` — **`5.1.02.04.01.0003` ADA** |
+| Baris BKU (tanggal · kode · uraian · pengeluaran · no bukti) | ✅ | tabel `bku` + payload BKU dari tab BKU |
+| Pola modul dokumen ber-cetak + penyimpanan berkas sendiri | ✅ | seluruh modul KWITANSI |
+| **Daftar pegawai (nama · NIP · golongan · jabatan)** | ❌ **baru** | hanya Kepala & Bendahara di tabel `schools` |
+| **Data SPPD (surat)** | ❌ **baru** | — |
+| **3 dokumen + Daftar Penerima** | ❌ **baru** | — |
+
+**Catatan kecil yang harus diputuskan (§12 butir 4):** identitas SPPD masih butuh **Kelurahan/Desa**
+(lembar `Menu` punya `kel`, dan ada validasi `"Kelurahan,Desa"`), **Kode POS**, **Telepon**, dan dua
+teks tetap **Instansi** = "Dinas Pendidikan dan Kebudayaan" serta **UPT** = "Satuan Pendidikan Formal".
+Sekarang belum ada tempatnya di aplikasi. — **Koreksi rujukan:** `SCOPE-GABUNGAN-BOSP.md` V.3 menulis
+kode kegiatan `06.05.14.`, sedangkan berkasnya benar-benar memakai **`07.05.06.`** (`Data sppd!N5` → `BKU SPPD!B9`). Keduanya ada di daftar acuan, jadi tinggal dipilih.
+
+---
+
+## 5. Bentuk yang diusulkan (meniru pola KWITANSI yang sudah terbukti)
+
+| # | Berkas | Isi |
+|---|---|---|
+| B1 | `lib/pegawai-store.js` | **daftar pegawai per sekolah**: `data/pegawai/<npsn>.json` — `{version, npsn, pegawai:[{nama, nip, golongan, jabatan, aktif}], updatedAt}`. Dibuat **terpisah** (bukan di dalam SPPD) supaya modul lain bisa memakai nanti |
+| B2 | `lib/sppd.js` | **mesin**: susun 1 surat SPPD (nomor · pegawai · maksud · tempat · tanggal berangkat/kembali · waktu · hari · kode kegiatan) + **lama perjalanan**; susun **daftar penerima** (uang harian dari baris BKU + PPH 23) + jumlah + nominal teks |
+| B3 | `lib/sppd-store.js` | penyimpanan sendiri: `data/sppd/<npsn>.json` — `{version, npsn, counter, surat:[…], updatedAt}`. Tulis **atomik** (`.tmp` → rename), mode `0600` — **persis** pola `lib/kwitansi-store.js` |
+| B4 | `lib/sppd-routes.js` | rute `/api/sppd*` + **penjaga akses yang sama** (`401` · `403 ROLE_FORBIDDEN` · `403 SCHOOL_SCOPE_REQUIRED` · `402 PRO_REQUIRED`); logika di sini supaya `server.js` (zona beku) hanya bertambah **≈8 baris** |
+| B5 | `public/sppd-ui.js` | seluruh tab SPPD di dalam **PERSEDIAAN**: menu pegawai · isian surat · pemilih BKU · pratinjau **F4** · **3 dokumen** + **Daftar Penerima** · tombol cetak. CSS **disuntik dari JS** — `index.html` & `style.css` **tidak disentuh** (0 baris) |
+| B6 | uji | `scripts/test-sppd.js` (mesin: lama perjalanan, penerima, jumlah, PPH) · `scripts/test-sppd-routes.js` (penjaga + rute) |
+
+**Pola "sentuh seminimal mungkin" (sama seperti KWITANSI, sudah terbukti):**
+
+| Berkas | Ditambah | Letak |
+|---|---|---|
+| `server.js` | +1 `require` + 1 blok `pasang(app, {…})` | `require` KWITANSI di **baris 88**; blok `pasang` **4128–4133**; `app.listen` **4135** ⇒ blok SPPD ditaruh **sebelum `app.listen`** |
+| `public/app.js` | +1 pemuat skrip (IIFE) | pemuat KWITANSI **5525–5532**; cabang `persediaan` **2302–2303**; `aktifkanPersediaan` **2314**; jembatan `BospApp` **5511–5523** |
+| `public/index.html` · `public/style.css` | **0 baris** | keduanya **ZONA BEKU** — menu, panel, dan gaya dibuat dari JS |
+
+**Yang tidak akan dibuat:** tabel/kolom baru di Supabase. Penyimpanan SPPD **berkas sendiri**,
+sejajar keputusan pemilik untuk KWITANSI (*"disimpan terpisah dari data sinkron Supabase"*).
+
+**Logo:** SPPD **memakai logo sekolah yang sama** dengan kwitansi (`data/kwitansi/logo/<npsn>.<ext>`) —
+satu sekolah satu logo, tidak diunggah dua kali.
+
+---
+
+## 6. Urutan eksekusi (satu gelombang, satu langkah satu commit)
+
+| Langkah | Isi | Uji/terima |
+|---|---|---|
+| **1** | `lib/pegawai-store.js` + uji | tambah/ubah/hapus pegawai · validasi kosong · tulis atomik · tahan NPSN aneh |
+| **2** | `lib/sppd.js` — mesin surat + **lama perjalanan** | `kembali − berangkat + 1`; uji batas: 1 hari · beda bulan · beda tahun · tanggal dibalik ⇒ **ditolak** |
+| **3** | `lib/sppd.js` — daftar penerima + PPH + jumlah | Kotor = Satuan × Unit (jika pemilik minta) · Penerimaan = Kotor − PPH · baris JUMLAH menjumlah **seluruh** baris (bukan satu sel) |
+| **4** | `lib/sppd-store.js` + `lib/sppd-routes.js` + penjaga | 5 keadaan penjaga (mirip kwitansi) · simpan/ambil/hapus · nomor tidak boleh kembar |
+| **5** | `public/sppd-ui.js` — panel + isian + pratinjau F4 | tab PERSEDIAAN tetap jalan; KWITANSI **tidak terganggu** |
+| **6** | 3 dokumen + Daftar Penerima | ukur hasil cetak (F4) terhadap berkas acuan |
+| **7** | (opsional) sambungan BKU | bila pemilik mau uang harian dicatat jadi baris BKU |
+| **8** | Uji penuh + `frozen-zone --check` + audit peran | **ZONA BEKU UTUH** · `--role-audit` lulus · seluruh uji KWITANSI **tetap** lulus (regresi) |
+
+**Kriteria "sekali jadi":** seluruh langkah 1–6 selesai **sebelum** menyentuh berkas zona beku;
+`server.js` & `public/app.js` disentuh **hanya di akhir**, sekali, lalu langsung diuji regresi.
+
+---
+
+## 7. Risiko yang sudah diketahui
+
+| Risiko | Sifat | Penanganan |
+|---|---|---|
+| **Kode makro VBA tak terbaca** | 31.744 byte — alur tombol/formulir di dalam Excel tidak diketahui | seluruh **tata letak & aturan hitung** sudah terbaca dari rumus; sisanya **ditanyakan** (§12 butir 1) — **bukan ditebak** |
+| Sumber baris BKU hanya hidup **24 jam** di memori server | sama seperti KWITANSI | SPPD yang **sudah disimpan** aman; yang belum harus disusun ulang dari tab BKU |
+| Warna/ukuran font dokumen bisa beredar antar-mesin | sudah terbukti di KWITANSI | patokan = **berkas acuan + gambar**, bukan tafsiran |
+| Menyentuh berkas zona beku | `server.js` · `public/app.js` | 5 region di `server.js` dijaga; sentuhan hanya **di akhir** + `--check` |
+| Regresi ke KWITANSI | satu tab PERSEDIAAN dipakai bersama | uji KWITANSI (60+34+17) **wajib dijalankan ulang** tiap langkah 5 |
+
+---
+
+## 8. Yang BELUM perlu (supaya tidak melebar)
+
+- **SI** — masih menunggu definisi scope dari pemilik. Tidak disentuh.
+- **Midtrans produksi** — urusan terpisah, tidak ada hubungannya dengan SPPD.
+- **Impor otomatis dari `.xlsm`** — tidak diminta; data lama sekolah lain tidak perlu dipindahkan.
+
+---
+
+## 9. Keputusan yang gua butuhkan dari pemilik
+
+> **Kolom "usulan gua" = jawaban bawaan.** Kalau pemilik bilang *"ikut lu aja"*, gua kerjakan sesuai kolom itu
+> dan **SPPD bisa langsung jalan tanpa bertanya lagi**. Butir **🔴** = **menghambat** (bentuk isian/aturan hitung
+> berubah kalau jawabannya lain); butir **🟢** = **tidak menghambat** (bisa diputuskan sambil jalan).
+
+| # | Pertanyaan | Kenapa penting | Usulan gua |
+|---|---|---|---|
+| 🔴 1 | **Satu surat SPPD = satu orang, atau boleh banyak orang dalam satu nomor surat?** | Di berkas acuan, **satu nomor surat menampung beberapa pegawai** (baris `B5`=`B6`, dan `Daftar Penerima` menampilkan **4 penerima** untuk 1 nomor). Ini mengubah **bentuk isian** seluruhnya | **Satu surat = satu pegawai** (bentuk resmi SPPD). Untuk beberapa orang sekaligus, pemilik membuat beberapa surat dengan **nomor berbeda** — lalu `Daftar Penerima` bisa mencetak gabungan beberapa nomor |
+| 🔴 2 | **Uang harian diambil dari mana** — baris BKU (seperti kwitansi), atau diketik manual di SPPD? | Di acuan, nominalnya **ditarik dari `BKU SPPD!G` (PENGELUARAN)**; kalau di aplikasi harus manual, jumlah isian bertambah | **Dari baris BKU** (hasil unggah PDF di tab BKU) — sama seperti kwitansi, supaya **tidak entri dobel**. Tetap ada tombol isi manual sebagai cadangan |
+| 🔴 3 | **Uang harian dikalikan jumlah hari, atau dibayar sekali?** | Di acuan **tidak ada perkalian sama sekali** (`Jumlah Kotor` = `Harga Satuan`) — tapi itu karena lama perjalanannya selalu 1 hari (cacat #4) | **Dikalikan jumlah hari** (Satuan × Hari × Unit). Kalau pemilik bilang "sekali saja", gua patuhi acuan |
+| 🔴 4 | **PPH 23\*** — diisi berapa? (Di acuan kolomnya **tidak pernah berisi**) | Menentukan apakah `Jumlah Penerimaan` = kotor, atau kotor dipotong | **Kolom isian manual** (boleh 0), aplikasi **tidak menghitung sendiri** tarifnya. Aman untuk semua keadaan |
+| 🔴 5 | **Apakah SPPD boleh lebih dari 1 hari?** | Di acuan **selalu 1 hari** karena tanggal kembali = tanggal berangkat. Kalau sekolah memang selalu 1 hari, `Tanggal Kembali` tidak perlu ditanya | **Dukung penuh** tanggal berangkat & kembali terpisah (lama perjalanan = kembali − berangkat + 1, sudah benar di acuan) |
+| 🔴 6 | **Format nomor surat** & apakah **naik otomatis per sekolah** | Contoh di acuan: `KP.06.01 /15-SDN.Sidamekar.Purwadadi`. Aplikasi butuh tahu polanya kalau harus mengusulkan nomor berikutnya | **Ikut pola seperti kwitansi/SPTJM** (aplikasi mengusulkan, pemilik boleh menimpa). **Butuh pemilik menyebut format aslinya** — nomor `15` di contoh itu urut apa? |
+| 🔴 7 | **Siapa yang boleh membuat SPPD** — sekolah sendiri, atau lewat admin kecamatan? | Menentukan penjaga akses (`402 PRO_REQUIRED` / `403`) | **Sekolah sendiri, akun PRO aktif** — persis kwitansi. Admin wilayah **tidak** boleh (kecuali pemilik minta sebaliknya) |
+| 🔴 8 | **Daftar pegawai** — diisi sekolah sendiri? | Acuan menyimpannya di tabel kecil (`Table3`), dan data pegawai **belum ada** di aplikasi | **Diisi sekolah sendiri**, tapi **Kepala Sekolah & Bendahara otomatis ikut** dari profil sekolah (tidak perlu entri dua kali); pegawai lain ditambah manual |
+| 🔴 9 | **Cetak: tiga dokumen sekaligus, atau bisa dipilih?** | Di acuan, **ketiga dokumen ada dalam satu lembar** dengan **satu area cetak** `A4:Y177` | **Sediakan pilihan (centang)**: SPPD · Surat Tugas · Laporan · Daftar Penerima — dengan **bawaan ketiganya tercentang**, jadi perilaku aslinya tetap bisa |
+| 🟢 10 | **Kelurahan/Desa, Kode POS, Telepon** — perlu kolom baru? | Di acuan ada (`kel` · `pos` · `telp`), tapi **alamat bebas sudah memuat** "Kp Sidamukti Desa Wanakerta Kecamatan Purwadadi" | **Tidak perlu kolom baru** — cukup **alamat bebas** seperti kwitansi |
+| 🟢 11 | **"Instansi" & "UPT"** di kepala surat | Di acuan tetap: "Dinas Pendidikan dan Kebudayaan" · "Satuan Pendidikan Formal" | Jadikan **teks tetap** (kalau nanti beda per daerah, baru dibuat pengaturan) |
+| 🟢 12 | **Logo SPPD pakai logo yang sama dengan kwitansi?** | Menghindari unggah dua kali | **Ya** — satu sekolah satu logo (`data/kwitansi/logo/<npsn>.<ext>`) |
+| 🟢 13 | **Ukuran kertas cetak** | Acuan: `Cetak SPPD` portrait (kertas kustom/printer-specific) · `BKU SPPD` A4 | **A4 portrait**, disamakan untuk ketiga dokumen |
+| 🟢 14 | **Alur pemakaian di Excel (VBA)** | Satu-satunya yang **tidak terbaca** dari berkasnya | Cukup **cerita singkat 2–3 kalimat**: mulai dari mana, tombol apa yang dipakai, disimpan ke mana. Kalau tidak ada, gua ikut **urutan lembar** acuan: isi data → pilih nomor → cetak |
+| 🟢 15 | **Sambungan ke BKU** (uang harian dicatat jadi baris BKU)? | B7 di scope lama — opsional | **Dikerjakan belakangan** sesudah 3 dokumen jadi, biar gelombang pertama tidak melebar |
+
+**Ringkas:** yang benar-benar menghambat hanya **9 butir bertanda 🔴**. Sisanya bisa mengikuti usulan gua.
+
+---
+
+## 10. Kalau semuanya disetujui, urutan mulai yang gua jalankan
+
+1. `lib/pegawai-store.js` + ujinya *(butir 8)*
+2. `lib/sppd.js`: lama perjalanan + daftar penerima + jumlah *(butir 1, 3, 4, 5)*
+3. `lib/sppd-store.js` + `lib/sppd-routes.js` + penjaga *(butir 7)*
+4. `public/sppd-ui.js`: panel + isian + pratinjau *(butir 2, 6, 9–13)*
+5. Tiga dokumen + Daftar Penerima
+6. Uji penuh + `frozen-zone --check` + regresi KWITANSI
+7. (opsional) sambungan BKU *(butir 15)*
+
+**Setiap langkah = satu commit.** `server.js` & `public/app.js` (zona beku) **hanya disentuh pada langkah 4–5**,
+sesudah seluruh mesin lulus uji.
+
+---
+
+## 11. Yang TIDAK dilakukan di gelombang ini
+
+- ❌ Menyentuh modul KWITANSI selain menjalankan ulang ujinya (regresi).
+- ❌ Menambah tabel/kolom di Supabase.
+- ❌ Menyentuh `public/index.html` dan `public/style.css` (keduanya zona beku).
+- ❌ Mulai modul **SI** (belum ada definisi scope) atau **Midtrans produksi**.
+- ❌ Mengubah hasil unduhan/mapping yang sudah berjalan.

@@ -5475,3 +5475,89 @@ Jadi **kemampuan aplikasi tidak terpengaruh** — yang rusak **dokumen**, bukan 
    ⚠️ Catatan untuk yang memasangnya: penjaga **harus mengabaikan kemunculan di dalam backtick**, sebab
    catatan pengganti di §15.28 ini **sendiri menyebut** penandanya (supaya bisa dibicarakan). Yang dicari
    adalah kemunculan **telanjang** — sebuah baris yang **isinya hanya** penanda itu.
+
+### 15.29 Scope modul SPPD disusun — berkas acuan dibedah ulang sampai tuntas
+
+**Perintah pemilik (2026-09-25):** *"sekarang lu pelajari dulu scope SPPD biar sekali jadi pemasangannya."*
+Sebelumnya pemilik juga menegaskan salinan pindahan **ditunda**: *"nanti saja salin file perpindahannya agar sekalian
+karena gua masih menggunakan laptop ini."* ⇒ tidak ada kunci SSH / SSD yang disentuh di gelombang ini.
+
+#### Mengapa dibedah ULANG
+
+Bedah pertama (2026-09-22) disimpan di **`tmp/`** dan **hilang** — `tmp/` adalah ruang kerja sementara.
+Bedah ulang dijalankan dari nol dengan **membuka `.xlsm` sebagai arsip ZIP dan membaca XML mentahnya**
+(`tmp/sppd_dump.js` · `sppd_analyze.js` · `sppd_cross.js` · `sppd_report.js`) — **tanpa `exceljs`**, supaya
+yang dibaca benar-benar nilai di berkas, bukan hasil tafsir pustaka.
+
+| Hal | Nilai |
+|---|---|
+| Berkas | `APLIKASI SPPD 5.2 2025.xlsm` — **249.548 byte** (tidak berubah sesudah pembacaan) |
+| SHA-256 | `EB75C3E5C35C58E098EB89C721DC5116E82447E8656BB37ADC3B76077B5046BB` |
+| Isi terbaca | 6 lembar · **24 defined name** · **1.148 sel berrumus** · **650 rumus lintas-lembar** · 622 shared string |
+| Tidak terbaca | `xl/vbaProject.bin` (**31.744 byte**, kode makro VBA) — **tidak menghalangi**, karena tata letak & aturan hitungnya terbaca dari rumus |
+| Hasil | **`docs/analysis/BEDAH-APLIKASI-SPPD-5.2-2025-2026-09-25.md`** — **3.987 baris, masuk repo** |
+
+**Pelajaran yang langsung dipakai:** bahan sepenting itu **tidak boleh tinggal di `tmp/`**. Bedah ulang
+sengaja **dipindahkan ke `docs/`** dan **masuk repo**, supaya tidak hilang lagi seperti yang pertama.
+
+> ⚠️ **Catatan mutu berkas bedah:** **isi & angkanya sudah terverifikasi** (jumlah sel berrumus tiap lembar
+> cocok dengan hitungan langsung dari XML). Yang **cacat hanya penyajiannya**: §11 menampilkan 0 rumus
+> bersama (yang benar: Data sppd **108** · Daftar Penerima SPPD **5** · total **113**), §10 punya satu baris
+> berlabel keliru, §12 menampilkan `=` ganda, dan sebagian em dash tampil `â€”`. **Huruf rusak itu hanya di
+> berkas laporan**, **bukan** di `.xlsm` pemilik. Catatan ini dipasang **di dalam berkasnya** supaya pembaca
+> berikutnya tidak salah paham.
+
+#### Fakta keras yang jadi dasar pembangunan
+
+| Hal | Nilai |
+|---|---|
+| Area cetak | **`Cetak SPPD!$A$4:$Y$177`** (portrait, rata tengah) · **`Daftar Penerima SPPD!$A$3:$K$26`** (landscape, skala 83%) |
+| **Tiga dokumen dalam SATU lembar** | **SPPD** baris **10–59** · **SURAT TUGAS** baris **63–107** · **LAPORAN PERJALANAN DINAS** baris **124–175** |
+| **Lama perjalanan** | `Cetak SPPD!N25` = `="a."&O27-O26+1` — `O26` berangkat · `O27` kembali |
+| Tabel utama | `Table2` = `Data sppd!A4:Q58` — **17 kolom**, 1 header + **54 baris data** |
+| Daftar pegawai (di berkas) | `Table3` = `Data sppd!S4:V19` — `Nama` · `NIP` · `Golongan` · `Jabatan` |
+| Identitas | lembar `Menu` `I7:I21` → `nsekolah` · `npsn` · `alamat` · `telp` · `pos` · `kel` · `kec` · `kab` · `dinas` · `upt` · `ks` · `nipks` (+ Bendahara `I20`/`I21`) |
+| Validasi data | `Menu!B12:G12` = `"Kelurahan,Desa"` · `Menu!B14:G14` = `"Kabupaten,Kota"` · `Data sppd!U5:U19` = daftar golongan · `Data sppd!D5:D58` = daftar pegawai |
+
+#### Temuan yang menghemat pekerjaan
+
+Lembar **`Data Daftar Penerima`** punya **432 rumus** — dan **semuanya** salinan langsung dari `Data sppd`
+(`='Data sppd'!G5`, `!D5`, `!C5`, `!O5`, `!F5`, `!P5`, `!M5`, `!B5`; 8 rumus × 54 baris). Fungsinya cuma
+**tabel bantu** supaya `INDEX/SMALL/IF` bisa menyaring per nomor surat. ⇒ **lembar itu tidak perlu dibuat**;
+penyaringan cukup dikerjakan **di JavaScript**.
+
+**Beban menyusut dari 6 lembar jadi 3 hal:** *daftar pegawai* · *data SPPD* · *cetakan*.
+
+**Yang sudah ada di aplikasi dan langsung dipakai:** 169 kode kegiatan (`data/referensi/kode-kegiatan.json` —
+**`07.05.06.` ADA**) · 279 kode rekening (**`5.1.02.04.01.0003` ADA**) · identitas sekolah (`schools`) ·
+kabupaten & kecamatan · **logo sekolah** (dari modul KWITANSI) · seluruh pola modul KWITANSI.
+
+#### Koreksi terhadap rujukan lama
+
+`SCOPE-GABUNGAN-BOSP.md` **V.3** menulis kode kegiatan **`06.05.14.`**. Berkasnya **benar-benar memakai
+`07.05.06.`** (`Data sppd!N5` → `'BKU SPPD'!B9`). **Keduanya ada** di daftar acuan aplikasi, jadi tinggal
+dipilih — tetapi catatan lamanya **keliru** dan sudah ditandai di V.13.
+
+#### Enam cacat berkas acuan yang SENGAJA tidak ditiru
+
+1. kolom **`PPh 23*` tak pernah berisi** — tidak punya rumus sama sekali;
+2. `I16` = **`SUM(I12:I12)`** — hanya menjumlah satu sel, padahal tetangganya `I12:I15`;
+3. `E16` **ditulis tangan `1`** padahal `F16` = `SUM(F12:F15)` = 4 ⇒ tidak konsisten;
+4. **lama perjalanan selalu 1 hari** — `Data sppd!I` dan `J` **keduanya** = `Tanggal Buat`;
+5. header `Data Daftar Penerima` (**"DATABASE SISWA"**, "Jenis Kelamin", "Rombel") **tidak cocok** dengan isinya;
+6. rentang rapuh: `data1` mulai `$B$1` (di atas judul `B3`), `data2`/`VII_B2` sampai baris **215** padahal data berhenti baris **61**, dan **`VII_B2` tidak dipakai rumus mana pun**.
+
+#### Letak dokumen & rencana
+
+Scope masuk sebagai **`SCOPE-GABUNGAN-BOSP.md` Bagian V.13** — mengikuti aturan `docs/README.md` §2
+(*scope baru = bagian baru, **bukan** berkas baru*). Berkas `docs/SCOPE-SPPD.md` yang sempat dibuat
+**digabungkan** ke V.13 lalu **dihapus**, supaya tidak ada dua sumber scope yang bisa saling menyimpang.
+
+**Rencana 8 langkah (satu langkah satu commit):** `lib/pegawai-store.js` → `lib/sppd.js` (lama perjalanan)
+→ penerima + jumlah + PPh → `lib/sppd-store.js` + `lib/sppd-routes.js` + penjaga → `public/sppd-ui.js`
+→ 3 dokumen + Daftar Penerima → (opsional) sambungan BKU → uji penuh + `frozen-zone --check` + **regresi KWITANSI**.
+**Zona beku** (`server.js`, `public/app.js`) **hanya disentuh di langkah 4–5**, sesudah mesin lulus uji.
+
+**Menunggu keputusan pemilik: 9 butir 🔴 (menghambat) + 6 butir 🟢.** Setiap butir sudah punya **usulan bawaan** —
+kalau pemilik menjawab *"ikut lu aja"*, SPPD **bisa langsung dikerjakan tanpa bertanya lagi**.
+Daftar lengkapnya: `SCOPE-GABUNGAN-BOSP.md` **V.13 §9**.

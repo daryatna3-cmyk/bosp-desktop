@@ -36,7 +36,7 @@ node docs/tests/tools/frozen-zone.js --check.
 | Kanal | Isi | Aturan |
 |---|---|---|
 | `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` | Keputusan, status, kontradiksi, urutan kerja | **Ini dokumen tunggal untuk membaca & memutuskan** |
-| `SCOPE-GABUNGAN-BOSP.md` | Seluruh scope jadi satu (konsep/arsitektur + perbaikan/performa/pager) | Scope baru **ditambahkan sebagai bagian baru di sini**, bukan berkas baru |
+| `SCOPE-GABUNGAN-BOSP.md` | Seluruh scope jadi satu (konsep/arsitektur + perbaikan/performa/pager). **Bagian V.13 = scope eksekusi modul SPPD** (siap dikerjakan, disusun 2026-09-25) | Scope baru **ditambahkan sebagai bagian baru di sini**, bukan berkas baru |
 | `audit/AUDIT-GABUNGAN.md` | Seluruh riwayat audit jadi satu (kronologis, isi apa adanya) | Audit baru **ditambahkan di sini**, bukan berkas baru |
 
 Dokumen teknis di root project: `../BOSP-PROJECT-CANONICAL-PLAN.md` (roadmap/status per tahap) dan `../README.md` (pengantar teknis + cara menjalankan).
