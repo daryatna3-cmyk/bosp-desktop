@@ -5561,3 +5561,58 @@ Scope masuk sebagai **`SCOPE-GABUNGAN-BOSP.md` Bagian V.13** — mengikuti atura
 **Menunggu keputusan pemilik: 9 butir 🔴 (menghambat) + 6 butir 🟢.** Setiap butir sudah punya **usulan bawaan** —
 kalau pemilik menjawab *"ikut lu aja"*, SPPD **bisa langsung dikerjakan tanpa bertanya lagi**.
 Daftar lengkapnya: `SCOPE-GABUNGAN-BOSP.md` **V.13 §9**.
+
+### 15.30 Halaman SPPD diperbaiki: dari tabel baris BKU → lembar `Data sppd`
+
+**Koreksi pemilik (2026-09-25):** *"lu ngapain merusak yang sudah jadi. kan gua bilang buat tampilan sheet data SPPD,
+ini malah buat tampilan sheet BKU SPPD yang hampir sama dengan tab BKU"* — disertai tiga tangkapan layar.
+
+**Dua kesalahan yang gua buat, keduanya nyata:**
+
+| # | Kesalahan | Akibat |
+|---|---|---|
+| 1 | **Isi SPPD ikut tampil di tab KWITANSI.** CSS hanya menyembunyikan panel KWITANSI **saat tab SPPD aktif**; arah sebaliknya (`#sppd-isi` disembunyikan saat tab KWITANSI aktif) **lupa dipasang** | tab KWITANSI yang sudah jadi **keracunan** tambahan milik SPPD di bawahnya |
+| 2 | **Halaman SPPD diisi tabel baris BKU** (`SUMBER: BARIS BKU`, 46 baris, dengan pemilih Triwulan + tombol "Tambah ke Data SPPD") | bentuknya **hampir kembar dengan tab BKU** sendiri, padahal yang diminta **lembar `Data sppd`**. Tabel BKU juga ditaruh **paling atas** sehingga justru mendahului yang seharusnya jadi isi utama |
+
+#### Yang diperbaiki
+
+| Hal | Sesudah |
+|---|---|
+| Aturan sembunyi | **dua arah**: `#panel-persediaan.sp-sppd > .page-head, > #kp-kunci, > #kp-isi { display:none }` **dan** `#panel-persediaan:not(.sp-sppd) > #sppd-isi { display:none }` |
+| Isi halaman SPPD | **lembar isian `Data sppd`**: satu baris = satu SPPD, **20 kolom data** (mengikuti `Data sppd!A4:Q58` 17 kolom + `Kode Rekening`) + kolom hapus. Sel bisa langsung diisi, seperti di Excel |
+| Tabel baris BKU | **dibuang dari halaman.** Nominal uang harian tetap boleh diambil dari BKU, tetapi lewat **tombol `Ambil dari BKU…`** yang membuka **modal** (hanya muncul saat dibutuhkan) |
+| Fokus isian | dulu **seluruh isian digambar ulang tiap ketikan** (ketikan kehilangan fokus). Sekarang hanya **sel turunan** yang disegarkan (Nomor Surat · Hari · Lama · Jumlah Kotor) — fokus tidak lagi hilang |
+| Baris tersimpan | dimuat langsung ke lembar saat halaman dibuka, jadi tampil seperti membuka berkasnya |
+
+#### Bukti pengukuran DOM (sesudah perbaikan)
+
+Diukur langsung di `http://localhost:3000` lewat Chrome pemilik yang sudah login:
+
+| Diukur | Hasil |
+|---|---|
+| `getComputedStyle(#sppd-isi).display` **saat tab KWITANSI** | **`none`** ✅ (sebelumnya `block` — inilah kebocorannya) |
+| Kelas `#panel-persediaan` saat tab KWITANSI / SPPD | `panel active` / `panel active sp-sppd` ✅ |
+| Isi KWITANSI saat tab KWITANSI | `#kp-isi` = `flex`, teks **"Menampilkan 1 dari 31 kwitansi"** ✅ |
+| `#sp-tabel-bku` (tabel baris BKU) | **TIDAK ADA** ✅ |
+| Lembar isian sesudah **+ Tambah baris** | `thead th` = **21** → `No · Nomor Surat · Tanggal Buat · Pegawai yang diperintah · Pangkat golongan · Jabatan · Maksud perjalanan dinas · Tempat tujuan · Tanggal berangkat · Tanggal Kembali · Waktu · Hari · NIP · Kode Kegiatan · Kode Rekening · No Bukti · Uang harian · PPh 23 · Lama · Jumlah Kotor` + 1 kolom hapus |
+| Isian per baris | **14 `input` + 1 `select`**, tinggi baris **30 px**, `td` = 21 |
+| Lebar lembar | `w 2574` di dalam wadah `clientWidth 1582`, `overflow-x: auto` ⇒ **bisa digeser ke samping seperti Excel** |
+| Isian terpotong (`clientWidth < 20px`) | **0** |
+| Elemen meluap keluar jendela **tanpa wadah bisa digeser** | **0** ✅ |
+| Modal `Ambil dari BKU…` | terbuka, kotak **1040×413**, memuat **436 baris** BKU, judul `Ambil dari BKU`, tombol aksi `Tambah 0 baris` |
+| Error JavaScript (`error` + `unhandledrejection`) | **0** ✅ |
+| Teks yang warnanya sama dengan latarnya | **0** |
+
+Bukti gambar: `tmp/sp-bukti/sppd-sheet-dark.png` · artefak ukur JSON: `tmp/sp-bukti/step1b.json` … `step5.json`.
+
+#### Catatan yang harus dibuka apa adanya
+
+1. **Pengukuran ini terjadi saat tema aplikasi `light`** (`localStorage["bosp-theme"] = "light"`, `<body data-theme="light">`).
+   Tema gelap **belum terukur** pada lembar yang baru ini. Lembar ini memakai **variabel tema aplikasi**
+   (`var(--surface-3)`, `var(--ink)`, `var(--line)`, `var(--hover)`) yang sudah terbukti benar di mode gelap pada
+   pengukuran sebelumnya; warna tetap satu-satunya ada di lembar **dokumen** (putih, memang untuk dicetak).
+2. **Lembar ini lebar (2574 px) dan harus digeser ke samping** — sama seperti lembar `Data sppd` di Excel-nya
+   (tangkapan layar pemilik juga memakai penggeser bawah). Kalau pemilik mau **tanpa geser**, perlu pemilih kolom
+   atau kolom langka disembunyikan — **menunggu keputusan**.
+3. Berkas `tmp/sp-bukti/*.json` adalah artefak pengukuran; `tmp/` bukan tempat permanen. **Bahan yang wajib
+   bertahan sudah dipindahkan ke dalam berkas ini.**
