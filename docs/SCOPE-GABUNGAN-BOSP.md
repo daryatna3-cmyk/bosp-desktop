@@ -6231,6 +6231,25 @@ satu sekolah satu logo, tidak diunggah dua kali.
 
 ---
 
+### 5.1 Susunan halaman — keputusan pemilik (2026-09-25, susulan)
+
+> *"gua mau menampilkan diaplikasi hanya sheet DATA SPPD karena itu jantungnya aplikasi SPPD bro. nanti lu buat tombol
+> riview SPPD yang menampilkan 3 dokumen SPPD, terus buat lagi tombol riview Daftar Penerima SPPD yang menampilkan
+> 1 dokumen penerimaan. modal kedua itu pungsinya sama seperti kwitansi bro."*
+
+| Bagian | Isi |
+|---|---|
+| **Halaman utama SPPD** | **HANYA lembar `Data sppd`** — tabel isian surat: `No` · `Nomor Surat` · `Tanggal Buat` · `Pegawai yang diperintah` · `Pangkat golongan` · `Jabatan` · `Maksud perjalanan dinas` · `Tempat tujuan` · `Tanggal berangkat` · `Tanggal Kembali` · `Waktu` · `Hari` · `NIP` · `Kode Kegiatan` · `No Bukti` · `Uang harian` · (`Kode Rekening` — tambahan, lihat catatan) |
+| Tombol **Daftar Pegawai** | membuka **modal** isian pegawai (keputusan butir 8) |
+| Tombol **`Review SPPD`** | membuka **modal** berisi **3 dokumen sekaligus**: SPPD · Surat Tugas · Laporan Perjalanan Dinas |
+| Tombol **`Review Daftar Penerima SPPD`** | membuka **modal** berisi **1 dokumen**: Daftar Penerima Uang Harian |
+| Kedua modal | **berperilaku sama dengan modal kwitansi** yang sudah jadi & sudah dipakai di produksi |
+| Yang **TIDAK** ditiru | lembar `Menu` (identitas sudah ada di profil sekolah) · `BKU SPPD` (sudah ada tab BKU) · `Data Daftar Penerima` (cacat, cukup dihitung di JS) |
+
+**Catatan `Kode Rekening`:** berkas acuan **tidak punya** kolom ini di `Data sppd` (kode rekening hanya ada di `BKU SPPD`).
+Tetapi jawaban pemilik butir 6 menjadikannya **salah satu dari tiga kunci nomor surat** (TANGGAL + KODE KEGIATAN + KODE REKENING)
+⇒ kolom ini **wajib ada** di bentuk isian aplikasi, diambil dari baris BKU. Ini **penambahan yang disengaja**, bukan kelalaian.
+
 ## 6. Urutan eksekusi (satu gelombang, satu langkah satu commit)
 
 | Langkah | Isi | Uji/terima |
