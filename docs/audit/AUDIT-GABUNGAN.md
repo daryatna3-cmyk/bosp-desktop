@@ -5242,3 +5242,27 @@ eksternal** (yang memang terbaca *Fixed*), **status fisiknya belum terbukti**.
 perangkat lain. Gua tidak menyimpulkan seolah sudah aman, karena memang belum terbukti.
 
 **Commit:** `scripts/siapkan-pindah.js` (idempoten + bundle) · `docs/PINDAH-LAPTOP.md` §10 · changelog + NEXT ACTION + baris keputusan pada commit berikutnya.
+
+### 15.25 Kepastian perangkat: `E:` adalah SSD eksternal
+
+**Keterangan pemilik (2026-09-25):** *"drive E: itu ssd eksternal yang gua colokan ke laptop. jadi bukan USB/Flashdisk"*
+
+Ini **menutup butir terakhir yang belum terbukti** di §15.24(e). Sebelumnya gua **tidak bisa memastikan** status fisik `E:` — semua kueri penyimpanan *Access denied* tanpa hak admin, dan `fsutil` melaporkan `C:`, `D:`, `E:` semuanya *"Fixed Drive"* (yang tidak membedakan partisi internal dari SSD/USB eksternal). Gua sengaja **tidak** menyimpulkan seolah sudah aman saat itu.
+
+**Dengan keterangan ini, penilaiannya berubah:**
+
+| Melindungi dari | Sebelum keterangan | Sesudah keterangan |
+|---|---|---|
+| salah hapus folder proyek | ✅ | ✅ |
+| pemasangan ulang Windows di `C:` | ✅ | ✅ |
+| **kerusakan disk internal laptop** | ❓ belum terbukti | ✅ **terbukti** |
+| **laptop hilang / dicuri** | ❓ | ✅ (selama SSD tidak ikut hilang) |
+| kebakaran / lonjakan listrik | ❌ | ⚠️ sebagian — tetap ada risiko bila SSD terus tercolok |
+
+⇒ `E:\bosp-pindah` (302 berkas · 658,22 MB · semua cocok sha256, memuat **kode + riwayat + seluruh data non-git**) adalah **salinan yang sah di perangkat terpisah**.
+
+**Sisa satu hal praktis:** dua salinan lama **BASI** — `D:\bosp-riwayat.git` dan `E:\bosp-riwayat.git` (masing-masing 761 MB, HEAD `fc4a5cd`, ketinggalan 1 commit) — **boleh dihapus** (hemat ±1,5 GB); keduanya sudah digantikan `riwayat-git.bosp.bundle` (391 MB, HEAD `e5d509c`, diverifikasi git). Gua tidak menghapusnya sendiri karena itu tindakan merusak pada drive pemilik.
+
+**Saran operasional yang gua tambahkan:** sesekali **cabut SSD-nya** dari laptop. Selama terus tercolok, satu insiden (maling, kebakaran, atau lonjakan listrik) bisa menghabiskan laptop **dan** salinannya sekaligus.
+
+**Diperbarui:** `docs/PINDAH-LAPTOP.md` §10 (paragraf "belum bisa dipastikan" ditandai sudah dipastikan, dan paragraf saran `diskmgmt.msc` dinyatakan tidak berlaku lagi) · changelog + NEXT ACTION + baris keputusan pada commit berikutnya.

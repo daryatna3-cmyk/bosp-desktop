@@ -246,7 +246,7 @@ repo, buat ulang dari bundle di atas, bukan memakai keduanya.
 
 `fsutil` melaporkan `C:`, `D:`, dan `E:` **semuanya "Fixed Drive"**, dan tanpa hak admin
 (`Get-Disk`, `Get-Partition`, `Get-Volume`, `Win32_DiskDrive` semuanya *Access denied*)
-**tidak bisa dipastikan E: itu disk fisik yang terpisah atau hanya partisi lain di disk yang sama**.
+**tidak bisa dipastikan E: itu disk fisik yang terpisah atau hanya partisi lain di disk yang sama**. ✅ **SUDAH DIPASTIKAN PEMILIK 2026-09-25: `E:` adalah SSD EKSTERNAL yang dicolok ke laptop (bukan flashdisk)** — jadi salinan ini memang berada di **perangkat terpisah** dan **melindungi dari kerusakan disk internal laptop**. ⇒ paragraf "Kalau E: ternyata partisi di disk yang sama…" di bawah **tidak berlaku lagi**. Sisa saran yang masih relevan: sesekali **cabut SSD-nya**, supaya satu insiden (maling · kebakaran · lonjakan listrik) tidak menghabiskan laptop dan salinannya sekaligus.
 
 ⇒ Kalau E: ternyata **partisi di disk yang sama**, salinan ini belum melindungi dari **disk rusak**.
 Cara memastikannya: buka **Disk Management** (`diskmgmt.msc`) dan lihat apakah `D:` dan `E:`
