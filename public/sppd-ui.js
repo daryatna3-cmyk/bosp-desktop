@@ -36,8 +36,8 @@
     user: null, pro: null, npsn: '', identitas: null,
     referensi: { kegiatan: [], rekening: [] },
     pegawai: [], daftar: [], kelompok: [], terakhir: 0, awalan: '', akhiran: '',
-    baris: [], aktif: -1, tab: 'kwitansi', tampilOtomatis: false,
-    langkah: 'bku', triwulan: 1, cetakBaris: 0, cetakNomor: '',
+    baris: [], tersimpan: [], aktif: -1, tab: 'kwitansi', tampilOtomatis: false,
+    langkah: 'datasppd', triwulan: 1, cetakBaris: 0, cetakNomor: '',
     logoAda: false, logoUrl: '', siap: false, cetakAktif: null
   };
 
@@ -354,73 +354,107 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     })).filter(r => r.tanggal);
   }
 
+  /**
+   * INTI FITUR INI (koreksi pemilik 2026-09-25):
+   * lembar DATA SPPD **menarik sendiri** SEMUA baris BKU yang uraiannya memuat
+   * **"Uang Harian Perjalanan Dinas"** — semuanya sekaligus, TIDAK ditambah satu per satu.
+   * Di berkas Excel pun begitu: baris `Data sppd` itu rumus yang menarik dari `BKU SPPD`.
+   */
+  const COCOK_UANG_HARIAN = /uang harian perjalanan dinas/i;
+
+  function barisUangHarian() {
+    return barisBku().filter(r => COCOK_UANG_HARIAN.test(r.uraian));
+  }
+
+  /**
+   * Susun lembar isian = baris BKU (otomatis) + isian yang sudah tersimpan (digabung lewat No Bukti).
+   * Pemilik hanya perlu melengkapi Nomor Surat · Pegawai · Tempat tujuan · Waktu.
+   */
+  function bangunBaris() {
+    const auto = barisUangHarian();
+    const dipakai = new Set();
+    const baris = auto.map(r => {
+      const rec = barisKosong();
+      rec.otomatis = true;
+      rec.tanggalBuat = r.tanggal;
+      rec.berangkat = r.tanggal;
+      rec.kembali = r.tanggal;
+      rec.kodeKegiatan = r.kodeKegiatan;
+      rec.kodeRekening = r.kodeRekening;
+      rec.noBukti = r.noBukti;
+      rec.tarif = r.tarif;
+      rec.dariBku = r.uraian;
+      rec.maksud = maksudDariKode(r.kodeKegiatan);
+
+      const t = (S.tersimpan || []).find(x => x.noBukti && x.noBukti === r.noBukti);
+      if (t) {
+        dipakai.add(r.noBukti);
+        rec.id = t.id;
+        rec.nomor = t.nomor || '';
+        rec.nama = t.nama || '';
+        rec.nip = t.nip || '';
+        rec.pangkatGolongan = t.pangkatGolongan || '';
+        rec.jabatan = t.jabatan || '';
+        rec.maksud = t.maksud || rec.maksud;
+        rec.tempatTujuan = t.tempatTujuan || '';
+        if (iso(t.berangkat)) rec.berangkat = iso(t.berangkat);
+        if (iso(t.kembali)) rec.kembali = iso(t.kembali);
+        if (teks(t.waktu)) rec.waktu = t.waktu;
+      }
+      return rec;
+    });
+
+    // SPPD yang sudah tersimpan tetapi baris BKU-nya tidak ada lagi (mis. BKU diunggah ulang)
+    // tetap DITAMPILKAN di bawah supaya tidak ada data yang hilang diam-diam.
+    for (const t of (S.tersimpan || [])) {
+      if (t.noBukti && dipakai.has(t.noBukti)) continue;
+      const rec = barisKosong();
+      rec.id = t.id; rec.nomor = t.nomor || ''; rec.tanggalBuat = iso(t.tanggalBuat);
+      rec.nama = t.nama; rec.nip = t.nip; rec.pangkatGolongan = t.pangkatGolongan; rec.jabatan = t.jabatan;
+      rec.maksud = t.maksud; rec.tempatTujuan = t.tempatTujuan;
+      rec.berangkat = iso(t.berangkat); rec.kembali = iso(t.kembali); rec.waktu = t.waktu || '';
+      rec.kodeKegiatan = t.kodeKegiatan; rec.kodeRekening = t.kodeRekening; rec.noBukti = t.noBukti;
+      rec.tarif = t.tarif; rec.pph23 = t.pph23; rec.lepasBku = true;
+      baris.push(rec);
+    }
+    S.baris = baris;
+  }
+
+  /** Langkah 1 bersifat MENUNJUKKAN sumbernya — barisnya sendiri muncul otomatis di langkah 3. */
   function renderLangkahBku(host) {
     const semua = barisBku();
-    const periode = semua.filter(r => triwulanDari(r.tanggal) === S.triwulan);
-    const punya = new Set(S.baris.map(b => b.noBukti).filter(Boolean));
-    const bisa = periode.filter(r => r.kodeKegiatan && r.tarif > 0).length;
+    const cocok = barisUangHarian();
 
     host.innerHTML = [
       '<div class="sp-card">',
       '  <div class="sp-card-head"><h3>1 · BKU SPPD</h3>',
-      '    <div class="sp-flex">',
-      '      <div class="kp-periode"><label for="sp-triwulan">Periode</label><select id="sp-triwulan">',
-      ['I', 'II', 'III', 'IV'].map((t, n) => `<option value="${n + 1}"${n + 1 === S.triwulan ? ' selected' : ''}>TRIWULAN ${t}</option>`).join(''),
-      '      </select></div>',
-      '      <button type="button" class="kp-mini-btn" id="sp-tambah-bku">Tambah ke Data SPPD</button>',
-      '    </div></div>',
+      '    <div class="sp-flex"><button type="button" class="kp-mini-btn" id="sp-buka-datasppd">Buka lembar DATA SPPD</button></div></div>',
       '  <div class="sp-card-isi">',
-      '    <p class="sp-petunjuk">Pilih baris belanja yang akan dibuatkan SPPD — <b>nominal &amp; kodenya ikut terbawa</b>, jadi di langkah DATA SPPD nanti hanya perlu mengisi nomor surat, pegawai, tempat, dan waktu. '
-        + 'Baris tanpa <b>Kode Kegiatan</b> atau bernominal <b>0</b> tidak bisa dipakai (contohnya baris saldo), karena nomor surat butuh kode kegiatan.</p>',
-      '    <p class="sp-nomor-teks">' + periode.length + ' baris pada TRIWULAN ' + ['I', 'II', 'III', 'IV'][S.triwulan - 1] + ' · ' + bisa + ' di antaranya bisa dipakai</p>',
+      '    <p class="sp-petunjuk">Baris di bawah ini <b>muncul sendiri</b> di lembar DATA SPPD — <b>tidak perlu ditambahkan satu per satu</b>. '
+      + 'Yang ditarik adalah baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b>, karena hanya baris itu yang merupakan perjalanan dinas. '
+      + 'Di berkas Excel pun begitu: baris `Data sppd` adalah rumus yang menarik dari `BKU SPPD`.</p>',
+      '    <p class="sp-nomor-teks">' + cocok.length + ' dari ' + semua.length + ' baris BKU memuat "Uang Harian Perjalanan Dinas"</p>',
       '    <div class="sp-scroll"><table class="sp-tabel" id="sp-tabel-bku"></table></div>',
       '  </div></div>'
     ].join('\n');
 
     const tabel = $('#sp-tabel-bku');
     if (!tabel) return;
-    if (!periode.length) {
-      tabel.innerHTML = '<tbody><tr><td class="sp-kosong">Belum ada baris BKU pada TRIWULAN '
-        + ['I', 'II', 'III', 'IV'][S.triwulan - 1] + '. Unggah PDF BKU di tab <b>BKU</b> dulu, lalu kembali ke sini.</td></tr></tbody>';
+    if (!cocok.length) {
+      tabel.innerHTML = '<tbody><tr><td class="sp-kosong">Belum ada baris BKU yang memuat <b>"Uang Harian Perjalanan Dinas"</b>. '
+        + 'Unggah PDF BKU di tab <b>BKU</b> dulu, lalu kembali ke sini.</td></tr></tbody>';
       return;
     }
     tabel.innerHTML = [
-      '<thead><tr><th style="width:30px"></th><th>Tanggal</th><th>No Bukti</th><th>Kode Kegiatan</th><th>Kode Rekening</th>',
-      '<th>Uraian</th><th style="text-align:right">Nominal</th><th>Status</th></tr></thead><tbody>',
-      periode.map(r => {
-        const ok = Boolean(r.kodeKegiatan) && r.tarif > 0;
-        const sdh = punya.has(r.noBukti);
-        return `<tr data-bku="${r.index}">`
-          + `<td><input type="checkbox" class="sp-bku-cb" data-bku="${r.index}"${ok && !sdh ? '' : ' disabled'}></td>`
-          + `<td>${esc(r.tanggal)}</td><td>${esc(r.noBukti)}</td>`
-          + `<td>${esc(r.kodeKegiatan) || '<span style="color:var(--red)">kosong</span>'}</td>`
-          + `<td>${esc(r.kodeRekening)}</td><td>${esc(r.uraian.slice(0, 62))}</td>`
-          + `<td class="num">${rupiah(r.tarif)}</td>`
-          + `<td>${sdh ? '<span class="sp-nomor-teks">sudah ada</span>' : (ok ? '<span class="sp-nomor-teks">siap</span>' : '<span style="color:var(--red);font-size:11px">tidak bisa</span>')}</td></tr>`;
-      }).join(''),
+      '<thead><tr><th>Tanggal</th><th>No Bukti</th><th>Kode Kegiatan</th><th>Kode Rekening</th><th>Uraian</th>',
+      '<th style="text-align:right">Uang Harian</th></tr></thead><tbody>',
+      cocok.map(r => '<tr>'
+        + `<td>${esc(r.tanggal)}</td><td>${esc(r.noBukti)}</td>`
+        + `<td>${esc(r.kodeKegiatan) || '<span style="color:var(--red)">kosong</span>'}</td>`
+        + `<td>${esc(r.kodeRekening)}</td><td>${esc(r.uraian.slice(0, 70))}</td>`
+        + `<td class="num">${rupiah(r.tarif)}</td></tr>`).join(''),
       '</tbody>'
     ].join('');
-  }
-
-  function tambahDariBku() {
-    const pilih = [...document.querySelectorAll('.sp-bku-cb:checked')].map(c => Number(c.dataset.bku));
-    if (!pilih.length) { APP.toast('Pilih dulu baris BKU-nya.', true); return; }
-    const semua = barisBku();
-    let n = 0;
-    for (const idx of pilih) {
-      const r = semua.find(x => x.index === idx);
-      if (!r) continue;
-      const rec = barisKosong();
-      rec.tanggalBuat = r.tanggal; rec.berangkat = r.tanggal; rec.kembali = r.tanggal;
-      rec.kodeKegiatan = r.kodeKegiatan; rec.kodeRekening = r.kodeRekening;
-      rec.noBukti = r.noBukti; rec.tarif = r.tarif; rec.dariBku = r.uraian;
-      rec.maksud = maksudDariKode(rec.kodeKegiatan);
-      S.baris.push(rec);
-      n += 1;
-    }
-    if (!n) { APP.toast('Baris yang dipilih sudah ada di Data SPPD.', true); return; }
-    APP.toast(n + ' baris masuk ke Data SPPD.');
-    pilihLangkah('datasppd');
   }
 
   /* ══ LANGKAH 2 — DATA PEGAWAI ════════════════════════════════════════════════
@@ -630,6 +664,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   function renderLangkahDataSppd(host) {
+    // Lembar ini SELALU disusun ulang dari baris BKU + isian yang sudah tersimpan,
+    // supaya apa yang tampil selalu sama dengan isi BKU — seperti rumus di berkas aslinya.
+    bangunBaris();
+
+    const jml = barisUangHarian().length;
+    const kurang = S.baris.filter(b => !teks(b.nama)).length;
+
     host.innerHTML = [
       '<div class="sp-card">',
       '  <div class="sp-card-head"><h3>3 · DATA SPPD</h3>',
@@ -639,6 +680,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '      <button type="button" class="kp-btn" id="sp-simpan">Simpan</button>',
       '    </div></div>',
       '  <div class="sp-card-isi" style="padding:0">',
+      '    <div style="padding:11px 12px 0">',
+      '      <p class="sp-petunjuk">Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah — ',
+      '        <b>' + jml + ' baris</b>, muncul sendiri, tidak ditambahkan satu per satu. Tanggal, kode, no bukti, dan uang harian ikut dari BKU. ',
+      '        Yang tinggal dilengkapi: <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>'
+      + (kurang ? ' — <span style="color:var(--muted)">' + kurang + ' baris belum ada pegawainya</span>.' : '.') + '</p>',
+      '    </div>',
       '    <div class="sp-sheet-wrap"><table class="sp-sheet" id="sp-tabel-sppd"></table></div>',
       '  </div></div>'
     ].join('\n');
@@ -662,9 +709,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       ? S.baris.map((rec, i) => `<tr data-i="${i}" class="${rec.id ? '' : 'sp-baru'}">`
         + kol.map(k => selHtml(k, rec, i)).join('')
         + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Hapus baris">&times;</button></td></tr>`).join('')
-      : '<tr><td class="sp-kosong" colspan="' + (kol.length + 1) + '">Belum ada baris. Kembali ke langkah <b>1 · BKU SPPD</b> dan tekan '
-        + '<b>Tambah ke Data SPPD</b> — di berkas aslinya pun baris lembar ini ditarik dari baris BKU, bukan diketik dari nol. '
-        + 'Setelah masuk, yang perlu diisi hanya <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>.</td></tr>';
+      : '<tr><td class="sp-kosong" colspan="' + (kol.length + 1) + '">Belum ada baris yang bisa ditarik dari BKU. '
+        + 'Baris muncul otomatis kalau tab <b>BKU</b> sudah memuat baris dengan uraian <b>"Uang Harian Perjalanan Dinas"</b> — '
+        + 'unggah PDF BKU di tab itu dulu, lalu kembali ke sini.</td></tr>';
 
     tabel.innerHTML = kepala + '<tbody>' + isiBaris + '</tbody>';
     pasangKejadianTabel();
@@ -1130,9 +1177,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     } catch (_) { S.referensi = { kegiatan: [], rekening: [] }; }
   }
 
-  /** Baris tersimpan dimuat ke lembar supaya halaman langsung berisi seperti membuka berkasnya. */
+  /** Isian tersimpan dimuat, lalu DIGABUNG dengan baris BKU supaya lembar langsung berisi. */
   async function muatBarisTersimpan() {
-    if (!S.daftar.length) return;
+    if (!S.daftar.length) { S.tersimpan = []; bangunBaris(); return; }
     const hasil = [];
     for (const s of S.daftar) {
       try {
@@ -1149,7 +1196,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         });
       } catch (_) { /* satu baris gagal dibaca jangan menghentikan sisanya */ }
     }
-    S.baris = hasil;
+    S.tersimpan = hasil;
+    bangunBaris();
   }
 
   /* ══ KEJADIAN & MULAI ════════════════════════════════════════════════════════ */
@@ -1170,7 +1218,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       });
       isi.addEventListener('click', (ev) => {
         const id = ev.target.id;
-        if (id === 'sp-tambah-bku') return tambahDariBku();
+        if (id === 'sp-buka-datasppd') return pilihLangkah('datasppd');
         if (id === 'sp-simpan') return simpanSemua();
         if (id === 'sp-lihat-otomatis') { S.tampilOtomatis = !S.tampilOtomatis; return renderTabel(); }
         if (id === 'sp-ke-cetak') { S.cetakBaris = 0; return pilihLangkah('cetaksppd'); }
