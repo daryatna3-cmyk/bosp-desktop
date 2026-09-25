@@ -38,7 +38,7 @@
     user: null, pro: null, npsn: '', identitas: null,
     referensi: { kegiatan: [], rekening: [] },
     pegawai: [], daftar: [], kelompok: [], terakhir: 0, awalan: '', akhiran: '',
-    baris: [], aktif: -1, tab: 'kwitansi',
+    baris: [], aktif: -1, tab: 'kwitansi', tampilOtomatis: false,
     logoAda: false, logoUrl: '', siap: false, modalIsi: null, modalCetak: null
   };
 
@@ -276,7 +276,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         '  <div class="sp-card">',
         '    <div class="sp-card-head"><h3>DATA SPPD</h3>',
         '      <span class="sp-nomor-teks" id="sp-label"></span>',
-        '      <div class="sp-flex"><button type="button" class="kp-mini-btn" id="sp-tambah-baris">+ Tambah baris</button></div>',
+        '      <div class="sp-flex"><button type="button" class="kp-mini-btn" id="sp-lihat-otomatis">Lihat kolom otomatis</button></div>',
         '    </div>',
         '    <div class="sp-sheet-wrap"><table class="sp-sheet" id="sp-tabel-sppd"></table></div>',
         '  </div>',
@@ -367,37 +367,81 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     return [iso(rec.tanggalBuat), up(rec.kodeKegiatan), up(rec.kodeRekening)].join('|');
   }
 
+  /**
+   * Akhiran nomor surat (mis. `SDN.Sidamekar.Purwadadi`), meniru `lib/sppd.js`
+   * `akhiranDariSekolah`. Dipakai sebagai CADANGAN saat sekolah belum pernah menyimpan SPPD
+   * (berkasnya masih kosong sehingga `akhiran` belum tersimpan) — supaya usulan nomor sudah
+   * kelihatan sejak baris pertama, bukan kosong menunggu simpanan pertama.
+   */
+  function akhiranSekolah() {
+    if (S.akhiran) return S.akhiran;
+    const i = S.identitas || {};
+    const nama = up(i.namaSekolah);
+    // Buang awalan "Kec."/"Kecamatan"/"Kab."/"Kabupaten" — profil sekolah sering mengisinya
+    // begitu, padahal contoh acuan nomornya `SDN.Sidamekar.Purwadadi` (tanpa awalan itu).
+    const kecMentah = teks(i.kecamatan).replace(/^(kecamatan|kec\.?|kabupaten|kab\.?)\s+/i, '');
+    const kec = kecMentah.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    if (!nama) return kec;
+    const SINGKATAN = { SD: 'SDN', SMP: 'SMPN', SMA: 'SMAN', SMK: 'SMKN', SLB: 'SLBN' };
+    let m = /^(SD|SMP|SMA|SMK|SLB)\s+NEGERI\s+(.+)$/.exec(nama);
+    let kode = ''; let sisa;
+    if (m) { kode = SINGKATAN[m[1]]; sisa = m[2]; }
+    else {
+      m = /^(SD|SMP|SMA|SMK|SLB)\s+(.+)$/.exec(nama);
+      if (m) { kode = m[1]; sisa = m[2]; } else sisa = nama;
+    }
+    const judul = sisa.toLowerCase().replace(/(^|[\s-])([a-z])/g, (x, a, b) => a + b.toUpperCase());
+    return [kode, judul, kec].filter(Boolean).join('.');
+  }
+
   /** Nomor surat yang AKAN dipakai — dihitung dari daftar yang sudah dimuat (tanpa jaringan). */
   function nomorUntuk(rec) {
     if (!iso(rec.tanggalBuat)) return '';
     const ada = (S.daftar || []).find(s => s.sidikJari === sidikJari(rec));
     if (ada) return ada.nomor;
-    const urut = Number(S.terakhir || 0) + 1;
-    return S.akhiran ? (S.awalan || 'KP.06.01') + ' /' + urut + '-' + S.akhiran : '';
+    const akhiran = akhiranSekolah();
+    if (!akhiran) return '';
+    return (S.awalan || 'KP.06.01') + ' /' + (Number(S.terakhir || 0) + 1) + '-' + akhiran;
   }
 
+  /**
+   * Susunan kolom MENIRU lembar `Data sppd` berkas acuan.
+   *
+   * `tampil: true` = kolom yang di berkas aslinya BENAR-BENAR terlihat — dari XML-nya hanya
+   *   `A` (No) · `B` (Nomor Surat) · `C` (Tanggal Buat) · `D` (Pegawai) · `G` (Maksud) ·
+   *   `H` (Tempat tujuan) · `K` (Waktu). Itu saja yang disentuh manusia.
+   * Kolom lain **disembunyikan** di berkas aslinya karena **otomatis**:
+   *   pangkat golongan · jabatan · NIP  → dari tabel pegawai (VLOOKUP Table3)
+   *   kode kegiatan · kode rekening · no bukti · uang harian → dari baris BKU ('BKU SPPD'!B9/D9/G9)
+   *   tanggal berangkat · tanggal kembali → = Tanggal Buat
+   *   hari · lama · jumlah kotor → dihitung
+   * Karena itu kolom otomatis di sini **tidak bisa diketik**, dan hanya ditampilkan kalau
+   * tombol "lihat kolom otomatis" dinyalakan.
+   */
   const KOLOM = [
-    { kunci: 'no', judul: 'No', tipe: 'no' },
-    { kunci: 'nomor', judul: 'Nomor Surat', tipe: 'nomor' },
-    { kunci: 'tanggalBuat', judul: 'Tanggal Buat', tipe: 'tanggal' },
-    { kunci: 'nama', judul: 'Pegawai yang diperintah', tipe: 'pegawai', lebar: '210px' },
+    { kunci: 'no', judul: 'No', tipe: 'no', tampil: true, lebar: '44px' },
+    { kunci: 'nomor', judul: 'Nomor Surat', tipe: 'nomor', tampil: true, lebar: '236px' },
+    { kunci: 'tanggalBuat', judul: 'Tanggal Buat', tipe: 'tanggal', tampil: true, lebar: '132px' },
+    { kunci: 'nama', judul: 'Pegawai yang diperintah', tipe: 'pegawai', tampil: true, lebar: '220px' },
     { kunci: 'pangkatGolongan', judul: 'Pangkat golongan', tipe: 'teks', lebar: '150px' },
     { kunci: 'jabatan', judul: 'Jabatan', tipe: 'teks', lebar: '132px' },
-    { kunci: 'maksud', judul: 'Maksud perjalanan dinas', tipe: 'teks', lebar: '270px' },
-    { kunci: 'tempatTujuan', judul: 'Tempat tujuan', tipe: 'teks', lebar: '150px' },
-    { kunci: 'berangkat', judul: 'Tanggal berangkat', tipe: 'tanggal' },
-    { kunci: 'kembali', judul: 'Tanggal Kembali', tipe: 'tanggal' },
-    { kunci: 'waktu', judul: 'Waktu', tipe: 'teks', lebar: '130px' },
-    { kunci: 'hariNama', judul: 'Hari', tipe: 'baca', lebar: '76px' },
+    { kunci: 'maksud', judul: 'Maksud perjalanan dinas', tipe: 'teks', tampil: true, lebar: '330px' },
+    { kunci: 'tempatTujuan', judul: 'Tempat tujuan', tipe: 'teks', tampil: true, lebar: '170px' },
+    { kunci: 'berangkat', judul: 'Tanggal berangkat', tipe: 'tanggal', lebar: '128px' },
+    { kunci: 'kembali', judul: 'Tanggal Kembali', tipe: 'tanggal', lebar: '122px' },
+    { kunci: 'waktu', judul: 'Waktu', tipe: 'teks', tampil: true, lebar: '140px' },
+    { kunci: 'hariNama', judul: 'Hari', tipe: 'baca', lebar: '78px' },
     { kunci: 'nip', judul: 'NIP', tipe: 'teks', lebar: '150px' },
-    { kunci: 'kodeKegiatan', judul: 'Kode Kegiatan', tipe: 'kegiatan', lebar: '124px' },
-    { kunci: 'kodeRekening', judul: 'Kode Rekening', tipe: 'rekening', lebar: '150px' },
+    { kunci: 'kodeKegiatan', judul: 'Kode Kegiatan', tipe: 'teks', lebar: '126px' },
+    { kunci: 'kodeRekening', judul: 'Kode Rekening', tipe: 'teks', lebar: '148px' },
     { kunci: 'noBukti', judul: 'No Bukti', tipe: 'teks', lebar: '104px' },
-    { kunci: 'tarif', judul: 'Uang harian', tipe: 'uang', lebar: '112px' },
-    { kunci: 'pph23', judul: 'PPh 23', tipe: 'uang', lebar: '92px' },
-    { kunci: 'lama', judul: 'Lama', tipe: 'baca', lebar: '64px' },
+    { kunci: 'tarif', judul: 'Uang harian', tipe: 'uang', lebar: '110px' },
+    { kunci: 'pph23', judul: 'PPh 23', tipe: 'uang', lebar: '88px' },
+    { kunci: 'lama', judul: 'Lama', tipe: 'baca', lebar: '62px' },
     { kunci: 'kotor', judul: 'Jumlah Kotor', tipe: 'baca', lebar: '104px' }
   ];
+
+  const kolomTerpakai = () => KOLOM.filter(k => k.tampil === true || S.tampilOtomatis);
 
   function opsiPegawai(rec) {
     const kepala = ['<option value="">— pilih —</option>'];
@@ -409,54 +453,74 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   function selHtml(kolom, rec, i) {
     const v = rec[kolom.kunci];
+    const lebar = kolom.lebar ? ` style="width:${kolom.lebar}"` : '';
+
+    if (kolom.tipe === 'no') return `<td class="w-no sp-c">${i + 1}</td>`;
+
+    // Sel hasil hitungan (Hari · Lama · Jumlah Kotor) — selalu terkunci.
+    if (kolom.tipe === 'baca') {
+      if (kolom.kunci === 'hariNama') return `<td class="sp-baca" data-baca="hariNama" data-i="${i}"${lebar}>${esc(namaHari(rec.tanggalBuat) || '—')}</td>`;
+      if (kolom.kunci === 'lama') return `<td class="sp-baca" data-baca="lama" data-i="${i}"${lebar}>${hitungHari(rec.berangkat, rec.kembali) || '—'}</td>`;
+      return `<td class="sp-baca" data-baca="kotor" data-i="${i}"${lebar}>${rupiah(angka(rec.tarif) * hitungHari(rec.berangkat, rec.kembali))}</td>`;
+    }
+
+    // Kolom yang di berkas aslinya DISEMBUNYIKAN ⇒ tampil sebagai teks terkunci, tidak bisa diketik.
+    // Isinya tarikan dari tabel pegawai / baris BKU atau hasil hitungan — bukan isian manusia.
+    if (kolom.tampil !== true) {
+      let nilai = v;
+      if (kolom.tipe === 'uang') nilai = v ? rupiah(v) : '';
+      else if (kolom.tipe === 'tanggal') nilai = iso(v);
+      return `<td class="sp-baca"${lebar}>${esc(nilai == null || nilai === '' ? '' : nilai)}</td>`;
+    }
+
     switch (kolom.tipe) {
-      case 'no': return `<td class="w-no sp-c">${i + 1}</td>`;
-      case 'nomor': return `<td class="sp-nomor" data-nomor="${i}">${esc(nomorUntuk(rec) || '—')}</td>`;
-      case 'pegawai': return `<td><select data-i="${i}" data-k="nama">${opsiPegawai(rec)}</select></td>`;
-      case 'tanggal': return `<td><input type="date" data-i="${i}" data-k="${kolom.kunci}" value="${esc(iso(v))}"></td>`;
-      case 'kegiatan': return `<td><input data-i="${i}" data-k="kodeKegiatan" list="sp-list-kegiatan" value="${esc(v)}"></td>`;
-      case 'rekening': return `<td><input data-i="${i}" data-k="kodeRekening" list="sp-list-rekening" value="${esc(v)}"></td>`;
-      case 'uang': return `<td><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v ? rupiah(v) : (kolom.kunci === 'pph23' ? '0' : ''))}" inputmode="numeric"></td>`;
-      case 'baca': {
-        if (kolom.kunci === 'hariNama') return `<td class="sp-baca" data-baca="hariNama" data-i="${i}">${esc(namaHari(rec.tanggalBuat))}</td>`;
-        if (kolom.kunci === 'lama') return `<td class="sp-baca" data-baca="lama" data-i="${i}">${hitungHari(rec.berangkat, rec.kembali) || '—'}</td>`;
-        return `<td class="sp-baca" data-baca="kotor" data-i="${i}">${rupiah(angka(rec.tarif) * hitungHari(rec.berangkat, rec.kembali))}</td>`;
+      case 'nomor': {
+        // Nomor surat: aplikasi MENGUSULKAN, pemilik boleh menimpa (keputusan 2026-09-25).
+        // `_usulLama` disimpan supaya saat tiga kunci berubah, isian yang belum disentuh ikut berubah.
+        const usul = nomorUntuk(rec);
+        rec._usulLama = usul;
+        const nilai = teks(rec.nomor) || usul;
+        return `<td${lebar}><input data-i="${i}" data-k="nomor" value="${esc(nilai)}" title="Usulan otomatis — boleh ditimpa dengan nomor dari buku surat"></td>`;
       }
-      default: {
-        const gaya = kolom.lebar ? ` style="width:${kolom.lebar}"` : '';
-        return `<td${gaya}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v)}"></td>`;
-      }
+      case 'pegawai': return `<td${lebar}><select data-i="${i}" data-k="nama">${opsiPegawai(rec)}</select></td>`;
+      case 'tanggal': return `<td${lebar}><input type="date" data-i="${i}" data-k="${kolom.kunci}" value="${esc(iso(v))}"></td>`;
+      case 'uang': return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v ? rupiah(v) : '')}" inputmode="numeric"></td>`;
+      default: return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v)}"></td>`;
     }
   }
 
   function renderTabel() {
     const tabel = $('#sp-tabel-sppd');
     if (!tabel) return;
+    const kol = kolomTerpakai();
+
     const label = $('#sp-label');
     if (label) {
       const baru = S.baris.filter(b => !b.id).length;
       label.textContent = S.baris.length
         ? `${S.baris.length} baris` + (baru ? ` · ${baru} belum disimpan` : ' · semua tersimpan')
+          + (S.tampilOtomatis ? ` · ${kol.length} kolom (otomatis ikut tampil)` : ' · 7 kolom seperti lembar aslinya')
         : '';
     }
+    const tombol = $('#sp-lihat-otomatis');
+    if (tombol) tombol.textContent = S.tampilOtomatis ? 'Sembunyikan kolom otomatis' : 'Lihat kolom otomatis';
 
-    if (!S.baris.length) {
-      tabel.innerHTML = '<tbody><tr><td class="sp-kosong">Belum ada baris. Tekan <b>+ Tambah baris</b> untuk mengisi seperti di Excel, '
-        + 'atau <b>Ambil dari BKU…</b> kalau nominal uang harian mau ditarik dari baris BKU.</td></tr></tbody>';
-      return;
-    }
+    // Judul kolom HARUS selalu dirender — termasuk saat lembar masih kosong — supaya
+    // bentuknya tetap terbaca seperti lembar Excel. (Dulu saat kosong thead tidak dibuat,
+    // jadi judul kolomnya hilang sama sekali.)
+    const kepala = '<thead><tr>'
+      + kol.map(k => `<th${k.lebar ? ` style="width:${k.lebar}"` : ''}>${esc(k.judul)}${k.tampil !== true ? ' ·auto' : ''}</th>`).join('')
+      + '<th class="w-aksi"></th></tr></thead>';
 
-    tabel.innerHTML = [
-      '<datalist id="sp-list-kegiatan">' + S.referensi.kegiatan.slice(0, 500).map(k => `<option value="${esc(k.kode)}">${esc(String(k.uraian || '').slice(0, 90))}</option>`).join('') + '</datalist>',
-      '<datalist id="sp-list-rekening">' + S.referensi.rekening.slice(0, 500).map(k => `<option value="${esc(k.kode)}">${esc(String(k.uraian || '').slice(0, 90))}</option>`).join('') + '</datalist>',
-      '<thead><tr>',
-      KOLOM.map(k => `<th${k.lebar ? ` style="width:${k.lebar}"` : ''}>${esc(k.judul)}</th>`).join(''),
-      '<th class="w-aksi"></th></tr></thead><tbody>',
-      S.baris.map((rec, i) => `<tr data-i="${i}" class="${rec.id ? '' : 'sp-baru'}">`
-        + KOLOM.map(k => selHtml(k, rec, i)).join('')
-        + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Hapus baris">&times;</button></td></tr>`).join(''),
-      '</tbody>'
-    ].join('');
+    const isiBaris = S.baris.length
+      ? S.baris.map((rec, i) => `<tr data-i="${i}" class="${rec.id ? '' : 'sp-baru'}">`
+        + kol.map(k => selHtml(k, rec, i)).join('')
+        + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Hapus baris">&times;</button></td></tr>`).join('')
+      : '<tr><td class="sp-kosong" colspan="' + (kol.length + 1) + '">Belum ada baris. Tekan <b>Ambil dari BKU…</b> — di berkas aslinya pun baris lembar ini '
+        + 'ditarik dari baris BKU, bukan diketik dari nol. Setelah masuk, yang perlu diisi hanya <b>Nomor Surat</b>, <b>Pegawai</b>, '
+        + '<b>Tempat tujuan</b>, dan <b>Waktu</b>.</td></tr>';
+
+    tabel.innerHTML = kepala + '<tbody>' + isiBaris + '</tbody>';
   }
 
   /** Perbarui HANYA sel turunan — bukan seluruh tabel — supaya fokus isian tidak hilang. */
@@ -470,8 +534,23 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (lama) lama.textContent = hitungHari(rec.berangkat, rec.kembali) || '—';
     const kotor = t(`[data-baca="kotor"][data-i="${i}"]`);
     if (kotor) kotor.textContent = rupiah(angka(rec.tarif) * hitungHari(rec.berangkat, rec.kembali));
-    const no = t(`[data-nomor="${i}"]`);
-    if (no) no.textContent = nomorUntuk(rec) || '—';
+
+    // Nomor surat: kalau isiannya BELUM disentuh (masih sama dengan usulan terakhir), ia ikut
+    // berubah saat tiga kunci berubah. Kalau sudah ditimpa pemilik, JANGAN diusik.
+    const inp = t(`[data-k="nomor"][data-i="${i}"]`);
+    if (inp) {
+      const usulBaru = nomorUntuk(rec);
+      const belumDisentuh = !rec._usulLama || teks(inp.value) === teks(rec._usulLama);
+      if (belumDisentuh) inp.value = usulBaru;
+      rec._usulLama = usulBaru;
+    }
+  }
+
+  /** Nomor hanya dikirim sebagai TIMPAAN kalau isiannya berbeda dari usulan otomatis. */
+  function nomorManualBaris(rec) {
+    const diketik = teks(rec.nomor);
+    if (!diketik) return '';
+    return diketik === teks(nomorUntuk(rec)) ? '' : diketik;
   }
 
   function isiDariPegawai(rec, i) {
@@ -486,12 +565,18 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     t(`[data-k="jabatan"][data-i="${i}"]`, rec.jabatan);
   }
 
+  /** Maksud perjalanan dinas = uraian kode kegiatan — meniru `VLOOKUP(N5,$AA$5:$AB$373,2,0)`. */
+  function maksudDariKode(kode) {
+    const k = up(kode);
+    if (!k) return '';
+    const ketemu = (S.referensi.kegiatan || []).find(x => up(x.kode) === k);
+    return ketemu ? teks(ketemu.uraian) : '';
+  }
+
   function isiMaksudDariKode(rec, i) {
-    const kode = up(rec.kodeKegiatan);
-    if (!kode) return;
-    const k = S.referensi.kegiatan.find(x => up(x.kode) === kode);
-    if (!k) return;
-    rec.maksud = teks(k.uraian);
+    const maksud = maksudDariKode(rec.kodeKegiatan);
+    if (!maksud) return;
+    rec.maksud = maksud;
     const el = document.querySelector(`#sp-tabel-sppd [data-k="maksud"][data-i="${i}"]`);
     if (el) el.value = rec.maksud;
   }
@@ -636,7 +721,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       rec.noBukti = d.dataset.nobukti;
       rec.tarif = angka(d.dataset.tarif);
       rec.dariBku = d.dataset.uraian;
-      rec.maksud = '';
+      // Maksud diisi otomatis dari kode kegiatan (seperti VLOOKUP di berkas aslinya) —
+      // jangan dibiarkan kosong menunggu diketik.
+      rec.maksud = maksudDariKode(rec.kodeKegiatan);
       S.baris.push(rec);
       n += 1;
     }
@@ -680,7 +767,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
                 kodeKegiatan: b.kodeKegiatan, kodeRekening: b.kodeRekening, noBukti: b.noBukti,
                 tarif: String(angka(b.tarif)), pph23: String(angka(b.pph23))
               },
-              identitas: identitasKirim()
+              identitas: identitasKirim(),
+              nomorManual: nomorManualBaris(b)
             })
           });
           b.id = j.surat.id;
@@ -881,7 +969,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         kodeKegiatan: b.kodeKegiatan, kodeRekening: b.kodeRekening, noBukti: b.noBukti,
         tarif: String(angka(b.tarif)), pph23: String(angka(b.pph23))
       },
-      identitas: identitasKirim()
+      identitas: identitasKirim(),
+      nomorManual: nomorManualBaris(b)
     };
   }
 
@@ -1056,8 +1145,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   /* ── kejadian halaman ────────────────────────────────────────────────────── */
   function pasangKejadianHalaman() {
-    const t = $('#sp-tambah-baris');
-    if (t) t.addEventListener('click', () => { S.baris.push(barisKosong()); S.aktif = S.baris.length - 1; renderTabel(); });
+    const lo = $('#sp-lihat-otomatis');
+    if (lo) lo.addEventListener('click', () => { S.tampilOtomatis = !S.tampilOtomatis; renderTabel(); });
     const s = $('#sp-simpan'); if (s) s.addEventListener('click', simpanSemua);
     const ab = $('#sp-ambil-bku'); if (ab) ab.addEventListener('click', bukaAmbilBku);
     const pg = $('#sp-pegawai-btn'); if (pg) pg.addEventListener('click', bukaModalPegawai);

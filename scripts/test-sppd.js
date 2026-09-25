@@ -94,6 +94,12 @@ cek('SMP negeri → SMPN.…', sppd.akhiranDariSekolah({ namaSekolah: 'SMP NEGER
 cek('tanda hubung tetap dibesarkan tiap kata', sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SUKA-MAJU', kecamatan: 'CIBOGO' }) === 'SDN.Suka-Maju.Cibogo',
   sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SUKA-MAJU', kecamatan: 'CIBOGO' }));
 cek('nama sekolah kosong → hanya kecamatan', sppd.akhiranDariSekolah({ kecamatan: 'Purwadadi' }) === 'Purwadadi');
+// Profil sekolah di aplikasi mengisi kecamatan sebagai "Kec. Purwadadi". Contoh acuan nomornya
+// `SDN.Sidamekar.Purwadadi` — jadi awalan "Kec."/"Kecamatan"/"Kabupaten" harus dibuang.
+cek('awalan "Kec." dibuang', sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SIDAMEKAR', kecamatan: 'Kec. Purwadadi' }) === 'SDN.Sidamekar.Purwadadi',
+  sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SIDAMEKAR', kecamatan: 'Kec. Purwadadi' }));
+cek('awalan "Kecamatan" dibuang', sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SIDAMEKAR', kecamatan: 'Kecamatan Purwadadi' }) === 'SDN.Sidamekar.Purwadadi');
+cek('awalan "Kabupaten" dibuang', sppd.akhiranDariSekolah({ namaSekolah: 'SD NEGERI SIDAMEKAR', kecamatan: 'Kabupaten Purwadadi' }) === 'SDN.Sidamekar.Purwadadi');
 cek('urut 0 ditolak', kode(() => sppd.susunNomor({ urut: 0, akhiran: 'X' })) === 'SPPD_URUT_NOMOR_INVALID');
 cek('urut pecahan ditolak', kode(() => sppd.susunNomor({ urut: 1.5, akhiran: 'X' })) === 'SPPD_URUT_NOMOR_INVALID');
 cek('akhiran kosong ditolak', kode(() => sppd.susunNomor({ urut: 1 })) === 'SPPD_AKHIRAN_NOMOR_KOSONG');

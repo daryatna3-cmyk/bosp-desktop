@@ -240,6 +240,42 @@ const SURAT = (ubah = {}) => Object.assign({
   cekBenar('berkas memuat peta urut per sidik jari', Object.keys(isiBerkas.counter.peta).length >= 3);
   cekBenar('akhiran nomor tersimpan', isiBerkas.akhiran === 'SDN.Sidamekar.Purwadadi', isiBerkas.akhiran);
 
+  /* ── 13. nomor surat: usul otomatis, boleh DITIMPA pemilik ─────────────── */
+  console.log('-- nomor surat: timpaan pemilik (keputusan 2026-09-25) --');
+  // Bagian sebelumnya meninggalkan sesi sebagai SUPER_ADMIN tanpa NPSN — kembalikan dulu.
+  pengguna = { role: 'SEKOLAH', npsn: '20233250' };
+
+  const timpa = await panggil('POST', '/api/sppd/simpan', {
+    butir: SURAT({ tanggalBuat: '2024-11-01', noBukti: 'BPU300' }),
+    identitas: IDENTITAS,
+    nomorManual: 'KP.06.01 /15-SDN.Sidamekar.Purwadadi'
+  });
+  cek('nomor timpaan dipakai apa adanya', timpa.j.surat.nomor, 'KP.06.01 /15-SDN.Sidamekar.Purwadadi');
+  cek('ditandai nomorBaru karena ditimpa', timpa.j.nomorBaru, true);
+
+  const saudara = await panggil('POST', '/api/sppd/simpan', {
+    butir: SURAT({ tanggalBuat: '2024-11-01', noBukti: 'BPU301', nama: 'KOKOM KOMALASARI, S.Pd.I' }),
+    identitas: IDENTITAS
+  });
+  cek('tiga kunci sama → ikut nomor timpaan', saudara.j.surat.nomor, 'KP.06.01 /15-SDN.Sidamekar.Purwadadi');
+
+  const setelah = await panggil('POST', '/api/sppd/nomor', { butir: SURAT({ tanggalBuat: '2024-11-02' }), identitas: IDENTITAS });
+  cek('angka di dalam timpaan menaikkan usulan berikutnya (16)', setelah.j.urut, 16);
+
+  const dibaca = await panggil('GET', '/api/sppd/ambil?id=' + timpa.j.surat.id);
+  cek('nomor timpaan tersimpan & terbaca ulang', dibaca.j.surat.nomor, 'KP.06.01 /15-SDN.Sidamekar.Purwadadi');
+  cek('ditandai sebagai nomor timpaan', dibaca.j.surat.nomorDitimpa, true);
+
+  // Bentuk berkas LAMA (peta berisi ANGKA, bukan objek) harus tetap terbaca.
+  const berkasLama = path.join(DIR_UJI, 'sppd', '20233250.json');
+  const isiLama = JSON.parse(fs.readFileSync(berkasLama, 'utf8'));
+  const sidikPertama = Object.keys(isiLama.counter.peta)[0];
+  isiLama.counter.peta = { [sidikPertama]: 7 };
+  fs.writeFileSync(berkasLama, JSON.stringify(isiLama), 'utf8');
+  const bacaLama = await panggil('POST', '/api/sppd/nomor', { butir: SURAT({ tanggalBuat: '2024-08-12' }), identitas: IDENTITAS });
+  cek('bentuk berkas LAMA (peta berisi angka) tetap terbaca', bacaLama.j.nomor, 'KP.06.01 /7-SDN.Sidamekar.Purwadadi');
+  cek('tanpa timpaan → ditandai belum ditimpa', bacaLama.j.ditimpa, false);
+
   server.close();
   fs.rmSync(DIR_UJI, { recursive: true, force: true });
   console.log('');
