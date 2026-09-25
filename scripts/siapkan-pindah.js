@@ -23,6 +23,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
+const { execSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const LF = String.fromCharCode(10);
@@ -43,7 +44,22 @@ if (tujuanAbs.toLowerCase().indexOf(ROOT.toLowerCase()) === 0) {
   process.exit(1);
 }
 
-const ITEM = ['.env', 'data', 'template', '_private', 'backup', 'sample', 'Akun Admin.xlsx'];
+// Daftar ini sengaja MEMUAT SEMUA berkas akar proyek yang tidak dilacak git tapi diperlukan.
+// Ditemukan 2026-09-25: tiga berkas akar (dua .xlsm dan satu .png) sebelumnya TIDAK ada di daftar,
+// padahal buku kerja acuan SPPD & LPJ serta gambar acuan kwitansi dirujuk oleh dokumen proyek.
+const ITEM = [
+  '.env',                              // 13 kunci rahasia: Supabase, Google, Midtrans
+  'data',                              // sessions.json + data/referensi/kode-*.json (dibaca lib/kwitansi.js)
+  'template',                          // current.xlsx (buku kerja HIDUP) + backups/ + versions/ + registry.json
+  '_private',
+  'backup',
+  'sample',
+  'tmp',                               // bukti sementara sesi yang dirujuk docs/audit
+  'Akun Admin.xlsx',
+  'APLIKASI SPPD 5.2 2025.xlsm',       // buku kerja acuan modul SPPD
+  'KWITANSI LPJ 2024 BLENDUNG.xlsm',
+  'GAMBAR REFERECE KWITANSI.png'       // gambar acuan kwitansi (dirujuk MEMORY & dokumen)
+];
 if (SERTAKAN_GIT) ITEM.push('.git');
 
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -67,17 +83,20 @@ function salin(rel) {
     return;
   }
 
-  fs.mkdirSync(path.dirname(tuju), { recursive: true });
-  fs.copyFileSync(asal, tuju);
-
+  // IDEMPOTEN: kalau berkas tujuan sudah identik (sha256 sama), tidak perlu disalin ulang.
+  // Ini yang membuat menjalankan ulang alat ini murah setelah salinan pertama.
   const h1 = sha(asal);
+  const sudahAda = fs.existsSync(tuju) && sha(tuju) === h1;
+  fs.mkdirSync(path.dirname(tuju), { recursive: true });
+  if (!sudahAda) fs.copyFileSync(asal, tuju);
+
   const h2 = fs.existsSync(tuju) ? sha(tuju) : '(tidak tersalin)';
   const cocok = h1 === h2;
   if (!cocok) gagal++;
   jumlah++;
   totalByte += st.size;
   manifest.push((cocok ? 'COCOK   ' : 'BEDA    ') + h1 + '  ' + String(st.size).padStart(10) + '  ' + rel);
-  console.log('  ' + (cocok ? 'COCOK' : 'BEDA ') + '  ' + String(st.size).padStart(10) + '  ' + rel);
+  console.log('  ' + (cocok ? (sudahAda ? 'COCOK*' : 'COCOK ') : 'BEDA  ') + '  ' + String(st.size).padStart(10) + '  ' + rel);
 }
 
 console.log('=== SIAPKAN PINDAH LAPTOP ===');
@@ -85,6 +104,34 @@ console.log('dari  : ' + ROOT);
 console.log('tujuan: ' + tujuanAbs);
 console.log('');
 for (const it of ITEM) salin(it);
+
+/* ---------- riwayat git sebagai SATU berkas bundle ----------
+ * Dibuat setelah salinan berkas, dan diverifikasi oleh git sendiri ("complete history").
+ * Tanpa langkah ini folder pindahan berisi DATA tapi TIDAK berisi KODE.
+ * Bundle dipilih daripada mirror karena lebih kecil (391 MB vs 761 MB), selalu terkini,
+ * dan tidak menyentuh FETCH_HEAD (yang pernah gagal dibuat: "Permission denied").
+ */
+let bundleNama = '';
+if (fs.existsSync(path.join(ROOT, '.git'))) {
+  bundleNama = 'riwayat-git.bosp.bundle';
+  const tujuanBundle = path.join(tujuanAbs, bundleNama);
+  console.log('');
+  console.log('  membuat bundle riwayat git (bisa memakan waktu)...');
+  try {
+    execSync('git bundle create "' + tujuanBundle + '" --all', { cwd: ROOT, stdio: 'pipe' });
+    const verifikasi = execSync('git bundle verify "' + tujuanBundle + '"', { cwd: ROOT, encoding: 'utf8' });
+    const ukuran = fs.statSync(tujuanBundle).size;
+    const lengkap = verifikasi.indexOf('complete history') >= 0;
+    jumlah++;
+    totalByte += ukuran;
+    if (!lengkap) gagal++;
+    manifest.push((lengkap ? 'COCOK   ' : 'BEDA    ') + '(bundle git; diverifikasi git)'.padEnd(64) + '  ' + String(ukuran).padStart(10) + '  ' + bundleNama);
+    console.log('  ' + (lengkap ? 'COCOK ' : 'BEDA  ') + '  ' + String(ukuran).padStart(10) + '  ' + bundleNama + '   (riwayat git LENGKAP)');
+  } catch (e) {
+    gagal++;
+    console.log('  BEDA   gagal membuat bundle riwayat: ' + e.message);
+  }
+}
 
 const kepala = [
   // Sengaja ASCII saja: berkas ini dibuka di laptop lain dengan penyunting apa pun,
@@ -106,9 +153,14 @@ const cara = [
   'CARA PAKAI DI LAPTOP BARU',
   '',
   '1. Pasang Node.js versi 22 (laptop lama memakai ' + process.versions.node + ').',
-  '2. Salin isi folder ini KE DALAM folder proyek di laptop baru',
-  '   (menimpa/melengkapi): .env · data/ · template/ · _private/ · backup/ · sample/ · Akun Admin.xlsx' + (SERTAKAN_GIT ? ' · .git' : ''),
-  '3. Kalau .git TIDAK disalin: dapatkan proyek dari remote git (git clone).',
+  '2. Ambil KODE + RIWAYAT dari bundle di folder ini (jangan lupa langkah ini,',
+  '   tanpa ini yang tersalin hanya data, bukan kode):',
+  '     mkdir bosp',
+  '     cd bosp',
+  '     git clone "' + path.join(tujuanAbs, bundleNama || 'riwayat-git.bosp.bundle') + '" .',
+  '   lalu periksa hasilnya:  git log --oneline -1   dan   git status',
+  '3. Salin SELURUH isi folder ini KE DALAM folder proyek itu (menimpa/melengkapi).',
+  '   Daftar lengkap ada di MANIFEST-PINDAH.txt.',
   '4. Di dalam folder proyek: npm install',
   '5. Pindahkan kunci SSH secara TERPISAH (USB), ke: ' + path.join(os.homedir(), '.ssh', 'bosp_vps2'),
   '   Jangan pernah menaruh kunci SSH di folder salinan biasa / cloud / pesan.',

@@ -186,3 +186,69 @@ npm install
 
 Setelah punya salinan di perangkat lain, `D:\bosp-riwayat.git` boleh dihapus dari laptop ini
 untuk menghemat 761 MB.
+
+---
+
+## 10. Keadaan salinan pindahan per 2026-09-25 (yang NYATA ada di disk)
+
+### Yang harus dibawa ke laptop baru
+
+```text
+E:\bosp-pindah\                    302 berkas · 658,22 MB · SEMUA COCOK (sha256)
+   ├─ .env · data\ · template\ · _private\ · backup\ · sample\ · tmp\
+   ├─ Akun Admin.xlsx
+   ├─ APLIKASI SPPD 5.2 2025.xlsm
+   ├─ KWITANSI LPJ 2024 BLENDUNG.xlsm
+   ├─ GAMBAR REFERECE KWITANSI.png
+   ├─ riwayat-git.bosp.bundle       391,2 MB   <-- SELURUH riwayat git (584 commit)
+   ├─ MANIFEST-PINDAH.txt           sha256 tiap berkas
+   └─ CARA-PAKAI.txt
+```
+
+**Berkas `riwayat-git.bosp.bundle` sudah diverifikasi git sendiri:**
+
+```text
+git bundle verify  ->  "... is okay"  +  "The bundle records a complete history."
+HEAD di dalam bundle: e5d509c   (= HEAD repo saat ini)
+```
+
+Jadi **folder `E:\bosp-pindah` sudah LENGKAP**: kode + riwayat + seluruh berkas non-git.
+Yang **tidak** ada di sana hanya `node_modules/` (cukup `npm install`) dan **kunci SSH** (pindahkan terpisah).
+
+### Di laptop baru — urutannya
+
+```text
+mkdir bosp
+cd bosp
+git clone "E:\bosp-pindah\riwayat-git.bosp.bundle" .
+npm install
+:: lalu salin isi E:\bosp-pindah ke folder ini (menimpa/melengkapi)
+:: pasang kunci SSH ke %USERPROFILE%\.ssh\bosp_vps2
+npm run periksa-laptop      -> harus SIAP
+npm start                   -> http://localhost:3000
+```
+
+`git clone` dari bundle menghasilkan repo **penuh dengan riwayat**, sama seperti repo aslinya.
+
+### Dua salinan lama yang sudah BASI — jangan dipakai
+
+| Folder | Ukuran | Keadaan |
+|---|---|---|
+| `D:\bosp-riwayat.git` | 761 MB | **BASI** — HEAD `fc4a5cd`, ketinggalan 1 commit |
+| `E:\bosp-riwayat.git` | 761 MB | **BASI** — HEAD `fc4a5cd`, ketinggalan 1 commit |
+
+Keduanya tidak bisa disegarkan di tempat (`git remote update` gagal membuat `FETCH_HEAD`:
+*Permission denied*), dan **sudah digantikan oleh bundle** yang lebih kecil (391 MB) dan terkini.
+⇒ **Boleh dihapus keduanya** untuk menghemat **±1,5 GB**. Kalau ingin tetap ada salinan berbentuk
+repo, buat ulang dari bundle di atas, bukan memakai keduanya.
+
+### Catatan penting tentang E:
+
+`fsutil` melaporkan `C:`, `D:`, dan `E:` **semuanya "Fixed Drive"**, dan tanpa hak admin
+(`Get-Disk`, `Get-Partition`, `Get-Volume`, `Win32_DiskDrive` semuanya *Access denied*)
+**tidak bisa dipastikan E: itu disk fisik yang terpisah atau hanya partisi lain di disk yang sama**.
+
+⇒ Kalau E: ternyata **partisi di disk yang sama**, salinan ini belum melindungi dari **disk rusak**.
+Cara memastikannya: buka **Disk Management** (`diskmgmt.msc`) dan lihat apakah `D:` dan `E:`
+berada di baris **Disk yang sama** (Disk 0 / Disk 1). Kalau sama, salin juga folder ini ke
+**flashdisk/disk eksternal** yang benar-benar perangkat lain.

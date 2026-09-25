@@ -5153,3 +5153,92 @@ Keduanya contoh yang sama seperti sebelumnya: **alat ukur bisa memberi jawaban s
 
 - `902a0e0` alat + runbook · `8e16649` pelindung `.gitignore` · `fc4a5cd` dokumen 15.22
 - Dokumen 15.23 ini + baris keputusan + changelog + NEXT ACTION pada commit berikutnya
+
+### 15.24 Set pindahan di drive `E:` — daftar lengkap, bundle riwayat, dan dua keterbatasan yang dinyatakan apa adanya
+
+**Pertanyaan pemilik:** *"terus gimana kesimpulannya. apa saja yang harus gua salin ke drive E: untuk memindahkan project gua bro"*
+
+#### (a) Tiga berkas akar yang sebelumnya TERLEWAT
+
+Saat menyusun daftar, `git status --porcelain --ignored` menunjukkan **berkas akar proyek yang tidak masuk daftar** `siapkan-pindah.js`:
+
+| Berkas | Ukuran | Kenapa penting |
+|---|---|---|
+| `APLIKASI SPPD 5.2 2025.xlsm` | 249.548 B | buku kerja acuan modul **SPPD** (modul berikutnya) |
+| `KWITANSI LPJ 2024 BLENDUNG.xlsm` | 292.971 B | buku kerja acuan LPJ |
+| `GAMBAR REFERECE KWITANSI.png` | 1.758.668 B | **gambar acuan kwitansi** — dirujuk `MEMORY.md` §5 dan dokumen proyek |
+
+Tanpa ini, set pindahan **tidak lengkap**. Daftar alat diperbaiki (+ `tmp/` yang memuat bukti sesi yang dirujuk `docs/audit`).
+
+#### (b) Alat diperbaiki: idempoten + bundle riwayat otomatis
+
+1. **Idempoten** — berkas tujuan yang sha256-nya sudah sama **dilewati** (ditandai `COCOK*`), sehingga menjalankan ulang alat ini murah.
+2. **Membuat `riwayat-git.bosp.bundle` otomatis** + memverifikasi dengan `git bundle verify`, dan **mencatatnya di manifest**.
+
+**Kenapa bundle, bukan mirror?**
+
+| | Bundle | Mirror |
+|---|---|---|
+| Ukuran | **391 MB** (410.165.812 B) | 761 MB |
+| Kesegaran | selalu dibuat dari keadaan saat itu | bisa basi tanpa disadari |
+| `FETCH_HEAD` | **tidak menyentuh sama sekali** | perlu, dan **gagal dibuat git di mesin ini** |
+
+Yang terakhir itu nyata: `git --git-dir=<salinan> remote update` di **kedua** salinan gagal dengan
+*"cannot open '<dir>/FETCH_HEAD': Permission denied"* — padahal uji tulis Node di folder yang sama **berhasil**. Jadi masalahnya spesifik pada cara git membuat berkas itu, bukan izin folder. Bundle melewati seluruh persoalan itu.
+
+#### (c) Hasil akhir
+
+```text
+E:\bosp-pindah\     302 berkas · 658,22 MB · SEMUA COCOK (sha256)
+   ├─ riwayat-git.bosp.bundle      410.165.812 B   "records a complete history"  HEAD e5d509c
+   ├─ .env · data\ · template\ · _private\ · backup\ · sample\ · tmp\
+   ├─ Akun Admin.xlsx · APLIKASI SPPD 5.2 2025.xlsm
+   ├─ KWITANSI LPJ 2024 BLENDUNG.xlsm · GAMBAR REFERECE KWITANSI.png
+   ├─ MANIFEST-PINDAH.txt
+   └─ CARA-PAKAI.txt               (kini memuat langkah restore dari bundle)
+```
+
+⇒ **Satu folder itu sudah memuat kode + riwayat + seluruh data non-git.** Yang di luar hanya
+`node_modules/` (cukup `npm install`) dan **kunci SSH** (dipindah terpisah — sengaja tidak disalin alat).
+
+**Langkah di laptop baru:**
+
+```text
+mkdir bosp ; cd bosp
+git clone "E:\bosp-pindah\riwayat-git.bosp.bundle" .
+npm install
+:: salin seluruh isi E:\bosp-pindah ke folder ini
+:: pasang kunci SSH ke %USERPROFILE%\.ssh\bosp_vps2
+npm run periksa-laptop      -> harus SIAP
+```
+
+#### (d) Dua salinan lama BASI — boleh dihapus
+
+| Folder | Ukuran | Keadaan |
+|---|---|---|
+| `D:\bosp-riwayat.git` | 761 MB | HEAD `fc4a5cd` — **ketinggalan 1 commit** |
+| `E:\bosp-riwayat.git` | 761 MB | HEAD `fc4a5cd` — **ketinggalan 1 commit** |
+
+Keduanya **tidak bisa disegarkan di tempat** (FETCH_HEAD), dan sudah **digantikan bundle** yang lebih
+kecil dan terkini ⇒ **boleh dihapus keduanya, hemat ±1,5 GB**. Gua **tidak** menghapusnya sendiri
+karena itu tindakan merusak pada drive pemilik — cukup bilang saja.
+
+#### (e) Yang BELUM bisa dipastikan — dinyatakan apa adanya
+
+Pertanyaan pentingnya: **apakah `E:` melindungi dari disk rusak?** Gua **tidak bisa memastikannya**:
+
+```text
+fsutil fsinfo drivetype C: -> Fixed Drive
+fsutil fsinfo drivetype D: -> Fixed Drive
+fsutil fsinfo drivetype E: -> Fixed Drive     <- bisa partisi, bisa juga disk/USB eksternal
+Get-Disk / Get-Partition / Get-Volume / Win32_DiskDrive  ->  Access denied (butuh admin)
+```
+
+Karena `E:` bukan *Removable* (jadi bukan flashdisk biasa) tetapi juga bisa berupa **disk/USB
+eksternal** (yang memang terbaca *Fixed*), **status fisiknya belum terbukti**.
+
+⇒ **Pemilik perlu memeriksa `diskmgmt.msc`**: kalau `D:` dan `E:` berada di **baris Disk yang sama
+(Disk 0 / Disk 1)**, maka salinan ini **belum** melindungi dari disk rusak dan perlu disalin lagi ke
+perangkat lain. Gua tidak menyimpulkan seolah sudah aman, karena memang belum terbukti.
+
+**Commit:** `scripts/siapkan-pindah.js` (idempoten + bundle) · `docs/PINDAH-LAPTOP.md` §10 · changelog + NEXT ACTION + baris keputusan pada commit berikutnya.
