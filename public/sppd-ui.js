@@ -235,6 +235,9 @@
 .sp-lembar .sp-judul .j1 { font-size: 12pt; font-weight: 700; text-decoration: underline; }
 /* "SURAT TUGAS" di acuan 18pt (SPPD 12pt) */
 .sp-lembar .sp-judul .j1-besar { font-size: 18pt; }
+/* Laporan: judulnya 11pt TEBAL berjarak huruf TANPA garis bawah — dari operator Tf
+   halaman 3 acuan. Sebelumnya ikut gaya SPPD (12pt + garis bawah), itu keliru. */
+.sp-lembar .sp-judul .j1-lap { font-size: 11pt; font-weight: 700; text-decoration: none; }
 .sp-lembar .sp-judul .j2 { font-size: 11pt; }
 .sp-renggang { letter-spacing: .3em; }
 
@@ -1211,11 +1214,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     return [
       '<div class="sp-lembar sp-hal-lap">',
       '<div class="sp-badan">',
-      '<div class="sp-judul"><div class="j1 sp-renggang">LAPORAN PERJALANAN DINAS</div>',
-      '<div class="j2 sp-renggang">TAHUN ' + esc(tahun) + '</div></div>',
+      // judul 11pt tebal berjarak huruf tanpa garis bawah; "TAHUN" tebal TANPA jarak huruf
+      '<div class="sp-judul"><div class="j1 j1-lap sp-renggang" style="letter-spacing:.2em">LAPORAN PERJALANAN DINAS</div>',
+      '<div class="j2" style="font-weight:700">TAHUN ' + esc(tahun) + '</div></div>',
       '<table class="sp-tbl sp-lap-kepala" style="margin-top:14pt">',
-      selLabel('Kepada Yth.', 'Kepala SPF ' + esc(sekolah)),
-      selLabel('Dasar', 'Surat Perintah Perjalanan Dinas Nomor: ' + esc(s.nomor || '')),
+      // label tebal: di acuan keduanya memakai F2 (tebal), bukan F1
+      selLabel('<b>Kepada Yth.</b>', 'Kepala SPF ' + esc(sekolah)),
+      selLabel('<b>Dasar</b>', 'Surat Perintah Perjalanan Dinas Nomor: ' + esc(s.nomor || '')),
       '</table>',
       '<p class="sp-renggang" style="margin:14pt 0 0">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
       '<table class="sp-tbl sp-lap-butir">',
