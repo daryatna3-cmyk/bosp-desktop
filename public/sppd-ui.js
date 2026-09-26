@@ -257,7 +257,7 @@
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
-.sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
+.sp-borang td { border: 1px solid #111; padding: 1.3pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
 /* 20pt kolom nomor + 49,1% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan) */
 .sp-borang td.lbl { width: 49.1%; }
@@ -279,7 +279,7 @@
 /* 36pt (bukan 43pt): jarak tanda tangan acuan 57,6pt, tapi halaman SPPD harus
    muat SATU halaman — dengan 43pt catatan PERHATIAN meluber ke halaman 2 sehingga
    cetakan jadi 4 halaman. Selisih 2,5mm ini tidak terlihat. */
-.sp-ruang-ttd { height: 36pt; }
+.sp-ruang-ttd { height: 32pt; }
 .sp-ruang-ttd-st { height: 72pt; }
 .sp-ruang-ttd-lap { height: 58pt; }
 /* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
@@ -387,17 +387,23 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     overflow: visible !important;
   }
 
-  /* Margin ATAS/BAWAH kertas = 0: jaraknya diatur per halaman lewat .sp-hal-*
-     supaya tiap halaman punya lekuk atas sendiri seperti acuan. */
-  @page { size: 210mm 330mm; margin: 0 15mm; }
-  @page lanskap { size: 330mm 210mm; margin: 0 12mm; }
+  /* SEMUA margin kertas = 0. Jarak tepi diatur HANYA oleh lekuk .sp-lembar dan
+     .sp-hal-*, supaya layar dan cetak memakai satu sumber angka yang sama.
+     Sebelumnya kiri/kanan 15mm ditumpuk di atas lekuk lembar: isi halaman Laporan
+     menyempit jadi +-149mm (seharusnya 184,8mm) sehingga baris "Dasar" pecah dua
+     padahal di acuan satu baris. */
+  @page { size: 210mm 330mm; margin: 0; }
+  @page lanskap { size: 330mm 210mm; margin: 0; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
   /* display/float/text-align dipaksa: kalau lembar sampai mewarisi inline-block atau
      text-align:center, lembar menyusut selebar isinya dan menggeser seluruh dokumen —
      terbukti pada uji cetak, halaman Laporan menyusut jadi 136mm sehingga baris
      "Dasar" pecah dua padahal di acuan satu baris. */
-  .sp-lembar { width: auto !important; max-width: none !important; padding: 0 !important;
+  /* PENTING: lekuk kiri/kanan TIDAK dinolkan di sini. Lekuk dari layar (15mm, dan
+     12,6mm untuk Laporan) memang yang mengatur tepi isi — kalau dinolkan, isi
+     menempel tepi kertas. Yang dinolkan hanya margin, bukan padding. */
+  .sp-lembar { width: auto !important; max-width: none !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     display: block !important; float: none !important; text-align: left !important;
     background: #fff !important; page-break-after: always; break-after: page; }
@@ -1174,10 +1180,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + '<div class="sp-ruang-ttd"></div>' + ttdNama + '</td>',
       '    <td></td></tr>',
       '</table>',
-      '<p class="sp-perhatian"><span class="sp-perhatian-kepala">PERHATIAN :</span> Pejabat yang berwenang '
+      // DIV, bukan P. Paragraf (P) diatur `orphans: 2` oleh peramban: kalau tinggal satu
+      // baris yang muat, SELURUH paragraf dipindah ke halaman berikutnya — itu sebab
+      // catatan ini berulang kali terlempar jadi halaman tersendiri. DIV tidak kena
+      // aturan itu sehingga tetap tinggal di kaki halaman.
+      '<div class="sp-perhatian"><span class="sp-perhatian-kepala">PERHATIAN :</span> Pejabat yang berwenang '
         + 'memberi SPPD Pegawai yang melakukan Perjalanan Dinas para Pejabat yang menyerahkan tanggal '
         + 'tiba serta Bendaharawan bertanggungjawab berdasarkan peraturan &ndash; peraturan keuangan '
-        + 'Negara apabila Negara menderita kerugian akibat kesalahan.</p>',
+        + 'Negara apabila Negara menderita kerugian akibat kesalahan.</div>',
       '</div>',
       '</div>'
     ].join('');
