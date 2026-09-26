@@ -317,7 +317,9 @@
 .sp-lembar.sp-hal-lap { padding-left: 12.6mm; padding-right: 12.6mm; }
 .sp-hal-lap .sp-badan { padding: 0; }
 .sp-lap-kepala td.k { width: 80pt; }
-.sp-lap-butir td { padding: 0; }
+/* jarak kepala→butir 10,2mm dan jarak antar butir 5,1mm (acuan, dari Tm) */
+.sp-lap-butir { margin-top: 14.5pt; }
+.sp-lap-butir td { padding: 1pt 0; }
 .sp-lap-butir td.no { width: 20pt; }
 .sp-lap-butir td.k { width: 120pt; }
 .sp-uraian-butir { margin: 0 0 4pt; }
@@ -1222,14 +1224,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       selLabel('<b>Kepada Yth.</b>', 'Kepala SPF ' + esc(sekolah)),
       selLabel('<b>Dasar</b>', 'Surat Perintah Perjalanan Dinas Nomor: ' + esc(s.nomor || '')),
       '</table>',
-      '<p class="sp-renggang" style="margin:14pt 0 0">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
+      '<p class="sp-renggang" style="margin:20pt 0 0">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
       '<table class="sp-tbl sp-lap-butir">',
       butir('1.', 'Tujuan perjalanan', esc(s.maksud)),
       butir('2.', 'Tempat tujuan', esc(s.tempatTujuan)),
       butir('3.', 'Pada Hari dan tanggal', esc(tglPanjang(s.tanggalBuat))),
       butir('4.', 'Nama Petugas', esc(s.pegawai.nama)),
       '</table>',
-      '<p class="sp-renggang" style="margin:28pt 0 0">URAIAN HASIL PERJALANAN DINAS:</p>',
+      '<p class="sp-renggang" style="margin:47pt 0 0">URAIAN HASIL PERJALANAN DINAS:</p>',
       ruang('1.'), ruang('2.'), ruang('3.'),
       '<div class="sp-ttd-kanan">',
       '  <div>' + esc(namaKec()) + ',&nbsp; ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
