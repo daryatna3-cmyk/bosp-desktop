@@ -185,7 +185,10 @@
    Margin 20mm kiri/kanan diambil dari berkas acuan Excel: isinya ±170mm, bukan
    188mm. Lebar di layar sengaja sama dengan lebar cetak, jadi yang terlihat di
    Review itulah yang keluar di kertas. ────────────────────────────────────── */
-.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 6mm 15mm;
+/* Jarak atas-bawah kertas TIDAK diatur di sini (0) melainkan lewat kelas per halaman
+   .sp-hal-* di bawah — kalau diatur dua kali (margin @page + padding), hasil cetak
+   6mm lebih turun daripada tampilan di layar. */
+.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 0 15mm;
   border-radius: 4px; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.32; }
 .sp-lembar * { box-sizing: border-box; }
@@ -312,7 +315,19 @@
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
-.sp-lembar.sp-lanskap { width: 330mm; max-width: none; }
+.sp-lembar.sp-lanskap { width: 330mm; max-width: none; padding: 10mm 12mm; }
+
+/* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
+   Angka diambil dari operator Tm pada CETAK SPPD di excel.pdf (halaman 935,4pt):
+     SPPD         baris pertama kop  y=893,20 -> 42,20pt dari tepi atas = 14,9mm
+     Surat Tugas  baris pertama kop  y=850,00 -> 85,40pt dari tepi atas = 30,1mm
+     Laporan      judul              y=838,38 -> 97,00pt dari tepi atas = 34,2mm
+   Tinggi baris dikurangi ascent Times (ascent 0,891em, descent 0,216em) memberi
+   lekuk atas 10mm / 25,3mm / 25,8mm. Sebelumnya ketiganya 6mm sehingga posisi
+   tiap halaman tidak sama dengan acuan. */
+.sp-lembar.sp-hal-sppd { padding-top: 10mm; }
+.sp-lembar.sp-hal-st { padding-top: 25.3mm; }
+.sp-lembar.sp-hal-lap { padding-top: 25.8mm; }
 .sp-penerima { width: 100%; border-collapse: collapse; font-size: 10pt; }
 .sp-penerima th, .sp-penerima td { border: 1px solid #111; padding: 2.5pt 4pt; vertical-align: middle; }
 .sp-penerima th { text-align: center; font-weight: 700; background: transparent; }
@@ -338,15 +353,23 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
    SPPD memang kacau. */
 @media print {
-  @page { size: 210mm 330mm; margin: 6mm 15mm; }
-  @page lanskap { size: 330mm 210mm; margin: 6mm 12mm; }
+  /* Margin ATAS/BAWAH kertas = 0: jaraknya diatur per halaman lewat .sp-hal-*
+     supaya tiap halaman punya lekuk atas sendiri seperti acuan. */
+  @page { size: 210mm 330mm; margin: 0 15mm; }
+  @page lanskap { size: 330mm 210mm; margin: 0 12mm; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar { width: auto !important; max-width: none !important; padding: 0 !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     background: #fff !important; page-break-after: always; break-after: page; }
   .sp-lembar:last-child { page-break-after: auto; break-after: auto; }
-  .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important; }
+  .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
+    padding: 10mm 12mm !important; }
+  /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
+     menimpanya kalau tidak disebut ulang (keduanya !important, yang lebih khusus menang). */
+  .sp-lembar.sp-hal-sppd { padding-top: 10mm !important; }
+  .sp-lembar.sp-hal-st { padding-top: 25.3mm !important; }
+  .sp-lembar.sp-hal-lap { padding-top: 25.8mm !important; }
   .sp-lembar table { font-size: inherit !important; }
   .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
@@ -1055,7 +1078,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const ttdNama = '<div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div><div>NIP. ' + esc(i.nipKepala || '') + '</div>';
 
     return [
-      '<div class="sp-lembar">', kop(),
+      '<div class="sp-lembar sp-hal-sppd">', kop(),
       '<div class="sp-badan">',
       '<table class="sp-tbl sp-kepala-sppd">',
       selLabel('Nomor', esc(s.nomor || '')),
@@ -1125,7 +1148,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const s = d.surat; const i = d.identitas;
     const sekolah = i.nama || '';
     return [
-      '<div class="sp-lembar">', kop(),
+      '<div class="sp-lembar sp-hal-st">', kop(),
       '<div class="sp-badan">',
       '<div class="sp-judul"><div class="j1 j1-besar sp-renggang">SURAT TUGAS</div></div>',
       '<div class="sp-judul" style="margin-top:0"><div class="j2">NOMOR : ' + esc(s.nomor || '') + '</div></div>',
@@ -1174,7 +1197,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       return '<div class="sp-uraian-butir">' + isi + '</div>';
     };
     return [
-      '<div class="sp-lembar">',
+      '<div class="sp-lembar sp-hal-lap">',
       '<div class="sp-badan">',
       '<div class="sp-judul"><div class="j1 sp-renggang">LAPORAN PERJALANAN DINAS</div>',
       '<div class="j2 sp-renggang">TAHUN ' + esc(tahun) + '</div></div>',
