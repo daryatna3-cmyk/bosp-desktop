@@ -392,9 +392,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   @page { size: 210mm 330mm; margin: 0 15mm; }
   @page lanskap { size: 330mm 210mm; margin: 0 12mm; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
-  body.sp-cetak #bosp-sppd-cetak { display: block !important; }
+  body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
+  /* display/float/text-align dipaksa: kalau lembar sampai mewarisi inline-block atau
+     text-align:center, lembar menyusut selebar isinya dan menggeser seluruh dokumen —
+     terbukti pada uji cetak, halaman Laporan menyusut jadi 136mm sehingga baris
+     "Dasar" pecah dua padahal di acuan satu baris. */
   .sp-lembar { width: auto !important; max-width: none !important; padding: 0 !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    display: block !important; float: none !important; text-align: left !important;
     background: #fff !important; page-break-after: always; break-after: page; }
   .sp-lembar:last-child { page-break-after: auto; break-after: auto; }
   .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
