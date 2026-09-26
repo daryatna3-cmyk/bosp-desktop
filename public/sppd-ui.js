@@ -257,7 +257,9 @@
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
-.sp-borang td { border: 1px solid #111; padding: 1.3pt 3.4pt; vertical-align: top; }
+/* padding 1,5pt = jarak antar baris +-17,6pt seperti acuan (acuan berkisar
+   15,0-23,4pt, rata-rata 17,6pt) */
+.sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
 /* 20pt kolom nomor + 49,1% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan) */
 .sp-borang td.lbl { width: 49.1%; }
@@ -276,10 +278,10 @@
 .sp-jarak { height: 18pt; }
 /* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
    Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
-/* 36pt (bukan 43pt): jarak tanda tangan acuan 57,6pt, tapi halaman SPPD harus
-   muat SATU halaman — dengan 43pt catatan PERHATIAN meluber ke halaman 2 sehingga
-   cetakan jadi 4 halaman. Selisih 2,5mm ini tidak terlihat. */
-.sp-ruang-ttd { height: 32pt; }
+/* 43pt = persis jarak tanda tangan acuan (baseline 57,6pt dikurangi tinggi baris
+   nama 14,6pt). Sempat diturunkan ke 32pt demi keamanan satu halaman, sekarang
+   dikembalikan karena kertas terbukti F4 330mm dan lembar hanya +-302mm. */
+.sp-ruang-ttd { height: 43pt; }
 .sp-ruang-ttd-st { height: 72pt; }
 .sp-ruang-ttd-lap { height: 58pt; }
 /* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
