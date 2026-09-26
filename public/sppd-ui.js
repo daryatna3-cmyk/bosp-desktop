@@ -254,7 +254,7 @@
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
-.sp-borang td { border: 1px solid #111; padding: 1.8pt 3.4pt; vertical-align: top; }
+.sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
 /* 20pt kolom nomor + 49,1% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan) */
 .sp-borang td.lbl { width: 49.1%; }
@@ -273,9 +273,12 @@
 .sp-jarak { height: 18pt; }
 /* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
    Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
-.sp-ruang-ttd { height: 43pt; }
+/* 36pt (bukan 43pt): jarak tanda tangan acuan 57,6pt, tapi halaman SPPD harus
+   muat SATU halaman — dengan 43pt catatan PERHATIAN meluber ke halaman 2 sehingga
+   cetakan jadi 4 halaman. Selisih 2,5mm ini tidak terlihat. */
+.sp-ruang-ttd { height: 36pt; }
 .sp-ruang-ttd-st { height: 72pt; }
-.sp-ruang-ttd-lap { height: 60pt; }
+.sp-ruang-ttd-lap { height: 58pt; }
 /* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
    bisa lebih lebar dari blok 37%, dan sebelumnya barisnya pecah dua ("Kepala SPF
    SD NEGERI" / "SIDAMEKAR") — itu yang pemilik sebut kacau. */
@@ -303,14 +306,20 @@
 .sp-st-field td.t { width: 20pt; }
 .sp-ttd-kanan { width: 37%; margin: 24pt 0 0 auto; }
 
-/* Laporan Perjalanan Dinas */
-.sp-lap-kepala td.k { width: 97pt; }
-.sp-lap-butir td { padding: 7pt 0; }
-.sp-lap-butir td.no { width: 18pt; }
-.sp-lap-butir td.k { width: 166pt; }
-.sp-uraian-butir { margin: 0 0 26pt; }
-.sp-garis-isi { position: relative; border-bottom: .8pt solid #111; height: 13pt; margin-left: 20pt; }
-.sp-garis-isi .nomor { position: absolute; left: -20pt; bottom: 1pt; }
+/* Laporan Perjalanan Dinas.
+   Angka dari operator Tm HALAMAN 3 acuan (hlm. 935,4pt): isi mulai x=12,6mm (bloknya
+   di kolom A, bukan kolom B seperti SPPD), titik dua "Kepada Yth." 28,3mm dari tepi isi,
+   titik dua butir 49,4mm, jarak baris butir 14,5pt (dulu saya pakai 28,5pt — terlalu
+   longgar), blok uraian berjarak 45,7mm, dan kaki tanda tangan 25,4mm. */
+.sp-lembar.sp-hal-lap { padding-left: 12.6mm; padding-right: 12.6mm; }
+.sp-hal-lap .sp-badan { padding: 0; }
+.sp-lap-kepala td.k { width: 80pt; }
+.sp-lap-butir td { padding: 0; }
+.sp-lap-butir td.no { width: 20pt; }
+.sp-lap-butir td.k { width: 120pt; }
+.sp-uraian-butir { margin: 0 0 4pt; }
+.sp-garis-isi { position: relative; border-bottom: .8pt solid #111; height: 21pt; margin-left: 20pt; }
+.sp-garis-isi .nomor { position: absolute; left: -20pt; top: 1pt; }
 
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
@@ -370,6 +379,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-hal-sppd { padding-top: 10mm !important; }
   .sp-lembar.sp-hal-st { padding-top: 25.3mm !important; }
   .sp-lembar.sp-hal-lap { padding-top: 25.8mm !important; }
+  .sp-lembar.sp-hal-lap { padding-left: 12.6mm !important; padding-right: 12.6mm !important; }
+  .sp-hal-lap .sp-badan { padding: 0 !important; }
   .sp-lembar table { font-size: inherit !important; }
   .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
@@ -1150,7 +1161,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     return [
       '<div class="sp-lembar sp-hal-st">', kop(),
       '<div class="sp-badan">',
-      '<div class="sp-judul"><div class="j1 j1-besar sp-renggang">SURAT TUGAS</div></div>',
+      // margin 26pt: acuan menaruh judul 23,1mm di bawah baris alamat kop
+      '<div class="sp-judul" style="margin-top:26pt"><div class="j1 j1-besar sp-renggang">SURAT TUGAS</div></div>',
       '<div class="sp-judul" style="margin-top:0"><div class="j2">NOMOR : ' + esc(s.nomor || '') + '</div></div>',
       '<p class="sp-st-isi">Yang Bertandatangan Kepala SPF ' + esc(sekolah) + ' Kabupaten '
         + esc(i.kabupaten || '') + ' Menugaskan Kepada:</p>',
@@ -1205,14 +1217,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       selLabel('Kepada Yth.', 'Kepala SPF ' + esc(sekolah)),
       selLabel('Dasar', 'Surat Perintah Perjalanan Dinas Nomor: ' + esc(s.nomor || '')),
       '</table>',
-      '<p class="sp-renggang" style="margin-top:20pt">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
+      '<p class="sp-renggang" style="margin:14pt 0 0">LAPORAN HASIL PELAKSANAAN TUGAS:</p>',
       '<table class="sp-tbl sp-lap-butir">',
       butir('1.', 'Tujuan perjalanan', esc(s.maksud)),
       butir('2.', 'Tempat tujuan', esc(s.tempatTujuan)),
       butir('3.', 'Pada Hari dan tanggal', esc(tglPanjang(s.tanggalBuat))),
       butir('4.', 'Nama Petugas', esc(s.pegawai.nama)),
       '</table>',
-      '<p class="sp-renggang" style="margin-top:24pt">URAIAN HASIL PERJALANAN DINAS:</p>',
+      '<p class="sp-renggang" style="margin:28pt 0 0">URAIAN HASIL PERJALANAN DINAS:</p>',
       ruang('1.'), ruang('2.'), ruang('3.'),
       '<div class="sp-ttd-kanan">',
       '  <div>' + esc(namaKec()) + ',&nbsp; ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
