@@ -222,8 +222,11 @@
 .sp-kop-teks .k1 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
 .sp-kop-teks .k2 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
 .sp-kop-teks .k3 { font-size: 22pt; font-weight: 700; line-height: 25pt; }
-/* alamat 10pt (acuan 11pt): pada 11pt barisnya menyentuh logo kiri dan kanan */
-.sp-kop-teks .k4 { font-size: 10pt; line-height: 15.6pt; }
+/* Alamat 11pt — sama dengan acuan. Terukur pada data sekolah ini: lebar teks alamat
+   115,92mm @10pt, jadi @11pt +-127,5mm; bidang teks kop 160mm (170mm - 2x5mm) sehingga
+   tepi kirinya jatuh di +-36,3mm, sedangkan logo kabupaten berakhir di 41mm -> tumpang
+   +-4,7mm. Acuan sendiri menumpang +-3,9mm (logo 14,9-40,8mm, alamat 36,9mm). */
+.sp-kop-teks .k4 { font-size: 11pt; line-height: 15.6pt; }
 
 /* Seluruh isi dokumen selain kop diberi lekuk 5mm supaya jatuh pada 20mm-190mm.
    CATATAN: namanya sp-badan, BUKAN sp-isi — id #sp-isi sudah dipakai panel SPPD. */
@@ -261,8 +264,9 @@
    15,0-23,4pt, rata-rata 17,6pt) */
 .sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
-/* 20pt kolom nomor + 49,1% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan) */
-.sp-borang td.lbl { width: 49.1%; }
+/* 20pt kolom nomor + 50% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan).
+   Sebelumnya 49,1% sehingga kolom nilai meleset 3,5pt (1,2mm) ke kiri. */
+.sp-borang td.lbl { width: 50%; }
 /* Sub-butir a./b./c.: flex memaksa baris lanjutan rata dengan teks di atasnya,
    meniru pembungkusan "PP No. 6 Tahun 1997" pada acuan. Dengan inline-block,
    "a." sempat tertinggal sendirian di baris pertama. */
@@ -270,9 +274,11 @@
 .sp-borang .sp-a .n { flex: none; width: 16.6pt; }
 .sp-borang .sp-a .isi { flex: 1 1 auto; min-width: 0; }
 .sp-coret { font-size: 10pt; margin: 1pt 0 0; }
-/* Blok kanan (Dikeluarkan di · Surat Tugas · Laporan). Acuan memulai kolomnya di
-   63% lebar isi — jadi lebar blok 37%, bukan 60-62%. */
-.sp-keluar { width: 37%; margin: 10pt 0 0 auto; }
+/* Blok kanan (Dikeluarkan di · Surat Tugas). Acuan memulai kolomnya di x=364,73pt
+   = 128,8mm mutlak. Blok ini anak .sp-badan yang lebarnya 160mm (170mm kotak isi
+   dikurangi lekuk 2x5mm) dan tepi kanannya di 180mm, jadi lebarnya 180-128,8 = 51,2mm
+   = 32% dari 160mm. Dengan 35,8% blok jatuh 6mm terlalu ke kiri (terukur 63,4%). */
+.sp-keluar { width: 32%; margin: 10pt 0 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
 .sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; }
 .sp-jarak { height: 18pt; }
@@ -309,7 +315,11 @@
 .sp-st-field td { padding: 7.15pt 0; }
 .sp-st-field td.k { width: 134.5pt; }
 .sp-st-field td.t { width: 20pt; }
-.sp-ttd-kanan { width: 37%; margin: 24pt 0 0 auto; }
+/* Surat Tugas memakai 32% (kaki tanda tangan acuan juga di x=128,8mm, blok di dalam
+   .sp-badan 160mm -> 180-128,8 = 51,2mm). Laporan 33,4% karena acuan menaruh kakinya
+   di x=135,7mm mutlak, tepi isi 12,6mm, lebar isi 184,8mm, tanpa lekuk badan
+   -> 197,4-135,7 = 61,7mm = 33,4% (terukur 66,6% — persis acuan). */
+.sp-ttd-kanan { width: 32%; margin: 24pt 0 0 auto; }
 
 /* Laporan Perjalanan Dinas.
    Angka dari operator Tm HALAMAN 3 acuan (hlm. 935,4pt): isi mulai x=12,6mm (bloknya
@@ -318,6 +328,7 @@
    longgar), blok uraian berjarak 45,7mm, dan kaki tanda tangan 25,4mm. */
 .sp-lembar.sp-hal-lap { padding-left: 12.6mm; padding-right: 12.6mm; }
 .sp-hal-lap .sp-badan { padding: 0; }
+.sp-hal-lap .sp-ttd-kanan { width: 33.4%; }
 .sp-lap-kepala td.k { width: 80pt; }
 /* jarak kepala→butir 10,2mm dan jarak antar butir 5,1mm (acuan, dari Tm) */
 .sp-lap-butir { margin-top: 14.5pt; }
