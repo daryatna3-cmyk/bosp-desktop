@@ -278,7 +278,10 @@
    = 128,8mm mutlak. Blok ini anak .sp-badan yang lebarnya 160mm (170mm kotak isi
    dikurangi lekuk 2x5mm) dan tepi kanannya di 180mm, jadi lebarnya 180-128,8 = 51,2mm
    = 32% dari 160mm. Dengan 35,8% blok jatuh 6mm terlalu ke kiri (terukur 63,4%). */
-.sp-keluar { width: 32%; margin: 10pt 0 0 auto; }
+/* margin 0: di acuan jarak "Coret yang tidak perlu" -> "Dikeluarkan di" hanya satu
+   tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
+   jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
+.sp-keluar { width: 32%; margin: 0 0 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
 /* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
@@ -304,7 +307,10 @@
 .sp-nama-ttd { font-weight: 700; text-decoration: underline; }
 
 /* tabel perjalanan Berangkat / Tiba di */
-.sp-perjalanan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 14pt; }
+/* margin 0: di acuan jarak baris "NIP." -> "Berangkat" hanya satu tinggi baris
+   (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
+   229,9 -> 241,0) — 6mm terlalu besar. */
+.sp-perjalanan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
 /* Acuan: "PERHATIAN :" 8pt, sisanya 7pt, jarak baris 12pt, HANYA DUA baris, dan
@@ -399,6 +405,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      vs 4 halaman) tetapi menetralkannya HANYA untuk body[data-module="lam"], supaya
      modul lain tidak tersentuh. Jalur cetak SPPD memakai body.sp-cetak sehingga belum
      ternetralkan — paginasi jadi kacau dan tabel terbelah ke halaman berikutnya. */
+  /* html WAJIB ikut. Bukti dari CETAK SPPD di aplikasi.pdf: kotak latar body hanya
+     297,9mm (= 1126px = tinggi jendela layar, bukan 330mm kertas) dan paginasi
+     memotong tiap +-298mm, sehingga tabel terbelah. Jadi selektor 100vh itu bukan
+     cuma pada body/.main-col/.content tetapi juga pada html. */
+  html,
+  html.sp-cetak,
   body.sp-cetak,
   body.sp-cetak .main-col,
   body.sp-cetak main.content,
@@ -416,7 +428,22 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      Sebelumnya kiri/kanan 15mm ditumpuk di atas lekuk lembar: isi halaman Laporan
      menyempit jadi +-149mm (seharusnya 184,8mm) sehingga baris "Dasar" pecah dua
      padahal di acuan satu baris. */
+  /* AKAR MASALAH cetakan 4-5 halaman — TERBUKTI 2026-09-26.
+     kwitansi-ui.js (baris 407) menyuntik @page{size:210mm 330mm;margin:32mm 0 0}
+     di luar media apa pun. Siapa yang menyuntik BELAKANGAN, dialah yang menang:
+     @page tidak punya keunggulan kekhususan, hanya urutan. kwitansi-ui.js dan
+     sppd-ui.js sama-sama dimuat sebagai skrip dinamis (urutannya BALAPAN), jadi
+     kadang gaya SPPD menang, kadang gaya KWITANSI — itulah sebab hasil cetak
+     pemilik kadang benar kadang kacau.
+     Bila KWITANSI menang: tepi atas kertas 32mm (bukan 0), tinggi isi tinggal
+     298mm, lembar SPPD (308mm) terbelah — halaman 2 hanya berisi baris tabel
+     terakhir + PERHATIAN, dan nama di Laporan terlempar ke halaman 5.
+     Bukti: CETAK SPPD di aplikasi.pdf, 5 halaman, kotak latar mulai y=32,01mm.
+     OBAT — halaman BERNAMA. @page sppd lebih khusus daripada @page tanpa nama,
+     jadi ia menang TANPA bergantung urutan penyuntikan. .sp-lembar memakai
+     page: sppd; lembar lanskap tetap page: lanskap. */
   @page { size: 210mm 330mm; margin: 0; }
+  @page sppd { size: 210mm 330mm; margin: 0; }
   @page lanskap { size: 330mm 210mm; margin: 0; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
@@ -430,8 +457,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar { width: auto !important; max-width: none !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     display: block !important; float: none !important; text-align: left !important;
-    background: #fff !important; page-break-after: always; break-after: page; }
-  .sp-lembar:last-child { page-break-after: auto; break-after: auto; }
+    background: #fff !important; page-break-after: always; break-after: page;
+    page: sppd; }
+  /* Lembar TERAKHIR tidak boleh memaksa halaman baru — kalau tidak, keluar satu
+     halaman kosong di belakang (terjadi pada CETAK SPPD di aplikasi.pdf: 4 halaman
+     padahal isinya cuma 3). Selektor :last-child saja ternyata tidak cukup, jadi lembar
+     terakhir juga ditandai kelas .sp-akhir oleh cetakLembar(). */
+  .sp-lembar:last-child, .sp-lembar.sp-akhir {
+    page-break-after: auto !important; break-after: auto !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
     padding: 10mm 12mm !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
@@ -567,12 +600,53 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     S.modalCetak = null;
   }
 
+  /**
+   * Pastikan aturan @page milik lembar SPPD yang MENANG saat mencetak.
+   *
+   * @page tidak mengenal keunggulan kekhususan: yang menang adalah yang paling
+   * belakang di <head>. kwitansi-ui.js menyuntik '@page{size:210mm 330mm;
+   * margin:32mm 0 0}' dan berkas itu dimuat sebagai skrip dinamis, jadi urutannya
+   * terhadap sppd-ui.js adalah BALAPAN. Bila kwitansi yang belakangan, tepi atas
+   * kertas jadi 32mm (bukan 0) dan isi hanya tersisa 298mm — lembar 308mm terbelah,
+   * cetakan jadi 5 halaman. Terbukti pada CETAK SPPD di aplikasi.pdf.
+   *
+   * Jadi gaya SPPD DIPINDAH ke paling akhir <head> selama mencetak, lalu
+   * DIKEMBALIKAN ke posisi semula supaya cetak KWITANSI tidak ikut berubah.
+   */
+  function menangkanKertas() {
+    const st = document.getElementById('bosp-sppd-gaya');
+    if (!st || !st.parentNode) return () => { };
+    const induk = st.parentNode;
+    const sesudah = st.nextSibling;
+    induk.appendChild(st);
+    /* sekali saja: afterprint dan timer 2 detik bisa dua-duanya memanggil ini. */
+    let sudah = false;
+    return () => {
+      if (sudah) return;
+      sudah = true;
+      try { induk.insertBefore(st, sesudah); } catch (_) { try { induk.appendChild(st); } catch (_2) { } }
+    };
+  }
+
   function cetakLembar(html) {
     const wadah = document.getElementById('bosp-sppd-cetak');
     if (!wadah) return;
     wadah.innerHTML = html;
+    // Tandai lembar terakhir supaya tidak memaksa halaman baru (halaman kosong).
+    const terakhir = wadah.lastElementChild;
+    if (terakhir) terakhir.classList.add('sp-akhir');
     document.body.classList.add('sp-cetak');
-    const bersih = () => document.body.classList.remove('sp-cetak');
+    // Kelas juga dipasang di <html>. Aturan `height: 100vh; overflow: hidden` di
+    // style.css (baris 1908) menempel pada html juga, dan itulah yang membuat paginasi
+    // cetak mengikuti tinggi JENDELA LAYAR (297,9mm = 1126px) alih-alih tinggi kertas
+    // (330mm) — akibatnya tabel terbelah ke halaman berikutnya.
+    document.documentElement.classList.add('sp-cetak');
+    const pulihKertas = menangkanKertas();
+    const bersih = () => {
+      document.body.classList.remove('sp-cetak');
+      document.documentElement.classList.remove('sp-cetak');
+      pulihKertas();
+    };
     window.addEventListener('afterprint', bersih, { once: true });
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
   }
@@ -1155,7 +1229,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       selLabel('Nomor', esc(s.nomor || '')),
       selLabel('Lembar ke', '1'),
       '</table>',
-      '<div class="sp-judul"><div class="j1">SURAT PERINTAH PERJALANAN DINAS</div><div class="j2">(SPPD)</div></div>',
+      // margin 10pt/1pt: acuan hanya 21,8mm dari "Lembar ke" ke baris 1. (bukan .sp-judul
+      // bawaan, karena Laporan memakai bawaan itu dan posisinya sudah persis.)
+      '<div class="sp-judul" style="margin:10pt 0 1pt"><div class="j1">SURAT PERINTAH PERJALANAN DINAS</div>'
+        + '<div class="j2">(SPPD)</div></div>',
       '<table class="sp-borang">',
       baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(sekolah)),
       baris('2.', 'Nama / NIP pegawai yang diberi perintah', '<b>' + esc(s.pegawai.nama) + '</b>'),
