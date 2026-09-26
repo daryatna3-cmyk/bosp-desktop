@@ -1124,7 +1124,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<table class="sp-borang">',
       baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(sekolah)),
       baris('2.', 'Nama / NIP pegawai yang diberi perintah', '<b>' + esc(s.pegawai.nama) + '</b>'),
-      baris('3.', sub('a', 'Jabatan &amp; Gol Ruang Gaji menurut PP No. 6 Tahun 1997'),
+      // Pemenggalan baris ini DISENGAJA: di acuan teksnya memang dua baris terpisah
+      // (D17 = "Jabatan & Gol Ruang Gaji menurut ", D18 = "PP No. 6 Tahun 1997"),
+      // jadi baris kedua rata di bawah kata "Jabatan" dan tidak ikut lebar sel.
+      baris('3.', sub('a', 'Jabatan &amp; Gol Ruang Gaji menurut<br>PP No. 6 Tahun 1997'),
         esc(s.pegawai.pangkatGolongan)),
       baris('', sub('b', 'Jabatan / Instansi'), esc(s.pegawai.jabatan)),
       baris('', sub('c', 'Tingkat Biaya Perjalanan Dinas'), 'Anggaran BOS'),
@@ -1133,8 +1136,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       baris('6.', sub('a', 'Tempat berangkat'), 'a. ' + esc(sekolah)),
       baris('', sub('b', 'Tempat tujuan'), 'b. ' + esc(s.tempatTujuan)),
       baris('7.', sub('a', 'Lamanya perjalanan dinas'), 'a. ' + esc(String(lama)) + ' hari'),
-      baris('', sub('b', 'Tanggal berangkat'), 'b. ' + esc(tglPendek(s.berangkat))),
-      baris('', sub('c', 'Tanggal harus kembali'), 'c. ' + esc(tglPendek(s.kembali))),
+      // acuan menulis "b.  12-08-2024" dengan DUA spasi (label di sel N26, tanggal di O26)
+      baris('', sub('b', 'Tanggal berangkat'), 'b.&nbsp; ' + esc(tglPendek(s.berangkat))),
+      baris('', sub('c', 'Tanggal harus kembali'), 'c.&nbsp; ' + esc(tglPendek(s.kembali))),
       baris('8.', 'Pembebanan Anggaran', ''),
       baris('', sub('a', 'Instansi'), 'a. ' + esc(sekolah)),
       baris('', sub('b', 'Mata Anggaran'), 'b. 5.2.2.15.01'),
