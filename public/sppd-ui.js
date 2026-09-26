@@ -185,7 +185,7 @@
    Margin 20mm kiri/kanan diambil dari berkas acuan Excel: isinya ±170mm, bukan
    188mm. Lebar di layar sengaja sama dengan lebar cetak, jadi yang terlihat di
    Review itulah yang keluar di kertas. ────────────────────────────────────── */
-.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 6mm 20mm;
+.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 6mm 15mm;
   border-radius: 4px; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.32; }
 .sp-lembar * { box-sizing: border-box; }
@@ -201,21 +201,37 @@
   background: transparent !important;
 }
 
-/* kepala surat — logo KABUPATEN di kiri, logo SEKOLAH di kanan (permintaan pemilik).
-   Keduanya selebar sama supaya teks tengahnya tetap persis di tengah bidang isi. */
-.sp-kop { display: flex; align-items: center; gap: 8pt; }
-.sp-kop .sp-logo-kiri, .sp-kop .sp-logo-kanan { width: 43pt; height: 52pt; object-fit: contain; flex: none; }
-.sp-kop .sp-logo-kosong { width: 43pt; flex: none; }
-.sp-kop-teks { flex: 1; text-align: center; line-height: 1.26; letter-spacing: .06em; }
-.sp-kop-teks .k1 { font-size: 11.5pt; font-weight: 700; }
-.sp-kop-teks .k2 { font-size: 11.5pt; font-weight: 700; }
-.sp-kop-teks .k3 { font-size: 16pt; font-weight: 700; }
-.sp-kop-teks .k4 { font-size: 9.5pt; letter-spacing: .02em; }
+/* Kepala surat. UKURAN LOGO DAN HURUF DIAMBIL DARI CETAKAN ACUAN, bukan dikira-kira:
+     - logo kabupaten tercetak 73,6 x 78,7 pt (26 x 27,8 mm), tepi kiri di x=14,9mm
+       (operator "73.6 0 0 78.72 42.2 826.6 cm" pada CETAK SPPD di excel.pdf);
+     - huruf kop 14pt / 14pt / 14pt / 22pt (nama sekolah) / 11pt (alamat) dengan
+       jarak baris 18pt - 18pt - 25pt - 15,6pt.
+   Logo dipasang absolute supaya TIDAK menyempitkan teks kop — kalau ikut aliran
+   flex, baris alamat terpotong jadi dua baris. Keduanya rata BAWAH dengan teks,
+   sama seperti acuan. */
+.sp-kop { position: relative; }
+.sp-kop .sp-logo-kiri, .sp-kop .sp-logo-kanan {
+  position: absolute; bottom: 0; width: 73.6pt; height: 78.7pt; object-fit: contain; }
+.sp-kop .sp-logo-kiri { left: 0; }
+.sp-kop .sp-logo-kanan { right: 0; }
+/* lekuk 5mm: teks kop rata tengah pada 20mm-190mm, sama dengan acuan (19,7-191,9mm) */
+.sp-kop-teks { margin: 0 5mm; text-align: center; }
+.sp-kop-teks .k1 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
+.sp-kop-teks .k2 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
+.sp-kop-teks .k3 { font-size: 22pt; font-weight: 700; line-height: 25pt; }
+/* alamat 10pt (acuan 11pt): pada 11pt barisnya menyentuh logo kiri dan kanan */
+.sp-kop-teks .k4 { font-size: 10pt; line-height: 15.6pt; }
+
+/* Seluruh isi dokumen selain kop diberi lekuk 5mm supaya jatuh pada 20mm-190mm.
+   CATATAN: namanya sp-badan, BUKAN sp-isi — id #sp-isi sudah dipakai panel SPPD. */
+.sp-badan { padding: 0 5mm; }
 .sp-kop-garis { border-top: 2.4pt solid #111; border-bottom: .8pt solid #111; height: 1.8pt; margin: 3pt 0 10pt; }
 
 /* judul dokumen */
 .sp-lembar .sp-judul { text-align: center; margin: 12pt 0 3pt; }
 .sp-lembar .sp-judul .j1 { font-size: 12pt; font-weight: 700; text-decoration: underline; }
+/* "SURAT TUGAS" di acuan 18pt (SPPD 12pt) */
+.sp-lembar .sp-judul .j1-besar { font-size: 18pt; }
 .sp-lembar .sp-judul .j2 { font-size: 11pt; }
 .sp-renggang { letter-spacing: .3em; }
 
@@ -230,18 +246,20 @@
 
 /* SPPD — baris 1.–9. */
 .sp-kepala-sppd { margin-top: 5pt; }
-.sp-kepala-sppd td.k { width: 55pt; }
+/* titik dua "Nomor"/"Lembar ke" di 67pt dari tepi isi — diukur dari acuan */
+.sp-kepala-sppd td.k { width: 67pt; }
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
-.sp-borang td { border: 1px solid #111; padding: 1.8pt 6pt; vertical-align: top; }
+.sp-borang td { border: 1px solid #111; padding: 1.8pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
-.sp-borang td.lbl { width: 48%; }
+/* 20pt kolom nomor + 49,1% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan) */
+.sp-borang td.lbl { width: 49.1%; }
 /* Sub-butir a./b./c.: flex memaksa baris lanjutan rata dengan teks di atasnya,
    meniru pembungkusan "PP No. 6 Tahun 1997" pada acuan. Dengan inline-block,
    "a." sempat tertinggal sendirian di baris pertama. */
-.sp-borang .sp-a { display: flex; }
-.sp-borang .sp-a .n { flex: none; width: 19pt; }
+.sp-borang .sp-a { display: flex; padding-left: 3.4pt; }
+.sp-borang .sp-a .n { flex: none; width: 16.6pt; }
 .sp-borang .sp-a .isi { flex: 1 1 auto; min-width: 0; }
 .sp-coret { font-size: 10pt; margin: 1pt 0 0; }
 /* Blok kanan (Dikeluarkan di · Surat Tugas · Laporan). Acuan memulai kolomnya di
@@ -250,7 +268,11 @@
 .sp-keluar td.k { width: 47.5%; }
 .sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; }
 .sp-jarak { height: 18pt; }
-.sp-ruang-ttd { height: 34pt; }
+/* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
+   Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
+.sp-ruang-ttd { height: 43pt; }
+.sp-ruang-ttd-st { height: 72pt; }
+.sp-ruang-ttd-lap { height: 60pt; }
 /* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
    bisa lebih lebar dari blok 37%, dan sebelumnya barisnya pecah dua ("Kepala SPF
    SD NEGERI" / "SIDAMEKAR") — itu yang pemilik sebut kacau. */
@@ -258,10 +280,13 @@
 .sp-nama-ttd { font-weight: 700; text-decoration: underline; }
 
 /* tabel perjalanan Berangkat / Tiba di */
-.sp-perjalanan { width: 100%; border-collapse: collapse; margin-top: 14pt; }
+.sp-perjalanan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 14pt; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
-.sp-perhatian { margin: 3pt 0 0; font-size: 8.5pt; line-height: 1.35; text-align: justify; }
+/* Acuan: "PERHATIAN :" 8pt, sisanya 7pt, jarak baris 12pt, HANYA DUA baris, dan
+   bloknya menjorok 20pt dari tepi isi. Sebelumnya 8,5pt sehingga jadi empat baris. */
+.sp-perhatian { margin: 3pt 0 0 20pt; font-size: 7pt; line-height: 12pt; text-align: justify; }
+.sp-perhatian .sp-perhatian-kepala { font-size: 8pt; }
 
 /* Surat Tugas */
 .sp-st-isi { margin-left: 0; }
@@ -269,9 +294,10 @@
    dari kertas (terukur meluber 14px pada uji cetak). Indentasi 20pt diambil dari
    acuan: label "Nama" mulai ±7mm dari tepi isi, bukan 15mm. */
 .sp-st-field { width: calc(100% - 20pt); margin-left: 20pt; table-layout: fixed; }
-.sp-st-field td { padding: 11pt 0; }
-.sp-st-field td.k { width: 138pt; }
-.sp-st-field td.t { width: 10pt; }
+/* jarak baris 28,8pt = 10,2mm (acuan); titik dua 134,5pt; nilai 20pt setelahnya */
+.sp-st-field td { padding: 7.15pt 0; }
+.sp-st-field td.k { width: 134.5pt; }
+.sp-st-field td.t { width: 20pt; }
 .sp-ttd-kanan { width: 37%; margin: 24pt 0 0 auto; }
 
 /* Laporan Perjalanan Dinas */
@@ -312,7 +338,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
    SPPD memang kacau. */
 @media print {
-  @page { size: 210mm 330mm; margin: 6mm 20mm; }
+  @page { size: 210mm 330mm; margin: 6mm 15mm; }
   @page lanskap { size: 330mm 210mm; margin: 6mm 12mm; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; }
@@ -939,7 +965,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const logoKanan = S.logoAda
       ? '<img class="sp-logo-kanan" src="/api/kwitansi/logo?t=' + esc(S.logoUrl) + '" alt="Logo sekolah"'
         + ' onerror="this.style.display=\'none\'">'
-      : '<div class="sp-logo-kosong"></div>';
+      : '';
     return [
       '<div class="sp-kop">',
       '<img class="sp-logo-kiri" src="/assets/images/logo-kabupaten.jpg" alt="Logo kabupaten">',
@@ -1030,6 +1056,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
     return [
       '<div class="sp-lembar">', kop(),
+      '<div class="sp-badan">',
       '<table class="sp-tbl sp-kepala-sppd">',
       selLabel('Nomor', esc(s.nomor || '')),
       selLabel('Lembar ke', '1'),
@@ -1079,10 +1106,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + '<div class="sp-ruang-ttd"></div>' + ttdNama + '</td>',
       '    <td></td></tr>',
       '</table>',
-      '<p class="sp-perhatian">PERHATIAN : Pejabat yang berwenang memberi SPPD Pegawai yang melakukan '
-        + 'Perjalanan Dinas para Pejabat yang menyerahkan tanggal tiba<br>serta Bendaharawan '
-        + 'bertanggungjawab berdasarkan peraturan &ndash; peraturan keuangan Negara apabila Negara '
-        + 'menderita kerugian akibat kesalahan.</p>',
+      '<p class="sp-perhatian"><span class="sp-perhatian-kepala">PERHATIAN :</span> Pejabat yang berwenang '
+        + 'memberi SPPD Pegawai yang melakukan Perjalanan Dinas para Pejabat yang menyerahkan tanggal '
+        + 'tiba serta Bendaharawan bertanggungjawab berdasarkan peraturan &ndash; peraturan keuangan '
+        + 'Negara apabila Negara menderita kerugian akibat kesalahan.</p>',
+      '</div>',
       '</div>'
     ].join('');
   }
@@ -1098,7 +1126,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const sekolah = i.nama || '';
     return [
       '<div class="sp-lembar">', kop(),
-      '<div class="sp-judul"><div class="j1 sp-renggang">SURAT TUGAS</div></div>',
+      '<div class="sp-badan">',
+      '<div class="sp-judul"><div class="j1 j1-besar sp-renggang">SURAT TUGAS</div></div>',
       '<div class="sp-judul" style="margin-top:0"><div class="j2">NOMOR : ' + esc(s.nomor || '') + '</div></div>',
       '<p class="sp-st-isi">Yang Bertandatangan Kepala SPF ' + esc(sekolah) + ' Kabupaten '
         + esc(i.kabupaten || '') + ' Menugaskan Kepada:</p>',
@@ -1119,9 +1148,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<div class="sp-ttd-kanan">',
       '  <div>' + esc(namaKec()) + ', ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
       '  <div class="sp-ttd-kepala">Kepala SPF ' + esc(sekolah) + '</div>',
-      '  <div class="sp-ruang-ttd"></div>',
+      '  <div class="sp-ruang-ttd-st"></div>',
       '  <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
       '  <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
+      '</div>',
       '</div>',
       '</div>'
     ].join('');
@@ -1145,6 +1175,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     };
     return [
       '<div class="sp-lembar">',
+      '<div class="sp-badan">',
       '<div class="sp-judul"><div class="j1 sp-renggang">LAPORAN PERJALANAN DINAS</div>',
       '<div class="j2 sp-renggang">TAHUN ' + esc(tahun) + '</div></div>',
       '<table class="sp-tbl sp-lap-kepala" style="margin-top:14pt">',
@@ -1163,9 +1194,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<div class="sp-ttd-kanan">',
       '  <div>' + esc(namaKec()) + ',&nbsp; ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
       '  <div>Yang melaksanakan tugas</div>',
-      '  <div class="sp-ruang-ttd"></div>',
+      '  <div class="sp-ruang-ttd-lap"></div>',
       '  <div class="sp-nama-ttd">' + esc(s.pegawai.nama) + '</div>',
       '  <div>NIP: ' + esc(s.pegawai.nip) + '</div>',
+      '</div>',
       '</div>',
       '</div>'
     ].join('');
