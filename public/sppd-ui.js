@@ -185,7 +185,7 @@
    Margin 20mm kiri/kanan diambil dari berkas acuan Excel: isinya ±170mm, bukan
    188mm. Lebar di layar sengaja sama dengan lebar cetak, jadi yang terlihat di
    Review itulah yang keluar di kertas. ────────────────────────────────────── */
-.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 8mm 20mm;
+.sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 6mm 20mm;
   border-radius: 4px; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.32; }
 .sp-lembar * { box-sizing: border-box; }
@@ -201,9 +201,11 @@
   background: transparent !important;
 }
 
-/* kepala surat */
-.sp-kop { display: flex; align-items: center; gap: 10pt; }
-.sp-kop img { width: 46pt; height: 56pt; object-fit: contain; }
+/* kepala surat — logo KABUPATEN di kiri, logo SEKOLAH di kanan (permintaan pemilik).
+   Keduanya selebar sama supaya teks tengahnya tetap persis di tengah bidang isi. */
+.sp-kop { display: flex; align-items: center; gap: 8pt; }
+.sp-kop .sp-logo-kiri, .sp-kop .sp-logo-kanan { width: 43pt; height: 52pt; object-fit: contain; flex: none; }
+.sp-kop .sp-logo-kosong { width: 43pt; flex: none; }
 .sp-kop-teks { flex: 1; text-align: center; line-height: 1.26; letter-spacing: .06em; }
 .sp-kop-teks .k1 { font-size: 11.5pt; font-weight: 700; }
 .sp-kop-teks .k2 { font-size: 11.5pt; font-weight: 700; }
@@ -227,12 +229,12 @@
 .sp-tbl td.t { width: 10pt; }
 
 /* SPPD — baris 1.–9. */
-.sp-kepala-sppd { margin-top: 6pt; }
+.sp-kepala-sppd { margin-top: 5pt; }
 .sp-kepala-sppd td.k { width: 55pt; }
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
-.sp-borang td { border: 1px solid #111; padding: 2pt 6pt; vertical-align: top; }
+.sp-borang td { border: 1px solid #111; padding: 1.8pt 6pt; vertical-align: top; }
 .sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
 .sp-borang td.lbl { width: 48%; }
 /* Sub-butir a./b./c.: flex memaksa baris lanjutan rata dengan teks di atasnya,
@@ -248,14 +250,18 @@
 .sp-keluar td.k { width: 47.5%; }
 .sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; }
 .sp-jarak { height: 18pt; }
-.sp-ruang-ttd { height: 38pt; }
+.sp-ruang-ttd { height: 34pt; }
+/* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
+   bisa lebih lebar dari blok 37%, dan sebelumnya barisnya pecah dua ("Kepala SPF
+   SD NEGERI" / "SIDAMEKAR") — itu yang pemilik sebut kacau. */
+.sp-ttd-kanan .sp-ttd-kepala { white-space: nowrap; width: max-content; }
 .sp-nama-ttd { font-weight: 700; text-decoration: underline; }
 
 /* tabel perjalanan Berangkat / Tiba di */
 .sp-perjalanan { width: 100%; border-collapse: collapse; margin-top: 14pt; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
-.sp-perhatian { margin: 4pt 0 0; font-size: 8.5pt; line-height: 1.45; text-align: justify; }
+.sp-perhatian { margin: 3pt 0 0; font-size: 8.5pt; line-height: 1.35; text-align: justify; }
 
 /* Surat Tugas */
 .sp-st-isi { margin-left: 0; }
@@ -306,8 +312,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
    SPPD memang kacau. */
 @media print {
-  @page { size: 210mm 330mm; margin: 8mm 20mm; }
-  @page lanskap { size: 330mm 210mm; margin: 8mm 12mm; }
+  @page { size: 210mm 330mm; margin: 6mm 20mm; }
+  @page lanskap { size: 330mm 210mm; margin: 6mm 12mm; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar { width: auto !important; max-width: none !important; padding: 0 !important;
@@ -798,9 +804,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    */
   function identitasKirim() {
     const i = S.identitas || {};
+    const m = metaAplikasi();
     return {
-      nama: i.namaSekolah || '', npsn: S.npsn, alamat: i.alamat || '',
-      kecamatan: i.kecamatan || '', kabupaten: i.kabupaten || '',
+      nama: i.namaSekolah || m.namaSekolah || '', npsn: S.npsn, alamat: i.alamat || m.alamat || '',
+      kecamatan: i.kecamatan || m.kecamatan || '', kabupaten: i.kabupaten || m.kabupaten || '',
       namaKepala: i.namaKepala || '', nipKepala: i.nipKepala || '',
       namaBendahara: i.namaBendahara || '', nipBendahara: i.nipBendahara || ''
     };
@@ -921,20 +928,32 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   /* ── dokumen (di balik tombol Review) ────────────────────────────────────── */
   function kop() {
     const i = S.identitas || {};
-    const logo = S.logoAda
-      ? '<img src="/api/kwitansi/logo?t=' + esc(S.logoUrl) + '" alt="Logo" onerror="this.style.display=\'none\'">'
-      : '<div style="width:50pt"></div>';
+    // Dibaca saat render (bukan saat boot) supaya meta sekolah yang baru siap belakangan
+    // tetap terpakai — lihat catatan di kabupatenSekolah().
+    const kab = kabupatenSekolah();
+    const namaSekolah = teks(i.namaSekolah) || teks(metaAplikasi().namaSekolah);
+    const alamat = teks(i.alamat) || teks(metaAplikasi().alamat);
+    // Logo SEKOLAH (unggahan sekolah) tampil di KANAN. Logo kiri adalah logo
+    // KABUPATEN dari berkas acuan `APLIKASI SPPD 5.2 2025.xlsm` (xl/media/image3.jpeg),
+    // bukan logo sekolah — sebelumnya keduanya tertukar dan kop jadi berbeda dari acuan.
+    const logoKanan = S.logoAda
+      ? '<img class="sp-logo-kanan" src="/api/kwitansi/logo?t=' + esc(S.logoUrl) + '" alt="Logo sekolah"'
+        + ' onerror="this.style.display=\'none\'">'
+      : '<div class="sp-logo-kosong"></div>';
     return [
-      '<div class="sp-kop">', logo,
+      '<div class="sp-kop">',
+      '<img class="sp-logo-kiri" src="/assets/images/logo-kabupaten.jpg" alt="Logo kabupaten">',
       '<div class="sp-kop-teks">',
       // `trim()` penting: tanpa itu spasi sisa setelah "KABUPATEN" membuat baris ini
       // terbelah dua saat nama kabupaten belum terisi.
-      '<div class="k1">' + esc(('PEMERINTAH DAERAH KABUPATEN ' + up(i.kabupaten || '')).trim()) + '</div>',
+      '<div class="k1">' + esc(('PEMERINTAH DAERAH KABUPATEN ' + up(kab)).trim()) + '</div>',
       '<div class="k2">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>',
       '<div class="k1">SATUAN PENDIDIKAN FORMAL</div>',
-      '<div class="k3">' + esc(up(i.namaSekolah || '')) + '</div>',
-      '<div class="k4">' + esc(i.alamat || '') + '</div>',
-      '</div></div>',
+      '<div class="k3">' + esc(up(namaSekolah)) + '</div>',
+      '<div class="k4">' + esc(alamat) + '</div>',
+      '</div>',
+      logoKanan,
+      '</div>',
       '<div class="sp-kop-garis"></div>'
     ].join('');
   }
@@ -969,9 +988,24 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    * Nama kecamatan TANPA awalan "Kec."/"Kecamatan"/"Kab." — berkas acuan menulis
    * "Purwadadi, 12 Agustus 2024", padahal profil sekolah menyimpan "Kec. Purwadadi".
    */
+  /** Meta sekolah yang sudah dimuat aplikasi — CADANGAN, bukan sumber utama. */
+  function metaAplikasi() {
+    try { return (APP.metaSekolah && APP.metaSekolah()) || {}; } catch (_) { return {}; }
+  }
+
+  /**
+   * Kabupaten untuk baris pertama kop. Dibaca SAAT RENDER, bukan saat boot: ketika
+   * halaman baru dimuat, meta sekolah sering belum siap, sehingga
+   * `S.identitas.kabupaten` berisi kosong dan kop sempat berbunyi
+   * "PEMERINTAH DAERAH KABUPATEN" saja — terbukti pada uji cetak.
+   */
+  function kabupatenSekolah() {
+    return teks((S.identitas || {}).kabupaten) || teks(metaAplikasi().kabupaten);
+  }
+
   function namaKec() {
     const i = S.identitas || {};
-    return teks(i.kecamatan).replace(/^(kecamatan|kec\.?|kabupaten|kab\.?)\s+/i, '');
+    return teks(i.kecamatan || metaAplikasi().kecamatan).replace(/^(kecamatan|kec\.?|kabupaten|kab\.?)\s+/i, '');
   }
 
   /** Satu baris label + titik dua, sama seperti blok label pada berkas acuan. */
@@ -1084,7 +1118,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + 'rasa&nbsp; tanggung&nbsp; jawab&nbsp; dan&nbsp; segera&nbsp; memberi&nbsp; laporannya.</p>',
       '<div class="sp-ttd-kanan">',
       '  <div>' + esc(namaKec()) + ', ' + esc(tglPanjang(s.tanggalBuat)) + '</div>',
-      '  <div>Kepala SPF ' + esc(sekolah) + '</div>',
+      '  <div class="sp-ttd-kepala">Kepala SPF ' + esc(sekolah) + '</div>',
       '  <div class="sp-ruang-ttd"></div>',
       '  <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
       '  <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
