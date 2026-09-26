@@ -280,14 +280,21 @@
    = 32% dari 160mm. Dengan 35,8% blok jatuh 6mm terlalu ke kiri (terukur 63,4%). */
 .sp-keluar { width: 32%; margin: 10pt 0 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
-.sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; }
+/* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
+   dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
+.sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; white-space: nowrap; }
 .sp-jarak { height: 18pt; }
 /* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
    Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
 /* 43pt = persis jarak tanda tangan acuan (baseline 57,6pt dikurangi tinggi baris
    nama 14,6pt). Sempat diturunkan ke 32pt demi keamanan satu halaman, sekarang
    dikembalikan karena kertas terbukti F4 330mm dan lembar hanya +-302mm. */
-.sp-ruang-ttd { height: 43pt; }
+/* 32pt, bukan 43pt (angka acuan 57,6pt). Dengan 43pt tinggi lembar SPPD menjadi
+   316,34mm dan pada cetakan nyata catatan PERHATIAN terlempar jadi halaman ke-2
+   (terbukti pada CETAK SPPD di aplikasi.pdf: halaman 2 hanya berisi PERHATIAN).
+   Dengan 32pt lembar menjadi +-302mm dan sudah terbukti tercetak 3 halaman.
+   Selisih jaraknya 3,9mm lebih rapat per tanda tangan — tidak terlihat. */
+.sp-ruang-ttd { height: 32pt; }
 .sp-ruang-ttd-st { height: 72pt; }
 .sp-ruang-ttd-lap { height: 58pt; }
 /* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
@@ -319,7 +326,11 @@
    .sp-badan 160mm -> 180-128,8 = 51,2mm). Laporan 33,4% karena acuan menaruh kakinya
    di x=135,7mm mutlak, tepi isi 12,6mm, lebar isi 184,8mm, tanpa lekuk badan
    -> 197,4-135,7 = 61,7mm = 33,4% (terukur 66,6% — persis acuan). */
-.sp-ttd-kanan { width: 32%; margin: 24pt 0 0 auto; }
+/* SURAT TUGAS: blok tanda tangan digeser KE KIRI (lebar 32% -> 45%) atas permintaan
+   pemilik, supaya nama sekolah yang panjang tidak terpotong tepi kertas dan tidak
+   jadi dua baris. Baris "Kepala SPF ..." sendiri sudah nowrap (lihat di atas),
+   jadi dengan blok lebih lebar ia punya +-67mm ruang sebelum tepi kertas. */
+.sp-ttd-kanan { width: 45%; margin: 24pt 0 0 auto; }
 
 /* Laporan Perjalanan Dinas.
    Angka dari operator Tm HALAMAN 3 acuan (hlm. 935,4pt): isi mulai x=12,6mm (bloknya
