@@ -367,6 +367,26 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
    SPPD memang kacau. */
 @media print {
+  /* WAJIB — akar masalah cetakan SPPD pecah jadi 4-5 halaman.
+     style.css baris 2186-2208 mencatat sendiri: @media (min-width:601px) memasang
+     height:100vh + overflow:hidden pada body/.main-col/.content, dan kueri itu IKUT
+     MENYALA saat mencetak (lebar @page 210mm = 794px, jauh di atas 601px). Penulis
+     sebelumnya membuktikannya ("isi dokumen dipotong setinggi satu halaman": 1 halaman
+     vs 4 halaman) tetapi menetralkannya HANYA untuk body[data-module="lam"], supaya
+     modul lain tidak tersentuh. Jalur cetak SPPD memakai body.sp-cetak sehingga belum
+     ternetralkan — paginasi jadi kacau dan tabel terbelah ke halaman berikutnya. */
+  body.sp-cetak,
+  body.sp-cetak .main-col,
+  body.sp-cetak main.content,
+  body.sp-cetak .content,
+  body.sp-cetak #bosp-sppd-cetak,
+  body.sp-cetak .sp-lembar {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
   /* Margin ATAS/BAWAH kertas = 0: jaraknya diatur per halaman lewat .sp-hal-*
      supaya tiap halaman punya lekuk atas sendiri seperti acuan. */
   @page { size: 210mm 330mm; margin: 0 15mm; }
