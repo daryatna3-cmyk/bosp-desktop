@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-6';
+const VERSI_LEMBAR = 'sp-7';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -476,12 +476,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      298mm, lembar SPPD (308mm) terbelah — halaman 2 hanya berisi baris tabel
      terakhir + PERHATIAN, dan nama di Laporan terlempar ke halaman 5.
      Bukti: CETAK SPPD di aplikasi.pdf, 5 halaman, kotak latar mulai y=32,01mm.
-     OBAT — halaman BERNAMA. @page sppd lebih khusus daripada @page tanpa nama,
-     jadi ia menang TANPA bergantung urutan penyuntikan. .sp-lembar memakai
-     page: sppd; lembar lanskap tetap page: lanskap. */
-  @page { size: 210mm 330mm; margin: 0; }
-  @page sppd { size: 210mm 330mm; margin: 0; }
-  @page lanskap { size: 330mm 210mm; margin: 0; }
+      OBAT — dua lapis:
+      (1) menang URUTAN saat mencetak (menangkanKertas), dan
+      (2) batas halaman lewat break-before, bukan break-after.
+      Halaman BERNAMA (@page sppd + page: sppd) SUDAH DIBUANG: Chrome ternyata
+      tidak memberi keunggulan kekhususan pada halaman bernama, jadi cara itu tidak
+      menolong dan hanya menambah perilaku yang belum teruji pada cetakan F4. */
+   @page { size: 210mm 330mm; margin: 0; }
+   @page lanskap { size: 330mm 210mm; margin: 0; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
   /* display/float/text-align dipaksa: kalau lembar sampai mewarisi inline-block atau
@@ -493,14 +495,17 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      menempel tepi kertas. Yang dinolkan hanya margin, bukan padding. */
   /* Batas halaman ditentukan KOTAK KERTAS, bukan lembarnya — sama seperti yang
      terlihat di Review. Satu kotak = satu halaman. */
-  .sp-kertas { width: auto !important; max-width: none !important; margin: 0 !important;
-    border-radius: 0 !important; box-shadow: none !important; background: #fff !important;
-    page-break-after: always; break-after: page; page: sppd; }
+   .sp-kertas { width: auto !important; max-width: none !important; margin: 0 !important;
+     border-radius: 0 !important; box-shadow: none !important; background: #fff !important;
+     page-break-after: auto; break-after: auto;
+     page-break-inside: avoid; break-inside: avoid; }
+   /* Halaman baru diminta oleh kotak kertas KEDUA dan seterusnya. Tidak ada
+      break-after sama sekali, jadi tidak mungkin ada halaman sisa di belakang. */
+   .sp-kertas + .sp-kertas { page-break-before: always; break-before: page; }
   .sp-lembar { width: auto !important; max-width: none !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     display: block !important; float: none !important; text-align: left !important;
-    background: #fff !important; page-break-after: auto; break-after: auto;
-    page: sppd; }
+     background: #fff !important; page-break-after: auto; break-after: auto; }
   /* Lembar TERAKHIR tidak boleh memaksa halaman baru — kalau tidak, keluar satu
      halaman kosong di belakang (terjadi pada CETAK SPPD di aplikasi.pdf: 4 halaman
      padahal isinya cuma 3). Selektor :last-child saja ternyata tidak cukup, jadi lembar
