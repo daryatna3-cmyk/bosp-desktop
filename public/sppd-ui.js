@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-5';
+const VERSI_LEMBAR = 'sp-6';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -726,15 +726,30 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     /* Lembar dibungkus kotak kertas F4 — SAMA seperti tampilan Review, jadi
        paginasi cetak ditentukan oleh kotak kertas, bukan oleh lembar. */
     bungkusKertas(wadah, false);
-    /* Lembar terakhir: matikan pemecahan halaman lewat KELAS **dan** GAYA SEBARIS.
-       Gaya sebaris dipakai karena selektor :last-child terbukti tidak selalu
-       menang atas aturan '.sp-kertas { break-after: page }'. */
+
+    /* Batas halaman dipasang dari ATAS: halaman baru diminta oleh kotak kertas
+       KEDUA dan seterusnya (break-before), bukan lewat break-after pada tiap kotak.
+       Pendekatan break-after masih menyisakan satu halaman kosong di belakang pada
+       berkas pemilik (4 halaman, halaman 4 kosong) walaupun lembar terakhir sudah
+       dimatikan pemecahannya. Dengan break-before, halaman baru selalu diminta oleh
+       kotak BERIKUTNYA — sesudah kotak terakhir tidak ada apa pun yang bisa meminta
+       halaman baru, jadi halaman sisa tidak mungkin terbentuk.
+
+       Dipasang sebagai gaya sebaris + important supaya tidak bisa dikalahkan aturan
+       mana pun, termasuk style.css yang termasuk zona beku. */
+    Array.from(wadah.children).forEach((anak, i) => {
+      anak.style.setProperty('break-after', 'auto', 'important');
+      anak.style.setProperty('page-break-after', 'auto', 'important');
+      if (i === 0) {
+        anak.style.setProperty('break-before', 'auto', 'important');
+        anak.style.setProperty('page-break-before', 'auto', 'important');
+      } else {
+        anak.style.setProperty('break-before', 'page', 'important');
+        anak.style.setProperty('page-break-before', 'always', 'important');
+      }
+    });
     const terakhir = wadah.lastElementChild;
-    if (terakhir) {
-      terakhir.classList.add('sp-akhir');
-      terakhir.style.breakAfter = 'auto';
-      terakhir.style.pageBreakAfter = 'auto';
-    }
+    if (terakhir) terakhir.classList.add('sp-akhir');
     document.body.classList.add('sp-cetak');
     // Kelas juga dipasang di <html>. Aturan `height: 100vh; overflow: hidden` di
     // style.css (baris 1908) menempel pada html juga, dan itulah yang membuat paginasi
