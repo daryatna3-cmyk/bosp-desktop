@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-10';
+const VERSI_LEMBAR = 'sp-11';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -294,34 +294,29 @@ const VERSI_LEMBAR = 'sp-10';
 .sp-kepala-sppd { margin-top: 5pt; }
 /* titik dua "Nomor"/"Lembar ke" di 67pt dari tepi isi — diukur dari acuan */
 .sp-kepala-sppd td.k { width: 67pt; }
-/* Lebar & tepi tabel DIUKUR dari acuan (operator re pada CETAK SPPD di excel.pdf).
-   Garis tabel membentang x = 19,20 -> 192,27 mm, jadi lebarnya 173,07 mm:
-       kolom nomor : 19,20 ->  25,90 =  6,70 mm
-       kolom label : 25,90 -> 111,44 = 85,54 mm
-       kolom nilai : 111,44 -> 192,27 = 80,83 mm (sisa, dibiarkan otomatis)
-   Cetakan sebelumnya hanya 20,11 -> 190,00 (169,89 mm): 3,2 mm lebih sempit.
-   Lebarnya ditulis dalam MILIMETER, bukan % atau calc, karena aturan cetak
-   .sp-lembar .sp-borang { width: 100% !important } dulu menahan perbaikan ini
-   (terbukti: sp-9 tetap 169,89 mm walau CSS-nya sudah diperlebar). Tepi kiri
-   digeser 0,80 mm lewat margin supaya jatuh di 19,20 mm. */
-.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt;
-  margin-left: -0.8mm; margin-right: 0; }
-/* Lebar WAJIB !important dan berselektor .sp-lembar .sp-borang: style.css memasang
-   table { width: 100% !important } yang tanpa ini selalu menang, sehingga tabel
-   kembali 160 mm walau aturannya sudah ditulis. Terbukti dengan mendaftar aturan
-   CSSOM pada tmp/uji-cascade.js:
-       table -> 100% !important  |  .sp-borang -> 173.07mm
-   dan tabel terukur 160,03 mm (lebar isi) — bukan 173,07 mm. */
-.sp-lembar .sp-borang { width: 173.07mm !important; }
+/* Ukuran KOLOM diambil dari acuan (operator re pada CETAK SPPD di excel.pdf):
+       kolom nomor : 6,70 mm   (pemisah acuan di 25,90 dari tepi 19,20)
+       kolom label : 85,54 mm  (kolom nilai acuan mulai di 111,44)
+       kolom nilai : sisa, dibiarkan otomatis
+   Ditulis dalam mm, bukan %, karena pembagian persen pada table-layout:fixed
+   tidak menghasilkan angka yang sama (dengan 49,23% kolom nilai meleset).
+   Lebar TABEL sendiri tetap 100% kotak isi — lihat catatan di atas. */
+.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
+/* Lebar tabel DIKEMBALIKAN ke lebar kotak isi (100%, terukur 169,89 mm).
+   Percobaan memaksakan lebar acuan 173,07 mm saya BATALKAN: dengan lebar mati
+   dalam mm, tabel berhenti mengikuti kotak isi dan hasil cetak pemilik jadi
+   bergeser ke samping. Acuan memang 3 mm lebih lebar (173,07), tetapi tepi tabel
+   yang sekarang sudah dikenal dan tidak menggeser apa pun. */
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
 /* padding 1,5pt = jarak antar baris +-17,6pt seperti acuan (acuan berkisar
    15,0-23,4pt, rata-rata 17,6pt) */
 .sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
 .sp-borang td.no { width: 6.7mm; padding-left: 4pt; padding-right: 2pt; }
-/* Kolom nilai harus mulai di x=111,44mm (acuan) = tepi tabel 19,20 + kolom nomor
-   6,70 + kolom label 85,54. Ditulis mm, bukan %, karena pembagian persen pada
-   table-layout:fixed tidak menghasilkan angka yang sama di sini. */
+/* Kolom nilai mulai di x=111,44 mm pada acuan. Karena tepi tabel kita ada di
+   tepi kotak isi (20,0 mm) dan bukan 19,20 mm, hasilnya 20,0 + 6,70 + 85,54 =
+   112,24 mm — 0,8 mm di kanan acuan. Sebelumnya kolom nilai mulai di 112,2 mm,
+   jadi angka ini tidak mengubah tata letak yang sudah ada. */
 .sp-borang td.lbl { width: 85.54mm; }
 /* Sub-butir (3a-c, 6a-b, 7a-c, 8a-b) = SEL GABUNGAN, bukan baris-baris bergaris.
    Acuan: garis mendatar kolom nomor hanya di y=87,22 dan 110,02 untuk kelompok 3
@@ -553,11 +548,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-hal-lap { padding-left: 12.6mm !important; padding-right: 12.6mm !important; }
   .sp-hal-lap .sp-badan { padding: 0 !important; }
   .sp-lembar table { font-size: inherit !important; }
-   /* .sp-borang SENGAJA tidak dipaksa 100% di sini: lebar tabel SPPD diukur dari
-      acuan (173,07 mm) dan dipasang di aturan dasarnya. Kalau dipaksa 100%, tabel
-      kembali menyempit ke lebar isi (169,89 mm) — itu yang membuat perbaikan lebar
-      sebelumnya tidak terlihat. */
-   .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
+   /* .sp-borang ikut dipaksa 100% seperti semula. Lebar mati dalam mm sudah
+      dibatalkan karena membuat tabel berhenti mengikuti kotak isi. */
+   .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
      Tugas tetap sempit 20pt (kalau tidak, tabelnya meluber dari kertas). */
   .sp-lembar .sp-tbl { width: 100% !important; }
