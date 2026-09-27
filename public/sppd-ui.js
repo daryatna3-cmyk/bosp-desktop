@@ -1,6 +1,22 @@
 'use strict';
 
 /**
+ * PENANDA VERSI TAMPILAN LEMBAR.
+ *
+ * Kenapa perlu: index.html (zona beku) memuat '/sppd-ui.js?v=1' dengan nomor versi
+ * tetap, dan server.js:437-443 hanya memasang 'no-cache' untuk app.js dan index.html
+ * — sppd-ui.js memakai bawaan express.static ('public, max-age=0'), sehingga berkas
+ * lama bisa bertahan di tab yang sudah lama terbuka. Menyalakan ulang server atau
+ * laptop TIDAK memuat ulang tab yang sudah terbuka, jadi hasil cetak bisa tetap
+ * memakai kode lama tanpa disadari.
+ *
+ * Angka ini dinaikkan setiap kali geometri lembar berubah. Nilainya muncul di
+ * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
+ * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
+ */
+const VERSI_LEMBAR = 'sp-5';
+
+/**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
  *
  * Dimuat oleh `app.js` (lihat "JEMBATAN TAB PERSEDIAAN"). `index.html` dan `style.css`
@@ -632,9 +648,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       const lebih = tinggi - 330;
       const label = document.createElement('div');
       label.className = 'sp-kertas-label' + (lebih > 0.5 ? ' lewat' : '');
-      label.textContent = lebih > 0.5
+      label.textContent = (lebih > 0.5
         ? 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm, LEWAT ' + lebih.toFixed(2) + ' mm: akan pecah jadi 2 halaman'
-        : 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm';
+        : 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm')
+        + ' · versi tampilan ' + VERSI_LEMBAR;
       kertas.parentNode.insertBefore(label, kertas.nextSibling);
     });
   }
@@ -1566,7 +1583,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       bukaModal('Review SPPD — tiga dokumen',
         '<p class="sp-catatan">Susunannya mengikuti berkas acuan <b>CETAK SPPD.pdf</b>: SPPD · Surat Tugas · Laporan '
         + '(F4 potret, satu dokumen satu halaman). Bagian <i>Uraian Hasil Perjalanan Dinas</i> sengaja dikosongkan '
-        + 'bergaris — sama seperti acuan, untuk ditulis tangan.</p>' + html, { bisaCetak: true, cetak: html });
+        + 'bergaris — sama seperti acuan, untuk ditulis tangan. '
+        + '<b>Versi tampilan: ' + VERSI_LEMBAR + '</b> — kalau tulisan ini TIDAK muncul, '
+        + 'tab ini masih memakai berkas lama; tekan Ctrl+Shift+R dulu.</p>' + html, { bisaCetak: true, cetak: html });
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
@@ -1792,6 +1811,6 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (S.tab === 'sppd') renderSemua();
   }
 
-  window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S };
+  window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S, versi: VERSI_LEMBAR };
   tungguMasuk();
 })();
