@@ -712,12 +712,29 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const wadah = document.getElementById('bosp-sppd-cetak');
     if (!wadah) return;
     wadah.innerHTML = html;
+    /* ── Kenapa ada langkah membuang lembar kosong ──────────────────────────
+       Halaman kosong di belakang TIDAK hilang hanya dengan mematikan pemecahan
+       pada lembar terakhir. Kalau berkas cetak menyimpan satu lembar tanpa isi di
+       belakang, pemecahan halaman tetap datang dari lembar SEBELUMNYA, sehingga
+       lembar kosong itu tetap dapat halamannya sendiri → hasilnya 4 halaman
+       padahal isinya 3. Terbukti pada 'hasil anak dajal..pdf' (halaman 4 berisi
+       0 potong teks). Jadi lembar yang benar-benar kosong dibuang lebih dulu. ── */
+    Array.from(wadah.children).forEach((anak) => {
+      if (!anak.classList || !anak.classList.contains('sp-lembar')) return;
+      if (!anak.textContent.trim() && !anak.querySelector('table, img, svg')) anak.remove();
+    });
     /* Lembar dibungkus kotak kertas F4 — SAMA seperti tampilan Review, jadi
        paginasi cetak ditentukan oleh kotak kertas, bukan oleh lembar. */
     bungkusKertas(wadah, false);
-    // Kotak kertas terakhir tidak boleh memaksa halaman baru (biang halaman kosong).
+    /* Lembar terakhir: matikan pemecahan halaman lewat KELAS **dan** GAYA SEBARIS.
+       Gaya sebaris dipakai karena selektor :last-child terbukti tidak selalu
+       menang atas aturan '.sp-kertas { break-after: page }'. */
     const terakhir = wadah.lastElementChild;
-    if (terakhir) terakhir.classList.add('sp-akhir');
+    if (terakhir) {
+      terakhir.classList.add('sp-akhir');
+      terakhir.style.breakAfter = 'auto';
+      terakhir.style.pageBreakAfter = 'auto';
+    }
     document.body.classList.add('sp-cetak');
     // Kelas juga dipasang di <html>. Aturan `height: 100vh; overflow: hidden` di
     // style.css (baris 1908) menempel pada html juga, dan itulah yang membuat paginasi
