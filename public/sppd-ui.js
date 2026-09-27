@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-11';
+const VERSI_LEMBAR = 'sp-12';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -318,6 +318,24 @@ const VERSI_LEMBAR = 'sp-11';
    112,24 mm — 0,8 mm di kanan acuan. Sebelumnya kolom nilai mulai di 112,2 mm,
    jadi angka ini tidak mengubah tata letak yang sudah ada. */
 .sp-borang td.lbl { width: 85.54mm; }
+/* ── KOLOM NILAI PADA KELOMPOK SUB-BUTIR (3, 6, 7, 8): TANPA GARIS DALAM ────
+   Permintaan pemilik: "kolom di tabel sebelah kanan harus sama dengan kolom
+   sebelah kiri". Di berkas acuan pita itu memang POLOS SELURUH LEBAR: pada
+   CETAK SPPD di excel.pdf halaman 1 garis mendatar penuh hanya ada di 87,22 dan
+   110,02 mm — tidak satu pun garis di dalam pita, baik kolom nomor, label,
+   maupun NILAI (terukur dengan tmp/grid-pdf.js).
+   Sebelumnya sel nilai digambar berbaris sehingga muncul 7 garis dalam
+   (58,74 / 68,53 / 97,90 / 110,86 / 117,21 / 125,15 / 132,82 mm pada cetakan
+   aplikasi) — itulah yang membuat kolom kanan berbeda dari kolom kiri.
+   Cara: sel nilai teratas dibuang garis BAWAHNYA (sp-gb), sel nilai bawah
+   dibuang garis ATASNYA (sp-gt) — batas dalam hilang dari KEDUA sisi, sebab
+   pada border-collapse:collapse garis gabungan diambil dari garis yang lebih
+   kuat di antara dua sel. Sisi LUAR kelompok tetap bergaris dari sel baris
+   tetangga, jadi kotak besarnya utuh.
+   Kekhususan selektor (0,2,1) + !important mengalahkan td,th{...!important}
+   milik style.css (0,0,1) maupun .sp-lembar td{...!important} blok cetak (0,1,1). */
+.sp-borang td.sp-gb { border-bottom: 0 !important; }
+.sp-borang td.sp-gt { border-top: 0 !important; }
 /* Sub-butir (3a-c, 6a-b, 7a-c, 8a-b) = SEL GABUNGAN, bukan baris-baris bergaris.
    Acuan: garis mendatar kolom nomor hanya di y=87,22 dan 110,02 untuk kelompok 3
    — pita 87,22-110,02 (22,8 mm, 4 baris teks) polos; kolom nilai tetap berbaris
@@ -1365,7 +1383,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     /**
      * Kelompok sub-butir (3a-c, 6a-b, 7a-c, 8a-b) seperti sel ACUAN: kolom NOMOR
      * dan kolom LABEL digabung tegak (rowspan), jadi sub-butirnya tampak satu sel;
-     * kolom NILAI tetap satu baris per sub-butir.
+     * kolom NILAI tetap satu baris per sub-butir, tetapi GARIS DALAMNYA dibuang
+     * (kelas sp-gb/sp-gt) supaya tampak sama dengan kolom kiri — di acuan pita
+     * itu polos seluruh lebar. Lihat catatan .sp-gb/.sp-gt di pasangGaya().
      *
      * Kenapa rowspan, bukan menghapus garis: dengan menghapus garis atas/bawah,
      * kelompok 3 baris selalu menyisakan garis di antara baris ke-2 dan ke-3
@@ -1374,10 +1394,16 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      */
     const kelompok = (no, butir, nilai) => {
       const n = butir.length;
+      /* Sel NILAI: sel teratas dibuang garis bawahnya, sel bawah dibuang garis
+         atasnya, jadi batas dalam hilang dari kedua sisi (kolom kanan tampak sama
+         dengan kolom kiri). Sisi luar kelompok tetap bergaris dari sel tetangga. */
       let h = '<tr><td class="no" rowspan="' + n + '">' + (no || '') + '</td>'
         + '<td class="lbl" rowspan="' + n + '">' + butir.join('') + '</td>'
-        + '<td>' + (nilai[0] || '') + '</td></tr>';
-      for (let k = 1; k < n; k++) h += '<tr><td>' + (nilai[k] || '') + '</td></tr>';
+        + '<td' + (n > 1 ? ' class="sp-gb"' : '') + '>' + (nilai[0] || '') + '</td></tr>';
+      for (let k = 1; k < n; k++) {
+        const kls = 'sp-gt' + (k < n - 1 ? ' sp-gb' : '');
+        h += '<tr><td class="' + kls + '">' + (nilai[k] || '') + '</td></tr>';
+      }
       return h;
     };
     /** Sub-butir a./b./c. — nomornya di kolom sendiri supaya baris lanjutan rata. */
