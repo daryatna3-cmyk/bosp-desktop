@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-9';
+const VERSI_LEMBAR = 'sp-10';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -294,32 +294,44 @@ const VERSI_LEMBAR = 'sp-9';
 .sp-kepala-sppd { margin-top: 5pt; }
 /* titik dua "Nomor"/"Lembar ke" di 67pt dari tepi isi — diukur dari acuan */
 .sp-kepala-sppd td.k { width: 67pt; }
-/* Lebar dan tepi kiri-kanan tabel DIUKUR dari acuan, bukan dikira-kira. Pada
-   CETAK SPPD di excel.pdf (operator re): tepi luar tabel x=18,84, garis kolom
-   nomor x=25,90, kolom nilai mulai x=111,44, tepi kanan x=192,60 -> lebar 173,76mm.
-   Sebelumnya tabel hanya 169,60mm (20,11-189,71): 3,8mm lebih sempit dan tergeser
-   1,3mm ke kanan. Karena .sp-badan berlekuk 5mm di dalam kertas 15mm, tepi tabel
-   jatuh di 20mm; margin negatif di bawah ini menariknya ke 18,84 dan 192,60 tanpa
-   menggeser unsur lain (Nomor, blok tanda tangan, PERHATIAN). */
+/* Lebar & tepi tabel DIUKUR dari acuan (operator re pada CETAK SPPD di excel.pdf).
+   Garis tabel membentang x = 19,20 -> 192,27 mm, jadi lebarnya 173,07 mm:
+       kolom nomor : 19,20 ->  25,90 =  6,70 mm
+       kolom label : 25,90 -> 111,44 = 85,54 mm
+       kolom nilai : 111,44 -> 192,27 = 80,83 mm (sisa, dibiarkan otomatis)
+   Cetakan sebelumnya hanya 20,11 -> 190,00 (169,89 mm): 3,2 mm lebih sempit.
+   Lebarnya ditulis dalam MILIMETER, bukan % atau calc, karena aturan cetak
+   .sp-lembar .sp-borang { width: 100% !important } dulu menahan perbaikan ini
+   (terbukti: sp-9 tetap 169,89 mm walau CSS-nya sudah diperlebar). Tepi kiri
+   digeser 0,80 mm lewat margin supaya jatuh di 19,20 mm. */
 .sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt;
-  margin-left: -1.16mm; margin-right: -2.6mm; width: calc(100% + 3.76mm); }
+  margin-left: -0.8mm; margin-right: 0; }
+/* Lebar WAJIB !important dan berselektor .sp-lembar .sp-borang: style.css memasang
+   table { width: 100% !important } yang tanpa ini selalu menang, sehingga tabel
+   kembali 160 mm walau aturannya sudah ditulis. Terbukti dengan mendaftar aturan
+   CSSOM pada tmp/uji-cascade.js:
+       table -> 100% !important  |  .sp-borang -> 173.07mm
+   dan tabel terukur 160,03 mm (lebar isi) — bukan 173,07 mm. */
+.sp-lembar .sp-borang { width: 173.07mm !important; }
 /* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
    (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
 /* padding 1,5pt = jarak antar baris +-17,6pt seperti acuan (acuan berkisar
    15,0-23,4pt, rata-rata 17,6pt) */
 .sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
-.sp-borang td.no { width: 20pt; padding-left: 4pt; padding-right: 2pt; }
-/* Kolom nilai harus mulai di x=111,44mm (acuan). Dari tepi tabel 18,84mm: kolom
-   nomor 20pt (7,06mm) + kolom label 85,54mm. Dari lebar tabel 173,76mm -> 49,23%.
-   Dengan 50% kolom nilai jatuh di 111,92; dengan 49,1% jatuh di 110,6. */
-.sp-borang td.lbl { width: 49.23%; }
-/* Sub-butir 3a-c, 6a-b, 7a-c, 8a-b: di berkas acuan sub-butir itu TIDAK dipisah
-   garis mendatar — satu sel gabungan. Terukur pada CETAK SPPD di excel.pdf:
-   garis mendatar hanya di y=74,52 / 80,87 / 87,22, berikutnya baru 110,02, jadi
-   pita 87,22-110,02 (3a+3b+3c) polos. Sebelumnya tiap baris digambar garisnya
-   sendiri (terukur x=20,11 lebar 7,14 pada tiap baris). */
-.sp-borang tr.sp-buka > td { border-bottom: 0 !important; }
-.sp-borang tr.sp-lanjut > td { border-top: 0 !important; }
+.sp-borang td.no { width: 6.7mm; padding-left: 4pt; padding-right: 2pt; }
+/* Kolom nilai harus mulai di x=111,44mm (acuan) = tepi tabel 19,20 + kolom nomor
+   6,70 + kolom label 85,54. Ditulis mm, bukan %, karena pembagian persen pada
+   table-layout:fixed tidak menghasilkan angka yang sama di sini. */
+.sp-borang td.lbl { width: 85.54mm; }
+/* Sub-butir (3a-c, 6a-b, 7a-c, 8a-b) = SEL GABUNGAN, bukan baris-baris bergaris.
+   Acuan: garis mendatar kolom nomor hanya di y=87,22 dan 110,02 untuk kelompok 3
+   — pita 87,22-110,02 (22,8 mm, 4 baris teks) polos; kolom nilai tetap berbaris
+   sendiri. Dahulu ini ditambal dengan menghapus garis atas/bawah, tetapi SELALU
+   bolong: pada kelompok 3 baris, baris TENGAH tetap menyisakan garis bawahnya
+   (terbukti lewat getComputedStyle: 3b bawah=1px, 3c atas=0px). Sekarang dipakai
+   rowspan, jadi di kolom nomor/label memang TIDAK ADA sisi dalam yang bisa
+   digambari garis oleh aturan cetak mana pun (style.css memasang
+   td, th { border: 1px solid !important }). */
 /* Sub-butir a./b./c.: flex memaksa baris lanjutan rata dengan teks di atasnya,
    meniru pembungkusan "PP No. 6 Tahun 1997" pada acuan. Dengan inline-block,
    "a." sempat tertinggal sendirian di baris pertama. */
@@ -541,7 +553,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-hal-lap { padding-left: 12.6mm !important; padding-right: 12.6mm !important; }
   .sp-hal-lap .sp-badan { padding: 0 !important; }
   .sp-lembar table { font-size: inherit !important; }
-  .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
+   /* .sp-borang SENGAJA tidak dipaksa 100% di sini: lebar tabel SPPD diukur dari
+      acuan (173,07 mm) dan dipasang di aturan dasarnya. Kalau dipaksa 100%, tabel
+      kembali menyempit ke lebar isi (169,89 mm) — itu yang membuat perbaikan lebar
+      sebelumnya tidak terlihat. */
+   .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
      Tugas tetap sempit 20pt (kalau tidak, tabelnya meluber dari kertas). */
   .sp-lembar .sp-tbl { width: 100% !important; }
@@ -1351,13 +1367,26 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const s = d.surat; const i = d.identitas;
     const sekolah = i.nama || '';
     const lama = Math.max(1, Number(d.lama && d.lama.hari) || 1);
-    /* kelas opsional: 'sp-buka' = baris pembuka kelompok (3., 6., 7., 8.) yang di
-       acuan TIDAK diberi garis bawah, 'sp-lanjut' = sub-butir di bawahnya yang tidak
-       diberi garis atas. Bersama-sama keduanya membuat sub-butir tampak satu sel
-       gabungan seperti lembar acuan. */
-    const baris = (no, label, nilai, kelas) => '<tr' + (kelas ? ' class="' + kelas + '"' : '')
-      + '><td class="no">' + no + '</td><td class="lbl">' + label
+    const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label
       + '</td><td>' + (nilai || '') + '</td></tr>';
+    /**
+     * Kelompok sub-butir (3a-c, 6a-b, 7a-c, 8a-b) seperti sel ACUAN: kolom NOMOR
+     * dan kolom LABEL digabung tegak (rowspan), jadi sub-butirnya tampak satu sel;
+     * kolom NILAI tetap satu baris per sub-butir.
+     *
+     * Kenapa rowspan, bukan menghapus garis: dengan menghapus garis atas/bawah,
+     * kelompok 3 baris selalu menyisakan garis di antara baris ke-2 dan ke-3
+     * (baris tengah masih memakai garis bawahnya). Rowspan menghapus sisinya
+     * sekaligus, dan tidak bisa dikembalikan oleh aturan garis mana pun.
+     */
+    const kelompok = (no, butir, nilai) => {
+      const n = butir.length;
+      let h = '<tr><td class="no" rowspan="' + n + '">' + (no || '') + '</td>'
+        + '<td class="lbl" rowspan="' + n + '">' + butir.join('') + '</td>'
+        + '<td>' + (nilai[0] || '') + '</td></tr>';
+      for (let k = 1; k < n; k++) h += '<tr><td>' + (nilai[k] || '') + '</td></tr>';
+      return h;
+    };
     /** Sub-butir a./b./c. — nomornya di kolom sendiri supaya baris lanjutan rata. */
     const sub = (n, teks) => '<div class="sp-a"><span class="n">' + n
       + '.</span><span class="isi">' + teks + '</span></div>';
@@ -1384,21 +1413,27 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       // Pemenggalan baris ini DISENGAJA: di acuan teksnya memang dua baris terpisah
       // (D17 = "Jabatan & Gol Ruang Gaji menurut ", D18 = "PP No. 6 Tahun 1997"),
       // jadi baris kedua rata di bawah kata "Jabatan" dan tidak ikut lebar sel.
-      baris('3.', sub('a', 'Jabatan &amp; Gol Ruang Gaji menurut<br>PP No. 6 Tahun 1997'),
-        esc(s.pegawai.pangkatGolongan), 'sp-buka'),
-      baris('', sub('b', 'Jabatan / Instansi'), esc(s.pegawai.jabatan), 'sp-lanjut'),
-      baris('', sub('c', 'Tingkat Biaya Perjalanan Dinas'), 'Anggaran BOS', 'sp-lanjut'),
+      kelompok('3.',
+        [sub('a', 'Jabatan &amp; Gol Ruang Gaji menurut<br>PP No. 6 Tahun 1997'),
+          sub('b', 'Jabatan / Instansi'),
+          sub('c', 'Tingkat Biaya Perjalanan Dinas')],
+        [esc(s.pegawai.pangkatGolongan), esc(s.pegawai.jabatan), 'Anggaran BOS']),
       baris('4.', 'Maksud perjalanan dinas', esc(s.maksud)),
       baris('5.', 'Alat angkut yang dipergunakan', 'Kendaraan Pribadi'),
-      baris('6.', sub('a', 'Tempat berangkat'), 'a. ' + esc(sekolah), 'sp-buka'),
-      baris('', sub('b', 'Tempat tujuan'), 'b. ' + esc(s.tempatTujuan), 'sp-lanjut'),
-      baris('7.', sub('a', 'Lamanya perjalanan dinas'), 'a. ' + esc(String(lama)) + ' hari', 'sp-buka'),
-      // acuan menulis "b.  12-08-2024" dengan DUA spasi (label di sel N26, tanggal di O26)
-      baris('', sub('b', 'Tanggal berangkat'), 'b.&nbsp; ' + esc(tglPendek(s.berangkat)), 'sp-lanjut'),
-      baris('', sub('c', 'Tanggal harus kembali'), 'c.&nbsp; ' + esc(tglPendek(s.kembali)), 'sp-lanjut'),
-      baris('8.', 'Pembebanan Anggaran', '', 'sp-buka'),
-      baris('', sub('a', 'Instansi'), 'a. ' + esc(sekolah), 'sp-lanjut'),
-      baris('', sub('b', 'Mata Anggaran'), 'b. 5.2.2.15.01', 'sp-lanjut'),
+      kelompok('6.',
+        [sub('a', 'Tempat berangkat'), sub('b', 'Tempat tujuan')],
+        ['a. ' + esc(sekolah), 'b. ' + esc(s.tempatTujuan)]),
+      kelompok('7.',
+        [sub('a', 'Lamanya perjalanan dinas'), sub('b', 'Tanggal berangkat'),
+          sub('c', 'Tanggal harus kembali')],
+        // acuan menulis "b.  12-08-2024" dengan DUA spasi (label di sel N26, tanggal di O26)
+        ['a. ' + esc(String(lama)) + ' hari', 'b.&nbsp; ' + esc(tglPendek(s.berangkat)),
+          'c.&nbsp; ' + esc(tglPendek(s.kembali))]),
+      // "8. Pembebanan Anggaran" satu sel dengan sub-butir a/b (acuan: pita
+      // 155,40-173,60 mm polos, tiga baris teks di dalamnya).
+      kelompok('8.',
+        ['Pembebanan Anggaran', sub('a', 'Instansi'), sub('b', 'Mata Anggaran')],
+        ['', 'a. ' + esc(sekolah), 'b. 5.2.2.15.01']),
       baris('9.', 'Kerangan lain-lain', 'Lihat Lembar berikutnya'),
       '</table>',
       '<p class="sp-coret">Coret yang tidak perlu</p>',
