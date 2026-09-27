@@ -188,6 +188,27 @@
 /* Jarak atas-bawah kertas TIDAK diatur di sini (0) melainkan lewat kelas per halaman
    .sp-hal-* di bawah — kalau diatur dua kali (margin @page + padding), hasil cetak
    6mm lebih turun daripada tampilan di layar. */
+/* ── KOTAK KERTAS F4 ─────────────────────────────────────────────────────────
+   Dipakai BERSAMA oleh tampilan Review dan wadah cetak. Di Review tingginya
+   dipaksa 330mm (min-height) supaya tepi bawah kertas terlihat; di cetak kotak
+   inilah yang menentukan batas halaman. Dengan begitu tampilan Review dan hasil
+   cetak memakai geometri yang sama — tidak lagi "beda terus" saat dicetak. ── */
+.sp-kertas { width: 210mm; max-width: 100%; margin: 0 auto 14px; background: #fff;
+  border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.sp-kertas > .sp-lembar { margin: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; width: 100% !important; }
+/* Di Review: tampilkan setinggi kertas F4, jadi kalau isi melebihi 330mm
+   kotaknya ikut memanjang dan keterangannya memerah. */
+/* Lebar WAJIB tepat 210mm, tidak boleh ikut menyempit mengikuti lebar jendela —
+   kalau menyempit, teks membungkus lebih banyak dan tinggi halaman di Review jadi
+   berbeda dari hasil cetak. Jendela yang sempit cukup di-scroll mendatar. */
+#sp-modal-isi { overflow-x: auto; }
+#sp-modal-isi .sp-kertas { min-height: 330mm; width: 210mm !important; max-width: none !important; }
+#sp-modal-isi .sp-kertas > .sp-lembar { width: 210mm !important; max-width: none !important; }
+.sp-kertas-label { margin: -6px 0 14px; text-align: right; font-size: 10.5px;
+  color: var(--muted); font-variant-numeric: tabular-nums; }
+.sp-kertas-label.lewat { color: var(--red); font-weight: 700; }
+
 .sp-lembar { width: 210mm; max-width: 100%; background: #fff; color: #111; padding: 0 15mm;
   border-radius: 4px; margin: 0 auto 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.32; }
@@ -454,17 +475,25 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   /* PENTING: lekuk kiri/kanan TIDAK dinolkan di sini. Lekuk dari layar (15mm, dan
      12,6mm untuk Laporan) memang yang mengatur tepi isi — kalau dinolkan, isi
      menempel tepi kertas. Yang dinolkan hanya margin, bukan padding. */
+  /* Batas halaman ditentukan KOTAK KERTAS, bukan lembarnya — sama seperti yang
+     terlihat di Review. Satu kotak = satu halaman. */
+  .sp-kertas { width: auto !important; max-width: none !important; margin: 0 !important;
+    border-radius: 0 !important; box-shadow: none !important; background: #fff !important;
+    page-break-after: always; break-after: page; page: sppd; }
   .sp-lembar { width: auto !important; max-width: none !important;
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     display: block !important; float: none !important; text-align: left !important;
-    background: #fff !important; page-break-after: always; break-after: page;
+    background: #fff !important; page-break-after: auto; break-after: auto;
     page: sppd; }
   /* Lembar TERAKHIR tidak boleh memaksa halaman baru — kalau tidak, keluar satu
      halaman kosong di belakang (terjadi pada CETAK SPPD di aplikasi.pdf: 4 halaman
      padahal isinya cuma 3). Selektor :last-child saja ternyata tidak cukup, jadi lembar
      terakhir juga ditandai kelas .sp-akhir oleh cetakLembar(). */
-  .sp-lembar:last-child, .sp-lembar.sp-akhir {
+  .sp-lembar:last-child, .sp-lembar.sp-akhir,
+  .sp-kertas:last-child, .sp-kertas.sp-akhir {
     page-break-after: auto !important; break-after: auto !important; }
+  /* Keterangan tinggi halaman hanya untuk Review, tidak ikut tercetak. */
+  .sp-kertas-label { display: none !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
     padding: 10mm 12mm !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
@@ -578,6 +607,38 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /* ── modal ───────────────────────────────────────────────────────────────── */
+  /**
+   * Bungkus tiap lembar dalam KOTAK KERTAS F4 (210 x 330 mm).
+   *
+   * Dipakai BERSAMA oleh tampilan Review dan wadah cetak, supaya apa yang terlihat
+   * di Review itulah yang keluar di kertas: satu lembar satu halaman, dan tepi bawah
+   * kertas kelihatan. Sebelumnya Review hanya menumpuk lembar tanpa batas halaman,
+   * jadi jumlah halaman baru ketahuan setelah dicetak.
+   *
+   * `tandai` = true hanya di Review: menambahkan keterangan tinggi isi tiap halaman.
+   * Kalau isi melebihi 330mm, keterangannya memerah — itu penanda paling awal bahwa
+   * lembar akan terbelah jadi dua halaman.
+   */
+  function bungkusKertas(wadah, tandai) {
+    if (!wadah) return;
+    Array.from(wadah.children).forEach((anak) => {
+      if (!anak.classList || !anak.classList.contains('sp-lembar')) return;
+      const kertas = document.createElement('div');
+      kertas.className = 'sp-kertas';
+      wadah.insertBefore(kertas, anak);
+      kertas.appendChild(anak);
+      if (!tandai) return;
+      const tinggi = anak.getBoundingClientRect().height / 96 * 25.4;
+      const lebih = tinggi - 330;
+      const label = document.createElement('div');
+      label.className = 'sp-kertas-label' + (lebih > 0.5 ? ' lewat' : '');
+      label.textContent = lebih > 0.5
+        ? 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm, LEWAT ' + lebih.toFixed(2) + ' mm: akan pecah jadi 2 halaman'
+        : 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm';
+      kertas.parentNode.insertBefore(label, kertas.nextSibling);
+    });
+  }
+
   function bukaModal(judul, html, opsi = {}) {
     const m = document.getElementById('sp-modal');
     if (!m) return;
@@ -591,6 +652,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (opsi.aksi) aksi.textContent = opsi.aksi;
     S.modalAksi = opsi.onAksi || null;
     m.hidden = false;
+    /* Setelah modal tampil (kalau masih hidden, tinggi elemen terbaca 0). */
+    bungkusKertas(document.getElementById('sp-modal-isi'), true);
   }
 
   function tutupModal() {
@@ -632,7 +695,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const wadah = document.getElementById('bosp-sppd-cetak');
     if (!wadah) return;
     wadah.innerHTML = html;
-    // Tandai lembar terakhir supaya tidak memaksa halaman baru (halaman kosong).
+    /* Lembar dibungkus kotak kertas F4 — SAMA seperti tampilan Review, jadi
+       paginasi cetak ditentukan oleh kotak kertas, bukan oleh lembar. */
+    bungkusKertas(wadah, false);
+    // Kotak kertas terakhir tidak boleh memaksa halaman baru (biang halaman kosong).
     const terakhir = wadah.lastElementChild;
     if (terakhir) terakhir.classList.add('sp-akhir');
     document.body.classList.add('sp-cetak');
