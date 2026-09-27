@@ -5,7 +5,7 @@
  *
  * Kenapa perlu: index.html (zona beku) memuat '/sppd-ui.js?v=1' dengan nomor versi
  * tetap, dan server.js:437-443 hanya memasang 'no-cache' untuk app.js dan index.html
- * — sppd-ui.js memakai bawaan express.static ('public, max-age=0'), sehingga berkas
+ * â€” sppd-ui.js memakai bawaan express.static ('public, max-age=0'), sehingga berkas
  * lama bisa bertahan di tab yang sudah lama terbuka. Menyalakan ulang server atau
  * laptop TIDAK memuat ulang tab yang sudah terbuka, jadi hasil cetak bisa tetap
  * memakai kode lama tanpa disadari.
@@ -14,31 +14,31 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-7';
+const VERSI_LEMBAR = 'sp-8';
 
 /**
- * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
+ * public/sppd-ui.js â€” SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
  *
  * Dimuat oleh `app.js` (lihat "JEMBATAN TAB PERSEDIAAN"). `index.html` dan `style.css`
  * adalah ZONA BEKU, jadi sub-tab, papan, dan seluruh gayanya dibuat dari berkas ini.
  *
- * YANG DITAMPILKAN — arahan pemilik 2026-09-25:
- *   "menampilkan 1 sheet saja diaplikasi yaitu sheet DATA SPPD… untuk dokumen lu taro di tombol riview."
- *   ⇒ Halaman ini **HANYA** menampilkan lembar **DATA SPPD**. Ketiga dokumen (SPPD · Surat Tugas ·
+ * YANG DITAMPILKAN â€” arahan pemilik 2026-09-25:
+ *   "menampilkan 1 sheet saja diaplikasi yaitu sheet DATA SPPDâ€¦ untuk dokumen lu taro di tombol riview."
+ *   â‡’ Halaman ini **HANYA** menampilkan lembar **DATA SPPD**. Ketiga dokumen (SPPD Â· Surat Tugas Â·
  *     Laporan) dan dokumen Daftar Penerima berada di balik **tombol Review** berbentuk modal,
  *     sama seperti modal kwitansi.
  *
- * PUNGSI INTI LEMBAR INI — juga arahan pemilik:
+ * PUNGSI INTI LEMBAR INI â€” juga arahan pemilik:
  *   "sheet itu hanya menampilkan semua data yang ada mengandung kalimat
  *    'Uang Harian Perjalanan Dinas' yang ada di tab BKU. dan semuanya langsung menampilkan
  *    semua data itu. bukan kaya yang lu buat tambah baris satu persatu."
- *   ⇒ Baris **muncul sendiri** dari baris BKU yang uraiannya memuat **"Uang Harian Perjalanan Dinas"**,
+ *   â‡’ Baris **muncul sendiri** dari baris BKU yang uraiannya memuat **"Uang Harian Perjalanan Dinas"**,
  *     semuanya sekaligus. Di berkas Excel pun begitu: baris `Data sppd` adalah rumus yang menarik
  *     dari `BKU SPPD` (`='BKU SPPD'!A9`, `!B9`, `!D9`, `!G9`).
- *   ⇒ Yang tinggal diisi manusia: **Nomor Surat · Pegawai · Tempat tujuan · Waktu** (juga begitu di Excel).
+ *   â‡’ Yang tinggal diisi manusia: **Nomor Surat Â· Pegawai Â· Tempat tujuan Â· Waktu** (juga begitu di Excel).
  *     Nomor surat diusulkan otomatis tetapi **tetap bisa ditimpa**.
  *
- * KOLOM — meniru lembar `Data sppd` berkas acuan: hanya **7 kolom** yang tampil (A · B · C · D · G · H · K);
+ * KOLOM â€” meniru lembar `Data sppd` berkas acuan: hanya **7 kolom** yang tampil (A Â· B Â· C Â· D Â· G Â· H Â· K);
  * 10 kolom lain **disembunyikan** di berkas aslinya karena otomatis (VLOOKUP ke tabel pegawai,
  * tarikan dari BKU, atau hasil hitungan). Di sini kolom otomatis itu terkunci dan hanya tampil
  * kalau tombol "Lihat kolom otomatis" dinyalakan.
@@ -60,7 +60,7 @@ const VERSI_LEMBAR = 'sp-7';
     logoAda: false, logoUrl: '', siap: false, cetakAktif: null
   };
 
-  /* ── alat kecil ──────────────────────────────────────────────────────────── */
+  /* â”€â”€ alat kecil â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const $ = sel => document.querySelector(sel);
 
   function esc(nilai) {
@@ -129,7 +129,7 @@ const VERSI_LEMBAR = 'sp-7';
   const up = (s) => String(s == null ? '' : s).trim().toUpperCase();
   const teks = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 
-  /* ── gaya ────────────────────────────────────────────────────────────────── */
+  /* â”€â”€ gaya â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function pasangGaya() {
     if (document.getElementById('bosp-sppd-gaya')) return;
     const st = document.createElement('style');
@@ -159,7 +159,7 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-petunjuk b { color: var(--ink); }
 .sp-scroll { max-height: 60vh; overflow: auto; }
 
-/* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
+/* Lembar isian Data SPPD â€” kolomnya meniru lembar aslinya. */
 .sp-sheet-wrap { overflow: auto; max-height: 62vh; }
 .sp-sheet { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; }
 .sp-sheet th { position: sticky; top: 0; z-index: 2; background: var(--surface-3); color: var(--muted);
@@ -185,7 +185,7 @@ const VERSI_LEMBAR = 'sp-7';
   border: 1px solid var(--line); background: var(--surface-1); color: var(--ink); font: inherit; font-size: 12px; }
 .sp-tabel input[readonly] { color: var(--muted); background: var(--surface-3); }
 
-/* MODAL — pratinjau dokumen & daftar pegawai */
+/* MODAL â€” pratinjau dokumen & daftar pegawai */
 .sp-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(4, 10, 22, .62); display: flex;
   align-items: flex-start; justify-content: center; padding: 22px; overflow: auto; }
 .sp-modal[hidden] { display: none; }
@@ -197,25 +197,25 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-modal-body { padding: 14px; max-height: calc(100vh - 170px); overflow: auto; }
 .sp-catatan { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
 
-/* ── DOKUMEN CETAK — meniru berkas acuan: F4 potret, huruf Times, garis hitam.
-   Margin 20mm kiri/kanan diambil dari berkas acuan Excel: isinya ±170mm, bukan
+/* â”€â”€ DOKUMEN CETAK â€” meniru berkas acuan: F4 potret, huruf Times, garis hitam.
+   Margin 20mm kiri/kanan diambil dari berkas acuan Excel: isinya Â±170mm, bukan
    188mm. Lebar di layar sengaja sama dengan lebar cetak, jadi yang terlihat di
-   Review itulah yang keluar di kertas. ────────────────────────────────────── */
+   Review itulah yang keluar di kertas. â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 /* Jarak atas-bawah kertas TIDAK diatur di sini (0) melainkan lewat kelas per halaman
-   .sp-hal-* di bawah — kalau diatur dua kali (margin @page + padding), hasil cetak
+   .sp-hal-* di bawah â€” kalau diatur dua kali (margin @page + padding), hasil cetak
    6mm lebih turun daripada tampilan di layar. */
-/* ── KOTAK KERTAS F4 ─────────────────────────────────────────────────────────
+/* â”€â”€ KOTAK KERTAS F4 â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    Dipakai BERSAMA oleh tampilan Review dan wadah cetak. Di Review tingginya
    dipaksa 330mm (min-height) supaya tepi bawah kertas terlihat; di cetak kotak
    inilah yang menentukan batas halaman. Dengan begitu tampilan Review dan hasil
-   cetak memakai geometri yang sama — tidak lagi "beda terus" saat dicetak. ── */
+   cetak memakai geometri yang sama â€” tidak lagi "beda terus" saat dicetak. â”€â”€ */
 .sp-kertas { width: 210mm; max-width: 100%; margin: 0 auto 14px; background: #fff;
   border-radius: 4px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .sp-kertas > .sp-lembar { margin: 0 !important; border-radius: 0 !important;
   box-shadow: none !important; width: 100% !important; }
 /* Di Review: tampilkan setinggi kertas F4, jadi kalau isi melebihi 330mm
    kotaknya ikut memanjang dan keterangannya memerah. */
-/* Lebar WAJIB tepat 210mm, tidak boleh ikut menyempit mengikuti lebar jendela —
+/* Lebar WAJIB tepat 210mm, tidak boleh ikut menyempit mengikuti lebar jendela â€”
    kalau menyempit, teks membungkus lebih banyak dan tinggi halaman di Review jadi
    berbeda dari hasil cetak. Jendela yang sempit cukup di-scroll mendatar. */
 #sp-modal-isi { overflow-x: auto; }
@@ -232,7 +232,7 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-lembar p { margin: 0 0 7pt; }
 .sp-lembar b { font-weight: 700; }
 
-/* PENTING — pendaran baris. style.css mewarnai SEMUA baris genap tbody
+/* PENTING â€” pendaran baris. style.css mewarnai SEMUA baris genap tbody
    dan di tema gelap menimpanya lagi dengan !important berkekuatan (0,2,4).
    Akibatnya dokumen cetak bergaris-garis pucat. Selektor ber-ID di bawah menang
    tanpa perlu menyentuh style.css (zona beku). */
@@ -246,7 +246,7 @@ const VERSI_LEMBAR = 'sp-7';
        (operator "73.6 0 0 78.72 42.2 826.6 cm" pada CETAK SPPD di excel.pdf);
      - huruf kop 14pt / 14pt / 14pt / 22pt (nama sekolah) / 11pt (alamat) dengan
        jarak baris 18pt - 18pt - 25pt - 15,6pt.
-   Logo dipasang absolute supaya TIDAK menyempitkan teks kop — kalau ikut aliran
+   Logo dipasang absolute supaya TIDAK menyempitkan teks kop â€” kalau ikut aliran
    flex, baris alamat terpotong jadi dua baris. Keduanya rata BAWAH dengan teks,
    sama seperti acuan. */
 .sp-kop { position: relative; }
@@ -259,14 +259,14 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-kop-teks .k1 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
 .sp-kop-teks .k2 { font-size: 14pt; font-weight: 700; line-height: 18pt; }
 .sp-kop-teks .k3 { font-size: 22pt; font-weight: 700; line-height: 25pt; }
-/* Alamat 11pt — sama dengan acuan. Terukur pada data sekolah ini: lebar teks alamat
+/* Alamat 11pt â€” sama dengan acuan. Terukur pada data sekolah ini: lebar teks alamat
    115,92mm @10pt, jadi @11pt +-127,5mm; bidang teks kop 160mm (170mm - 2x5mm) sehingga
    tepi kirinya jatuh di +-36,3mm, sedangkan logo kabupaten berakhir di 41mm -> tumpang
    +-4,7mm. Acuan sendiri menumpang +-3,9mm (logo 14,9-40,8mm, alamat 36,9mm). */
 .sp-kop-teks .k4 { font-size: 11pt; line-height: 15.6pt; }
 
 /* Seluruh isi dokumen selain kop diberi lekuk 5mm supaya jatuh pada 20mm-190mm.
-   CATATAN: namanya sp-badan, BUKAN sp-isi — id #sp-isi sudah dipakai panel SPPD. */
+   CATATAN: namanya sp-badan, BUKAN sp-isi â€” id #sp-isi sudah dipakai panel SPPD. */
 .sp-badan { padding: 0 5mm; }
 .sp-kop-garis { border-top: 2.4pt solid #111; border-bottom: .8pt solid #111; height: 1.8pt; margin: 3pt 0 10pt; }
 
@@ -275,14 +275,14 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-lembar .sp-judul .j1 { font-size: 12pt; font-weight: 700; text-decoration: underline; }
 /* "SURAT TUGAS" di acuan 18pt (SPPD 12pt) */
 .sp-lembar .sp-judul .j1-besar { font-size: 18pt; }
-/* Laporan: judulnya 11pt TEBAL berjarak huruf TANPA garis bawah — dari operator Tf
+/* Laporan: judulnya 11pt TEBAL berjarak huruf TANPA garis bawah â€” dari operator Tf
    halaman 3 acuan. Sebelumnya ikut gaya SPPD (12pt + garis bawah), itu keliru. */
 .sp-lembar .sp-judul .j1-lap { font-size: 11pt; font-weight: 700; text-decoration: none; }
 .sp-lembar .sp-judul .j2 { font-size: 11pt; }
 .sp-renggang { letter-spacing: .3em; }
 
-/* tabel label tanpa kotak (Nomor · Dikeluarkan di · Nama/NIP · butir Laporan).
-   table-layout:fixed WAJIB supaya lebar kolom benar-benar dipatuhi — dengan
+/* tabel label tanpa kotak (Nomor Â· Dikeluarkan di Â· Nama/NIP Â· butir Laporan).
+   table-layout:fixed WAJIB supaya lebar kolom benar-benar dipatuhi â€” dengan
    layout otomatis, kolom label melebar sendiri dan titik dua bergeser jauh
    ke kanan dibanding acuan. */
 .sp-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -290,13 +290,13 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-tbl td.k { padding-right: 4pt; }
 .sp-tbl td.t { width: 10pt; }
 
-/* SPPD — baris 1.–9. */
+/* SPPD â€” baris 1.â€“9. */
 .sp-kepala-sppd { margin-top: 5pt; }
-/* titik dua "Nomor"/"Lembar ke" di 67pt dari tepi isi — diukur dari acuan */
+/* titik dua "Nomor"/"Lembar ke" di 67pt dari tepi isi â€” diukur dari acuan */
 .sp-kepala-sppd td.k { width: 67pt; }
 .sp-borang { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 7pt; }
-/* padding 2pt = tinggi baris ±6,4mm, berpatokan pada jarak antar baris berkas acuan
-   (1.→2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
+/* padding 2pt = tinggi baris Â±6,4mm, berpatokan pada jarak antar baris berkas acuan
+   (1.â†’2. = 5,9mm). Dengan 2,5pt dokumen SPPD jadi 19mm lebih tinggi dari kertas. */
 /* padding 1,5pt = jarak antar baris +-17,6pt seperti acuan (acuan berkisar
    15,0-23,4pt, rata-rata 17,6pt) */
 .sp-borang td { border: 1px solid #111; padding: 1.5pt 3.4pt; vertical-align: top; }
@@ -304,6 +304,13 @@ const VERSI_LEMBAR = 'sp-7';
 /* 20pt kolom nomor + 50% kolom label = kolom nilai mulai 260pt dari tepi isi (acuan).
    Sebelumnya 49,1% sehingga kolom nilai meleset 3,5pt (1,2mm) ke kiri. */
 .sp-borang td.lbl { width: 50%; }
+/* Sub-butir 3a-c, 6a-b, 7a-c, 8a-b: di berkas acuan sub-butir itu TIDAK dipisah
+   garis mendatar â€” satu sel gabungan. Terukur pada CETAK SPPD di excel.pdf:
+   garis mendatar kolom nomor hanya di y=74,52 / 80,87 / 87,22, berikutnya baru
+   110,02, jadi pita 87,22-110,02 (3a+3b+3c) polos. Sebelumnya tiap baris
+   digambar garis sendiri (terukur x=20,11 lebar 7,14 pada tiap baris). */
+.sp-borang tr.sp-buka > td { border-bottom: 0 !important; }
+.sp-borang tr.sp-lanjut > td { border-top: 0 !important; }
 /* Sub-butir a./b./c.: flex memaksa baris lanjutan rata dengan teks di atasnya,
    meniru pembungkusan "PP No. 6 Tahun 1997" pada acuan. Dengan inline-block,
    "a." sempat tertinggal sendirian di baris pertama. */
@@ -311,21 +318,21 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-borang .sp-a .n { flex: none; width: 16.6pt; }
 .sp-borang .sp-a .isi { flex: 1 1 auto; min-width: 0; }
 .sp-coret { font-size: 10pt; margin: 1pt 0 0; }
-/* Blok kanan (Dikeluarkan di · Surat Tugas). Acuan memulai kolomnya di x=364,73pt
+/* Blok kanan (Dikeluarkan di Â· Surat Tugas). Acuan memulai kolomnya di x=364,73pt
    = 128,8mm mutlak. Blok ini anak .sp-badan yang lebarnya 160mm (170mm kotak isi
    dikurangi lekuk 2x5mm) dan tepi kanannya di 180mm, jadi lebarnya 180-128,8 = 51,2mm
    = 32% dari 160mm. Dengan 35,8% blok jatuh 6mm terlalu ke kiri (terukur 63,4%). */
 /* margin 0: di acuan jarak "Coret yang tidak perlu" -> "Dikeluarkan di" hanya satu
    tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
-   jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
+   jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) â€” 3,4mm terlalu besar. */
 .sp-keluar { width: 32%; margin: 0 0 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
-/* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
+/* nowrap: nama sekolah yang panjang tidak boleh patah dua baris â€” kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
 .sp-keluar .garis { border-top: 1pt solid #111; padding-top: 2pt; white-space: nowrap; }
 .sp-jarak { height: 18pt; }
 /* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
-   Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
+   Surat Tugas 86,4pt, Laporan Â±74,5pt â€” sudah dikurangi tinggi baris nama. */
 /* 43pt = persis jarak tanda tangan acuan (baseline 57,6pt dikurangi tinggi baris
    nama 14,6pt). Sempat diturunkan ke 32pt demi keamanan satu halaman, sekarang
    dikembalikan karena kertas terbukti F4 330mm dan lembar hanya +-302mm. */
@@ -333,20 +340,20 @@ const VERSI_LEMBAR = 'sp-7';
    316,34mm dan pada cetakan nyata catatan PERHATIAN terlempar jadi halaman ke-2
    (terbukti pada CETAK SPPD di aplikasi.pdf: halaman 2 hanya berisi PERHATIAN).
    Dengan 32pt lembar menjadi +-302mm dan sudah terbukti tercetak 3 halaman.
-   Selisih jaraknya 3,9mm lebih rapat per tanda tangan — tidak terlihat. */
+   Selisih jaraknya 3,9mm lebih rapat per tanda tangan â€” tidak terlihat. */
 .sp-ruang-ttd { height: 32pt; }
 .sp-ruang-ttd-st { height: 72pt; }
 .sp-ruang-ttd-lap { height: 58pt; }
-/* Baris "Kepala SPF …" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
+/* Baris "Kepala SPF â€¦" pada Surat Tugas WAJIB satu baris. Nama sekolah huruf besar
    bisa lebih lebar dari blok 37%, dan sebelumnya barisnya pecah dua ("Kepala SPF
-   SD NEGERI" / "SIDAMEKAR") — itu yang pemilik sebut kacau. */
+   SD NEGERI" / "SIDAMEKAR") â€” itu yang pemilik sebut kacau. */
 .sp-ttd-kanan .sp-ttd-kepala { white-space: nowrap; width: max-content; }
 .sp-nama-ttd { font-weight: 700; text-decoration: underline; }
 
 /* tabel perjalanan Berangkat / Tiba di */
 /* margin 0: di acuan jarak baris "NIP." -> "Berangkat" hanya satu tinggi baris
    (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
-   229,9 -> 241,0) — 6mm terlalu besar. */
+   229,9 -> 241,0) â€” 6mm terlalu besar. */
 .sp-perjalanan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
@@ -359,7 +366,7 @@ const VERSI_LEMBAR = 'sp-7';
 .sp-st-isi { margin-left: 0; }
 /* calc(100% - 20pt) WAJIB: width 100% + margin-left membuat tabel lebih lebar
    dari kertas (terukur meluber 14px pada uji cetak). Indentasi 20pt diambil dari
-   acuan: label "Nama" mulai ±7mm dari tepi isi, bukan 15mm. */
+   acuan: label "Nama" mulai Â±7mm dari tepi isi, bukan 15mm. */
 .sp-st-field { width: calc(100% - 20pt); margin-left: 20pt; table-layout: fixed; }
 /* jarak baris 28,8pt = 10,2mm (acuan); titik dua 134,5pt; nilai 20pt setelahnya */
 .sp-st-field td { padding: 7.15pt 0; }
@@ -368,7 +375,7 @@ const VERSI_LEMBAR = 'sp-7';
 /* Surat Tugas memakai 32% (kaki tanda tangan acuan juga di x=128,8mm, blok di dalam
    .sp-badan 160mm -> 180-128,8 = 51,2mm). Laporan 33,4% karena acuan menaruh kakinya
    di x=135,7mm mutlak, tepi isi 12,6mm, lebar isi 184,8mm, tanpa lekuk badan
-   -> 197,4-135,7 = 61,7mm = 33,4% (terukur 66,6% — persis acuan). */
+   -> 197,4-135,7 = 61,7mm = 33,4% (terukur 66,6% â€” persis acuan). */
 /* SURAT TUGAS: blok tanda tangan digeser KE KIRI (lebar 32% -> 45%) atas permintaan
    pemilik, supaya nama sekolah yang panjang tidak terpotong tepi kertas dan tidak
    jadi dua baris. Baris "Kepala SPF ..." sendiri sudah nowrap (lihat di atas),
@@ -378,13 +385,13 @@ const VERSI_LEMBAR = 'sp-7';
 /* Laporan Perjalanan Dinas.
    Angka dari operator Tm HALAMAN 3 acuan (hlm. 935,4pt): isi mulai x=12,6mm (bloknya
    di kolom A, bukan kolom B seperti SPPD), titik dua "Kepada Yth." 28,3mm dari tepi isi,
-   titik dua butir 49,4mm, jarak baris butir 14,5pt (dulu saya pakai 28,5pt — terlalu
+   titik dua butir 49,4mm, jarak baris butir 14,5pt (dulu saya pakai 28,5pt â€” terlalu
    longgar), blok uraian berjarak 45,7mm, dan kaki tanda tangan 25,4mm. */
 .sp-lembar.sp-hal-lap { padding-left: 12.6mm; padding-right: 12.6mm; }
 .sp-hal-lap .sp-badan { padding: 0; }
 .sp-hal-lap .sp-ttd-kanan { width: 33.4%; }
 .sp-lap-kepala td.k { width: 80pt; }
-/* jarak kepala→butir 10,2mm dan jarak antar butir 5,1mm (acuan, dari Tm) */
+/* jarak kepalaâ†’butir 10,2mm dan jarak antar butir 5,1mm (acuan, dari Tm) */
 .sp-lap-butir { margin-top: 14.5pt; }
 .sp-lap-butir td { padding: 1pt 0; }
 .sp-lap-butir td.no { width: 20pt; }
@@ -395,10 +402,10 @@ const VERSI_LEMBAR = 'sp-7';
 
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
-   11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
+   11 kolomnya lega â€” di layar pun ditampilkan selebar kertasnya. */
 .sp-lembar.sp-lanskap { width: 330mm; max-width: none; padding: 10mm 12mm; }
 
-/* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
+/* â”€â”€ MARGIN ATAS TIAP HALAMAN â€” BERBEDA PER DOKUMEN, seperti hasil cetak acuan â”€â”€
    Angka diambil dari operator Tm pada CETAK SPPD di excel.pdf (halaman 935,4pt):
      SPPD         baris pertama kop  y=893,20 -> 42,20pt dari tepi atas = 14,9mm
      Surat Tugas  baris pertama kop  y=850,00 -> 85,40pt dari tepi atas = 30,1mm
@@ -429,19 +436,19 @@ body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
 body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 #bosp-sppd-cetak { display: none; }
 
-/* CETAK — F4 potret seperti berkas acuan.
+/* CETAK â€” F4 potret seperti berkas acuan.
    WAJIB: aturan cetak global di style.css memberi SETIAP td/th garis abu-abu
    (#94a3b8) dan th berlatar biru tua. Tanpa penimpaan di bawah, hasil cetak
    SPPD memang kacau. */
 @media print {
-  /* WAJIB — akar masalah cetakan SPPD pecah jadi 4-5 halaman.
+  /* WAJIB â€” akar masalah cetakan SPPD pecah jadi 4-5 halaman.
      style.css baris 2186-2208 mencatat sendiri: @media (min-width:601px) memasang
      height:100vh + overflow:hidden pada body/.main-col/.content, dan kueri itu IKUT
      MENYALA saat mencetak (lebar @page 210mm = 794px, jauh di atas 601px). Penulis
      sebelumnya membuktikannya ("isi dokumen dipotong setinggi satu halaman": 1 halaman
      vs 4 halaman) tetapi menetralkannya HANYA untuk body[data-module="lam"], supaya
      modul lain tidak tersentuh. Jalur cetak SPPD memakai body.sp-cetak sehingga belum
-     ternetralkan — paginasi jadi kacau dan tabel terbelah ke halaman berikutnya. */
+     ternetralkan â€” paginasi jadi kacau dan tabel terbelah ke halaman berikutnya. */
   /* html WAJIB ikut. Bukti dari CETAK SPPD di aplikasi.pdf: kotak latar body hanya
      297,9mm (= 1126px = tinggi jendela layar, bukan 330mm kertas) dan paginasi
      memotong tiap +-298mm, sehingga tabel terbelah. Jadi selektor 100vh itu bukan
@@ -465,18 +472,18 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      Sebelumnya kiri/kanan 15mm ditumpuk di atas lekuk lembar: isi halaman Laporan
      menyempit jadi +-149mm (seharusnya 184,8mm) sehingga baris "Dasar" pecah dua
      padahal di acuan satu baris. */
-  /* AKAR MASALAH cetakan 4-5 halaman — TERBUKTI 2026-09-26.
+  /* AKAR MASALAH cetakan 4-5 halaman â€” TERBUKTI 2026-09-26.
      kwitansi-ui.js (baris 407) menyuntik @page{size:210mm 330mm;margin:32mm 0 0}
      di luar media apa pun. Siapa yang menyuntik BELAKANGAN, dialah yang menang:
      @page tidak punya keunggulan kekhususan, hanya urutan. kwitansi-ui.js dan
      sppd-ui.js sama-sama dimuat sebagai skrip dinamis (urutannya BALAPAN), jadi
-     kadang gaya SPPD menang, kadang gaya KWITANSI — itulah sebab hasil cetak
+     kadang gaya SPPD menang, kadang gaya KWITANSI â€” itulah sebab hasil cetak
      pemilik kadang benar kadang kacau.
      Bila KWITANSI menang: tepi atas kertas 32mm (bukan 0), tinggi isi tinggal
-     298mm, lembar SPPD (308mm) terbelah — halaman 2 hanya berisi baris tabel
+     298mm, lembar SPPD (308mm) terbelah â€” halaman 2 hanya berisi baris tabel
      terakhir + PERHATIAN, dan nama di Laporan terlempar ke halaman 5.
      Bukti: CETAK SPPD di aplikasi.pdf, 5 halaman, kotak latar mulai y=32,01mm.
-      OBAT — dua lapis:
+      OBAT â€” dua lapis:
       (1) menang URUTAN saat mencetak (menangkanKertas), dan
       (2) batas halaman lewat break-before, bukan break-after.
       Halaman BERNAMA (@page sppd + page: sppd) SUDAH DIBUANG: Chrome ternyata
@@ -487,13 +494,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
   /* display/float/text-align dipaksa: kalau lembar sampai mewarisi inline-block atau
-     text-align:center, lembar menyusut selebar isinya dan menggeser seluruh dokumen —
+     text-align:center, lembar menyusut selebar isinya dan menggeser seluruh dokumen â€”
      terbukti pada uji cetak, halaman Laporan menyusut jadi 136mm sehingga baris
      "Dasar" pecah dua padahal di acuan satu baris. */
   /* PENTING: lekuk kiri/kanan TIDAK dinolkan di sini. Lekuk dari layar (15mm, dan
-     12,6mm untuk Laporan) memang yang mengatur tepi isi — kalau dinolkan, isi
+     12,6mm untuk Laporan) memang yang mengatur tepi isi â€” kalau dinolkan, isi
      menempel tepi kertas. Yang dinolkan hanya margin, bukan padding. */
-  /* Batas halaman ditentukan KOTAK KERTAS, bukan lembarnya — sama seperti yang
+  /* Batas halaman ditentukan KOTAK KERTAS, bukan lembarnya â€” sama seperti yang
      terlihat di Review. Satu kotak = satu halaman. */
    .sp-kertas { width: auto !important; max-width: none !important; margin: 0 !important;
      border-radius: 0 !important; box-shadow: none !important; background: #fff !important;
@@ -506,7 +513,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     margin: 0 !important; border-radius: 0 !important; box-shadow: none !important;
     display: block !important; float: none !important; text-align: left !important;
      background: #fff !important; page-break-after: auto; break-after: auto; }
-  /* Lembar TERAKHIR tidak boleh memaksa halaman baru — kalau tidak, keluar satu
+  /* Lembar TERAKHIR tidak boleh memaksa halaman baru â€” kalau tidak, keluar satu
      halaman kosong di belakang (terjadi pada CETAK SPPD di aplikasi.pdf: 4 halaman
      padahal isinya cuma 3). Selektor :last-child saja ternyata tidak cukup, jadi lembar
      terakhir juga ditandai kelas .sp-akhir oleh cetakLembar(). */
@@ -542,7 +549,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     document.head.appendChild(st);
   }
 
-  /* ── kerangka: sub-tab + HANYA lembar DATA SPPD + modal ───────────────────── */
+  /* â”€â”€ kerangka: sub-tab + HANYA lembar DATA SPPD + modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function pasangKerangka() {
     const panel = document.getElementById('panel-persediaan');
     if (!panel) return false;
@@ -627,7 +634,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (nama === 'sppd') renderSemua();
   }
 
-  /* ── modal ───────────────────────────────────────────────────────────────── */
+  /* â”€â”€ modal â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   /**
    * Bungkus tiap lembar dalam KOTAK KERTAS F4 (210 x 330 mm).
    *
@@ -637,7 +644,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    * jadi jumlah halaman baru ketahuan setelah dicetak.
    *
    * `tandai` = true hanya di Review: menambahkan keterangan tinggi isi tiap halaman.
-   * Kalau isi melebihi 330mm, keterangannya memerah — itu penanda paling awal bahwa
+   * Kalau isi melebihi 330mm, keterangannya memerah â€” itu penanda paling awal bahwa
    * lembar akan terbelah jadi dua halaman.
    */
   function bungkusKertas(wadah, tandai) {
@@ -654,9 +661,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       const label = document.createElement('div');
       label.className = 'sp-kertas-label' + (lebih > 0.5 ? ' lewat' : '');
       label.textContent = (lebih > 0.5
-        ? 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm, LEWAT ' + lebih.toFixed(2) + ' mm: akan pecah jadi 2 halaman'
-        : 'Kertas F4 210 x 330 mm — isi ' + tinggi.toFixed(2) + ' mm')
-        + ' · versi tampilan ' + VERSI_LEMBAR;
+        ? 'Kertas F4 210 x 330 mm â€” isi ' + tinggi.toFixed(2) + ' mm, LEWAT ' + lebih.toFixed(2) + ' mm: akan pecah jadi 2 halaman'
+        : 'Kertas F4 210 x 330 mm â€” isi ' + tinggi.toFixed(2) + ' mm')
+        + ' Â· versi tampilan ' + VERSI_LEMBAR;
       kertas.parentNode.insertBefore(label, kertas.nextSibling);
     });
   }
@@ -692,7 +699,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    * belakang di <head>. kwitansi-ui.js menyuntik '@page{size:210mm 330mm;
    * margin:32mm 0 0}' dan berkas itu dimuat sebagai skrip dinamis, jadi urutannya
    * terhadap sppd-ui.js adalah BALAPAN. Bila kwitansi yang belakangan, tepi atas
-   * kertas jadi 32mm (bukan 0) dan isi hanya tersisa 298mm — lembar 308mm terbelah,
+   * kertas jadi 32mm (bukan 0) dan isi hanya tersisa 298mm â€” lembar 308mm terbelah,
    * cetakan jadi 5 halaman. Terbukti pada CETAK SPPD di aplikasi.pdf.
    *
    * Jadi gaya SPPD DIPINDAH ke paling akhir <head> selama mencetak, lalu
@@ -717,18 +724,18 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const wadah = document.getElementById('bosp-sppd-cetak');
     if (!wadah) return;
     wadah.innerHTML = html;
-    /* ── Kenapa ada langkah membuang lembar kosong ──────────────────────────
+    /* â”€â”€ Kenapa ada langkah membuang lembar kosong â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
        Halaman kosong di belakang TIDAK hilang hanya dengan mematikan pemecahan
        pada lembar terakhir. Kalau berkas cetak menyimpan satu lembar tanpa isi di
        belakang, pemecahan halaman tetap datang dari lembar SEBELUMNYA, sehingga
-       lembar kosong itu tetap dapat halamannya sendiri → hasilnya 4 halaman
+       lembar kosong itu tetap dapat halamannya sendiri â†’ hasilnya 4 halaman
        padahal isinya 3. Terbukti pada 'hasil anak dajal..pdf' (halaman 4 berisi
-       0 potong teks). Jadi lembar yang benar-benar kosong dibuang lebih dulu. ── */
+       0 potong teks). Jadi lembar yang benar-benar kosong dibuang lebih dulu. â”€â”€ */
     Array.from(wadah.children).forEach((anak) => {
       if (!anak.classList || !anak.classList.contains('sp-lembar')) return;
       if (!anak.textContent.trim() && !anak.querySelector('table, img, svg')) anak.remove();
     });
-    /* Lembar dibungkus kotak kertas F4 — SAMA seperti tampilan Review, jadi
+    /* Lembar dibungkus kotak kertas F4 â€” SAMA seperti tampilan Review, jadi
        paginasi cetak ditentukan oleh kotak kertas, bukan oleh lembar. */
     bungkusKertas(wadah, false);
 
@@ -737,7 +744,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
        Pendekatan break-after masih menyisakan satu halaman kosong di belakang pada
        berkas pemilik (4 halaman, halaman 4 kosong) walaupun lembar terakhir sudah
        dimatikan pemecahannya. Dengan break-before, halaman baru selalu diminta oleh
-       kotak BERIKUTNYA — sesudah kotak terakhir tidak ada apa pun yang bisa meminta
+       kotak BERIKUTNYA â€” sesudah kotak terakhir tidak ada apa pun yang bisa meminta
        halaman baru, jadi halaman sisa tidak mungkin terbentuk.
 
        Dipasang sebagai gaya sebaris + important supaya tidak bisa dikalahkan aturan
@@ -759,7 +766,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     // Kelas juga dipasang di <html>. Aturan `height: 100vh; overflow: hidden` di
     // style.css (baris 1908) menempel pada html juga, dan itulah yang membuat paginasi
     // cetak mengikuti tinggi JENDELA LAYAR (297,9mm = 1126px) alih-alih tinggi kertas
-    // (330mm) — akibatnya tabel terbelah ke halaman berikutnya.
+    // (330mm) â€” akibatnya tabel terbelah ke halaman berikutnya.
     document.documentElement.classList.add('sp-cetak');
     const pulihKertas = menangkanKertas();
     const bersih = () => {
@@ -771,7 +778,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
   }
 
-  /* ── sumber: baris BKU yang memuat "Uang Harian Perjalanan Dinas" ─────────── */
+  /* â”€â”€ sumber: baris BKU yang memuat "Uang Harian Perjalanan Dinas" â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function barisBku() {
     const semua = (APP.barisBku ? APP.barisBku() : []) || [];
     return semua.map((r, i) => ({
@@ -790,7 +797,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   /**
    * Susun lembar = SELURUH baris BKU yang cocok (otomatis) + isian tersimpan (digabung lewat No Bukti).
-   * Pemilik tidak menambah baris satu per satu — semuanya tampil sekaligus.
+   * Pemilik tidak menambah baris satu per satu â€” semuanya tampil sekaligus.
    */
   function bangunBaris() {
     const auto = barisUangHarian();
@@ -842,7 +849,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (S.aktif >= S.baris.length) S.aktif = 0;
   }
 
-  /* ── kolom lembar (meniru lembar aslinya) ─────────────────────────────────── */
+  /* â”€â”€ kolom lembar (meniru lembar aslinya) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   const KOLOM = [
     { kunci: 'no', judul: 'No', tipe: 'no', tampil: true, lebar: '44px' },
     { kunci: 'nomor', judul: 'Nomor Surat', tipe: 'nomor', tampil: true, lebar: '236px' },
@@ -878,7 +885,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   const sidikJari = (rec) => [iso(rec.tanggalBuat), up(rec.kodeKegiatan), up(rec.kodeRekening)].join('|');
 
-  /** Maksud perjalanan dinas = uraian kode kegiatan — meniru `VLOOKUP(N5,$AA$5:$AB$373,2,0)`. */
+  /** Maksud perjalanan dinas = uraian kode kegiatan â€” meniru `VLOOKUP(N5,$AA$5:$AB$373,2,0)`. */
   function maksudDariKode(kode) {
     const k = up(kode);
     if (!k) return '';
@@ -912,7 +919,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   /**
    * Nomor surat: MENGUSULKAN, boleh ditimpa. Nomor SAMA bila TANGGAL + KODE KEGIATAN +
-   * KODE REKENING sama — itulah yang dipakai dokumen Daftar Penerima sebagai kunci untuk
+   * KODE REKENING sama â€” itulah yang dipakai dokumen Daftar Penerima sebagai kunci untuk
    * menampilkan berapa orang yang berangkat dalam satu kegiatan pada tanggal yang sama.
    */
   function nomorUntuk(rec) {
@@ -932,10 +939,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   function opsiPegawai(rec) {
-    const kepala = ['<option value="">— pilih pegawai —</option>'];
+    const kepala = ['<option value="">â€” pilih pegawai â€”</option>'];
     return kepala.concat(S.pegawai.map((p, i) => {
       const cocok = p.nama === rec.nama && (p.nip || '') === (rec.nip || '');
-      return `<option value="${i}"${cocok ? ' selected' : ''}>${esc(p.nama)}${p.jabatan ? ' — ' + esc(p.jabatan) : ''}</option>`;
+      return `<option value="${i}"${cocok ? ' selected' : ''}>${esc(p.nama)}${p.jabatan ? ' â€” ' + esc(p.jabatan) : ''}</option>`;
     })).join('');
   }
 
@@ -946,12 +953,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (kolom.tipe === 'no') return `<td class="w-no sp-c">${i + 1}</td>`;
 
     if (kolom.tipe === 'baca') {
-      if (kolom.kunci === 'hariNama') return `<td class="sp-baca" data-baca="hariNama" data-i="${i}"${lebar}>${esc(namaHari(rec.tanggalBuat) || '—')}</td>`;
-      if (kolom.kunci === 'lama') return `<td class="sp-baca" data-baca="lama" data-i="${i}"${lebar}>${hitungHari(rec.berangkat, rec.kembali) || '—'}</td>`;
+      if (kolom.kunci === 'hariNama') return `<td class="sp-baca" data-baca="hariNama" data-i="${i}"${lebar}>${esc(namaHari(rec.tanggalBuat) || 'â€”')}</td>`;
+      if (kolom.kunci === 'lama') return `<td class="sp-baca" data-baca="lama" data-i="${i}"${lebar}>${hitungHari(rec.berangkat, rec.kembali) || 'â€”'}</td>`;
       return `<td class="sp-baca" data-baca="kotor" data-i="${i}"${lebar}>${rupiah(angka(rec.tarif) * hitungHari(rec.berangkat, rec.kembali))}</td>`;
     }
 
-    // Kolom yang di berkas aslinya DISEMBUNYIKAN ⇒ teks terkunci, tidak bisa diketik.
+    // Kolom yang di berkas aslinya DISEMBUNYIKAN â‡’ teks terkunci, tidak bisa diketik.
     if (kolom.tampil !== true) {
       let nilai = v;
       if (kolom.tipe === 'uang') nilai = v ? rupiah(v) : '';
@@ -964,7 +971,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         const usul = nomorUntuk(rec);
         rec._usulLama = usul;
         const nilai = teks(rec.nomor) || usul;
-        return `<td${lebar}><input data-i="${i}" data-k="nomor" value="${esc(nilai)}" title="Usulan otomatis — boleh ditimpa dengan nomor dari buku surat"></td>`;
+        return `<td${lebar}><input data-i="${i}" data-k="nomor" value="${esc(nilai)}" title="Usulan otomatis â€” boleh ditimpa dengan nomor dari buku surat"></td>`;
       }
       case 'pegawai': return `<td${lebar}><select data-i="${i}" data-k="nama">${opsiPegawai(rec)}</select></td>`;
       case 'tanggal': return `<td${lebar}><input type="date" data-i="${i}" data-k="${kolom.kunci}" value="${esc(iso(v))}"></td>`;
@@ -982,25 +989,25 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const kurang = S.baris.filter(b => !teks(b.nama)).length;
     const petunjuk = $('#sp-petunjuk');
     if (petunjuk) {
-      petunjuk.innerHTML = 'Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah — '
+      petunjuk.innerHTML = 'Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah â€” '
         + '<b>' + jml + ' baris</b>, muncul sendiri, tidak ditambahkan satu per satu. Tanggal, kode, no bukti, dan uang harian ikut dari BKU. '
         + 'Yang tinggal dilengkapi: <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>'
-        + (kurang ? ' — ' + kurang + ' baris belum ada pegawainya.' : '.');
+        + (kurang ? ' â€” ' + kurang + ' baris belum ada pegawainya.' : '.');
     }
     const label = $('#sp-label');
     if (label) {
       const baru = S.baris.filter(b => !b.id).length;
       label.textContent = S.baris.length
-        ? S.baris.length + ' baris' + (baru ? ' · ' + baru + ' belum disimpan' : ' · semua tersimpan')
-          + (S.tampilOtomatis ? ' · ' + kol.length + ' kolom (otomatis ikut tampil)' : ' · 7 kolom seperti lembar aslinya')
+        ? S.baris.length + ' baris' + (baru ? ' Â· ' + baru + ' belum disimpan' : ' Â· semua tersimpan')
+          + (S.tampilOtomatis ? ' Â· ' + kol.length + ' kolom (otomatis ikut tampil)' : ' Â· 7 kolom seperti lembar aslinya')
         : '';
     }
     const tombol = $('#sp-lihat-otomatis');
     if (tombol) tombol.textContent = S.tampilOtomatis ? 'Sembunyikan kolom otomatis' : 'Lihat kolom otomatis';
 
-    // Judul kolom SELALU dirender — termasuk saat lembar masih kosong.
+    // Judul kolom SELALU dirender â€” termasuk saat lembar masih kosong.
     const kepala = '<thead><tr>'
-      + kol.map(k => `<th${k.lebar ? ` style="width:${k.lebar}"` : ''}>${esc(k.judul)}${k.tampil !== true ? ' ·auto' : ''}</th>`).join('')
+      + kol.map(k => `<th${k.lebar ? ` style="width:${k.lebar}"` : ''}>${esc(k.judul)}${k.tampil !== true ? ' Â·auto' : ''}</th>`).join('')
       + '<th class="w-aksi"></th></tr></thead>';
 
     const isiBaris = S.baris.length
@@ -1008,7 +1015,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + kol.map(k => selHtml(k, rec, i)).join('')
         + `<td class="w-aksi"><button type="button" class="sp-baris-hapus" data-hapus="${i}" title="Kosongkan isian baris ini">&times;</button></td></tr>`).join('')
       : '<tr><td class="sp-kosong" colspan="' + (kol.length + 1) + '">Belum ada baris yang bisa ditarik dari BKU. '
-        + 'Baris muncul otomatis kalau tab <b>BKU</b> sudah memuat baris dengan uraian <b>"Uang Harian Perjalanan Dinas"</b> — '
+        + 'Baris muncul otomatis kalau tab <b>BKU</b> sudah memuat baris dengan uraian <b>"Uang Harian Perjalanan Dinas"</b> â€” '
         + 'unggah PDF BKU di tab itu dulu, lalu kembali ke sini.</td></tr>';
 
     tabel.innerHTML = kepala + '<tbody>' + isiBaris + '</tbody>';
@@ -1020,9 +1027,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (!rec) return;
     const t = (sel) => document.querySelector(`#sp-tabel-sppd ${sel}`);
     const hari = t(`[data-baca="hariNama"][data-i="${i}"]`);
-    if (hari) hari.textContent = namaHari(rec.tanggalBuat) || '—';
+    if (hari) hari.textContent = namaHari(rec.tanggalBuat) || 'â€”';
     const lama = t(`[data-baca="lama"][data-i="${i}"]`);
-    if (lama) lama.textContent = hitungHari(rec.berangkat, rec.kembali) || '—';
+    if (lama) lama.textContent = hitungHari(rec.berangkat, rec.kembali) || 'â€”';
     const kotor = t(`[data-baca="kotor"][data-i="${i}"]`);
     if (kotor) kotor.textContent = rupiah(angka(rec.tarif) * hitungHari(rec.berangkat, rec.kembali));
 
@@ -1093,7 +1100,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     });
   }
 
-  /** Baris datang dari BKU, jadi "×" hanya MENGOSONGKAN isian manusia — bukan menghapus data SPPD. */
+  /** Baris datang dari BKU, jadi "Ã—" hanya MENGOSONGKAN isian manusia â€” bukan menghapus data SPPD. */
   async function kosongkanBaris(i) {
     const rec = S.baris[i];
     if (!rec) return;
@@ -1112,8 +1119,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * Identitas sekolah yang dikirim ke server. `kabupaten` WAJIB ikut — Surat Tugas
-   * menulis "Kepala SPF … Kabupaten Subang", dan sebelum ini kolom itu kosong.
+   * Identitas sekolah yang dikirim ke server. `kabupaten` WAJIB ikut â€” Surat Tugas
+   * menulis "Kepala SPF â€¦ Kabupaten Subang", dan sebelum ini kolom itu kosong.
    * `namaBendahara`/`nipBendahara` ikut supaya blok tanda tangan Daftar Penerima utuh.
    */
   function identitasKirim() {
@@ -1147,7 +1154,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const siap = S.baris.filter(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan));
     const lewat = S.baris.length - siap.length;
     if (!siap.length) {
-      APP.toast('Belum ada baris yang bisa disimpan — pilih dulu Pegawai-nya (butuh pegawai dan kode kegiatan).', true);
+      APP.toast('Belum ada baris yang bisa disimpan â€” pilih dulu Pegawai-nya (butuh pegawai dan kode kegiatan).', true);
       return;
     }
     const tombol = $('#sp-simpan');
@@ -1173,7 +1180,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     }
   }
 
-  /* ── modal: daftar pegawai ───────────────────────────────────────────────── */
+  /* â”€â”€ modal: daftar pegawai â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function bukaModalPegawai() {
     const barisPegawai = (p, i) => [
       `<tr data-i="${i}">`,
@@ -1194,7 +1201,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       (!kepalaAda || !bendaharaAda)
         ? '<p class="sp-catatan" style="color:var(--ink)"><b>Lengkapi dulu:</b> profil sekolah belum memuat '
           + [!kepalaAda ? 'nama Kepala Sekolah' : '', !bendaharaAda ? 'nama Bendahara' : ''].filter(Boolean).join(' dan ')
-          + '. Keduanya otomatis ikut ke daftar ini — isi di <b>Pengaturan → Profil Sekolah</b>, atau tambahkan manual di bawah.</p>'
+          + '. Keduanya otomatis ikut ke daftar ini â€” isi di <b>Pengaturan â†’ Profil Sekolah</b>, atau tambahkan manual di bawah.</p>'
         : '',
       '<p class="sp-catatan">Pangkat/Golongan, Jabatan, dan NIP di lembar DATA SPPD diambil dari daftar ini secara otomatis '
       + '(di berkas Excel pun ada peringatan <b>"ISI DATA PEGAWAI DULU"</b>). Kepala Sekolah &amp; Bendahara ikut sendiri dari profil sekolah.</p>',
@@ -1239,17 +1246,17 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
-  /* ── dokumen (di balik tombol Review) ────────────────────────────────────── */
+  /* â”€â”€ dokumen (di balik tombol Review) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function kop() {
     const i = S.identitas || {};
     // Dibaca saat render (bukan saat boot) supaya meta sekolah yang baru siap belakangan
-    // tetap terpakai — lihat catatan di kabupatenSekolah().
+    // tetap terpakai â€” lihat catatan di kabupatenSekolah().
     const kab = kabupatenSekolah();
     const namaSekolah = teks(i.namaSekolah) || teks(metaAplikasi().namaSekolah);
     const alamat = teks(i.alamat) || teks(metaAplikasi().alamat);
     // Logo SEKOLAH (unggahan sekolah) tampil di KANAN. Logo kiri adalah logo
     // KABUPATEN dari berkas acuan `APLIKASI SPPD 5.2 2025.xlsm` (xl/media/image3.jpeg),
-    // bukan logo sekolah — sebelumnya keduanya tertukar dan kop jadi berbeda dari acuan.
+    // bukan logo sekolah â€” sebelumnya keduanya tertukar dan kop jadi berbeda dari acuan.
     const logoKanan = S.logoAda
       ? '<img class="sp-logo-kanan" src="/api/kwitansi/logo?t=' + esc(S.logoUrl) + '" alt="Logo sekolah"'
         + ' onerror="this.style.display=\'none\'">'
@@ -1272,15 +1279,15 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     ].join('');
   }
 
-  /* ── alat dokumen: tanggal, uang, uraian rekening ────────────────────────── */
+  /* â”€â”€ alat dokumen: tanggal, uang, uraian rekening â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 
-  /** `12-08-2024` — meniru sel `O26`/`O27` pada berkas acuan. */
+  /** `12-08-2024` â€” meniru sel `O26`/`O27` pada berkas acuan. */
   function tglPendek(nilai) {
     const t = iso(nilai);
     return t ? t.slice(8, 10) + '-' + t.slice(5, 7) + '-' + t.slice(0, 4) : '';
   }
 
-  /** `12 Agustus 2024` — meniru `TEXT(...,"dd mmmm yyyy")` pada berkas acuan. */
+  /** `12 Agustus 2024` â€” meniru `TEXT(...,"dd mmmm yyyy")` pada berkas acuan. */
   function tglPanjang(nilai) {
     const t = iso(nilai);
     if (!t) return '';
@@ -1299,10 +1306,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * Nama kecamatan TANPA awalan "Kec."/"Kecamatan"/"Kab." — berkas acuan menulis
+   * Nama kecamatan TANPA awalan "Kec."/"Kecamatan"/"Kab." â€” berkas acuan menulis
    * "Purwadadi, 12 Agustus 2024", padahal profil sekolah menyimpan "Kec. Purwadadi".
    */
-  /** Meta sekolah yang sudah dimuat aplikasi — CADANGAN, bukan sumber utama. */
+  /** Meta sekolah yang sudah dimuat aplikasi â€” CADANGAN, bukan sumber utama. */
   function metaAplikasi() {
     try { return (APP.metaSekolah && APP.metaSekolah()) || {}; } catch (_) { return {}; }
   }
@@ -1311,7 +1318,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    * Kabupaten untuk baris pertama kop. Dibaca SAAT RENDER, bukan saat boot: ketika
    * halaman baru dimuat, meta sekolah sering belum siap, sehingga
    * `S.identitas.kabupaten` berisi kosong dan kop sempat berbunyi
-   * "PEMERINTAH DAERAH KABUPATEN" saja — terbukti pada uji cetak.
+   * "PEMERINTAH DAERAH KABUPATEN" saja â€” terbukti pada uji cetak.
    */
   function kabupatenSekolah() {
     return teks((S.identitas || {}).kabupaten) || teks(metaAplikasi().kabupaten);
@@ -1326,8 +1333,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   const selLabel = (k, v) => '<tr><td class="k">' + k + '</td><td class="t">:</td><td>' + v + '</td></tr>';
 
   /**
-   * DOKUMEN 1 — SURAT PERINTAH PERJALANAN DINAS.
-   * Susunannya meniru sel `Cetak SPPD!B10`–`C59` berkas acuan: baris 1.–9. di dalam
+   * DOKUMEN 1 â€” SURAT PERINTAH PERJALANAN DINAS.
+   * Susunannya meniru sel `Cetak SPPD!B10`â€“`C59` berkas acuan: baris 1.â€“9. di dalam
    * kotak, "Coret yang tidak perlu", blok "Dikeluarkan di" di kanan, tabel perjalanan
    * I/II, lalu catatan PERHATIAN.
    */
@@ -1335,9 +1342,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const s = d.surat; const i = d.identitas;
     const sekolah = i.nama || '';
     const lama = Math.max(1, Number(d.lama && d.lama.hari) || 1);
-    const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label
+    /* kelas opsional: 'sp-buka' = baris pembuka kelompok (3., 6., 7., 8.) yang di
+       acuan TIDAK diberi garis bawah, 'sp-lanjut' = sub-butir di bawahnya yang tidak
+       diberi garis atas â€” keduanya bersama membuat sub-butir tampak satu sel gabungan. */
+    const baris = (no, label, nilai, kelas) => '<tr' + (kelas ? ' class="' + kelas + '"' : '')
+      + '><td class="no">' + no + '</td><td class="lbl">' + label
       + '</td><td>' + (nilai || '') + '</td></tr>';
-    /** Sub-butir a./b./c. — nomornya di kolom sendiri supaya baris lanjutan rata. */
+    /** Sub-butir a./b./c. â€” nomornya di kolom sendiri supaya baris lanjutan rata. */
     const sub = (n, teks) => '<div class="sp-a"><span class="n">' + n
       + '.</span><span class="isi">' + teks + '</span></div>';
     const ttdNama = '<div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div><div>NIP. ' + esc(i.nipKepala || '') + '</div>';
@@ -1355,25 +1366,29 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + '<div class="j2">(SPPD)</div></div>',
       '<table class="sp-borang">',
       baris('1.', 'Pejabat yang memberi perintah', 'KSPF ' + esc(sekolah)),
-      baris('2.', 'Nama / NIP pegawai yang diberi perintah', '<b>' + esc(s.pegawai.nama) + '</b>'),
+      // NIP ditulis di baris bawah nama, sesuai permintaan: sel kanan harus memuat
+      // Nama DAN NIP-nya, bukan namanya saja.
+      baris('2.', 'Nama / NIP pegawai yang diberi perintah',
+        '<b>' + esc(s.pegawai.nama) + '</b>'
+        + (teks(s.pegawai.nip) ? '<br>NIP. ' + esc(s.pegawai.nip) : '')),
       // Pemenggalan baris ini DISENGAJA: di acuan teksnya memang dua baris terpisah
       // (D17 = "Jabatan & Gol Ruang Gaji menurut ", D18 = "PP No. 6 Tahun 1997"),
       // jadi baris kedua rata di bawah kata "Jabatan" dan tidak ikut lebar sel.
       baris('3.', sub('a', 'Jabatan &amp; Gol Ruang Gaji menurut<br>PP No. 6 Tahun 1997'),
-        esc(s.pegawai.pangkatGolongan)),
-      baris('', sub('b', 'Jabatan / Instansi'), esc(s.pegawai.jabatan)),
-      baris('', sub('c', 'Tingkat Biaya Perjalanan Dinas'), 'Anggaran BOS'),
+        esc(s.pegawai.pangkatGolongan), 'sp-buka'),
+      baris('', sub('b', 'Jabatan / Instansi'), esc(s.pegawai.jabatan), 'sp-lanjut'),
+      baris('', sub('c', 'Tingkat Biaya Perjalanan Dinas'), 'Anggaran BOS', 'sp-lanjut'),
       baris('4.', 'Maksud perjalanan dinas', esc(s.maksud)),
       baris('5.', 'Alat angkut yang dipergunakan', 'Kendaraan Pribadi'),
-      baris('6.', sub('a', 'Tempat berangkat'), 'a. ' + esc(sekolah)),
-      baris('', sub('b', 'Tempat tujuan'), 'b. ' + esc(s.tempatTujuan)),
-      baris('7.', sub('a', 'Lamanya perjalanan dinas'), 'a. ' + esc(String(lama)) + ' hari'),
+      baris('6.', sub('a', 'Tempat berangkat'), 'a. ' + esc(sekolah), 'sp-buka'),
+      baris('', sub('b', 'Tempat tujuan'), 'b. ' + esc(s.tempatTujuan), 'sp-lanjut'),
+      baris('7.', sub('a', 'Lamanya perjalanan dinas'), 'a. ' + esc(String(lama)) + ' hari', 'sp-buka'),
       // acuan menulis "b.  12-08-2024" dengan DUA spasi (label di sel N26, tanggal di O26)
-      baris('', sub('b', 'Tanggal berangkat'), 'b.&nbsp; ' + esc(tglPendek(s.berangkat))),
-      baris('', sub('c', 'Tanggal harus kembali'), 'c.&nbsp; ' + esc(tglPendek(s.kembali))),
-      baris('8.', 'Pembebanan Anggaran', ''),
-      baris('', sub('a', 'Instansi'), 'a. ' + esc(sekolah)),
-      baris('', sub('b', 'Mata Anggaran'), 'b. 5.2.2.15.01'),
+      baris('', sub('b', 'Tanggal berangkat'), 'b.&nbsp; ' + esc(tglPendek(s.berangkat)), 'sp-lanjut'),
+      baris('', sub('c', 'Tanggal harus kembali'), 'c.&nbsp; ' + esc(tglPendek(s.kembali)), 'sp-lanjut'),
+      baris('8.', 'Pembebanan Anggaran', '', 'sp-buka'),
+      baris('', sub('a', 'Instansi'), 'a. ' + esc(sekolah), 'sp-lanjut'),
+      baris('', sub('b', 'Mata Anggaran'), 'b. 5.2.2.15.01', 'sp-lanjut'),
       baris('9.', 'Kerangan lain-lain', 'Lihat Lembar berikutnya'),
       '</table>',
       '<p class="sp-coret">Coret yang tidak perlu</p>',
@@ -1402,7 +1417,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '    <td></td></tr>',
       '</table>',
       // DIV, bukan P. Paragraf (P) diatur `orphans: 2` oleh peramban: kalau tinggal satu
-      // baris yang muat, SELURUH paragraf dipindah ke halaman berikutnya — itu sebab
+      // baris yang muat, SELURUH paragraf dipindah ke halaman berikutnya â€” itu sebab
       // catatan ini berulang kali terlempar jadi halaman tersendiri. DIV tidak kena
       // aturan itu sehingga tetap tinggal di kaki halaman.
       '<div class="sp-perhatian"><span class="sp-perhatian-kepala">PERHATIAN :</span> Pejabat yang berwenang '
@@ -1415,9 +1430,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * DOKUMEN 2 — SURAT TUGAS.
-   * Meniru `Cetak SPPD!A63`–`P107`: judul berjarak huruf, satu kalimat penugasan,
-   * blok Nama/NIP/Jabatan, kalimat "Untuk … Pada :" + Hari/Tanggal/Waktu/Tempat,
+   * DOKUMEN 2 â€” SURAT TUGAS.
+   * Meniru `Cetak SPPD!A63`â€“`P107`: judul berjarak huruf, satu kalimat penugasan,
+   * blok Nama/NIP/Jabatan, kalimat "Untuk â€¦ Pada :" + Hari/Tanggal/Waktu/Tempat,
    * penutup, lalu blok tanda tangan di kanan.
    */
   function lembarSuratTugas(d) {
@@ -1458,10 +1473,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * DOKUMEN 3 — LAPORAN PERJALANAN DINAS.
-   * Meniru `Cetak SPPD!A124`–`Q175`. Bagian "URAIAN HASIL PERJALANAN DINAS" di berkas
+   * DOKUMEN 3 â€” LAPORAN PERJALANAN DINAS.
+   * Meniru `Cetak SPPD!A124`â€“`Q175`. Bagian "URAIAN HASIL PERJALANAN DINAS" di berkas
    * acuan memang berupa garis-garis kosong untuk ditulis tangan, jadi di sini pun
-   * disediakan 6 garis tiap butir (1., 2., 3.) — bukan teks contoh.
+   * disediakan 6 garis tiap butir (1., 2., 3.) â€” bukan teks contoh.
    */
   function lembarLaporan(d) {
     const s = d.surat; const i = d.identitas;
@@ -1506,7 +1521,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * DOKUMEN 4 — DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS.
+   * DOKUMEN 4 â€” DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS.
    * Meniru lembar `Daftar Penerima SPPD` berkas acuan: judul, Rincian Objek / Kode
    * Rekening / Nomor Bukti, tabel 11 kolom + baris JUMLAH, lalu dua blok tanda tangan
    * (KSPF "Setuju Bayar," dan Bendahara "Lunas Bayar Tgl.").
@@ -1602,7 +1617,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     ].join('');
   }
 
-  /* ── tombol Review ───────────────────────────────────────────────────────── */
+  /* â”€â”€ tombol Review â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function barisTerpilih() {
     if (Number.isInteger(S.aktif) && S.aktif >= 0 && S.baris[S.aktif]) return S.baris[S.aktif];
     return S.baris.find(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan)) || null;
@@ -1617,11 +1632,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       });
       const d = j.dokumen;
       const html = lembarSppd(d) + lembarSuratTugas(d) + lembarLaporan(d);
-      bukaModal('Review SPPD — tiga dokumen',
-        '<p class="sp-catatan">Susunannya mengikuti berkas acuan <b>CETAK SPPD.pdf</b>: SPPD · Surat Tugas · Laporan '
+      bukaModal('Review SPPD â€” tiga dokumen',
+        '<p class="sp-catatan">Susunannya mengikuti berkas acuan <b>CETAK SPPD.pdf</b>: SPPD Â· Surat Tugas Â· Laporan '
         + '(F4 potret, satu dokumen satu halaman). Bagian <i>Uraian Hasil Perjalanan Dinas</i> sengaja dikosongkan '
-        + 'bergaris — sama seperti acuan, untuk ditulis tangan. '
-        + '<b>Versi tampilan: ' + VERSI_LEMBAR + '</b> — kalau tulisan ini TIDAK muncul, '
+        + 'bergaris â€” sama seperti acuan, untuk ditulis tangan. '
+        + '<b>Versi tampilan: ' + VERSI_LEMBAR + '</b> â€” kalau tulisan ini TIDAK muncul, '
         + 'tab ini masih memakai berkas lama; tekan Ctrl+Shift+R dulu.</p>' + html, { bisaCetak: true, cetak: html });
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
@@ -1632,7 +1647,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       bukaModal('Review Daftar Penerima SPPD', '<p class="sp-catatan">Belum ada SPPD tersimpan. Pilih Pegawai lalu tekan <b>Simpan</b> dulu, baru buka lagi.</p>');
       return;
     }
-    const opsi = nomorAda.map(k => `<option value="${esc(k.nomor)}">${esc(k.nomor)} — ${k.jumlah} penerima</option>`).join('');
+    const opsi = nomorAda.map(k => `<option value="${esc(k.nomor)}">${esc(k.nomor)} â€” ${k.jumlah} penerima</option>`).join('');
     bukaModal('Review Daftar Penerima SPPD',
       '<p class="sp-catatan">Nomor surat adalah kunci untuk menampilkan berapa orang yang berangkat dalam satu kegiatan pada tanggal yang sama.</p>'
       + '<div class="sp-aksi" style="margin-bottom:10px"><div class="kp-periode"><label for="sp-pilih-nomor">Nomor Surat</label>'
@@ -1657,7 +1672,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     } catch (e) { wadah.innerHTML = '<p class="sp-catatan">' + esc(pesanGalat(e)) + '</p>'; }
   }
 
-  /* ── muat data ───────────────────────────────────────────────────────────── */
+  /* â”€â”€ muat data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   /**
    * Identitas sekolah untuk kepala surat & tanda tangan.
    * Profil sekolah jadi sumber pertama, `meta` yang sudah dimuat aplikasi jadi CADANGAN.
@@ -1687,7 +1702,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   /**
    * Logo sekolah. Berkasnya diunggah lewat tab KWITANSI (`POST /api/kwitansi/logo`)
-   * dan dipakai bersama di sini — sebelumnya `S.logoAda` tak pernah diisi sehingga
+   * dan dipakai bersama di sini â€” sebelumnya `S.logoAda` tak pernah diisi sehingga
    * kop SPPD SELALU tampil tanpa logo, berbeda dari berkas acuan.
    */
   async function muatLogo() {
@@ -1743,7 +1758,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     } catch (_) { S.referensi = { kegiatan: [], rekening: [] }; }
   }
 
-  /* ── kejadian & mulai ────────────────────────────────────────────────────── */
+  /* â”€â”€ kejadian & mulai â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
   function pasangKejadianHalaman() {
     const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
     bind('sp-simpan', simpanSemua);
@@ -1769,7 +1784,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   /**
-   * Menunggu sampai pengguna benar-benar masuk — TANPA satu pun permintaan jaringan.
+   * Menunggu sampai pengguna benar-benar masuk â€” TANPA satu pun permintaan jaringan.
    *
    * app.js melepas kelas `role-pending` dari <body> saat sesi terbaca
    * (app.js:1224 dan app.js:2784). Selama kelas itu masih ada, pengguna masih di
@@ -1797,12 +1812,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
     // JANGAN menyerah sekali gagal: pada muat-ulang pertama sesi bisa belum siap.
     if (!me || !me.authenticated || !me.user) {
-      /* MENGAPA HARUS BERHENTI — sebab pemilik tidak bisa masuk aplikasi.
+      /* MENGAPA HARUS BERHENTI â€” sebab pemilik tidak bisa masuk aplikasi.
          server.js:114 memasang AUTH_RATE_LIMIT = 20 permintaan / 60 detik per IP
          untuk SEMUA /api/auth (server.js:435). Versi lama di sini menembak
          /api/auth/me 25 kali berjarak 200 ms dengan alasan "sesi mungkin belum
          siap". Untuk pengguna yang memang belum login, 401 itu jawaban yang
-         BENAR dan pasti — jadi 25 tembakan itu tidak menghasilkan apa pun selain
+         BENAR dan pasti â€” jadi 25 tembakan itu tidak menghasilkan apa pun selain
          menghabiskan jatah, lalu permintaan LOGIN yang sesungguhnya
          (/api/auth/login atau /api/auth/google-session) ikut ditolak 429 dan
          halaman terjebak di layar login (console: 401 beruntun lalu 429).
@@ -1810,7 +1825,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
          sesaat (jaringan/5xx), dan itu cukup 4 kali berjarak 1,5 detik. */
       if (kode === 401 || kode === 403 || kode === 429) return;
       if (n < 4) { setTimeout(() => mulai(n + 1), 1500); return; }
-      console.warn('[sppd-ui] sesi belum terbaca setelah 25 percobaan — sub-tab SPPD tidak dipasang.');
+      console.warn('[sppd-ui] sesi belum terbaca setelah 25 percobaan â€” sub-tab SPPD tidak dipasang.');
       return;
     }
     const role = me.user.role;
@@ -1823,7 +1838,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const panel = document.getElementById('panel-persediaan');
     if (!panel) {
       if (n < 40) { setTimeout(() => mulai(n + 1), 150); return; }
-      console.warn('[sppd-ui] panel PERSEDIAAN tidak pernah muncul — sub-tab SPPD tidak dipasang.');
+      console.warn('[sppd-ui] panel PERSEDIAAN tidak pernah muncul â€” sub-tab SPPD tidak dipasang.');
       return;
     }
     pasangKerangka();
@@ -1851,3 +1866,4 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S, versi: VERSI_LEMBAR };
   tungguMasuk();
 })();
+
