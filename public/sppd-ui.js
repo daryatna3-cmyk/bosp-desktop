@@ -1712,18 +1712,48 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (k) { k.classList.remove('hidden'); k.innerHTML = '<b>Fitur PERSEDIAAN belum aktif</b><p>' + esc(pesan) + '</p>'; }
   }
 
+  /**
+   * Menunggu sampai pengguna benar-benar masuk — TANPA satu pun permintaan jaringan.
+   *
+   * app.js melepas kelas `role-pending` dari <body> saat sesi terbaca
+   * (app.js:1224 dan app.js:2784). Selama kelas itu masih ada, pengguna masih di
+   * layar login; menembak /api/auth/me di situ hanya membakar jatah rate-limit
+   * /api/auth dan menutup pintu login itu sendiri (lihat catatan di mulai()).
+   * Karena itu cukup memantau DOM; begitu kelasnya lepas, baru periksa sesi sekali.
+   */
+  function tungguMasuk() {
+    const b = document.body;
+    if (!b) { setTimeout(tungguMasuk, 200); return; }
+    if (b.classList.contains('role-pending')) { setTimeout(tungguMasuk, 1000); return; }
+    mulai(0);
+  }
+
   async function mulai(percobaan) {
     const n = Number(percobaan) || 0;
     pasangGaya();
     let me = null;
+    let kode = 0;
     try {
       const r = await fetch('/api/auth/me', { headers: { Accept: 'application/json' } });
+      kode = r.status;
       if (r.ok) me = await r.json();
-    } catch (_) { me = null; }
+    } catch (_) { me = null; kode = -1; }
 
     // JANGAN menyerah sekali gagal: pada muat-ulang pertama sesi bisa belum siap.
     if (!me || !me.authenticated || !me.user) {
-      if (n < 25) { setTimeout(() => mulai(n + 1), 200); return; }
+      /* MENGAPA HARUS BERHENTI — sebab pemilik tidak bisa masuk aplikasi.
+         server.js:114 memasang AUTH_RATE_LIMIT = 20 permintaan / 60 detik per IP
+         untuk SEMUA /api/auth (server.js:435). Versi lama di sini menembak
+         /api/auth/me 25 kali berjarak 200 ms dengan alasan "sesi mungkin belum
+         siap". Untuk pengguna yang memang belum login, 401 itu jawaban yang
+         BENAR dan pasti — jadi 25 tembakan itu tidak menghasilkan apa pun selain
+         menghabiskan jatah, lalu permintaan LOGIN yang sesungguhnya
+         (/api/auth/login atau /api/auth/google-session) ikut ditolak 429 dan
+         halaman terjebak di layar login (console: 401 beruntun lalu 429).
+         401/403 dan 429 = berhenti. Yang layak dicoba ulang hanya gangguan
+         sesaat (jaringan/5xx), dan itu cukup 4 kali berjarak 1,5 detik. */
+      if (kode === 401 || kode === 403 || kode === 429) return;
+      if (n < 4) { setTimeout(() => mulai(n + 1), 1500); return; }
       console.warn('[sppd-ui] sesi belum terbaca setelah 25 percobaan — sub-tab SPPD tidak dipasang.');
       return;
     }
@@ -1763,5 +1793,5 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S };
-  mulai();
+  tungguMasuk();
 })();
