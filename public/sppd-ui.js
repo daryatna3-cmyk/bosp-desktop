@@ -395,14 +395,16 @@ const VERSI_LEMBAR = 'sp-14';
    (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
    229,9 -> 241,0) — 6mm terlalu besar. */
 .sp-perjalanan { width: 173.07mm; margin-left: 0.56mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
-/* Acuan memberi ruang vertikal lebih longgar sebelum tanda tangan pada tabel I/II. */
-.sp-hal-sppd .sp-perjalanan .sp-ruang-ttd { height: 47.5pt; }
+/* Ruang tanda tangan dipertahankan 32pt agar catatan PERHATIAN tetap berada di
+   halaman SPPD; percobaan memperbesarnya mendorong catatan ke halaman ke-2. */
+.sp-hal-sppd .sp-perjalanan .sp-ruang-ttd { height: 32pt; }
 /* Acuan tabel perjalanan: pemisah kolom isi berada di x=103,54mm, sama dengan
    tabel utama; teks kolom kanan menjorok 7,90mm dari garis pemisah. */
 .sp-hal-sppd .sp-perjalanan td:nth-child(2) { width: 77.64mm; padding-left: 0.85mm; }
 .sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt; }
-/* Baris II pada acuan memiliki ruang vertikal lebih panjang daripada baris I. */
-.sp-hal-sppd .sp-perjalanan tr:nth-child(2) .sp-ruang-ttd { height: 67pt; }
+/* Baris II tidak boleh memperpanjang lembar: gunakan ruang yang sama agar
+   PERHATIAN tidak membuat dokumen SPPD pecah menjadi 4 halaman. */
+.sp-hal-sppd .sp-perjalanan tr:nth-child(2) .sp-ruang-ttd { height: 32pt; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
 /* Acuan: "PERHATIAN :" 8pt, sisanya 7pt, jarak baris 12pt, HANYA DUA baris, dan
