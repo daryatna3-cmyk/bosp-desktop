@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-21';
+const VERSI_LEMBAR = 'sp-22';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -371,8 +371,9 @@ const VERSI_LEMBAR = 'sp-21';
    tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
    jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
 .sp-keluar { width: 41.23%; margin: -10pt -8mm 0 auto; }
-.sp-keluar .sp-tbl { width: max-content; }
-.sp-keluar td.k { width: 47.5%; white-space: nowrap; }
+ .sp-keluar .sp-tbl { width: max-content; table-layout: auto; }
+ .sp-keluar td.k { width: auto; white-space: nowrap; }
+ .sp-keluar .sp-tbl td:last-child { white-space: nowrap; }
 /* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
 .sp-keluar .garis { display: block; width: 100%; max-width: none; border-top: 0; padding-top: 0; white-space: nowrap; }
@@ -600,8 +601,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
      Tugas tetap sempit 20pt (kalau tidak, tabelnya meluber dari kertas). */
-  .sp-lembar .sp-tbl { width: 100% !important; }
-  .sp-lembar .sp-st-field { width: calc(100% - 20pt) !important; }
+   .sp-lembar .sp-tbl { width: 100% !important; }
+   .sp-lembar.sp-hal-sppd .sp-keluar .sp-tbl { width: max-content !important; table-layout: auto !important; }
+   .sp-lembar .sp-st-field { width: calc(100% - 20pt) !important; }
   /* selektor ber-ID: mengalahkan pewarnaan baris genap milik style.css */
   #bosp-sppd-cetak .sp-lembar tr, #bosp-sppd-cetak .sp-lembar td, #bosp-sppd-cetak .sp-lembar th {
     background: transparent !important; color: #111 !important;
