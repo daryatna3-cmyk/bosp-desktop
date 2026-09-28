@@ -1796,6 +1796,7 @@
   // Kode metode yang dipilih SEKOLAH di halaman ini (permintaan pemilik 2026-09-22:
   // "gua mau kan pilih metode pembayaran agar user pilih yang mereka mau").
   let proMetodeDipilih = null;
+  let proPajakTerlihat = false;
 
   async function proAmbilInfo(paksa) {
     if (proInfoCache && !paksa) return proInfoCache;
@@ -2004,7 +2005,7 @@
     const umurJam = terakhir && terakhir.created_at ? (Date.now() - new Date(terakhir.created_at).getTime()) / 3600000 : 0;
     const menunggu = !aktif && terakhir && terakhir.status === 'PENDING' && umurJam < 24;
     const punya = [
-      'Unggah PDF <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x seumur hidup)</span>',
+      'Unggah PDF tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>',
       'Unduh Excel BKU / PAJAK / BHP <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 3x)</span>',
       'Unduh template lengkap <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x)</span>',
       'Berlaku <b>12 bulan</b> sejak diaktifkan',
@@ -2013,8 +2014,8 @@
     ].map(x => '<li><span class="bulat">' + PRO_CEK + '</span><span>' + x + '</span></li>').join('');
     const rinci = t.gross
       ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
-        + '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>'
-        + '<div class="total"><span>Total dibayar</span><span>' + rpAja(t.gross) + '</span></div></div>'
+        + (proPajakTerlihat ? '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>' : '')
+        + '<div class="total"><span>Total dibayar</span><span>' + (proPajakTerlihat ? rpAja(t.gross) : rpAja(t.dpp)) + '</span></div></div>'
       : '';
     const kotakPilih = metode.length
       ? '<select class="pro-kotak" id="pro-metode-pilih" aria-label="Pilih metode pembayaran">'
@@ -2109,7 +2110,15 @@
       proPasang(info, status);
     });
     const tombol = document.getElementById('pro-bayar-tombol');
-    if (tombol && info && info.configured && !tombol.disabled) tombol.addEventListener('click', proBayar);
+    if (tombol && info && info.configured && !tombol.disabled) {
+      tombol.addEventListener('click', () => {
+        /* Pajak baru dibuka saat pengguna benar-benar memulai pembayaran. */
+        proPajakTerlihat = true;
+        proPasang(info, status);
+        const tombolBayar = document.getElementById('pro-bayar-tombol');
+        if (tombolBayar && !tombolBayar.disabled) proBayar();
+      });
+    }
     const cek = document.getElementById('pro-cek-tombol');
     if (cek) cek.addEventListener('click', () => proCekStatus(t.terakhir && t.terakhir.order_id));
     const ket = document.getElementById('pro-bayar-status');
@@ -2165,6 +2174,7 @@
   }
 
   async function openProPlans() {
+    proPajakTerlihat = false;
     installProPlansStyles();
     document.getElementById('pro-plans-modal')?.remove();
     const wrap = document.createElement('div');
