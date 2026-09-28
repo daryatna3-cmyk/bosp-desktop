@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-13';
+const VERSI_LEMBAR = 'sp-14';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -128,6 +128,11 @@ const VERSI_LEMBAR = 'sp-13';
 
   const up = (s) => String(s == null ? '' : s).trim().toUpperCase();
   const teks = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  function namaSekolahIsi(s) {
+    const akronim = new Set(['sd', 'smp', 'sma', 'smk', 'mi', 'mts', 'ma', 'tk', 'uptd']);
+    return teks(s).toLowerCase().split(' ').filter(Boolean).map((kata) =>
+      akronim.has(kata) ? kata.toUpperCase() : kata.charAt(0).toUpperCase() + kata.slice(1)).join(' ');
+  }
 
   /* ── gaya ────────────────────────────────────────────────────────────────── */
   function pasangGaya() {
@@ -301,7 +306,7 @@ const VERSI_LEMBAR = 'sp-13';
    Ditulis dalam mm, bukan %, karena pembagian persen pada table-layout:fixed
    tidak menghasilkan angka yang sama (dengan 49,23% kolom nilai meleset).
    Lebar TABEL sendiri tetap 100% kotak isi — lihat catatan di atas. */
-.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 100%; }
+.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 173.07mm; margin-left: -0.91mm; }
 /* Lebar tabel DIKEMBALIKAN ke lebar kotak isi (100%, terukur 169,89 mm).
    Percobaan memaksakan lebar acuan 173,07 mm saya BATALKAN: dengan lebar mati
    dalam mm, tabel berhenti mengikuti kotak isi dan hasil cetak pemilik jadi
@@ -318,6 +323,9 @@ const VERSI_LEMBAR = 'sp-13';
    tertulis 85,54 mm (kelebihan 7,90 mm): kolom kanan tergencet dan tabel pertama
    halaman 1 tampak kacau — itu yang diperbaiki pada sp-13. */
 .sp-borang td.lbl { width: 77.64mm; }
+/* Jarak judul -> tabel acuan hanya sekitar 0,56 mm setelah garis bawah SPPD. */
+.sp-hal-sppd .sp-judul .j2 { text-decoration: underline; }
+.sp-hal-sppd .sp-borang { margin-top: 1pt; }
 /* Sel NILAI di acuan mulai di 111,44 mm sedangkan garis pemisahnya di 103,54 mm:
    isinya menjorok 7,90 mm dari garis. Lekuk itu dipasang di sini supaya GARIS dan
    TITIK AWAL teks sama-sama cocok acuan. Tepi tabel kita 0,9 mm di kanan acuan
@@ -357,7 +365,7 @@ const VERSI_LEMBAR = 'sp-13';
 /* margin 0: di acuan jarak "Coret yang tidak perlu" -> "Dikeluarkan di" hanya satu
    tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
    jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
-.sp-keluar { width: 32%; margin: 0 0 0 auto; }
+.sp-keluar { width: 43.8%; margin: 0 -8mm 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
 /* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
@@ -386,7 +394,15 @@ const VERSI_LEMBAR = 'sp-13';
 /* margin 0: di acuan jarak baris "NIP." -> "Berangkat" hanya satu tinggi baris
    (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
    229,9 -> 241,0) — 6mm terlalu besar. */
-.sp-perjalanan { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
+.sp-perjalanan { width: 173.07mm; margin-left: -0.91mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
+/* Acuan memberi ruang vertikal lebih longgar sebelum tanda tangan pada tabel I/II. */
+.sp-hal-sppd .sp-perjalanan .sp-ruang-ttd { height: 47.5pt; }
+/* Acuan tabel perjalanan: pemisah kolom isi berada di x=103,54mm, sama dengan
+   tabel utama; teks kolom kanan menjorok 7,90mm dari garis pemisah. */
+.sp-hal-sppd .sp-perjalanan td:nth-child(2) { width: 77.64mm; padding-left: 0.85mm; }
+.sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt; }
+/* Baris II pada acuan memiliki ruang vertikal lebih panjang daripada baris I. */
+.sp-hal-sppd .sp-perjalanan tr:nth-child(2) .sp-ruang-ttd { height: 67pt; }
 .sp-perjalanan td { border: 1px solid #111; padding: 2.5pt 6pt; vertical-align: top; }
 .sp-perjalanan td.rom { width: 16pt; }
 /* Acuan: "PERHATIAN :" 8pt, sisanya 7pt, jarak baris 12pt, HANYA DUA baris, dan
@@ -567,6 +583,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    /* .sp-borang ikut dipaksa 100% seperti semula. Lebar mati dalam mm sudah
       dibatalkan karena membuat tabel berhenti mengikuti kotak isi. */
    .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
+   .sp-lembar.sp-hal-sppd .sp-borang, .sp-lembar.sp-hal-sppd .sp-perjalanan {
+     width: 173.07mm !important; margin-left: -0.91mm !important;
+   }
+   .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(2) { width: 77.64mm !important; padding-left: 0.85mm !important; }
+   .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt !important; }
   /* urutan penting: .sp-tbl lebih dulu, .sp-st-field di akhir supaya tabel Surat
      Tugas tetap sempit 20pt (kalau tidak, tabelnya meluber dari kertas). */
   .sp-lembar .sp-tbl { width: 100% !important; }
@@ -1374,7 +1395,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    */
   function lembarSppd(d) {
     const s = d.surat; const i = d.identitas;
-    const sekolah = i.nama || '';
+    const sekolah = namaSekolahIsi(i.nama || '');
     const lama = Math.max(1, Number(d.lama && d.lama.hari) || 1);
     const baris = (no, label, nilai) => '<tr><td class="no">' + no + '</td><td class="lbl">' + label
       + '</td><td class="v">' + (nilai || '') + '</td></tr>';
