@@ -365,7 +365,7 @@ const VERSI_LEMBAR = 'sp-14';
 /* margin 0: di acuan jarak "Coret yang tidak perlu" -> "Dikeluarkan di" hanya satu
    tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
    jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
-.sp-keluar { width: 43.8%; margin: 0 -8mm 0 auto; }
+.sp-keluar { width: 41.23%; margin: 0 -8mm 0 auto; }
 .sp-keluar td.k { width: 47.5%; }
 /* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
@@ -394,7 +394,7 @@ const VERSI_LEMBAR = 'sp-14';
 /* margin 0: di acuan jarak baris "NIP." -> "Berangkat" hanya satu tinggi baris
    (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
    229,9 -> 241,0) — 6mm terlalu besar. */
-.sp-perjalanan { width: 173.07mm; margin-left: -0.91mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
+.sp-perjalanan { width: 173.07mm; margin-left: 0.56mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
 /* Acuan memberi ruang vertikal lebih longgar sebelum tanda tangan pada tabel I/II. */
 .sp-hal-sppd .sp-perjalanan .sp-ruang-ttd { height: 47.5pt; }
 /* Acuan tabel perjalanan: pemisah kolom isi berada di x=103,54mm, sama dengan
@@ -584,7 +584,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       dibatalkan karena membuat tabel berhenti mengikuti kotak isi. */
    .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
    .sp-lembar.sp-hal-sppd .sp-borang, .sp-lembar.sp-hal-sppd .sp-perjalanan {
-     width: 173.07mm !important; margin-left: -0.91mm !important;
+     width: 173.07mm !important; margin-left: 0.56mm !important;
    }
    .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(2) { width: 77.64mm !important; padding-left: 0.85mm !important; }
    .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt !important; }
