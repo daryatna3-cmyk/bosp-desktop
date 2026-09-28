@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-15';
+const VERSI_LEMBAR = 'sp-16';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -365,11 +365,13 @@ const VERSI_LEMBAR = 'sp-15';
 /* margin 0: di acuan jarak "Coret yang tidak perlu" -> "Dikeluarkan di" hanya satu
    tinggi baris (5,1mm = 183,9mm -> 189,0mm pada Tm). Dengan margin 10pt jaraknya
    jadi 8,5mm (terukur 188,6 -> 197,1 pada cetakan) — 3,4mm terlalu besar. */
-.sp-keluar { width: 41.23%; margin: -4pt -8mm 0 auto; }
+.sp-keluar { width: 41.23%; margin: -10pt -8mm 0 auto; }
+.sp-keluar .sp-tbl { width: max-content; }
 .sp-keluar td.k { width: 47.5%; }
 /* nowrap: nama sekolah yang panjang tidak boleh patah dua baris — kalau lebih panjang
    dari blok, teksnya melebar ke kanan (masih ada +-30mm margin kertas), bukan terpotong. */
-.sp-keluar .garis { display: inline-block; width: max-content; max-width: none; border-top: 1pt solid #111; padding-top: 2pt; white-space: nowrap; }
+.sp-keluar .garis { display: block; width: 100%; max-width: none; border-top: 0; padding-top: 0; white-space: nowrap; }
+.sp-keluar .sp-tbl tr:nth-child(2) td { border-bottom: 1pt solid #111; padding-bottom: 2pt; }
 .sp-jarak { height: 18pt; }
 /* Ruang tanda tangan mengikuti jarak BASELINE pada acuan: SPPD 57,6pt,
    Surat Tugas 86,4pt, Laporan ±74,5pt — sudah dikurangi tinggi baris nama. */
