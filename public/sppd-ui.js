@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-22';
+const VERSI_LEMBAR = 'sp-23';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -153,9 +153,10 @@ const VERSI_LEMBAR = 'sp-22';
 .sp-tab.aktif { color: var(--ink); border-bottom-color: var(--blue-from); }
 
 .sp-aksi { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.sp-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
-.sp-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; border-bottom: 1px solid var(--line); }
-.sp-card-head h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .04em; color: var(--ink); }
+ .sp-card { background: #fff; border: 1px solid #dbe4f0; border-radius: 14px; box-shadow: var(--shadow-card); margin-bottom: 18px; overflow: hidden; position: relative; }
+ .sp-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.9); }
+ .sp-card-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 13px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, #fbfdff); }
+ .sp-card-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0; color: #0f172a; }
 .sp-card-head .sp-flex { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .sp-card-isi { padding: 11px 12px; }
 .sp-nomor-teks { font-size: 11.5px; color: var(--muted); }
@@ -165,21 +166,28 @@ const VERSI_LEMBAR = 'sp-22';
 .sp-scroll { max-height: 60vh; overflow: auto; }
 
 /* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
-.sp-sheet-wrap { overflow: auto; max-height: 62vh; }
-.sp-sheet { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 12px; }
-.sp-sheet th { position: sticky; top: 0; z-index: 2; background: var(--surface-3); color: var(--muted);
-  font-weight: 700; font-size: 10.5px; letter-spacing: .03em; text-align: left; padding: 6px 6px;
-  border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); white-space: nowrap; }
-.sp-sheet td { padding: 0; border-bottom: 1px solid var(--line); border-right: 1px solid var(--line); vertical-align: top; }
-.sp-sheet tbody tr:hover td { background: var(--hover); }
-.sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
-  background: transparent; color: var(--ink); font: inherit; font-size: 12px; padding: 5px 6px; border-radius: 0; }
-.sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
-.sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 5px 6px; color: var(--muted); }
-.sp-sheet .sp-baca { padding: 5px 6px; font-variant-numeric: tabular-nums; color: var(--muted); }
-.sp-sheet td.w-no { width: 38px; text-align: center; }
-.sp-sheet td.w-aksi { width: 42px; }
-.sp-baris-hapus { appearance: none; border: 0; background: transparent; color: var(--red); font: inherit;
+ .sp-sheet-wrap { overflow: auto; max-height: calc(100vh - 270px); min-height: 300px; }
+ .sp-sheet { border-collapse: collapse; table-layout: auto; width: max-content; min-width: 100%; font-size: 12.5px; }
+ .sp-sheet th { position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
+   font-weight: 700; font-size: 11.5px; letter-spacing: .3px; text-align: center; padding: 11px 8px;
+   border: 1px solid #e2e8f0; white-space: nowrap; text-transform: uppercase; }
+ .sp-sheet td { padding: 0; border: 1px solid #e2e8f0; vertical-align: middle; background: var(--surface-1); }
+ .sp-sheet tbody tr:nth-child(even) td { background: var(--surface-3); }
+ .sp-sheet tbody tr:hover td { background: var(--blue-hover); }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card { background: #172640; border-color: #253653; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head { background: linear-gradient(180deg, #172640, #122039); border-color: #253653; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head h3 { color: #eef4ff; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet td { background: #122039; border-color: #2a3d5e; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:nth-child(even) td { background: #172640; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:hover td { background: #162d55; }
+ .sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
+   background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 0; }
+ .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
+ .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 6px 8px; color: var(--muted); }
+ .sp-sheet .sp-baca { padding: 6px 8px; font-variant-numeric: tabular-nums; color: var(--muted); }
+ .sp-sheet td.w-no { width: 38px; text-align: center; }
+ .sp-sheet td.w-aksi { width: 42px; }
+ .sp-baris-hapus { appearance: none; border: 0; background: transparent; color: var(--red); font: inherit;
   font-size: 15px; line-height: 1; cursor: pointer; padding: 4px 8px; }
 
 /* Tabel biasa (daftar pegawai di dalam modal) */
