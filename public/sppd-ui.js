@@ -879,8 +879,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         rec.nomor = t.nomor || '';
         rec.nama = t.nama || '';
         rec.nip = t.nip || '';
-        rec.pangkatGolongan = t.pangkatGolongan || '';
-        rec.jabatan = t.jabatan || '';
+        const pTersimpan = (S.pegawai || []).find(p =>
+          teks(p.nama) === teks(t.nama) && teks(p.nip) === teks(t.nip));
+        rec.pangkatGolongan = t.pangkatGolongan || (pTersimpan && (pTersimpan.pangkatGolongan || pTersimpan.golongan)) || '';
+        rec.jabatan = t.jabatan || (pTersimpan && pTersimpan.jabatan) || '';
         rec.maksud = t.maksud || rec.maksud;
         rec.tempatTujuan = t.tempatTujuan || '';
         if (iso(t.berangkat)) rec.berangkat = iso(t.berangkat);
@@ -895,7 +897,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       if (t.noBukti && dipakai.has(t.noBukti)) continue;
       const rec = barisKosong();
       rec.id = t.id; rec.nomor = t.nomor || ''; rec.tanggalBuat = iso(t.tanggalBuat);
-      rec.nama = t.nama; rec.nip = t.nip; rec.pangkatGolongan = t.pangkatGolongan; rec.jabatan = t.jabatan;
+      rec.nama = t.nama; rec.nip = t.nip;
+      const pTersimpan = (S.pegawai || []).find(p => teks(p.nama) === teks(t.nama) && teks(p.nip) === teks(t.nip));
+      rec.pangkatGolongan = t.pangkatGolongan || (pTersimpan && (pTersimpan.pangkatGolongan || pTersimpan.golongan)) || '';
+      rec.jabatan = t.jabatan || (pTersimpan && pTersimpan.jabatan) || '';
       rec.maksud = t.maksud; rec.tempatTujuan = t.tempatTujuan;
       rec.berangkat = iso(t.berangkat); rec.kembali = iso(t.kembali); rec.waktu = t.waktu || '';
       rec.kodeKegiatan = t.kodeKegiatan; rec.kodeRekening = t.kodeRekening; rec.noBukti = t.noBukti;
@@ -1826,7 +1831,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         hasil.push({
           id: r.id, nomor: r.nomor || s.nomor,
           tanggalBuat: iso(r.tanggalBuat), nama: r.pegawai.nama, nip: r.pegawai.nip,
-          pangkatGolongan: r.pegawai.pangkatGolongan, jabatan: r.pegawai.jabatan,
+          pangkatGolongan: r.pegawai.pangkatGolongan || '', jabatan: r.pegawai.jabatan || '',
           maksud: r.maksud, tempatTujuan: r.tempatTujuan,
           berangkat: iso(r.berangkat), kembali: iso(r.kembali), waktu: r.waktu || '',
           kodeKegiatan: r.kodeKegiatan, kodeRekening: r.kodeRekening, noBukti: r.noBukti,
