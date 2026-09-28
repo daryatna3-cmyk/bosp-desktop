@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-19';
+const VERSI_LEMBAR = 'sp-20';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -306,7 +306,12 @@ const VERSI_LEMBAR = 'sp-19';
    Ditulis dalam mm, bukan %, karena pembagian persen pada table-layout:fixed
    tidak menghasilkan angka yang sama (dengan 49,23% kolom nilai meleset).
    Lebar TABEL sendiri tetap 100% kotak isi — lihat catatan di atas. */
-.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 173.07mm; margin-left: -2.35mm; }
+ .sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 173.07mm; margin-left: -0.88mm; }
+/* Review memakai geometri cetak yang sama, termasuk offset kiri tabel. */
+#sp-modal-isi .sp-lembar.sp-hal-sppd .sp-borang,
+#sp-modal-isi .sp-lembar.sp-hal-sppd .sp-perjalanan {
+  width: 173.07mm; margin-left: -0.88mm;
+}
 /* Lebar tabel DIKEMBALIKAN ke lebar kotak isi (100%, terukur 169,89 mm).
    Percobaan memaksakan lebar acuan 173,07 mm saya BATALKAN: dengan lebar mati
    dalam mm, tabel berhenti mengikuti kotak isi dan hasil cetak pemilik jadi
@@ -396,7 +401,7 @@ const VERSI_LEMBAR = 'sp-19';
 /* margin 0: di acuan jarak baris "NIP." -> "Berangkat" hanya satu tinggi baris
    (5,1mm = 224,6mm -> 229,7mm pada Tm). Dengan 14pt menjadi 11,1mm (terukur
    229,9 -> 241,0) — 6mm terlalu besar. */
-.sp-perjalanan { width: 173.07mm; margin-left: 0.56mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
+.sp-perjalanan { width: 173.07mm; margin-left: -0.88mm; border-collapse: collapse; table-layout: fixed; margin-top: 0; }
 /* Ruang tanda tangan dipertahankan 32pt agar catatan PERHATIAN tetap berada di
    halaman SPPD; percobaan memperbesarnya mendorong catatan ke halaman ke-2. */
 .sp-hal-sppd .sp-perjalanan .sp-ruang-ttd { height: 32pt; }
@@ -741,8 +746,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (opsi.aksi) aksi.textContent = opsi.aksi;
     S.modalAksi = opsi.onAksi || null;
     m.hidden = false;
+    /* Review harus mulai dari ujung atas lembar, sama seperti preview cetak. */
+    const isi = document.getElementById('sp-modal-isi');
+    if (isi) { isi.scrollTop = 0; isi.scrollLeft = 0; }
+    m.scrollTop = 0; m.scrollLeft = 0;
+    const kotak = m.querySelector('.sp-modal-kotak');
+    if (kotak) { kotak.scrollTop = 0; kotak.scrollLeft = 0; }
     /* Setelah modal tampil (kalau masih hidden, tinggi elemen terbaca 0). */
-    bungkusKertas(document.getElementById('sp-modal-isi'), true);
+    bungkusKertas(isi, true);
   }
 
   function tutupModal() {
