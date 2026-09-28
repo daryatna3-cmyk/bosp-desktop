@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-16';
+const VERSI_LEMBAR = 'sp-19';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -256,7 +256,7 @@ const VERSI_LEMBAR = 'sp-16';
    sama seperti acuan. */
 .sp-kop { position: relative; }
 .sp-kop .sp-logo-kiri, .sp-kop .sp-logo-kanan {
-  position: absolute; bottom: 0; width: 73.6pt; height: 78.7pt; object-fit: contain; }
+  position: absolute; top: 0; bottom: auto; width: 73.6pt; height: 78.7pt; object-fit: contain; }
 .sp-kop .sp-logo-kiri { left: 0; }
 .sp-kop .sp-logo-kanan { right: 0; }
 /* lekuk 5mm: teks kop rata tengah pada 20mm-190mm, sama dengan acuan (19,7-191,9mm) */
@@ -306,7 +306,7 @@ const VERSI_LEMBAR = 'sp-16';
    Ditulis dalam mm, bukan %, karena pembagian persen pada table-layout:fixed
    tidak menghasilkan angka yang sama (dengan 49,23% kolom nilai meleset).
    Lebar TABEL sendiri tetap 100% kotak isi — lihat catatan di atas. */
-.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 173.07mm; margin-left: -0.91mm; }
+.sp-borang { border-collapse: collapse; table-layout: fixed; margin-top: 7pt; width: 173.07mm; margin-left: -2.35mm; }
 /* Lebar tabel DIKEMBALIKAN ke lebar kotak isi (100%, terukur 169,89 mm).
    Percobaan memaksakan lebar acuan 173,07 mm saya BATALKAN: dengan lebar mati
    dalam mm, tabel berhenti mengikuti kotak isi dan hasil cetak pemilik jadi
@@ -541,6 +541,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       Halaman BERNAMA (@page sppd + page: sppd) SUDAH DIBUANG: Chrome ternyata
       tidak memberi keunggulan kekhususan pada halaman bernama, jadi cara itu tidak
       menolong dan hanya menambah perilaku yang belum teruji pada cetakan F4. */
+   /* F4 potret; Chromium membulatkan hasil MediaBox ke unit PDF-nya. */
    @page { size: 210mm 330mm; margin: 0; }
    @page lanskap { size: 330mm 210mm; margin: 0; }
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
@@ -588,7 +589,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       dibatalkan karena membuat tabel berhenti mengikuti kotak isi. */
    .sp-lembar .sp-borang, .sp-lembar .sp-perjalanan, .sp-lembar .sp-penerima { width: 100% !important; }
    .sp-lembar.sp-hal-sppd .sp-borang, .sp-lembar.sp-hal-sppd .sp-perjalanan {
-     width: 173.07mm !important; margin-left: 0.56mm !important;
+     width: 173.07mm !important; margin-left: -0.88mm !important;
    }
    .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(2) { width: 77.64mm !important; padding-left: 0.85mm !important; }
    .sp-lembar.sp-hal-sppd .sp-perjalanan td:nth-child(3) { padding-left: 22.4pt !important; }
