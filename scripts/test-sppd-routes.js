@@ -141,7 +141,7 @@ const SURAT = (ubah = {}) => Object.assign({
   const s1 = await panggil('POST', '/api/sppd/simpan', { butir: SURAT(), identitas: IDENTITAS });
   cek('simpan pertama → 200', s1.status, 200);
   cek('ditandai baru', s1.j.baru, true);
-  cek('nomor = KP.06.01 /1-SDN.Sidamekar.Purwadadi', s1.j.surat.nomor, 'KP.06.01 /1-SDN.Sidamekar.Purwadadi');
+  cek('nomor = KP.06.01 /1-SDN.Sidamekar.Purwadadi', s1.j.surat.nomor, 'KP.06.01 /01-SDN.Sidamekar.Purwadadi');
   cek('urut = 1', s1.j.surat.urut, 1);
   cek('tarif "95.000" tersimpan sebagai 95000', s1.j.surat.tarif, 95000);
   cek('lama perjalanan 1 hari', s1.j.surat.hari, 1);
@@ -149,17 +149,17 @@ const SURAT = (ubah = {}) => Object.assign({
 
   // Tiga kunci SAMA (tanggal + kode kegiatan + kode rekening) → nomor harus SAMA
   const s2 = await panggil('POST', '/api/sppd/simpan', { butir: SURAT({ nama: 'KOKOM KOMALASARI, S.Pd.I', noBukti: 'BPU230' }), identitas: IDENTITAS });
-  cek('tiga kunci sama → nomor SAMA', s2.j.surat.nomor, 'KP.06.01 /1-SDN.Sidamekar.Purwadadi');
+  cek('tiga kunci sama → nomor SAMA', s2.j.surat.nomor, 'KP.06.01 /01-SDN.Sidamekar.Purwadadi');
   cek('tiga kunci sama → ditandai nomor tidak baru', s2.j.nomorBaru, false);
 
   // Tanggal berbeda → nomor naik
   const s3 = await panggil('POST', '/api/sppd/simpan', { butir: SURAT({ tanggalBuat: '2024-08-13', noBukti: 'BPU231' }), identitas: IDENTITAS });
-  cek('tanggal beda → nomor naik jadi 2', s3.j.surat.nomor, 'KP.06.01 /2-SDN.Sidamekar.Purwadadi');
+  cek('tanggal beda → nomor naik jadi 2', s3.j.surat.nomor, 'KP.06.01 /02-SDN.Sidamekar.Purwadadi');
   cek('tanggal beda → ditandai nomor baru', s3.j.nomorBaru, true);
 
   // Kode rekening berbeda → nomor naik
   const s4 = await panggil('POST', '/api/sppd/simpan', { butir: SURAT({ kodeRekening: '5.1.02.04.01.0009', noBukti: 'BPU232' }), identitas: IDENTITAS });
-  cek('kode rekening beda → nomor naik jadi 3', s4.j.surat.nomor, 'KP.06.01 /3-SDN.Sidamekar.Purwadadi');
+  cek('kode rekening beda → nomor naik jadi 3', s4.j.surat.nomor, 'KP.06.01 /03-SDN.Sidamekar.Purwadadi');
 
   /* ── 5. nomor TIDAK reset sesudah dihapus ────────────────────────────────── */
   console.log('-- nomor tidak reset --');
@@ -168,7 +168,7 @@ const SURAT = (ubah = {}) => Object.assign({
   // Tiga kunci surat ke-5 SAMA dengan surat ke-4 yang baru dihapus ⇒ menurut aturan pemilik
   // ("nomor sama bila TANGGAL + KODE KEGIATAN + KODE REKENING sama") nomornya memang kembali 3.
   // Bukan kekeliruan: yang penting nomor itu tidak diberikan kepada KUNCI YANG BERBEDA.
-  cek('dibuat ulang dengan tiga kunci sama → nomor dipakai ulang (3)', s5.j.surat.nomor, 'KP.06.01 /3-SDN.Sidamekar.Purwadadi');
+  cek('dibuat ulang dengan tiga kunci sama → nomor dipakai ulang (3)', s5.j.surat.nomor, 'KP.06.01 /03-SDN.Sidamekar.Purwadadi');
   cek('angka urut terakhir tetap 3 (tidak lompat karena penghapusan)', (await panggil('GET', '/api/sppd')).j.terakhir, 3);
 
   /* ── 6. lihat nomor sebelum menyimpan ───────────────────────────────────── */
@@ -211,7 +211,7 @@ const SURAT = (ubah = {}) => Object.assign({
 
   const priDraft = await panggil('POST', '/api/sppd/pratinjau', { butir: SURAT({ tanggalBuat: '2024-10-01' }), identitas: IDENTITAS });
   cek('pratinjau isian yang belum disimpan → 200', priDraft.status, 200);
-  cek('nomor usulan ikut dihitung', priDraft.j.dokumen.surat.nomor, 'KP.06.01 /4-SDN.Sidamekar.Purwadadi');
+  cek('nomor usulan ikut dihitung', priDraft.j.dokumen.surat.nomor, 'KP.06.01 /04-SDN.Sidamekar.Purwadadi');
 
   /* ── 10. ambil & hapus ──────────────────────────────────────────────────── */
   console.log('-- ambil & hapus --');
@@ -273,7 +273,7 @@ const SURAT = (ubah = {}) => Object.assign({
   isiLama.counter.peta = { [sidikPertama]: 7 };
   fs.writeFileSync(berkasLama, JSON.stringify(isiLama), 'utf8');
   const bacaLama = await panggil('POST', '/api/sppd/nomor', { butir: SURAT({ tanggalBuat: '2024-08-12' }), identitas: IDENTITAS });
-  cek('bentuk berkas LAMA (peta berisi angka) tetap terbaca', bacaLama.j.nomor, 'KP.06.01 /7-SDN.Sidamekar.Purwadadi');
+  cek('bentuk berkas LAMA (peta berisi angka) tetap terbaca', bacaLama.j.nomor, 'KP.06.01 /07-SDN.Sidamekar.Purwadadi');
   cek('tanpa timpaan → ditandai belum ditimpa', bacaLama.j.ditimpa, false);
 
   server.close();

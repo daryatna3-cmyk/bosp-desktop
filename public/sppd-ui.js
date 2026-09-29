@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-26';
+const VERSI_LEMBAR = 'sp-27';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -180,8 +180,12 @@ const VERSI_LEMBAR = 'sp-26';
  body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet td { background: #122039; border-color: #2a3d5e; }
  body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:nth-child(even) td { background: #172640; }
  body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:hover td { background: #162d55; }
- .sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
-   background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 0; }
+  .sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
+    background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 0; }
+  .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; }
+  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 34px 6px 8px; white-space: nowrap; }
+  .sp-sheet .sp-tanggal-picker { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .sp-sheet .sp-tanggal-cell:focus-within { outline: 2px solid var(--blue-from); outline-offset: -2px; }
  .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
  .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 6px 8px; color: var(--muted); }
  .sp-sheet .sp-baca { padding: 6px 8px; font-variant-numeric: tabular-nums; color: var(--muted); }
@@ -1052,11 +1056,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         continue;
       }
       terbesar += 1;
-      const nomorBaru = (S.awalan || 'KP.06.01') + ' /' + terbesar + '-' + akhiran;
+      const nomorBaru = (S.awalan || 'KP.06.01') + ' /' + String(terbesar).padStart(2, '0') + '-' + akhiran;
       sudah.set(kunci, nomorBaru);
       if (kunci === sidik) return nomorBaru;
     }
-    return (S.awalan || 'KP.06.01') + ' /' + (terbesar + 1) + '-' + akhiran;
+    return (S.awalan || 'KP.06.01') + ' /' + String(terbesar + 1).padStart(2, '0') + '-' + akhiran;
   }
 
   /** Nomor hanya dikirim sebagai TIMPAAN kalau isiannya berbeda dari usulan otomatis. */
@@ -1119,7 +1123,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         return `<td${lebar}><input data-i="${i}" data-k="nomor" value="${esc(nilai)}" title="Usulan otomatis — boleh ditimpa dengan nomor dari buku surat"></td>`;
       }
       case 'pegawai': return `<td${lebar}><select data-i="${i}" data-k="nama">${opsiPegawai(rec)}</select></td>`;
-      case 'tanggal': return `<td${lebar}><input type="text" data-tanggal="1" data-i="${i}" data-k="${kolom.kunci}" value="${esc(tampilanTanggal(v))}" placeholder="26 Maret 2026" title="Format: 26 Maret 2026"></td>`;
+      case 'tanggal': return `<td${lebar} class="sp-tanggal-cell"><span class="sp-tanggal-label">${esc(tampilanTanggal(v))}</span><input class="sp-tanggal-picker" type="date" data-i="${i}" data-k="${kolom.kunci}" value="${esc(iso(v))}" aria-label="Pilih tanggal"></td>`;
       case 'uang': return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v ? rupiah(v) : '')}" inputmode="numeric"></td>`;
       default: return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v)}"></td>`;
     }
@@ -1302,8 +1306,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       const rec = S.baris[i];
       if (k === 'nama' && el.tagName === 'SELECT') rec._pilihPegawai = el.value;
       else if (k === 'tarif' || k === 'pph23') rec[k] = angka(el.value);
-      else if (el.dataset.tanggal === '1') rec[k] = tanggalInputKeIso(el.value);
-      else rec[k] = el.value;
+      else if (el.classList.contains('sp-tanggal-picker')) {
+        rec[k] = iso(el.value);
+        const label = el.closest('.sp-tanggal-cell')?.querySelector('.sp-tanggal-label');
+        if (label) label.textContent = tampilanTanggal(rec[k]);
+      } else rec[k] = el.value;
       segarkanTurunan(i);
     });
 
