@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-23';
+const VERSI_LEMBAR = 'sp-24';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -56,7 +56,7 @@ const VERSI_LEMBAR = 'sp-23';
     referensi: { kegiatan: [], rekening: [] },
     pegawai: [], daftar: [], tersimpan: [], kelompok: [],
     terakhir: 0, awalan: '', akhiran: '',
-    baris: [], aktif: 0, tab: 'kwitansi', tampilOtomatis: false,
+    baris: [], aktif: 0, tab: 'kwitansi', halaman: 1,
     logoAda: false, logoUrl: '', siap: false, cetakAktif: null
   };
 
@@ -656,7 +656,6 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         '  <div class="editor-title-row"><h2>DATA SPPD</h2></div>',
         '  <div class="sp-aksi">',
         '    <button type="button" class="kp-btn putih" id="sp-pegawai-btn">Daftar Pegawai</button>',
-        '    <button type="button" class="kp-btn putih" id="sp-lihat-otomatis">Lihat kolom otomatis</button>',
         '    <button type="button" class="kp-btn putih" id="sp-review-btn">Review SPPD</button>',
         '    <button type="button" class="kp-btn putih" id="sp-penerima-btn">Review Daftar Penerima SPPD</button>',
         '    <button type="button" class="kp-btn" id="sp-simpan">Simpan</button>',
@@ -668,8 +667,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         '  <div class="sp-card">',
         '    <div class="sp-card-head"><h3>DATA SPPD</h3><span class="sp-nomor-teks" id="sp-label"></span></div>',
         '    <div class="sp-card-isi" style="padding:0">',
-        '      <div style="padding:11px 12px 0"><p class="sp-petunjuk" id="sp-petunjuk"></p></div>',
         '      <div class="sp-sheet-wrap"><table class="sp-sheet" id="sp-tabel-sppd"></table></div>',
+        '      <div class="table-footer sp-table-footer" id="sp-table-footer">',
+        '        <span id="sp-page-info">Menampilkan 0 baris</span>',
+        '        <div class="pager" id="sp-pager"></div>',
+        '      </div>',
         '    </div>',
         '  </div>',
         '</div>'
@@ -963,7 +965,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     { kunci: 'kotor', judul: 'Jumlah Kotor', tipe: 'baca', lebar: '104px' }
   ];
 
-  const kolomTerpakai = () => KOLOM.filter(k => k.tampil === true || S.tampilOtomatis);
+  // DATA SPPD selalu menampilkan kolom yang memang menjadi bagian dari lembar ini.
+  // Kolom otomatis tidak lagi memiliki sakelar tampilan.
+  const kolomTerpakai = () => KOLOM.filter(k => k.tampil === true);
 
   function barisKosong() {
     return {
@@ -1075,25 +1079,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (!tabel) return;
     const kol = kolomTerpakai();
 
-    const jml = barisUangHarian().length;
-    const kurang = S.baris.filter(b => !teks(b.nama)).length;
-    const petunjuk = $('#sp-petunjuk');
-    if (petunjuk) {
-      petunjuk.innerHTML = 'Seluruh baris BKU yang uraiannya memuat <b>"Uang Harian Perjalanan Dinas"</b> sudah tampil di bawah — '
-        + '<b>' + jml + ' baris</b>, muncul sendiri, tidak ditambahkan satu per satu. Tanggal, kode, no bukti, dan uang harian ikut dari BKU. '
-        + 'Yang tinggal dilengkapi: <b>Nomor Surat</b>, <b>Pegawai</b>, <b>Tempat tujuan</b>, dan <b>Waktu</b>'
-        + (kurang ? ' — ' + kurang + ' baris belum ada pegawainya.' : '.');
-    }
     const label = $('#sp-label');
     if (label) {
       const baru = S.baris.filter(b => !b.id).length;
       label.textContent = S.baris.length
         ? S.baris.length + ' baris' + (baru ? ' · ' + baru + ' belum disimpan' : ' · semua tersimpan')
-          + (S.tampilOtomatis ? ' · ' + kol.length + ' kolom (otomatis ikut tampil)' : ' · 7 kolom seperti lembar aslinya')
         : '';
     }
-    const tombol = $('#sp-lihat-otomatis');
-    if (tombol) tombol.textContent = S.tampilOtomatis ? 'Sembunyikan kolom otomatis' : 'Lihat kolom otomatis';
 
     // Judul kolom SELALU dirender — termasuk saat lembar masih kosong.
     const kepala = '<thead><tr>'
@@ -1109,7 +1101,101 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         + 'unggah PDF BKU di tab itu dulu, lalu kembali ke sini.</td></tr>';
 
     tabel.innerHTML = kepala + '<tbody>' + isiBaris + '</tbody>';
+    renderPagerSppd(S.baris.length);
+    pasangPagerSppd();
     pasangKejadianTabel();
+  }
+
+  const SPPD_PAGE_SIZE = 16;
+  let jadwalPagerSppd = 0;
+
+  function labelPagerSppd(total, halaman) {
+    const info = $('#sp-page-info');
+    if (!info) return;
+    if (!total) { info.textContent = 'Menampilkan 0 baris'; return; }
+    const mulai = (halaman - 1) * SPPD_PAGE_SIZE + 1;
+    const akhir = Math.min(halaman * SPPD_PAGE_SIZE, total);
+    info.textContent = 'Menampilkan ' + mulai + ' - ' + akhir + ' dari ' + total + ' baris';
+  }
+
+  function buatTombolPagerSppd(label, halaman, opsi) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'page-btn' + (opsi.active ? ' active' : '');
+    b.disabled = Boolean(opsi.disabled);
+    if (opsi.icon) b.innerHTML = '<svg class="ico"><use href="#i-' + opsi.icon + '"/></svg>';
+    else b.textContent = label;
+    if (!opsi.icon) b.dataset.page = String(halaman);
+    if (!opsi.disabled && !opsi.active) {
+      b.addEventListener('click', () => {
+        S.halaman = halaman;
+        renderPagerSppd(S.baris.length);
+        const wrap = document.querySelector('#panel-persediaan.sp-sppd .sp-sheet-wrap');
+        const target = document.querySelector('#sp-tabel-sppd tbody tr[data-i="' + ((halaman - 1) * SPPD_PAGE_SIZE) + '"]');
+        if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' });
+      });
+    }
+    return b;
+  }
+
+  function renderPagerSppd(total) {
+    const pager = $('#sp-pager');
+    const footer = $('#sp-table-footer');
+    if (!pager || !footer) return;
+    const totalHalaman = Math.max(1, Math.ceil(total / SPPD_PAGE_SIZE));
+    S.halaman = Math.max(1, Math.min(totalHalaman, S.halaman || 1));
+    footer.classList.toggle('hidden', total === 0);
+    labelPagerSppd(total, S.halaman);
+    pager.innerHTML = '';
+    if (!total) return;
+    pager.appendChild(buatTombolPagerSppd('', S.halaman - 1, { icon: 'chev-l', disabled: S.halaman <= 1 }));
+    const pages = [];
+    for (let p = 1; p <= totalHalaman; p++) {
+      if (totalHalaman <= 7 || p === 1 || p === totalHalaman || Math.abs(p - S.halaman) <= 1) pages.push(p);
+    }
+    let sebelumnya = 0;
+    for (const p of pages) {
+      if (p - sebelumnya > 1) {
+        const e = document.createElement('span');
+        e.className = 'page-ellipsis';
+        e.textContent = '…';
+        pager.appendChild(e);
+      }
+      pager.appendChild(buatTombolPagerSppd(String(p), p, { active: p === S.halaman }));
+      sebelumnya = p;
+    }
+    pager.appendChild(buatTombolPagerSppd('', S.halaman + 1, { icon: 'chev-r', disabled: S.halaman >= totalHalaman }));
+  }
+
+  function syncPagerSppd() {
+    const wrap = document.querySelector('#panel-persediaan.sp-sppd .sp-sheet-wrap');
+    const tabel = $('#sp-tabel-sppd');
+    if (!wrap || !tabel || !S.baris.length) return;
+    const rows = Array.from(tabel.querySelectorAll('tbody tr[data-i]'));
+    if (!rows.length) return;
+    const acuan = wrap.getBoundingClientRect().top + 42;
+    let lo = 0; let hi = rows.length - 1; let hasil = 0;
+    while (lo <= hi) {
+      const tengah = (lo + hi) >> 1;
+      if (rows[tengah].getBoundingClientRect().top >= acuan) { hasil = tengah; hi = tengah - 1; }
+      else lo = tengah + 1;
+    }
+    const halaman = Math.min(Math.ceil(S.baris.length / SPPD_PAGE_SIZE), Math.floor(hasil / SPPD_PAGE_SIZE) + 1);
+    if (halaman !== S.halaman) { S.halaman = halaman; renderPagerSppd(S.baris.length); }
+    else labelPagerSppd(S.baris.length, halaman);
+  }
+
+  function jadwalkanPagerSppd() {
+    if (jadwalPagerSppd) return;
+    jadwalPagerSppd = requestAnimationFrame(() => { jadwalPagerSppd = 0; syncPagerSppd(); });
+  }
+
+  function pasangPagerSppd() {
+    const wrap = document.querySelector('#panel-persediaan.sp-sppd .sp-sheet-wrap');
+    if (wrap && !wrap.dataset.pagerBound) {
+      wrap.dataset.pagerBound = '1';
+      wrap.addEventListener('scroll', jadwalkanPagerSppd, { passive: true });
+    }
   }
 
   function segarkanTurunan(i) {
@@ -1884,7 +1970,6 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     bind('sp-pegawai-btn', bukaModalPegawai);
     bind('sp-review-btn', bukaReviewSppd);
     bind('sp-penerima-btn', bukaReviewPenerima);
-    bind('sp-lihat-otomatis', () => { S.tampilOtomatis = !S.tampilOtomatis; renderTabel(); });
     bind('sp-modal-tutup', tutupModal);
     bind('sp-modal-aksi', () => { if (typeof S.modalAksi === 'function') S.modalAksi(); });
     bind('sp-modal-cetak', () => { if (S.modalCetak) cetakLembar(S.modalCetak); });
