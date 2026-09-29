@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-24';
+const VERSI_LEMBAR = 'sp-25';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -1018,11 +1018,33 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
    */
   function nomorUntuk(rec) {
     if (!iso(rec.tanggalBuat)) return '';
-    const ada = (S.daftar || []).find(s => s.sidikJari === sidikJari(rec));
+    const sidik = sidikJari(rec);
+    const ada = (S.daftar || []).find(s => s.sidikJari === sidik);
     if (ada) return ada.nomor;
+    const tahun = iso(rec.tanggalBuat).slice(0, 4);
     const akhiran = akhiranSekolah();
     if (!akhiran) return '';
-    return (S.awalan || 'KP.06.01') + ' /' + (Number(S.terakhir || 0) + 1) + '-' + akhiran;
+    const sudah = new Map();
+    let terbesar = 0;
+    for (const s of (S.daftar || [])) {
+      if (iso(s.tanggalBuat).slice(0, 4) !== tahun) continue;
+      terbesar = Math.max(terbesar, Number(s.urut) || 0);
+      if (s.sidikJari && s.nomor) sudah.set(s.sidikJari, s.nomor);
+    }
+    for (let i = 0; i < S.baris.length; i++) {
+      const kandidat = S.baris[i];
+      if (!iso(kandidat.tanggalBuat) || iso(kandidat.tanggalBuat).slice(0, 4) !== tahun) continue;
+      const kunci = sidikJari(kandidat);
+      if (sudah.has(kunci)) {
+        if (kunci === sidik) return sudah.get(kunci);
+        continue;
+      }
+      terbesar += 1;
+      const nomorBaru = (S.awalan || 'KP.06.01') + ' /' + terbesar + '-' + akhiran;
+      sudah.set(kunci, nomorBaru);
+      if (kunci === sidik) return nomorBaru;
+    }
+    return (S.awalan || 'KP.06.01') + ' /' + (terbesar + 1) + '-' + akhiran;
   }
 
   /** Nomor hanya dikirim sebagai TIMPAAN kalau isiannya berbeda dari usulan otomatis. */
@@ -1038,6 +1060,23 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       const cocok = p.nama === rec.nama && (p.nip || '') === (rec.nip || '');
       return `<option value="${i}"${cocok ? ' selected' : ''}>${esc(p.nama)}${p.jabatan ? ' — ' + esc(p.jabatan) : ''}</option>`;
     })).join('');
+  }
+
+  function tampilanTanggal(nilai) {
+    const t = iso(nilai);
+    if (!t) return '';
+    return (+t.slice(8, 10)) + ' ' + NAMA_BULAN[+t.slice(5, 7) - 1] + ' ' + t.slice(0, 4);
+  }
+
+  function tanggalInputKeIso(nilai) {
+    const t = teks(nilai);
+    if (!t) return '';
+    const cocok = /^(\d{1,2})\s+(Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember)\s+(\d{4})$/i.exec(t);
+    if (cocok) {
+      const bulan = NAMA_BULAN.findIndex(x => x.toLowerCase() === cocok[2].toLowerCase()) + 1;
+      return `${cocok[3]}-${String(bulan).padStart(2, '0')}-${String(cocok[1]).padStart(2, '0')}`;
+    }
+    return iso(t);
   }
 
   function selHtml(kolom, rec, i) {
@@ -1068,7 +1107,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         return `<td${lebar}><input data-i="${i}" data-k="nomor" value="${esc(nilai)}" title="Usulan otomatis — boleh ditimpa dengan nomor dari buku surat"></td>`;
       }
       case 'pegawai': return `<td${lebar}><select data-i="${i}" data-k="nama">${opsiPegawai(rec)}</select></td>`;
-      case 'tanggal': return `<td${lebar}><input type="date" data-i="${i}" data-k="${kolom.kunci}" value="${esc(iso(v))}"></td>`;
+      case 'tanggal': return `<td${lebar}><input type="text" data-tanggal="1" data-i="${i}" data-k="${kolom.kunci}" value="${esc(tampilanTanggal(v))}" placeholder="26 Maret 2026" title="Format: 26 Maret 2026"></td>`;
       case 'uang': return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v ? rupiah(v) : '')}" inputmode="numeric"></td>`;
       default: return `<td${lebar}><input data-i="${i}" data-k="${kolom.kunci}" value="${esc(v)}"></td>`;
     }
@@ -1251,6 +1290,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       const rec = S.baris[i];
       if (k === 'nama' && el.tagName === 'SELECT') rec._pilihPegawai = el.value;
       else if (k === 'tarif' || k === 'pph23') rec[k] = angka(el.value);
+      else if (el.dataset.tanggal === '1') rec[k] = tanggalInputKeIso(el.value);
       else rec[k] = el.value;
       segarkanTurunan(i);
     });
@@ -1828,21 +1868,33 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     return S.baris.find(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan)) || null;
   }
 
+  function barisSiapCetak() {
+    return S.baris.filter(b => teks(b.nama) && iso(b.tanggalBuat) && up(b.kodeKegiatan));
+  }
+
+  function htmlDokumenSppd(dokumen) {
+    return lembarSppd(dokumen) + lembarSuratTugas(dokumen) + lembarLaporan(dokumen);
+  }
+
   async function bukaReviewSppd() {
-    const b = barisTerpilih();
-    if (!b) { APP.toast('Belum ada baris lengkap. Pilih dulu Pegawai-nya.', true); return; }
+    const baris = barisSiapCetak();
+    if (!baris.length) {
+      APP.toast('Belum ada baris lengkap. Pilih Pegawai dan pastikan tanggal serta kode kegiatan terisi.', true);
+      return;
+    }
     try {
-      const j = await api('/api/sppd/pratinjau', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payloadBaris(b))
+      const j = await api('/api/sppd/pratinjau-batch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: baris.map(payloadBaris) })
       });
-      const d = j.dokumen;
-      const html = lembarSppd(d) + lembarSuratTugas(d) + lembarLaporan(d);
-      bukaModal('Review SPPD — tiga dokumen',
-        '<p class="sp-catatan">Susunannya mengikuti berkas acuan <b>CETAK SPPD.pdf</b>: SPPD · Surat Tugas · Laporan '
-        + '(F4 potret, satu dokumen satu halaman). Bagian <i>Uraian Hasil Perjalanan Dinas</i> sengaja dikosongkan '
-        + 'bergaris — sama seperti acuan, untuk ditulis tangan. '
-        + '<b>Versi tampilan: ' + VERSI_LEMBAR + '</b> — kalau tulisan ini TIDAK muncul, '
-        + 'tab ini masih memakai berkas lama; tekan Ctrl+Shift+R dulu.</p>' + html, { bisaCetak: true, cetak: html });
+      const semua = (j.dokumen || []).map(htmlDokumenSppd).join('');
+      if (!semua) throw new Error('Tidak ada dokumen SPPD yang berhasil disusun.');
+      const belum = S.baris.length - baris.length;
+      bukaModal('Review SPPD — semua data',
+        '<p class="sp-catatan">' + baris.length + ' paket SPPD siap direview dan dicetak sekaligus. '
+        + 'Setiap paket berisi SPPD, Surat Tugas, dan Laporan. '
+        + (belum ? belum + ' baris belum lengkap dan tidak ikut dicetak.' : '')
+        + '</p>' + semua, { bisaCetak: true, cetak: semua });
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
