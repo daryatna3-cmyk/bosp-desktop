@@ -5527,8 +5527,11 @@ const viewLoading = new Set();
     fmtNum,
     parseMoney,
     // Baris BKU hasil pemetaan PDF — sumber kwitansi, sama seperti yang tampil di tab BKU.
-    barisBku: () => (state.bku || []).map(r => ({ ...r })),
-    metaSekolah: () => ({ ...(state.meta || {}) }),
+     barisBku: () => (state.bku || []).map(r => ({ ...r })),
+     // Baris RKAS yang sedang dipegang aplikasi — dipakai SPPD hanya sebagai
+     // fallback uraian bila kode kegiatan tidak ada di referensi utama.
+     barisArkas: () => (state.arkas || []).filter(r => r && r.rowType !== 'total').map(r => ({ ...r })),
+     metaSekolah: () => ({ ...(state.meta || {}) }),
     userAktif: () => state.currentUser || null
   };
 

@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-25';
+const VERSI_LEMBAR = 'sp-26';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -979,12 +979,24 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
   const sidikJari = (rec) => [iso(rec.tanggalBuat), up(rec.kodeKegiatan), up(rec.kodeRekening)].join('|');
 
-  /** Maksud perjalanan dinas = uraian kode kegiatan — meniru `VLOOKUP(N5,$AA$5:$AB$373,2,0)`. */
+  /**
+   * Maksud perjalanan dinas: referensi utama menjadi sumber pertama. Jika kode
+   * belum ada di sana, fallback ke RKAS aktif dengan mencocokkan KODE PROGRAM
+   * dan mengambil URAIAN. RKAS hanya fallback; tidak menggantikan referensi utama.
+   */
+  function normalisasiKode(kode) {
+    return up(kode).replace(/\s+/g, '').replace(/[^A-Z0-9.]/g, '');
+  }
+
   function maksudDariKode(kode) {
-    const k = up(kode);
+    const k = normalisasiKode(kode);
     if (!k) return '';
-    const ketemu = (S.referensi.kegiatan || []).find(x => up(x.kode) === k);
-    return ketemu ? teks(ketemu.uraian) : '';
+    const ketemu = (S.referensi.kegiatan || []).find(x => normalisasiKode(x.kode) === k);
+    if (ketemu && teks(ketemu.uraian)) return teks(ketemu.uraian);
+
+    const arkas = APP.barisArkas ? APP.barisArkas() : [];
+    const dariRkas = arkas.find(x => normalisasiKode(x.kodeProgram) === k && teks(x.uraian));
+    return dariRkas ? teks(dariRkas.uraian) : '';
   }
 
   /**
