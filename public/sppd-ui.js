@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-27';
+const VERSI_LEMBAR = 'sp-28';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -183,8 +183,9 @@ const VERSI_LEMBAR = 'sp-27';
   .sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
     background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 0; }
   .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; }
-  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 34px 6px 8px; white-space: nowrap; }
-  .sp-sheet .sp-tanggal-picker { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; }
+  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 38px 6px 8px; white-space: nowrap; cursor: pointer; position: relative; z-index: 1; }
+  .sp-sheet .sp-tanggal-picker { position: absolute; top: 0; right: 0; z-index: 2; width: 34px; height: 100%; padding: 5px 7px; opacity: 1; cursor: pointer; color: transparent; background: transparent; }
+  .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { opacity: .85; cursor: pointer; }
   .sp-sheet .sp-tanggal-cell:focus-within { outline: 2px solid var(--blue-from); outline-offset: -2px; }
  .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
  .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 6px 8px; color: var(--muted); }
@@ -1325,6 +1326,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     });
 
     tabel.addEventListener('click', (ev) => {
+      const label = ev.target.closest('.sp-tanggal-label');
+      if (label) {
+        const picker = label.closest('.sp-tanggal-cell')?.querySelector('.sp-tanggal-picker');
+        if (picker && typeof picker.showPicker === 'function') {
+          try { picker.showPicker(); } catch (_) { picker.focus(); }
+        } else if (picker) picker.focus();
+        return;
+      }
       const b = ev.target.closest('[data-hapus]');
       if (b) kosongkanBaris(Number(b.dataset.hapus));
     });
