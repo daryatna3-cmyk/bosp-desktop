@@ -1905,7 +1905,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '</table>',
       '<table class="sp-penerima" style="margin-top:14pt">',
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
-      '<colgroup><col style="width:3.9%"><col style="width:17.6%"><col style="width:14.0%"><col style="width:11.1%">',
+      '<colgroup><col style="width:3.9%"><col style="width:17.0%"><col style="width:14.0%"><col style="width:11.1%">',
       '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:10.0%">',
       '<col style="width:5.5%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
       '<thead>',
