@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-44';
+const VERSI_LEMBAR = 'sp-45';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -495,10 +495,10 @@ const VERSI_LEMBAR = 'sp-44';
  .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
- .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap; overflow: hidden; text-overflow: clip; }
+ .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
- .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap; }
+ .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal; }
 
 
 /* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
@@ -627,10 +627,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
-  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal !important; }
   .sp-lembar.sp-lanskap { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap .sp-penerima th,
