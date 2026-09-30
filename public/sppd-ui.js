@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-41';
+const VERSI_LEMBAR = 'sp-42';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -494,6 +494,8 @@ const VERSI_LEMBAR = 'sp-41';
  .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
  .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
+ .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
+ .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap; overflow: hidden; text-overflow: clip; }
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap; }
@@ -624,6 +626,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed !important; font-size: 9pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap !important; }
@@ -1900,8 +1904,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
       '<th>VOLUME</th><th>VOLUME</th>',
-      '<th rowspan="2">JUMLAH<br>HARGA SATUAN</th><th rowspan="2">JUMLAH<br>KOTOR</th>',
-      '<th rowspan="2">PPH 23*)</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th><th rowspan="2">TANDA TANGAN</th>',
+       '<th rowspan="2">JUMLAH<br>HARGA<br>SATUAN</th><th rowspan="2">JUMLAH<br>KOTOR</th>',
+       '<th rowspan="2">PPH<br>23*)</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th><th rowspan="2">TANDA<br>TANGAN</th>',
       '</tr>',
       '<tr><th>(Jumlah Hari)</th><th>(Jumlah Unit)</th></tr>',
       '</thead>',
