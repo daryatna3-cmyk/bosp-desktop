@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-37';
+const VERSI_LEMBAR = 'sp-38';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -486,7 +486,13 @@ const VERSI_LEMBAR = 'sp-37';
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
-.sp-lembar.sp-lanskap { width: 330mm; max-width: none; padding: 10mm 12mm; }
+.sp-lembar.sp-lanskap { width: 330mm; max-width: none; padding: 15mm 22mm; box-sizing: border-box; }
+.sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
+.sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; }
+ .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; }
+ .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em; }
+ .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
+.sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
 
 /* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
    Angka diambil dari operator Tm pada CETAK SPPD di excel.pdf (halaman 935,4pt):
@@ -606,7 +612,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   /* Keterangan tinggi halaman hanya untuk Review, tidak ikut tercetak. */
   .sp-kertas-label { display: none !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
-    padding: 10mm 12mm !important; }
+     padding: 15mm 22mm !important; box-sizing: border-box !important; }
+  .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
+  .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
+  .sp-lembar.sp-lanskap, .sp-kertas:has(> .sp-lembar.sp-lanskap) { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .sp-lembar.sp-lanskap:last-child, .sp-kertas:has(> .sp-lembar.sp-lanskap):last-child { page-break-after: auto !important; break-after: auto !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
      menimpanya kalau tidak disebut ulang (keduanya !important, yang lebih khusus menang). */
   .sp-lembar.sp-hal-sppd { padding-top: 10mm !important; }
@@ -838,9 +851,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       if (!anak.classList || !anak.classList.contains('sp-lembar')) return;
       if (!anak.textContent.trim() && !anak.querySelector('table, img, svg')) anak.remove();
     });
-    /* Lembar dibungkus kotak kertas F4 — SAMA seperti tampilan Review, jadi
-       paginasi cetak ditentukan oleh kotak kertas, bukan oleh lembar. */
-    bungkusKertas(wadah, false);
+    /* Daftar Penerima adalah satu lembar landscape sendiri. Jangan membungkusnya
+       ke kotak F4 potret karena wrapper itu dapat memicu halaman kosong kedua. */
+    const hanyaPenerima = wadah.children.length === 1
+      && wadah.firstElementChild.classList.contains('sp-lanskap');
+    if (!hanyaPenerima) {
+      /* Lembar SPPD biasa dibungkus kotak kertas F4 agar satu kotak = satu halaman. */
+      bungkusKertas(wadah, false);
+    }
 
     /* Batas halaman dipasang dari ATAS: halaman baru diminta oleh kotak kertas
        KEDUA dan seterusnya (break-before), bukan lewat break-after pada tiap kotak.
@@ -1862,9 +1880,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '</table>',
       '<table class="sp-penerima" style="margin-top:14pt">',
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
-      '<colgroup><col style="width:8.4%"><col style="width:17.3%"><col style="width:13.4%"><col style="width:11.8%">',
-      '<col style="width:6.6%"><col style="width:6.3%"><col style="width:10.4%"><col style="width:6.9%">',
-      '<col style="width:6.9%"><col style="width:7.3%"><col style="width:4.6%"></colgroup>',
+       '<colgroup><col style="width:4.2%"><col style="width:20.4%"><col style="width:15.6%"><col style="width:12.4%">',
+       '<col style="width:7.2%"><col style="width:7.0%"><col style="width:10.7%"><col style="width:7.2%">',
+       '<col style="width:6.0%"><col style="width:8.6%"><col style="width:7.7%"></colgroup>',
       '<thead>',
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
