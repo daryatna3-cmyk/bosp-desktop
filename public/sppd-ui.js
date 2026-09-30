@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-51';
+const VERSI_LEMBAR = 'sp-52';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -495,6 +495,8 @@ const VERSI_LEMBAR = 'sp-51';
   .sp-lembar.sp-lanskap .sp-ttd-dua { display: block; margin-top: 18pt; }
   .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid; grid-template-columns: minmax(0, 1fr) 28%; column-gap: 18pt; min-height: 1.25em; line-height: 1.25; white-space: nowrap; }
   .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: normal; line-height: 1.1; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; }
   .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: visible; line-height: 1.05; padding: 2pt 2pt; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap; font-size: 8.5pt; padding-left: 1pt; padding-right: 1pt; }
@@ -632,7 +634,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid !important; grid-template-columns: minmax(0, 1fr) 28% !important; column-gap: 18pt !important; min-height: 1.25em !important; line-height: 1.25 !important; white-space: nowrap !important; }
   .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima { font-size: 9pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: normal !important; line-height: 1.1 !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; }
   .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; overflow: visible !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
@@ -1915,7 +1918,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
       '<th>VOLUME</th><th>VOLUME</th>',
-       '<th rowspan="2">JUMLAH<br>HARGA<br>SATUAN</th><th rowspan="2" class="kolom-kotor">JUMLAH KOTOR</th>',
+       '<th rowspan="2">JUMLAH<br>HARGA<br>SATUAN</th><th rowspan="2" class="kolom-kotor">JUMLAH<br>KOTOR</th>',
        '<th rowspan="2">PPH<br>23*)</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th><th rowspan="2">TANDA<br>TANGAN</th>',
       '</tr>',
       '<tr><th>(Jumlah Hari)</th><th>(Jumlah Unit)</th></tr>',
@@ -1937,9 +1940,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         ? '<p style="font-size:9pt;margin:5pt 0 0">Catatan: lama perjalanan antar-penerima berbeda; kolom Jumlah Hari menampilkan yang terpanjang.</p>'
         : ''),
       '<div class="sp-ttd-dua">',
-      '  <div class="sp-ttd-baris"><div>Setuju Bayar,</div><div>' + esc(namaKec()) + ', ' + esc(tanggal) + '</div></div>',
-      '  <div class="sp-ttd-baris"><div>KSPF ' + esc(up(sekolah)) + '</div><div>Lunas Bayar Tgl. ' + esc(tanggal) + '</div></div>',
-      '  <div class="sp-ttd-baris"><div></div><div>Bendahara</div></div>',
+      '  <div class="sp-ttd-baris"><div></div><div>' + esc(namaKec()) + ', ' + esc(tanggal) + '</div></div>',
+      '  <div class="sp-ttd-baris"><div>Setuju Bayar,</div><div>Lunas Bayar Tgl. ' + esc(tanggal) + '</div></div>',
+      '  <div class="sp-ttd-baris"><div>KSPF ' + esc(up(sekolah)) + '</div><div>Bendahara</div></div>',
       '  <div class="sp-ttd-baris ruang"><div></div><div></div></div>',
       '  <div class="sp-ttd-baris"><div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div><div class="sp-nama-ttd">' + esc(i.namaBendahara || '') + '</div></div>',
       '  <div class="sp-ttd-baris"><div>NIP. ' + esc(i.nipKepala || '') + '</div><div>NIP. ' + esc(i.nipBendahara || '') + '</div></div>',
