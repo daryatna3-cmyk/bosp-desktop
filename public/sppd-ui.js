@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-48';
+const VERSI_LEMBAR = 'sp-49';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -488,16 +488,17 @@ const VERSI_LEMBAR = 'sp-48';
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
 .sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 10mm; box-sizing: border-box; }
 .sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
- .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; line-height: 1.1; }
-  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; line-height: 1.1; }
-  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em; }
+  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; line-height: 1.1; letter-spacing: normal; }
+  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; line-height: 1.1; letter-spacing: normal; }
+  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: normal; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua { display: grid; grid-template-columns: minmax(0, 1fr) 28%; column-gap: 18pt; align-items: start; margin-top: 18pt; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kiri,
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { width: auto; display: grid; grid-template-rows: 1.25em 1.25em 1.25em 42pt 1.25em 1.25em; align-content: start; white-space: nowrap; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { justify-self: stretch; }
- .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
- .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { display: block; margin-top: 18pt; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid; grid-template-columns: minmax(0, 1fr) 28%; column-gap: 18pt; min-height: 1.25em; line-height: 1.25; white-space: nowrap; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 60pt; }
+  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
+  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap; font-size: 8.5pt; padding-left: 1pt; padding-right: 1pt; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; overflow: visible; }
  .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
@@ -624,14 +625,15 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: 297mm !important; max-width: none !important;
      padding: 15mm 10mm !important; box-sizing: border-box !important; }
   .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
-  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; line-height: 1.1 !important; }
-  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; line-height: 1.1 !important; }
-  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; line-height: 1.1 !important; letter-spacing: normal !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; line-height: 1.1 !important; letter-spacing: normal !important; }
+  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: normal !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua { display: grid !important; grid-template-columns: minmax(0, 1fr) 28% !important; column-gap: 18pt !important; align-items: start !important; margin-top: 18pt !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kiri,
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { width: auto !important; display: grid !important; grid-template-rows: 1.25em 1.25em 1.25em 42pt 1.25em 1.25em !important; align-content: start !important; white-space: nowrap !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { justify-self: stretch !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { display: block !important; margin-top: 18pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid !important; grid-template-columns: minmax(0, 1fr) 28% !important; column-gap: 18pt !important; min-height: 1.25em !important; line-height: 1.25 !important; white-space: nowrap !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 60pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; overflow: visible !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere !important; }
@@ -1904,14 +1906,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '</table>',
       '<table class="sp-penerima" style="margin-top:14pt">',
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
-      '<colgroup><col style="width:3.9%"><col style="width:19.1%"><col style="width:14.6%"><col style="width:11.6%">',
-      '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:6.7%">',
+      '<colgroup><col style="width:3.9%"><col style="width:17.6%"><col style="width:14.0%"><col style="width:11.1%">',
+      '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:10.0%">',
       '<col style="width:5.6%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
       '<thead>',
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
       '<th>VOLUME</th><th>VOLUME</th>',
-       '<th rowspan="2">JUMLAH<br>HARGA<br>SATUAN</th><th rowspan="2">JUMLAH<br>KOTOR</th>',
+       '<th rowspan="2">JUMLAH<br>HARGA<br>SATUAN</th><th rowspan="2" class="kolom-kotor">JUMLAH KOTOR</th>',
        '<th rowspan="2">PPH<br>23*)</th><th rowspan="2">JUMLAH<br>PENERIMAAN</th><th rowspan="2">TANDA<br>TANGAN</th>',
       '</tr>',
       '<tr><th>(Jumlah Hari)</th><th>(Jumlah Unit)</th></tr>',
@@ -1933,22 +1935,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         ? '<p style="font-size:9pt;margin:5pt 0 0">Catatan: lama perjalanan antar-penerima berbeda; kolom Jumlah Hari menampilkan yang terpanjang.</p>'
         : ''),
       '<div class="sp-ttd-dua">',
-      '  <div class="kiri">',
-      '    <div>Setuju Bayar,</div>',
-      '    <div>KSPF ' + esc(up(sekolah)) + '</div>',
-      '    <div aria-hidden="true"></div>',
-      '    <div class="sp-ruang-ttd"></div>',
-      '    <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
-      '    <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
-      '  </div>',
-      '  <div class="kanan">',
-      '    <div>' + esc(namaKec()) + ', ' + esc(tanggal) + '</div>',
-      '    <div>Lunas Bayar Tgl. ' + esc(tanggal) + '</div>',
-      '    <div>Bendahara</div>',
-      '    <div class="sp-ruang-ttd"></div>',
-      '    <div class="sp-nama-ttd">' + esc(i.namaBendahara || '') + '</div>',
-      '    <div>NIP. ' + esc(i.nipBendahara || '') + '</div>',
-      '  </div>',
+      '  <div class="sp-ttd-baris"><div>Setuju Bayar,</div><div>' + esc(namaKec()) + ', ' + esc(tanggal) + '</div></div>',
+      '  <div class="sp-ttd-baris"><div>KSPF ' + esc(up(sekolah)) + '</div><div>Lunas Bayar Tgl. ' + esc(tanggal) + '</div></div>',
+      '  <div class="sp-ttd-baris"><div></div><div>Bendahara</div></div>',
+      '  <div class="sp-ttd-baris ruang"><div></div><div></div></div>',
+      '  <div class="sp-ttd-baris"><div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div><div class="sp-nama-ttd">' + esc(i.namaBendahara || '') + '</div></div>',
+      '  <div class="sp-ttd-baris"><div>NIP. ' + esc(i.nipKepala || '') + '</div><div>NIP. ' + esc(i.nipBendahara || '') + '</div></div>',
       '</div>',
       '</div>'
     ].join('');
