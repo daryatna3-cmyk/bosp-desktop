@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-36';
+const VERSI_LEMBAR = 'sp-37';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -179,7 +179,7 @@ const VERSI_LEMBAR = 'sp-36';
 /* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
  .sp-sheet-wrap { overflow: auto; max-height: calc(100vh - 270px); min-height: 300px; }
  .sp-sheet { border-collapse: collapse; table-layout: auto; width: max-content; min-width: 100%; font-size: 12.5px; }
- .sp-sheet th { position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
+ .sp-sheet th { position: sticky; top: 0; z-index: 3; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
    font-weight: 700; font-size: 11.5px; letter-spacing: .3px; text-align: center; padding: 11px 8px;
    border: 1px solid #e2e8f0; white-space: nowrap; text-transform: uppercase; }
  .sp-sheet td { border: 1px solid #e2e8f0; padding: 0; height: 29px; vertical-align: middle; }
@@ -1206,7 +1206,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         renderPagerSppd(S.baris.length);
         const wrap = document.querySelector('#panel-persediaan.sp-sppd .sp-sheet-wrap');
         const target = document.querySelector('#sp-tabel-sppd tbody tr[data-i="' + ((halaman - 1) * SPPD_PAGE_SIZE) + '"]');
-        if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - 42), behavior: 'smooth' });
+        const kepala = document.querySelector('#sp-tabel-sppd thead');
+        const tinggiKepala = kepala ? kepala.getBoundingClientRect().height : 42;
+        if (target && wrap) wrap.scrollTo({ top: Math.max(0, target.offsetTop - tinggiKepala), behavior: 'smooth' });
       });
     }
     return b;
@@ -1247,11 +1249,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (!wrap || !tabel || !S.baris.length) return;
     const rows = Array.from(tabel.querySelectorAll('tbody tr[data-i]'));
     if (!rows.length) return;
-    const acuan = wrap.getBoundingClientRect().top + 42;
+    const kepala = tabel.querySelector('thead');
+    const tinggiKepala = kepala ? kepala.getBoundingClientRect().height : 42;
+    const acuan = wrap.getBoundingClientRect().top + tinggiKepala + 1;
     let lo = 0; let hi = rows.length - 1; let hasil = 0;
     while (lo <= hi) {
       const tengah = (lo + hi) >> 1;
-      if (rows[tengah].getBoundingClientRect().top >= acuan) { hasil = tengah; hi = tengah - 1; }
+      if (rows[tengah].getBoundingClientRect().bottom >= acuan) { hasil = tengah; hi = tengah - 1; }
       else lo = tengah + 1;
     }
     const halaman = Math.min(Math.ceil(S.baris.length / SPPD_PAGE_SIZE), Math.floor(hasil / SPPD_PAGE_SIZE) + 1);
