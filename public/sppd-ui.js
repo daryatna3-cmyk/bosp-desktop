@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-33';
+const VERSI_LEMBAR = 'sp-34';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -181,6 +181,11 @@ const VERSI_LEMBAR = 'sp-33';
   body[data-theme="dark"] .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.35); opacity: .95; }
   .sp-sheet .sp-tanggal-cell:focus-within { outline: 2px solid var(--blue-from); outline-offset: -2px; }
  .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
+ /* Field DATA SPPD menyatu dengan sel; hanya date picker yang tetap menjadi kontrol native. */
+ #panel-persediaan.sp-sppd .sp-sheet input:not(.sp-tanggal-picker),
+ #panel-persediaan.sp-sppd .sp-sheet select { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+ #panel-persediaan.sp-sppd .sp-sheet input:not(.sp-tanggal-picker):focus,
+ #panel-persediaan.sp-sppd .sp-sheet select:focus { outline: none !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
  .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 6px 8px; color: var(--muted); }
  .sp-sheet .sp-baca { padding: 6px 8px; font-variant-numeric: tabular-nums; color: var(--muted); }
  .sp-sheet td.w-no { width: 38px; text-align: center; }
