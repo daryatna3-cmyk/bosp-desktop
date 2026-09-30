@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-28';
+const VERSI_LEMBAR = 'sp-29';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -1917,12 +1917,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       });
       const semua = (j.dokumen || []).map(htmlDokumenSppd).join('');
       if (!semua) throw new Error('Tidak ada dokumen SPPD yang berhasil disusun.');
-      const belum = S.baris.length - baris.length;
-      bukaModal('Review SPPD — semua data',
-        '<p class="sp-catatan">' + baris.length + ' paket SPPD siap direview dan dicetak sekaligus. '
-        + 'Setiap paket berisi SPPD, Surat Tugas, dan Laporan. '
-        + (belum ? belum + ' baris belum lengkap dan tidak ikut dicetak.' : '')
-        + '</p>' + semua, { bisaCetak: true, cetak: semua });
+      // Tombol Review SPPD langsung membuka halaman/dialog cetak batch.
+      // Modal review tetap dipakai oleh Review Daftar Penerima SPPD.
+      cetakLembar(semua);
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
