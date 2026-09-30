@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-43';
+const VERSI_LEMBAR = 'sp-44';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -625,7 +625,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed !important; font-size: 10pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
