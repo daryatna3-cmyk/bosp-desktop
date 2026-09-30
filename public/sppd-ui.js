@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-38';
+const VERSI_LEMBAR = 'sp-39';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -492,7 +492,12 @@ const VERSI_LEMBAR = 'sp-38';
  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; }
  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em; }
  .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
-.sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
+ .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
+ .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
+ .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
+ .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
+ .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap; }
+
 
 /* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
    Angka diambil dari operator Tm pada CETAK SPPD di excel.pdf (halaman 935,4pt):
@@ -618,8 +623,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
-  .sp-lembar.sp-lanskap, .sp-kertas:has(> .sp-lembar.sp-lanskap) { page-break-inside: avoid !important; break-inside: avoid !important; }
-  .sp-lembar.sp-lanskap:last-child, .sp-kertas:has(> .sp-lembar.sp-lanskap):last-child { page-break-after: auto !important; break-after: auto !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed !important; font-size: 9pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap !important; }
+  .sp-lembar.sp-lanskap { page-break-inside: auto !important; break-inside: auto !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .sp-lembar.sp-lanskap:last-child { page-break-after: auto !important; break-after: auto !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
      menimpanya kalau tidak disebut ulang (keduanya !important, yang lebih khusus menang). */
   .sp-lembar.sp-hal-sppd { padding-top: 10mm !important; }
@@ -1880,9 +1891,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '</table>',
       '<table class="sp-penerima" style="margin-top:14pt">',
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
-       '<colgroup><col style="width:4.2%"><col style="width:20.4%"><col style="width:15.6%"><col style="width:12.4%">',
-       '<col style="width:7.2%"><col style="width:7.0%"><col style="width:10.7%"><col style="width:7.2%">',
-       '<col style="width:6.0%"><col style="width:8.6%"><col style="width:7.7%"></colgroup>',
+      '<colgroup><col style="width:3.9%"><col style="width:19.1%"><col style="width:14.6%"><col style="width:11.6%">',
+      '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:6.7%">',
+      '<col style="width:5.6%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
       '<thead>',
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
