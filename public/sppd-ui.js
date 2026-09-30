@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-39';
+const VERSI_LEMBAR = 'sp-40';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -628,8 +628,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: nowrap !important; }
   .sp-lembar.sp-lanskap { page-break-inside: auto !important; break-inside: auto !important; }
-  .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: avoid !important; break-inside: avoid !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua { page-break-inside: avoid !important; break-inside: avoid !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: auto !important; break-inside: auto !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th,
+  .sp-lembar.sp-lanskap .sp-penerima td { padding-top: 1.8pt !important; padding-bottom: 1.8pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap:last-child { page-break-after: auto !important; break-after: auto !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
      menimpanya kalau tidak disebut ulang (keduanya !important, yang lebih khusus menang). */
