@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-46';
+const VERSI_LEMBAR = 'sp-47';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -488,11 +488,14 @@ const VERSI_LEMBAR = 'sp-46';
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
 .sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 10mm; box-sizing: border-box; }
 .sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
-.sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; }
- .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; }
- .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em; }
- .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
- .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
+ .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; line-height: 1.1; }
+  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; line-height: 1.1; }
+  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .08em; }
+  .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18pt; align-items: start; margin-top: 18pt; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kiri,
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { width: auto; display: grid; grid-template-rows: auto auto auto 24pt auto auto; align-content: start; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { justify-self: stretch; }
  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
  .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
@@ -621,10 +624,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: 297mm !important; max-width: none !important;
      padding: 15mm 10mm !important; box-sizing: border-box !important; }
   .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
-  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; }
-  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; line-height: 1.1 !important; }
+  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; line-height: 1.1 !important; }
+  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .08em !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua { display: grid !important; grid-template-columns: 1fr 1fr !important; column-gap: 18pt !important; align-items: start !important; margin-top: 18pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kiri,
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { width: auto !important; display: grid !important; grid-template-rows: auto auto auto 24pt auto auto !important; align-content: start !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-dua .kanan { justify-self: stretch !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere !important; }
@@ -1929,6 +1936,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '  <div class="kiri">',
       '    <div>Setuju Bayar,</div>',
       '    <div>KSPF ' + esc(sekolah) + '</div>',
+      '    <div aria-hidden="true"></div>',
       '    <div class="sp-ruang-ttd"></div>',
       '    <div class="sp-nama-ttd">' + esc(i.namaKepala || '') + '</div>',
       '    <div>NIP. ' + esc(i.nipKepala || '') + '</div>',
