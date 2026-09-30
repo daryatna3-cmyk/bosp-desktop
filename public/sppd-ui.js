@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-50';
+const VERSI_LEMBAR = 'sp-51';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -494,15 +494,15 @@ const VERSI_LEMBAR = 'sp-50';
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { display: block; margin-top: 18pt; }
   .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid; grid-template-columns: minmax(0, 1fr) 28%; column-gap: 18pt; min-height: 1.25em; line-height: 1.25; white-space: nowrap; }
-  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 60pt; }
-  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
-  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt; }
+  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
+  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: visible; line-height: 1.05; padding: 2pt 2pt; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap; font-size: 8.5pt; padding-left: 1pt; padding-right: 1pt; }
   .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; overflow: visible; }
  .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
- .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
- .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
- .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal; }
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal; overflow: visible; }
 
 
 /* ── MARGIN ATAS TIAP HALAMAN — BERBEDA PER DOKUMEN, seperti hasil cetak acuan ──
@@ -630,15 +630,16 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { display: block !important; margin-top: 18pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid !important; grid-template-columns: minmax(0, 1fr) 28% !important; column-gap: 18pt !important; min-height: 1.25em !important; line-height: 1.25 !important; white-space: nowrap !important; }
-  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 60pt !important; }
+  .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; overflow: visible !important; }
-  .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 10pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 9pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
-  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal !important; overflow: visible !important; }
   .sp-lembar.sp-lanskap { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap .sp-penerima th,
@@ -919,7 +920,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     // aturan ini dibuang agar margin KWITANSI tetap berasal dari jalurnya sendiri.
     const pageStyle = document.createElement('style');
     pageStyle.id = 'bosp-sppd-page-cetak';
-    pageStyle.textContent = '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }';
+    pageStyle.textContent = hanyaPenerima
+      ? '@page { size: 297mm 210mm; margin: 0; }'
+      : '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }';
     document.head.appendChild(pageStyle);
     const bersih = () => {
       document.body.classList.remove('sp-cetak');
@@ -1896,8 +1899,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
     return [
       '<div class="sp-lembar sp-lanskap">',
-      '<div class="sp-judul"><div class="j1 sp-renggang">DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS</div>',
-      '<div class="j2 sp-renggang">BANTUAN OPERASIONAL SEKOLAH (BOS) ' + esc(up(sekolah)) + '</div></div>',
+      '<div class="sp-judul"><div class="j1">DAFTAR PENERIMA UANG HARIAN PERJALANAN DINAS</div>',
+      '<div class="j2">BANTUAN OPERASIONAL SEKOLAH (BOS) ' + esc(up(sekolah)) + '</div></div>',
       '<table class="sp-tbl sp-pen-kepala" style="margin-top:16pt">',
       selLabel('Rincian Objek', esc(rincian) + (teks(surat.maksud) ? '<br>' + esc(surat.maksud) : '')),
       selLabel('Kode Rekening', esc(kodeRek)),
