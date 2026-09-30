@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-40';
+const VERSI_LEMBAR = 'sp-41';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -866,8 +866,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     });
     /* Daftar Penerima adalah satu lembar landscape sendiri. Jangan membungkusnya
        ke kotak F4 potret karena wrapper itu dapat memicu halaman kosong kedua. */
-    const hanyaPenerima = wadah.children.length === 1
-      && wadah.firstElementChild.classList.contains('sp-lanskap');
+    const hanyaPenerima = wadah.children.length > 0
+      && Array.from(wadah.children).every(anak => anak.classList && anak.classList.contains('sp-lanskap'));
     if (!hanyaPenerima) {
       /* Lembar SPPD biasa dibungkus kotak kertas F4 agar satu kotak = satu halaman. */
       bungkusKertas(wadah, false);
@@ -1975,35 +1975,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
-  function bukaReviewPenerima() {
-    const nomorAda = (S.kelompok || []).filter(k => k.jumlah > 0 && !String(k.nomor).startsWith('(tanpa nomor)'));
-    if (!nomorAda.length) {
-      bukaModal('Review Daftar Penerima SPPD', '<p class="sp-catatan">Belum ada SPPD tersimpan. Pilih Pegawai lalu tekan <b>Simpan</b> dulu, baru buka lagi.</p>');
-      return;
-    }
-    const opsi = nomorAda.map(k => `<option value="${esc(k.nomor)}">${esc(k.nomor)} — ${k.jumlah} penerima</option>`).join('');
-    bukaModal('Review Daftar Penerima SPPD',
-      '<p class="sp-catatan">Nomor surat adalah kunci untuk menampilkan berapa orang yang berangkat dalam satu kegiatan pada tanggal yang sama.</p>'
-      + '<div class="sp-aksi" style="margin-bottom:10px"><div class="kp-periode"><label for="sp-pilih-nomor">Nomor Surat</label>'
-      + `<select id="sp-pilih-nomor">${opsi}</select></div>`
-      + '<button type="button" class="kp-mini-btn" id="sp-muat-penerima">Muat</button></div>'
-      + '<div id="sp-penerima-wadah"></div>');
-    const tombol = document.getElementById('sp-muat-penerima');
-    if (tombol) tombol.addEventListener('click', muatPenerimaReview);
-    muatPenerimaReview();
-  }
-
-  async function muatPenerimaReview() {
-    const sel = document.getElementById('sp-pilih-nomor');
-    const wadah = document.getElementById('sp-penerima-wadah');
-    if (!sel || !wadah) return;
+  async function bukaReviewPenerima() {
     try {
-      const j = await api('/api/sppd/penerima?nomor=' + encodeURIComponent(sel.value));
-      const html = lembarPenerima(j);
-      wadah.innerHTML = html;
-      const c = document.getElementById('sp-modal-cetak');
-      if (c) { c.hidden = false; S.modalCetak = html; }
-    } catch (e) { wadah.innerHTML = '<p class="sp-catatan">' + esc(pesanGalat(e)) + '</p>'; }
+      const j = await api('/api/sppd/penerima-semua');
+      const semua = (j.dokumen || []).map(lembarPenerima).join('');
+      if (!semua) throw new Error('Tidak ada daftar penerima SPPD yang berhasil disusun.');
+      // Sama seperti Review SPPD: langsung membuka dialog cetak dan memuat semua data.
+      cetakLembar(semua);
+    } catch (e) { APP.toast(pesanGalat(e), true); }
   }
 
   /* ── muat data ───────────────────────────────────────────────────────────── */
