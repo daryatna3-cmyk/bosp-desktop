@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-32';
+const VERSI_LEMBAR = 'sp-33';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -168,15 +168,15 @@ const VERSI_LEMBAR = 'sp-32';
 /* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
  .sp-sheet-wrap { overflow: auto; max-height: calc(100vh - 270px); min-height: 300px; }
  .sp-sheet { border-collapse: collapse; table-layout: auto; width: max-content; min-width: 100%; font-size: 12.5px; }
- .sp-sheet th { position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
+ .sp-sheet th { position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
    font-weight: 700; font-size: 11.5px; letter-spacing: .3px; text-align: center; padding: 11px 8px;
    border: 1px solid #e2e8f0; white-space: nowrap; text-transform: uppercase; }
  .sp-sheet td { border: 1px solid #e2e8f0; padding: 0; height: 29px; vertical-align: middle; }
  .sp-sheet tbody tr:nth-child(even) td { background: var(--surface-3); }
  .sp-sheet tbody tr:hover td { background: var(--blue-hover); }
-  .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; overflow: hidden; }
-  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 38px 6px 8px; white-space: nowrap; cursor: pointer; position: relative; z-index: 0; }
-  .sp-sheet .sp-tanggal-picker { position: absolute; top: 0; right: 0; z-index: 1; width: 34px; height: 100%; padding: 5px 7px; opacity: 1; cursor: pointer; color: transparent; background: transparent; }
+  .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; }
+  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 38px 6px 8px; white-space: nowrap; cursor: pointer; position: relative; z-index: 1; }
+  .sp-sheet .sp-tanggal-picker { position: absolute; top: 0; right: 0; z-index: 2; width: 34px; height: 100%; padding: 5px 7px; opacity: 1; cursor: pointer; color: transparent; background: transparent; }
   .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { opacity: .85; cursor: pointer; }
   body[data-theme="dark"] .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.35); opacity: .95; }
   .sp-sheet .sp-tanggal-cell:focus-within { outline: 2px solid var(--blue-from); outline-offset: -2px; }
