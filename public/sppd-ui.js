@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-45';
+const VERSI_LEMBAR = 'sp-46';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -486,7 +486,7 @@ const VERSI_LEMBAR = 'sp-45';
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
-.sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 22mm; box-sizing: border-box; }
+.sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 10mm; box-sizing: border-box; }
 .sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
 .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; }
  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; }
@@ -619,7 +619,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   /* Keterangan tinggi halaman hanya untuk Review, tidak ikut tercetak. */
   .sp-kertas-label { display: none !important; }
   .sp-lembar.sp-lanskap { page: lanskap; width: 297mm !important; max-width: none !important;
-     padding: 15mm 22mm !important; box-sizing: border-box !important; }
+     padding: 15mm 10mm !important; box-sizing: border-box !important; }
   .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
   .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
