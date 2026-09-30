@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-29';
+const VERSI_LEMBAR = 'sp-30';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -524,7 +524,6 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
      297,9mm (= 1126px = tinggi jendela layar, bukan 330mm kertas) dan paginasi
      memotong tiap +-298mm, sehingga tabel terbelah. Jadi selektor 100vh itu bukan
      cuma pada body/.main-col/.content tetapi juga pada html. */
-  html,
   html.sp-cetak,
   body.sp-cetak,
   body.sp-cetak .main-col,
@@ -561,8 +560,8 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       tidak memberi keunggulan kekhususan pada halaman bernama, jadi cara itu tidak
       menolong dan hanya menambah perilaku yang belum teruji pada cetakan F4. */
    /* F4 potret; Chromium membulatkan hasil MediaBox ke unit PDF-nya. */
-   @page { size: 210mm 330mm; margin: 0; }
-   @page lanskap { size: 330mm 210mm; margin: 0; }
+  /* @page SPPD dipasang sementara oleh cetakLembar(). Jangan membuatnya global,
+     karena @page global akan mengambil alih margin jalur KWITANSI. */
   body.sp-cetak > *:not(#bosp-sppd-cetak) { display: none !important; }
   body.sp-cetak #bosp-sppd-cetak { display: block !important; width: auto !important; text-align: left !important; }
   /* display/float/text-align dipaksa: kalau lembar sampai mewarisi inline-block atau
@@ -861,9 +860,16 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     // (330mm) — akibatnya tabel terbelah ke halaman berikutnya.
     document.documentElement.classList.add('sp-cetak');
     const pulihKertas = menangkanKertas();
+    // @page SPPD hanya hidup selama proses cetak SPPD. Setelah dialog ditutup,
+    // aturan ini dibuang agar margin KWITANSI tetap berasal dari jalurnya sendiri.
+    const pageStyle = document.createElement('style');
+    pageStyle.id = 'bosp-sppd-page-cetak';
+    pageStyle.textContent = '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 330mm 210mm; margin: 0; }';
+    document.head.appendChild(pageStyle);
     const bersih = () => {
       document.body.classList.remove('sp-cetak');
       document.documentElement.classList.remove('sp-cetak');
+      if (pageStyle.parentNode) pageStyle.parentNode.removeChild(pageStyle);
       pulihKertas();
     };
     window.addEventListener('afterprint', bersih, { once: true });
