@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-54';
+const VERSI_LEMBAR = 'sp-62';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -486,7 +486,7 @@ const VERSI_LEMBAR = 'sp-54';
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
-.sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 10mm; box-sizing: border-box; }
+.sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 10mm; box-sizing: border-box; margin-left: auto; margin-right: auto; }
 .sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
   .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; line-height: 1.1; letter-spacing: normal; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; line-height: 1.1; letter-spacing: normal; }
@@ -496,7 +496,7 @@ const VERSI_LEMBAR = 'sp-54';
   .sp-lembar.sp-lanskap .sp-ttd-baris { display: grid; grid-template-columns: minmax(0, 1fr) 28%; column-gap: 18pt; min-height: 1.25em; line-height: 1.25; white-space: nowrap; }
   .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: normal; line-height: 1.1; }
-  .sp-lembar.sp-lanskap .sp-penerima th.kolom-penerimaan { padding-left: 8pt; padding-right: 8pt; font-size: 8.5pt; line-height: 1.05; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-penerimaan { padding-left: 4pt; padding-right: 4pt; font-size: 8.5pt; line-height: 1.05; }
   .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; }
   .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: visible; line-height: 1.05; padding: 2pt 2pt; }
@@ -626,7 +626,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   /* Keterangan tinggi halaman hanya untuk Review, tidak ikut tercetak. */
   .sp-kertas-label { display: none !important; }
   .sp-lembar.sp-lanskap { page: auto !important; width: 297mm !important; height: 210mm !important; max-height: 210mm !important; max-width: none !important;
-     padding: 15mm 10mm !important; box-sizing: border-box !important; }
+     margin-left: auto !important; margin-right: auto !important; padding: 15mm 10mm !important; box-sizing: border-box !important; }
   .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
   .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; line-height: 1.1 !important; letter-spacing: normal !important; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; line-height: 1.1 !important; letter-spacing: normal !important; }
@@ -637,7 +637,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima { font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: normal !important; line-height: 1.1 !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima th.kolom-penerimaan { padding-left: 8pt !important; padding-right: 8pt !important; font-size: 8.5pt !important; line-height: 1.05 !important; }
+  .sp-lembar.sp-lanskap .sp-penerima th.kolom-penerimaan { padding-left: 4pt !important; padding-right: 4pt !important; font-size: 8.5pt !important; line-height: 1.05 !important; }
   .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; text-align: center !important; padding-left: 4pt !important; padding-right: 4pt !important; overflow: visible !important; overflow-wrap: normal !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
@@ -647,9 +647,11 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal !important; overflow: visible !important; }
    .sp-lembar.sp-lanskap { page-break-inside: avoid !important; break-inside: avoid !important; page-break-after: auto !important; break-after: auto !important; }
    .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: avoid !important; break-inside: avoid !important; }
-   body.sp-cetak #bosp-sppd-cetak:has(.sp-lembar.sp-lanskap) { width: 297mm !important; height: 210mm !important; max-height: 210mm !important; overflow: hidden !important; }
+   /* Wadah boleh memuat beberapa nomor; setiap lembar .sp-lanskap sendiri
+      memaksa halaman baru lewat break-before dari cetakLembar(). */
+   body.sp-cetak #bosp-sppd-cetak:has(.sp-lembar.sp-lanskap) { width: 330mm !important; height: auto !important; max-height: none !important; overflow: visible !important; }
   .sp-lembar.sp-lanskap .sp-penerima th,
-  .sp-lembar.sp-lanskap .sp-penerima td { padding-top: 1.8pt !important; padding-bottom: 1.8pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td { padding-top: 3pt !important; padding-bottom: 3pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { page-break-inside: auto !important; break-inside: auto !important; }
   .sp-lembar.sp-lanskap:last-child { page-break-after: auto !important; break-after: auto !important; }
   /* lekuk atas per halaman harus diulang di sini: aturan .sp-lembar { padding: 0 } di atas
@@ -765,6 +767,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       document.body.appendChild(m);
       m.addEventListener('click', (ev) => { if (ev.target === m) tutupModal(); });
     }
+    ['sp-review-btn', 'sp-penerima-btn'].forEach((id) => {
+      const tombol = document.getElementById(id);
+      if (tombol) tombol.disabled = !S.siap;
+    });
     return true;
   }
 
@@ -868,10 +874,24 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     };
   }
 
-  function cetakLembar(html) {
+  async function tungguGambar(wadah) {
+    const gambar = Array.from(wadah.querySelectorAll('img'));
+    if (!gambar.length) return;
+    await Promise.all(gambar.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((selesai) => {
+        const beres = () => { img.removeEventListener('load', beres); img.removeEventListener('error', beres); selesai(); };
+        img.addEventListener('load', beres, { once: true });
+        img.addEventListener('error', beres, { once: true });
+      });
+    }));
+  }
+
+  async function cetakLembar(html) {
     const wadah = document.getElementById('bosp-sppd-cetak');
     if (!wadah) return;
     wadah.innerHTML = html;
+    await tungguGambar(wadah);
     /* ── Kenapa ada langkah membuang lembar kosong ──────────────────────────
        Halaman kosong di belakang TIDAK hilang hanya dengan mematikan pemecahan
        pada lembar terakhir. Kalau berkas cetak menyimpan satu lembar tanpa isi di
@@ -927,7 +947,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const pageStyle = document.createElement('style');
     pageStyle.id = 'bosp-sppd-page-cetak';
     pageStyle.textContent = hanyaPenerima
-      ? '@page { size: 297mm 210mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }'
+      ? '@page { size: 330mm 210mm; margin: 0; } @page lanskap { size: 330mm 210mm; margin: 0; }'
       : '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }';
     document.head.appendChild(pageStyle);
     const bersih = () => {
@@ -990,8 +1010,17 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         rec.jabatan = t.jabatan || (pTersimpan && pTersimpan.jabatan) || '';
         rec.maksud = t.maksud || rec.maksud;
         rec.tempatTujuan = t.tempatTujuan || '';
-        if (iso(t.berangkat)) rec.berangkat = iso(t.berangkat);
-        if (iso(t.kembali)) rec.kembali = iso(t.kembali);
+        /* Di lembar acuan, Tanggal Berangkat dan Tanggal Kembali adalah
+           formula yang mengikuti Tanggal Buat. Jangan hidupkan kembali tanggal
+           BKU lama setelah pengguna mengubah Tanggal Buat. */
+        if (iso(t.tanggalBuat)) {
+          rec.tanggalBuat = iso(t.tanggalBuat);
+          rec.berangkat = rec.tanggalBuat;
+          rec.kembali = rec.tanggalBuat;
+        } else {
+          if (iso(t.berangkat)) rec.berangkat = iso(t.berangkat);
+          if (iso(t.kembali)) rec.kembali = iso(t.kembali);
+        }
         if (teks(t.waktu)) rec.waktu = t.waktu;
       }
       return rec;
@@ -1383,6 +1412,19 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       else if (k === 'tarif' || k === 'pph23') rec[k] = angka(el.value);
       else if (el.classList.contains('sp-tanggal-picker')) {
         rec[k] = iso(el.value);
+        /* Tanggal Buat adalah tanggal acuan pada template. Perubahan ini
+           otomatis mengubah tanggal berangkat dan kembali agar hasil cetak
+           tidak mencampur tanggal baru dengan tanggal BKU lama. */
+        if (k === 'tanggalBuat' && rec[k]) {
+          rec.berangkat = rec[k];
+          rec.kembali = rec[k];
+          ['berangkat', 'kembali'].forEach((kolom) => {
+            const picker = document.querySelector(`#sp-tabel-sppd [data-k="${kolom}"][data-i="${i}"]`);
+            const label = picker?.closest('.sp-tanggal-cell')?.querySelector('.sp-tanggal-label');
+            if (picker) picker.value = rec[k];
+            if (label) label.textContent = tampilanTanggal(rec[k]);
+          });
+        }
         const label = el.closest('.sp-tanggal-cell')?.querySelector('.sp-tanggal-label');
         if (label) label.textContent = tampilanTanggal(rec[k]);
       } else rec[k] = el.value;
@@ -1459,7 +1501,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
         tanggalBuat: b.tanggalBuat, nama: b.nama, nip: b.nip,
         pangkatGolongan: b.pangkatGolongan, jabatan: b.jabatan, maksud: b.maksud,
         tempatTujuan: b.tempatTujuan, waktu: b.waktu,
-        tanggalBerangkat: b.berangkat, tanggalKembali: b.kembali,
+        /* Template asli mengisi Tanggal Berangkat dan Tanggal Kembali dari
+           Tanggal Buat. Kirim sumber tunggal ini agar preview/simpan tidak
+           membawa tanggal BKU lama yang masih ada di record. */
+        tanggalBerangkat: b.tanggalBuat, tanggalKembali: b.tanggalBuat,
         kodeKegiatan: b.kodeKegiatan, kodeRekening: b.kodeRekening, noBukti: b.noBukti,
         tarif: String(angka(b.tarif)), pph23: String(angka(b.pph23))
       },
@@ -1882,7 +1927,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const sekolah = i.namaSekolah || '';
     const kodeRek = teks(surat.kodeRekening) || '5.1.02.04.01.0003';
     const rincian = uraianRekening(kodeRek) || 'Belanja Perjalanan Dinas Dalam Kota / Dalam Daerah';
-    const bukti = baris.map(b => teks(b.noBukti)).filter(Boolean);
+    /* Satu nomor surat bisa menaungi beberapa penerima. Label Nomor Bukti
+       cukup menampilkan setiap nomor surat satu kali. */
+    const bukti = [...new Set(baris.map(b => teks(b.noBukti)).filter(Boolean))];
     const tanggal = tglPanjang(surat.tanggalBuat || surat.berangkat);
     const totalTarif = baris.reduce((n, b) => n + (Number(b.tarif) || 0), 0);
     const uang = (n) => rupiahRp(n);
@@ -1916,7 +1963,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
       '<colgroup><col style="width:3.9%"><col style="width:17.0%"><col style="width:14.0%"><col style="width:11.1%">',
       '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:10.0%">',
-      '<col style="width:5.5%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
+      '<col style="width:5.5%"><col style="width:10.0%"><col style="width:5.3%"></colgroup>',
       '<thead>',
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
@@ -2033,8 +2080,21 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   async function muatLogo() {
     try {
       const r = await fetch('/api/kwitansi/logo', { headers: { Accept: 'image/*' } });
-      S.logoAda = Boolean(r.ok);
-      S.logoUrl = r.ok ? String(Date.now()) : '';
+      if (!r.ok) { S.logoAda = false; S.logoUrl = ''; return; }
+      const capWaktu = String(Date.now());
+      const url = '/api/kwitansi/logo?t=' + encodeURIComponent(capWaktu);
+      /* Fetch di atas hanya memastikan berkas ada. Tunggu elemen Image selesai
+         dimuat juga, supaya Review pertama tidak membentuk/cetak kop sebelum logo
+         masuk cache; klik kedua sebelumnya berhasil karena cache sudah terisi. */
+      await new Promise((selesai) => {
+        const img = new Image();
+        img.onload = () => selesai(true);
+        img.onerror = () => selesai(false);
+        img.src = url;
+      }).then((ada) => {
+        S.logoAda = ada;
+        S.logoUrl = ada ? capWaktu : '';
+      });
     } catch (_) { S.logoAda = false; S.logoUrl = ''; }
   }
 
@@ -2184,6 +2244,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       APP.toast(pesanGalat(e), true);
     }
     S.siap = true;
+    ['sp-review-btn', 'sp-penerima-btn'].forEach((id) => {
+      const tombol = document.getElementById(id);
+      if (tombol) tombol.disabled = false;
+    });
     if (S.tab === 'sppd') renderSemua();
   }
 
