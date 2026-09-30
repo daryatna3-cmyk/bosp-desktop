@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-52';
+const VERSI_LEMBAR = 'sp-53';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -500,8 +500,9 @@ const VERSI_LEMBAR = 'sp-52';
   .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: visible; line-height: 1.05; padding: 2pt 2pt; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: nowrap; font-size: 8.5pt; padding-left: 1pt; padding-right: 1pt; }
-  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; overflow: visible; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap; overflow: visible; text-align: center; padding-left: 4pt; padding-right: 4pt; }
  .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+ .sp-lembar.sp-lanskap .sp-penerima td.n { overflow-wrap: normal; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal; overflow: visible; }
@@ -635,16 +636,15 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   .sp-lembar.sp-lanskap .sp-ttd-baris.ruang { min-height: 72pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima { font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th.kolom-kotor { white-space: normal !important; line-height: 1.1 !important; font-size: 8.5pt !important; padding-left: 1pt !important; padding-right: 1pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; }
-  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; overflow: visible !important; }
+  .sp-lembar.sp-lanskap .sp-penerima td.n { white-space: nowrap !important; text-align: center !important; padding-left: 4pt !important; padding-right: 4pt !important; overflow: visible !important; overflow-wrap: normal !important; }
   .sp-lembar.sp-lanskap .sp-penerima { width: 100% !important; table-layout: fixed !important; font-size: 9pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: visible !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(3),
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(4) { white-space: normal !important; overflow: visible !important; }
-  .sp-lembar.sp-lanskap { page-break-inside: auto !important; break-inside: auto !important; }
-  .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: auto !important; break-inside: auto !important; }
+  .sp-lembar.sp-lanskap { page-break-inside: avoid !important; break-inside: avoid !important; page-break-after: auto !important; break-after: auto !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { page-break-inside: avoid !important; break-inside: avoid !important; }
   .sp-lembar.sp-lanskap .sp-penerima th,
   .sp-lembar.sp-lanskap .sp-penerima td { padding-top: 1.8pt !important; padding-bottom: 1.8pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { page-break-inside: auto !important; break-inside: auto !important; }
@@ -924,7 +924,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     const pageStyle = document.createElement('style');
     pageStyle.id = 'bosp-sppd-page-cetak';
     pageStyle.textContent = hanyaPenerima
-      ? '@page { size: 297mm 210mm; margin: 0; }'
+      ? '@page { size: 297mm 210mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }'
       : '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }';
     document.head.appendChild(pageStyle);
     const bersih = () => {
