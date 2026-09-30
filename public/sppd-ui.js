@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-31';
+const VERSI_LEMBAR = 'sp-32';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -168,24 +168,17 @@ const VERSI_LEMBAR = 'sp-31';
 /* Lembar isian Data SPPD — kolomnya meniru lembar aslinya. */
  .sp-sheet-wrap { overflow: auto; max-height: calc(100vh - 270px); min-height: 300px; }
  .sp-sheet { border-collapse: collapse; table-layout: auto; width: max-content; min-width: 100%; font-size: 12.5px; }
- .sp-sheet th { position: sticky; top: 0; z-index: 2; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
+ .sp-sheet th { position: sticky; top: 0; z-index: 20; background: linear-gradient(180deg, #4778f9, #033dde); color: #fff;
    font-weight: 700; font-size: 11.5px; letter-spacing: .3px; text-align: center; padding: 11px 8px;
    border: 1px solid #e2e8f0; white-space: nowrap; text-transform: uppercase; }
- .sp-sheet td { padding: 0; border: 1px solid #e2e8f0; vertical-align: middle; background: var(--surface-1); }
+ .sp-sheet td { border: 1px solid #e2e8f0; padding: 0; height: 29px; vertical-align: middle; }
  .sp-sheet tbody tr:nth-child(even) td { background: var(--surface-3); }
  .sp-sheet tbody tr:hover td { background: var(--blue-hover); }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card { background: #172640; border-color: #253653; }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head { background: linear-gradient(180deg, #172640, #122039); border-color: #253653; }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head h3 { color: #eef4ff; }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet td { background: #122039; border-color: #2a3d5e; }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:nth-child(even) td { background: #172640; }
- body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:hover td { background: #162d55; }
-  .sp-sheet input, .sp-sheet select { width: 100%; box-sizing: border-box; border: 1px solid transparent;
-    background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; padding: 6px 8px; border-radius: 0; }
-  .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; }
-  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 38px 6px 8px; white-space: nowrap; cursor: pointer; position: relative; z-index: 1; }
-  .sp-sheet .sp-tanggal-picker { position: absolute; top: 0; right: 0; z-index: 2; width: 34px; height: 100%; padding: 5px 7px; opacity: 1; cursor: pointer; color: transparent; background: transparent; }
+  .sp-sheet .sp-tanggal-cell { position: relative; min-width: 150px; overflow: hidden; }
+  .sp-sheet .sp-tanggal-label { display: block; padding: 6px 38px 6px 8px; white-space: nowrap; cursor: pointer; position: relative; z-index: 0; }
+  .sp-sheet .sp-tanggal-picker { position: absolute; top: 0; right: 0; z-index: 1; width: 34px; height: 100%; padding: 5px 7px; opacity: 1; cursor: pointer; color: transparent; background: transparent; }
   .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { opacity: .85; cursor: pointer; }
+  body[data-theme="dark"] .sp-sheet .sp-tanggal-picker::-webkit-calendar-picker-indicator { filter: invert(1) brightness(1.35); opacity: .95; }
   .sp-sheet .sp-tanggal-cell:focus-within { outline: 2px solid var(--blue-from); outline-offset: -2px; }
  .sp-sheet input:focus, .sp-sheet select:focus { outline: none; border-color: var(--blue-from); background: var(--surface-1); }
  .sp-sheet .sp-c { text-align: center; font-variant-numeric: tabular-nums; padding: 6px 8px; color: var(--muted); }
