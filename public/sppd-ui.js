@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-35';
+const VERSI_LEMBAR = 'sp-36';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -159,6 +159,17 @@ const VERSI_LEMBAR = 'sp-35';
  .sp-card-head h3 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0; color: #0f172a; }
 .sp-card-head .sp-flex { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .sp-card-isi { padding: 11px 12px; }
+ /* SPPD mengikuti palet gelap kartu/tabel BKU; hanya warna dan border. */
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card { background: #172033; border-color: #2a4772; box-shadow: 0 10px 26px rgba(0,0,0,.28); }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head { background: linear-gradient(180deg, #172640, #122039); border-bottom-color: #253653; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card-head h3 { color: #e5edf9; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-card::before { box-shadow: inset 0 1px 0 rgba(143,177,230,.10); }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet td { background: #101b30; border-color: #253653; color: #e5edf9; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:nth-child(even) td { background: #172640; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet tbody tr:hover td { background: #20365c; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet input,
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-sheet select { color: #e5edf9; }
+ body[data-theme="dark"] #panel-persediaan.sp-sppd .sp-table-footer { background: #101b30; border-color: #253653; color: #c5d3e8; }
 .sp-nomor-teks { font-size: 11.5px; color: var(--muted); }
 .sp-kosong { padding: 14px; color: var(--muted); font-size: 12.5px; }
 .sp-petunjuk { margin: 0 0 10px; font-size: 12px; color: var(--muted); }
