@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-30';
+const VERSI_LEMBAR = 'sp-31';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -207,8 +207,9 @@ const VERSI_LEMBAR = 'sp-30';
 .sp-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(4, 10, 22, .62); display: flex;
   align-items: flex-start; justify-content: center; padding: 22px; overflow: auto; }
 .sp-modal[hidden] { display: none; }
-.sp-modal-kotak { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: var(--shadow-card); width: min(1040px, 100%); }
+ .sp-modal-kotak { background: #ffffff; border: 1px solid #cbd8e8; border-radius: 12px;
+   box-shadow: 0 18px 50px rgba(15, 42, 76, .28); width: min(1040px, 100%); }
+ body[data-theme="dark"] .sp-modal-kotak { background: var(--surface-2); border-color: var(--line); box-shadow: var(--shadow-card); }
 .sp-modal-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
 .sp-modal-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
 .sp-modal-head .sp-flex { margin-left: auto; display: flex; gap: 8px; }
@@ -1453,8 +1454,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
           + [!kepalaAda ? 'nama Kepala Sekolah' : '', !bendaharaAda ? 'nama Bendahara' : ''].filter(Boolean).join(' dan ')
           + '. Keduanya otomatis ikut ke daftar ini — isi di <b>Pengaturan → Profil Sekolah</b>, atau tambahkan manual di bawah.</p>'
         : '',
-      '<p class="sp-catatan">Pangkat/Golongan, Jabatan, dan NIP di lembar DATA SPPD diambil dari daftar ini secara otomatis '
-      + '(di berkas Excel pun ada peringatan <b>"ISI DATA PEGAWAI DULU"</b>). Kepala Sekolah &amp; Bendahara ikut sendiri dari profil sekolah.</p>',
+      '<p class="sp-catatan"><b>ISI DATA PEGAWAI DULU</b></p>',
       '<table class="sp-tabel" id="sp-tabel-pegawai">',
       '<thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Golongan</th><th>Jabatan</th><th></th></tr></thead>',
       '<tbody>' + S.pegawai.map(barisPegawai).join('') + '</tbody>',
