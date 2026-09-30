@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-42';
+const VERSI_LEMBAR = 'sp-43';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -486,14 +486,14 @@ const VERSI_LEMBAR = 'sp-42';
 /* Daftar Penerima Uang Harian */
 /* Daftar Penerima di berkas acuan dicetak MENDATAR (pageSetup landscape) supaya
    11 kolomnya lega — di layar pun ditampilkan selebar kertasnya. */
-.sp-lembar.sp-lanskap { width: 330mm; max-width: none; padding: 15mm 22mm; box-sizing: border-box; }
+.sp-lembar.sp-lanskap { width: 297mm; max-width: none; padding: 15mm 22mm; box-sizing: border-box; }
 .sp-lembar.sp-lanskap .sp-judul { margin-top: 0; margin-bottom: 8pt; }
 .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt; text-decoration: none; }
  .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt; }
  .sp-lembar.sp-lanskap .sp-renggang { letter-spacing: .2em; }
  .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt; }
  .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt; }
- .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 9pt; }
+ .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed; font-size: 10pt; }
  .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal; overflow: hidden; line-height: 1.05; padding: 2pt 2pt; }
  .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap; overflow: hidden; text-overflow: clip; }
  .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
@@ -618,14 +618,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     page-break-after: auto !important; break-after: auto !important; }
   /* Keterangan tinggi halaman hanya untuk Review, tidak ikut tercetak. */
   .sp-kertas-label { display: none !important; }
-  .sp-lembar.sp-lanskap { page: lanskap; width: auto !important; max-width: none !important;
+  .sp-lembar.sp-lanskap { page: lanskap; width: 297mm !important; max-width: none !important;
      padding: 15mm 22mm !important; box-sizing: border-box !important; }
   .sp-lembar.sp-lanskap .sp-judul { margin-top: 0 !important; margin-bottom: 8pt !important; }
   .sp-lembar.sp-lanskap .sp-judul .j1 { font-size: 11pt !important; text-decoration: none !important; }
   .sp-lembar.sp-lanskap .sp-judul .j2 { font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-pen-kepala { margin-top: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-ttd-dua { margin-top: 18pt !important; }
-  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed !important; font-size: 9pt !important; }
+  .sp-lembar.sp-lanskap .sp-penerima { table-layout: fixed !important; font-size: 10pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima th { white-space: normal !important; overflow: hidden !important; line-height: 1.05 !important; padding: 2pt 2pt !important; }
   .sp-lembar.sp-lanskap .sp-penerima td { white-space: nowrap !important; overflow: hidden !important; text-overflow: clip !important; }
   .sp-lembar.sp-lanskap .sp-penerima td:nth-child(2),
@@ -911,7 +911,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     // aturan ini dibuang agar margin KWITANSI tetap berasal dari jalurnya sendiri.
     const pageStyle = document.createElement('style');
     pageStyle.id = 'bosp-sppd-page-cetak';
-    pageStyle.textContent = '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 330mm 210mm; margin: 0; }';
+    pageStyle.textContent = '@page { size: 210mm 330mm; margin: 0; } @page lanskap { size: 297mm 210mm; margin: 0; }';
     document.head.appendChild(pageStyle);
     const bersih = () => {
       document.body.classList.remove('sp-cetak');
