@@ -14,7 +14,7 @@
  * keterangan tiap halaman pada tampilan Review dan di window.BospSppd.versi,
  * jadi bisa dipastikan sendiri apakah tab sudah memakai kode terbaru.
  */
-const VERSI_LEMBAR = 'sp-49';
+const VERSI_LEMBAR = 'sp-50';
 
 /**
  * public/sppd-ui.js — SUB-TAB "SPPD" DI DALAM TAB PERSEDIAAN
@@ -524,9 +524,8 @@ const VERSI_LEMBAR = 'sp-49';
 .sp-penerima tr.jumlah td { font-weight: 700; }
 .sp-pen-kepala { margin-top: 12pt; }
 .sp-pen-kepala td.k { width: 104pt; }
-.sp-ttd-dua { display: flex; gap: 18pt; margin-top: 24pt; }
-.sp-ttd-dua .kiri { flex: 1; }
-.sp-ttd-dua .kanan { width: 28%; }
+.sp-ttd-dua { margin-top: 24pt; }
+.sp-ttd-baris { display: grid; }
 
 /* paling akhir: tabel label memang tidak berkotak */
 .sp-lembar .sp-tbl td { border: 0; }
@@ -1908,7 +1907,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       /* lebar kolom disalin dari berkas acuan (A11:K11) supaya pecah barisnya sama */
       '<colgroup><col style="width:3.9%"><col style="width:17.6%"><col style="width:14.0%"><col style="width:11.1%">',
       '<col style="width:6.7%"><col style="width:6.5%"><col style="width:10.0%"><col style="width:10.0%">',
-      '<col style="width:5.6%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
+      '<col style="width:5.5%"><col style="width:8.0%"><col style="width:7.3%"></colgroup>',
       '<thead>',
       '<tr>',
       '<th rowspan="2">NO</th><th rowspan="2">NAMA</th><th rowspan="2">NIP</th><th rowspan="2">JABATAN</th>',
