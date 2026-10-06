@@ -1396,7 +1396,7 @@
     ].join('');
   }
 
-  async function mulai() {
+  async function mulaiInternal() {
     pasangGaya();
     let me = null;
     try {
@@ -1457,6 +1457,17 @@
       }
     }
   }
+
+  let mulaiAktif = null;
+  function mulai() {
+    if (mulaiAktif) return mulaiAktif;
+    mulaiAktif = mulaiInternal().finally(() => { mulaiAktif = null; });
+    return mulaiAktif;
+  }
+
+  /* Saat script dimuat sebelum login, percobaan awal mendapat 401 dan berhenti.
+     Login berikutnya memberi sinyal ini agar Persediaan langsung dipasang tanpa refresh. */
+  window.addEventListener('bosp:login-ready', () => { mulai().catch(() => {}); });
 
   window.BospKwitansi = { tampilkan, mulai, __terpasang: true, keadaan: K };
   mulai();

@@ -1231,6 +1231,9 @@
      loadAdminPeriods().catch(() => {});
      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
      loadNotifications();
+     /* Modul yang dimuat sebelum login perlu diberi tahu setelah sesi siap.
+        Event ini membuat tab PERSEDIAAN tidak bergantung pada refresh. */
+     window.dispatchEvent(new CustomEvent('bosp:login-ready', { detail: { user } }));
   }
   function showLoggedOut() {
     // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
