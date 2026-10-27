@@ -1895,6 +1895,17 @@ body[data-theme="dark"] .account-logout { border-color: #334155; color: #fca5a5;
 }
 
 @media (min-width: 601px) {
+  /* Pengaturan akun harus mengikuti tinggi konten agar daftar sesi tidak terpotong. */
+  body[data-module="admin-account"],
+  body[data-module="admin-account"] .main-col,
+  body[data-module="admin-account"] .content {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow: visible !important;
+  }
+  body[data-module="admin-account"] .content {
+    padding-bottom: 44px !important;
+  }
   /* Dashboard akun sekolah mengikuti urutan reference: tabel ringkas di atas, grafik di bawah. */
   body.school-rekap-layout #panel-view.active .table-card { flex: 0 0 auto; margin-bottom: 6px; }
   body.school-rekap-layout #panel-view.active #view-wrap { flex: 0 0 auto; height: auto; min-height: 0; max-height: 190px; overflow: auto; }

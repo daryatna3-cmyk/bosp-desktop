@@ -572,6 +572,11 @@ function getSession(req) {
   const token = readCookies(req)[SESSION_COOKIE];
   if (!token) return null;
   const session = sessions.get(token);
+  if (sessionStore.isRevoked(token)) {
+    sessions.delete(token);
+    if (session && session.accountKey && activeSessions.get(session.accountKey) === token) activeSessions.delete(session.accountKey);
+    return null;
+  }
   if (!session || session.expiresAt < Date.now()) {
     if (session) sessions.delete(token);
     if (session && session.accountKey && activeSessions.get(session.accountKey) === token) activeSessions.delete(session.accountKey);
@@ -582,6 +587,7 @@ function getSession(req) {
     return null;
   }
   session.expiresAt = Date.now() + SESSION_TTL_MS;
+  { const touchedAt = Date.now(); if (!Number.isFinite(session.createdAt)) session.createdAt = touchedAt; session.lastActivity = touchedAt; }
   sessionStore.save(sessions);
   return session;
 }
@@ -590,6 +596,13 @@ function activeSessionConflict(user, req) {
   if (!key) return false;
   const activeToken = activeSessions.get(key);
   if (!activeToken) return false;
+  const activeSession = sessions.get(activeToken);
+  if (!activeSession || !Number.isFinite(activeSession.expiresAt) || activeSession.expiresAt <= Date.now()) {
+    if (activeSessions.get(key) === activeToken) activeSessions.delete(key);
+    if (activeSession) sessions.delete(activeToken);
+    sessionStore.save(sessions);
+    return false;
+  }
   const currentToken = req ? readCookies(req)[SESSION_COOKIE] : '';
   return activeToken !== currentToken;
 }
@@ -604,10 +617,11 @@ function setSession(res, user) {
   const accountKey = sessionAccountKey(user);
   if (accountKey) {
     const previousToken = activeSessions.get(accountKey);
+    if (previousToken && previousToken !== token) sessionStore.revoke(previousToken);
     if (previousToken && previousToken !== token) sessions.delete(previousToken);
     activeSessions.set(accountKey, token);
   }
-  sessions.set(token, { user, accountKey, expiresAt: Date.now() + SESSION_TTL_MS });
+  { const createdAt = Date.now(); sessions.set(token, { user, accountKey, createdAt, lastActivity: createdAt, expiresAt: createdAt + SESSION_TTL_MS }); }
   sessionStore.persistNow(sessions);
   appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
@@ -775,6 +789,9 @@ async function findUserByEmail(email) {
   };
 }
 app.get('/api/auth/me', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+  res.setHeader('Pragma', 'no-cache');
+  res.setHeader('Expires', '0');
   const session = getSession(req);
   if (!session) return res.status(401).json({ authenticated: false });
   // Status paket dibaca SEGAR dari basis data, bukan dari sesi: masa berlaku bisa lewat
@@ -4145,6 +4162,29 @@ sppdRoutes.pasang(app, {
   isSchoolRole,
   proOrders
 });
+
+/*
+ * KONTROL SESI (metadata aman + pembersihan + rute admin).
+ * Logikanya ada di `lib/session-control.js` supaya region zona beku di berkas ini
+ * tidak bergeser. Yang dikirim hanya Map sesi yang SUDAH ada, penyimpan sesi,
+ * penjaga admin, dan `createAuditLog` (dipakai bila Supabase dikonfigurasi —
+ * helper itu sendiri sudah menangani ketiadaan konfigurasi lewat gerbang di
+ * `installAuditMiddleware`). Token TIDAK pernah dikirim keluar: daftar sesi hanya
+ * memakai sidik jari SHA-256 12 heksadesimal.
+ */
+const sessionControl = require('./lib/session-control');
+const sessionControlApi = sessionControl.pasang(app, {
+  sessions,
+  activeSessions,
+  store: sessionStore,
+  getAdminSession,
+  ttlMs: SESSION_TTL_MS,
+  createAuditLog: supabaseConfigured() ? createAuditLog : null,
+  getSessionToken: (req) => readCookies(req)[SESSION_COOKIE]
+});
+// Bersihkan sekali saat start (sesi kedaluwarsa di diska sudah disaring
+// `sessionStore.load()`, tetapi kunci `activeSessions` bisa menunjuk token mati).
+try { sessionControlApi.prune(); } catch (error) { console.error('[session-control]', error.message); }
 
 app.listen(PORT, () => {
   console.log('Aplikasi BOSP PDF Mapper berjalan di http://localhost:' + PORT);

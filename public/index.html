@@ -6,8 +6,8 @@
   <title>Kertas Kerja BOSP</title>
   <link id="browser-favicon-light" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Terang.png?browser=light-v10" media="(prefers-color-scheme: light)" />
   <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
-  <link rel="stylesheet" href="style.css?v=60" />
-  <link rel="stylesheet" href="account-settings.css?v=1" />
+  <link rel="stylesheet" href="style.css?v=61" />
+  <link rel="stylesheet" href="account-settings.css?v=3" />
 </head>
 <body class="role-pending">
   <!-- `role-pending` = peran BELUM diketahui saat paint pertama (B.1 nomor 1, 2026-09-18).
@@ -606,6 +606,22 @@
             <div class="account-settings-section-head"><div class="account-google-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/12.png" alt="Hubungkan Akun Google" /></div><div><h3>Hubungkan Akun Google</h3><p>Tautkan Email Google Anda ke akun sekarang melalui OAuth agar kepemilikannya terverifikasi.</p></div></div>
             <button id="admin-link-google" class="account-google-button" type="button"><span class="google-glyph">G</span>Hubungkan Google</button>
             <div id="admin-google-status" class="account-google-status hidden" role="status"></div>
+          </div>
+          <div class="account-settings-divider"></div>
+          <!-- ===== Kontrol sesi (daftar akun + pencabutan selektif) ===== -->
+          <div class="account-settings-section session-control-section" id="session-control">
+            <div class="account-settings-section-head">
+              <div class="account-settings-mini-icon"><svg class="ico"><use href="#i-shield"/></svg></div>
+              <div><h3>Daftar akun yang sedang login</h3><p>Lihat akun yang sedang memakai sistem. Tombol di setiap baris hanya mencabut sesi akun tersebut.</p></div>
+            </div>
+            <div class="session-control-toolbar">
+              <div><strong id="session-control-count">0 akun</strong><span id="session-control-status" class="session-control-status" role="status" aria-live="polite">Memuat daftar akun…</span></div>
+              <button id="session-control-refresh" class="session-control-refresh" type="button">Muat ulang</button>
+            </div>
+            <ul id="session-control-list" class="session-control-list" aria-label="Daftar akun yang sedang login">
+              <li class="session-control-empty">Memuat daftar akun…</li>
+            </ul>
+            <p id="session-control-note" class="session-control-note hidden" role="alert"></p>
           </div>
           <div id="admin-account-message" class="login-message hidden" role="alert"></div>
         </div>

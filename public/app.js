@@ -1236,6 +1236,7 @@
      window.dispatchEvent(new CustomEvent('bosp:login-ready', { detail: { user } }));
   }
   function showLoggedOut() {
+    kontrolSesiTutup();
     // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
     applyTheme('light', false);
     $('#app-shell').classList.add('hidden');
@@ -1688,6 +1689,247 @@
       : '<svg class="ico-sm"><use href="#i-eye-off"/></svg>';
     btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
   }));
+
+  /* ========== KONTROL SESI (tampilan saja) ==========
+   * Bagian PENGATURAN AKUN yang mendaftar perangkat yang sedang memakai akun, bisa
+   * dimuat ulang, dan bisa dicabut satu per satu. Isinya HANYA metadata aman: tidak
+   * pernah ada token sesi, kata sandi, atau alamat IP yang dirender.
+   *
+   * Rute backend:
+   *   GET  /api/admin/sessions
+   *        → 200 { sessions: [{ id, username, role, npsp, namaSekolah,
+   *                             createdAt, lastActivity, expiresAt, current }] }
+   *   POST /api/admin/sessions/revoke dengan body { id }
+   * Jawaban 404/501 diperlakukan sebagai "belum tersedia" (bukan galat pengguna),
+   * sehingga UI tetap jujur bila frontend berjalan terhadap server lama.
+   *
+   * Polling dibuat terisolasi: satu timer, hanya hidup selama panel PENGATURAN AKUN
+   * terbuka dan tab peramban terlihat; 401 hanya menampilkan tawaran masuk ulang,
+   * tidak pernah memaksa logout sendiri.
+   */
+  const KONTROL_SESI_URL = '/api/admin/sessions';
+  const KONTROL_SESI_POLL_MS = 60000;
+  let kontrolSesiTimer = null;
+  let kontrolSesiSerial = 0;
+  let kontrolSesiSibuk = false;
+
+  function kontrolSesiPanel() {
+    return document.getElementById('panel-admin-account');
+  }
+  function kontrolSesiTerbuka() {
+    const panel = kontrolSesiPanel();
+    return Boolean(panel && panel.classList.contains('active'));
+  }
+  function kontrolSesiWaktu(nilai) {
+    const ms = typeof nilai === 'number' ? nilai : Date.parse(String(nilai || ''));
+    if (!Number.isFinite(ms)) return '—';
+    try {
+      return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
+    } catch (_) {
+      return new Date(ms).toLocaleString('id-ID');
+    }
+  }
+  // Email/nama akun disamarkan: cukup untuk dikenali pemiliknya, tidak untuk dipanen.
+  function kontrolSesiAkun(nilai) {
+    const teks = String(nilai || '').trim();
+    if (!teks) return 'Akun ini';
+    const at = teks.indexOf('@');
+    if (at > 0) return `${teks.slice(0, Math.min(2, at))}***${teks.slice(at)}`;
+    return teks.length <= 3 ? teks : `${teks.slice(0, 2)}***`;
+  }
+  function kontrolSesiPerangkat(nilai) {
+    const teks = String(nilai || '').trim();
+    if (!teks) return 'Perangkat tidak dikenal';
+    // Server boleh mengirim label siap pakai; hanya uraian user-agent yang diringkas.
+    if (!/mozilla|applewebkit|windows nt|android|iphone/i.test(teks) || teks.length < 40) return teks.slice(0, 60);
+    const browser = /Edg\//.test(teks) ? 'Edge'
+      : /OPR\//.test(teks) ? 'Opera'
+      : /Chrome\//.test(teks) ? 'Chrome'
+      : /Firefox\//.test(teks) ? 'Firefox'
+      : /Safari\//.test(teks) ? 'Safari'
+      : 'Peramban';
+    const os = /Windows/.test(teks) ? 'Windows'
+      : /Android/.test(teks) ? 'Android'
+      : /iPhone|iPad|iOS/.test(teks) ? 'iOS'
+      : /Mac OS X/.test(teks) ? 'macOS'
+      : /Linux/.test(teks) ? 'Linux'
+      : '';
+    return os ? `${browser} · ${os}` : browser;
+  }
+  function kontrolSesiNormalisasi(butir) {
+    const row = butir && typeof butir === 'object' ? butir : {};
+    return {
+      id: String(row.id || row.sessionId || row.sid || '').trim(),
+      akun: row.label || row.account || row.email || row.username || row.nama || '',
+      role: String(row.role || '').trim(),
+      perangkat: row.device || row.userAgent || row.agent || '',
+      sekolah: row.namaSekolah || row.schoolName || row.sekolah || '',
+      npsn: row.npsn || '',
+      wilayah: [row.kecamatan, row.kabupaten].filter(Boolean).join(' · '),
+      mulai: row.createdAt || row.created_at || row.startedAt || '',
+      terakhir: row.lastActivity || row.lastSeenAt || row.last_seen_at || row.lastActiveAt || row.updatedAt || '',
+      berakhir: row.expiresAt || row.expires_at || row.expiry || '',
+      sekarang: Boolean(row.current || row.isCurrent || row.thisDevice)
+    };
+  }
+  function kontrolSesiStatus(teks) {
+    const el = document.getElementById('session-control-status');
+    if (el) el.textContent = teks;
+  }
+  function kontrolSesiCatatan(teks, jenis) {
+    const el = document.getElementById('session-control-note');
+    if (!el) return;
+    el.className = 'session-control-note' + (teks ? ` ${jenis || ''}`.trimEnd() : ' hidden');
+    if (!teks) { el.textContent = ''; return; }
+    el.textContent = teks;
+  }
+  function kontrolSesiRender(daftar) {
+    const list = document.getElementById('session-control-list');
+    const count = document.getElementById('session-control-count');
+    if (!list) return;
+    if (count) count.textContent = `${daftar.length} akun`;
+    if (!daftar.length) {
+      list.innerHTML = '<li class="session-control-empty">Tidak ada akun aktif pada wilayah Anda.</li>';
+      return;
+    }
+    list.innerHTML = daftar.map(item => {
+      const akun = kontrolSesiAkun(item.akun);
+      const lokasi = [item.sekolah, item.npsn ? `NPSN ${item.npsn}` : '', item.wilayah].filter(Boolean).join(' · ');
+      const judul = [
+        `<b>${esc(akun)}</b>`,
+        item.role ? `<span class="session-control-badge">${esc(item.role)}</span>` : '',
+        item.sekarang ? '<span class="session-control-badge current">Perangkat ini</span>' : '<span class="session-control-badge other">Perangkat lain</span>'
+      ].join('');
+      const meta = [
+        lokasi ? `<span class="session-control-account-location">${esc(lokasi)}</span>` : '',
+        `<span>Perangkat: ${esc(kontrolSesiPerangkat(item.perangkat))}</span>`,
+        `<span>Aktif terakhir: ${esc(kontrolSesiWaktu(item.terakhir))}</span>`,
+        `<span>Session berakhir: ${esc(kontrolSesiWaktu(item.berakhir))}</span>`
+      ].filter(Boolean).join('');
+      const label = akun;
+      return '<li class="session-control-row">'
+        + '<div class="session-control-account"><div class="session-control-title"><svg class="ico-sm"><use href="#i-lock"/></svg>' + judul + '</div>'
+        + `<div class="session-control-meta">${meta}</div></div>`
+        + `<button type="button" class="session-control-revoke" data-session-revoke="${escAttr(item.id)}"`
+        + ` data-session-current="${item.sekarang ? '1' : '0'}" data-session-label="${escAttr(label)}"`
+        + (item.id ? '' : ' disabled')
+        + ` aria-label="Cabut sesi akun ${escAttr(label)}"><svg class="ico-sm"><use href="#i-trash"/></svg>Cabut sesi ini</button>`
+        + '</li>';
+    }).join('');
+  }
+  function kontrolSesiHentikanPolling() {
+    if (kontrolSesiTimer) { clearInterval(kontrolSesiTimer); kontrolSesiTimer = null; }
+  }
+  function kontrolSesiMulaiPolling() {
+    kontrolSesiHentikanPolling();
+    kontrolSesiTimer = setInterval(() => {
+      if (document.hidden) return;
+      if (!kontrolSesiTerbuka()) { kontrolSesiHentikanPolling(); return; }
+      kontrolSesiMuat(false);
+    }, KONTROL_SESI_POLL_MS);
+  }
+  async function kontrolSesiMuat(tampilkanMemuat) {
+    const list = document.getElementById('session-control-list');
+    if (!list) return;
+    const serial = ++kontrolSesiSerial;
+    kontrolSesiCatatan('');
+    if (tampilkanMemuat) {
+      kontrolSesiStatus('Memuat sesi…');
+      list.innerHTML = '<li class="session-control-loading">Memuat sesi…</li>';
+    }
+    try {
+      const res = await fetch(KONTROL_SESI_URL, { headers: { Accept: 'application/json' } });
+      if (serial !== kontrolSesiSerial) return;
+      if (res.status === 401) {
+        kontrolSesiHentikanPolling();
+        kontrolSesiStatus('Sesi login tidak sah.');
+        list.innerHTML = '<li class="session-control-empty">Tidak ada data sesi.</li>';
+        kontrolSesiCatatan('Sesi login berakhir. Muat ulang halaman untuk masuk kembali.', 'error');
+        return;
+      }
+      if (res.status === 404 || res.status === 501) {
+        kontrolSesiHentikanPolling();
+        kontrolSesiStatus('Belum tersedia.');
+        list.innerHTML = '<li class="session-control-empty">Kontrol sesi belum tersedia di server ini.</li>';
+        return;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (serial !== kontrolSesiSerial) return;
+      const sumber = Array.isArray(data.sessions) ? data.sessions
+        : Array.isArray(data.items) ? data.items
+        : Array.isArray(data) ? data : [];
+      const daftar = sumber.map(kontrolSesiNormalisasi);
+      kontrolSesiRender(daftar);
+      kontrolSesiStatus(`Daftar akun diperbarui ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`);
+    } catch (e) {
+      if (serial !== kontrolSesiSerial) return;
+      kontrolSesiStatus('Gagal memuat.');
+      kontrolSesiCatatan('Daftar sesi tidak dapat dimuat. Coba lagi sebentar lagi.', 'error');
+    }
+  }
+  async function kontrolSesiCabut(id, label, sekarang) {
+    if (!id || kontrolSesiSibuk) return;
+    const tanya = sekarang
+      ? 'Cabut sesi perangkat ini? Anda akan langsung keluar dari akun ini.'
+      : `Cabut sesi ${label}? Perangkat tersebut akan langsung keluar dan harus masuk ulang.`;
+    if (!window.confirm(tanya)) return;
+    kontrolSesiSibuk = true;
+    const tombol = document.querySelector(`[data-session-revoke="${String(id).replace(/["\\]/g, '\\$&')}"]`);
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Mencabut…'; }
+    kontrolSesiCatatan('');
+    try {
+      const res = await fetch(`${KONTROL_SESI_URL}/revoke`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ id })
+      });
+      if (!res.ok) {
+        if (res.status === 401) {
+          kontrolSesiCatatan('Sesi login berakhir. Muat ulang halaman untuk masuk kembali.', 'error');
+        } else if (res.status === 404 || res.status === 501) {
+          kontrolSesiCatatan('Pencabutan sesi belum tersedia di server ini.', 'error');
+        } else {
+          kontrolSesiCatatan('Sesi gagal dicabut. Coba lagi.', 'error');
+        }
+        return;
+      }
+      toast(sekarang ? 'Sesi perangkat ini dicabut. Silakan masuk ulang.' : 'Sesi berhasil dicabut.');
+      if (sekarang) { showLoggedOut(); return; }
+      await kontrolSesiMuat(true);
+    } catch (e) {
+      kontrolSesiCatatan('Sesi gagal dicabut. Periksa koneksi lalu coba lagi.', 'error');
+    } finally {
+      kontrolSesiSibuk = false;
+      if (tombol && tombol.isConnected) tombol.disabled = false;
+    }
+  }
+  function kontrolSesiBuka() {
+    const bagian = document.getElementById('session-control');
+    if (!bagian) return;
+    // Endpoint /api/admin/sessions khusus admin; akun sekolah tidak diberi bagian ini.
+    const admin = isAdminUser(state.currentUser);
+    bagian.classList.toggle('hidden', !admin);
+    if (!admin) { kontrolSesiHentikanPolling(); return; }
+    kontrolSesiMuat(true);
+    kontrolSesiMulaiPolling();
+  }
+  function kontrolSesiTutup() {
+    kontrolSesiHentikanPolling();
+  }
+  document.getElementById('session-control-refresh')?.addEventListener('click', () => kontrolSesiMuat(true));
+  document.getElementById('session-control-list')?.addEventListener('click', event => {
+    const tombol = event.target.closest('[data-session-revoke]');
+    if (!tombol || tombol.disabled) return;
+    kontrolSesiCabut(tombol.dataset.sessionRevoke, tombol.dataset.sessionLabel || 'ini', tombol.dataset.sessionCurrent === '1');
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { kontrolSesiHentikanPolling(); return; }
+    if (!kontrolSesiTerbuka() || !isAdminUser(state.currentUser)) return;
+    kontrolSesiMuat(false);
+    kontrolSesiMulaiPolling();
+  });
+
   /* ---------- Paket PRO (permintaan pemilik 2026-09-22) ----------
    * Pemilik: "ubah menjadi 1 tahun saja tidak menampilkan free dan bulanan ... jangan
    * menampilkan modal kaya yang sekarang ... langsung menampilkan ke pemilihan pembayaran
@@ -1812,7 +2054,7 @@
 
   async function proAmbilStatus() {
     try {
-      const r = await fetch('/api/auth/me', { headers: { Accept: 'application/json' } });
+      const r = await fetch('/api/auth/me', { cache: 'no-store', headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });
       if (!r.ok) return null;
       const j = await r.json();
       return j.pro || null;
@@ -2310,11 +2552,14 @@
     } else if (mod === 'admin-account') {
       $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
+      // Muat daftar sesi + mulai polling hanya selama panel ini terbuka.
+      kontrolSesiBuka();
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
     } else if (mod === 'persediaan') {
       aktifkanPersediaan();
     }
+    if (mod !== 'admin-account') kontrolSesiTutup();
   }
 
   /**
@@ -5461,7 +5706,7 @@ const viewLoading = new Set();
     const schoolGoogleInvalid = qp.get('school-google') === 'invalid';
     const googleRegisterMode = qp.get('register') === 'google';
     try {
-      let res = await fetch('/api/auth/me');
+      let res = await fetch('/api/auth/me', { cache: 'no-store', headers: { Accept: 'application/json', 'Cache-Control': 'no-cache' } });
       if (!res.ok && sessionHandoff) {
         res = await fetch('/api/auth/google-session', {
           method: 'POST',
