@@ -366,6 +366,8 @@ uji('batalkanTransaksi() memakai /cancel dan TIDAK menelan penolakan Midtrans', 
   assert.ok(blok.indexOf("method: 'POST'") > 0, 'pembatalan bukan POST');
   assert.ok(blok.indexOf('err.statusCode') > 0, 'status HTTP penolakan tidak diteruskan ke pemanggil');
   assert.ok(blok.indexOf('MIDTRANS_NOT_CONFIGURED') > 0, 'tanpa kunci server tidak ditolak');
+  // Midtrans membalas HTTP 200 dengan body status_code 404/412 — sudah dibuktikan 2026-11-06.
+  assert.ok(blok.indexOf('status_code') > 0, 'status_code di body tidak diperiksa (penolakan bisa lolos sebagai sukses)');
 });
 
 uji('status PRO ditulis terbuka di menu akun: "Paket Pro Aktif" + masa aktif', () => {
