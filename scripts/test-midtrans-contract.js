@@ -332,11 +332,40 @@ uji('halaman MENYATAKAN akun sudah PRO dan tidak menawarkan bayar lagi', () => {
   assert.ok(SUMBER_APP.indexOf("'Bayar sekarang'") > 0, 'tombol bayar untuk akun FREE hilang');
 });
 
-uji('pembayaran yang masih menunggu MENAHAN pesanan baru (tidak bisa bayar dua kali)', () => {
-  assert.ok(SUMBER_APP.indexOf('Pesanan baru dibuka setelah pesanan di atas selesai') > 0, 'penahanan pesanan baru hilang');
+uji('pembayaran menunggu menahan pesanan baru, tetapi bisa DIBATALKAN untuk ganti metode', () => {
+  assert.ok(SUMBER_APP.indexOf('Batalkan pesanan &amp; pilih metode lain') > 0, 'tombol batal untuk ganti metode hilang');
+  assert.ok(SUMBER_APP.indexOf("id=\"pro-batal-tombol\"") > 0, 'tombol batal tidak punya id yang dipasangi pengendali');
+  assert.ok(SUMBER_APP.indexOf("fetch('/api/pro/batal'") > 0, 'halaman tidak memanggil rute pembatalan');
   assert.ok(SUMBER_APP.indexOf("setAttribute('disabled'") < 0, 'penonaktifan lewat JS berbeda dari jalur biasa');
   const i = SUMBER_APP.indexOf('const menunggu =');
   assert.ok(SUMBER_APP.slice(i, i + 400).indexOf('umurJam < 24') > 0, 'batas kedaluwarsa pesanan menunggu hilang');
+});
+
+uji('rute /api/pro/batal: khusus sekolah, hanya PENDING, cek lunas dulu, tanpa jalur aktivasi kedua', () => {
+  const i = SUMBER_SERVER.indexOf("app.post('/api/pro/batal'");
+  assert.ok(i > 0, 'rute pembatalan tidak ada');
+  const blok = SUMBER_SERVER.slice(i, i + 5200);
+  assert.ok(blok.indexOf("requireRole('USER', 'SEKOLAH')") > 0, 'rute batal tidak dibatasi role sekolah');
+  assert.ok(blok.indexOf('midtrans.ambilStatus(') > 0, 'rute batal tidak menanyakan status ke Midtrans lebih dulu');
+  assert.ok(blok.indexOf('midtrans.batalkanTransaksi(') > 0, 'rute batal tidak memanggil cancel Midtrans');
+  assert.ok(blok.indexOf("code: 'PRO_SUDAH_DIBAYAR'") > 0, 'penjaga "sudah dibayar" hilang');
+  assert.ok(blok.indexOf("code: 'PRO_ORDER_SUDAH_AKTIF'") > 0, 'penjaga "sudah pernah diaktifkan" hilang');
+  assert.ok(blok.indexOf('pro_until_after') > 0, 'penjaga pengulangan aktivasi hilang');
+  assert.ok(blok.indexOf('proOrders.aktifkanPro(') < 0, 'rute batal mengaktifkan sendiri (jalur aktivasi kedua!)');
+  assert.ok(blok.indexOf("status: 'FAILED'") > 0, 'pesanan tidak ditandai batal');
+  assert.ok(blok.indexOf('catatAudit(') > 0, 'pembatalan tidak dicatat di audit');
+});
+
+uji('batalkanTransaksi() memakai /cancel dan TIDAK menelan penolakan Midtrans', () => {
+  assert.equal(typeof midtrans.batalkanTransaksi, 'function', 'batalkanTransaksi tidak diekspor');
+  const sumber = bacaSumber('lib/midtrans.js');
+  const i = sumber.indexOf('function batalkanTransaksi(');
+  assert.ok(i > 0, 'fungsi batalkanTransaksi tidak ada');
+  const blok = sumber.slice(i, i + 2200);
+  assert.ok(blok.indexOf("'/cancel'") > 0, 'alamat /cancel tidak dipakai');
+  assert.ok(blok.indexOf("method: 'POST'") > 0, 'pembatalan bukan POST');
+  assert.ok(blok.indexOf('err.statusCode') > 0, 'status HTTP penolakan tidak diteruskan ke pemanggil');
+  assert.ok(blok.indexOf('MIDTRANS_NOT_CONFIGURED') > 0, 'tanpa kunci server tidak ditolak');
 });
 
 uji('status PRO ditulis terbuka di menu akun: "Paket Pro Aktif" + masa aktif', () => {

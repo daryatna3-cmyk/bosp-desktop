@@ -2306,8 +2306,11 @@
         + '<p class="pro-catatan">Perpanjangan bersifat pilihan dan menambah dari tanggal berakhir '
         + '(' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '), bukan dari hari ini.</p>';
     } else if (menunggu) {
+      // Ada pesanan yang belum dibayar. Sekolah boleh MEMBATALKANNYA untuk memilih metode
+      // lain (permintaan pemilik 2026-11-06) — kalau tidak, tombol bayar terkunci 24 jam.
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
-        + '<button type="button" class="pro-kotak pro-tombol-baru" id="pro-bayar-tombol" disabled>Pesanan baru dibuka setelah pesanan di atas selesai</button>';
+        + '<button type="button" class="pro-kotak" id="pro-batal-tombol">Batalkan pesanan &amp; pilih metode lain</button>'
+        + '<p class="pro-catatan">Nomor pembayaran yang lama tidak bisa dipakai lagi setelah dibatalkan, jadi batalkan hanya kalau memang mau ganti metode.</p>';
     } else {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + PRO_KARTU + 'Bayar sekarang</button>';
       // Akun yang MASIH FREE tetapi pernah membuat pesanan (mis. notifikasi webhook tidak sampai,
@@ -2366,6 +2369,8 @@
     }
     const cek = document.getElementById('pro-cek-tombol');
     if (cek) cek.addEventListener('click', () => proCekStatus(t.terakhir && t.terakhir.order_id));
+    const batal = document.getElementById('pro-batal-tombol');
+    if (batal) batal.addEventListener('click', () => proBatalkan(t.terakhir && t.terakhir.order_id));
     const ket = document.getElementById('pro-bayar-status');
     if (ket && info && !info.configured) ket.textContent = 'Pembayaran belum aktif di server ini (kunci Midtrans belum terpasang) — hubungi admin kecamatan.';
     else if (ket && !info) ket.textContent = 'Rincian paket gagal dimuat. Coba tutup lalu buka lagi halaman ini.';
@@ -2416,6 +2421,44 @@
     if (j.status === 'NONE') { ket.textContent = 'Belum ada pesanan paket PRO untuk akun ini.'; return; }
     ket.textContent = 'Status pesanan terakhir: ' + (j.status || 'tidak diketahui') + (j.sudahDiaktifkan ? ' (sudah pernah diaktifkan)' : '') + '.';
     if (!j.aktif) await proMuatUlangPanel();
+  }
+
+  /* Membatalkan pesanan yang masih menunggu supaya sekolah bisa memilih metode lain.
+   * Server yang memutuskan boleh/tidaknya (menanyakan status ke Midtrans lebih dulu); di sini
+   * hanya meminta, lalu memuat ulang panel. Kalau ternyata sudah dibayar, server menjawab
+   * PRO_SUDAH_DIBAYAR dan kita arahkan ke jalur penyelarasan yang sama seperti "Cek status". */
+  async function proBatalkan(orderId) {
+    const ket = document.getElementById('pro-bayar-status');
+    const tombol = document.getElementById('pro-batal-tombol');
+    const setuju = window.confirm('Batalkan pesanan ini dan pilih metode pembayaran lain?\n\nNomor pembayaran yang sudah terbit tidak bisa dipakai lagi.');
+    if (!setuju) return;
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Membatalkan ...'; }
+    if (ket) ket.textContent = 'Membatalkan pesanan ...';
+    try {
+      const r = await fetch('/api/pro/batal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderId ? { orderId } : {})
+      });
+      const j = await r.json().catch(() => null);
+      if (r.ok && j && j.ok) {
+        toast('Pesanan dibatalkan. Silakan pilih metode pembayaran lain.');
+        await proMuatUlangPanel();
+        return;
+      }
+      if (j && j.code === 'PRO_SUDAH_DIBAYAR') {
+        if (ket) ket.textContent = 'Pembayaran pesanan ini ternyata sudah masuk — memverifikasi paket ...';
+        await proSinkron(orderId);
+        await proMuatUlangPanel();
+        return;
+      }
+      if (ket) ket.textContent = (j && j.error) || 'Gagal membatalkan pesanan. Coba lagi sebentar lagi.';
+    } catch (error) {
+      if (ket) ket.textContent = 'Gagal membatalkan pesanan: ' + ((error && error.message) || error);
+    } finally {
+      const lagi = document.getElementById('pro-batal-tombol');
+      if (lagi) { lagi.disabled = false; lagi.textContent = 'Batalkan pesanan & pilih metode lain'; }
+    }
   }
 
   async function openProPlans() {

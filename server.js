@@ -2257,6 +2257,105 @@ app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) =>
   }
 });
 
+/* MEMBATALKAN PESANAN YANG MASIH MENUNGGU — supaya sekolah bisa GANTI METODE.
+ *
+ * Kenapa ini ada: satu pesanan membawa SATU metode (enabled_payments berisi satu nilai), dan
+ * halaman mengunci tombol bayar selama masih ada pesanan PENDING (supaya tidak bayar dua kali).
+ * Tanpa pembatalan, sekolah yang salah pilih metode — mis. terlanjur BNI VA padahal mau GoPay —
+ * tertahan sampai VA kedaluwarsa 24 jam.
+ *
+ * Pengaman:
+ *  1. Hanya pesanan MILIK sekolah ini.
+ *  2. Hanya yang masih PENDING dan belum pernah mengaktifkan PRO.
+ *  3. Status ditanyakan ULANG ke Midtrans sebelum membatalkan. Kalau ternyata sudah lunas,
+ *     pembatalan DITOLAK dan sekolah diarahkan ke "Cek status pembayaran" — aktivasi tetap
+ *     lewat satu jalur yang sama, tidak ada jalur aktivasi kedua di sini.
+ */
+app.post('/api/pro/batal', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  if (!midtrans.configured()) {
+    return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
+  }
+  const user = req.currentUser;
+  try {
+    const konteks = await proOrders.konteksSekolah(user.npsn);
+    if (!konteks.akun || !konteks.school) {
+      return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data, jadi pesanan tidak bisa dibatalkan.' });
+    }
+    const diminta = String((req.body || {}).orderId || '').trim();
+    const pesanan = diminta
+      ? await proOrders.ambilPesanan(diminta)
+      : ((await proOrders.daftarPesananSekolah(konteks.school.id, 1))[0] || null);
+    // Pesanan milik sekolah LAIN tidak boleh dibatalkan dari sini.
+    if (!pesanan || String(pesanan.school_id) !== String(konteks.school.id)) {
+      return res.status(404).json({ ok: false, code: 'PRO_ORDER_NOT_FOUND', error: 'Pesanan itu bukan milik akun sekolah ini.' });
+    }
+    if (pesanan.pro_until_after) {
+      return res.status(409).json({ ok: false, code: 'PRO_ORDER_SUDAH_AKTIF', error: 'Pesanan ini sudah diaktifkan, jadi tidak bisa dibatalkan.' });
+    }
+    if (String(pesanan.status || '').toUpperCase() !== 'PENDING') {
+      return res.status(409).json({ ok: false, code: 'PRO_ORDER_TIDAK_BISA_DIBATALKAN', error: 'Pesanan ini tidak sedang menunggu pembayaran (status ' + (pesanan.status || 'tidak diketahui') + ').' });
+    }
+
+    // (1) Tanya Midtrans dulu — jangan sampai membatalkan pesanan yang sudah dibayar.
+    let mid = null;
+    try {
+      mid = await midtrans.ambilStatus(pesanan.order_id);
+    } catch (error) {
+      // 404 = Midtrans belum mengenal nomor pesanan ini (mis. token dibuat tetapi metode
+      // belum dipilih). Itu justru aman dibatalkan di sisi kita.
+      if (!(error && error.statusCode === 404)) throw error;
+    }
+    if (mid) {
+      const statusMid = midtrans.klasifikasi(mid.transaction_status, mid.fraud_status);
+      if (statusMid === 'PAID') {
+        await proOrders.perbaruiPesanan(pesanan.order_id, { raw_notification: mid });
+        return res.status(409).json({
+          ok: false,
+          code: 'PRO_SUDAH_DIBAYAR',
+          orderId: pesanan.order_id,
+          error: 'Pembayaran untuk pesanan ini sudah masuk, jadi tidak dibatalkan. Paket diaktifkan lewat tombol "Cek status pembayaran".'
+        });
+      }
+      if (statusMid === 'PENDING') {
+        try {
+          await midtrans.batalkanTransaksi(pesanan.order_id);
+        } catch (error) {
+          // 412 = Midtrans menolak membatalkan (mis. sudah settlement). Jangan diteruskan.
+          if (error && error.statusCode === 412) {
+            return res.status(409).json({ ok: false, code: 'PRO_TIDAK_BISA_DIBATALKAN', error: 'Midtrans menolak pembatalan pesanan ini — kemungkinan sudah dibayar. Tekan "Cek status pembayaran".' });
+          }
+          if (!(error && error.statusCode === 404)) throw error;
+        }
+      }
+    }
+
+    // (2) Tandai batal di sisi kita. FAILED sudah dikenal klasifikasi status.
+    const tersimpan = await proOrders.perbaruiPesanan(pesanan.order_id, {
+      status: 'FAILED',
+      raw_notification: mid || null,
+      midtrans_transaction_id: (mid && mid.transaction_id) || null
+    });
+    await proOrders.catatAudit({
+      actorUserId: pesanan.user_id,
+      action: 'PRO_ORDER_DIBATALKAN',
+      entityType: 'pro_orders',
+      entityId: pesanan.order_id,
+      schoolId: pesanan.school_id,
+      metadata: { alasan: 'sekolah mengganti metode pembayaran', status_midtrans: mid ? mid.transaction_status : null }
+    });
+    console.log('[pro] pesanan dibatalkan order=' + pesanan.order_id + ' npsn=' + String(user.npsn || ''));
+    res.json({
+      ok: true,
+      orderId: pesanan.order_id,
+      status: (tersimpan && tersimpan.status) || 'FAILED',
+      message: 'Pesanan dibatalkan. Sekarang bisa pilih metode lain.'
+    });
+  } catch (error) {
+    console.error('[pro] gagal membatalkan pesanan: ' + ((error && error.message) || error));
+    res.status(500).json({ ok: false, error: 'Gagal membatalkan pesanan. Coba lagi sebentar lagi.' });
+  }
+});
+
 app.post('/api/midtrans/notification', async (req, res) => {
   // TANPA login: yang memanggil rute ini Midtrans, bukan peramban. Keaslian dijaga
   // tanda tangan sha512(order_id + status_code + gross_amount + ServerKey).
