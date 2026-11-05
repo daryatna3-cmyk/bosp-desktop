@@ -147,10 +147,11 @@ uji('status tak dikenal → PENDING (tidak pernah dianggap lunas)', () => {
 console.log('KONTRAK DAFTAR METODE PEMBAYARAN (pilihan sekolah)');
 
 uji('daftar metode SAMA PERSIS dengan yang diajukan pemilik ke Midtrans (2026-09-22)', () => {
-  // Pemilik mengajukan: BNI · CIMB Niaga · PermataBank · BRI · GoPay Dynamic QRIS · BSI ·
-  // GoPay · Bank Mandiri. **BCA tidak diajukan.** Kalau kita menawarkan metode yang tidak
-  // aktif di akun, Snap MENOLAK transaksinya — jadi daftar ini dikunci di uji kontrak.
-  const seharusnya = ['qris', 'gopay', 'bni_va', 'bri_va', 'permata_va', 'echannel', 'other_va'];
+  // Dasbor produksi 2026-11-06: BSI · SeaBank · CIMB Niaga · BNI · BRI · GoPay · Bank Mandiri ·
+  // Permata aktif; QRIS masih diproses. **BCA tidak diajukan.** Kalau kita menawarkan metode
+  // yang tidak aktif di akun, Snap MENOLAK transaksinya — jadi daftar ini dikunci di uji kontrak.
+  // CIMB/BSI/SeaBank kini punya kanal Snap sendiri (cimb_va, bsi_va, seabank_va), bukan other_va.
+  const seharusnya = ['qris', 'gopay', 'bni_va', 'bri_va', 'permata_va', 'echannel', 'cimb_va', 'bsi_va', 'seabank_va'];
   const d = midtrans.daftarMetode();
   assert.deepEqual(d.map(m => m.kode), seharusnya, 'daftar metode berbeda dari yang diajukan');
   assert.equal(d[0].kode, 'qris', 'QRIS harus paling awal (biaya paling ringan)');
