@@ -1277,11 +1277,50 @@ async function loadSchoolDbPayload(npsn, { periodId = null, required = true, for
     return payload;
   }
 
-async function resolveSchoolExportPayload(req, body = {}, { forRkasExport = false } = {}) {
+/* Payload hasil UPLOAD terakhir yang BELUM disinkronkan (permintaan pemilik 2026-11-24).
+ *
+ * Sejak DB-first dipasang, unduhan selalu membaca database sehingga sekolah harus Sinkron
+ * lebih dulu. Pemilik meminta tab UNDUH (Excel & PDF) memakai hasil upload terakhir walau
+ * belum sinkron — TANPA mengubah Template Lengkap (yang tetap DB-only, karena /api/export-full
+ * TIDAK mengirim opsi preferStaged).
+ *
+ * Batas yang dijaga:
+ *   - hanya sesi PEMILIK data itu sendiri (entry staging disimpan per sesi, localOnly),
+ *   - hanya bila NPSN entry sama dengan NPSN akun yang login,
+ *   - hanya entry yang BELUM published (kalau sudah sinkron, database yang dipakai),
+ *   - identitas sekolah (nama, kecamatan) tetap diambil dari master Supabase.
+ */
+async function payloadFromStagedUpload(req, npsn) {
+  if (!supabaseConfigured()) return null;
+  const entry = getLatestPayloadEntry(npsn, payloadOwnerKey(req), false);
+  if (!entry || entry.published || !entry.payload) return null;
+  const school = await getSchoolByNpsn(npsn);
+  if (!school) return null;
+  const payload = { ...entry.payload };
+  payload.meta = {
+    ...(payload.meta || {}),
+    npsn: school.npsn,
+    namaSekolah: school.nama_sekolah,
+    kecamatan: school.kecamatan && school.kecamatan.nama,
+    kabupaten: school.kabupaten && school.kabupaten.nama,
+    provinsi: school.provinsi || 'Jawa Barat',
+    sumberDana: canonicalSourceFund(payload.meta || {}, payload.metadata || {})
+  };
+  payload.metadata = { ...(payload.metadata || {}) };
+  payload.adminPeriod = payload.adminPeriod || (await activePeriodForSchool(school)) || null;
+  return payload;
+}
+
+async function resolveSchoolExportPayload(req, body = {}, { forRkasExport = false, preferStaged = false } = {}) {
   // Fixture/test mode tetap boleh memakai payload lokal; production sekolah wajib DB-first.
   if (process.env.BOSP_TEST_MODE === 'true') return body;
   const user = req.currentUser || {};
   const npsn = String(user.npsn || body.npsn || body.meta && body.meta.npsn || '').trim();
+  // Excel & PDF boleh memakai hasil upload terakhir yang belum disinkronkan.
+  if (preferStaged && npsn && !isAdminRole(user)) {
+    const staged = await payloadFromStagedUpload(req, npsn);
+    if (staged) return staged;
+  }
   const periodId = user.role === 'SUPER_ADMIN' ? (body.periodeId || null) : null;
   return loadSchoolDbPayload(npsn, { periodId, forRkasExport });
 }
@@ -3178,7 +3217,8 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor Excel dengan format menyerupai template */
 app.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {
   try {
-    const payload = await resolveSchoolExportPayload(req, req.body || {});
+    // preferStaged: pakai hasil upload terakhir walau belum Sinkron (permintaan pemilik 2026-11-24).
+    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });
     // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai
     // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari
     // hasil engine (overrides), bukan dari formula BKU di template.
@@ -3223,7 +3263,8 @@ app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
 /* Ekspor PDF hasil render */
 app.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {
   try {
-    const payload = await resolveSchoolExportPayload(req, req.body || {});
+    // Sama seperti Excel: PDF memakai hasil upload terakhir walau belum Sinkron.
+    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });
     const buf = await exportPdf(payload);
     await consumeActionQuota(req, 'DOWNLOAD');
     res.setHeader('Content-Type', 'application/pdf');

@@ -65,7 +65,8 @@
     "siapkan-pindah": "node scripts/siapkan-pindah.js",
     "periksa-region": "node scripts/deploy/periksa-region.js",
     "cari-region": "node scripts/deploy/cari-region.js",
-    "banding-hash": "node scripts/deploy/banding-hash.js"
+    "banding-hash": "node scripts/deploy/banding-hash.js",
+    "test-export-staged": "node scripts/test-export-staged-contract.js"
   },
   "engines": {
     "node": ">=22"
