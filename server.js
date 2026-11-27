@@ -3174,6 +3174,107 @@ app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) =>
   }
 });
 
+/* ===== PENGATURAN → BACKUP & RESTORE (permintaan pemilik 2026-11-28) =====
+ * Semua operasi lokal, tanpa jaringan:
+ *   - cadangkan sekarang  : bosp.db (VACUUM INTO, konsisten) + folder data
+ *   - unduh cadangan      : berkas .db dari satu cadangan
+ *   - pulihkan cadangan   : tulis penanda, penukaran terjadi saat aplikasi dibuka lagi
+ *   - pulihkan dari berkas: unggah .db dari komputer lain
+ * Pemulihan TIDAK menukar berkas saat SQLite terbuka (lihat lib/db-local.js). */
+const backupUploadMiddleware = multer({ storage: multer.memoryStorage(), limits: { files: 1, fileSize: 512 * 1024 * 1024 } });
+const requireBackupUser = requireRole('SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN', 'SEKOLAH', 'USER');
+const appPathsBackup = require('./lib/app-paths');
+
+function ringkasCadangan(item) {
+  let bytes = Number(item.dbBytes || 0);
+  try { if (!bytes && item.db && fs.existsSync(item.db)) bytes = fs.statSync(item.db).size; } catch (_) { /* ukuran opsional */ }
+  let totalRows = null;
+  try {
+    const manifest = path.join(item.dir, 'manifest.json');
+    if (fs.existsSync(manifest)) totalRows = Number(JSON.parse(fs.readFileSync(manifest, 'utf8')).totalRows || 0);
+  } catch (_) { /* manifest opsional */ }
+  return { name: item.name, at: item.at || item.createdAt || null, dbBytes: bytes, totalRows };
+}
+
+function berkasCadanganValid(berkas) {
+  if (!Buffer.isBuffer(berkas) || berkas.length < 512) return false;
+  return berkas.toString('utf8', 0, 15) === 'SQLite format 3';
+}
+
+app.get('/api/settings/backup/list', requireBackupUser, (req, res) => {
+  try {
+    const backups = (localBackup.listBackups() || []).map(ringkasCadangan);
+    res.json({ ok: true, backupDir: appPathsBackup.BACKUP_DIR, keep: localBackup.MAX_BACKUPS, backups });
+  } catch (e) {
+    res.status(500).json({ error: 'Daftar cadangan gagal dibaca: ' + e.message, code: 'BACKUP_LIST_FAILED' });
+  }
+});
+
+app.post('/api/settings/backup/run', requireBackupUser, async (req, res) => {
+  try {
+    const hasil = await localBackup.runBackup({ force: true, name: req.body && req.body.name });
+    if (!hasil || hasil.ok !== true || hasil.created !== true) {
+      return res.status(500).json({ error: (hasil && hasil.error) || 'Cadangan tidak dibuat.', code: hasil && hasil.error ? 'BACKUP_FAILED' : 'BACKUP_SKIPPED' });
+    }
+    res.json({ ok: true, dir: hasil.dir, dbBytes: hasil.dbBytes, dataFiles: hasil.dataFiles, totalRows: hasil.totalRows, backups: (localBackup.listBackups() || []).map(ringkasCadangan) });
+  } catch (e) {
+    res.status(500).json({ error: 'Cadangan gagal dibuat: ' + e.message, code: 'BACKUP_FAILED' });
+  }
+});
+
+app.get('/api/settings/backup/download', requireBackupUser, (req, res) => {
+  try {
+    const target = localBackup.findBackup(req.query.name);
+    if (!target || !target.db || !fs.existsSync(target.db)) {
+      return res.status(404).json({ error: 'Cadangan tidak ditemukan.', code: 'BACKUP_TIDAK_DITEMUKAN' });
+    }
+    res.download(target.db, 'bosp-' + target.name + '.db');
+  } catch (e) {
+    res.status(500).json({ error: 'Cadangan gagal diunduh: ' + e.message, code: 'BACKUP_DOWNLOAD_FAILED' });
+  }
+});
+
+/* Pulihkan dari daftar cadangan: hanya menulis penanda. */
+app.post('/api/settings/backup/restore', requireBackupUser, (req, res) => {
+  try {
+    const target = localBackup.findBackup(req.body && req.body.name);
+    if (!target || !target.db || !fs.existsSync(target.db)) {
+      return res.status(404).json({ error: 'Cadangan tidak ditemukan.', code: 'BACKUP_TIDAK_DITEMUKAN' });
+    }
+    const penanda = appPathsBackup.dataPath('restore-pending.json');
+    fs.mkdirSync(path.dirname(penanda), { recursive: true });
+    fs.writeFileSync(penanda, JSON.stringify({
+      app: 'bosp-restore', db: target.db, name: target.name, at: new Date().toISOString(),
+      oleh: (req.currentUser && (req.currentUser.username || req.currentUser.email)) || ''
+    }, null, 2), 'utf8');
+    res.json({ ok: true, restart: true, name: target.name });
+  } catch (e) {
+    res.status(500).json({ error: 'Pemulihan gagal disiapkan: ' + e.message, code: 'RESTORE_FAILED' });
+  }
+});
+
+/* Pulihkan dari berkas .db (pindah komputer / cadangan manual). */
+app.post('/api/settings/backup/upload', requireBackupUser, backupUploadMiddleware.single('file'), (req, res) => {
+  try {
+    const berkas = req.file && req.file.buffer;
+    if (!berkasCadanganValid(berkas)) {
+      return res.status(422).json({ error: 'Berkas bukan basis data BOSP yang sah (.db).', code: 'RESTORE_FILE_INVALID' });
+    }
+    const folder = appPathsBackup.DATA_DIR;
+    fs.mkdirSync(folder, { recursive: true });
+    const tujuan = path.join(folder, 'restore-upload-' + new Date().toISOString().replace(/[:.]/g, '-') + '.db');
+    fs.writeFileSync(tujuan, berkas);
+    const penanda = appPathsBackup.dataPath('restore-pending.json');
+    fs.writeFileSync(penanda, JSON.stringify({
+      app: 'bosp-restore', db: tujuan, name: (req.file && req.file.originalname) || 'unggahan', at: new Date().toISOString(),
+      oleh: (req.currentUser && (req.currentUser.username || req.currentUser.email)) || ''
+    }, null, 2), 'utf8');
+    res.json({ ok: true, restart: true, bytes: berkas.length });
+  } catch (e) {
+    res.status(500).json({ error: 'Berkas cadangan gagal disimpan: ' + e.message, code: 'RESTORE_UPLOAD_FAILED' });
+  }
+});
+
 app.post('/api/admin/region/validate', requireRegionalRead, async (req, res) => {
   regionalCache.invalidateRegionalCache('region-validate');
   try {

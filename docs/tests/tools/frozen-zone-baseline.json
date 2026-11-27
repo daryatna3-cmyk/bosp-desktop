@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-27T13:50:29.158Z",
+  "createdAt": "2026-11-27T18:07:23.641Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "b72a1f8e2a233c051635bc96ebbfc70d1a0f943c867383137abb92af701568ed"
+      "sha256": "e00c66a2953eece2d133420d55f5ab2967e9ba8f66d0f9ec0c5155e7b8ba7ebd"
     },
     {
       "path": "public/style.css",
@@ -123,8 +123,8 @@
     },
     {
       "path": "server.js",
-      "from": 3672,
-      "to": 3732,
+      "from": 3773,
+      "to": 3833,
       "label": "export routes akun sekolah (export-excel + export-arkas + export-pdf)",
       "mustInclude": "app.post('/api/export-arkas'",
       "sha256": "9f76e5709b5dbd25bde1040dcbdb02f30ba731f632fd3b90cdf255d1fb433243",
@@ -132,8 +132,8 @@
     },
     {
       "path": "server.js",
-      "from": 4814,
-      "to": 4915,
+      "from": 4915,
+      "to": 5016,
       "label": "export routes admin + /api/export-full",
       "mustInclude": "async function sendAdminExport",
       "sha256": "179fda55bb319e818f505a66cb698e55d147c03383f33510fd3593b7a39aa8c0",
@@ -141,8 +141,8 @@
     },
     {
       "path": "server.js",
-      "from": 3660,
-      "to": 3682,
+      "from": 3761,
+      "to": 3783,
       "label": "TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)",
       "mustInclude": "app.post('/api/export-excel'",
       "sha256": "f16f8898da78716912ce5c2809f6f30e4063d8af8a4346a4c6d963c579781936",
@@ -150,8 +150,8 @@
     },
     {
       "path": "server.js",
-      "from": 3706,
-      "to": 3719,
+      "from": 3807,
+      "to": 3820,
       "label": "TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)",
       "mustInclude": "app.post('/api/export-pdf'",
       "sha256": "042a8c1f491fab137df2e6a671df7b6dab9d5b1db408f04a16a4f210bdd7c7f8",
@@ -159,8 +159,8 @@
     },
     {
       "path": "server.js",
-      "from": 4885,
-      "to": 4915,
+      "from": 4986,
+      "to": 5016,
       "label": "TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)",
       "mustInclude": "app.post('/api/export-full'",
       "sha256": "1a3fbeb20d2e3b8d30f0a28f301a4fa7d37229ea78862784241ca78b013edbf6",

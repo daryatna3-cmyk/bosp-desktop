@@ -1,6 +1,6 @@
 {
   "name": "bosp-pdf-mapper",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
   "main": "main.js",
   "scripts": {

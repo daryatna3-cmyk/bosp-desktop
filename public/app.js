@@ -6542,7 +6542,120 @@ const viewLoading = new Set();
       $('#stab-' + btn.dataset.stab).classList.add('active');
       if (btn.dataset.stab === 'template') loadTemplates();
       if (btn.dataset.stab === 'reset-email') loadEmailResetRequests();
+      if (btn.dataset.stab === 'backup') loadBackupList();
     });
+  });
+
+  /* ---------- Cadangan & pemulihan basis data (PENGATURAN → BACKUP) ----------
+   * Semua operasi lokal. Pemulihan hanya menyiapkan penanda; penukaran berkas
+   * dilakukan lib/db-local.js saat aplikasi dibuka ulang. */
+  let backupSibuk = false;
+  function ukuranTeks(bytes) {
+    const n = Number(bytes || 0);
+    if (!n) return '-';
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+    return (n / 1024 / 1024).toFixed(1) + ' MB';
+  }
+  function setBackupStatus(pesan, jenis) {
+    const el = $('#backup-status');
+    if (!el) return;
+    el.textContent = pesan || '';
+    el.classList.remove('galat', 'ok');
+    if (jenis) el.classList.add(jenis);
+  }
+  function renderBackupList(backups) {
+    const tbody = $('#backup-table tbody');
+    if (!tbody) return;
+    if (!Array.isArray(backups) || !backups.length) {
+      tbody.innerHTML = '<tr><td colspan="4">Belum ada cadangan. Klik "Cadangkan Sekarang".</td></tr>';
+      return;
+    }
+    tbody.innerHTML = backups.map(b => '<tr>'
+      + '<td>' + esc(b.name) + '</td>'
+      + '<td class="num">' + esc(ukuranTeks(b.dbBytes)) + '</td>'
+      + '<td class="num">' + esc(b.totalRows == null ? '-' : b.totalRows) + '</td>'
+      + '<td><button class="link-add" type="button" data-backup-restore="' + escAttr(b.name) + '">Pulihkan</button>'
+      + ' <button class="link-add" type="button" data-backup-download="' + escAttr(b.name) + '">Unduh</button></td>'
+      + '</tr>').join('');
+  }
+  async function loadBackupList() {
+    try {
+      const res = await fetch('/api/settings/backup/list');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Daftar cadangan gagal dibaca.');
+      renderBackupList(data.backups);
+      const info = $('#backup-dir-info');
+      if (info) info.textContent = 'Folder cadangan: ' + (data.backupDir || '-') + ' • disimpan maksimal ' + (data.keep || 7) + ' cadangan terbaru.';
+      setBackupStatus('');
+    } catch (e) {
+      setBackupStatus(e.message, 'galat');
+    }
+  }
+  async function jalankanCadangan() {
+    if (backupSibuk) return;
+    backupSibuk = true;
+    const tombol = $('#backup-run');
+    if (tombol) tombol.disabled = true;
+    setBackupStatus('Membuat cadangan…');
+    try {
+      const res = await fetch('/api/settings/backup/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Cadangan gagal dibuat.');
+      renderBackupList(data.backups);
+      setBackupStatus('Cadangan dibuat: ' + ukuranTeks(data.dbBytes) + ' • ' + (data.totalRows || 0) + ' baris data.', 'ok');
+      toast('Cadangan basis data dibuat.');
+    } catch (e) {
+      setBackupStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      backupSibuk = false;
+      if (tombol) tombol.disabled = false;
+    }
+  }
+  async function pulihkanCadangan(nama, label) {
+    const yakin = window.confirm('Pulihkan cadangan "' + label + '"?\n\nData yang sekarang dipakai akan dicadangkan dulu, lalu diganti saat aplikasi dibuka ulang.');
+    if (!yakin) return;
+    setBackupStatus('Menyiapkan pemulihan…');
+    try {
+      const res = await fetch('/api/settings/backup/restore', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nama }) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pemulihan gagal disiapkan.');
+      setBackupStatus('Cadangan "' + data.name + '" siap dipulihkan. Tutup aplikasi lalu buka kembali.', 'ok');
+      toast('Tutup dan buka ulang aplikasi untuk menyelesaikan pemulihan.');
+    } catch (e) {
+      setBackupStatus(e.message, 'galat');
+      toast(e.message, true);
+    }
+  }
+  async function unggahCadangan(berkas) {
+    if (!berkas) return;
+    const yakin = window.confirm('Pulihkan basis data dari berkas "' + berkas.name + '"?\n\nBerlaku saat aplikasi dibuka ulang.');
+    if (!yakin) { const el = $('#backup-upload'); if (el) el.value = ''; return; }
+    setBackupStatus('Mengunggah berkas cadangan…');
+    try {
+      const isi = new FormData();
+      isi.append('file', berkas);
+      const res = await fetch('/api/settings/backup/upload', { method: 'POST', body: isi });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Berkas cadangan ditolak.');
+      setBackupStatus('Berkas diterima (' + ukuranTeks(data.bytes) + '). Tutup aplikasi lalu buka kembali untuk memulihkan.', 'ok');
+      toast('Tutup dan buka ulang aplikasi untuk menyelesaikan pemulihan.');
+    } catch (e) {
+      setBackupStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      const el = $('#backup-upload');
+      if (el) el.value = '';
+    }
+  }
+  $('#backup-run')?.addEventListener('click', jalankanCadangan);
+  $('#backup-upload')?.addEventListener('change', event => unggahCadangan(event.target.files && event.target.files[0]));
+  $('#backup-table')?.addEventListener('click', event => {
+    const pulih = event.target.closest('[data-backup-restore]');
+    if (pulih) { pulihkanCadangan(pulih.dataset.backupRestore, pulih.dataset.backupRestore); return; }
+    const unduh = event.target.closest('[data-backup-download]');
+    if (unduh) download('/api/settings/backup/download?name=' + encodeURIComponent(unduh.dataset.backupDownload), 'bosp-' + unduh.dataset.backupDownload + '.db');
   });
 
   /* ---------- Template Kertas Kerja ----------

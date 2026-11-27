@@ -766,6 +766,30 @@
           <button class="tab" data-stab="template">TEMPLATE</button>
           <!-- Dulu menu terpisah di sidebar; kini sub-tab di sini (hanya tampil untuk admin). -->
           <button class="tab hidden" data-stab="reset-email" id="stab-reset-email-btn">RESET EMAIL</button>
+          <!-- Cadangan & pemulihan basis data lokal (permintaan pemilik 2026-11-28). -->
+          <button class="tab" data-stab="backup" id="stab-backup-btn">BACKUP</button>
+        </div>
+
+        <div id="stab-backup" class="spanel">
+          <div class="table-card">
+            <div class="table-toolbar">
+              <div class="toolbar-left"><span>Cadangan Basis Data — lokal, tanpa internet</span></div>
+              <div class="toolbar-right">
+                <button class="btn-green" id="backup-run" type="button">Cadangkan Sekarang</button>
+                <label class="btn-blue" for="backup-upload" style="cursor:pointer">Pulihkan dari Berkas</label>
+                <input id="backup-upload" type="file" accept=".db,.sqlite,.backup" class="hidden" />
+              </div>
+            </div>
+            <p id="backup-status" class="admin-export-status" role="status" aria-live="polite"></p>
+            <p id="backup-dir-info" class="admin-export-status"></p>
+            <div class="table-wrap">
+              <table class="editable" id="backup-table">
+                <thead><tr><th>CADANGAN</th><th>UKURAN DB</th><th>JUMLAH BARIS</th><th>AKSI</th></tr></thead>
+                <tbody><tr><td colspan="4">Memuat cadangan…</td></tr></tbody>
+              </table>
+            </div>
+            <p class="admin-export-status">Memulihkan cadangan berlaku saat aplikasi dibuka ulang. Data yang sedang dipakai dicadangkan dulu otomatis sebelum ditimpa.</p>
+          </div>
         </div>
 
         <div id="stab-kode" class="spanel active">
