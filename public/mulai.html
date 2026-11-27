@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file: data:" />
 <title>Kertas Kerja BOSP</title>
 <style>
   /* Halaman tunggu: dimuat dari disk (file://) sebelum server lokal siap,
@@ -23,19 +23,13 @@
     justify-content: center;
     gap: 22px;
   }
+  /* Logo aplikasi asli (public/icons/logo.png) — bukan kotak huruf. */
   .lambang {
-    width: 58px;
-    height: 58px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #1f7a5a, #2fa27a);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: .5px;
-    box-shadow: 0 10px 24px rgba(31, 122, 90, .22);
+    width: auto;
+    height: 84px;
+    max-width: 220px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 22px rgba(31, 41, 55, .18));
   }
   .judul { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
   .pesan { font-size: 13px; color: #64748b; }
@@ -60,7 +54,7 @@
 </style>
 </head>
 <body>
-  <div class="lambang">BK</div>
+  <img class="lambang" src="icons/logo.png" alt="Kertas Kerja BOSP" draggable="false" />
   <div class="judul">Kertas Kerja BOSP</div>
   <div class="titik"><span></span><span></span><span></span></div>
   <div class="pesan">Menyiapkan data lokal…</div>

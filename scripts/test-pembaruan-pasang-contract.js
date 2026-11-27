@@ -85,9 +85,34 @@ cek(
 );
 
 cek(
+  'WIRING halaman tunggu memakai logo aplikasi, bukan kotak huruf',
+  (() => {
+    const html = baca('public/mulai.html');
+    return /<img[^>]+class="lambang"[^>]+src="icons\/logo\.png"/.test(html)
+      && !/<div class="lambang">/.test(html)
+      && fs.existsSync(path.join(ROOT, 'public', 'icons', 'logo.png'))
+      && /img-src[^"]*file:/.test(html);
+  })(),
+  'logo belum memakai icons/logo.png, atau CSP memblokir gambar file://'
+);
+
+cek(
   'WIRING uji otomatis tidak memakai halaman tunggu',
   /const pakaiHalamanTunggu = !SMOKE/.test(main),
   'mode --smoke bisa membaca halaman tunggu sehingga uji paket lolos palsu'
+);
+
+cek(
+  'WIRING asalAplikasi() berada di lingkup modul, bukan di dalam buatJendela()',
+  /^const asalAplikasi = \(\) => 'http:\/\/' \+ LOOPBACK \+ ':' \+ serverPort;$/m.test(main)
+    && (main.match(/const asalAplikasi/g) || []).length === 1,
+  'helper alamat aplikasi didefinisikan lokal sehingga muatHalamanAplikasi() melempar ReferenceError'
+);
+
+cek(
+  'WIRING galat jalur start dicatat, bukan mati diam',
+  /\.catch\(error => \{[\s\S]{0,400}whenReady gagal/.test(main),
+  'tanpa .catch, galat start membuat proses menggantung tanpa jejak di desktop.log'
 );
 
 cek(

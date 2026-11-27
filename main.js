@@ -47,6 +47,10 @@ const PORT_RANGE = 20;
  * (buka pertama setelah pemasangan/pembaruan terasa lebih lambat dari biasanya). */
 const MULAI_MS = Date.now();
 const lamaSejakMulai = () => (Date.now() - MULAI_MS) + 'ms';
+/* Alamat aplikasi. Port baru diketahui setelah server lokal siap, jadi dihitung
+ * saat dipakai — dan harus di lingkup modul supaya bisa dipakai buatJendela()
+ * maupun muatHalamanAplikasi(). */
+const asalAplikasi = () => 'http://' + LOOPBACK + ':' + serverPort;
 
 let mainWindow = null;
 let serverProcess = null;
@@ -275,9 +279,6 @@ function buatJendela(opsi = {}) {
     }
   });
 
-  /* Port belum tentu ada saat jendela dibuat (mode halaman tunggu), jadi alamat
-   * dihitung saat dipakai, bukan disalin di awal. */
-  const asalAplikasi = () => 'http://' + LOOPBACK + ':' + serverPort;
   const bolehDibuka = url => Boolean(serverPort) && String(url || '').startsWith(asalAplikasi());
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -313,8 +314,13 @@ function buatJendela(opsi = {}) {
 
 /* Ganti halaman tunggu dengan aplikasi sebenarnya, setelah server lokal siap. */
 function muatHalamanAplikasi(jendela) {
-  if (!jendela || jendela.isDestroyed() || !serverPort) return;
-  jendela.loadURL(asalAplikasi() + '/');
+  if (!jendela || jendela.isDestroyed() || !serverPort) {
+    log('muat halaman dilewati (jendela=' + Boolean(jendela) + ' port=' + (serverPort || 'kosong') + ')');
+    return;
+  }
+  const alamat = asalAplikasi() + '/';
+  log('memuat halaman aplikasi: ' + alamat);
+  jendela.loadURL(alamat).catch(error => log('GAGAL memuat halaman: ' + error.message));
 }
 
 /* ---------- jendela progres unduhan pembaruan ---------- */
@@ -793,9 +799,12 @@ if (!kunciInstance) {
     const pakaiHalamanTunggu = !SMOKE
       && !process.argv.includes('--shot')
       && !process.argv.includes('--uji-pembaruan');
+    log('mode: smoke=' + SMOKE + ' halamanTunggu=' + pakaiHalamanTunggu
+      + ' arg=' + process.argv.slice(1).join(' '));
     pasangPenangananUnduhan();
     susunMenu();
     const jendela = buatJendela({ splash: pakaiHalamanTunggu });
+    log('jendela dibuat; port=' + (serverPort || 'belum ada'));
     try {
       await startServer();
     } catch (error) {
@@ -1022,6 +1031,14 @@ if (!kunciInstance) {
       stopServer();
       app.exit(1);
     }
+  }).catch(error => {
+    /* Tanpa ini, galat di jalur start hanya menghasilkan proses yang menggantung
+     * tanpa satu baris pun di desktop.log — persis yang membuat aplikasi tampak
+     * "tidak jalan" dan memegang kunci single-instance. */
+    log('whenReady gagal: ' + (error && error.stack ? error.stack : String(error)));
+    quitting = true;
+    stopServer();
+    app.exit(1);
   });
 
   /* Penutupan dulu tidak meninggalkan jejak di desktop.log, jadi kalau aplikasi
