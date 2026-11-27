@@ -5177,10 +5177,18 @@ app.listen(PORT, HOST, () => {
   console.log('  template: ' + appPaths.TEMPLATE_DIR);
   console.log('  backup : ' + appPaths.BACKUP_DIR);
   /* Cadangan harian: dijalankan sekali saat start, lalu dicek tiap 6 jam.
-   * Kegagalan cadangan tidak boleh menghentikan aplikasi. */
-  try {
-    require('./lib/local-backup').startScheduler();
-  } catch (error) {
-    console.error('[local-backup] gagal memulai cadangan otomatis: ' + error.message);
-  }
+   * Kegagalan cadangan tidak boleh menghentikan aplikasi.
+   *
+   * DITUNDA 6 detik: runBackup memakai VACUUM INTO yang berjalan SINKRON di
+   * thread yang sama dengan server. Kalau dipanggil langsung di sini, event loop
+   * terblokir sehingga /healthz tidak dijawab, jendela tidak pernah dibuat, dan
+   * aplikasi terasa "hang" saat dibuka — paling terasa pada buka pertama hari itu
+   * karena hanya saat itulah salinan basis data benar-benar dibuat. */
+  setTimeout(() => {
+    try {
+      require('./lib/local-backup').startScheduler();
+    } catch (error) {
+      console.error('[local-backup] gagal memulai cadangan otomatis: ' + error.message);
+    }
+  }, 6000);
 });

@@ -43,6 +43,10 @@ const RESOURCE_ROOT = shellHelpers.resolveResourceRoot({
 });
 const SMOKE = process.argv.includes('--smoke') || String(process.env.BOSP_SMOKE || '') === '1';
 const PORT_RANGE = 20;
+/* Patokan waktu untuk log "berapa lama aplikasi siap" — dipakai hanya untuk diagnosa
+ * (buka pertama setelah pemasangan/pembaruan terasa lebih lambat dari biasanya). */
+const MULAI_MS = Date.now();
+const lamaSejakMulai = () => (Date.now() - MULAI_MS) + 'ms';
 
 let mainWindow = null;
 let serverProcess = null;
@@ -138,7 +142,9 @@ function waitForHealth(port, token, timeoutMs = 40000) {
         reject(new Error('server lokal tidak merespons dalam ' + Math.round(timeoutMs / 1000) + ' detik'));
         return;
       }
-      setTimeout(percobaan, 350);
+      /* 120ms: cukup untuk tidak membebani CPU, tetapi tidak menambah hampir
+       * setengah detik seperti jeda 350ms sebelumnya. */
+      setTimeout(percobaan, 120);
     };
     percobaan();
   });
@@ -201,7 +207,8 @@ async function startServer() {
     log('menjalankan server di port ' + port + ' (resources: ' + RESOURCE_ROOT + ')');
     try {
       const health = await waitForHealth(port, token);
-      log('server siap: port=' + port + ' mode=' + health.mode + ' storage=' + health.storage);
+      log('server siap: port=' + port + ' mode=' + health.mode + ' storage=' + health.storage
+        + ' (setelah ' + lamaSejakMulai() + ' sejak proses dibuat)');
       return health;
     } catch (error) {
       catatan.push(port + ': ' + error.message);
@@ -243,7 +250,7 @@ function jalankanBackup() {
 
 /* ---------- jendela ---------- */
 
-function buatJendela() {
+function buatJendela(opsi = {}) {
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -268,8 +275,10 @@ function buatJendela() {
     }
   });
 
-  const origin = 'http://' + LOOPBACK + ':' + serverPort;
-  const bolehDibuka = url => String(url || '').startsWith(origin);
+  /* Port belum tentu ada saat jendela dibuat (mode halaman tunggu), jadi alamat
+   * dihitung saat dipakai, bukan disalin di awal. */
+  const asalAplikasi = () => 'http://' + LOOPBACK + ':' + serverPort;
+  const bolehDibuka = url => Boolean(serverPort) && String(url || '').startsWith(asalAplikasi());
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (!bolehDibuka(url) && /^https?:\/\//i.test(url)) shell.openExternal(url);
@@ -286,10 +295,26 @@ function buatJendela() {
     /* Aplikasi tabel/dashboard dibuka memenuhi layar; mencegah jendela kecil di setiap startup. */
     mainWindow.maximize();
     mainWindow.show();
+    log('jendela tampil setelah ' + lamaSejakMulai());
   });
   mainWindow.on('closed', () => { mainWindow = null; });
-  mainWindow.loadURL(origin + '/');
+  if (serverPort) {
+    /* Jendela dibuat belakangan (mis. lewat app.on('activate')) saat server sudah ada. */
+    mainWindow.loadURL(asalAplikasi() + '/');
+  } else if (opsi.splash) {
+    /* Server lokal butuh ~1-2 detik sebelum halaman bisa dimuat. Tanpa halaman tunggu,
+     * pengguna melihat layar kosong selama itu dan mengira aplikasi gagal dibuka. */
+    mainWindow.loadFile(path.join(RESOURCE_ROOT, 'public', 'mulai.html'));
+  }
+  /* Port belum ada: halaman asli dimuat oleh muatHalamanAplikasi() setelah server siap.
+   * JANGAN memanggil loadURL dengan port kosong — halaman tidak akan pernah termuat. */
   return mainWindow;
+}
+
+/* Ganti halaman tunggu dengan aplikasi sebenarnya, setelah server lokal siap. */
+function muatHalamanAplikasi(jendela) {
+  if (!jendela || jendela.isDestroyed() || !serverPort) return;
+  jendela.loadURL(asalAplikasi() + '/');
 }
 
 /* ---------- jendela progres unduhan pembaruan ---------- */
@@ -505,16 +530,35 @@ async function cekPembaruan() {
       cancelId: 1,
       title: 'Unduhan selesai',
       message: 'Berkas pembaruan sudah diunduh (' + Math.round(hasil.bytes / 1048576) + ' MB).',
-      detail: 'Aplikasi akan ditutup, lalu pemasangan berjalan otomatis. Data Anda tidak dihapus.'
+      detail: 'Aplikasi akan ditutup, pemasangan berjalan otomatis, lalu aplikasi terbuka kembali sendiri. Data Anda tidak dihapus.'
     });
     if (pasang.response !== 0) {
       shell.showItemInFolder(tujuan);
       return;
     }
 
+    /* Installer NSIS dijalankan senyap (/S). Mode senyap tidak punya halaman akhir,
+     * dan justru halaman itulah yang menyalakan aplikasi lagi sesudah pemasangan
+     * (lihat assistedInstaller.nsh: StartApp dipasang lewat MUI_PAGE_FINISH).
+     * Karena itu installer dijalankan lewat pembungkus yang menunggu sampai benar
+     * selesai, lalu membuka aplikasi kembali — supaya pengguna tidak perlu
+     * menghidupkannya sendiri setelah memperbarui. */
     log('menjalankan installer: ' + tujuan);
-    require('child_process').spawn(tujuan, ['/S'], { detached: true, stdio: 'ignore' }).unref();
-    setTimeout(() => app.quit(), 800);
+    let pembungkus = null;
+    try {
+      pembungkus = path.join(app.getPath('temp'), 'bosp-pasang-pembaruan.cmd');
+      const isi = updater.susunPembungkusPasang({ installer: tujuan, exe: process.execPath });
+      fs.writeFileSync(pembungkus, isi, 'utf8');
+      log('pembungkus pasang: ' + pembungkus);
+      spawn('cmd.exe', ['/c', pembungkus], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    } catch (error) {
+      /* Kalau pembungkus gagal dibuat, tetap pasang lewat jalur lama supaya
+       * pembaruan tidak batal — pengguna hanya perlu membuka aplikasi sendiri. */
+      log('pembungkus gagal (' + error.message + '), memakai jalur lama');
+      if (pembungkus) { try { fs.unlinkSync(pembungkus); } catch (_) {} }
+      spawn(tujuan, ['/S'], { detached: true, stdio: 'ignore' }).unref();
+    }
+    setTimeout(() => app.quit(), 1200);
   } catch (error) {
     pembatalUnduh = null;
     unduhBerjalan = false;
@@ -740,7 +784,18 @@ if (!kunciInstance) {
 
   app.whenReady().then(async () => {
     pasangIpc();
-    log('aplikasi desktop mulai; versi ' + app.getVersion() + '; paket=' + app.isPackaged);
+    log('aplikasi desktop mulai; versi ' + app.getVersion() + '; paket=' + app.isPackaged
+      + '; boot=' + Math.round(process.uptime() * 1000) + 'ms'
+      + (process.argv.includes('--updated') ? '; dibuka ulang setelah pembaruan' : ''));
+    /* Jendela dibuat SEBELUM menunggu server lokal, dengan halaman tunggu ringan.
+     * Uji otomatis tetap memakai halaman asli saja supaya pemeriksaannya tidak
+     * membaca halaman tunggu. */
+    const pakaiHalamanTunggu = !SMOKE
+      && !process.argv.includes('--shot')
+      && !process.argv.includes('--uji-pembaruan');
+    pasangPenangananUnduhan();
+    susunMenu();
+    const jendela = buatJendela({ splash: pakaiHalamanTunggu });
     try {
       await startServer();
     } catch (error) {
@@ -755,9 +810,9 @@ if (!kunciInstance) {
       app.quit();
       return;
     }
-    pasangPenangananUnduhan();
-    susunMenu();
-    const jendela = buatJendela();
+    /* Selalu dimuat, termasuk mode uji: jendela dibuat sebelum port diketahui,
+     * jadi halaman asli hanya bisa dibuka di titik ini. */
+    muatHalamanAplikasi(jendela);
     /* Menu bar sudah dihapus: fungsi penting tetap bisa dipanggil lewat pintasan. */
     jendela.webContents.on('before-input-event', (event, input) => {
       try {

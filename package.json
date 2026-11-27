@@ -87,7 +87,9 @@
     "dist": "electron-builder --win nsis",
     "dist:dir": "electron-builder --win dir",
     "uji:paket": "node scripts/uji-paket.js",
-    "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js"
+    "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
+    "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
+    "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js"
   },
   "engines": {
     "node": ">=22"
@@ -111,6 +113,7 @@
     "appId": "id.kertas-kerja.bosp",
     "npmRebuild": false,
     "productName": "Kertas Kerja BOSP",
+    "copyright": "Copyright © 2026 Kertas Kerja BOSP",
     "asar": false,
     "directories": {
       "output": "dist"

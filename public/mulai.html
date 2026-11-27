@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'" />
+<title>Kertas Kerja BOSP</title>
+<style>
+  /* Halaman tunggu: dimuat dari disk (file://) sebelum server lokal siap,
+   * jadi tidak boleh bergantung pada berkas lain, font luar, atau jaringan. */
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #f4f6fb;
+    color: #1f2937;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+  }
+  .lambang {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #1f7a5a, #2fa27a);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    box-shadow: 0 10px 24px rgba(31, 122, 90, .22);
+  }
+  .judul { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
+  .pesan { font-size: 13px; color: #64748b; }
+  .titik { display: flex; gap: 7px; }
+  .titik span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #1f7a5a;
+    opacity: .25;
+    animation: denyut 1.15s ease-in-out infinite;
+  }
+  .titik span:nth-child(2) { animation-delay: .16s; }
+  .titik span:nth-child(3) { animation-delay: .32s; }
+  @keyframes denyut {
+    0%, 100% { opacity: .22; transform: translateY(0); }
+    50%      { opacity: 1;   transform: translateY(-3px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .titik span { animation: none; opacity: .6; }
+  }
+</style>
+</head>
+<body>
+  <div class="lambang">BK</div>
+  <div class="judul">Kertas Kerja BOSP</div>
+  <div class="titik"><span></span><span></span><span></span></div>
+  <div class="pesan">Menyiapkan data lokal…</div>
+</body>
+</html>
