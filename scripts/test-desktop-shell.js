@@ -1,0 +1,203 @@
+'use strict';
+
+/*
+ * test-desktop-shell.js — uji Tahap 4 (cangkang Electron) tanpa membuka jendela.
+ *
+ * Yang diuji:
+ *   1. Pemilihan port: 3100 dilewati kalau sudah dipakai, port kosong berikutnya dipakai.
+ *   2. Resolusi folder resources (pengembangan vs terpaket).
+ *   3. Env yang diserahkan ke proses server.
+ *   4. Nama berkas unduhan tidak menimpa berkas lama.
+ *   5. Kontrak keamanan main.js (contextIsolation, nodeIntegration, sandbox,
+ *      satu instance, navigasi keluar diblokir).
+ *
+ * Jalankan: node scripts/test-desktop-shell.js
+ */
+
+const fs = require('fs');
+const net = require('net');
+const os = require('os');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const helpers = require('../lib/desktop-shell');
+
+let passed = 0;
+const failures = [];
+function check(name, condition, detail) {
+  if (condition) { passed += 1; console.log('  PASS  ' + name); }
+  else { failures.push(name + (detail ? ' :: ' + detail : '')); console.log('  FAIL  ' + name + (detail ? ' :: ' + detail : '')); }
+}
+
+function occupy(port) {
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen(port, helpers.LOOPBACK, () => resolve(server));
+  });
+}
+
+async function main() {
+  console.log('\n[1] Pemilihan port');
+  // Cari rentang port yang bebas dulu supaya uji tidak bergantung port 3100 yang
+  // mungkin sedang dipakai server versi browser.
+  let base = 0;
+  for (let kandidat = 35000; kandidat < 35100; kandidat += 1) {
+    if (await helpers.isPortFree(kandidat)) { base = kandidat; break; }
+  }
+  check('menemukan rentang port uji yang bebas', base > 0, String(base));
+  check('port bebas terdeteksi bebas', await helpers.isPortFree(base));
+
+  const blocker = await occupy(base);
+  try {
+    check('port yang dipakai terdeteksi sibuk', (await helpers.isPortFree(base)) === false);
+    const port = await helpers.findFreePort(base, 5);
+    check('server memilih port lain saat port pertama sibuk', port === base + 1, 'dapat ' + port);
+  } finally {
+    await new Promise(resolve => blocker.close(resolve));
+  }
+  check('port kembali bebas setelah ditutup', await helpers.isPortFree(base));
+
+  const blockers = [];
+  for (let offset = 0; offset < 3; offset += 1) blockers.push(await occupy(base + offset));
+  try {
+    check('mengembalikan 0 kalau semua kandidat sibuk', (await helpers.findFreePort(base, 3)) === 0);
+  } finally {
+    for (const item of blockers) await new Promise(resolve => item.close(resolve));
+  }
+  console.log('\n[2] Folder resources');
+  check('mode pengembangan memakai folder aplikasi', helpers.resolveResourceRoot({ isPackaged: false, appPath: ROOT }) === ROOT);
+  const packaged = helpers.resolveResourceRoot({ isPackaged: true, resourcesPath: 'C:\\Program Files\\BOSP\\resources', appPath: ROOT });
+  check('mode terpaket memakai resources/app', packaged === path.join('C:\\Program Files\\BOSP\\resources', 'app'), packaged);
+
+  console.log('\n[3] Env proses server');
+  const env = helpers.serverEnv({
+    port: 3105,
+    appRoot: ROOT,
+    resourceRoot: ROOT,
+    electronAsNode: true,
+    baseEnv: { PATH: 'x' }
+  });
+  check('PORT diteruskan', env.PORT === '3105');
+  check('server hanya mendengar loopback', env.BOSP_HOST === '127.0.0.1');
+  check('BOSP_APP_ROOT diteruskan', env.BOSP_APP_ROOT === ROOT);
+  check('BOSP_RESOURCES diteruskan', env.BOSP_RESOURCES === ROOT);
+  check('ditandai sebagai desktop', env.BOSP_DESKTOP === '1');
+  check('ELECTRON_RUN_AS_NODE aktif', env.ELECTRON_RUN_AS_NODE === '1');
+  check('env lama tetap ada', env.PATH === 'x');
+
+  console.log('\n[4] Nama berkas unduhan');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-unduh-'));
+  try {
+    const pertama = helpers.uniqueDownloadPath(tmp, 'Rekap BKU.xlsx');
+    fs.writeFileSync(pertama, 'x');
+    const kedua = helpers.uniqueDownloadPath(tmp, 'Rekap BKU.xlsx');
+    fs.writeFileSync(kedua, 'x');
+    const ketiga = helpers.uniqueDownloadPath(tmp, 'Rekap BKU.xlsx');
+    check('unduhan pertama memakai nama asli', path.basename(pertama) === 'Rekap BKU.xlsx', pertama);
+    check('unduhan kedua tidak menimpa', path.basename(kedua) === 'Rekap BKU (1).xlsx', kedua);
+    check('unduhan ketiga menambah nomor', path.basename(ketiga) === 'Rekap BKU (2).xlsx', ketiga);
+    check('path traversal dibuang', path.dirname(helpers.uniqueDownloadPath(tmp, '..\\jahat.xlsx')) === tmp);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  console.log('\n[5] Kontrak keamanan main.js');
+  const main = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+  check('contextIsolation aktif', /contextIsolation:\s*true/.test(main));
+  check('nodeIntegration mati', /nodeIntegration:\s*false/.test(main));
+  check('sandbox aktif', /sandbox:\s*true/.test(main));
+  /* Sejak jendela tanpa bingkai, preload WAJIB ada: tanpa itu window.bospDesktop
+   * tidak pernah muncul dan tombol jendela mati. Jadi yang diuji sekarang kebalikannya. */
+  check('memakai preload', /preload\s*:/.test(main) && fs.existsSync(path.join(ROOT, 'preload.js')));
+  check('satu instance aplikasi', /requestSingleInstanceLock\(\)/.test(main));
+  check('jendela baru dari tautan ditolak', /setWindowOpenHandler/.test(main) && /action:\s*'deny'/.test(main));
+  check('navigasi keluar diblokir', /will-navigate/.test(main));
+  check('server dijalankan sebagai proses anak', /spawn\(process\.execPath/.test(main));
+  check('server dimatikan saat aplikasi keluar', /stopServer\(\)/.test(main));
+  check('unduhan diarahkan ke folder Downloads', /will-download/.test(main) && /getPath\('downloads'\)/.test(main));
+  check('menu punya Backup Sekarang', /label:\s*'Backup Sekarang'/.test(main));
+  check('menu punya Buka Folder Data', /label:\s*'Buka Folder Data'/.test(main));
+  check('menu punya Pratinjau Cetak', /label:\s*'Pratinjau Cetak…/.test(main));
+  check('pintasan Ctrl+P membuka pratinjau', /before-input-event/.test(main) && /mintaPratinjauCetak\(\)/.test(main));
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8');
+  check('tab RO disembunyikan tapi dipertahankan', /data-module="ro" data-nav-hidden="1" hidden/.test(indexHtml));
+  check('tab BA REKON disembunyikan tapi dipertahankan', /data-module="barekon" data-nav-hidden="1" hidden/.test(indexHtml));
+  check('tab LAM BA REKON disembunyikan tapi dipertahankan', /data-module="lam" data-nav-hidden="1" hidden/.test(indexHtml));
+  check('tab SPTJM disembunyikan tapi dipertahankan', /data-module="sptjm" data-nav-hidden="1" hidden/.test(indexHtml));
+  check('tab PERSEDIAAN laporan memakai modul unik di panel editor bersama', /data-module="rincian-barang"/.test(indexHtml) && /id="panel-editor"/.test(indexHtml));
+  check('modul PERSEDIAAN tetap diarahkan ke panel KWITANSI/SPPD', /else if \(mod === 'persediaan'\)[\s\S]{0,240}aktifkanPersediaan\(\)/.test(appJs));
+  check('CSS benar-benar menyembunyikan nav [hidden] yang di-override flex', /\.nav-item\[data-nav-hidden\]\s*\{\s*display:\s*none!important/.test(css));
+  const preload = fs.readFileSync(path.join(ROOT, 'preload.js'), 'utf8');
+  const renderer = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  check('jalur cetak lama tetap tersedia untuk diagnostik',
+    /cetakPdf:\s*\(opsi\)\s*=>\s*ipcRenderer\.invoke\('cetak:pdf',\s*opsi/.test(preload) && /webContents\.printToPDF\(/.test(main));
+  check('menu Ctrl+P memicu cetak bawaan aplikasi', /onMintaPratinjau:\s*\(cb\)\s*=>\s*ipcRenderer\.on\('cetak:minta-pratinjau'/.test(preload) && /onMintaPratinjau\(\(\) => window\.bospCetak\(\)\)/.test(renderer));
+  check('kwitansi/SPPD memanggil IPC PDF ke aplikasi default', /window\.bospDesktop\.cetakPdf\(\{ preferCSSPageSize: kwitansi \|\| sppd, label \}\)/.test(renderer) && /shell\.openPath\(berkas\)/.test(main));
+  const printer = fs.readFileSync(path.join(ROOT, 'public', 'kwitansi-ui.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'sppd-ui.js'), 'utf8');
+  check('modul kwitansi dan SPPD memanggil bospCetak', /window\.bospCetak\(bersih\)/.test(printer));
+  check('tombol tema header mengubah light/dark dan memperbarui ikon', /\$\('#theme-toggle'\)\?\.addEventListener\('click'/.test(renderer) && /applyTheme\(current === 'dark' \? 'light' : 'dark'\)/.test(renderer) && /function updateThemeIcons\(resolved\)/.test(renderer));
+  check('accordion KERTAS KERJA dan PENGATURAN mengubah expanded dan hidden',
+    /data-nav-toggle/.test(appJs) && /data-nav-group="settings"/.test(indexHtml) && /aria-controls/.test(appJs) && /group\.hidden = expanded/.test(appJs));
+  check('grup PENGATURAN memuat tiga pintasan yang diminta',
+    ['settings-template-open', 'settings-update-open', 'settings-school-profile-open'].every(id => indexHtml.includes('id="' + id + '"')));
+  check('panel Pengaturan tersembunyi dan item bukan navigasi panel', /id="panel-settings" class="panel hidden"/.test(indexHtml) && /if \(mod === 'pengaturan' \|\| mod === 'email-reset-admin'\)[\s\S]{0,500}?return;/.test(renderer));
+  check('drop-up Pengaturan diposisikan di atas tombol sidebar', /\.sidebar-settings \.nav-group-items \{[^}]*bottom:\s*calc\(100% \+ 8px\)[^}]*\}/.test(css));
+  check('pintasan update memakai bridge IPC terikat ke cekPembaruan', /cekPembaruan: \(\) => ipcRenderer\.invoke\('app:cek-pembaruan'\)/.test(preload) && /ipcMain\.handle\('app:cek-pembaruan'/.test(main));
+  /* Unduhan pembaruan WAJIB punya jendela progres: tanpa itu pengguna hanya melihat
+   * progress bar taskbar dan tidak tahu persentase unduhan. */
+  const progresHtml = fs.readFileSync(path.join(ROOT, 'public', 'unduh-progres.html'), 'utf8');
+  const preloadUnduh = fs.readFileSync(path.join(ROOT, 'lib', 'preload-unduh.js'), 'utf8');
+  check('jendela progres unduhan dibuka dari halaman khusus',
+    /function bukaJendelaUnduh/.test(main) && /loadFile\(path\.join\(RESOURCE_ROOT, 'public', 'unduh-progres\.html'\)\)/.test(main));
+  check('status unduhan dikirim ke jendela progres',
+    /unduh:progres/.test(main) && /unduh:progres/.test(preloadUnduh) && /setProgressBar\(persen \/ 100\)/.test(main));
+  check('halaman progres menampilkan persentase dan ukuran berkas',
+    /id="persen"/.test(progresHtml) && /id="bar"/.test(progresHtml) && /id="ukuran"/.test(progresHtml)
+      && /toLocaleString\('id-ID'/.test(progresHtml));
+  check('tahap verifikasi sha256 tampil di jendela progres', /tahap === 'verifikasi'/.test(progresHtml) && /onTahap/.test(main));
+  check('tombol Batal memakai AbortController dan menghapus berkas',
+    /unduh:batal/.test(preloadUnduh) && /AbortController/.test(main) && /pembatalUnduh\.abort\(\)/.test(main)
+      && /dibatalkan/.test(require('fs').readFileSync(path.join(ROOT, 'lib', 'updater.js'), 'utf8')));
+  check('unduhan ganda dicegah saat progres berjalan', /if \(unduhBerjalan\)/.test(main) && /unduhBerjalan = true/.test(main));
+  check('preload jendela progres ikut dipaketkan', (function () {
+    const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    return Boolean(p.build && Array.isArray(p.build.files) && p.build.files.includes('lib/**/*'));
+  })());
+  check('pintasan profil memakai fungsi profil sekolah yang ada tanpa berpindah panel', /settings-school-profile-open/.test(renderer) && /openSchoolProfileFromSettings\(\)/.test(renderer));
+  check('pintasan upload membuka modal dari halaman aktif tanpa switchModule', /\$\('#settings-template-open'\)\?\.addEventListener\('click',[\s\S]{0,900}?openTemplateUploadModal\(\)/.test(renderer));
+  check('Profil Sekolah di sidebar dibatasi ke akun sekolah', /settingsProfileOpen\?\.classList\.toggle\('hidden', !isSchoolRole\(user\)\)/.test(renderer));
+  /* Kwitansi/SPPD memakai IPC PDF dan aplikasi default Windows, sesuai alur sebelumnya. */
+  check('kwitansi/SPPD memakai IPC untuk membuka PDF aplikasi default', /window\.bospDesktop\.cetakPdf\(\{ preferCSSPageSize: kwitansi \|\| sppd, label \}\)/.test(renderer) && /shell\.openPath\(berkas\)/.test(main));
+  check('modal unggah template dipusatkan pada overlay', /id="template-upload-modal" class="history-modal centered-modal hidden"/.test(indexHtml) && /\.history-modal\.centered-modal \{[^}]*align-items: center; justify-content: center/.test(css));
+  check('tanpa panel pratinjau buatan sendiri',
+    !/cetak-preview/.test(renderer) && !/data-set="printer"/.test(renderer));
+  check('pintasan perkecil jendela', /Ctrl\+Shift\+M/.test(main));
+  check('pintasan perbesar/kembalikan jendela', /Ctrl\+Shift\+F/.test(main));
+  check('tombol jendela aplikasi dibuat untuk jendela tanpa bingkai', /kendali\.id = 'shell-window-controls'/.test(renderer) && /tombol\.dataset\.win === 'close'/.test(renderer));
+  check('preload ikut dipaketkan', (function () {
+    const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+    return Boolean(p.build && Array.isArray(p.build.files) && p.build.files.includes('preload.js'));
+  })());
+
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  check('package.json main menunjuk main.js', pkg.main === 'main.js', pkg.main);
+  check('electron ada di devDependencies', Boolean(pkg.devDependencies && pkg.devDependencies.electron));
+  check('skrip npm run desktop ada', pkg.scripts && pkg.scripts.desktop === 'electron .');
+
+  console.log('\n==================================================');
+  console.log('LULUS: ' + passed + ' pemeriksaan');
+  if (failures.length) {
+    console.log('GAGAL: ' + failures.length + ' pemeriksaan');
+    for (const item of failures) console.log('  - ' + item);
+  }
+  console.log('==================================================');
+  process.exit(failures.length ? 1 : 0);
+}
+
+main().catch(error => {
+  console.error('[test-desktop-shell] gagal total:', error);
+  process.exit(1);
+});

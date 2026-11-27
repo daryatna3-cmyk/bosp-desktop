@@ -1,6 +1,6 @@
 {
-  "createdAt": "2026-09-24T19:38:14.297Z",
-  "root": "D:\\tes",
+  "createdAt": "2026-11-27T12:43:00.418Z",
+  "root": "D:\\bosp-desktop",
   "files": [
     {
       "path": "lib/engine.js",
@@ -12,7 +12,7 @@
     },
     {
       "path": "lib/exporter.js",
-      "sha256": "6682e9946ab8379ab503f0b852c01eb53e3286a0d1aa45cff00987fc717d12e3"
+      "sha256": "9e05a7a0c07dc6e10b76604d54efd4e5f01df0aa5899107084822ffa6cd1196c"
     },
     {
       "path": "lib/admin-exporter.js",
@@ -20,7 +20,7 @@
     },
     {
       "path": "lib/parser.js",
-      "sha256": "04ed0b998af06cd2c54953cab0d989c5ffa010b4710f6d8fde1a0970b11c2a3b"
+      "sha256": "4082f3b187c6bb4d246e3ed8d0b9327652b5db18b1bba7a12e3b195c84bd837e"
     },
     {
       "path": "lib/sync-period-gate.js",
@@ -40,15 +40,15 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "df2f2c0e03de226cfc9606f1b4768ba5633b474849b7ef7cad7bc5f2cadbec4a"
+      "sha256": "b72a1f8e2a233c051635bc96ebbfc70d1a0f943c867383137abb92af701568ed"
     },
     {
       "path": "public/style.css",
-      "sha256": "1437e42b07fc16a706434ba02be03c958e8c23ee2de1381573aec3cd948c6dcd"
+      "sha256": "c5c77f7f91910489cd0b29ee1575def44718f45b368f6a3125d459d7c807493e"
     },
     {
       "path": "public/account-settings.css",
-      "sha256": "a761b215cc27e3263c89e328add850cba88acfcd9a80d8164781fa59bc51875e"
+      "sha256": "0a9e9516c625e08ef0566edec6409c6c25973044acde2a6624b0120e4d90f04a"
     },
     {
       "path": "public/periode-resolver.js",
@@ -78,17 +78,17 @@
   "regions": [
     {
       "path": "public/app.js",
-      "from": 739,
-      "to": 791,
+      "from": 752,
+      "to": 826,
       "label": "definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)",
       "mustInclude": "const DOC_SHEETS = new Set(",
-      "sha256": "2f0a7a92d02f16e2d5ce4512ed7f1f77948465e9fbb9046a140c372f81181528",
-      "snippet": "  const NOWRAP_FIELDS = new Set(['tanggal', 'kodeKegiatan', 'kodeRekening', 'nomorBukti', 'idBarang', 'kdjns', 'jumlah', 'npsn']);\n\n  const MODULES = {\n    bku: {\n      title: 'BUKU KAS UMUM (BKU)', period: 'Periode Januari s/d Juni 2026', tableTitle: 'Data BKU',\n      fields: [\n        ['npsn', 'NPSN', false], ['tanggal', 'TANGGAL', false], ['kodeKegiatan', 'KODE KEGIATAN', false],\n        ['kodeRekening', 'KODE REKENING', false], ['nomorBukti', 'NOMOR BUKTI', false], ['uraian', 'URAIAN', false],\n        ['penerimaan', 'PENERIMAAN', true], ['pengeluaran', 'PENGELUARAN', true], ['saldo', 'SALDO', true]\n      ],\n      sum1: { label: 'SALDO', calc: rows => rows.length ? fmtNum(parseMoney(rows[rows.length - 1].saldo)) : '0' },\n      // Card PENERIMAAN hanya menjumlahkan baris yang benar-benar\n      // memiliki nomor bukti BBU. BNU, Setor, dan baris tanpa bukti tidak ikut.\n      sum2: { label: 'PENERIMAAN', calc: rows => fmtNum(sum(rows.filter(r => /^BBU\\s*\\d+/i.test(String(r.nomorBukti || '').trim())), 'penerimaan')) }\n    },\n    bhp: {\n      title: 'BARANG HABIS PAKAI (BHP)', period: 'Kertas Kerja 2026 Semester I', tableTitle: 'Data BHP',\n      fields: [\n        ['npsn', 'NPSN', false], ['kdjns', 'KdJns', false], ['tanggal', 'Tanggal', false],\n        ['kodeKegiatan', 'Kode Kegiatan', false], ['kodeRekening', 'Kode Rekening', false],\n        ['nomorBukti', 'Nomor Bukti', false], ['idBarang', 'ID Barang', false], ['uraian', 'Uraian', false],\n        ['jumlah', 'Jumlah Barang', false], ['hargaSatuan', 'Harga Satuan', true], ['realisasi', 'Realisasi', true]\n      ],\n      sum1: { label: 'JUMLAH PDF', calc: rows => String(rows.length) },\n      sum2: { label: 'REALISASI TOTAL', calc: rows => fmtNum(sum(rows, 'realisasi')) }\n    },\n    arkas: {\n      title: 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)', period: 'Periode Januari s/d Desember 2026', tableTitle: 'Data ARKAS',\n      fields: [\n        ['noUrut', 'NO URUT', false], ['kodeRekening', 'KODE REKENING', false], ['kodeProgram', 'KODE PROGRAM', false],\n        ['uraian', 'URAIAN', false], ['volume', 'VOLUME', false], ['satuan', 'SATUAN', false],\n        ['tarifHarga', 'TARIF HARGA', true], ['jumlah', 'JUMLAH', true], ['triwulan1', 'TRIWULAN 1', true],\n        ['triwulan2', 'TRIWULAN 2', true], ['triwulan3', 'TRIWULAN 3', true], ['triwulan4', 'TRIWULAN 4', true]\n      ],\n      sum1: { label: 'JUMLAH DATA', calc: rows => String(rows.length) },\n      sum2: { label: 'TOTAL RINCIAN', calc: rows => fmtNum(sum(rows.filter(r => r.volume || r.satuan), 'jumlah')) }\n    }\n  };\n\n    const SHEET_MODULES = {\n    bku: { sheet: 'BKU', title: 'BUKU KAS UMUM (BKU)' },\n    bhp: { sheet: 'BHP', title: 'BARANG HABIS PAKAI (BHP)' },\n    pajak: { sheet: 'PAJAK', title: 'PAJAK' },\n    rekap: { sheet: 'Rekap_Semester I', title: 'REKAP SEMESTER' },\n    ro: { sheet: 'RO', title: 'RO' },\n    belanja: { sheet: 'REKAP BELANJA', title: 'REKAP BELANJA' },\n    barekon: { sheet: 'BA REKON', title: 'BA REKON' },\n    lam: { sheet: 'LAM BA REKON', title: 'LAM BA REKON' },\n    sptjm: { sheet: 'SPTJM', title: 'SPTJM' }\n  };\n\n  // Sheet yang dirender sebagai dokumen (bukan grid Excel), mengikuti layout PDF acuan\n  const DOC_SHEETS = new Set(['BA REKON', 'LAM BA REKON', 'SPTJM']);"
+      "sha256": "33421fc2c24012664d7ebed70ef344b7ad0820541c8ddb1866fbe741a2e629c8",
+      "snippet": "  const NOWRAP_FIELDS = new Set(['tanggal', 'kodeKegiatan', 'kodeRekening', 'nomorBukti', 'idBarang', 'kdjns', 'jumlah', 'npsn']);\n\n  const MODULES = {\n    bku: {\n      title: 'BUKU KAS UMUM (BKU)', period: 'Periode Januari s/d Juni 2026', tableTitle: 'Data BKU',\n      fields: [\n        ['npsn', 'NPSN', false], ['tanggal', 'TANGGAL', false], ['kodeKegiatan', 'KODE KEGIATAN', false],\n        ['kodeRekening', 'KODE REKENING', false], ['nomorBukti', 'NOMOR BUKTI', false], ['uraian', 'URAIAN', false],\n        ['penerimaan', 'PENERIMAAN', true], ['pengeluaran', 'PENGELUARAN', true], ['saldo', 'SALDO', true]\n      ],\n      sum1: { label: 'SALDO', calc: rows => rows.length ? fmtNum(parseMoney(rows[rows.length - 1].saldo)) : '0' },\n      // Card PENERIMAAN hanya menjumlahkan baris yang benar-benar\n      // memiliki nomor bukti BBU. BNU, Setor, dan baris tanpa bukti tidak ikut.\n      sum2: { label: 'PENERIMAAN', calc: rows => fmtNum(sum(rows.filter(r => /^BBU\\s*\\d+/i.test(String(r.nomorBukti || '').trim())), 'penerimaan')) }\n    },\n    bhp: {\n      title: 'BARANG HABIS PAKAI (BHP)', period: 'Kertas Kerja 2026 Semester I', tableTitle: 'Data BHP',\n      fields: [\n        ['npsn', 'NPSN', false], ['kdjns', 'KdJns', false], ['tanggal', 'Tanggal', false],\n        ['kodeKegiatan', 'Kode Kegiatan', false], ['kodeRekening', 'Kode Rekening', false],\n        ['nomorBukti', 'Nomor Bukti', false], ['idBarang', 'ID Barang', false], ['uraian', 'Uraian', false],\n        ['jumlah', 'Jumlah Barang', false], ['hargaSatuan', 'Harga Satuan', true], ['realisasi', 'Realisasi', true]\n      ],\n      sum1: { label: 'JUMLAH PDF', calc: rows => String(rows.length) },\n      sum2: { label: 'REALISASI TOTAL', calc: rows => fmtNum(sum(rows, 'realisasi')) }\n    },\n    'rincian-barang': {\n      title: 'RINCIAN BARANG PERSEDIAAN', period: 'Pemetaan dari data BHP', tableTitle: 'Rincian Barang Persediaan',\n      fields: [\n        ['kodePersediaan', 'KODE REKENING', false], ['uraian', 'URAIAN', false],\n        ['jumlahBeli', 'JUMLAH', true], ['satuanBeli', 'SATUAN', false], ['hargaBeli', 'HARGA', true], ['pembelian', 'TOTAL', true],\n        ['jumlahSaldoAkhir', 'JUMLAH', true], ['satuanSaldoAkhir', 'SATUAN', false], ['hargaSaldoAkhir', 'HARGA', true], ['totalSaldoAkhir', 'TOTAL', true],\n        ['jumlahBeban', 'JUMLAH', true], ['satuanBeban', 'SATUAN', false], ['hargaBeban', 'HARGA', true], ['beban', 'TOTAL', true]\n      ],\n      sum1: { label: 'JUMLAH BARANG', calc: rows => String(rows.filter(r => r.rowType === 'item').length) },\n      sum2: { label: 'TOTAL PEMBELIAN', calc: rows => fmtNum(sum(rows.filter(r => r.rowType === 'item'), 'pembelian')) }\n    },\n    'rincian-barang': {\n      title: 'RINCIAN BARANG PERSEDIAAN', period: 'Pemetaan dari data BHP', tableTitle: 'Rincian Barang Persediaan',\n      fields: [\n        ['kodePersediaan', 'KODE REKENING', false], ['uraian', 'URAIAN', false],\n        ['jumlahBeli', 'JUMLAH', true], ['satuanBeli', 'SATUAN', false], ['hargaBeli', 'HARGA', true], ['pembelian', 'TOTAL', true],\n        ['jumlahSaldoAkhir', 'JUMLAH', true], ['satuanSaldoAkhir', 'SATUAN', false], ['hargaSaldoAkhir', 'HARGA', true], ['totalSaldoAkhir', 'TOTAL', true],\n        ['jumlahBeban', 'JUMLAH', true], ['satuanBeban', 'SATUAN', false], ['hargaBeban', 'HARGA', true], ['beban', 'TOTAL', true]\n      ],\n      sum1: { label: 'JUMLAH BARANG', calc: rows => String(rows.filter(row => row.rowType === 'item').length) },\n      sum2: { label: 'TOTAL PEMBELIAN', calc: rows => fmtNum(sum(rows.filter(row => row.rowType === 'item'), 'pembelian')) }\n    },\n    arkas: {\n      title: 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)', period: 'Periode Januari s/d Desember 2026', tableTitle: 'Data ARKAS',\n      fields: [\n        ['noUrut', 'NO URUT', false], ['kodeRekening', 'KODE REKENING', false], ['kodeProgram', 'KODE PROGRAM', false],\n        ['uraian', 'URAIAN', false], ['volume', 'VOLUME', false], ['satuan', 'SATUAN', false],\n        ['tarifHarga', 'TARIF HARGA', true], ['jumlah', 'JUMLAH', true], ['triwulan1', 'TRIWULAN 1', true],\n        ['triwulan2', 'TRIWULAN 2', true], ['triwulan3', 'TRIWULAN 3', true], ['triwulan4', 'TRIWULAN 4', true]\n      ],\n      sum1: { label: 'JUMLAH DATA', calc: rows => String(rows.length) },\n      sum2: { label: 'TOTAL RINCIAN', calc: rows => fmtNum(sum(rows.filter(r => r.volume || r.satuan), 'jumlah')) }\n    }\n  };\n\n    const SHEET_MODULES = {\n    bku: { sheet: 'BKU', title: 'BUKU KAS UMUM (BKU)' },\n    bhp: { sheet: 'BHP', title: 'BARANG HABIS PAKAI (BHP)' },\n    pajak: { sheet: 'PAJAK', title: 'PAJAK' },\n    rekap: { sheet: 'Rekap_Semester I', title: 'REKAP SEMESTER' },\n    ro: { sheet: 'RO', title: 'RO' },\n    belanja: { sheet: 'REKAP BELANJA', title: 'REKAP BELANJA' },\n    barekon: { sheet: 'BA REKON', title: 'BA REKON' },\n    lam: { sheet: 'LAM BA REKON', title: 'LAM BA REKON' },\n    sptjm: { sheet: 'SPTJM', title: 'SPTJM' }\n  };\n\n  // Sheet yang dirender sebagai dokumen (bukan grid Excel), mengikuti layout PDF acuan\n  const DOC_SHEETS = new Set(['BA REKON', 'LAM BA REKON', 'SPTJM']);"
     },
     {
       "path": "public/app.js",
-      "from": 2982,
-      "to": 3001,
+      "from": 4177,
+      "to": 4196,
       "label": "render sel tabel (cell renderer)",
       "mustInclude": "NOWRAP_FIELDS.has(f[0])",
       "sha256": "5d638dc8afbdf3c39d9e6ee54aa961a9971bed7f93509c6a0dd3eb6ded6408dc",
@@ -96,8 +96,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 3469,
-      "to": 3495,
+      "from": 4680,
+      "to": 4706,
       "label": "payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim",
       "mustInclude": "function payloadArkas()",
       "sha256": "a133d10fbd919be18dcb8269ca0ce60ad1dc8204349af0ca68a8ea37c7d37c90",
@@ -105,8 +105,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 3516,
-      "to": 3554,
+      "from": 4727,
+      "to": 4765,
       "label": "download: fetch, blob, nama file, lampiran (HASIL unduhan)",
       "mustInclude": "URL.createObjectURL(blob)",
       "sha256": "535e28e91576587f93a03f109911343fc6698984422a5669ae0fb6a8ab34180b",
@@ -114,8 +114,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 3621,
-      "to": 3639,
+      "from": 4832,
+      "to": 4850,
       "label": "updateDownloadProgress: persentase ke lebar bar",
       "mustInclude": "function updateDownloadProgress",
       "sha256": "4daa70bbacdec6f4ad89e2399c45dcab8ed1941c293590773183a014380dddb2",
@@ -123,17 +123,17 @@
     },
     {
       "path": "server.js",
-      "from": 3052,
-      "to": 3109,
+      "from": 3672,
+      "to": 3732,
       "label": "export routes akun sekolah (export-excel + export-arkas + export-pdf)",
       "mustInclude": "app.post('/api/export-arkas'",
-      "sha256": "d280f4e59560c35af9456e8e1c42dfa8bb6ce9e3f049a9a4c00be07935e1fbeb",
-      "snippet": "      return res.status(422).json({ error: 'Periode payload tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });\n    }\n    res.json({ ok: true, persistence, derived: derived.snapshot });\n  } catch (e) {\n    console.error('[sync-payload]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });\n  }\n});\n\n/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const payload = await resolveSchoolExportPayload(req, req.body || {});\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-bku-pajak-bhp-' + Date.now() + '.xlsx');\n    await writePajakWorkbook({ payload, outPath: tmpOut, admin: false, pajakOverrides: computed.overrides && computed.overrides.PAJAK || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_PAJAK_BHP_BOSP.xlsx\"');\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-excel]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel.', code: e.code || 'EXPORT_FAILED' });\n  }\n});\n\n/* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */\napp.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // Satu-satunya pemanggil yang meminta RKAS ikut dimuat dari basis data.\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { forRkasExport: true });\n    const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');\n    const result = await exportArkas(payload, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    // Nama berkas mengikuti sekolah pemilik data, bukan nama generik.\n    res.setHeader('Content-Disposition', `attachment; filename=\"${rkasExportFilename(payload).replace(/\"/g, '')}\"`);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('X-RKAS-Rows', String(result.rows));\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-arkas]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel RKAS.', code: e.code || 'EXPORT_ARKAS_FAILED' });\n  }\n});\n\n/* Ekspor PDF hasil render */\napp.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const payload = await resolveSchoolExportPayload(req, req.body || {});"
+      "sha256": "9f76e5709b5dbd25bde1040dcbdb02f30ba731f632fd3b90cdf255d1fb433243",
+      "snippet": "/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // preferStaged: pakai hasil upload terakhir walau belum Sinkron (permintaan pemilik 2026-11-24).\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-bku-pajak-bhp-' + Date.now() + '.xlsx');\n    await writePajakWorkbook({ payload, outPath: tmpOut, admin: false, pajakOverrides: computed.overrides && computed.overrides.PAJAK || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_PAJAK_BHP_BOSP.xlsx\"');\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-excel]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel.', code: e.code || 'EXPORT_FAILED' });\n  }\n});\n\n/* Ekspor Excel RKAS standalone — terpisah dari Template Kertas Kerja BOSP */\napp.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // Satu-satunya pemanggil yang meminta RKAS ikut dimuat dari basis data.\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { forRkasExport: true });\n    const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');\n    const result = await exportArkas(payload, tmpOut, appPaths.resourcePath('template', 'template RKAS.xlsx'));\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    // Nama berkas mengikuti sekolah pemilik data, bukan nama generik.\n    res.setHeader('Content-Disposition', `attachment; filename=\"${rkasExportFilename(payload).replace(/\"/g, '')}\"`);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('X-RKAS-Rows', String(result.rows));\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-arkas]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel RKAS.', code: e.code || 'EXPORT_ARKAS_FAILED' });\n  }\n});\n\n/* Ekspor PDF hasil render */\napp.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // Sama seperti Excel: PDF memakai hasil upload terakhir walau belum Sinkron.\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });\n    const buf = await exportPdf(payload);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('Content-Type', 'application/pdf');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_BHP_BOSP.pdf\"');\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-pdf]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor PDF.', code: e.code || 'EXPORT_PDF_FAILED' });\n  }\n});"
     },
     {
       "path": "server.js",
-      "from": 3934,
-      "to": 4035,
+      "from": 4775,
+      "to": 4876,
       "label": "export routes admin + /api/export-full",
       "mustInclude": "async function sendAdminExport",
       "sha256": "179fda55bb319e818f505a66cb698e55d147c03383f33510fd3593b7a39aa8c0",
@@ -141,26 +141,26 @@
     },
     {
       "path": "server.js",
-      "from": 3052,
-      "to": 3073,
+      "from": 3660,
+      "to": 3682,
       "label": "TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)",
       "mustInclude": "app.post('/api/export-excel'",
-      "sha256": "ca0d0a371c19f0c2244ae3e1e41d2f8f17ab6863ad00aefbcd43d52c9403e556",
-      "snippet": "      return res.status(422).json({ error: 'Periode payload tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });\n    }\n    res.json({ ok: true, persistence, derived: derived.snapshot });\n  } catch (e) {\n    console.error('[sync-payload]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });\n  }\n});\n\n/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const payload = await resolveSchoolExportPayload(req, req.body || {});\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-bku-pajak-bhp-' + Date.now() + '.xlsx');\n    await writePajakWorkbook({ payload, outPath: tmpOut, admin: false, pajakOverrides: computed.overrides && computed.overrides.PAJAK || {} });\n    const buf = fs.readFileSync(tmpOut);"
+      "sha256": "f16f8898da78716912ce5c2809f6f30e4063d8af8a4346a4c6d963c579781936",
+      "snippet": "        metadata: { berkas: hasil.namaBerkas, periode: hasil.periode, counts: hasil.manifest.counts, totalRows: hasil.manifest.totalRows }\n      });\n    } catch (_) {}\n  } catch (e) {\n    console.error('[sekolah/ekspor-paket]', e);\n    if (!res.headersSent) {\n      const status = e.code === 'PAKET_KOSONG' ? 422 : e.code === 'PERIODE_TIDAK_DITEMUKAN' ? 404 : e.code === 'SCHOOL_NOT_FOUND' ? 404 : 500;\n      res.status(status).json({ error: e.message || 'Ekspor paket gagal.', code: e.code || 'PAKET_EKSPOR_GAGAL' });\n    }\n  }\n});\n\n/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // preferStaged: pakai hasil upload terakhir walau belum Sinkron (permintaan pemilik 2026-11-24).\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);"
     },
     {
       "path": "server.js",
-      "from": 3097,
-      "to": 3109,
+      "from": 3706,
+      "to": 3719,
       "label": "TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)",
       "mustInclude": "app.post('/api/export-pdf'",
-      "sha256": "6c51e7acc257821f0c76c474c5d08d26c0afd993baf2f831b1ef70cdf1db2299",
-      "snippet": "    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('X-RKAS-Rows', String(result.rows));\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-arkas]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel RKAS.', code: e.code || 'EXPORT_ARKAS_FAILED' });\n  }\n});\n\n/* Ekspor PDF hasil render */\napp.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const payload = await resolveSchoolExportPayload(req, req.body || {});"
+      "sha256": "042a8c1f491fab137df2e6a671df7b6dab9d5b1db408f04a16a4f210bdd7c7f8",
+      "snippet": "    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    // Nama berkas mengikuti sekolah pemilik data, bukan nama generik.\n    res.setHeader('Content-Disposition', `attachment; filename=\"${rkasExportFilename(payload).replace(/\"/g, '')}\"`);\n    await consumeActionQuota(req, 'DOWNLOAD');\n    res.setHeader('X-RKAS-Rows', String(result.rows));\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-arkas]', e);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor Excel RKAS.', code: e.code || 'EXPORT_ARKAS_FAILED' });\n  }\n});\n\n/* Ekspor PDF hasil render */\napp.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {"
     },
     {
       "path": "server.js",
-      "from": 4005,
-      "to": 4035,
+      "from": 4846,
+      "to": 4876,
       "label": "TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)",
       "mustInclude": "app.post('/api/export-full'",
       "sha256": "1a3fbeb20d2e3b8d30f0a28f301a4fa7d37229ea78862784241ca78b013edbf6",
@@ -168,8 +168,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 3594,
-      "to": 3607,
+      "from": 4805,
+      "to": 4818,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
       "mustInclude": "bindTopDownload('#dl-excel'",
       "sha256": "2c17fe2385da41030ac577c134d59f44df7e57ed63d6dfeeee77588a99e4f0f8",
@@ -177,8 +177,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 3729,
-      "to": 3739,
+      "from": 5006,
+      "to": 5016,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
       "mustInclude": "$('#dl-full').addEventListener('click'",
       "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",

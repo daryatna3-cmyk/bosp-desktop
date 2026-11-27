@@ -1,0 +1,72 @@
+{
+  "berkas": "sample/sample-bku-bhp.pdf",
+  "meta": {
+    "npsn": "20232585",
+    "namaSekolah": "SD NEGERI BALEWINAYA"
+  },
+  "jumlah": {
+    "bku": 5,
+    "bhp": 4
+  },
+  "total": {
+    "penerimaan": 67925000,
+    "pengeluaran": 7350000,
+    "bhp": 622000
+  },
+  "contoh": {
+    "bku": [
+      {
+        "tanggal": "01/01/2025",
+        "uraian": "Saldo Awal Dana BOS",
+        "jumlah": 0
+      },
+      {
+        "tanggal": "15/01/2025",
+        "uraian": "Penerimaan Dana BOS Tahap I",
+        "jumlah": 67925000
+      },
+      {
+        "tanggal": "20/01/2025",
+        "uraian": "Belanja Alat Tulis Kantor (ATK)",
+        "jumlah": -2500000
+      },
+      {
+        "tanggal": "25/01/2025",
+        "uraian": "Honorarium Guru Tidak Tetap bulan Januari",
+        "jumlah": -4000000
+      },
+      {
+        "tanggal": "30/01/2025",
+        "uraian": "Pembayaran Tagihan Listrik",
+        "jumlah": -850000
+      }
+    ],
+    "bhp": [
+      {
+        "tanggal": "20/01/2025",
+        "uraian": "Kertas HVS A4 80 gram",
+        "jumlah": 260000
+      },
+      {
+        "tanggal": "20/01/2025",
+        "uraian": "Pulpen Standard AE7",
+        "jumlah": 42000
+      },
+      {
+        "tanggal": "22/01/2025",
+        "uraian": "Tinta Printer Epson 664",
+        "jumlah": 170000
+      },
+      {
+        "tanggal": "22/01/2025",
+        "uraian": "Tinta Printer Epson 664",
+        "jumlah": 170000
+      },
+      {
+        "tanggal": "28/01/2025",
+        "uraian": "Black Obat- obatan UKS (P3K)",
+        "jumlah": 150000
+      }
+    ]
+  }
+}

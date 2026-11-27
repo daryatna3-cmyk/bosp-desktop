@@ -23,7 +23,9 @@ assert.ok(server.includes('computedForEntry('), 'viewer/export must consume cach
 assert.ok(appJs.includes('derivedSnapshot: state.derivedSnapshot'), 'frontend sync must carry derived snapshot');
 assert.ok(appJs.includes('state.derivedSnapshot = saved.derivedSnapshot'), 'frontend must restore derived snapshot locally');
 assert.ok(appJs.includes('Menampilkan \' + (index + 1) + \' dari \' + total + \' sekolah'), 'regional pager must show school position');
-assert.ok(appJs.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp'])"), 'regional editor tabs must use school navigation');
+// 2026-11-27 (permintaan pemilik): PERSEDIAAN ikut punya pager sekolah, karena datanya
+// dihitung dari BHP sekolah yang sedang dibuka — jadi daftar tab sah bertambah satu.
+assert.ok(appJs.includes("const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp', 'rincian-barang'])"), 'regional editor tabs must use school navigation');
 // 2026-09-10: user meminta navigasi sekolah ada di SEMUA tab data KECUALI
 // REKAP SEMESTER, REKAP BELANJA, dan UNDUH. Daftar tab diperluas, dan ketiga tab
 // yang dikecualikan itu dikunci supaya tidak ikut suatu saat nanti.

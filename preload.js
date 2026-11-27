@@ -1,0 +1,25 @@
+'use strict';
+
+/*
+ * preload.js — jembatan aman antara halaman dan cangkang Electron.
+ *
+ * Hanya yang dibutuhkan yang dibuka: kendali jendela (karena jendela tanpa bingkai),
+ * menu popup di pojok kiri bawah, dan pratinjau cetak.
+ */
+
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('bospDesktop', {
+  versi: () => ipcRenderer.invoke('app:versi'),
+  minimize: () => ipcRenderer.send('jendela:minimize'),
+  toggleMaximize: () => ipcRenderer.send('jendela:maksimalkan'),
+  tutup: () => ipcRenderer.send('jendela:tutup'),
+  bukaMenu: (nama, x, y) => ipcRenderer.send('menu:buka', { nama, x, y }),
+  cekPembaruan: () => ipcRenderer.invoke('app:cek-pembaruan'),
+  /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena
+   * Electron tidak punya pratinjau cetak bawaan. OPSI WAJIB diteruskan — tanpanya
+   * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */
+  cetakPdf: (opsi) => ipcRenderer.invoke('cetak:pdf', opsi || {}),
+  /* Ctrl+P / menu "Pratinjau Cetak…" meminta halaman menjalankan alur cetak. */
+  onMintaPratinjau: (cb) => ipcRenderer.on('cetak:minta-pratinjau', () => cb())
+});

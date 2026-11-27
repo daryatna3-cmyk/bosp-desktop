@@ -1,0 +1,46 @@
+{
+  "berkas": "sample/BHP KKORANJI.pdf",
+  "meta": {
+    "npsn": "20232932",
+    "namaSekolah": "SD NEGERI KORANJI"
+  },
+  "jumlah": {
+    "bku": 0,
+    "bhp": 211
+  },
+  "total": {
+    "penerimaan": 0,
+    "pengeluaran": 0,
+    "bhp": 30712700
+  },
+  "contoh": {
+    "bku": [],
+    "bhp": [
+      {
+        "tanggal": "21-04-2026",
+        "uraian": "Jilid Biasa-Uk f4/A4 , Ketebalan s/d 100 Lembar",
+        "jumlah": 30000
+      },
+      {
+        "tanggal": "21-04-2026",
+        "uraian": "Banner-Stand banner",
+        "jumlah": 50000
+      },
+      {
+        "tanggal": "21-04-2026",
+        "uraian": "Fotocopy-A4/F4/A5/A7",
+        "jumlah": 90000
+      },
+      {
+        "tanggal": "15-06-2026",
+        "uraian": "Styrofoam Sedang-",
+        "jumlah": 22000
+      },
+      {
+        "tanggal": "15-06-2026",
+        "uraian": "Fotocopy-A4/F4/A5/A7",
+        "jumlah": 120000
+      }
+    ]
+  }
+}

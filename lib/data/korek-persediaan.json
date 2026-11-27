@@ -1,0 +1,4478 @@
+{
+ "sumber": "Format Lap Persediaan Semester 1 2026 — sheet BHP kolom O:S + Rincian Barang",
+ "master": [
+  {
+   "uraian": "Bak Roll Cat-Bahan Plastik",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Batu Belah-Wilayah 1",
+   "satuan": "m3",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Cat Kayu-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.01.006",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Cat Kayu--",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.01.006",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Cat Tembok-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.01.006",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kabel NYM 2 x 2,5-",
+   "satuan": "m1",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kawat Steanless--",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kran Air-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kran air biasa-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kunci Tanam-Royal",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kwas-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Lem PVC-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Pasir Beton (Kasar)-Wilayah 1",
+   "satuan": "m3",
+   "kode": "1.1.7.01.01.01.004",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Pipa PVC 2\"-Pipa PVC 2\"",
+   "satuan": "m1",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Pipa PVC AW dia 4\"-Pipa PVC AW dia 4\"",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Rol cat-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Sambungan Pipa PVC-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Sealtape-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Semen-40 Kg",
+   "satuan": "zak",
+   "kode": "1.1.7.01.01.01.002",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Thinner-",
+   "satuan": "liter",
+   "kode": "1.1.7.01.01.01.021",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Triplek 3 mm 1,2 x 2,4-",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.01.01.022",
+   "kodeBelanja": "5.1.02.01.01.0001"
+  },
+  {
+   "uraian": "Kasa Steril-Kasa Perban",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.02.002",
+   "kodeBelanja": "5.1.02.01.01.0002"
+  },
+  {
+   "uraian": "Alat Peraga/Media Kartu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Bendera Simapore",
+   "satuan": "set",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "buku gambar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Buku Mewarnai",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Busur Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Cairan Resin",
+   "satuan": "botol",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Cat Warna",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Cetakan Resin",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "crayon",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Gantungan Kuci bahan besi",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Jangka Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Kapas berlemak 500 mg",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Kapas Pembalut/Absorben 250 mg",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Kasa Pembalut 2x80",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Kasa Steril 16x16",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Magnet Ladam (Tapal Kuda)",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Magnet lurus (Batang) Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Magnet Silinder",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Manik-manik Batu",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Manik-manik Ronce",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Pembalut Wanita",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Penggaris Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Penggaris Segitiga Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Plester",
+   "satuan": "roll",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Stik Es Krim Isi 50 PCS",
+   "satuan": "pak",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Tambang Pramuka 10 M",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Tambang Pramuka 5 m",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Tongkat Pramuka",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.12.001",
+   "kodeBelanja": "5.1.02.01.01.0005"
+  },
+  {
+   "uraian": "Adam Hawa (merah jingga)-merah jingga",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Adam Hawa (tricolour)-tricolour",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Adam Hawa-Merah Jingga",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Adam Hawa-Tricolour",
+   "satuan": "media",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Aglonema-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Aglonema--",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Alamanda-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Alpukat-Tinggi 60 cm Up",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Anggrek Dendrobium-",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Anthurium-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Arang Sekam-",
+   "satuan": "paket",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bambu Air-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Benih Tomat-Benih tomat Sayur Kemasan 5 g",
+   "satuan": "sachet",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Anggrek Dendrobium-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Anting Putri-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Cabe Rawit",
+   "satuan": "sachet",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Jagung Hibrida-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Jahe",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Kangkung",
+   "satuan": "sachet",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Mangga-100 cm",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Mangga-Bibit Mangga",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Pucuk Merah-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit Rambutan Rapiah-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bibit rambutan-Tinggi 60 cm up",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bougenvile Multi-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bunga Gelang/ Portulaca-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bunga Geranium/ Tapak Dara-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Bunga Pentas-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Cabe Rawit-",
+   "satuan": "pack",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Cemara Kipas-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Cemara Puapua uk. 50 cm up-uk. 50 cm up",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Hanjuang-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Hanjuang--",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Hanjuang Kerdil-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Herbisida-Herbisida 1 Liter",
+   "satuan": "liter",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Jambu kristal-Tinggi 50 cm up",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Kamboja Adenium-",
+   "satuan": "media",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Kenanga-",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Krokot Merah-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Lidah Mertua/ Sensivera-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Lidah Mertua/ Sensivera--",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Mangga-Tinggi 60 cm Up",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Mawar-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Melati-",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Melati 40 cm-40 cm",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Nangka-",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Palm Kuning 0,5 m up-0,5 m up",
+   "satuan": "batangpohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Palm putri Uk. 1 s/d 1,25 m-Uk. 1 s/d 1,25 m",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pepaya-",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Polybag-All Size",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pot Bahan Plasik uk kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pot Bahan Plastik uk Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pot Bahan Plastik uk sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pot Tanah-Kecil",
+   "satuan": "pot",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pucuk Merah 50 cm Up-50 cm Up",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pucuk Merah-50 cm Up",
+   "satuan": "batang\npohon",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pupuk Cair Organik-EM4 (1 Liter)",
+   "satuan": "liter",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pupuk Kandang-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pupuk Kompos Organik-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pupuk NPK-Bentuk Granul, Nitrogen 16%, Phospat 16%, Kalium16%",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Pupuk Organik-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Sekam-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Tanaman Bunga Mawar-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Tanaman Kaktus-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Tanaman Melati Belanda-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Tanaman Pucuk Merah-",
+   "satuan": "batang",
+   "kode": "1.1.7.01.01.08.003",
+   "kodeBelanja": "5.1.02.01.01.0008"
+  },
+  {
+   "uraian": "Amplop Cokelat Polio-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Amplop Putih-Amplop besar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Bak Stempel Besar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Bak Stempel Kecil-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Bak Stempel Kecil-Bak Stempel Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Bak Stempel-Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Balliner",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Balliner Gel",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Ballpoint",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Faster C600",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Standart (Isi 12)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Tizzo 1.0mm",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ballpoint-Zebra Kokoro 0.5 mm Gel",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Balpoint-Boxy",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Balpoint-Gel 0.28mm",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Balpoint-Pulpen joyko",
+   "satuan": "dus",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Balpoint-V5 0.7 mm",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Clip No. 105-No. 105",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Clip No. 280-N0. 280 Tipe A",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Clip No. 300-No. 300",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Clip No.200-No. 200",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip 155-Black isi 12 buah",
+   "satuan": "box",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip 280-Black isi 12 buah",
+   "satuan": "box",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip 280-Warna Black @box isi 6 buah",
+   "satuan": "box",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip no 200-",
+   "satuan": "box",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip-no, 105",
+   "satuan": "dus",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Binder Klip-No. 200",
+   "satuan": "box",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Blok Note-Buku Note",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box Arsip-Box Arsip Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box Arsip-Box Arsip Besar Karton KW 200",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box Arsip-Box Arsip Statis ST. Plastik Bantek",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box File Bindex-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box File-Bindex 1034B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Box File-Box file plastik Tipe C",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Agenda-200 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Ekspedisi-100 lbr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Folio-Buku Folio isi 100 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Folio-Buku Folio isi 200 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Kwarto-100 Lbr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Kwarto-Isi 200 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Polio-isi 100 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Register Polio-200 lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Saku-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Tulis-38 Lbr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Tulis-isi 58 Lembar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Tulis-Sinar Dunia : Isi : 10 @ 32 Lembar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Tulis-Sinar Dunia : Isi : 10 @ 38 Lembar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Buku Tulis-Sinar Dunia : Isi : 10 @ 58 Lembar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Clear Holder-Folio 40 pockets Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Cover Buffalo-f4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Cover Mika-f4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Crayon-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Cutter-besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.008",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Cutter-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.008",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Double tip-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Double tip-Double tip",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Folder Plastik-Kecil ( P.30 cm x T. 15 cm)",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting Besar-20 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting besar-Uk. Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting kecil-12 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting kecil-Uk. Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting Sedang-16 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting-Uk. Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting-Uk. Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Gunting-Uk. Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Besar HD 50",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Gun Stacker",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Kecil HD 10",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-Sedang",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Hekter/Stepler-sedang HD 30",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.012",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Cutter-Besar",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Cutter-Joyko Uk. Besar",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Cutter-Joyko Uk. Kecil",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Heckter HD 50-HD 50",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.013",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Hekter/Stepler-Ukuran 24/6",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.013",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Hekter-Besar",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.013",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isi Hekter-Kecil",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.013",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isolasi Besar-",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Isolatip-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "kalkulator-CITIZEN",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Karton Manila-Ukuran 61 x 86 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "kertas Buram-Kertas Koran Cap Lion EF",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper A4 70 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper F4 70 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "kertas lipat-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip Kertas Besar-No. 5",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "klip kertas Besar-No.5",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "klip kertas kecil-",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip kertas Kecil-No. 1, trigonal clips",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip kertas Kecil-No. 3, trigonal clips",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip Kertas-Besar",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip Kertas-Kecil",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Klip Warna-28 mm",
+   "satuan": "kotak",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban Bening Kecil-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban bening-12 mm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban bening-45 mm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban Hitam-",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban Hitam Besar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban hitam-24 mm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban hitam-48 mm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lakban Putih Besar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem Fox-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem Kertas Cair-35 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem kertas stick-15 gr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem kertas stick-25 gr Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem kertas stick-fox 400gr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem Kertas stik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem Kertas-Lem Tackol Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Lem Kertas-Lem Tackol Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.010",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Biasa-Bahan Tebal (isi 50)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Biasa-Bahan Tipis (isi 50)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Folder File plastik-13 sekat A4",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Jaring Resleting-F4",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kancing-F4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kertas-F4 isi 50 Tipe A",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kertas-F4 isi 50 Tipe C",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kertas-Map Biasa",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kertas-Map Gantung Fasfil",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Kertas-Snelhekter",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik Kancing-Kancing",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik Kancing-Mika",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik Kancing-Zipper Kancing",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik-Map Plastik Presiden F4 T 460 1 box 50 pcs",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik-Presiden Jepit/Snelhecter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Plastik-Presiden Pakai Tali",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map Shanelhekter-F4 isi 50 Tipe A",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Map-Merk Biola",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Odner Folio-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Odner-Odner Folio",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Ordner F4-Benex F4",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Pembolong Kertas /-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Pembolong Kertas-N0 30 Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris besi-30 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris besi-40 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris besi-60 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris Plastik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris-40 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penggaris-Plastik",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.007",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penghapus-",
+   "satuan": "dus",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penghapus Board Marker-Whiteboard eraser",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "penghapus whiteboard-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penghapus Whiteboard-Whiteboard",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penghapus-Penghapus Board Marker",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penghapus-Staedler",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Penjempit Kertas-Hitam Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.003",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Pensil-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Pensil-Faber Castell 2B",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Plastik Laminating-100 micron, 100 lembar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Rautan-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Rautan Pensil-Rautan putar besar meja",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Rautan-Rautan kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol Besar-Snowman Marker G12",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol kecil-Hitam, warna",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol Warna-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol Whiteboard-Board Marker",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol Whiteboard-Permanent Marker",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.001",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Spidol-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stabillo-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stabillo-Joyko",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stabilo-Stabilo",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stapler Remover-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stempel / Cap-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stick Note-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Sticky note-75 x 75",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.005",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Stop Map-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.01.006",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tali Rapia-Gulungan Besar",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tali Rapia-Gulungan Kecil",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.01.016",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Cair-Snowman : White Board Ink 20cc",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Cap Jari-Tinta @ 40 cc",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-ARTLINE",
+   "satuan": "tube",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-Refill 50 cc Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-Refill 50 cc Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-Tinta Stempel Artlime",
+   "satuan": "tube",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-Tinta Stempel Pyramid",
+   "satuan": "tube",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tinta Stempel-Yamura",
+   "satuan": "tube",
+   "kode": "1.1.7.01.03.01.002",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "TIP EX-Correction fluid",
+   "satuan": "pack",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "TIP EX-Correction tape",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tip Ex-Tip Ex kertas",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tipe x-Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tip-Ex-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Tip-Ex-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.01.004",
+   "kodeBelanja": "5.1.02.01.01.0024"
+  },
+  {
+   "uraian": "Amplop Cokelat Polio-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Cokelat Polio-Joyko",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Coklat-Amplop Coklat Jaya Extra Folio 250 x 390",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Putih-Amplop besar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Putih-Amplop Kecil",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Putih-Besar",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Amplop Putih-Kecil",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.004",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Cover Buffalo-f4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.003",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Cover Mika Jilid F4-Plastik Mika F4 Isi 100",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.02.003",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Cover Mika-f4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.003",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Karton Manila-Ukuran 61 x 86 cm",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.02.002",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "kertas Buram-Kertas Koran Cap Lion EF",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.002",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS A4-70 GSM A4 Tipe C",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS F4-70 GSM F4 Tipe C",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-Colour Paper F4 75 gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper A4 70 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper A4 75 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper A4 80 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper F4 70 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper F4 75 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas HVS-HVS Paper F4 80 Gram",
+   "satuan": "rim",
+   "kode": "1.1.7.01.03.02.001",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Kertas Label-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.002",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "kertas lipat-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.02.002",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Batik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Biasa-Bahan Tebal (isi 50)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Kertas-Map Biasa",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Kertas-Map Gantung Fasfil",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Kertas-Snelhekter",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map Kertas-Snelhekter (Bahan Tebal isi 50)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Map-Merk Biola",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Sampul Plastik A4",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Sampul Plastik Folio",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.02.006",
+   "kodeBelanja": "5.1.02.01.01.0025"
+  },
+  {
+   "uraian": "Banner-Bahan Flexi, Stan BANER Uk 60 x 160",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Banner-Stand banner",
+   "satuan": "meter",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Banner-X banner",
+   "satuan": "meter",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas-",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4/F4/70 gram-Biasa s/d 100Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4/F4/80 gram-Biasa s/d 100Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4/F4/80 gram-Biasa s/d 50Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4/F4/80 gram-Hard covers/d 400 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4/F4/80 gram-Hard Covers/d 50 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas A4F4/70gr-Biasa s/d 50Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak dan Penjilidan Kertas-Hard Cover",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja Cetak Stiker-",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Belanja cetak umbul-umbul-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Brosur Kecil-",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Absensi Harian Untuk Guru/Pegawai",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Administrasi Guru Kelas + Buku Daftar Hadir Siswa (SD)",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Absen Peserta Didik",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Kelas Fase A/B/C",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Nilai & Kehadiran Siswa/Tatap Muka",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Nilai Mapel Kurikulum Merdeka",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Nilai Mapel PAI",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Daftar Nilai Mapel PJOK",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Induk",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Induk Barang Inventaris",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Induk Register Siswa (SD)",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Kendali Surat Keluar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Klapper Siswa",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Mutasi Guru Masuk Dan Keluar",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Mutasi Siswa (Dilengkapi Lampiran Mutasi Siswa)",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Register-",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Buku Supervisi Kelas",
+   "satuan": "eksemp\nlar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Foto Dokumentasi-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Ijazah",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Ijazah RC Satin A4 260 Gsm",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Kalender-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Kantong Buku-Ukuran lebar 10 cm dan tinggi 12 cm bahanKertas",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Kartu Buku-Ukuran 12,5 cm x 7,5 cm Bahan Kertas",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Kartu Katalog Buku-Ukuran kartunya sekitar 7,5 cm x 12,5cm menggunakan kertas manila",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Peta-Ukuran A3 Full colour",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Sertifikat-Glosy/ A4/ Hardcopy",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak spanduk-1 meter x 3 meter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Cetak Umbul Umbul--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Foto Digital-Kertas Glossy",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Fotocopy Hitam Putih-A4 F4 A7",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Fotocopy-A4/F4/A5/A7",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Gantungan ID Card-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "ID Card / Name Tag-ID Card / Name Tag",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Biasa-UF4/A4, Ketebalan s/d 400 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Biasa-Uk f4/A4 , Ketebalan s/d 100 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Biasa-uk F4/A4, Ketebalan s/d 200 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Biasa-Uk F4/A4, Ketebalan s/d 300 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Hardcover-Uk f4/A4 , Ketebalan s/d 100 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Hardcover-uk F4/A4, Ketebalan s/d 200 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Jilid Hardcover-Uk F4/A4, Ketebalan s/d 300 Lembar",
+   "satuan": "buku",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Map Berlogo-Bahan BC/Karton Manila, Snelhekter",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Poster-Ukuran 40cm x 60cm Kertas Glossy Full Colour",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Sampul Ijazah",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Sampul Raport",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Sertifikat Peserta-",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Sertifikat Peserta-A4/F4",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Sertifikat-A4/F4",
+   "satuan": "lembar",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Spanduk-1 x 3 meter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Spanduk-1 x 3 meter, bahan flexi, Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Spanduk-Bahan Flexi banner 280 gr, ukuran 4mx1m, cetak 1muka full color",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Stand banner-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Stiker barang inventarisasi-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Styrofoam Sedang-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.03.007",
+   "kodeBelanja": "5.1.02.01.01.0026"
+  },
+  {
+   "uraian": "Materai-Materai 10.000",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.04.001",
+   "kodeBelanja": "5.1.02.01.01.0027"
+  },
+  {
+   "uraian": "Cartridge Printer-Canon ink cartridge PG-760 black",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.012",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Cartridge Printer-Canon ink cartridge PG-761 colour",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.012",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Flashdisk-64 GB",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.006",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Keyboard-Logitech",
+   "satuan": "unit",
+   "kode": "1.1.7.01.03.06.012",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Refill Tinta Printer-Epson 644 series L Black",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Refill Tinta Printer-Epson 644 series L Cyan",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Refill Tinta Printer-Epson 644 series L Magenta",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Refill Tinta Printer-Epson 644 series L Yellow",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 003-Black",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 003-Cyan",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 003-Magenta",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 003-Yellow",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 644 series L-Black",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 644 series L-Cyan",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 644 series L-Magenta",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 644 series L-Yellow",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 664-Black",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 664-Cyan",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 664-Hitam",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 664-Magenta",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Epson 664-Yellow",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta Epson 003 BLACK",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta Epson 003 CYAN",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta Epson 003 MAGENTA",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta Epson 003 YELLOW",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta epson T664 Black",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta epson T664 Cyan",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta Epson T664 Magenta",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Tinta Printer-Tinta epson T664 Yellow",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.06.004",
+   "kodeBelanja": "5.1.02.01.01.0029"
+  },
+  {
+   "uraian": "Alat Lem Bakar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Baskom plastik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Bin Sampah Dorong-Kapasitas 120 Liter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Botol S--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Botol Spray--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Cairan Pembersih Kaca-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Cairan Pembersih Kaca-Setara Cling 4 liter",
+   "satuan": "jerigen",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Cangkul-Besi, Gagang Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Detergen-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Deterjen-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Deterjen-Bubuk, 2,7 Kg",
+   "satuan": "unit",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Ember Plastik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Ember Platik-Ukuran 10 Liter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Ember sedang-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Garpu-",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Garpu Makan kecil-",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gayung-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gayung Plastik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gayung Plastik--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gelas-Kaca, 350 ml",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gelas-Sedang (Kopi)",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gergaji-Gergaji",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Golok-Golok Besi, Gagang Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gunting Rumput-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Gunting Rumput-Gunting Rumput",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Hand Sanitizer-500 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Hand soap-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "handsanitizer-100 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Handsoap-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kamoceng-Kamoceng uk 80",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kamper / Kapur Barus-Kemasan",
+   "satuan": "per\nbungku\ns",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kamper Bola-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kanebo-Serat, 20 x 30 80 gram",
+   "satuan": "unit",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kantong Plastik Kecil @100-",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "karpet-",
+   "satuan": "meter",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kastop/Gantungan Baju--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kemoceng-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kemoceng-Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed Biasa-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed Biasa--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed Karet Besar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed karet-Kesed karet",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kesed Sabut--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Keset biasa-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Knee ½ inch-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kontainer BOX ukuran 195L-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Koran-Bekas",
+   "satuan": "kg",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kored-Gagang Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kotak Sampah-Bahan Plastik",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kran ½”-",
+   "satuan": "pcs",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kresek sampah-uk. 80 x 120 hitam Tipe B",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Kuas Cat-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap mikrofiber-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap pel-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap Pel Sorong-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap pel-sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap serbet/ kanebo-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lap Tangan-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Lem Kayu-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Nampan Baki-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Parang-Besi, Gagang Kayu",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Parang-Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Kaca-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Keramik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Keramik-Porselen",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Soklin lantai 780 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-SOS",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Sos Karbol Wangi 1500 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Wifol",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Wipol 1400ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Wipol Sabun Karbol",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pembersih Lantai-Wipol Sabun Karbol 780 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pencuci Piring-Pencuci Piring",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pencuci Piring-Sunlight",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pencuci piring-Sunlight 1600 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum Kamar mandi-kamper",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum Ruangan-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum ruangan-Stella Air Freshener",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum Ruangan-Stella All In One 42gr",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum ruangan-Stella Fres Matic",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum Ruangan-Stella Matic Refill",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengharum Ruangan-Stella Pengharum Ruangan Fres Matic",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengki-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengki-Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pengki-ukuran Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pewangi Lantai-karbol 750 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.012",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pigura-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Piring-",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Piring-Melamin",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Piring-Plastik",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Pisau-Pisau",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Plastik Sampah / Trash Bag-Plastik Hitam",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Plastik Sampah 40×50-uk. 40 x 50",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Rumbai Merah Putih-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sabun cuci cair-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sabun Cuci Cair--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sabun Cuci Piring-1200 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sabun Cuci Piring-650 ml",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.008",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sambungan ½ inch-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sandal Jepit",
+   "satuan": "pasang",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Ijuk-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Ijuk-Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Langit2-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Lawa Lawa-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Lidi-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Lidi--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu Lidi gagang-Tipe C",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sapu lidi Pakai-gagang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "SELANG 1 CM-",
+   "satuan": "meter",
+   "kode": "1.1.7.01.03.07.003",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sendok-",
+   "satuan": "lusin",
+   "kode": "1.1.7.01.03.07.009",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sikat lantai biasa-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sikat WC-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sikat WC-Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Sikat WC-Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.001",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Softener-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Spons cuci piring-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Stop Kran-PVC",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tali Rapia-1kg",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tang--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Taplak Meja",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah besar-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah kecil-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat Sampah Sedang-Sedang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah-Besar Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah-Besar Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah-biasa",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat sampah-Ruangan/ injak",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tempat Tisu--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.015",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Terpal Plastik-Ukuran 4 x 4 meter",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.004",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tissue-Basah",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tissue-Refill",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tisuee-Basah",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Tisuee-Reffil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.07.002",
+   "kodeBelanja": "5.1.02.01.01.0030"
+  },
+  {
+   "uraian": "Batu Baterai Kecil-Kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu baterai mic-Mic",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu Baterai-A3",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu Baterai-Batre Besar Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu Batere-A2",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu Batere-Besar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Batu Batere-kecil",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.010",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Bohlam Mercuri-25 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Fiting-Firtting kombinasi Colok",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.008",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Fitting Plafon-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.008",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Fitting-E40",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.008",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Fitting-Fitting e 40",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.008",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Isolasi-Isolasi",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Isolasi-Isolasi Unibal",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Jam dinding-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Kabel Listrik-eterna 2 x 1,5 mm, 50 meter, kawat tunggal",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.08.001",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Kabel-50 m uk 2 x 2.5 mm",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.08.001",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Kabel-Kabel Listrik NYM 1,5 (50m)",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.08.001",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Kabel-Kabel NYAF 1 x 6 mm",
+   "satuan": "meter",
+   "kode": "1.1.7.01.03.08.001",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Kabel-uk 2 x 1,5 mm (50 M)",
+   "satuan": "roll",
+   "kode": "1.1.7.01.03.08.001",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Klem Plat-Single - (L) 5 cm/(T) 3 mm",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "lampu-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi 18 Watt-LED Philip",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi 20 Watt-LED Philip",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-11 watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-18 watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED 19 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED 20 Watt Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED 25 watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED 35 watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED Philip 10 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu Hemat Energi-LED Philip 12 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu hemat energi-Phillpis LED 20 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu hemat energi-Phillps LED 18 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu LED-18 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Lampu-Lampu Hemat Energi 20 Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.002",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Resistor-1K Ω 1 %, ¼ Watt",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Roll Kabel-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Saklar-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.004",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Saklar Listrik-Engkel In",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.004",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Saklar-Engkel In/Out",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.004",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Set Terminal Kabel-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Set Terminal Kabel-Tipe A",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Set Terminal kabel-Tipe B",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "sikring-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Solasi-Solasi",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Steker listrik-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.003",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Steker Listrik-16 A, 250 V",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.003",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Stop Kontak Biasa-Power Socket-outlet",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.003",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Stop Kontak-Arde 6 lubang",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.003",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "tespen-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.08.012",
+   "kodeBelanja": "5.1.02.01.01.0031"
+  },
+  {
+   "uraian": "Bendara Merah Putih-180 x 120",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.09.008",
+   "kodeBelanja": "5.1.02.01.01.0032"
+  },
+  {
+   "uraian": "Box P3K (PJU)-Box P3K (PJU)",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.09.008",
+   "kodeBelanja": "5.1.02.01.01.0032"
+  },
+  {
+   "uraian": "Pengait Bendera-Besi",
+   "satuan": "pasang",
+   "kode": "1.1.7.01.03.09.008",
+   "kodeBelanja": "5.1.02.01.01.0032"
+  },
+  {
+   "uraian": "Agibility Ladder",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Balon karet",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Basket Putra lingkar (75 cm),bobot (570 g), bahan kulit,standar FIBA",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Futsal-Spesifikasi : Spesifikasi : Bahan kulit, standar FIFA,Size No.4",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.005",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Futsal-Spesifikasi : Spesifikasi : Bahan kulit, standarFIFA, Size No.4",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.005",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "bola plastik",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.005",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Sepak Takraw Bahan rotan",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.005",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "bola sepak-Bahan kulit size no 5",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.005",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Tenis lapang-Spesifikasi : Spesifikasi : Bahan felt, teknologiencore, smart optik.",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Volley-Bahan PVC Japan, size 5",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.007",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bola Volly Lapang Bahan PVC Japan, Size 5",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.007",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "cones bahan plastik elastis",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Egrang bambu",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Jaring Gawang Bahan Nilon,standar FIFA",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Kaos Tim-Bahan katun wafle, no ponggung nama dan logoprinting,kaos kaki",
+   "satuan": "stel",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Net Volly",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Peluit wasit, model ring, berat 300g",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Perlengkapan P3K-Standar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Raket Badminton",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "sarung tangan kiper-Material 41% Lateks 38% Neoprene 17%Polyester 4% Nylon",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "ShuttleCock-Spesifikasi : Spesifikasi : Bahan bulu angsa, berat300g",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "tali galah bahan nilon",
+   "satuan": "set",
+   "kode": "1.1.7.01.03.11.009",
+   "kodeBelanja": "5.1.02.01.01.0034"
+  },
+  {
+   "uraian": "Bendara Merah Putih-Kain",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Bendera Merah Putih-Kain",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Gacok-",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Pisau--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Plastik Glove-Bahan Plastik (Isi 100 Lembar)",
+   "satuan": "pak",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Terpal-Uk. 4x6",
+   "satuan": "buah",
+   "kode": "1.1.7.01.03.13.001",
+   "kodeBelanja": "5.1.02.01.01.0036"
+  },
+  {
+   "uraian": "Alkohol Swab-",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Amoksisilin sirup-125 mg/5 mL",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Amoksisilin tab 500 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Amoxilin-Box",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Antasida sirup-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Antibiotik-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Antibiotik Spray-200 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Asam mefenamat kaps 500 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Asam Mefenamat-500 mg",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Balsem/Obat Gosok",
+   "satuan": "buah",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Bedak Salisil-",
+   "satuan": "pcs",
+   "kode": "1.1.7.01.04.01.004",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Bedak salisil-Bedak salisil",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.004",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Bedak Salisil-Serbuk 2%",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.004",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Betadine Gargle-100 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Etanol 70%-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Garam Oralit 200 ml-Garam Oralit 200 ml",
+   "satuan": "sachet",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Ibuprofen sir 100 mg/5 ml-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Ibuprofen sirup-Ibuprofen sirup",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Ibuprofen tablet 200 mg-Ibuprofen tablet 200 mg",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Kapas-",
+   "satuan": "roll",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Kapas Alkohol--",
+   "satuan": "pcs",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Kapas Alkohol swabb-",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Minyak Kayu Putih 120 ML",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Minyak Kayu Putih 15 ML",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Minyak Kayu Putih 210 ML",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Minyak Kayu Putih 30 ML",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Multivitamin-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Multivitamin Sirup anak-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Multivitamin Tablet-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Norit 40 Tab 125 Mg",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Batuk Flu Tablet-Obat Batuk Flu Tablet",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Batuk Hitam (OBH)-Obat Batuk Hitam (OBH)",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Batuk Hitam Sirup-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Batuk Pilek Tablet-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Luka 15 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Obat Luka 60 ml",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "OBH Sirup-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Omeprazol kaps 20 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol 500 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol 500 mg tablet-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol sir 120 mg/5 ml-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol Sirup-",
+   "satuan": "botol",
+   "kode": "1.1.7.01.04.01.001",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol tab 500 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Parasetamol-500 mg",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Sarung Tangan Non Steril-",
+   "satuan": "box",
+   "kode": "1.1.7.01.04.01.008",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Vitamin C 500 mg-",
+   "satuan": "tablet",
+   "kode": "1.1.7.01.04.01.002",
+   "kodeBelanja": "5.1.02.01.01.0037"
+  },
+  {
+   "uraian": "Air Galon Isi Ulang-Tipe B, Aqua",
+   "satuan": "galon",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Air Mineral Galon-19 L",
+   "satuan": "galon",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Air Mineral Gelas-220 ml",
+   "satuan": "dus",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Air Mineral-Isi Ulang Galon",
+   "satuan": "galon",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Beras-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Coklat Block-",
+   "satuan": "per\nbungku\ns",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Garam-",
+   "satuan": "per\nbungku\ns",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Gula merah-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Gula pasir-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Jagung-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Kecap Manis--",
+   "satuan": "botol",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Keju-Cheddar",
+   "satuan": "buah",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Kentang-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Kopi Seduh-Sachet",
+   "satuan": "pak",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Margarine-",
+   "satuan": "per\nbungku\ns",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Mie Instan-",
+   "satuan": "dus",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Minyak goreng-",
+   "satuan": "liter",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Paket Snack-Mika Kecil",
+   "satuan": "dus",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Penyedap rasa-Royco rasa sapi",
+   "satuan": "per\nbungku\ns",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Pisang-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Ragi--",
+   "satuan": "buah",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Santan-Kelapa parut",
+   "satuan": "liter",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Sarden-",
+   "satuan": "kaleng",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Sarden-Kaleng Kecil",
+   "satuan": "kaleng",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Singkong-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Susu Bubuk-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Susu Kental Manis--",
+   "satuan": "kaleng",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Susu UHT-",
+   "satuan": "liter",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Teh celup isi 15-",
+   "satuan": "dus",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "teh seduh-setara sariwangi",
+   "satuan": "pak",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Telur-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Telur Ayam-",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Tepung Roti-Kasar, Isi 1 kilo",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Tepung Terigu--",
+   "satuan": "kg",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  },
+  {
+   "uraian": "Tisu kotak-Basah",
+   "satuan": "box",
+   "kode": "1.1.7.01.07.01.001",
+   "kodeBelanja": "5.1.02.01.01.0043"
+  }
+ ],
+ "pohon": {
+  "1.1": "ASET LANCAR",
+  "1.1.7": "PERSEDIAAN",
+  "1.1.7.01": "BARANG PAKAI HABIS",
+  "1.1.7.01.01": "BAHAN",
+  "1.1.7.01.01.01": "BAHAN BANGUNAN DAN KONSTRUKSI",
+  "1.1.7.01.01.01.002": "Semen",
+  "1.1.7.01.01.01.004": "Pasir",
+  "1.1.7.01.01.01.006": "Cat",
+  "1.1.7.01.01.01.013": "Tegel",
+  "1.1.7.01.01.01.014": "Genteng",
+  "1.1.7.01.01.01.021": "Minyak Cat/Thinner",
+  "1.1.7.01.01.01.022": "Bahan Bangunan Dan Konstruksi Lainnya",
+  "1.1.7.01.01.02": "BAHAN KIMIA",
+  "1.1.7.01.01.02.002": "Bahan Kimia Cair",
+  "1.1.7.01.01.02.005": "Bahan Kimia Lainnya",
+  "1.1.7.01.01.08": "BAHAN/BIBIT TANAMAN",
+  "1.1.7.01.01.08.003": "Bahan/Bibit Tanaman Lainnya",
+  "1.1.7.01.01.10": "ISI TABUNG GAS",
+  "1.1.7.01.01.10.002": "Isi Tabung Gas Elpiji",
+  "1.1.7.01.01.12": "BAHAN LAINNYA",
+  "1.1.7.01.01.12.001": "Bahan Lainnya",
+  "1.1.7.01.02": "SUKU CADANG",
+  "1.1.7.01.02.04": "SUKU CADANG ALAT LABORATORIUM",
+  "1.1.7.01.02.04.061": "Suku Cadang Alat Laboratorium Lainnya",
+  "1.1.7.01.03": "ALAT/BAHAN UNTUK KEGIATAN KANTOR",
+  "1.1.7.01.03.01": "ALAT TULIS KANTOR",
+  "1.1.7.01.03.01.001": "Alat Tulis",
+  "1.1.7.01.03.01.002": "Tinta Tulis, Tinta Stempel",
+  "1.1.7.01.03.01.003": "Penjepit Kertas",
+  "1.1.7.01.03.01.004": "Penghapus/Korektor",
+  "1.1.7.01.03.01.005": "Buku Tulis",
+  "1.1.7.01.03.01.006": "Ordner dan Map",
+  "1.1.7.01.03.01.007": "Penggaris",
+  "1.1.7.01.03.01.008": "Cutter (Alat Tulis Kantor)",
+  "1.1.7.01.03.01.010": "Alat Perekat",
+  "1.1.7.01.03.01.012": "Staples",
+  "1.1.7.01.03.01.013": "Isi Staples",
+  "1.1.7.01.03.01.016": "Alat Tulis Kantor Lainnya",
+  "1.1.7.01.03.02": "KERTAS DAN COVER",
+  "1.1.7.01.03.02.001": "Kertas HVS",
+  "1.1.7.01.03.02.002": "Berbagai Kertas",
+  "1.1.7.01.03.02.003": "Kertas Cover",
+  "1.1.7.01.03.02.004": "Amplop",
+  "1.1.7.01.03.02.006": "Kertas Dan Cover Lainnya",
+  "1.1.7.01.03.03": "BAHAN CETAK",
+  "1.1.7.01.03.03.007": "Bahan Cetak Lainnya",
+  "1.1.7.01.03.04": "BENDA POS",
+  "1.1.7.01.03.04.001": "Materai",
+  "1.1.7.01.03.06": "BAHAN KOMPUTER",
+  "1.1.7.01.03.06.004": "Tinta/Toner Printer",
+  "1.1.7.01.03.06.006": "USB/Flash Disk",
+  "1.1.7.01.03.06.010": "Mouse",
+  "1.1.7.01.03.06.012": "Bahan Komputer Lainnya",
+  "1.1.7.01.03.07": "PERABOT KANTOR",
+  "1.1.7.01.03.07.001": "Sapu dan Sikat",
+  "1.1.7.01.03.07.002": "Alat-alat Pel dan Lap",
+  "1.1.7.01.03.07.003": "Ember, Selang dan Tempat Air Lainnya",
+  "1.1.7.01.03.07.004": "Keset dan Tempat Sampah",
+  "1.1.7.01.03.07.008": "Bahan Kimia Untuk Pembersih",
+  "1.1.7.01.03.07.009": "Alat Untuk Makan dan Minum",
+  "1.1.7.01.03.07.012": "Pengharum Ruangan",
+  "1.1.7.01.03.07.015": "Perabot Kantor Lainnya",
+  "1.1.7.01.03.08": "ALAT LISTRIK",
+  "1.1.7.01.03.08.001": "Kabel Listrik",
+  "1.1.7.01.03.08.002": "Lampu Listrik",
+  "1.1.7.01.03.08.003": "Stop Kontak",
+  "1.1.7.01.03.08.004": "Saklar",
+  "1.1.7.01.03.08.008": "Vitting",
+  "1.1.7.01.03.08.010": "Batu Baterai",
+  "1.1.7.01.03.08.012": "Alat Listrik Lainnya",
+  "1.1.7.01.03.09": "PERLENGKAPAN DINAS",
+  "1.1.7.01.03.09.004": "Penutup Tangan",
+  "1.1.7.01.03.09.008": "Perlengkapan Dinas Lainnya",
+  "1.1.7.01.03.11": "PERLENGKAPAN PENDUKUNG OLAH RAGA",
+  "1.1.7.01.03.11.005": "Bola Kaki",
+  "1.1.7.01.03.11.007": "Bola Volly",
+  "1.1.7.01.03.11.009": "Perlengkapan Pendukung Olah Raga Lainnya",
+  "1.1.7.01.03.13": "ALAT/BAHAN UNTUK KEGIATAN KANTOR LAINNYA",
+  "1.1.7.01.03.13.001": "Alat/Bahan Untuk Kegiatan Kantor Lainnya",
+  "1.1.7.01.04": "OBAT-OBATAN",
+  "1.1.7.01.04.01": "OBAT",
+  "1.1.7.01.04.01.001": "Obat Cair",
+  "1.1.7.01.04.01.002": "Obat Padat",
+  "1.1.7.01.04.01.004": "Obat Serbuk/Tepung",
+  "1.1.7.01.04.01.008": "Obat Lainnya",
+  "1.1.7.01.04.02": "OBAT-OBATAN LAINNYA",
+  "1.1.7.01.04.02.001": "Obat-Obatan Lainnya",
+  "1.1.7.01.07": "NATURA DAN PAKAN",
+  "1.1.7.01.07.01": "NATURA",
+  "1.1.7.01.07.01.001": "Makanan/Sembako",
+  "1.1.7.01.07.01.002": "Minuman"
+ }
+}

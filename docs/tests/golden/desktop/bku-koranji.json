@@ -1,0 +1,46 @@
+{
+  "berkas": "sample/BKU KORANJI.pdf",
+  "meta": {
+    "npsn": "20232932",
+    "namaSekolah": "SD NEGERI KORANJI"
+  },
+  "jumlah": {
+    "bku": 544,
+    "bhp": 0
+  },
+  "total": {
+    "penerimaan": 74184637,
+    "pengeluaran": 63067819,
+    "bhp": 0
+  },
+  "contoh": {
+    "bku": [
+      {
+        "tanggal": "01-01-2026",
+        "uraian": "Saldo Bank Bulan Desember 2025",
+        "jumlah": 0
+      },
+      {
+        "tanggal": "01-01-2026",
+        "uraian": "Saldo Tunai Bulan Desember 2025",
+        "jumlah": 0
+      },
+      {
+        "tanggal": "20-01-2026",
+        "uraian": "Terima Dana BOSP Tahap 1 2026",
+        "jumlah": 70775000
+      },
+      {
+        "tanggal": "30-06-2026",
+        "uraian": "Bunga Bank",
+        "jumlah": 0
+      },
+      {
+        "tanggal": "30-06-2026",
+        "uraian": "Pajak Bunga",
+        "jumlah": 0
+      }
+    ],
+    "bhp": []
+  }
+}
