@@ -31,6 +31,10 @@ supabase/seed-*.sql
 # Local non-project trash
 /_trash/
 
+# Catatan kode aktivasi PRO yang sudah dikeluarkan (berisi NPSN + kode nyata).
+# Sumber alatnya boleh di repo; catatan penerbitannya tidak.
+/alat-pro/riwayat-kode.csv
+
 # Local admin provisioning credentials and source roster
 /_private/
 /Akun Admin.xlsx
@@ -65,3 +69,9 @@ bosp-serve.*
 # Folder sementara uji otomatis. Di sebagian shell Windows, TEMP/TMP menunjuk ke AKAR PROYEK,
 # sehingga uji yang membuat folder sementara bisa meninggalkannya di sini kalau gagal di tengah.
 /bosp-uji-*/
+
+# Bukti verifikasi UI (screenshot uji Tahap 2)
+/verifikasi-ui/
+
+/dist/
+/rilis/

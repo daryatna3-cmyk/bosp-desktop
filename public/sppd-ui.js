@@ -957,7 +957,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       pulihKertas();
     };
     window.addEventListener('afterprint', bersih, { once: true });
-    setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+    setTimeout(() => {
+      if (typeof window.bospCetak === 'function') window.bospCetak(bersih);
+      else { window.print(); setTimeout(bersih, 2000); }
+    }, 80);
   }
 
   /* ── sumber: baris BKU yang memuat "Uang Harian Perjalanan Dinas" ─────────── */
@@ -2230,6 +2233,7 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
 
     if (!(S.pro && S.pro.aktif) && role !== 'SUPER_ADMIN') {
       tampilkanKunci('Paket PRO sekolah ini belum aktif, jadi SPPD belum bisa dibuat.');
+      if (APP.state && APP.state.current === 'persediaan') window.dispatchEvent(new Event('bosp:open-pro-plans'));
       return;
     }
     const isi = $('#sp-isi');

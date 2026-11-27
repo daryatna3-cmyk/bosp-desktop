@@ -421,21 +421,39 @@
 
   /* ── menu sidebar ────────────────────────────────────────────────────────── */
   function pasangMenu() {
-    if (document.querySelector('.nav-item[data-module="persediaan"]')) return;
+    const existing = document.querySelector('.nav-item[data-module="persediaan"]');
+    if (existing) {
+      existing.classList.remove('hidden');
+      existing.removeAttribute('hidden');
+      existing.innerHTML = '<svg class="nav-ico"><use href="#i-calendar"/></svg>SPPD';
+      existing.dataset.tooltip = 'SPPD';
+      existing.title = 'SPPD';
+      existing.setAttribute('aria-label', 'SPPD');
+      // Tombol statis sudah diikat oleh app.js saat memasang handler navigasi.
+      // Jangan menambahkan listener kedua: pemeriksaan akses PRO akan terpanggil ganda.
+      return;
+    }
+
     const nav = document.getElementById('nav');
     if (!nav) return;
     const btn = document.createElement('button');
     btn.className = 'nav-item';
     btn.dataset.module = 'persediaan';
-    btn.innerHTML = '<svg class="nav-ico"><use href="#i-box"/></svg>PERSEDIAAN';
+    btn.innerHTML = '<svg class="nav-ico"><use href="#i-calendar"/></svg>SPPD';
     btn.addEventListener('click', () => APP.switchModule('persediaan'));
-    // Ditaruh setelah BHP — berdekatan dengan pekerjaan berkas, sebelum UNDUH.
-    const unduh = nav.querySelector('.nav-item[data-module="unduh"]');
-    if (unduh) nav.insertBefore(btn, unduh);
-    else nav.appendChild(btn);
-    btn.dataset.tooltip = 'PERSEDIAAN';
-    btn.title = 'PERSEDIAAN';
-    btn.setAttribute('aria-label', 'PERSEDIAAN');
+    btn.dataset.clickBound = '1';
+    document.querySelector('.nav-item[data-module="persediaan"]')?.classList.remove('hidden');
+    // Ditaruh langsung setelah menu PERSEDIAAN agar SPPD tetap jadi bagian dari grup itu.
+    const persediaan = nav.querySelector('.nav-item[data-module="rincian-barang"]');
+    if (persediaan) nav.insertBefore(btn, persediaan.nextSibling);
+    else {
+      const unduh = nav.querySelector('.nav-item[data-module="unduh"]');
+      if (unduh) nav.insertBefore(btn, unduh);
+      else nav.appendChild(btn);
+    }
+    btn.dataset.tooltip = 'SPPD';
+    btn.title = 'SPPD';
+    btn.setAttribute('aria-label', 'SPPD');
   }
 
   /* ── kerangka panel ──────────────────────────────────────────────────────── */
@@ -1137,7 +1155,10 @@
     document.body.classList.add('cetak-kwitansi');
     const bersih = () => document.body.classList.remove('cetak-kwitansi');
     window.addEventListener('afterprint', bersih, { once: true });
-    setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+    setTimeout(() => {
+      if (typeof window.bospCetak === 'function') window.bospCetak(bersih);
+      else { window.print(); setTimeout(bersih, 2000); }
+    }, 80);
   }
 
   async function cetakSemua(desain, ringan, tombol) {
@@ -1167,7 +1188,10 @@
       if (ringan) document.body.classList.add('cetak-ringan');
       const bersih = () => document.body.classList.remove('cetak-kwitansi', 'cetak-batch', 'cetak-ringan');
       window.addEventListener('afterprint', bersih, { once: true });
-      setTimeout(() => { window.print(); setTimeout(bersih, 2000); }, 80);
+      setTimeout(() => {
+        if (typeof window.bospCetak === 'function') window.bospCetak(bersih);
+        else { window.print(); setTimeout(bersih, 2000); }
+      }, 80);
     } catch (e) {
       APP.toast('Cetak semua gagal: ' + pesanGalat(e), true);
       if (tombol) {
@@ -1423,6 +1447,11 @@
         : '';
       tampilkanKunci('Paket PRO sekolah ini belum aktif, jadi kwitansi belum bisa dibuat.' + sampai
         + ' Buka menu akun di kanan atas untuk mengaktifkan paket PRO.');
+      if (APP.state && APP.state.current === 'persediaan') {
+        window.dispatchEvent(new Event('bosp:open-pro-plans'));
+        return;
+      }
+      window.BospPro?.buka?.();
       return;
     }
 
@@ -1469,6 +1498,6 @@
      Login berikutnya memberi sinyal ini agar Persediaan langsung dipasang tanpa refresh. */
   window.addEventListener('bosp:login-ready', () => { mulai().catch(() => {}); });
 
-  window.BospKwitansi = { tampilkan, mulai, __terpasang: true, keadaan: K };
+  window.BospKwitansi = { tampilkan, mulai, pasangMenu, __terpasang: true, keadaan: K };
   mulai();
 })();

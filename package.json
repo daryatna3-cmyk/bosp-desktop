@@ -1,8 +1,8 @@
 {
   "name": "bosp-pdf-mapper",
-  "version": "1.0.0",
+  "version": "1.0.6",
   "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
-  "main": "server.js",
+  "main": "main.js",
   "scripts": {
     "start": "node server.js",
     "migrate-passwords": "node scripts/migrate-passwords.js",
@@ -55,6 +55,7 @@
     "test-pajak-export": "node scripts/test-pajak-export.js",
     "test-arkas-year-period": "node scripts/test-arkas-year-period-contract.js",
     "test-admin-multifile-upload": "node scripts/test-admin-multifile-upload-contract.js",
+    "test-paket-kecamatan": "node scripts/test-paket-sekolah-contract.js && node scripts/test-paket-ekspor-contract.js && node scripts/test-impor-paket-kecamatan-contract.js && node scripts/test-rekap-kecamatan-paket-contract.js && node scripts/test-admin-export-contract.js && node scripts/test-persediaan-admin-contract.js",
     "test-admin-export-sheet-cache": "node scripts/test-admin-export-sheet-cache.js",
     "test-bku-readonly": "node scripts/test-bku-readonly-contract.js",
     "test-settings-template-upload": "node scripts/test-settings-template-upload-contract.js",
@@ -66,7 +67,26 @@
     "periksa-region": "node scripts/deploy/periksa-region.js",
     "cari-region": "node scripts/deploy/cari-region.js",
     "banding-hash": "node scripts/deploy/banding-hash.js",
-    "test-export-staged": "node scripts/test-export-staged-contract.js"
+    "test-export-staged": "node scripts/test-export-staged-contract.js",
+    "desktop": "electron .",
+    "desktop:debug": "electron . --enable-logging",
+    "test-desktop": "node scripts/test-desktop-auth.js && node scripts/test-desktop-paths.js && node scripts/test-desktop-shell.js && node scripts/test-bosp-migration.js && node scripts/test-ekspor-mock.js && node scripts/test-supabase-diag.js && node scripts/test-period-desktop.js && node scripts/test-desktop-golden.js && node scripts/test-pro-license.js && node scripts/test-kredensial.js && node scripts/test-ikatan-akun.js && node scripts/test-updater.js",
+    "ekspor-supabase": "node scripts/ekspor-supabase.js",
+    "impor-bosp": "node scripts/impor-bosp.js",
+    "cek-supabase": "node scripts/cek-supabase.js",
+    "vendor:pdfjs": "node scripts/salin-vendor-pdfjs.js",
+    "test:golden": "node scripts/test-golden.js && node scripts/test-desktop-golden.js",
+    "golden:desktop:fixture": "node scripts/buat-golden-desktop.js",
+    "kunci-pro": "node scripts/buat-kunci-pro.js",
+    "kode-pro": "node scripts/buat-kode-pro.js",
+    "alat:kode-pro": "node alat-pro/server-kode-pro.js --buka",
+    "test-alat-kode-pro": "node scripts/test-alat-kode-pro.js",
+    "ikatan:lepas": "node scripts/lepas-ikatan-akun.js",
+    "ikatan:lihat": "node scripts/lepas-ikatan-akun.js",
+    "dist": "electron-builder --win nsis",
+    "dist:dir": "electron-builder --win dir",
+    "uji:paket": "node scripts/uji-paket.js",
+    "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js"
   },
   "engines": {
     "node": ">=22"
@@ -79,7 +99,55 @@
     "multer": "^1.4.5-lts.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
-    "pdfjs-dist": "^4.0.379",
+    "pdfjs-dist": "^4.10.38",
     "pdfmake": "^0.2.10"
+  },
+  "devDependencies": {
+    "electron": "^38.8.6",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "id.kertas-kerja.bosp",
+    "npmRebuild": false,
+    "productName": "Kertas Kerja BOSP",
+    "asar": false,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "lib/**/*",
+      "public/**/*",
+      "template/**/*",
+      "supabase/**/*",
+      "sample/ref/**/*",
+      "package.json",
+      "!scripts/**",
+      "!alat-pro/**",
+      "!docs/**",
+      "!data/**",
+      "!verifikasi-ui/**",
+      "!rilis/**",
+      "!dist/**",
+      "!**/*.map"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "public/icons/logo.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BOSP PDF Mapper",
+      "runAfterFinish": true,
+      "artifactName": "BOSP-Setup-${version}.exe"
+    }
   }
 }

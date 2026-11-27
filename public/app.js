@@ -94,6 +94,8 @@
     meta: {},
     bku: [],
     bhp: [],
+    'rincian-barang': [],
+    rincianHierarchyCounts: [0, 0, 0],
     arkas: [],
     arkasMeta: {},
     arkasFile: null,
@@ -101,6 +103,9 @@
     files: { bku: null, bhp: null, arkas: null },
     uploadStatus: { bku: 'idle', bhp: 'idle', arkas: 'idle' },
     current: 'bku',
+    proStatus: null,
+    pendingProModule: null,
+    previousNonProModule: 'bku',
     settings: { saldoKode: '4.1.4.17.002', penerimaanKode: '4.2.01.01.04.001', kodeRekening: [] },
     krRows: [],       // data KODE REKENING (pengaturan)
     krOriginal: [],   // salinan asli untuk deteksi perubahan
@@ -598,8 +603,11 @@
       else if (data.persistence && data.persistence.derivedSnapshot) state.derivedSnapshot = data.persistence.derivedSnapshot;
       state.regionalStaged = [];
       persistWorkbook();
-      addNotification(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan', state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Dataset regional sudah berstatus tervalidasi.' : 'Data terbaru sudah dikirim ke server.', 'success');
-      toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disinkronkan ke server');
+      // Desktop menyimpan ke basis data lokal, bukan "server". Nama periode ikut
+      // ditampilkan supaya jelas data masuk ke periode yang mana.
+      const namaPeriode = data && data.period && data.period.nama ? ' periode ' + data.period.nama : '';
+      addNotification(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data berhasil disimpan', state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Dataset regional sudah berstatus tervalidasi.' : 'Data terbaru sudah tersimpan di komputer ini' + namaPeriode + '.', 'success');
+      toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data tersimpan' + namaPeriode);
       return data;
     } catch (e) {
       toast('Sinkronisasi gagal: ' + e.message, true);
@@ -615,7 +623,10 @@
         meta: state.meta,
         bku: state.bku,
         bhp: state.bhp,
-         files: state.files,
+        'rincian-barang': state['rincian-barang'],
+        rincianHierarchyCounts: state.rincianHierarchyCounts,
+        files: state.files,
+
          uploadStatus: state.uploadStatus,
          arkas: state.arkas,
         arkasMeta: state.arkasMeta,
@@ -641,6 +652,8 @@
       state.meta = saved.meta && typeof saved.meta === 'object' ? saved.meta : {};
       state.bku = Array.isArray(saved.bku) ? saved.bku : [];
       state.bhp = Array.isArray(saved.bhp) ? saved.bhp : [];
+      state['rincian-barang'] = Array.isArray(saved['rincian-barang']) ? saved['rincian-barang'] : [];
+      state.rincianHierarchyCounts = Array.isArray(saved.rincianHierarchyCounts) ? saved.rincianHierarchyCounts : [0, 0, 0];
       state.files = saved.files && typeof saved.files === 'object' ? saved.files : { bku: null, bhp: null, arkas: null };
       state.uploadStatus = saved.uploadStatus && typeof saved.uploadStatus === 'object' ? saved.uploadStatus : { bku: 'idle', bhp: 'idle', arkas: 'idle' };
       state.arkas = normalizeArkasRows(saved.arkas);
@@ -762,6 +775,28 @@
       sum1: { label: 'JUMLAH PDF', calc: rows => String(rows.length) },
       sum2: { label: 'REALISASI TOTAL', calc: rows => fmtNum(sum(rows, 'realisasi')) }
     },
+    'rincian-barang': {
+      title: 'RINCIAN BARANG PERSEDIAAN', period: 'Pemetaan dari data BHP', tableTitle: 'Rincian Barang Persediaan',
+      fields: [
+        ['kodePersediaan', 'KODE REKENING', false], ['uraian', 'URAIAN', false],
+        ['jumlahBeli', 'JUMLAH', true], ['satuanBeli', 'SATUAN', false], ['hargaBeli', 'HARGA', true], ['pembelian', 'TOTAL', true],
+        ['jumlahSaldoAkhir', 'JUMLAH', true], ['satuanSaldoAkhir', 'SATUAN', false], ['hargaSaldoAkhir', 'HARGA', true], ['totalSaldoAkhir', 'TOTAL', true],
+        ['jumlahBeban', 'JUMLAH', true], ['satuanBeban', 'SATUAN', false], ['hargaBeban', 'HARGA', true], ['beban', 'TOTAL', true]
+      ],
+      sum1: { label: 'JUMLAH BARANG', calc: rows => String(rows.filter(r => r.rowType === 'item').length) },
+      sum2: { label: 'TOTAL PEMBELIAN', calc: rows => fmtNum(sum(rows.filter(r => r.rowType === 'item'), 'pembelian')) }
+    },
+    'rincian-barang': {
+      title: 'RINCIAN BARANG PERSEDIAAN', period: 'Pemetaan dari data BHP', tableTitle: 'Rincian Barang Persediaan',
+      fields: [
+        ['kodePersediaan', 'KODE REKENING', false], ['uraian', 'URAIAN', false],
+        ['jumlahBeli', 'JUMLAH', true], ['satuanBeli', 'SATUAN', false], ['hargaBeli', 'HARGA', true], ['pembelian', 'TOTAL', true],
+        ['jumlahSaldoAkhir', 'JUMLAH', true], ['satuanSaldoAkhir', 'SATUAN', false], ['hargaSaldoAkhir', 'HARGA', true], ['totalSaldoAkhir', 'TOTAL', true],
+        ['jumlahBeban', 'JUMLAH', true], ['satuanBeban', 'SATUAN', false], ['hargaBeban', 'HARGA', true], ['beban', 'TOTAL', true]
+      ],
+      sum1: { label: 'JUMLAH BARANG', calc: rows => String(rows.filter(row => row.rowType === 'item').length) },
+      sum2: { label: 'TOTAL PEMBELIAN', calc: rows => fmtNum(sum(rows.filter(row => row.rowType === 'item'), 'pembelian')) }
+    },
     arkas: {
       title: 'RENCANA KEGIATAN DAN ANGGARAN SEKOLAH (ARKAS)', period: 'Periode Januari s/d Desember 2026', tableTitle: 'Data ARKAS',
       fields: [
@@ -876,14 +911,201 @@
     if (!filename) return toast('Belum ada PDF pada tab ' + state.current.toUpperCase() + '.', true);
     const cleanFilename = String(filename).split(',')[0].trim();
     const url = '/api/review-pdf?' + new URLSearchParams({ filename: cleanFilename }).toString();
-    // Buka endpoint PDF langsung di tab baru agar viewer browser memenuhi seluruh tab.
-    // Tidak lagi memakai Blob + iframe + modal tengah.
-    const reviewTab = window.open(url, '_blank', 'noopener,noreferrer');
-    if (!reviewTab) {
-      toast('Tab Review PDF diblokir browser. Izinkan pop-up untuk localhost.', true);
-      return;
+    tampilkanPratinjauPdf(url, cleanFilename);
+  }
+
+  /* Pratinjau PDF DI DALAM aplikasi, dirender sendiri dengan pdf.js.
+     Alasan: (1) tab baru selalu diblokir browser maupun Electron, (2) penampil PDF
+     bawaan Chromium tidak tersedia di jendela Electron — iframe hanya kosong.
+     pdf.js hanya butuh <canvas>, jadi hasilnya sama di browser dan desktop,
+     dan tetap tanpa internet. */
+  let pemuatPdfJs = null;
+  function muatPdfJs() {
+    if (!pemuatPdfJs) {
+      pemuatPdfJs = import('/vendor/pdfjs/pdf.min.mjs').then(mod => {
+        mod.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+        return mod;
+      }).catch(error => {
+        pemuatPdfJs = null;
+        throw error;
+      });
     }
-    try { reviewTab.opener = null; } catch (_) { /* browser may reject opener assignment */ }
+    return pemuatPdfJs;
+  }
+
+  async function tampilkanPratinjauPdf(url, nama) {
+    tutupPratinjauPdf();
+    const lapisan = document.createElement('div');
+    lapisan.id = 'pdf-preview';
+    lapisan.className = 'pdf-preview';
+    lapisan.innerHTML =
+      '<div class="pdf-preview-panel" role="dialog" aria-modal="true" aria-label="Review PDF">' +
+        '<div class="pdf-preview-head">' +
+          '<b>' + esc(nama) + '</b>' +
+          '<div class="pdf-preview-actions">' +
+            '<span class="pdf-preview-pageinfo" data-pageinfo>—</span>' +
+            '<button type="button" class="btn" data-zoom="-1" title="Perkecil">−</button>' +
+            '<button type="button" class="btn" data-zoom="1" title="Perbesar">+</button>' +
+            '<a class="btn" href="' + url + '" download="' + esc(nama) + '">Unduh</a>' +
+            '<button type="button" class="btn" data-close>Tutup</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="pdf-preview-body" data-body></div>' +
+        '<p class="pdf-preview-status" data-status>Memuat PDF…</p>' +
+      '</div>';
+    document.body.appendChild(lapisan);
+    // Satu frame: pastikan panel sudah punya lebar final sebelum menghitung skala.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    const badan = lapisan.querySelector('[data-body]');
+    const info = lapisan.querySelector('[data-pageinfo]');
+    const status = lapisan.querySelector('[data-status]');
+    const halaman = new Map();
+    const ukuranDasar = new Map();
+    let dokumen = null;
+    let zoom = 1;
+
+    const lebarAcuan = () => Math.max(320, badan.clientWidth - 40);
+
+    const aturUkuranWadah = nomor => {
+      const wadah = halaman.get(nomor);
+      const dasar = ukuranDasar.get(nomor);
+      if (!wadah || !dasar) return;
+      const skala = (lebarAcuan() / dasar.width) * zoom;
+      wadah.style.width = Math.round(dasar.width * skala) + 'px';
+      wadah.style.height = Math.round(dasar.height * skala) + 'px';
+    };
+
+    const gambarHalaman = async nomor => {
+      const wadah = halaman.get(nomor);
+      const dasar = ukuranDasar.get(nomor);
+      if (!wadah || !dasar || wadah.dataset.selesai === '1') return;
+      try {
+        const page = await dokumen.getPage(nomor);
+        const skala = (lebarAcuan() / dasar.width) * zoom;
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const vp = page.getViewport({ scale: skala * dpr });
+        const kanvas = document.createElement('canvas');
+        kanvas.width = Math.max(1, Math.floor(vp.width));
+        kanvas.height = Math.max(1, Math.floor(vp.height));
+        kanvas.style.width = Math.round(dasar.width * skala) + 'px';
+        kanvas.style.height = Math.round(dasar.height * skala) + 'px';
+        wadah.replaceChildren(kanvas);
+        wadah.dataset.selesai = '1';
+        await page.render({ canvasContext: kanvas.getContext('2d'), viewport: vp }).promise;
+      } catch (error) {
+        wadah.dataset.selesai = '1';
+        wadah.textContent = 'Halaman ' + nomor + ' gagal digambar.';
+      }
+    };
+
+    /* Halaman aktif = halaman yang menutupi 30% atas area pandang.
+       Dulu memakai "entri IntersectionObserver terakhir", hasilnya melompat. */
+    const perbaruiInfo = () => {
+      if (!dokumen) return;
+      const acuan = badan.scrollTop + badan.clientHeight * 0.3;
+      let aktif = 1;
+      for (const [nomor, wadah] of halaman) {
+        if (wadah.offsetTop <= acuan) aktif = nomor;
+      }
+      info.textContent = 'hal ' + aktif + ' / ' + dokumen.numPages;
+    };
+
+    const segarkan = async () => {
+      if (!dokumen) return;
+      for (const nomor of halaman.keys()) aturUkuranWadah(nomor);
+      for (const [nomor, wadah] of halaman) {
+        wadah.dataset.selesai = '0';
+        wadah.replaceChildren();
+        if (wadah.getBoundingClientRect().top < window.innerHeight * 1.5) await gambarHalaman(nomor);
+      }
+      perbaruiInfo();
+    };
+
+    const pengamat = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const nomor = Number(entry.target.dataset.page || 0);
+        if (nomor) gambarHalaman(nomor);
+      }
+    }, { root: badan, rootMargin: '300px 0px' });
+
+    const pengendali = new AbortController();
+    let menunggu = false;
+    badan.addEventListener('scroll', () => {
+      if (menunggu) return;
+      menunggu = true;
+      requestAnimationFrame(() => { menunggu = false; perbaruiInfo(); });
+    }, { signal: pengendali.signal });
+
+    let jedaUbah = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(jedaUbah);
+      jedaUbah = setTimeout(() => { if (dokumen) segarkan(); }, 250);
+    }, { signal: pengendali.signal });
+    lapisan.__batalkan = () => pengendali.abort();
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('PDF tidak bisa dibuka (HTTP ' + res.status + ').');
+      const bytes = new Uint8Array(await res.arrayBuffer());
+      const pdfjs = await muatPdfJs();
+      dokumen = await pdfjs.getDocument({
+        data: bytes,
+        standardFontDataUrl: '/vendor/pdfjs/standard_fonts/',
+        cMapUrl: '/vendor/pdfjs/cmaps/',
+        cMapPacked: true
+      }).promise;
+
+      /* Ukuran tiap halaman dihitung lebih dulu (tanpa menggambar), supaya tinggi
+         dokumen sudah final sejak awal — tidak ada lompatan tata letak saat menggulir. */
+      for (let nomor = 1; nomor <= dokumen.numPages; nomor += 1) {
+        const page = await dokumen.getPage(nomor);
+        ukuranDasar.set(nomor, page.getViewport({ scale: 1 }));
+        const wadah = document.createElement('div');
+        wadah.className = 'pdf-preview-page';
+        wadah.dataset.page = String(nomor);
+        wadah.dataset.selesai = '0';
+        wadah.textContent = 'Halaman ' + nomor;
+        badan.appendChild(wadah);
+        halaman.set(nomor, wadah);
+        aturUkuranWadah(nomor);
+        pengamat.observe(wadah);
+      }
+
+      info.textContent = 'hal 1 / ' + dokumen.numPages;
+      status.textContent = dokumen.numPages + ' halaman · gulir untuk melihat semuanya';
+      await gambarHalaman(1);
+      perbaruiInfo();
+    } catch (error) {
+      status.textContent = 'Pratinjau gagal: ' + error.message + ' — pakai tombol Unduh untuk membuka berkasnya.';
+      status.classList.add('pdf-preview-status-error');
+    }
+
+    const ubahZoom = async arah => {
+      zoom = Math.min(2.5, Math.max(0.6, Math.round((zoom + arah * 0.2) * 10) / 10));
+      await segarkan();
+    };
+
+    lapisan.addEventListener('click', event => {
+      if (event.target === lapisan || (event.target.closest && event.target.closest('[data-close]'))) return tutupPratinjauPdf();
+      const tombol = event.target.closest && event.target.closest('[data-zoom]');
+      if (tombol) ubahZoom(Number(tombol.dataset.zoom));
+    });
+    document.addEventListener('keydown', tombolPratinjau);
+  }
+
+  function tombolPratinjau(e) { if (e.key === 'Escape') tutupPratinjauPdf(); }
+  // Hook diagnostik: dipakai uji UI untuk membuka pratinjau tanpa login/unggah.
+  window.__bospPreviewPdf = tampilkanPratinjauPdf;
+
+  function tutupPratinjauPdf() {
+    const lama = document.getElementById('pdf-preview');
+    if (lama) {
+      if (typeof lama.__batalkan === 'function') lama.__batalkan();
+      lama.remove();
+    }
+    document.removeEventListener('keydown', tombolPratinjau);
   }
 
   /* ---------- Review Data (khusus Super Admin & Admin Kabupaten) ----------
@@ -915,7 +1137,18 @@
 
   /* ---------- autentikasi ---------- */
   // Favicon mengikuti tema browser/OS, bukan tema aplikasi (bosp-theme).
-  function updateThemeIcons() {}
+  function updateThemeIcons(resolved) {
+    const icon = $('#theme-toggle-icon');
+    const toggle = $('#theme-toggle');
+    if (!icon || !toggle) return;
+    const temaAktif = resolved === 'dark' ? 'gelap' : 'terang';
+    const temaBerikutnya = resolved === 'dark' ? 'terang' : 'gelap';
+    icon.src = '/ref-assets/Icon%20Mode%20User/' + (resolved === 'dark' ? 'Gelap.png' : 'Terang.png');
+    icon.alt = 'Tema ' + temaAktif;
+    toggle.title = 'Tema ' + temaAktif + ' aktif; klik untuk beralih ke ' + temaBerikutnya;
+    toggle.setAttribute('aria-label', toggle.title);
+    toggle.setAttribute('aria-pressed', String(resolved === 'dark'));
+  }
   function applyTheme(theme, persist = true) {
     const selected = ['light', 'dark', 'system'].includes(theme) ? theme : 'system';
     const resolved = selected === 'system'
@@ -965,6 +1198,80 @@
       ? '/ref-assets/Penggantian%20Icon/1%20SMPN.png'
       : '/ref-assets/Penggantian%20Icon/1%20SDN.png';
   }
+  /* ---------- Cangkang desktop (Electron) ----------
+     Jendela dibuat tanpa bingkai, jadi: menu pindah ke pojok kiri bawah,
+     tombol minimize/maksimize/tutup menyatu dengan ikon di kanan atas,
+     dan cetak memakai pratinjau sendiri (Electron tidak punya pratinjau cetak). */
+  function pasangCangkangDesktop() {
+    if (!window.bospDesktop) return;
+    pastikanGayaCetak();
+    document.body.classList.add('desktop-shell');
+
+    // 2. Kendali jendela menyatu dengan ikon kanan atas.
+    const wrapAkun = document.querySelector('.account-menu-wrap');
+    const induk = wrapAkun && wrapAkun.parentElement;
+    if (!document.getElementById('shell-window-controls')) {
+      const kendali = document.createElement('div');
+      kendali.id = 'shell-window-controls';
+      kendali.className = 'shell-window-controls';
+      kendali.innerHTML = '<button type="button" data-win="min" title="Perkecil" aria-label="Perkecil">'
+        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>'
+        + '<button type="button" data-win="max" title="Perbesar" aria-label="Perbesar">'
+        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.3" y="2.3" width="7.4" height="7.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>'
+        + '<button type="button" data-win="close" class="tutup" title="Tutup" aria-label="Tutup">'
+        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>';
+      kendali.classList.add('shell-no-drag');
+      document.body.appendChild(kendali);
+      kendali.addEventListener('click', e => {
+        const tombol = e.target.closest('[data-win]');
+        if (!tombol) return;
+        if (tombol.dataset.win === 'min') window.bospDesktop.minimize();
+        if (tombol.dataset.win === 'max') window.bospDesktop.toggleMaximize();
+        if (tombol.dataset.win === 'close') window.bospDesktop.tutup();
+      });
+    }
+
+    // 3. Area geser jendela: pita tipis di atas supaya jendela bisa dipindah.
+    if (!document.getElementById('shell-drag-strip')) { const strip = document.createElement('div'); strip.id = 'shell-drag-strip'; strip.className = 'shell-drag-strip shell-no-drag'; document.body.appendChild(strip); }
+    const bilah = (wrapAkun && (wrapAkun.closest('header') || wrapAkun.parentElement.parentElement)) || null;
+    if (bilah) {
+      bilah.classList.add('shell-drag');
+      bilah.querySelectorAll('button, input, a, select, .account-menu').forEach(el => el.classList.add('shell-no-drag'));
+    }
+
+    // Ctrl+P/menu Electron meminta halaman menjalankan jalur cetak normal.
+    if (window.bospDesktop.onMintaPratinjau) {
+      window.bospDesktop.onMintaPratinjau(() => window.bospCetak());
+    }
+  }
+
+  function pastikanGayaCetak() {
+    if (document.getElementById('gaya-cetak-shell')) return;
+    const g = document.createElement('style');
+    g.id = 'gaya-cetak-shell';
+    g.textContent = '@media print{.shell-drag-strip,.shell-window-controls{display:none!important}}';
+    document.head.appendChild(g);
+  }
+
+  /* Cetak kwitansi/SPPD: buat PDF lewat IPC, lalu buka dengan aplikasi PDF default Windows. */
+  window.bospCetak = function (bersih) {
+    const selesai = typeof bersih === 'function' ? bersih : () => {};
+    const kwitansi = document.body.classList.contains('cetak-kwitansi');
+    const sppd = document.body.classList.contains('sp-cetak') || document.documentElement.classList.contains('sp-cetak');
+    const label = kwitansi ? 'Kwitansi F4' : (sppd ? 'SPPD' : 'Dokumen');
+    if (window.bospDesktop && typeof window.bospDesktop.cetakPdf === 'function') {
+      window.bospDesktop.cetakPdf({ preferCSSPageSize: kwitansi || sppd, label })
+        .then(hasil => {
+          if (!hasil || !hasil.ok) toast('Cetak gagal.' + (hasil && hasil.alasan ? ' ' + hasil.alasan : ''), true);
+          selesai();
+        })
+        .catch(error => { toast('Cetak gagal: ' + error.message, true); selesai(); });
+      return;
+    }
+    window.print();
+    setTimeout(selesai, 2000);
+  };
+
   function setAccountMenuUser(user) {
     const admin = isAdminUser(user);
     const school = Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
@@ -978,9 +1285,11 @@
     if (googleStatus) {
       googleStatus.textContent = (admin || school) && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
       googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
-      // Kartu profil sekolah dipasang di sini supaya ikut tampil begitu akun sekolah masuk.
-      pasangMenuProfilSekolah();
     }
+
+    // Menu Profil Sekolah dipasang terpisah dari blok Google: dulu terkurung di dalamnya,
+    // sehingga menghapus bagian Google ikut menghilangkan menu ini.
+    pasangMenuProfilSekolah();
 
     /* ---------- Profil Sekolah (akun sekolah) ----------
      * Permintaan pemilik 2026-09-12: card sesi "Verifikasi Daftar Sekolah" dipasang juga di
@@ -1096,29 +1405,14 @@
         });
     }
 
-    // Tombolnya ditempel ke menu akun, dan hanya untuk akun sekolah.
+    // Modal profil dipakai dari pintasan PENGATURAN tanpa mengganti tab aktif.
+    openSchoolProfileFromSettings = openSchoolProfile;
     function pasangMenuProfilSekolah() {
-      const user = state.currentUser;
-      if (!isSchoolRole(user)) return;
-      const menu = $('#account-menu');
-      if (!menu || document.getElementById('account-school-profile')) return;
-      const btn = document.createElement('button');
-      btn.className = 'account-menu-item';
-      btn.id = 'account-school-profile';
-      btn.type = 'button';
-      btn.setAttribute('role', 'menuitem');
-      btn.innerHTML = '<img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Pengaturan%20akun.png" alt="Profil Sekolah" />'
-        + '<span>Profil Sekolah</span>';
-      btn.addEventListener('click', () => {
-        menu.classList.add('hidden');
-        $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
-        openSchoolProfile();
-      });
-      const tema = menu.querySelector('#account-theme-toggle');
-      if (tema) menu.insertBefore(btn, tema);
-      else menu.appendChild(btn);
+      if (!isSchoolRole(state.currentUser)) return;
+      document.getElementById('account-school-profile')?.remove();
     }
   }
+  let openSchoolProfileFromSettings = null;
   function applyAccountRegionMeta() {
     const user = state.currentUser;
     if (!user || isAdminUser(user)) return;
@@ -1136,7 +1430,8 @@
     const labels = {
       arkas: 'RKAS', bku: 'BKU', pajak: 'PAJAK', rekap: 'REKAP SEMESTER', ro: 'RO',
       belanja: 'REKAP BELANJA', barekon: 'BA REKON', lam: 'LAM BA REKON', sptjm: 'SPTJM',
-      bhp: 'BHP', unduh: 'UNDUH', pengaturan: 'PENGATURAN'
+      bhp: 'BHP', unduh: 'UNDUH', pengaturan: 'PENGATURAN',
+      'impor-paket': 'IMPOR PAKET', 'rincian-barang': 'PERSEDIAAN', persediaan: 'SPPD'
     };
     document.querySelectorAll('.nav-item[data-module]').forEach(button => {
       const label = labels[button.dataset.module] || button.textContent.trim();
@@ -1150,6 +1445,8 @@
     installResponsiveRuntimeStyles();
     applySidebarTooltips();
     state.currentUser = user || null;
+    state.proStatus = null;
+    state.pendingProModule = null;
     state.viewSearch = null;
     state.viewCache = null;
     state.historyGroupId = null;
@@ -1169,6 +1466,9 @@
     if (validationControl) validationControl.classList.toggle('hidden', !admin || user.role !== 'ADMIN_KABUPATEN');
     const syncControl = $('#btn-sync');
     if (syncControl) syncControl.classList.toggle('hidden', admin && user.role === 'ADMIN_KABUPATEN');
+    // Paket .bosp hanya untuk akun sekolah: admin tidak punya data sekolah sendiri.
+    const eksporPaketControl = $('#btn-ekspor-paket');
+    if (eksporPaketControl) eksporPaketControl.classList.toggle('hidden', !isSchoolRole(user));
     if (user.role !== 'ADMIN_KABUPATEN') {
       $('#admin-validation-menu')?.classList.add('hidden');
       $('#btn-validation')?.setAttribute('aria-expanded', 'false');
@@ -1181,8 +1481,16 @@
     if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
     // Tab PENGATURAN diaktifkan kembali untuk seluruh role admin. Di dalamnya ada
     // referensi KODE REKENING / DAFTAR SEKOLAH dan unggah template Kertas Kerja.
-    const systemSettings = document.querySelector('.nav-item[data-module="pengaturan"]');
-    if (systemSettings) systemSettings.classList.toggle('hidden', !admin);
+    const desktopSchoolTemplateAccess = Boolean(window.bospDesktop) && !admin && Boolean(user) && ['USER', 'SEKOLAH'].includes(user.role);
+    const settingsTemplateOpen = $('#settings-template-open');
+    const settingsUpdateOpen = $('#settings-update-open');
+    const settingsProfileOpen = $('#settings-school-profile-open');
+    const settingsToggle = document.querySelector('[data-nav-toggle="settings"]');
+    settingsTemplateOpen?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess));
+    settingsUpdateOpen?.classList.toggle('hidden', !Boolean(window.bospDesktop));
+    settingsProfileOpen?.classList.toggle('hidden', !isSchoolRole(user));
+    settingsToggle?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess || Boolean(window.bospDesktop)));
+    if (desktopSchoolTemplateAccess) pasangPengaturanSekolah();
     // Keputusan pemilik 2026-09-12: tab RKAS TIDAK ditampilkan untuk ADMIN_KABUPATEN,
     // karena data RKAS sudah bisa dilihat dari markas — tabnya hanya membingungkan.
     // Keputusan 83 (2026-09-16) MEMPERLUAS ini: SUPER_ADMIN juga disembunyikan.
@@ -1192,6 +1500,15 @@
     // Ditempel dari JS supaya public/index.html (zona beku) tidak perlu disentuh.
     const arkasTab = document.querySelector('.nav-item[data-module="arkas"]');
     if (arkasTab) arkasTab.classList.toggle('hidden', user.role === 'ADMIN_KABUPATEN' || user.role === 'SUPER_ADMIN');
+    // Permintaan pemilik 2026-11-27:
+    //  - menu IMPOR PAKET punya tab sendiri (bukan lagi di atas tabel BKU/BHP), hanya
+    //    untuk ADMIN_KECAMATAN karena hanya peran itu yang menerima paket sekolah;
+    //  - menu SPPD disembunyikan untuk akun admin: datanya tidak pernah diisi lewat
+    //    alur admin (BKU/BHP masuk dari paket sekolah), jadi menunya hanya menyesatkan.
+    const imporPaketTab = document.querySelector('.nav-item[data-module="impor-paket"]');
+    if (imporPaketTab) imporPaketTab.classList.toggle('hidden', user.role !== 'ADMIN_KECAMATAN');
+    const sppdTab = document.querySelector('.nav-item[data-module="persediaan"]');
+    if (sppdTab) sppdTab.classList.toggle('hidden', admin);
     if (admin) {
       installAdminBootState();
       state.regionalSelectedNpsn = null;
@@ -1370,6 +1687,97 @@
     else if (state.googleEmail) googleRegister(verifiedSchool);
     else submitRegistration();
   });
+  /* Pemulihan ikatan: pintasan hanya membuka dialog, server memverifikasi admin dan backup. */
+  const deviceBindingReset = $('#device-binding-reset');
+  const deviceBindingResetOverlay = $('#device-binding-reset-overlay');
+  const deviceBindingResetForm = $('#device-binding-reset-form');
+  const deviceBindingResetMessage = $('#device-binding-reset-message');
+  function tutupDialogLepasIkatan() {
+    if (!deviceBindingReset) return;
+    deviceBindingReset.classList.add('hidden');
+    deviceBindingResetOverlay?.classList.add('hidden');
+    document.body.classList.remove('device-binding-reset-open');
+    deviceBindingResetForm?.reset();
+    samarkanPasswordIkatan();
+    if (deviceBindingResetMessage) {
+      deviceBindingResetMessage.textContent = '';
+      deviceBindingResetMessage.className = 'device-binding-reset-message hidden';
+    }
+  }
+  function bukaDialogLepasIkatan() {
+    if (!deviceBindingReset || $('#login-screen')?.classList.contains('hidden')) return;
+    deviceBindingReset.classList.remove('hidden');
+    deviceBindingResetOverlay?.classList.remove('hidden');
+    document.body.classList.add('device-binding-reset-open');
+    if ($('#login-username')?.value && $('#device-binding-reset-username')) $('#device-binding-reset-username').value = $('#login-username').value;
+    $('#device-binding-reset-username')?.focus();
+  }
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey && event.shiftKey && !event.altKey && String(event.key).toLowerCase() === 'z') {
+      event.preventDefault();
+      bukaDialogLepasIkatan();
+      return;
+    }
+    if (event.key === 'Escape' && deviceBindingReset && !deviceBindingReset.classList.contains('hidden')) tutupDialogLepasIkatan();
+  });
+  $('#device-binding-reset-open')?.addEventListener('click', bukaDialogLepasIkatan);
+  $('#device-binding-reset-close')?.addEventListener('click', tutupDialogLepasIkatan);
+  $('#device-binding-reset-cancel')?.addEventListener('click', tutupDialogLepasIkatan);
+  /* Ikon mata di kolom password: tampilkan/sembunyikan isi tanpa mengubah nilai. */
+  function samarkanPasswordIkatan() {
+    const input = $('#device-binding-reset-password');
+    const tombol = $('#device-binding-reset-toggle');
+    if (input) input.type = 'password';
+    if (tombol) {
+      tombol.classList.remove('aktif');
+      tombol.setAttribute('aria-pressed', 'false');
+      tombol.setAttribute('aria-label', 'Tampilkan password');
+    }
+  }
+  $('#device-binding-reset-toggle')?.addEventListener('click', () => {
+    const input = $('#device-binding-reset-password');
+    const tombol = $('#device-binding-reset-toggle');
+    if (!input || !tombol) return;
+    const tampil = input.type === 'password';
+    input.type = tampil ? 'text' : 'password';
+    tombol.classList.toggle('aktif', tampil);
+    tombol.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+    tombol.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
+    if (tampil) input.focus({ preventScroll: true });
+  });
+  deviceBindingResetForm?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const username = String($('#device-binding-reset-username')?.value || '').trim();
+    const passwordInput = $('#device-binding-reset-password');
+    const password = String(passwordInput?.value || '');
+    const submit = $('#device-binding-reset-submit');
+    if (!username || !password) {
+      deviceBindingResetMessage.textContent = 'Username admin dan password wajib diisi.';
+      deviceBindingResetMessage.className = 'device-binding-reset-message error';
+      return;
+    }
+    submit.disabled = true;
+    deviceBindingResetMessage.textContent = 'Memverifikasi admin dan membuat cadangan database…';
+    deviceBindingResetMessage.className = 'device-binding-reset-message';
+    try {
+      const response = await fetch('/api/auth/release-device-binding', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Ikatan gagal dilepas.');
+      passwordInput.value = '';
+      deviceBindingResetMessage.textContent = (result.message || 'Ikatan berhasil dilepas.') + (result.backup?.dir ? ' Cadangan: ' + result.backup.dir : '');
+      deviceBindingResetMessage.className = 'device-binding-reset-message success';
+      const trigger = $('#device-binding-reset-open');
+      if (trigger) trigger.disabled = true;
+      const loginMessage = $('#login-message');
+      if (loginMessage) { loginMessage.textContent = 'Ikatan sudah dilepas. Sekarang login dengan akun sekolah yang baru.'; loginMessage.className = 'login-message'; }
+    } catch (error) {
+      deviceBindingResetMessage.textContent = error.message;
+      deviceBindingResetMessage.className = 'device-binding-reset-message error';
+    } finally { submit.disabled = false; }
+  });
+
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault();
     const message = $('#login-message');
@@ -1378,12 +1786,29 @@
     message.className = 'login-message';
     button.disabled = true;
     try {
+      const identifier = $('#login-username').value;
+      const remember = Boolean($('#remember-me') && $('#remember-me').checked);
       const res = await fetch('/api/auth/login', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: $('#login-username').value, password: $('#login-password').value })
+        body: JSON.stringify({ username: identifier, password: $('#login-password').value, remember })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Login gagal');
+      // Simpan akun terakhir supaya tidak perlu mengetik/paste ulang saat login berikutnya.
+      try {
+        localStorage.setItem('bosp:lastUser', String(identifier || '').trim());
+        localStorage.setItem('bosp:remember', remember ? '1' : '0');
+      } catch (_) { /* localStorage opsional */ }
+      try {
+        const mauSimpan = $('#simpan-password');
+        const aktifSimpan = Boolean(mauSimpan && mauSimpan.checked);
+        await fetch('/api/auth/simpan-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aktif: aktifSimpan, password: $('#login-password').value })
+        });
+        if (!aktifSimpan) localStorage.removeItem('bosp:lastUser');
+      } catch (_) { /* penyimpanan kredensial tidak boleh menggagalkan login */ }
       showLoggedIn(data.user);
       // Handler login TIDAK memakai medan pro dari balasan login: POST /api/auth/login tidak
       // mengirimkannya (hanya /api/auth/me yang mengirim). Status dibaca segar dari server.
@@ -1394,6 +1819,36 @@
       message.className = 'login-message error';
     } finally { button.disabled = false; }
   });
+  /* Isi otomatis akun terakhir: hemat langkah, dan kurangi salah ketik. */
+  (function pulihkanAkunTerakhir() {
+    try {
+      // Kredensial tersimpan (kalau ada): isi username + sandi + centang.
+      fetch('/api/auth/kredensial').then(r => r.ok ? r.json() : null).then(k => {
+        if (!k || !k.tersimpan) return;
+        const kolomUser = $('#login-username');
+        const kolomSandi = $('#login-password');
+        if (kolomUser && !kolomUser.value) kolomUser.value = k.username || '';
+        if (kolomSandi && !kolomSandi.value) kolomSandi.value = k.password || '';
+        const simpan = $('#simpan-password');
+        if (simpan) simpan.checked = true;
+        const ingat = $('#remember-me');
+        if (ingat) ingat.checked = true;
+      }).catch(() => {});
+
+      const terakhir = localStorage.getItem('bosp:lastUser');
+      const kolom = $('#login-username');
+      if (terakhir && kolom && !kolom.value) {
+        kolom.value = terakhir;
+        const sandi = $('#login-password');
+        if (sandi) sandi.focus();
+      }
+      if (localStorage.getItem('bosp:remember') === '1') {
+        const ingat = $('#remember-me');
+        if (ingat) ingat.checked = true;
+      }
+    } catch (_) { /* localStorage opsional */ }
+  })();
+
   /* Login dengan Google (OAuth) — redirect ke server, kembali dengan sesi */
   document.querySelector('.btn-google').addEventListener('click', () => {
     if (!state.googleConfigured) {
@@ -1563,6 +2018,16 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pendaftaran gagal');
+      try {
+        const mauSimpan = $('#simpan-password');
+        const aktifSimpan = Boolean(mauSimpan && mauSimpan.checked);
+        await fetch('/api/auth/simpan-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aktif: aktifSimpan, password: $('#login-password').value })
+        });
+        if (!aktifSimpan) localStorage.removeItem('bosp:lastUser');
+      } catch (_) { /* penyimpanan kredensial tidak boleh menggagalkan login */ }
       showLoggedIn(data.user);
       await bootApplication(false);
     } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
@@ -1615,6 +2080,16 @@
       }
       const email = data.user.username;
       state.googleEmail = null;
+      try {
+        const mauSimpan = $('#simpan-password');
+        const aktifSimpan = Boolean(mauSimpan && mauSimpan.checked);
+        await fetch('/api/auth/simpan-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aktif: aktifSimpan, password: $('#login-password').value })
+        });
+        if (!aktifSimpan) localStorage.removeItem('bosp:lastUser');
+      } catch (_) { /* penyimpanan kredensial tidak boleh menggagalkan login */ }
       showLoggedIn(data.user);
       await bootApplication(false);
       toast(data.password ? 'Akun terdaftar dengan email Google! Password manual (simpan baik-baik): ' + data.password : 'Selamat datang, ' + email + '!');
@@ -1661,7 +2136,11 @@
       state.regionalSelectedNpsn = npsn;
       const schools = regionalSchoolList();
       state.regionalSchoolIndex = Math.max(0, schools.findIndex(s => String(s.npsn) === String(npsn)));
-    if (target === 'editor' && (state.current === 'bku' || state.current === 'bhp')) loadRegionalEditorDataset(state.current);
+    if (target === 'editor' && state.current === 'rincian-barang') {
+      // PERSEDIAAN admin: kolom cari di kepala halaman juga berpindah sekolah.
+      showEditorLoading('rincian-barang');
+      Promise.resolve(loadRegionalEditorDataset('rincian-barang')).then(() => loadRincianBarangEditor());
+    } else if (target === 'editor' && (state.current === 'bku' || state.current === 'bhp')) loadRegionalEditorDataset(state.current);
     else loadSheetView();
   }
   $('#regional-school-select')?.addEventListener('input', event => handleRegionalSchoolSearchInput(event, 'view'));
@@ -1670,6 +2149,34 @@
   $('#account-admin-settings')?.addEventListener('click', () => {
     switchModule('admin-account');
     $('#account-menu')?.classList.add('hidden');
+  });
+  $('#settings-template-open')?.addEventListener('click', () => {
+    if (!state.currentUser || (!isAdminUser(state.currentUser) && !(Boolean(window.bospDesktop) && isSchoolRole(state.currentUser)))) return;
+    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+    const group = $('#nav-group-settings');
+    if (group) group.hidden = true;
+    openTemplateUploadModal();
+  });
+  $('#settings-school-profile-open')?.addEventListener('click', () => {
+    if (!isSchoolRole(state.currentUser)) return;
+    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+    const group = $('#nav-group-settings');
+    if (group) group.hidden = true;
+    if (typeof openSchoolProfileFromSettings === 'function') openSchoolProfileFromSettings();
+  });
+  $('#settings-update-open')?.addEventListener('click', async () => {
+    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+    const group = $('#nav-group-settings');
+    if (group) group.hidden = true;
+    if (!window.bospDesktop || typeof window.bospDesktop.cekPembaruan !== 'function') {
+      toast('Cek update hanya tersedia pada aplikasi desktop.', true);
+      return;
+    }
+    const button = $('#settings-update-open');
+    if (button) button.disabled = true;
+    try { await window.bospDesktop.cekPembaruan(); }
+    catch (error) { toast('Cek pembaruan gagal: ' + error.message, true); }
+    finally { if (button) button.disabled = false; }
   });
   $('#admin-change-password')?.addEventListener('click', async () => {
     const message = $('#admin-account-message');
@@ -1959,6 +2466,9 @@
     // sama; public/style.css TIDAK disentuh. Tinggi kartu disamakan dengan panel PENGATURAN
     // AKUN (679px, terukur di docs/tests/evidence/shots/step7/eyes-chain.json).
     style.textContent = '#pro-plans-modal .history-modal-card{width:min(1050px,calc(100vw - 32px))}'
+      /* Tanpa kolom harga: satu kolom saja, jadi kartu tidak perlu lebar/tinggi penuh. */
+      + '#pro-plans-modal.pro-satu-kolom .history-modal-card{width:min(560px,calc(100vw - 32px));height:auto;max-height:calc(100vh - 44px)}'
+      + '#pro-plans-modal.pro-satu-kolom .history-modal-body{max-height:calc(100vh - 150px)}'
       + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
       + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
       + '.modal-tengah .history-modal-head{flex:0 0 auto}'
@@ -2148,6 +2658,7 @@
   // Membaca status terbaru dari server lalu memasang lencananya.
   async function proSegarkanLencana() {
     const pro = await proAmbilStatus();
+    if (pro) state.proStatus = pro;
     proTerapkanMenuAkun(pro);
     return pro;
   }
@@ -2319,7 +2830,8 @@
     }
 
     const belumTerhubung = pro && pro.terhubung === false;
-    return '<div class="pro-kartu">'
+    /* Desktop tanpa Midtrans: kartu harga tidak relevan, jadi kolom kiri tidak digambar. */
+    return (!t.configured ? '' : '<div class="pro-kartu">'
       + '<span class="pro-tanda"><span class="bulat">' + PRO_CEK + '</span>Satu-satunya paket</span>'
       + '<div class="pro-nama-paket">PRO 12 BULAN</div>'
       + '<div><span class="pro-harga">' + (t.dpp ? rpAja(t.dpp) : '—') + '</span>'
@@ -2328,25 +2840,80 @@
       + '</div>'
       + '<ul class="pro-punya">' + punya + '</ul>'
       + rinci
-      + '</div>'
+      + '</div>')
       + '<div class="pro-kanan">'
-      + '<p class="pro-judul">Pilih metode pembayaran</p>'
-      + banner
-      + kotakPilih
-      + kartuMetode
-      + kotakCara
-      + aksi
-      + '<p class="pro-catatan" id="pro-bayar-status"></p>'
+      /* Desktop tanpa Midtrans: pembayaran tidak mungkin, jadi kolom kanan berisi
+       * aktivasi kode sekolah — bukan tombol bayar yang tidak bisa dipakai. */
+      + (!t.configured
+        ? proIsiAktivasi(status)
+        : ('<p class="pro-judul">Pilih metode pembayaran</p>' + banner + kotakPilih + kartuMetode + kotakCara + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>'))
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
-      + '<p class="pro-catatan">Masa berlaku PRO 12 bulan sejak diaktifkan. Ada pengingat 30 hari sebelum berakhir. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus.</p>'
+      + '<p class="pro-catatan">Kode baru akan memperpanjang masa aktif.<br />Masa berlaku PRO 12 bulan sejak diaktifkan. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus.</p>'
       + '</div>';
+  }
+
+  /* Kolom kanan modal PRO saat server tidak punya kunci Midtrans (desktop luring):
+     yang ditampilkan aktivasi kode, bukan metode pembayaran yang mustahil dipakai. */
+  function proIsiAktivasi(status) {
+    const aktif = status && status.aktif;
+    const sampai = status && status.proUntil ? String(status.proUntil).slice(0, 10) : '';
+    return '<p class="pro-judul">Aktivasi paket PRO</p>'
+      + '<div class="pro-cara">'
+      + '<p class="pro-cara-judul">' + PRO_KUNCI + '<span>Masukkan kode dari admin</span></p>'
+      + '<ol><li><span class="pro-nomor">1</span><span>Siapkan kode aktivasi yang dikasihkan oleh admin.</span></li>'
+      + '<li><span class="pro-nomor">2</span><span>Tempel kodenya di kotak di bawah, lalu tekan <b>Aktifkan</b>. Tidak perlu internet.</span></li>'
+      + '<li><span class="pro-nomor">3</span><span>Setelah aktif, tab <b>PERSEDIAAN</b> langsung terbuka dan berlaku sampai tanggal pada kode.</span></li></ol>'
+      + '</div>'
+      + '<input class="pro-kotak" id="pro-kode" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
+      + '<button class="pro-aktivasi-tombol" id="pro-aktivasi-tombol" type="button">Aktifkan PRO</button>'
+      + '<p class="pro-catatan" id="pro-aktivasi-status">' + (aktif ? 'Paket PRO aktif sampai ' + sampai + '.' : 'Belum aktif. Tab PERSEDIAAN terkunci sampai kode dimasukkan.') + '</p>';
+  }
+
+  async function proAktivasi() {
+    const input = document.getElementById('pro-kode');
+    const statusEl = document.getElementById('pro-aktivasi-status');
+    const tombol = document.getElementById('pro-aktivasi-tombol');
+    const kode = String((input && input.value) || '').trim();
+    if (!kode) {
+      if (statusEl) { statusEl.textContent = 'Kode aktivasi masih kosong.'; statusEl.style.color = '#b91c1c'; }
+      return;
+    }
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Memeriksa…'; }
+    try {
+      const res = await fetch('/api/pro/aktivasi', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Aktivasi gagal.');
+      if (statusEl) { statusEl.textContent = data.message || 'Paket PRO aktif.'; statusEl.style.color = '#0b5c2e'; }
+      toast(data.message || 'Paket PRO aktif');
+      const info = await proAmbilInfo(true);
+      const status = await proSegarkanLencana();
+      if (info) proPasang(info, status);
+      if (status && status.aktif) state.proStatus = status;
+      if (status && status.aktif && state.pendingProModule) {
+        const targetModule = state.pendingProModule;
+        state.pendingProModule = null;
+        switchModule(targetModule, { proVerified: true });
+      }
+      setTab(state.current);
+    } catch (error) {
+      if (statusEl) { statusEl.textContent = error.message; statusEl.style.color = '#b91c1c'; }
+    } finally {
+      if (tombol) { tombol.disabled = false; tombol.textContent = 'Aktifkan PRO'; }
+    }
   }
 
   // Menggambar ulang isi + memasang ulang pengendali. Dipakai saat dibuka, saat pilihan metode
   // berubah, dan setelah status pembayaran terselaraskan.
   function proPasang(info, status) {
+    const modalPro = document.getElementById('pro-plans-modal');
+    if (modalPro) modalPro.classList.toggle('pro-satu-kolom', !(info && info.tarif && info.tarif.configured));
     const isi = document.getElementById('pro-produk');
+    if (isi) isi.classList.toggle('satu-kolom', !(info && info.tarif && info.tarif.configured));
     if (!isi) return;
     const t = info || {};
     const metode = Array.isArray(t.metode) ? t.metode : [];
@@ -2367,6 +2934,8 @@
         if (tombolBayar && !tombolBayar.disabled) proBayar();
       });
     }
+    const aktivasiTombol = document.getElementById('pro-aktivasi-tombol');
+    if (aktivasiTombol) aktivasiTombol.addEventListener('click', proAktivasi);
     const cek = document.getElementById('pro-cek-tombol');
     if (cek) cek.addEventListener('click', () => proCekStatus(t.terakhir && t.terakhir.order_id));
     const batal = document.getElementById('pro-batal-tombol');
@@ -2472,15 +3041,17 @@
     wrap.setAttribute('aria-label', 'Paket PRO');
     wrap.innerHTML = '<div class="history-modal-card">'
       + '<div class="history-modal-head"><div class="pro-kepala"><span class="kotak-ikon">' + PRO_KARTU + '</span><div><h3>Paket PRO</h3>'
-      + '<p>Satu paket untuk semua fitur. Bayar sekali, langsung dari sini.</p></div></div>'
+      + '<p>Aktivasi memakai kode dari admin. Tanpa internet.</p></div></div>'
       + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
       + '<div class="history-modal-body"><div class="pro-produk" id="pro-produk"></div></div></div>';
     document.body.appendChild(wrap);
     wrap.addEventListener('click', ev => { if (ev.target === wrap) wrap.remove(); });
     document.getElementById('pro-plans-close').addEventListener('click', () => wrap.remove());
 
-    const [info, status] = await Promise.all([proAmbilInfo(), proAmbilStatus()]);
-    if (!document.getElementById('pro-produk')) return; // sudah ditutup sebelum selesai memuat
+      const [info, status] = await Promise.all([proAmbilInfo(), proAmbilStatus()]);
+      if (status) state.proStatus = status;
+      if (!document.getElementById('pro-produk')) return; // sudah ditutup sebelum selesai memuat
+
     // Sengaja TIDAK memilih metode lebih dulu (permintaan pemilik: "kotak pilihan ... dan
     // saat dipilih ia akan menampilkan cara pembayarannya").
     proPasang(info, status);
@@ -2490,6 +3061,10 @@
     $('#account-menu')?.classList.add('hidden');
     $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
     openProPlans();
+  });
+  $('#theme-toggle')?.addEventListener('click', () => {
+    const current = document.body.dataset.theme === 'dark' ? 'dark' : 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
   });
   $('#account-theme-toggle')?.addEventListener('click', () => {
     const sub = $('#theme-menu');
@@ -2512,6 +3087,56 @@
   document.querySelectorAll('.nav-item[data-module]').forEach(btn => {
     btn.addEventListener('click', () => switchModule(btn.dataset.module));
   });
+  document.querySelectorAll('[data-nav-toggle]').forEach(button => {
+    button.addEventListener('click', () => {
+      const group = document.getElementById(button.getAttribute('aria-controls'));
+      if (!group) return;
+      const expanded = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!expanded));
+      group.hidden = expanded;
+    });
+  });
+
+  async function bukaDialogUnduhPersediaan() {
+    if (!await pastikanAksesPro('rincian-barang')) return;
+    const modal = $('#persediaan-unduh-modal');
+    if (!modal) return;
+    const nama = activeRegionalSchoolName() || state.meta?.namaSekolah || 'Sekolah aktif';
+    $('#persediaan-unduh-sekolah-nama').textContent = nama;
+    $('#persediaan-unduh-status').textContent = '';
+    // Unduh semua sekolah = satu lingkup admin; akun sekolah hanya punya dirinya sendiri.
+    $('#persediaan-unduh-semua')?.classList.toggle('hidden', !isRegionalEditorUser());
+    modal.classList.remove('hidden');
+  }
+  function tutupDialogUnduhPersediaan() { $('#persediaan-unduh-modal')?.classList.add('hidden'); }
+  async function unduhTemplatePersediaan(mode) {
+    const sekolahBtn = $('#persediaan-unduh-sekolah');
+    const semuaBtn = $('#persediaan-unduh-semua');
+    const status = $('#persediaan-unduh-status');
+    [sekolahBtn, semuaBtn].forEach(btn => { if (btn) btn.disabled = true; });
+    try {
+      const body = JSON.parse(payload());
+      const admin = isRegionalEditorUser();
+      if (admin && !String(body.npsn || '').trim()) body.npsn = String(state.regionalSelectedNpsn || '').trim();
+      if (mode === 'SEKOLAH') {
+        if (!body.npsn) throw new Error('Pilih sekolah dulu pada pager PERSEDIAAN.');
+        body.rincianOverrides = (state['rincian-barang'] || []).filter(row => row.rowType === 'item')
+          .map(row => ({ kodePersediaan: row.kodePersediaan, jumlahBeban: row.jumlahBeban }));
+        await download('/api/export-persediaan-template', 'Template Persediaan Barang.xlsx', () => JSON.stringify(body));
+      } else {
+        if (!admin) throw new Error('Pilihan semua sekolah hanya tersedia untuk akun admin.');
+        await download('/api/admin/export-persediaan-zip', 'Template Persediaan Semua Sekolah.zip', () => JSON.stringify({ periodeId: body.periodeId || '' }));
+      }
+      tutupDialogUnduhPersediaan();
+    } catch (error) {
+      if (status) status.textContent = error.message;
+      toast(error.message, true);
+    } finally { [sekolahBtn, semuaBtn].forEach(btn => { if (btn) btn.disabled = false; }); }
+  }
+  $('#dl-persediaan')?.addEventListener('click', bukaDialogUnduhPersediaan);
+  $('#persediaan-unduh-close')?.addEventListener('click', tutupDialogUnduhPersediaan);
+  $('#persediaan-unduh-sekolah')?.addEventListener('click', () => unduhTemplatePersediaan('SEKOLAH'));
+  $('#persediaan-unduh-semua')?.addEventListener('click', () => unduhTemplatePersediaan('SEMUA'));
 
   /**
    * Kategori R1: saat pindah tab, isi area konten langsung diganti penanda memuat.
@@ -2534,8 +3159,52 @@
     host.innerHTML = '<div class="empty-note">Memuat ' + esc(label || 'data') + '\u2026</div>';
   }
 
-  function switchModule(mod) {
+  async function pastikanAksesPro(mod) {
+    const role = String(state.currentUser?.role || '');
+    if (role === 'SUPER_ADMIN') return true;
+    // Permintaan pemilik 2026-11-27: tab PERSEDIAAN diaktifkan juga di akun admin.
+    // Datanya BHP sekolah dalam cakupan (bukan data pribadi akun), jadi gerbang PRO
+    // sekolah tidak berlaku untuk peran admin regional.
+    if (['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN'].includes(role)) return true;
+    if (!['USER', 'SEKOLAH'].includes(role)) {
+      toast('Tab ini hanya tersedia untuk akun sekolah.', true);
+      return false;
+    }
+    const status = await proAmbilStatus();
+    if (!status) {
+      toast('Status paket PRO belum bisa diverifikasi. Coba lagi.', true);
+      return false;
+    }
+    state.proStatus = status;
+    if (status.aktif) return true;
+    state.pendingProModule = mod;
+    openProPlans();
+    return false;
+  }
+
+  function switchModule(mod, opsi = {}) {
+    if (mod === 'pengaturan' || mod === 'email-reset-admin') {
+      $('#panel-settings')?.classList.add('hidden');
+      $('#panel-settings')?.classList.remove('active');
+      $('#panel-admin-account')?.classList.add('hidden');
+      $('#panel-admin-account')?.classList.remove('active');
+      return;
+    }
+    if ((mod === 'rincian-barang' || mod === 'persediaan') && !opsi.proVerified) {
+      pastikanAksesPro(mod).then(aktif => {
+        if (!aktif) return;
+        // Jalankan modul yang diklik. pendingProModule hanya dipakai untuk melanjutkan
+        // tujuan setelah aktivasi PRO, bukan untuk hasil pemeriksaan akun PRO aktif.
+        state.pendingProModule = null;
+        switchModule(mod, { proVerified: true });
+      }).catch(() => {
+        state.pendingProModule = mod;
+        openProPlans();
+      });
+      return;
+    }
     const previousModule = state.current;
+    if (!['rincian-barang', 'persediaan'].includes(mod)) state.previousNonProModule = mod;
     state.current = mod;
     state.page = 1;
     if (REGIONAL_SCHOOL_TABS.has(mod) || REGIONAL_VIEWER_SCHOOL_TABS.has(mod)) state.regionalSchoolIndex = 0;
@@ -2555,9 +3224,9 @@
       sheetRequestSerial++;
     }
 
-    if (mod === 'arkas' || mod === 'bku' || mod === 'bhp') {
+    if (mod === 'arkas' || mod === 'bku' || mod === 'bhp' || mod === 'rincian-barang') {
       $('#panel-editor').classList.add('active');
-        if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp')) {
+        if (isRegionalEditorUser() && (mod === 'bku' || mod === 'bhp' || mod === 'rincian-barang')) {
           // Hanya saat benar-benar BERGANTI tab, supaya muat ulang tab yang sama
           // tidak berkedip penanda memuat.
           if (previousModule !== mod) showEditorLoading(mod);
@@ -2567,11 +3236,19 @@
           // Render langsung agar tidak tertimpa request periode aktif yang berbeda.
         // Dulu ada cabang if/else yang dua-duanya memanggil hal yang sama — sudah
         // dirapikan supaya tidak menyesatkan.
-        loadRegionalEditorDataset(mod);
+        const muat = loadRegionalEditorDataset(mod);
+        // PERSEDIAAN admin dihitung dari BHP sekolah terpilih, jadi hitung SETELAH
+        // payload sekolah itu selesai dimuat (kalau tidak, tabelnya kosong).
+        if (mod === 'rincian-barang') Promise.resolve(muat).then(() => loadRincianBarangEditor());
         } else {
         const select = $('#editor-regional-school-select');
         if (select) select.classList.add('hidden');
-        renderEditor();
+        if (mod === 'rincian-barang') {
+          if (previousModule !== mod) showEditorLoading(mod);
+          loadRincianBarangEditor();
+        } else {
+          renderEditor();
+        }
       }
     } else if (SHEET_MODULES[mod]) {
       $('#panel-view').classList.add('active');
@@ -2581,17 +3258,6 @@
       // berkedip penanda memuat.
       if (previousModule !== mod) showViewLoading(SHEET_MODULES[mod].title);
       loadSheetView();
-    } else if (mod === 'pengaturan') {
-      $('#panel-settings').classList.remove('hidden');
-      $('#panel-settings').classList.add('active');
-      loadSettings();
-    } else if (mod === 'email-reset-admin') {
-      // Modul ini dihapus 2026-09-18 (permintaan pemilik): RESET EMAIL kini sub-tab di dalam
-      // PENGATURAN. Cabang ini cuma jaring pengaman bila localStorage masih menyimpan nama
-      // lama — daftar modul yang sah sudah tidak memuatnya, jadi normalnya tak pernah tercapai.
-      $('#panel-settings').classList.remove('hidden');
-      $('#panel-settings').classList.add('active');
-      loadSettings();
     } else if (mod === 'admin-account') {
       $('#panel-admin-account').classList.remove('hidden');
       $('#panel-admin-account').classList.add('active');
@@ -2599,6 +3265,11 @@
       kontrolSesiBuka();
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
+    } else if (mod === 'impor-paket') {
+      // Tab impor paket punya panel sendiri (permintaan pemilik 2026-11-27), tidak lagi
+      // menumpang di atas tabel BKU/BHP. Info kelengkapan dimuat saat tab dibuka.
+      $('#panel-impor-paket').classList.add('active');
+      muatInfoPaket();
     } else if (mod === 'persediaan') {
       aktifkanPersediaan();
     }
@@ -2728,7 +3399,8 @@
     finally { state.regionalSchoolsRequest = null; }
   }
   async function loadRegionalEditorDataset(module) {
-    if (!isRegionalEditorUser() || !['bku', 'bhp'].includes(module)) return;
+    // `rincian-barang` ikut: PERSEDIAAN admin memakai BHP sekolah terpilih, sumber yang sama.
+    if (!isRegionalEditorUser() || !['bku', 'bhp', 'rincian-barang'].includes(module)) return;
     const serial = ++regionalEditorRequest;
     try {
       if (!state.regionalSyncedSchools.length) await loadRegionalEditorSchools();
@@ -3038,19 +3710,116 @@
     }
   }
 
+  /* Laporan Rincian Barang: kode dan hierarki dihitung server dari baris BHP.
+   * Sisa stok disimpan lokal per NPSN; hanya kolom jumlah beban yang dapat diedit. */
+  const KUNCI_SISA_PERSEDIAAN = 'bosp.persediaan.sisa';
+  function npsnPersediaan() { return String(state.meta?.npsn || ''); }
+  function muatSisaPersediaan() {
+    try {
+      const semua = JSON.parse(localStorage.getItem(KUNCI_SISA_PERSEDIAAN) || '{}');
+      return semua[npsnPersediaan()] || {};
+    } catch (_) { return {}; }
+  }
+  function simpanSisaPersediaan(peta) {
+    try {
+      const semua = JSON.parse(localStorage.getItem(KUNCI_SISA_PERSEDIAAN) || '{}');
+      semua[npsnPersediaan()] = peta;
+      localStorage.setItem(KUNCI_SISA_PERSEDIAAN, JSON.stringify(semua));
+    } catch (_) { /* localStorage opsional */ }
+  }
+  function badanPersediaan(sisa) {
+    return {
+      // Admin regional: `state.meta.npsn` bisa kosong saat payload dimuat per kecamatan,
+      // jadi sekolah terpilih dipakai sebagai cadangan supaya scope tetap terkirim.
+      npsn: npsnPersediaan() || String(state.regionalSelectedNpsn || ''), meta: state.meta || {},
+      items: (state.bhp || []).map((row, index) => ({
+        tanggal: row.tanggal || '', indeks: index, uraian: row.uraian || '',
+        kodeRekening: row.kodeRekening || '', kodeBelanja: row.kodeRekening || '',
+        jumlah: row.jumlah, hargaSatuan: row.hargaSatuan, realisasi: row.realisasi,
+        idBarang: row.idBarang || '', sisa: sisa[index] !== undefined ? sisa[index] : 0
+      }))
+    };
+  }
+  function hitungRingkasanRincian(rows) {
+    const items = (rows || []).filter(row => row && row.rowType === 'item');
+    (rows || []).filter(row => row && row.rowType === 'category').forEach(category => {
+      const prefix = String(category.kodePersediaan || '');
+      const children = items.filter(item => String(item.kodePersediaan || '').startsWith(prefix + '.'));
+      category.beban = children.reduce((total, item) => total + parseMoney(item.beban), 0);
+      category.totalSaldoAkhir = children.reduce((total, item) => total + parseMoney(item.totalSaldoAkhir), 0);
+    });
+    return rows;
+  }
+  async function loadRincianBarangEditor() {
+    const mod = 'rincian-barang';
+    try {
+      const response = await fetch('/api/persediaan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(badanPersediaan(muatSisaPersediaan()))
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (response.status === 402 || data.code === 'PRO_REQUIRED') {
+          state.pendingProModule = mod;
+          openProPlans();
+          switchModule(state.previousNonProModule || 'bku', { proVerified: true });
+          return;
+        }
+        const error = new Error(data.error || 'Gagal memetakan data BHP ke Persediaan.');
+        error.status = response.status;
+        error.code = data.code;
+        throw error;
+      }
+      const sisa = muatSisaPersediaan();
+      const itemSequence = new Map();
+      let kategori7 = 0, kategori9 = 0, kategori12 = 0;
+      state[mod] = (data.baris || []).map(row => {
+        if (!row.barang) {
+          if (row.level === 2) kategori7++;
+          else if (row.level === 3) kategori9++;
+          else kategori12++;
+          return { rowType: 'category', hierarchyLevel: row.level, kodePersediaan: row.kode, uraian: row.uraian, jumlahBeli: '', satuanBeli: '', hargaBeli: '', pembelian: row.beli || 0, jumlahSaldoAkhir: '', satuanSaldoAkhir: '', hargaSaldoAkhir: '', totalSaldoAkhir: row.saldo || 0, jumlahBeban: '', satuanBeban: '', hargaBeban: '', beban: row.beban || 0 };
+        }
+        const seq = (itemSequence.get(row.kode) || 0) + 1;
+        itemSequence.set(row.kode, seq);
+        const code = row.kode + '.' + String(seq).padStart(3, '0');
+        const jumlahBeli = Number(row.jumlah) || 0;
+        const harga = Number(row.harga) || 0;
+        const jumlahSaldoAkhir = Math.max(0, Math.min(Number(sisa[code]) || 0, jumlahBeli));
+        const jumlahBeban = Math.max(0, jumlahBeli - jumlahSaldoAkhir);
+        return { rowType: 'item', hierarchyLevel: row.level, kodePersediaan: code, uraian: row.uraian, subUraian: '', jumlahBeli, satuanBeli: row.satuan || '', hargaBeli: harga, pembelian: row.beli || 0, jumlahSaldoAkhir, satuanSaldoAkhir: row.satuan || '', hargaSaldoAkhir: harga, totalSaldoAkhir: jumlahSaldoAkhir * harga, jumlahBeban, satuanBeban: row.satuan || '', hargaBeban: harga, beban: jumlahBeban * harga };
+      });
+      hitungRingkasanRincian(state[mod]);
+      state.rincianHierarchyCounts = [kategori7, kategori9, kategori12];
+      if ((data.belumTerpetakan || []).length) toast(data.belumTerpetakan.length + ' baris BHP belum memiliki mapping kode persediaan.', true);
+      renderEditor();
+    } catch (error) {
+      if (error && (error.status === 402 || error.code === 'PRO_REQUIRED')) {
+        state.pendingProModule = mod;
+        openProPlans();
+        switchModule(state.previousNonProModule || 'bku', { proVerified: true });
+        return;
+      }
+      state[mod] = [];
+      renderEditor();
+      toast('Gagal memuat Rincian Barang: ' + error.message, true);
+    }
+  }
+
   function renderEditor() {
     applyAccountRegionMeta();
     if (state.current === 'arkas') {
       state.arkas = normalizeArkasRows(state.arkas);
     }
     const mod = MODULES[state.current];
-    const rows = state[state.current];
+    const rows = state[state.current] || [];
     const dataRows = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total') : rows;
 
     $('#page-title').textContent = mod.title;
     $('#page-subtitle').textContent = mod.period;
     const admin = isAdminUser(state.currentUser);
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
+    const exportOnlyEditor = state.current === 'rincian-barang';
     const editorPanel = $('#panel-editor');
     releaseAdminBootState();
     // Pemilik (2026-09-13): "sekarang bener bro ga salah dalam posisi dan ukuran cardnya.
@@ -3068,6 +3837,12 @@
       if (regionalEditor) slotKartuRingkas.appendChild(kartuRingkas);
       else if (kartuRingkas.parentElement !== kolomKartu) kolomKartu.insertBefore(kartuRingkas, kolomKartu.firstElementChild);
     }
+    const identitas = $('#school-info');
+    if (identitas) identitas.classList.toggle('hidden', exportOnlyEditor);
+    const summaryCards = editorPanel ? editorPanel.querySelector('.cards-row') : null;
+    if (summaryCards) summaryCards.classList.toggle('hidden', exportOnlyEditor);
+    const miniSummary = $('#rincian-toolbar-summary');
+    if (miniSummary) miniSummary.classList.toggle('hidden', !exportOnlyEditor);
     const importBoxEl = $('#import-box');
     const importSlot = $('#editor-import-slot');
     const schoolImportSlot = $('#school-import-slot');
@@ -3076,8 +3851,11 @@
       else if (schoolImportSlot) schoolImportSlot.appendChild(importBoxEl);
       // Peran admin: card unggah PDF disembunyikan. Fungsinya pindah ke tombol toolbar
       // (khusus Admin Kecamatan), jadi tidak ada kemampuan yang hilang.
-      importBoxEl.classList.toggle('hidden', regionalEditor);
+      importBoxEl.classList.toggle('hidden', regionalEditor || exportOnlyEditor);
     }
+    // Panel impor paket .bosp TIDAK lagi menumpang di tab BKU/BHP (permintaan pemilik
+    // 2026-11-27): ia punya tab sendiri (#panel-impor-paket) dan dimuat saat tab itu
+    // dibuka, jadi renderEditor tidak boleh menyentuhnya.
     // B.1 nomor 1 (2026-09-18): tata letak per peran sudah FINAL di titik ini — kelas compact,
     // posisi kartu ringkas, serta posisi dan sembunyi/tampilnya card unggah PDF. Baru sekarang
     // `role-pending` dilepas. Terukur sebelum perbaikan ini: card unggah PDF sempat tampil
@@ -3098,7 +3876,7 @@
     $('#btn-excel').title = state.current === 'arkas' ? 'Unduh hasil mapping RKAS (file terpisah)' : 'Unduh Excel BOSP';
     // Semua unduhan dipusatkan di tab UNDUH. Tombol toolbar BKU/BHP
     // disembunyikan untuk sekolah maupun seluruh role admin.
-    const hideEditorDownloads = state.current === 'bku' || state.current === 'bhp';
+    const hideEditorDownloads = ['bku', 'bhp', 'rincian-barang'].includes(state.current);
     $('#btn-excel').classList.toggle('hidden', hideEditorDownloads);
     // Tombol "Unduh PDF" di toolbar editor sudah dihapus: fungsinya tidak
     // berhubungan dengan tab editor mana pun (di ARKAS pun ia mengunduh PDF
@@ -3113,8 +3891,8 @@
     $('#si-kabupaten').textContent = schoolKabupaten;
     $('#si-provinsi').textContent = `Kab. ${schoolKabupaten}, Prov. ${schoolProvinsi}`;
     const showSourceFund = state.current === 'bku' || state.current === 'bhp';
-    $('#si-sumber-label').textContent = showSourceFund ? 'SUMBER DANA' : 'TRIWULAN';
-    $('#si-sumber').textContent = showSourceFund ? (state.meta.sumberDana || '-') : (state.meta.triwulan || 'I, II, III dan IV');
+    $('#si-sumber-label').textContent = showSourceFund ? 'SUMBER DANA' : (state.current === 'rincian-barang' ? 'LAPORAN' : 'TRIWULAN');
+    $('#si-sumber').textContent = showSourceFund ? (state.meta.sumberDana || '-') : (state.current === 'rincian-barang' ? 'Persediaan dari BHP' : (state.meta.triwulan || 'I, II, III dan IV'));
     const addressBlock = $('#school-info .si-address-block');
     if (addressBlock) addressBlock.setAttribute('aria-label', 'Alamat sekolah');
 
@@ -3122,6 +3900,22 @@
     $('#sum-2-label').textContent = mod.sum2.label;
     $('#sum-1-value').textContent = mod.sum1.calc(dataRows);
     $('#sum-2-value').textContent = mod.sum2.calc(dataRows);
+    if (state.current === 'rincian-barang') {
+      const itemRows = dataRows.filter(row => row.rowType === 'item');
+      const totalBeli = sum(itemRows, 'pembelian');
+      $('#page-title').textContent = 'RINCIAN BARANG PERSEDIAAN';
+      $('#page-subtitle').textContent = 'Pemetaan dari data BHP';
+      $('#table-title').textContent = 'Rincian Barang Persediaan';
+      // Judul mengikuti sekolah aktif, persis seperti BKU/BHP:
+      // "Rincian Barang Persediaan — SD NEGERI SIDAMEKAR".
+      renderTitleScope('#table-title', 'table-title-scope');
+      const jumlah = document.getElementById('rincian-toolbar-count');
+      const pembelian = document.getElementById('rincian-toolbar-purchase');
+      if (jumlah) jumlah.textContent = itemRows.length.toLocaleString('id-ID');
+      if (pembelian) pembelian.textContent = fmtNum(totalBeli);
+      const info = $('#page-info');
+      if (info) info.textContent = dataRows.length.toLocaleString('id-ID') + ' baris · Total pembelian ' + fmtNum(totalBeli);
+    }
 
     const fname = state.current === 'arkas' ? state.arkasFile : state.files[state.current];
     const uploadStatus = state.uploadStatus[state.current] || 'idle';
@@ -3133,7 +3927,7 @@
     //                                   sebab card unggah PDF-nya dihapus untuk peran admin.
     //   Sekolah                       -> tetap Review PDF seperti sebelumnya.
     const peranSekarang = state.currentUser ? state.currentUser.role : '';
-    const tombolDitiadakan = peranSekarang === 'SUPER_ADMIN' || peranSekarang === 'ADMIN_KABUPATEN';
+    const tombolDitiadakan = exportOnlyEditor || peranSekarang === 'SUPER_ADMIN' || peranSekarang === 'ADMIN_KABUPATEN';
     const tombolUnggahKecamatan = peranSekarang === 'ADMIN_KECAMATAN';
     const addButton = $('#btn-add-row');
     if (tombolDitiadakan) {
@@ -3238,8 +4032,30 @@
     }
     head.appendChild(tr);
 
-    const isArkas = state.current === 'arkas';
-    const totalRows = isArkas ? rows.filter(r => r.rowType !== 'total') : rows;
+      const isArkas = state.current === 'arkas';
+      const isRincian = state.current === 'rincian-barang';
+      if (isRincian) {
+        const groups = [['KODE REKENING', 1], ['URAIAN', 1], ['PEMBELIAN', 4], ['SALDO AKHIR', 4], ['BEBAN PERSEDIAAN', 4]];
+        const top = document.createElement('tr');
+        const bottom = document.createElement('tr');
+        const nomor = document.createElement('th');
+        nomor.textContent = 'NO'; nomor.rowSpan = 2; top.appendChild(nomor);
+        for (const [title, span] of groups) {
+          const th = document.createElement('th'); th.textContent = title; th.colSpan = span;
+          if (span === 1) th.rowSpan = 2;
+          top.appendChild(th);
+          if (span > 1) ['Jumlah', 'Satuan', 'Harga', 'Total'].forEach(label => { const sub = document.createElement('th'); sub.textContent = label; bottom.appendChild(sub); });
+        }
+        head.replaceChildren(top, bottom);
+        const subheader = bottom;
+        for (const groupRow of [top, bottom]) Array.from(groupRow.children).forEach((cell, index) => {
+          if (groupRow === bottom || (index >= 2 && index <= 4)) cell.classList.add('num');
+        });
+        const isItemRow = row => row && row.rowType === 'item';
+        mod.fields = mod.fields.filter(field => field[0] !== 'subUraian');
+      }
+      const totalRows = isArkas ? rows.filter(r => r.rowType !== 'total') : rows;
+
     const totalRowsCount = totalRows.length;
     const totalPages = Math.max(1, Math.ceil(totalRowsCount / PAGE_SIZE));
     if (state.page > totalPages) state.page = totalPages;
@@ -3247,7 +4063,7 @@
     const start = (state.page - 1) * PAGE_SIZE;
     // ARKAS, BKU, dan BHP memakai satu area scroll vertikal yang sama.
     // Row total ARKAS tetap ditampilkan paling bawah, tetapi tidak dihitung sebagai data.
-    const isEditorScroll = state.current === 'bku' || state.current === 'arkas' || state.current === 'bhp';
+    const isEditorScroll = state.current === 'bku' || state.current === 'arkas' || state.current === 'bhp' || isRincian;
     const displayRows = isArkas ? [...totalRows, ...rows.filter(r => r.rowType === 'total')] : rows;
     const slice = isEditorScroll ? displayRows : rows.slice(start, start + PAGE_SIZE);
     const renderStart = isEditorScroll ? 0 : start;
@@ -3262,9 +4078,87 @@
          tdNo.textContent = gi + 1;
          trB.appendChild(tdNo);
        }
-       if (state.current === 'arkas' && row.rowType) trB.classList.add('arkas-row-' + row.rowType);
+        if (state.current === 'arkas' && row.rowType) trB.classList.add('arkas-row-' + row.rowType);
+        if (isRincian) {
+          const code = String(row.kodePersediaan || '');
+          const digits = code.replace(/\D/g, '').length;
+          if (row.rowType === 'category') trB.classList.add('rincian-row-category');
+          if (row.rowType === 'item') trB.classList.add('rincian-row-item');
+          if (digits === 7) trB.classList.add('rincian-code-7');
+          else if (digits === 9) trB.classList.add('rincian-code-9');
+          else if (digits === 12) trB.classList.add('rincian-code-12');
+        }
 
-       if (isArkas && row.rowType === 'total') {
+
+       if (isRincian) {
+          const kode = String(row.kodePersediaan || '');
+          const digits = kode.replace(/\D/g, '').length;
+          if (row.rowType === 'category') trB.classList.add('rincian-row-category');
+          if (row.rowType === 'item') trB.classList.add('rincian-row-item');
+          if (digits === 7) trB.classList.add('rincian-code-7');
+          else if (digits === 9) trB.classList.add('rincian-code-9');
+          else if (digits === 12) trB.classList.add('rincian-code-12');
+          const add = (value, field, editable) => {
+            const cell = document.createElement('td');
+            cell.dataset.field = field;
+            cell.className = ['jumlahBeban','jumlahBeli','jumlahSaldoAkhir','hargaBeli','pembelian','totalSaldoAkhir','hargaBeban','beban'].includes(field) ? 'num' : '';
+            cell.textContent = value === undefined || value === null || value === '' ? '' : (typeof value === 'number' ? fmtNum(value) : String(value));
+            if (editable) {
+              cell.contentEditable = 'true';
+              cell.classList.add('rincian-editable');
+              cell.addEventListener('blur', () => {
+                const n = Math.max(0, Math.round(parseMoney(cell.textContent)));
+                row.jumlahBeban = Math.min(n, parseMoney(row.jumlahBeli));
+                row.beban = row.jumlahBeban * parseMoney(row.hargaBeban);
+                row.jumlahSaldoAkhir = Math.max(0, parseMoney(row.jumlahBeli) - row.jumlahBeban);
+                row.totalSaldoAkhir = row.jumlahSaldoAkhir * parseMoney(row.hargaSaldoAkhir);
+                const sisa = muatSisaPersediaan();
+                sisa[row.kodePersediaan] = row.jumlahSaldoAkhir;
+                simpanSisaPersediaan(sisa);
+                hitungRingkasanRincian(rows);
+                persistWorkbook();
+                renderTable(mod, rows);
+              });
+            }
+            trB.appendChild(cell);
+          };
+          add(row.kodePersediaan, 'kodePersediaan', false);
+          add(row.uraian, 'uraian', false);
+          add(row.jumlahBeli, 'jumlahBeli', false); add(row.satuanBeli, 'satuanBeli', false); add(row.hargaBeli, 'hargaBeli', false); add(row.pembelian, 'pembelian', false);
+          add(row.jumlahSaldoAkhir, 'jumlahSaldoAkhir', false); add(row.satuanSaldoAkhir, 'satuanSaldoAkhir', false); add(row.hargaSaldoAkhir, 'hargaSaldoAkhir', false); add(row.totalSaldoAkhir, 'totalSaldoAkhir', false);
+          add(row.jumlahBeban, 'jumlahBeban', row.rowType === 'item'); add(row.satuanBeban, 'satuanBeban', false); add(row.hargaBeban, 'hargaBeban', false); add(row.beban, 'beban', false);
+        } else if (isRincian) {
+          const add = (value, field, editable) => {
+            const cell = document.createElement('td');
+            cell.dataset.field = field;
+            cell.className = ['jumlahBeban','jumlahBeli','jumlahSaldoAkhir','hargaBeli','pembelian','totalSaldoAkhir','hargaBeban','beban'].includes(field) ? 'num' : '';
+            cell.textContent = value === undefined || value === null || value === '' ? '' : (typeof value === 'number' ? fmtNum(value) : String(value));
+            if (editable) {
+              cell.contentEditable = 'true';
+              cell.classList.add('rincian-editable');
+              cell.addEventListener('blur', () => {
+                const jumlahBeban = Math.min(Math.max(0, Math.round(parseMoney(cell.textContent))), parseMoney(row.jumlahBeli));
+                row.jumlahBeban = jumlahBeban;
+                row.beban = jumlahBeban * parseMoney(row.hargaBeban);
+                row.jumlahSaldoAkhir = Math.max(0, parseMoney(row.jumlahBeli) - jumlahBeban);
+                row.totalSaldoAkhir = row.jumlahSaldoAkhir * parseMoney(row.hargaSaldoAkhir);
+                const sisa = muatSisaPersediaan();
+                sisa[row.kodePersediaan] = row.jumlahSaldoAkhir;
+                simpanSisaPersediaan(sisa);
+                hitungRingkasanRincian(rows);
+                persistWorkbook();
+                renderTable(mod, rows);
+              });
+            }
+            trB.appendChild(cell);
+          };
+          add(row.kodePersediaan, 'kodePersediaan', false);
+          add(row.uraian, 'uraian', false);
+          add(row.jumlahBeli, 'jumlahBeli', false); add(row.satuanBeli, 'satuanBeli', false); add(row.hargaBeli, 'hargaBeli', false); add(row.pembelian, 'pembelian', false);
+          add(row.jumlahSaldoAkhir, 'jumlahSaldoAkhir', false); add(row.satuanSaldoAkhir, 'satuanSaldoAkhir', false); add(row.hargaSaldoAkhir, 'hargaSaldoAkhir', false); add(row.totalSaldoAkhir, 'totalSaldoAkhir', false);
+          add(row.jumlahBeban, 'jumlahBeban', row.rowType === 'item'); add(row.satuanBeban, 'satuanBeban', false); add(row.hargaBeban, 'hargaBeban', false); add(row.beban, 'beban', false);
+        } else if (isArkas && row.rowType === 'total') {
+
          // Mengikuti PDF: label Jumlah membentang dari NO sampai TARIF HARGA,
          // lalu lima angka tetap berada pada JUMLAH dan TRIWULAN 1-4.
          const label = document.createElement('td');
@@ -3349,6 +4243,11 @@
     // Kolom lain mengikuti isi terpanjangnya, URAIAN menyerap sisa ruang.
     // Tab arkas/bhp tidak disentuh. Hanya tampilan: struktur data, state, dan
     // hasil unduhan tetap sama.
+    if (state.current === 'rincian-barang' && editorTable) {
+      editorTable.style.width = '100%';
+      editorTable.style.minWidth = '1380px';
+      editorTable.querySelectorAll('td[data-field="uraian"]').forEach(cell => { cell.style.minWidth = '320px'; cell.style.whiteSpace = 'normal'; });
+    }
     if (state.current === 'bku') {
       const table = editorTable;
       const wrap = table ? table.parentElement : null;
@@ -3417,7 +4316,10 @@
   // Tab editor yang punya navigasi antar sekolah. ARKAS belum termasuk: endpoint
   // data regional per sekolah belum melayani ARKAS, jadi pager di sana akan jadi
   // tombol mati (persis masalah yang baru diperbaiki).
-  const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp']);
+  // PERSEDIAAN (`rincian-barang`) ikut sejak 2026-11-27 (permintaan pemilik): pager
+  // sekolahnya harus sama dengan BKU/BHP, karena datanya juga dihitung dari BHP
+  // sekolah yang sedang dibuka.
+  const REGIONAL_SCHOOL_TABS = new Set(['bku', 'bhp', 'rincian-barang']);
   // Tab viewer yang punya navigasi antar sekolah. REKAP SEMESTER (rekap) dan
   // REKAP BELANJA (belanja) sengaja TIDAK termasuk karena keduanya rekap agregat,
   // bukan data per sekolah.
@@ -3441,7 +4343,11 @@
     state.selectedHistorySchoolName = selected.nama || selected.npsn;
     // Pindah sekolah juga mengganti isi tabel, jadi beri penanda memuat supaya
     // data sekolah sebelumnya tidak terlihat seolah sudah siap.
-    if (REGIONAL_SCHOOL_TABS.has(state.current)) {
+    if (state.current === 'rincian-barang') {
+      // Ganti sekolah saat di tab PERSEDIAAN: muat BHP sekolah itu, lalu hitung ulang.
+      showEditorLoading('rincian-barang');
+      Promise.resolve(loadRegionalEditorDataset('rincian-barang')).then(() => loadRincianBarangEditor());
+    } else if (REGIONAL_SCHOOL_TABS.has(state.current)) {
       showEditorLoading(state.current);
       loadRegionalEditorDataset(state.current);
     } else {
@@ -3573,6 +4479,10 @@
       const start = (state.page - 1) * PAGE_SIZE + 1;
       const end = Math.min(state.page * PAGE_SIZE, total);
       info.textContent = 'Menampilkan ' + start + ' - ' + end + ' dari ' + total + ' baris';
+    }
+    if (state.current === 'rincian-barang') {
+      const totalBeli = sum((state['rincian-barang'] || []).filter(row => row.rowType === 'item'), 'pembelian');
+      info.textContent = total.toLocaleString('id-ID') + ' baris · Total pembelian ' + fmtNum(totalBeli);
     }
     const pager = $('#pager');
     pager.innerHTML = '';
@@ -4027,6 +4937,72 @@
   $('#admin-export-excel')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'excel'); });
   $('#admin-export-pdf')?.addEventListener('click', () => { if (adminExportMode) runAdminExport(adminExportMode, 'pdf'); });
 
+  /* ========== PAKET .bosp UNTUK ADMIN KECAMATAN (F2) ==========
+   * Sekolah mengekspor satu periode menjadi satu berkas kecil, lalu berkasnya
+   * dibawa sendiri ke kecamatan (tanpa jaringan). Daftar periode diambil dari
+   * dataset yang sudah Sinkron, jadi tombol ini tidak pernah menawarkan periode
+   * yang kosong. */
+  let paketEksporPeriode = [];
+  async function openPaketEksporModal() {
+    const modal = $('#paket-ekspor-modal');
+    if (!modal) return;
+    const select = $('#paket-ekspor-periode');
+    const info = $('#paket-ekspor-info');
+    const tombolUnduh = $('#paket-ekspor-unduh');
+    select.innerHTML = '<option value="">Memuat…</option>';
+    select.disabled = true;
+    tombolUnduh.disabled = true;
+    info.textContent = 'Membaca data tersinkron…';
+    modal.classList.remove('hidden');
+    try {
+      const res = await fetch('/api/sekolah/paket-periode');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Daftar periode gagal dimuat.');
+      paketEksporPeriode = data.periode || [];
+      if (!paketEksporPeriode.length) {
+        select.innerHTML = '<option value="">Belum ada data</option>';
+        info.textContent = 'Belum ada data tersinkron. Klik Sinkron dulu, baru ekspor paket.';
+        return;
+      }
+      select.innerHTML = paketEksporPeriode
+        .map(p => '<option value="' + escAttr(p.id) + '">' + esc(p.nama + (p.jenis ? ' • ' + p.jenis : '')) + '</option>')
+        .join('');
+      select.disabled = false;
+      tombolUnduh.disabled = false;
+      info.textContent = 'Pilih periode, lalu klik Unduh Paket. Berkasnya kecil dan aman dikirim lewat WhatsApp.';
+    } catch (e) {
+      info.textContent = e.message;
+    }
+  }
+  async function unduhPaketSekolah() {
+    const select = $('#paket-ekspor-periode');
+    const info = $('#paket-ekspor-info');
+    const tombol = $('#paket-ekspor-unduh');
+    const periodeId = select && select.value;
+    if (!periodeId) return;
+    const pilihan = paketEksporPeriode.find(p => String(p.id) === String(periodeId)) || {};
+    const npsn = (state.meta && state.meta.npsn) || (state.currentUser && state.currentUser.npsn) || '';
+    const nama = 'BOSP-' + npsn + '-' + pilihan.tahun + '-S' + pilihan.semester + '.bosp';
+    tombol.disabled = true;
+    info.textContent = 'Menyiapkan paket…';
+    try {
+      await download('/api/sekolah/ekspor-paket', nama, () => JSON.stringify({ periodeId }));
+      updateDownloadProgress(1, 1);
+      info.textContent = 'Paket siap: ' + nama + '. Kirim berkas ini ke admin kecamatan.';
+      toast('Paket sekolah berhasil diunduh.');
+      setTimeout(() => updateDownloadProgress(0, 0, true), 1200);
+    } catch (e) {
+      updateDownloadProgress(0, 0, true);
+      info.textContent = e.message;
+      toast(e.message, true);
+    } finally {
+      tombol.disabled = false;
+    }
+  }
+  $('#btn-ekspor-paket')?.addEventListener('click', openPaketEksporModal);
+  $('#paket-ekspor-close')?.addEventListener('click', () => $('#paket-ekspor-modal')?.classList.add('hidden'));
+  $('#paket-ekspor-unduh')?.addEventListener('click', unduhPaketSekolah);
+
   $('#dl-full').addEventListener('click', async () => {
     if (isAdminScopedExportUser()) {
       adminExportKind = 'full';
@@ -4038,6 +5014,239 @@
     catch (e) { toast(e.message, true); }
     btn.disabled = false;
   });
+
+  /* ========== IMPOR PAKET .bosp DI KECAMATAN (F4) ==========
+   * Panel ini hanya tampil untuk ADMIN_KECAMATAN. Alurnya sengaja dua langkah
+   * (pilih berkas → Impor) supaya admin melihat periode aktif dan daftar berkas
+   * lebih dulu; impor langsung saat memilih berkas terlalu mudah salah semester.
+   * Laporan per berkas ditampilkan apa adanya dari server, termasuk alasan tolak. */
+  let paketImporFiles = [];
+  let paketImporInfo = null;
+  let paketImporSibuk = false;
+
+  function ukuranBerkas(bytes) {
+    const n = Number(bytes) || 0;
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(0) + ' KB';
+    return (n / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+  function setPaketStatus(teks, jenis) {
+    const el = $('#paket-impor-status');
+    if (!el) return;
+    el.textContent = teks || '';
+    el.classList.toggle('galat', jenis === 'galat');
+    el.classList.toggle('ok', jenis === 'ok');
+  }
+  function renderDaftarPaket() {
+    const daftar = $('#paket-impor-daftar');
+    const tombol = $('#btn-paket-impor');
+    const bersih = $('#btn-paket-bersihkan');
+    if (!daftar || !tombol) return;
+    daftar.innerHTML = paketImporFiles.map((f, i) => '<li><span>' + esc(f.name) + '</span><span>' + ukuranBerkas(f.size) + '</span>'
+      + '<button type="button" data-paket-hapus="' + i + '" aria-label="Buang ' + escAttr(f.name) + '">×</button></li>').join('');
+    daftar.classList.toggle('hidden', !paketImporFiles.length);
+    tombol.disabled = paketImporSibuk || !paketImporFiles.length;
+    if (bersih) bersih.classList.toggle('hidden', !paketImporFiles.length || paketImporSibuk);
+    if (paketImporFiles.length) setPaketStatus(paketImporFiles.length + ' berkas siap diimpor.', 'ok');
+  }
+  function tambahBerkasPaket(list) {
+    const masuk = Array.from(list || []);
+    const bukan = masuk.filter(f => !/\.bosp$/i.test(f.name || ''));
+    const pakai = masuk.filter(f => /\.bosp$/i.test(f.name || ''));
+    const kunci = new Set(paketImporFiles.map(f => f.name + '|' + f.size));
+    for (const f of pakai) {
+      if (kunci.has(f.name + '|' + f.size)) continue;
+      kunci.add(f.name + '|' + f.size);
+      paketImporFiles.push(f);
+    }
+    if (paketImporFiles.length > 50) {
+      paketImporFiles = paketImporFiles.slice(0, 50);
+      setPaketStatus('Maksimal 50 berkas per batch; sisanya diabaikan.', 'galat');
+    } else if (bukan.length) {
+      setPaketStatus(bukan.length + ' berkas diabaikan karena bukan .bosp.', 'galat');
+    } else if (!paketImporFiles.length) {
+      setPaketStatus('Belum ada berkas dipilih.');
+    }
+    renderDaftarPaket();
+  }
+  function renderKelengkapanPaket(data) {
+    const angka = $('#paket-kelengkapan-angka');
+    const isi = $('#paket-kelengkapan-isi');
+    const bar = $('#paket-kelengkapan-bar');
+    const belum = $('#paket-kelengkapan-belum');
+    const tombol = $('#btn-paket-teruskan');
+    if (!angka || !belum) return;
+    const r = data.ringkasan || { total: 0, sudahMasuk: 0, belumMasuk: 0 };
+    angka.textContent = r.sudahMasuk + ' dari ' + r.total + ' sekolah masuk';
+    const persen = r.total ? Math.round((r.sudahMasuk / r.total) * 100) : 0;
+    if (isi) isi.style.width = persen + '%';
+    if (bar) bar.setAttribute('aria-valuenow', String(persen));
+    const daftar = Array.isArray(data.sekolah) ? data.sekolah : [];
+    if (!r.total) {
+      belum.innerHTML = '<span class="lengkap">Master sekolah kosong — impor master sekolah dulu.</span>';
+    } else if (!r.belumMasuk) {
+      belum.innerHTML = '<span class="lengkap">Semua sekolah sudah masuk periode ini.</span>';
+    } else {
+      belum.innerHTML = daftar.filter(s => !s.masuk)
+        .map(s => '<span><b>' + esc(s.npsn || '-') + '</b> · ' + esc(s.nama || '-') + '</span>')
+        .join('');
+    }
+    if (tombol) {
+      tombol.disabled = paketTersibukTeruskan || !r.sudahMasuk || !data.periode;
+      tombol.textContent = r.sudahMasuk ? 'Teruskan ' + r.sudahMasuk + ' Sekolah' : 'Teruskan ke Kabupaten';
+      tombol.title = r.belumMasuk
+        ? r.belumMasuk + ' sekolah belum masuk dan tidak ikut diteruskan.'
+        : 'Semua sekolah pada periode ini akan diteruskan.';
+    }
+  }
+  async function muatInfoPaket() {
+    const periodeEl = $('#paket-impor-periode');
+    const hint = $('#paket-impor-hint');
+    if (!periodeEl) return;
+    try {
+      const res = await fetch('/api/admin/region/status-paket');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Info periode gagal dimuat.');
+      paketImporInfo = data;
+      const p = data.periode;
+      periodeEl.textContent = p ? (p.nama_periode || ('Semester ' + p.semester + ' ' + p.tahun_anggaran)) : 'Belum diset';
+      const r = data.ringkasan || {};
+      if (hint) {
+        hint.textContent = r.total
+          ? 'Master sekolah: ' + r.total + ' SD Negeri • ' + (r.sudahMasuk || 0) + ' sudah masuk, ' + (r.belumMasuk || 0) + ' belum.'
+          : 'Master sekolah kosong. Impor master sekolah dulu sebelum menerima paket.';
+      }
+      renderKelengkapanPaket(data);
+      if (!p) setPaketStatus('Periode aktif kecamatan belum diset. Semua paket akan ditolak sampai periode ditetapkan.', 'galat');
+    } catch (e) {
+      periodeEl.textContent = '-';
+      if (hint) hint.textContent = e.message;
+      const statusKelengkapan = $('#paket-kelengkapan-status');
+      if (statusKelengkapan) statusKelengkapan.textContent = e.message;
+    }
+  }
+  let paketTersibukTeruskan = false;
+  async function teruskanPaket() {
+    const tombol = $('#btn-paket-teruskan');
+    const status = $('#paket-kelengkapan-status');
+    if (paketTersibukTeruskan) return;
+    paketTersibukTeruskan = true;
+    if (tombol) tombol.disabled = true;
+    if (status) { status.textContent = 'Meneruskan data ke kabupaten…'; status.classList.remove('galat', 'ok'); }
+    try {
+      // Rute lama, tanpa parameter tambahan: ia meneruskan SELURUH dataset SYNCED
+      // pada periode aktif di cakupan kecamatan ini.
+      const res = await fetch('/api/admin/region/forward', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Penerusan gagal.');
+      const jumlah = Array.isArray(data.forwarded) ? data.forwarded.length : 0;
+      if (status) { status.textContent = jumlah + ' dataset diteruskan ke kabupaten.'; status.classList.add('ok'); }
+      toast(jumlah + ' dataset diteruskan ke kabupaten.');
+      state.regionalSchoolsLoaded = false;
+      state.regionalSchoolsRequest = null;
+      await muatInfoPaket();
+      if (status && !status.textContent) status.textContent = 'Tidak ada dataset SYNCED untuk diteruskan.';
+    } catch (e) {
+      if (status) { status.textContent = e.message; status.classList.add('galat'); }
+      toast(e.message, true);
+    } finally {
+      paketTersibukTeruskan = false;
+      const sekarang = $('#btn-paket-teruskan');
+      if (sekarang && paketImporInfo) renderKelengkapanPaket(paketImporInfo);
+    }
+  }
+  $('#btn-paket-teruskan')?.addEventListener('click', teruskanPaket);
+  function renderLaporanPaket(data) {
+    const laporan = $('#paket-impor-laporan');
+    const tbody = $('#paket-impor-tbody');
+    const ringkasan = $('#paket-impor-ringkasan');
+    if (!laporan || !tbody || !ringkasan) return;
+    const hasil = Array.isArray(data.hasil) ? data.hasil : [];
+    const label = { diterima: 'Diterima', ditolak: 'Ditolak', perlu_tinjau: 'Perlu tinjau' };
+    tbody.innerHTML = hasil.map(h => {
+      const baris = (h.baris && (h.baris.bku || h.baris.bhp)) ? (h.baris.bku || 0) + ' BKU · ' + (h.baris.bhp || 0) + ' BHP' : '-';
+      return '<tr>'
+        + '<td data-label="Berkas">' + esc(h.berkas || '-') + '</td>'
+        + '<td data-label="NPSN">' + esc(h.npsn || '-') + '</td>'
+        + '<td data-label="Sekolah">' + esc(h.sekolah || '-') + '</td>'
+        + '<td data-label="Periode">' + esc(h.periode || '-') + '</td>'
+        + '<td data-label="Baris" class="num">' + esc(baris) + '</td>'
+        + '<td data-label="Status"><span class="st ' + escAttr(h.status || '') + '">' + esc(label[h.status] || h.status || '-') + '</span></td>'
+        + '<td data-label="Alasan"><div class="alasan">' + esc(h.alasan || (h.status === 'diterima' ? 'Tersimpan.' : '-'))
+        + (h.kode ? '<span class="kode">' + esc(h.kode) + '</span>' : '') + '</div></td>'
+        + '</tr>';
+    }).join('');
+    const r = data.ringkasan || {};
+    ringkasan.innerHTML = '<span class="terima">' + (r.diterima || 0) + ' diterima</span>'
+      + '<span class="tolak">' + (r.ditolak || 0) + ' ditolak</span>'
+      + '<span class="tinjau">' + (r.perluTinjau || 0) + ' perlu tinjau</span>';
+    laporan.classList.remove('hidden');
+  }
+  async function jalankanImporPaket() {
+    if (!paketImporFiles.length || paketImporSibuk) return;
+    paketImporSibuk = true;
+    renderDaftarPaket();
+    setPaketStatus('Mengimpor ' + paketImporFiles.length + ' berkas…');
+    const fd = new FormData();
+    paketImporFiles.forEach(f => fd.append('pakets', f, f.name));
+    try {
+      const res = await fetch('/api/admin/region/impor-paket', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Impor paket gagal.');
+      renderLaporanPaket(data);
+      const r = data.ringkasan || {};
+      setPaketStatus((r.diterima || 0) + ' diterima, ' + (r.ditolak || 0) + ' ditolak, ' + (r.perluTinjau || 0) + ' perlu tinjau.', (r.ditolak ? 'galat' : 'ok'));
+      paketImporFiles = [];
+      renderDaftarPaket();
+      // Sekolah yang baru masuk harus langsung muncul di pemilih sekolah editor.
+      state.regionalSchoolsLoaded = false;
+      state.regionalSchoolsRequest = null;
+      muatInfoPaket();
+      toast((r.diterima || 0) + ' paket sekolah diimpor.');
+    } catch (e) {
+      setPaketStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      paketImporSibuk = false;
+      const input = $('#paket-file-input');
+      if (input) input.value = '';
+      renderDaftarPaket();
+    }
+  }
+  const paketFileInput = $('#paket-file-input');
+  $('#btn-paket-pilih')?.addEventListener('click', () => paketFileInput && paketFileInput.click());
+  $('#paket-impor-drop')?.addEventListener('click', () => paketFileInput && paketFileInput.click());
+  $('#paket-impor-drop')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (paketFileInput) paketFileInput.click(); }
+  });
+  paketFileInput?.addEventListener('change', () => {
+    tambahBerkasPaket(paketFileInput.files);
+    paketFileInput.value = '';
+  });
+  $('#paket-impor-daftar')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-paket-hapus]');
+    if (!btn || paketImporSibuk) return;
+    paketImporFiles.splice(Number(btn.dataset.paketHapus), 1);
+    if (!paketImporFiles.length) setPaketStatus('');
+    renderDaftarPaket();
+  });
+  $('#btn-paket-bersihkan')?.addEventListener('click', () => {
+    if (paketImporSibuk) return;
+    paketImporFiles = [];
+    setPaketStatus('');
+    renderDaftarPaket();
+  });
+  $('#btn-paket-impor')?.addEventListener('click', jalankanImporPaket);
+  const paketDrop = $('#paket-impor-drop');
+  if (paketDrop) {
+    ['dragenter', 'dragover'].forEach(ev => paketDrop.addEventListener(ev, e => { e.preventDefault(); paketDrop.classList.add('dragover'); }));
+    ['dragleave', 'dragend'].forEach(ev => paketDrop.addEventListener(ev, () => paketDrop.classList.remove('dragover')));
+    paketDrop.addEventListener('drop', e => {
+      e.preventDefault();
+      paketDrop.classList.remove('dragover');
+      tambahBerkasPaket(e.dataTransfer && e.dataTransfer.files);
+    });
+  }
 
   /* ========== VIEWER SHEET ========== */
   // Satu filter bersama dipakai oleh REKAP SEMESTER dan REKAP BELANJA.
@@ -5443,6 +6652,26 @@ const viewLoading = new Set();
       await loadTemplates();
     } catch (e) { setTemplateMessage(e.message, true); }
   }
+  /* Nama berkas pada baris "Berkas template" di modal unggah template.
+   * Input file-nya sendiri tetap asli (dipakai FormData), hanya tampilannya
+   * diganti tombol "Pilih File" bergaya 3D. */
+  function perbaruiNamaBerkasTemplate() {
+    const label = $('#template-file-name');
+    if (!label) return;
+    const input = $('#template-file');
+    const berkas = input && input.files && input.files[0] ? input.files[0] : null;
+    if (!berkas) {
+      label.textContent = 'Tidak ada file yang dipilih';
+      label.classList.remove('ada');
+      label.removeAttribute('title');
+      return;
+    }
+    const mb = berkas.size ? (berkas.size / 1048576).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' MB' : '';
+    label.textContent = mb ? berkas.name + ' • ' + mb : berkas.name;
+    label.title = berkas.name;
+    label.classList.add('ada');
+  }
+
   function openTemplateUploadModal() {
     const modal = $('#template-upload-modal');
     if (!modal) return;
@@ -5453,6 +6682,7 @@ const viewLoading = new Set();
     if (status) { status.textContent = ''; status.classList.remove('error'); }
     const file = $('#template-file');
     if (file) file.value = '';
+    perbaruiNamaBerkasTemplate();
   }
   function closeTemplateUploadModal() {
     $('#template-upload-modal')?.classList.add('hidden');
@@ -5460,6 +6690,22 @@ const viewLoading = new Set();
   $('#tpl-upload-open')?.addEventListener('click', openTemplateUploadModal);
   $('#tpl-refresh')?.addEventListener('click', loadTemplates);
   $('#template-upload-close')?.addEventListener('click', closeTemplateUploadModal);
+  $('#template-file')?.addEventListener('change', perbaruiNamaBerkasTemplate);
+  $('#template-upload-reset')?.addEventListener('click', () => {
+    const file = $('#template-file');
+    if (file) file.value = '';
+    const jenis = $('#template-jenis');
+    if (jenis) jenis.value = 'SEKOLAH';
+    const tahun = $('#template-tahun');
+    if (tahun) tahun.value = String(new Date().getFullYear());
+    const semester = $('#template-semester');
+    if (semester) semester.value = '1';
+    const catatan = $('#template-catatan');
+    if (catatan) catatan.value = '';
+    const status = $('#template-upload-status');
+    if (status) { status.textContent = ''; status.classList.remove('error'); }
+    perbaruiNamaBerkasTemplate();
+  });
   $('#template-upload-modal')?.addEventListener('click', event => {
     if (event.target && event.target.id === 'template-upload-modal') closeTemplateUploadModal();
   });
@@ -5494,11 +6740,29 @@ const viewLoading = new Set();
     finally { if (button) button.disabled = false; }
   });
 
+  /* Desktop sekolah hanya dapat mengelola template milik instalasinya sendiri. */
+  function pasangPengaturanSekolah() {
+    const panel = $('#panel-settings');
+    if (!panel) return;
+    panel.querySelectorAll('.tabs .tab[data-stab]').forEach(tab => {
+      tab.classList.toggle('hidden', tab.dataset.stab !== 'template');
+      tab.classList.toggle('active', tab.dataset.stab === 'template');
+    });
+    panel.querySelectorAll('.spanel').forEach(section => {
+      section.classList.toggle('active', section.id === 'stab-template');
+    });
+  }
+
   async function loadSettings() {
     // Panel PENGATURAN kini terbuka untuk seluruh role admin, tetapi /api/settings
     // tetap khusus SUPER_ADMIN (lihat scripts/verify-authorization.js). Kartu kode
     // referensi disembunyikan untuk role lain supaya tidak menampilkan "-" kosong
     // atau memicu toast error.
+    if (Boolean(window.bospDesktop) && state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role)) {
+      pasangPengaturanSekolah();
+      await loadTemplates();
+      return;
+    }
     const isSuperAdmin = Boolean(state.currentUser && state.currentUser.role === 'SUPER_ADMIN');
     document.querySelectorAll('.settings-meta .sum-card').forEach(card => card.classList.toggle('hidden', !isSuperAdmin));
     try {
@@ -5689,6 +6953,7 @@ const viewLoading = new Set();
   });
 
   /* ---------- init ---------- */
+  try { pasangCangkangDesktop(); } catch (error) { console.error('[cangkang]', error); }
   async function bootApplication(restore = true, adminMode = false) {
     const schoolSession = isSchoolRole(state.currentUser);
     // Akun sekolah memulai dari state bersih lalu memulihkan dataset tersinkron
@@ -5734,7 +6999,26 @@ const viewLoading = new Set();
   (async () => {
     try {
       const gres = await fetch('/api/auth/google-status');
-      if (gres.ok) { const g = await gres.json(); state.googleConfigured = !!g.configured; }
+      if (gres.ok) {
+        const g = await gres.json();
+        state.googleConfigured = !!g.configured;
+        // Satu instalasi satu akun. Keterangan ikatan TIDAK ditampilkan di kotak login;
+        // muncul hanya lewat tombol "Cek di sini" setelah ada yang mencoba akun lain.
+        if (g.ikatan && g.ikatan.username) {
+          state.ikatanPerangkat = g.ikatan;
+          $('#device-binding-reset-open')?.classList.remove('hidden');
+          const daftar = $('#show-register');
+          if (daftar) daftar.style.display = 'none';
+          const kolom = $('#login-username');
+          if (kolom && !kolom.value) kolom.value = g.ikatan.username;
+        }
+// Versi desktop luring: jangan tawarkan jalur yang memang tidak tersedia.
+        if (g.mode === 'desktop-offline') {
+          document.querySelectorAll('.btn-google, .login-divider').forEach(el => el.classList.add('hidden'));
+          const forgotEmail = $('#forgot-email-link');
+          if (forgotEmail) forgotEmail.classList.add('hidden');
+        }
+      }
     } catch (e) { state.googleConfigured = false; }
     const qp = new URLSearchParams(window.location.search);
     const googleFail = qp.get('login') === 'google-fail';
@@ -5774,6 +7058,16 @@ const viewLoading = new Set();
         return;
       }
         const data = await res.json();
+      try {
+        const mauSimpan = $('#simpan-password');
+        const aktifSimpan = Boolean(mauSimpan && mauSimpan.checked);
+        await fetch('/api/auth/simpan-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ aktif: aktifSimpan, password: $('#login-password').value })
+        });
+        if (!aktifSimpan) localStorage.removeItem('bosp:lastUser');
+      } catch (_) { /* penyimpanan kredensial tidak boleh menggagalkan login */ }
       showLoggedIn(data.user);
       await bootApplication(true, isAdminUser(data.user));
       // Pemasangan tulisan status PRO yang SEBENARNYA: blok ini memakai /api/auth/me yang
@@ -5817,6 +7111,7 @@ const viewLoading = new Set();
     sum,
     fmtNum,
     parseMoney,
+    hitungRingkasanRincian,
     // Baris BKU hasil pemetaan PDF — sumber kwitansi, sama seperti yang tampil di tab BKU.
      barisBku: () => (state.bku || []).map(r => ({ ...r })),
      // Baris RKAS yang sedang dipegang aplikasi — dipakai SPPD hanya sebagai

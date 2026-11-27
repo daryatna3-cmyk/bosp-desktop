@@ -1,10 +1,23 @@
 /**
  * server.js — Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP)
- * Berjalan di: http://localhost:3000
+ * Berjalan di: http://localhost:3100 (desktop offline)
  */
 'use strict';
 
 require('dotenv').config();
+
+/* Tahap 3: semua tulisan runtime ke %APPDATA%\BOSP\. Harus dijalankan SEBELUM
+ * modul lain di-require, karena beberapa modul membaca folder dari env/env saat load. */
+const appPaths = require('./lib/app-paths');
+appPaths.applyEnvDefaults();
+const appLayout = appPaths.ensureLayout();
+if (appLayout.migration && appLayout.migration.migrated) {
+  console.log('[app-paths] data lama dipindahkan ke folder APPDATA: ' + (appLayout.migration.files || []).join(', '));
+}
+if (appLayout.migration && appLayout.migration.error) {
+  console.error('[app-paths] migrasi data lama gagal: ' + appLayout.migration.error);
+}
+
 const crypto = require('crypto');
 const { promisify } = require('util');
 const scryptAsync = promisify(crypto.scrypt);
@@ -31,6 +44,10 @@ const bankStatement = require('./lib/bank-statement');
 // supaya semua konsumen (viewer, editor, pager, engine turunan) menerima bentuk
 // field yang sama. Lihat lib/transaction-rows.js.
 const { normalizeBkuRows, normalizeBhpRows } = require('./lib/transaction-rows');
+// Laporan Persediaan: baris BHP → pohon kode 1.1.7 (kamus di lib/data/korek-persediaan.json).
+const { hitungPersediaan } = require('./lib/persediaan');
+const { buatPdfPersediaan } = require('./lib/persediaan-pdf');
+const { exportPersediaanTemplate } = require('./lib/persediaan-export');
 // Penulis workbook PAJAK (template gabungan BKU+PAJAK+BHP). Melihat lib/pajak-export.js.
 const { writePajakWorkbook, PAJAK_TEMPLATE_XLSX, PAJAK_ADMIN_TEMPLATE_XLSX } = require('./lib/pajak-export');
 // Cache TTL untuk jalur viewer admin regional (kategori R1 — performa).
@@ -40,6 +57,7 @@ const {
   configured: supabaseConfigured,
   host: supabaseHost,
   getPilotSummary,
+  request: dbRequest,
   getSchoolByNpsn,
   getSchoolById,
   getSchoolUserBySchoolId,
@@ -60,9 +78,13 @@ const {
 
    replaceTransactionDataset,
   getUserByUsername,
+  getUserByLogin,
   getUserByGoogleEmail,
   getRegionNames,
   createGoogleSchoolUser,
+  verifySchoolIdentity,
+  registerSchoolAccount,
+  updateSchoolProfileLocal,
   createEmailResetRequest,
   getPendingEmailResetBySchool,
   listEmailResetRequests,
@@ -74,25 +96,41 @@ const {
   rejectEmailResetRequest,
   updateAdminCredentials,
   updateSupabaseUserIdentity,
-  consumeLifetimeQuota
-} = require('./lib/supabase');
+   consumeLifetimeQuota
+  } = require('./lib/db-local');
+
+/* Catatan desktop luring: `configured` dari adapter lokal selalu bernilai true dan
+ * dipetakan sebagai `supabaseConfigured` (nama lama) di blok impor di atas.
+ * Penanda ini berarti "basis data tersedia", BUKAN "Supabase terhubung". */
+
+
 const lifetimeQuota = require('./lib/lifetime-quota-contract');
 const sessionStore = require('./lib/session-store');
 const regionalUpload = require('./lib/regional-upload-contract');
+const paketEkspor = require('./lib/paket-ekspor');
+const paketImpor = require('./lib/paket-impor');
+const paketSekolah = require('./lib/paket-sekolah');
+const APLIKASI_VERSI = require('./package.json').version;
 
 // Paket PRO: harga, mesin Midtrans, dan lapisan pesanan. Ketiganya di lib/ (bukan zona beku).
 const proPricing = require('./lib/pro-pricing');
 const midtrans = require('./lib/midtrans');
 const proOrders = require('./lib/pro-orders');
+const proLicense = require('./lib/pro-license');
+const kredensialLokal = require('./lib/kredensial-lokal');
+const ikatanAkun = require('./lib/ikatan-akun');
+const localBackup = require('./lib/local-backup');
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const kwitansiRoutes = require('./lib/kwitansi-routes');
 const sppdRoutes = require('./lib/sppd-routes');
-const TEMPLATE_SRC = path.join(__dirname, 'template', 'Template Kertas Kerja BOSP.xlsx');
+// Template MASTER dibaca dari resources/ (read-only). File kerja yang ditulis
+// aplikasi (current.xlsx + unggahan admin) berada di %APPDATA%\BOSP\template\.
+const TEMPLATE_SRC = appPaths.resourcePath('template', 'Template Kertas Kerja BOSP.xlsx');
 // File kerja admin (DAFTAR SEKOLAH & KODE REKENING). Override BOSP_CURRENT_XLSX
 // dipakai untuk pengujian agar tidak menyentuh file kerja asli.
-const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : path.join(__dirname, 'template', 'current.xlsx');
-const ADMIN_TEMPLATE_XLSX = process.env.BOSP_ADMIN_XLSX ? path.resolve(process.env.BOSP_ADMIN_XLSX) : path.join(__dirname, 'template', 'Template Kertas Kerja BOSP Admin Lengkap.xlsx');
-const ADMIN_SCHOOL_TEMPLATE_XLSX = process.env.BOSP_ADMIN_SCHOOL_XLSX ? path.resolve(process.env.BOSP_ADMIN_SCHOOL_XLSX) : path.join(__dirname, 'template', 'Template Kertas Kerja BOSP Admin Persekolah.xlsx');
+const CURRENT_XLSX = process.env.BOSP_CURRENT_XLSX ? path.resolve(process.env.BOSP_CURRENT_XLSX) : appPaths.templatePath('current.xlsx');
+const ADMIN_TEMPLATE_XLSX = process.env.BOSP_ADMIN_XLSX ? path.resolve(process.env.BOSP_ADMIN_XLSX) : appPaths.resourcePath('template', 'Template Kertas Kerja BOSP Admin Lengkap.xlsx');
+const ADMIN_SCHOOL_TEMPLATE_XLSX = process.env.BOSP_ADMIN_SCHOOL_XLSX ? path.resolve(process.env.BOSP_ADMIN_SCHOOL_XLSX) : appPaths.resourcePath('template', 'Template Kertas Kerja BOSP Admin Persekolah.xlsx');
 
 // Sheet yang dihitung ulang dari BKU (sumber data) via engine — meniru formula template
 const DEPENDENT_SHEETS = new Set(['PAJAK', 'RO', 'Rekap_Semester I', 'REKAP BELANJA', 'BA REKON', 'LAM BA REKON', 'SPTJM']);
@@ -111,8 +149,9 @@ const pendingGoogleSession = new Map();
 const rateBuckets = new Map();
 const SESSION_COOKIE = 'bosp_session';
 const COOKIE_SECURE = String(process.env.COOKIE_SECURE || '').trim().toLowerCase() === 'true' || String(process.env.BASE_URL || '').startsWith('https://');
-const AUTH_RATE_LIMIT = 20;
-const API_RATE_LIMIT = 240;
+// Bisa dinaikkan lewat env untuk pengujian otomatis (desktop pemakaian tunggal).
+const AUTH_RATE_LIMIT = Number(process.env.BOSP_AUTH_RATE_LIMIT || 20);
+const API_RATE_LIMIT = Number(process.env.BOSP_API_RATE_LIMIT || 240);
 const RATE_WINDOW_MS = 60 * 1000;
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 // Payload kerja terisolasi per sekolah + periode + pemilik sesi. Ini menggantikan
@@ -364,7 +403,10 @@ function kunciPembacaanSheet({ name, maxRows, viewNpsn, srcFile, q, allowedNpsns
 }
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3100;
+/* Desktop luring: hanya menerima koneksi dari komputer ini. Set BOSP_HOST=0.0.0.0
+ * kalau memang perlu diakses dari perangkat lain di jaringan lokal. */
+const HOST = process.env.BOSP_HOST || '127.0.0.1';
 
 /* ===== Login dengan Google (OAuth 2.0) — opsional =====
  * Aktif hanya jika GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET diisi di .env.
@@ -434,7 +476,7 @@ function rateLimit(name, limit) {
 }
 app.use('/api/auth', rateLimit('auth', AUTH_RATE_LIMIT));
 app.use('/api', rateLimit('api', API_RATE_LIMIT));
-app.use(express.static(path.join(__dirname, 'public'), {
+app.use(express.static(appPaths.resourcePath('public'), {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('app.js') || filePath.endsWith('index.html')) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -442,7 +484,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   }
 }));
 // Asset autentikasi lokal dari sample/ref, tidak bergantung CDN eksternal.
-app.use('/ref-assets', express.static(path.join(__dirname, 'sample', 'ref')));
+app.use('/ref-assets', express.static(appPaths.resourcePath('sample', 'ref')));
 app.use(express.json({ limit: '25mb' }));
 
 function auditActionFor(req, statusCode) {
@@ -591,7 +633,12 @@ function getSession(req) {
   sessionStore.save(sessions);
   return session;
 }
+/* Desktop luring: satu komputer, satu pengguna. Sesi lama diambil alih saat login
+ * ulang (mis. browser ditutup tanpa logout). Versi daring tetap memakai penjagaan
+ * multi-perangkat di bawah ini. */
+const DESKTOP_SESSION_TAKEOVER = true;
 function activeSessionConflict(user, req) {
+  if (DESKTOP_SESSION_TAKEOVER) return false;
   const key = sessionAccountKey(user);
   if (!key) return false;
   const activeToken = activeSessions.get(key);
@@ -612,7 +659,9 @@ function appendSetCookie(res, cookie) {
   cookies.push(cookie);
   res.setHeader('Set-Cookie', cookies);
 }
-function setSession(res, user) {
+function setSession(res, user, options = {}) {
+  // "Ingat saya" memperpanjang umur sesi; tanpa itu tetap 7 hari seperti biasa.
+  const ttlMs = (Number(options.days) > 0 ? Number(options.days) : 7) * 24 * 60 * 60 * 1000;
   const token = require('crypto').randomBytes(32).toString('hex');
   const accountKey = sessionAccountKey(user);
   if (accountKey) {
@@ -621,9 +670,9 @@ function setSession(res, user) {
     if (previousToken && previousToken !== token) sessions.delete(previousToken);
     activeSessions.set(accountKey, token);
   }
-  { const createdAt = Date.now(); sessions.set(token, { user, accountKey, createdAt, lastActivity: createdAt, expiresAt: createdAt + SESSION_TTL_MS }); }
+  { const createdAt = Date.now(); sessions.set(token, { user, accountKey, createdAt, lastActivity: createdAt, expiresAt: createdAt + ttlMs }); }
   sessionStore.persistNow(sessions);
-  appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
+  appendSetCookie(res, `${SESSION_COOKIE}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(ttlMs / 1000)}${COOKIE_SECURE ? '; Secure' : ''}`);
 }
 function clearSession(req, res) {
   const token = readCookies(req)[SESSION_COOKIE];
@@ -714,7 +763,28 @@ async function findSchoolByIdentity(npsn, schoolName) {
 async function findUserByCredentials(username, password) {
   const wantedUser = cleanAuthValue(username);
   const wantedPassword = String(password == null ? '' : password).trim();
-  const rows = await getSchoolRows();
+  // Di desktop, kolom google_email dipakai sebagai alias login (OAuth mati).
+  const local = await getUserByLogin(username);
+  if (local) {
+    if (!local.active || !await verifyPassword(wantedPassword, local.password_hash)) return null;
+    if (local.role === 'SEKOLAH' && local.school_id) {
+      const school = await getSchoolById(local.school_id);
+      if (!school) return null;
+      return { id: local.id, schoolId: school.id, npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: school.kabupaten && school.kabupaten.nama, provinsi: school.provinsi || 'Jawa Barat', username: local.username, role: 'SEKOLAH', kepalaSekolah: school.nama_kepala || '', nipKepala: school.nip_kepala || '', bendahara: school.nama_bendahara || '', nipBendahara: school.nip_bendahara || '' };
+    }
+    if (['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(local.role)) {
+      const region = await getRegionNames({ kecamatanId: local.kecamatan_id, kabupatenId: local.kabupaten_id });
+      return { id: local.id, adminId: local.id, username: local.username, role: local.role, kecamatanId: local.kecamatan_id || null, kabupatenId: local.kabupaten_id || null, kecamatan: region.kecamatan, kabupaten: region.kabupaten, mustChangePassword: Boolean(local.must_change_password) };
+    }
+  }
+  /* Cadangan berkas kerja: hanya untuk akun lama yang belum masuk tabel `users`.
+   * Kegagalan membaca workbook TIDAK boleh menggagalkan login lokal desktop. */
+  let rows = [];
+  try {
+    rows = await getSchoolRows();
+  } catch (error) {
+    console.error('[auth/login][legacy-workbook]', error.message);
+  }
   for (const row of rows) {
     const cells = cellsObject(row);
     if (cleanAuthValue(cells.P) !== wantedUser) continue;
@@ -810,13 +880,17 @@ app.post('/api/auth/google-session', (req, res) => {
 });
 app.post('/api/admin/change-password', async (req, res) => {
   try {
-    const admin = getAdminSession(req);
-    if (!admin || !admin.adminId) return res.status(403).json({ error: 'Akses admin diperlukan.' });
+    /* Ganti password MILIK SENDIRI — berlaku untuk semua peran (sekolah maupun admin).
+     * Dulu memakai getAdminSession() sehingga akun sekolah selalu ditolak
+     * "Akses admin diperlukan." */
+    const sesi = getSession(req);
+    const akunSesi = sesi && sesi.user;
+    if (!akunSesi || !akunSesi.username) return res.status(401).json({ error: 'Sesi login tidak ditemukan. Silakan login ulang.' });
     const { currentPassword, newPassword } = req.body || {};
     if (!currentPassword || !newPassword || String(newPassword).length < 8) return res.status(400).json({ error: 'Password baru minimal 8 karakter.' });
-    const account = await getUserByUsername(admin.username);
+    const account = await getUserByLogin(akunSesi.username);
     if (!account || !await verifyPassword(currentPassword, account.password_hash)) return res.status(401).json({ error: 'Password saat ini tidak cocok.' });
-    await updateAdminCredentials(admin.adminId, { passwordHash: await hashPassword(newPassword), mustChangePassword: false });
+    await updateAdminCredentials(account.id, { passwordHash: await hashPassword(newPassword), mustChangePassword: false });
     const session = getSession(req);
     if (session) session.user.mustChangePassword = false;
     res.json({ changed: true, message: 'Password berhasil diubah.' });
@@ -845,14 +919,71 @@ app.post('/api/admin/link-google-email-legacy-disabled', async (req, res) => {
     res.status(500).json({ error: 'Gagal menautkan email Google.' });
   }
 });
+app.post('/api/auth/release-device-binding', async (req, res) => {
+  const desktopReleaseKey = String(process.env.BOSP_DEVICE_RELEASE_KEY || '').trim();
+  const suppliedDesktopReleaseKey = String(req.get('X-BOSP-Desktop-Release-Key') || '');
+  const desktopTrusted = String(process.env.BOSP_DESKTOP || '') === '1';
+  const releaseKeyValid = Boolean(desktopReleaseKey && suppliedDesktopReleaseKey
+    && desktopReleaseKey.length === suppliedDesktopReleaseKey.length
+    && crypto.timingSafeEqual(Buffer.from(desktopReleaseKey), Buffer.from(suppliedDesktopReleaseKey)));
+  if (!desktopTrusted && !releaseKeyValid) {
+    return res.status(404).json({ error: 'Fitur ini hanya tersedia di aplikasi desktop.', code: 'DESKTOP_ONLY' });
+  }
+  const rawUsername = String(req.body?.username || '').trim();
+  const password = String(req.body?.password || '');
+  if (!rawUsername || !password) {
+    return res.status(400).json({ error: 'Username admin dan password wajib diisi.', code: 'ADMIN_CREDENTIALS_REQUIRED' });
+  }
+
+  try {
+    const admin = await findUserByCredentials(rawUsername, password);
+    if (!admin || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(admin.role)) {
+      return res.status(403).json({ error: 'Kredensial admin tidak valid atau akun ini bukan admin.', code: 'ADMIN_AUTH_REQUIRED' });
+    }
+
+    const currentBinding = await ikatanAkun.baca();
+    if (!currentBinding) {
+      return res.status(409).json({ error: 'Perangkat ini memang belum terikat ke akun sekolah.', code: 'DEVICE_NOT_BOUND' });
+    }
+
+    const backupName = 'sebelum-lepas-ikatan-' + new Date().toISOString().replace(/[:.]/g, '-');
+    const backup = await localBackup.runBackup({ force: true, name: backupName });
+    if (!backup || backup.ok !== true || backup.created !== true) {
+      console.error('[auth/release-device-binding] backup gagal:', backup && backup.error || 'hasil backup tidak sukses');
+      return res.status(500).json({ error: 'Cadangan data gagal dibuat. Ikatan tidak diubah; coba lagi atau gunakan metode manual.', code: 'DEVICE_BINDING_BACKUP_FAILED' });
+    }
+
+    await ikatanAkun.lepas();
+    try {
+      await createAuditLog({
+        actorUserId: admin.id || admin.adminId || null,
+        action: 'DESKTOP_DEVICE_BINDING_RELEASED',
+        entityType: 'ikatan_perangkat',
+        entityId: '1',
+        metadata: { previous_username: currentBinding.username, admin_username: admin.username, backup_dir: backup.dir }
+      });
+    } catch (error) {
+      console.error('[auth/release-device-binding][audit]', error.message);
+    }
+
+    return res.json({ released: true, backup: { dir: backup.dir, dbBytes: backup.dbBytes }, message: 'Ikatan dilepas. Data sekolah tetap tersimpan; silakan login dengan akun sekolah berikutnya.' });
+  } catch (error) {
+    console.error('[auth/release-device-binding]', error);
+    return res.status(500).json({ error: 'Gagal melepas ikatan perangkat. Data dan ikatan tidak sengaja dihapus.', code: 'DEVICE_BINDING_RELEASE_FAILED' });
+  }
+});
+
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const { username, password } = req.body || {};
+    const { username, password, remember } = req.body || {};
     if (!username || !password) return res.status(400).json({ error: 'Username dan Password wajib diisi.' });
     const user = await findUserByCredentials(username, password);
     if (!user) return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
+    /* Satu instalasi satu akun: akun pertama yang berhasil login mengikat perangkat. */
+    const ikatan = await ikatanAkun.periksa(user);
+    if (!ikatan.ok) return res.status(403).json({ code: ikatan.kode, error: ikatan.alasan, ikatan: ikatan.ikatan });
     if (activeSessionConflict(user, req)) return res.status(409).json({ code: 'ACCOUNT_ALREADY_ACTIVE', error: 'Akun ini sedang aktif di perangkat atau browser lain.' });
-    setSession(res, user);
+    setSession(res, user, { days: remember ? 30 : 7 });
     res.json({ authenticated: true, user });
   } catch (e) {
     console.error('[auth/login]', e);
@@ -863,49 +994,37 @@ app.post('/api/auth/verify-school', async (req, res) => {
   try {
     const { npsn, namaSekolah, mode } = req.body || {};
     if (!npsn) return res.status(400).json({ error: 'NPSN wajib diisi.' });
-    // Cari berdasarkan NPSN saja; nama sekolah opsional (jika dikirim, dicocokkan juga)
-    const found = namaSekolah ? await findSchoolByIdentity(npsn, namaSekolah) : await findSchoolByNpsn(npsn);
-    if (!found) return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
+    /* Desktop luring: reset akun lewat email daring tidak tersedia. Ditolak lebih awal
+     * supaya pengguna mendapat alasan yang jelas, bukan galat dari adapter. */
     if (mode === 'email-reset') {
-      let hasAccount = found.registered;
-      let resetSchool = {
-        npsn: found.cells.B || '',
-        namaSekolah: found.cells.C || ''
-      };
-      if (supabaseConfigured()) {
-        const school = await getSchoolByNpsn(npsn);
-        if (school) {
-          const target = await getSchoolUserBySchoolId(school.id);
-          if (target) {
-            hasAccount = true;
-            resetSchool = { npsn: school.npsn, namaSekolah: school.nama_sekolah };
-          }
-        }
-      }
-      if (!hasAccount) return res.status(404).json({ error: 'Data sekolah tidak ditemukan.', code: 'SCHOOL_ACCOUNT_NOT_FOUND' });
-      return res.json({ verified: true, registered: true, school: resetSchool, resetMode: true });
+      return res.status(503).json({
+        error: 'Reset akun melalui email tidak tersedia di versi desktop. Minta admin sekolah melakukan reset password lokal.',
+        code: 'OFFLINE_FEATURE_DISABLED'
+      });
     }
-    if (!found.registered && supabaseConfigured()) {
-      const supabaseSchool = await getSchoolByNpsn(npsn);
-      if (supabaseSchool) {
-        const supabaseAccount = await getSchoolUserBySchoolId(supabaseSchool.id);
-        if (supabaseAccount) {
-          return res.json({ verified: true, registered: true, school: null, code: 'SCHOOL_ACCOUNT_REGISTERED' });
-        }
-        if (!isPurwadadi(found.cells.F) && !getPendingGoogle(req)) {
-          return res.status(403).json({ error: 'Sekolah di luar Kecamatan Purwadadi wajib menggunakan Login dengan Google.', code: 'GOOGLE_REGISTRATION_REQUIRED' });
-        }
-      }
+    /* Master lokal (tabel schools) adalah SATU-SATUNYA sumber verifikasi di desktop. */
+    const identity = await verifySchoolIdentity(npsn, namaSekolah || null);
+    if (!identity) {
+      const known = await getSchoolByNpsn(npsn);
+      if (known) return res.status(409).json({ error: 'Nama sekolah tidak cocok dengan NPSN tersebut. Periksa kembali data sekolah.', code: 'SCHOOL_IDENTITY_MISMATCH' });
+      return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
     }
-    const c = found.cells;
+    const school = identity.school;
     res.json({
       verified: true,
-      registered: found.registered,
+      registered: identity.registered,
       school: {
-        no: c.A || '', npsn: c.B || '', namaSekolah: c.C || '', status: c.D || '',
-        alamat: c.E || '', kecamatan: c.F || '', kepalaSekolah: c.L || '',
-        nipKepala: c.M || '', bendahara: c.N || '', nipBendahara: c.O || '', row: found.row.r
-      }
+        npsn: school.npsn,
+        namaSekolah: school.nama_sekolah,
+        status: school.status || '',
+        alamat: school.alamat || '',
+        kecamatan: (school.kecamatan && school.kecamatan.nama) || '',
+        kepalaSekolah: school.nama_kepala || '',
+        nipKepala: school.nip_kepala || '',
+        bendahara: school.nama_bendahara || '',
+        nipBendahara: school.nip_bendahara || ''
+      },
+      resetMode: false
     });
   } catch (e) {
     console.error('[auth/verify-school]', e);
@@ -913,67 +1032,59 @@ app.post('/api/auth/verify-school', async (req, res) => {
   }
 });
 app.post('/api/auth/email-reset-request', async (req, res) => {
-  try {
-    const { npsn, namaSekolah, newEmail, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
-    if (!npsn || !namaSekolah || !newEmail || !/^\S+@\S+\.\S+$/.test(String(newEmail).trim())) {
-      return res.status(400).json({ error: 'NPSN, nama sekolah, dan email baru yang valid wajib diisi.' });
-    }
-    const found = await findSchoolByIdentity(npsn, namaSekolah);
-    if (!found) return res.status(404).json({ error: 'Data sekolah tidak cocok.', code: 'SCHOOL_IDENTITY_MISMATCH' });
-    if (!supabaseConfigured()) return res.status(503).json({ error: 'Layanan pengajuan reset belum tersedia.' });
-    const school = await getSchoolByNpsn(npsn);
-    if (!school) return res.status(409).json({ error: 'Master sekolah belum tersedia di Supabase.' });
-    const target = await getSchoolUserBySchoolId(school.id);
-    if (!found.registered && !target) return res.status(409).json({ error: 'Sekolah ini belum memiliki akun yang perlu dipulihkan.', code: 'SCHOOL_ACCOUNT_NOT_FOUND' });
-    const existingEmail = await findUserByEmail(newEmail);
-    if (existingEmail) return res.status(409).json({ error: 'Email baru sudah digunakan akun lain.', code: 'EMAIL_ALREADY_USED' });
-    const pending = await getPendingEmailResetBySchool(school.id);
-    if (pending) return res.status(409).json({ error: 'Pengajuan reset email sekolah ini sedang ditinjau.', code: 'RESET_ALREADY_PENDING' });
-    const request = await createEmailResetRequest({
-      school,
-      targetUserId: target && target.id,
-      legacySheetRow: found.row.r,
-      newEmail,
-      kepalaSekolah,
-      nipKepala,
-      bendahara,
-      nipBendahara
-    });
-    res.status(201).json({ submitted: true, status: 'PENDING', requestId: request && request.id, message: 'Pengajuan terkirim dan menunggu verifikasi Admin Kecamatan/Kabupaten.' });
-  } catch (e) {
-    console.error('[auth/email-reset-request]', e);
-    res.status(500).json({ error: 'Pengajuan reset email gagal.' });
-  }
+  /* Desktop luring tidak mengirim email dan tidak punya kanal persetujuan daring.
+   * Jalur darurat pengganti: reset password admin lokal (lihat DESKTOP-OFFLINE.md). */
+  return res.status(503).json({
+    error: 'Pengajuan reset akun melalui email tidak tersedia di versi desktop. Minta admin sekolah melakukan reset password lokal.',
+    code: 'OFFLINE_FEATURE_DISABLED'
+  });
 });
 app.post('/api/auth/register', async (req, res) => {
   try {
     const { npsn, namaSekolah, username, password, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
     if (!npsn || !namaSekolah || !username || !password) return res.status(400).json({ error: 'NPSN, Nama Sekolah, Username, dan Password wajib diisi.' });
     if (String(password).trim().length < 6) return res.status(400).json({ error: 'Password minimal 6 karakter.' });
-    const found = await findSchoolByIdentity(npsn, namaSekolah);
-    if (!found) return res.status(404).json({ error: 'Data sekolah belum terverifikasi.' });
-    if (found.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
-    if (!isPurwadadi(found.cells.F)) {
-      return res.status(403).json({ error: 'Sekolah di luar Kecamatan Purwadadi wajib mendaftar melalui Login dengan Google.', code: 'GOOGLE_REGISTRATION_REQUIRED' });
+    /* Satu instalasi satu akun: setelah ada akun terikat, pendaftaran ditutup. */
+    const ikatanSekarang = await ikatanAkun.baca();
+    if (ikatanSekarang) {
+      return res.status(403).json({
+        code: 'REGISTRASI_DITUTUP',
+        error: 'Aplikasi ini sudah terikat ke akun ' + ikatanSekarang.username + '. Satu instalasi hanya untuk satu akun; hubungi admin kalau perlu diganti.'
+      });
     }
-    const rows = await getSchoolRows();
-    const duplicate = rows.some(r => cleanAuthValue(cellsObject(r).P) === cleanAuthValue(username));
-    if (duplicate) return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.' });
-    // Tulis akun + data kepala/bendahara (jika diubah saat verifikasi)
-    const cells = {
-      ['P' + found.row.r]: String(username).trim(),
-      ['Q' + found.row.r]: await hashPassword(String(password).trim()),
-      ['R' + found.row.r]: 'USER'
-    };
-    if (kepalaSekolah != null) cells['L' + found.row.r] = String(kepalaSekolah).trim();
-    if (nipKepala != null) cells['M' + found.row.r] = String(nipKepala).trim();
-    if (bendahara != null) cells['N' + found.row.r] = String(bendahara).trim();
-    if (nipBendahara != null) cells['O' + found.row.r] = String(nipBendahara).trim();
-    await applyEdits('DAFTAR SEKOLAH', cells, [], CURRENT_XLSX, CURRENT_XLSX);
-    const user = { ...found.user, username: String(username).trim(), role: 'USER' };
+    const localIdentity = await verifySchoolIdentity(npsn, namaSekolah);
+    if (!localIdentity) {
+      const known = await getSchoolByNpsn(npsn);
+      if (known) return res.status(409).json({ error: 'Nama sekolah tidak cocok dengan NPSN tersebut. Periksa kembali data sekolah.', code: 'SCHOOL_IDENTITY_MISMATCH' });
+      return res.status(404).json({ error: 'NPSN tidak ada di master sekolah versi desktop.', code: 'NPSN_NOT_REGISTERED' });
+    }
+    if (localIdentity.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
+    const userPassword = await hashPassword(String(password).trim());
+    const saved = await registerSchoolAccount({ schoolId: localIdentity.school.id, username: String(username).trim(), passwordHash: userPassword, namaKepala: kepalaSekolah, nipKepala, namaBendahara: bendahara, nipBendahara });
+    const school = saved.school;
+    const user = { id: saved.user.id, schoolId: school.id, npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: school.kabupaten && school.kabupaten.nama, provinsi: school.provinsi || 'Jawa Barat', username: saved.user.username, role: 'SEKOLAH', kepalaSekolah: school.nama_kepala || '', nipKepala: school.nip_kepala || '', bendahara: school.nama_bendahara || '', nipBendahara: school.nip_bendahara || '' };
+    // Jejak lokal: pembuatan akun + pembaruan master dalam satu transaksi adapter.
+    try {
+      await createAuditLog({
+        actorUserId: user.id,
+        action: 'DESKTOP_SCHOOL_REGISTER',
+        entityType: 'school',
+        entityId: school.id,
+        schoolId: school.id,
+        metadata: { npsn: school.npsn, username: user.username, source: 'desktop-offline' }
+      });
+    } catch (auditError) {
+      console.error('[auth/register][audit]', auditError.message);
+    }
+    try { await ikatanAkun.ikat(user); } catch (ikatanError) { console.error('[auth/register][ikatan]', ikatanError.message); }
     setSession(res, user);
-    res.json({ registered: true, authenticated: true, user });
+    return res.json({ registered: true, authenticated: true, user });
   } catch (e) {
+    const code = String((e && e.message) || '');
+    if (code === 'USERNAME_ALREADY_USED') return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.', code });
+    if (code === 'SCHOOL_ACCOUNT_ALREADY_EXISTS') return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.', code });
+    if (code === 'REGISTRATION_FIELDS_REQUIRED') return res.status(400).json({ error: 'Username dan password wajib diisi.', code });
+    if (code === 'SCHOOL_NOT_FOUND') return res.status(404).json({ error: 'Data sekolah tidak ditemukan di master lokal.', code });
     console.error('[auth/register]', e);
     res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
   }
@@ -1103,6 +1214,16 @@ function requireSchoolPayloadSelf(req, res, next) {
   req.currentUser = user;
   next();
 }
+/* Ekspor paket memakai schoolId dari SESI, bukan dari body — supaya akun sekolah
+ * tidak bisa mengemas data sekolah lain jadi berkas. */
+function requireSchoolSession(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Ekspor paket hanya tersedia untuk akun sekolah.', code: 'ROLE_FORBIDDEN' });
+  if (!user.schoolId) return res.status(403).json({ error: 'Sesi ini tidak terikat ke sekolah mana pun.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  req.currentUser = user;
+  next();
+}
 function requireSchoolOrSuperAdmin(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
@@ -1205,6 +1326,40 @@ async function activePeriodForAdmin(user) {
   if (user.role === 'ADMIN_KABUPATEN') return getActiveAdminPeriod({ kabupatenId: user.kabupatenId });
   return null;
 }
+/* Desktop dipasang per sekolah: tidak ada admin yang bisa menetapkan periode lebih dulu.
+ * Karena itu periode mengikuti ISI BERKAS saat belum ada admin yang mengunci, kecuali
+ * BOSP_PERIOD_GATE=strict (meniru perilaku versi daring).
+ *   auto   : periode data dipakai & dijadikan periode aktif sekolah tersebut
+ *   strict : unggahan ditolak kalau periode data != periode aktif admin
+ */
+function periodGateMode() {
+  return String(process.env.BOSP_PERIOD_GATE || '').toLowerCase() === 'strict' ? 'strict' : 'auto';
+}
+
+async function alignPeriodForSchool(school, groups) {
+  const daftar = Array.isArray(groups) ? groups : [];
+  if (!daftar.length) return null;
+  const kunci = new Set(daftar.map(g => Number(g.year) + '-S' + Number(g.semester)));
+  if (kunci.size > 1) {
+    const error = new Error('Satu berkas memuat lebih dari satu periode (' + [...kunci].join(', ') + '). Pisahkan berkasnya per semester.');
+    error.status = 422;
+    error.code = 'PERIOD_MIXED_IN_FILE';
+    throw error;
+  }
+  const g = daftar[0];
+  const period = await getOrCreatePeriod({ tahunAnggaran: Number(g.year), semester: Number(g.semester), namaPeriode: `Semester ` + (Number(g.semester) === 1 ? 'I' : 'II') + ` ` + Number(g.year) });
+  if (!period || !period.id) return null;
+  const scope = school && school.kecamatan_id
+    ? { kecamatanId: school.kecamatan_id }
+    : { kabupatenId: school && school.kecamatan && school.kecamatan.kabupaten_id };
+  if (!scope.kecamatanId && !scope.kabupatenId) return period;
+  await setActiveAdminPeriod({ ...scope, periodeId: period.id, tanggalMulai: null, tanggalAkhir: null, userId: null });
+  try {
+    await createAuditLog({ action: 'PERIOD_AUTO_SET', entityType: 'bosp_periods', entityId: period.id, schoolId: (school && school.id) || null, metadata: { nama: period.nama_periode || null, sumber: 'desktop-auto' } });
+  } catch (_) {}
+  return period;
+}
+
 async function activePeriodForSchool(school) {
   if (!school) return null;
   const kecamatanPeriod = await getActiveAdminPeriod({ kecamatanId: school.kecamatan_id });
@@ -1372,6 +1527,10 @@ function adminExportModeLabel(mode) {
 }
 
 function adminSemesterLabel(payload = {}) {
+  // Periode eksplisit (dari master periode, bukan tebakan tanggal) menang lebih dulu:
+  // nama berkas harus menyebut periode datanya, bukan periode aktif pengaturan admin.
+  const eksplisit = String(payload.periode || '').match(/^(\d{4})-S([12])/i);
+  if (eksplisit) return `Semester ${eksplisit[2] === '1' ? 'I' : 'II'} ${eksplisit[1]}`;
   const adminRows = payload.adminPeriod && payload.adminPeriod.tanggal_mulai && payload.adminPeriod.tanggal_akhir
     ? [{ tanggal: String(payload.adminPeriod.tanggal_mulai).slice(0, 10).split('-').reverse().join('-') }, { tanggal: String(payload.adminPeriod.tanggal_akhir).slice(0, 10).split('-').reverse().join('-') }]
     : null;
@@ -1488,6 +1647,13 @@ async function resolveAdminExportPayload(req, body = {}) {
   // gunakan periode terbaru yang sudah tersimpan pada dataset dalam scope.
   const payloads = await listRegionalTransactionPayloads({ schoolIds: selectedSchools.map(s => s.id), periodeId: periodId || null, regionalRole: user.role });
   if (!periodId && payloads.length) periodId = String(payloads[0].periodeId || '').trim();
+  // Dataset agregat hanya menyimpan periode_id, tanpa tahun/semester. Tanpa langkah
+  // ini `payload.periode` selalu null untuk mode KECAMATAN, sehingga template yang
+  // diikat ke periode tidak pernah terpilih (F6/K6.3). Tahun & semester diambil dari
+  // master periode, bukan ditebak dari tanggal baris.
+  const periodeRekap = periodId
+    ? (await listPeriods() || []).find(item => String(item.id) === String(periodId)) || null
+    : null;
   const schoolById = new Map(selectedSchools.map(s => [String(s.id), s]));
   // Dataset terbaru tetap dipilih oleh listRegionalTransactionPayloads();
   // urutan workbook harus mengikuti master sekolah seperti UI, bukan uploaded_at.
@@ -1522,7 +1688,9 @@ async function resolveAdminExportPayload(req, body = {}) {
       adminScope: mode,
       adminScopeLabel: scopeLabel
     },
-    periode: entries[0].payload.year ? `${entries[0].payload.year}-S${entries[0].payload.semester || 1}` : null,
+    periode: periodeRekap
+      ? `${periodeRekap.tahun_anggaran}-S${periodeRekap.semester || 1}`
+      : entries[0].payload.year ? `${entries[0].payload.year}-S${entries[0].payload.semester || 1}` : null,
     periodeId: periodId || null,
     adminPeriod: activePeriod || null,
     schools: selectedSchools.map(school => ({
@@ -2129,6 +2297,73 @@ app.get('/api/pro/info', (req, res, next) => {
   }
 });
 
+/* Aktivasi PRO luring dengan kode unik per sekolah.
+ * Pembayaran daring (Midtrans) tidak tersedia di desktop, jadi paket PRO dibuka
+ * lewat kode bertanda tangan yang dibuat pemilik aplikasi (lib/pro-license.js). */
+app.post('/api/pro/aktivasi', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  try {
+    const kode = String((req.body || {}).kode || '').trim();
+    if (!kode) return res.status(400).json({ error: 'Kode aktivasi wajib diisi.' });
+
+    const npsn = String((req.currentUser && req.currentUser.npsn) || '').trim();
+    if (!npsn) return res.status(400).json({ error: 'Akun ini bukan akun sekolah, jadi tidak punya NPSN untuk aktivasi.' });
+
+    const hasil = await proLicense.verifyKode(kode, { npsn });
+    if (!hasil.ok) return res.status(400).json({ error: hasil.alasan, code: hasil.kodeAlasan });
+
+    const school = await getSchoolByNpsn(npsn);
+    if (!school) return res.status(404).json({ error: 'Data sekolah tidak ditemukan di master lokal.' });
+
+    const sampaiIso = hasil.sampai;
+    await dbRequest('users', { school_id: 'eq.' + school.id }, {
+      method: 'PATCH',
+      body: { subscription_plan: 'PRO', pro_until: sampaiIso }
+    });
+
+    const bulan = Math.max(1, Math.min(60, Math.ceil((new Date(sampaiIso).getTime() - Date.now()) / (30 * 24 * 60 * 60 * 1000))));
+    await dbRequest('pro_orders', { on_conflict: 'order_id' }, {
+      method: 'POST',
+      body: {
+        order_id: 'KODE-' + school.npsn + '-' + Date.now().toString(36).toUpperCase(),
+        user_id: (req.currentUser && req.currentUser.id) || null,
+        school_id: school.id,
+        npsn: school.npsn,
+        nama_sekolah: school.nama_sekolah,
+        plan: 'PRO',
+        period_months: bulan,
+        amount_dpp: 0,
+        tax_rate: 0,
+        amount_tax: 0,
+        amount_gross: 0,
+        status: 'PAID',
+        payment_type: 'KODE',
+        signature_verified: 1,
+        pro_until_after: sampaiIso,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
+      }
+    });
+
+    try {
+      await createAuditLog({
+        action: 'PRO_AKTIVASI_KODE',
+        entityType: 'users',
+        entityId: school.id,
+        schoolId: school.id,
+        metadata: { npsn: school.npsn, sampai: sampaiIso }
+      });
+    } catch (_) { /* audit bukan penghalang aktivasi */ }
+
+    const sesi = getSession(req);
+    if (sesi && sesi.user) sesi.user.subscriptionPlan = 'PRO';
+
+    res.json({ ok: true, plan: 'PRO', proUntil: sampaiIso, message: 'Paket PRO aktif sampai ' + String(sampaiIso).slice(0, 10) + '.' });
+  } catch (error) {
+    console.error('[pro/aktivasi]', error);
+    res.status(500).json({ error: 'Aktivasi gagal diproses: ' + error.message });
+  }
+});
+
 app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
   if (!midtrans.configured()) {
     return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
@@ -2461,10 +2696,57 @@ app.post('/api/midtrans/notification', async (req, res) => {
   }
 });
 
+/* Simpan sandi di komputer ini (isi otomatis di halaman login).
+ * Hanya berlaku untuk komputer ini: tersimpan terenkripsi di %APPDATA%\BOSP.
+ * GET sengaja menolak permintaan dari situs lain (lewat header Origin). */
+app.get('/api/auth/kredensial', async (req, res) => {
+  try {
+    const asal = String(req.headers.origin || '');
+    if (asal && !/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(asal)) {
+      return res.status(403).json({ tersimpan: false, error: 'Asal permintaan tidak diizinkan.' });
+    }
+    const k = await kredensialLokal.ambil();
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(k ? { tersimpan: true, username: k.username, password: k.password } : { tersimpan: false });
+  } catch (error) {
+    console.error('[auth/kredensial]', error.message);
+    res.json({ tersimpan: false });
+  }
+});
+
+app.post('/api/auth/simpan-password', async (req, res) => {
+  try {
+    const sesi = getSession(req);
+    if (!sesi || !sesi.user || !sesi.user.username) return res.status(401).json({ error: 'Sesi login tidak ditemukan.' });
+    const { aktif, password } = req.body || {};
+    if (!aktif) {
+      await kredensialLokal.hapus(sesi.user.username);
+      return res.json({ tersimpan: false, message: 'Sandi tidak lagi disimpan di komputer ini.' });
+    }
+    if (!password) return res.status(400).json({ error: 'Password wajib diisi.' });
+    await kredensialLokal.simpan(sesi.user.username, password);
+    res.json({ tersimpan: true, message: 'Sandi disimpan untuk login berikutnya.' });
+  } catch (error) {
+    console.error('[auth/simpan-password]', error);
+    res.status(500).json({ error: 'Gagal menyimpan sandi: ' + error.message });
+  }
+});
+
 app.post('/api/auth/logout', (req, res) => { clearSession(req, res); res.json({ ok: true }); });
-app.get('/api/auth/google-status', (req, res) => {
+app.get('/api/auth/google-status', async (req, res) => {
   const session = getSession(req);
-  res.json({ configured: googleConfigured, authenticated: Boolean(session), user: session ? session.user : null });
+  let ikatan = null;
+  try { ikatan = await ikatanAkun.baca(); } catch (_) { ikatan = null; }
+  res.json({
+    configured: googleConfigured,
+    mode: 'desktop-offline',
+    // Desktop luring tidak punya kanal reset email; UI menyembunyikan tautannya.
+    emailReset: false,
+    // Satu instalasi satu akun: halaman login memakai ini untuk menutup pendaftaran.
+    ikatan,
+    authenticated: Boolean(session),
+    user: session ? session.user : null
+  });
 });
 /* Email Google yang menunggu verifikasi sekolah (sesi pendaftaran) */
 app.get('/api/auth/google-pending', (req, res) => {
@@ -2696,6 +2978,12 @@ const regionalUploadMiddleware = multer({
   storage: multer.memoryStorage(),
   limits: { files: regionalUpload.MAX_REGIONAL_FILES, fileSize: 30 * 1024 * 1024 }
 });
+/* Paket .bosp jauh lebih kecil dari batch PDF, tetapi batasnya tetap dipasang
+ * supaya satu berkas aneh tidak menghabiskan memori. */
+const paketUploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: { files: 50, fileSize: paketSekolah.MAX_BYTES }
+});
 
 async function persistRegionalGroups(req, groups) {
   const activePeriod = await activePeriodForAdmin(req.currentUser);
@@ -2782,6 +3070,91 @@ app.post('/api/admin/region/upload-multi', requireRegionalUpload, regionalUpload
   }
 });
 
+/* Panel impor + kelengkapan (F4/F5): periode aktif, berapa sekolah sudah masuk, dan
+ * daftar per sekolah. Angka "sudah masuk" dihitung dari dataset periode aktif yang
+ * statusnya SYNCED/FORWARDED/VERIFIED/LOCKED — sama dengan sumber data editor, jadi
+ * panel ini tidak bisa berbeda pendapat dengan daftar sekolah di editor. */
+app.get('/api/admin/region/status-paket', requireRegionalRead, async (req, res) => {
+  try {
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    const statusBySchool = new Map();
+    if (schools.length && activePeriod) {
+      const payloads = await listRegionalTransactionPayloads({
+        schoolIds: schools.map(s => s.id),
+        periodeId: activePeriod.id,
+        regionalRole: req.currentUser.role,
+        includeRows: false
+      });
+      for (const item of payloads) {
+        const dataset = (item.datasets || []).find(d => String(d.status || '').toUpperCase() !== 'DRAFT') || (item.datasets || [])[0] || null;
+        statusBySchool.set(String(item.schoolId), {
+          status: dataset && dataset.status ? String(dataset.status).toUpperCase() : null,
+          uploaded_at: dataset && dataset.uploaded_at ? dataset.uploaded_at : null,
+          jenis: (item.datasets || []).map(d => String(d.dataset_type || '').toUpperCase()).filter(Boolean)
+        });
+      }
+    }
+    const daftar = schools.map(s => {
+      const info = statusBySchool.get(String(s.id)) || null;
+      return {
+        npsn: String(s.npsn || '').trim(),
+        nama: s.nama_sekolah,
+        masuk: Boolean(info),
+        status: info ? info.status : null,
+        uploaded_at: info ? info.uploaded_at : null,
+        jenis: info ? info.jenis : []
+      };
+    });
+    const sudahMasuk = daftar.filter(x => x.masuk).length;
+    res.json({
+      ok: true,
+      periode: activePeriod ? {
+        id: activePeriod.id,
+        tahun_anggaran: activePeriod.tahun_anggaran,
+        semester: activePeriod.semester,
+        nama_periode: activePeriod.nama_periode
+      } : null,
+      ringkasan: { total: daftar.length, sudahMasuk, belumMasuk: Math.max(0, daftar.length - sudahMasuk) },
+      sekolah: daftar
+    });
+  } catch (e) {
+    console.error('[admin/region/status-paket]', e.message);
+    res.status(502).json({ error: 'Status paket tidak dapat dimuat.', code: 'STATUS_PAKET_GAGAL' });
+  }
+});
+
+/* Impor paket `.bosp` dari sekolah (F3). Laporan per berkas: satu paket rusak
+ * tidak menggagalkan paket lain dalam batch yang sama. */
+app.post('/api/admin/region/impor-paket', requireRegionalUpload, paketUploadMiddleware.array('pakets', 50), async (req, res) => {
+  // Tanpa ini, daftar sekolah editor (yang di-cache per cakupan) masih versi lama
+  // sehingga sekolah hasil impor tidak muncul sampai cache kedaluwarsa.
+  regionalCache.invalidateRegionalCache('impor-paket');
+  try {
+    const files = Array.isArray(req.files) ? req.files : [];
+    if (!files.length) return res.status(400).json({ error: 'Minimal satu berkas .bosp wajib diunggah.', code: 'FILES_REQUIRED' });
+    const activePeriod = await activePeriodForAdmin(req.currentUser);
+    const hasil = [];
+    for (const file of files) {
+      hasil.push(await paketImpor.imporPaket({
+        buffer: file.buffer,
+        namaBerkas: file.originalname || 'paket.bosp',
+        admin: req.currentUser,
+        activePeriod
+      }));
+    }
+    const ringkasan = {
+      diterima: hasil.filter(x => x.status === 'diterima').length,
+      ditolak: hasil.filter(x => x.status === 'ditolak').length,
+      perluTinjau: hasil.filter(x => x.status === 'perlu_tinjau').length
+    };
+    res.json({ ok: true, ringkasan, hasil });
+  } catch (e) {
+    console.error('[admin/region/impor-paket]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Impor paket gagal.', code: e.code || 'PAKET_IMPOR_GAGAL' });
+  }
+});
+
 app.post('/api/admin/region/forward', requireRegionalUpload, async (req, res) => {
   regionalCache.invalidateRegionalCache('region-forward');
   try {
@@ -2856,7 +3229,24 @@ const templateUploadMiddleware = multer({
 });
 const requireAdminTemplate = requireRole('SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN');
 
-app.get('/api/admin/templates', requireAdminTemplate, (req, res) => {
+/* Versi DESKTOP berjalan di komputer sekolah tanpa admin. Kalau hanya admin yang boleh
+ * mengunggah template, sekolah tidak punya cara sama sekali memperbarui template saat
+ * kertas kerja berubah. Karena satu instalasi desktop hanya untuk satu akun sekolah
+ * (lihat lib/ikatan-akun.js), template yang diunggah tetap hanya milik sekolah itu.
+ * Di web (BOSP_DESKTOP tidak diisi) aturan lama tetap berlaku: admin saja. */
+const DESKTOP_MODE = String(process.env.BOSP_DESKTOP || '') === '1';
+function requireTemplateAccess(req, res, next) {
+  /* req.currentUser baru diisi oleh requireRole(), jadi sesi harus dibaca dulu di sini. */
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (DESKTOP_MODE && ['USER', 'SEKOLAH'].includes(user.role)) {
+    req.currentUser = user;
+    return next();
+  }
+  return requireAdminTemplate(req, res, next);
+}
+
+app.get('/api/admin/templates', requireTemplateAccess, (req, res) => {
   try {
     res.json({ ok: true, ...templateRegistry.listTemplates() });
   } catch (e) {
@@ -2865,7 +3255,7 @@ app.get('/api/admin/templates', requireAdminTemplate, (req, res) => {
   }
 });
 
-app.post('/api/admin/templates', requireAdminTemplate, templateUploadMiddleware.single('template'), async (req, res) => {
+app.post('/api/admin/templates', requireTemplateAccess, templateUploadMiddleware.single('template'), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'Berkas template belum dipilih.', code: 'TEMPLATE_FILE_REQUIRED' });
     const record = await templateRegistry.saveTemplate({
@@ -2886,7 +3276,7 @@ app.post('/api/admin/templates', requireAdminTemplate, templateUploadMiddleware.
   }
 });
 
-app.post('/api/admin/templates/:id/bind', requireAdminTemplate, (req, res) => {
+app.post('/api/admin/templates/:id/bind', requireTemplateAccess, (req, res) => {
   try {
     const binding = templateRegistry.bindTemplate(req.params.id, {
       jenis: req.body && req.body.jenis,
@@ -2900,7 +3290,7 @@ app.post('/api/admin/templates/:id/bind', requireAdminTemplate, (req, res) => {
   }
 });
 
-app.post('/api/admin/templates/:id/status', requireAdminTemplate, (req, res) => {
+app.post('/api/admin/templates/:id/status', requireTemplateAccess, (req, res) => {
   try {
     const record = templateRegistry.setTemplateStatus(req.params.id, req.body && req.body.status, req.currentUser);
     res.json({ ok: true, template: record });
@@ -2923,6 +3313,15 @@ app.post('/api/upload', requireSchoolUpload, upload.single('pdf'), async (req, r
     }
     assertPdfUpload(req.file);
     const result = await parsePdf(req.file.buffer);
+    /* PDF hasil pindai (gambar) tidak punya lapisan teks. Aplikasi belum punya OCR,
+     * jadi katakan terus terang daripada menampilkan tabel kosong. */
+    const jumlahBaris = (result.bku || []).length + (result.bhp || []).length;
+    if (!jumlahBaris) {
+      const galat = new Error('Tidak ada tabel BKU/BHP yang terbaca. Kalau PDF ini hasil pindai (foto/scan), aplikasi belum mendukung OCR — cetak ulang PDF aslinya dari aplikasi BOSP.');
+      galat.code = 'PDF_TIDAK_TERBACA';
+      galat.status = 422;
+      throw galat;
+    }
     const user = validatePdfSchool(req, result.meta || {});
     result.filename = name;
     const owner = payloadOwnerKey(req);
@@ -3199,18 +3598,74 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
       const match = String(payload.periode || '').match(/^(\d{4})-S([12])(?:-|$)/i);
       if (match) groups.push({ year: Number(match[1]), semester: Number(match[2]) });
     }
-    assertGroupsMatchActivePeriod(activePeriod, groups);
+    let periodeAktif = activePeriod;
+    if (periodGateMode() === 'auto') {
+      // Desktop per sekolah: periode mengikuti isi berkas, bukan menunggu admin.
+      periodeAktif = (await alignPeriodForSchool(school, groups)) || activePeriod;
+    } else {
+      assertGroupsMatchActivePeriod(activePeriod, groups);
+    }
     await consumeActionQuota(req, 'UPLOAD');
     const persistence = process.env.BOSP_TEST_MODE === 'true'
       ? { persisted: false, reason: 'TEST_MODE', datasets: [] }
-      : await persistPayloadDatasets(req, payload, { npsn, sourceFiles: body.sourceFiles || [], parserVersion: 'school-sync-v1', activePeriod });
+      : await persistPayloadDatasets(req, payload, { npsn, sourceFiles: body.sourceFiles || [], parserVersion: 'school-sync-v1', activePeriod: periodeAktif });
     if (!setPayloadEntry(npsn, payload, { published: true, owner: payloadOwnerKey(req), derivedSnapshot: derived.snapshot })) {
       return res.status(422).json({ error: 'Periode payload tidak dapat ditentukan.', code: 'PAYLOAD_PERIOD_REQUIRED' });
     }
-    res.json({ ok: true, persistence, derived: derived.snapshot });
+    res.json({ ok: true, persistence, derived: derived.snapshot, period: periodeAktif ? { id: periodeAktif.id, nama: periodeAktif.nama_periode, tahun: periodeAktif.tahun_anggaran, semester: periodeAktif.semester } : null });
   } catch (e) {
     console.error('[sync-payload]', e);
     res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });
+  }
+});
+
+/* ---------- Paket .bosp untuk admin kecamatan (F2) --------------------------
+ * Satu berkas = satu sekolah + satu periode. Isinya hanya BKU/BHP; tabel
+ * kredensial dan master tidak pernah ikut (lihat lib/paket-sekolah.js).
+ * Tanpa jaringan: berkasnya dibawa sendiri oleh sekolah ke kecamatan. */
+app.get('/api/sekolah/paket-periode', requireSchoolSession, async (req, res) => {
+  try {
+    const periode = await paketEkspor.daftarPeriode(req.currentUser.schoolId);
+    res.json({
+      ok: true,
+      sekolah: { npsn: req.currentUser.npsn || '', nama: req.currentUser.namaSekolah || '' },
+      periode
+    });
+  } catch (e) {
+    console.error('[sekolah/paket-periode]', e);
+    res.status(500).json({ error: 'Daftar periode paket tidak dapat dimuat.', code: e.code || 'PAKET_PERIODE_GAGAL' });
+  }
+});
+
+app.post('/api/sekolah/ekspor-paket', requireSchoolSession, async (req, res) => {
+  try {
+    const hasil = await paketEkspor.susunPaketSekolah({
+      schoolId: req.currentUser.schoolId,
+      periodeId: (req.body && req.body.periodeId) || '',
+      appVersion: APLIKASI_VERSI
+    });
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + String(hasil.namaBerkas).replace(/"/g, '') + '"');
+    res.setHeader('Content-Length', String(hasil.buffer.length));
+    res.end(hasil.buffer);
+    // Jejak lokal: siapa mengekspor paket apa. Kegagalan audit tidak boleh
+    // menggagalkan unduhan yang sudah terkirim.
+    try {
+      await createAuditLog({
+        actorUserId: req.currentUser.id,
+        action: 'EXPORT_PAKET_SEKOLAH',
+        entityType: 'transaction_datasets',
+        entityId: (hasil.periode && hasil.periode.id) || null,
+        schoolId: req.currentUser.schoolId,
+        metadata: { berkas: hasil.namaBerkas, periode: hasil.periode, counts: hasil.manifest.counts, totalRows: hasil.manifest.totalRows }
+      });
+    } catch (_) {}
+  } catch (e) {
+    console.error('[sekolah/ekspor-paket]', e);
+    if (!res.headersSent) {
+      const status = e.code === 'PAKET_KOSONG' ? 422 : e.code === 'PERIODE_TIDAK_DITEMUKAN' ? 404 : e.code === 'SCHOOL_NOT_FOUND' ? 404 : 500;
+      res.status(status).json({ error: e.message || 'Ekspor paket gagal.', code: e.code || 'PAKET_EKSPOR_GAGAL' });
+    }
   }
 });
 
@@ -3245,7 +3700,7 @@ app.post('/api/export-arkas', requireSchoolPayloadSelf, async (req, res) => {
     // Satu-satunya pemanggil yang meminta RKAS ikut dimuat dari basis data.
     const payload = await resolveSchoolExportPayload(req, req.body || {}, { forRkasExport: true });
     const tmpOut = path.join(os.tmpdir(), 'rkas-' + Date.now() + '.xlsx');
-    const result = await exportArkas(payload, tmpOut, path.join(__dirname, 'template', 'template RKAS.xlsx'));
+    const result = await exportArkas(payload, tmpOut, appPaths.resourcePath('template', 'template RKAS.xlsx'));
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -3273,6 +3728,218 @@ app.post('/api/export-pdf', requireSchoolPayloadSelf, async (req, res) => {
   } catch (e) {
     console.error('[export-pdf]', e);
     res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor PDF.', code: e.code || 'EXPORT_PDF_FAILED' });
+  }
+});
+
+/* ========== Laporan Persediaan (Rincian Barang) ==========
+ * Sumber: baris BHP sekolah + angka "sisa" per barang (jumlah yang belum habis).
+ * Kode persediaan 1.1.7.x dicari di kamus lib/data/korek-persediaan.json.
+ * Tab PERSEDIAAN memakai JSON-nya, tombol unduh memakai PDF-nya.
+ */
+function itemPersediaanDariBody(body) {
+  const daftar = body && Array.isArray(body.items) ? body.items : [];
+  return daftar.map(row => ({
+    indeks: Number.isInteger(row.indeks) ? row.indeks : undefined,
+    uraian: row.uraian,
+    kodeBelanja: row.kodeBelanja || row.kode_rekening || row.kodeRekening || '',
+    kodeRekening: row.kodeRekening || row.kode_rekening || row.kodeBelanja || '',
+    idBarang: row.idBarang || row.id_barang || '',
+    jumlah: row.jumlah,
+    harga: row.harga !== undefined ? row.harga : row.hargaSatuan,
+    hargaSatuan: row.hargaSatuan !== undefined ? row.hargaSatuan : row.harga,
+    realisasi: row.realisasi,
+    sisa: row.sisa,
+    kode: row.kode || ''
+  }));
+}
+
+/**
+ * Penjaga PERSEDIAAN untuk akun ADMIN (permintaan pemilik 2026-11-27).
+ *
+ * Akun sekolah tetap lewat `requireSchoolPayloadSelf` + gerbang PRO seperti sebelumnya.
+ * Admin regional tidak punya paket PRO sekolah, dan datanya bukan data pribadi akun:
+ * yang dihitung adalah BHP sekolah di dalam cakupannya. Karena itu NPSN diverifikasi
+ * terhadap cakupan peran, bukan terhadap NPSN akun.
+ */
+async function requirePersediaanScope(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isAdminRole(user)) return requireSchoolPayloadSelf(req, res, next);
+  const body = req.body || {};
+  const npsn = String(req.query.npsn || body.npsn || body.meta && body.meta.npsn || '').trim();
+  if (!npsn) return res.status(403).json({ error: 'Pilih sekolah dulu sebelum membuka atau mengunduh persediaan.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  try {
+    const daftar = await listSchoolsInScope({ ...regionScopeFor(user), regionalRole: user.role });
+    const school = (Array.isArray(daftar) ? daftar : []).find(item => String(item.npsn || '').trim() === npsn) || null;
+    if (!school) return res.status(403).json({ error: 'Sekolah tidak berada dalam cakupan akun admin.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
+    req.currentUser = user;
+    req.persediaanSchool = school;
+    return next();
+  } catch (error) {
+    console.error('[persediaan:scope]', error.message);
+    return res.status(503).json({ error: 'Cakupan sekolah belum dapat dibaca. Coba lagi.', code: 'REGIONAL_SCOPE_UNAVAILABLE' });
+  }
+}
+
+async function requirePersediaanPro(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (user.role === 'SUPER_ADMIN') { req.currentUser = user; return next(); }
+  if (!isSchoolRole(user)) return res.status(403).json({ error: 'Tab PERSEDIAAN hanya tersedia untuk akun sekolah.', code: 'ROLE_FORBIDDEN' });
+  if (!String(user.npsn || '').trim()) return res.status(403).json({ error: 'Akun sekolah ini belum punya NPSN.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  try {
+    const status = await proOrders.statusUntukSesi(user);
+    if (!status || !status.aktif) return res.status(402).json({ error: 'Fitur PERSEDIAAN aktif setelah paket PRO sekolah menyala.', code: 'PRO_REQUIRED' });
+    req.currentUser = user;
+    req.persediaanPro = status;
+    return next();
+  } catch (error) {
+    console.error('[persediaan:guard]', error.message);
+    return res.status(503).json({ error: 'Status paket PRO belum dapat diverifikasi. Coba lagi.', code: 'PRO_STATUS_UNAVAILABLE' });
+  }
+}
+
+app.post('/api/persediaan', requirePersediaanScope, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const hasil = hitungPersediaan(itemPersediaanDariBody(body));
+    res.json(hasil);
+  } catch (e) {
+    console.error('[persediaan]', e.message);
+    res.status(500).json({ error: e.message || 'Gagal menghitung persediaan.', code: 'PERSEDIAAN_FAILED' });
+  }
+});
+
+app.post('/api/export-persediaan-template', requirePersediaanScope, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const adminTanpaSekolahSendiri = isAdminRole(req.currentUser) && !isSchoolRole(req.currentUser);
+    // Admin: sumbernya dataset sekolah terpilih di basis data (bukan kiriman browser),
+    // supaya template yang diunduh memakai angka yang sama dengan editor dan rekap.
+    // Periode: pakai yang diminta, kalau tidak ada pakai periode dataset terbaru sekolah
+    // itu — sama seperti resolveAdminExportPayload, supaya admin tidak perlu mengatur
+    // periode lebih dulu hanya untuk mengunduh.
+    let periodePersediaan = String(body.periodeId || '').trim();
+    if (adminTanpaSekolahSendiri && !periodePersediaan) {
+      const tersimpan = await listRegionalTransactionPayloads({
+        schoolIds: [req.persediaanSchool.id], regionalRole: req.currentUser.role
+      });
+      periodePersediaan = String(tersimpan[0] && tersimpan[0].periodeId || '').trim();
+    }
+    const payload = adminTanpaSekolahSendiri
+      ? await loadSchoolDbPayload(req.persediaanSchool.npsn, { periodId: periodePersediaan || null })
+      : await resolveSchoolExportPayload(req, body, { preferStaged: true });
+    const meta = { ...(body.meta || {}), ...(payload.meta || {}) };
+    const activeUser = req.currentUser || {};
+    for (const [target, keys] of Object.entries({
+      kepalaSekolah: ['kepalaSekolah', 'namaKepala', 'nama_kepala'], nipKepala: ['nipKepala', 'nip_kepala'],
+      bendahara: ['bendahara', 'namaBendahara', 'nama_bendahara'], nipBendahara: ['nipBendahara', 'nip_bendahara']
+    })) {
+      const value = keys.map(key => meta[key] || payload.meta && payload.meta[key] || activeUser[key]).find(Boolean);
+      if (value) meta[target] = value;
+    }
+    const bhp = Array.isArray(payload.bhp) ? payload.bhp : (Array.isArray(body.bhp) ? body.bhp : []);
+    const result = await exportPersediaanTemplate({ meta, bhp, periode: body.periode || payload.periode, rincianOverrides: Array.isArray(body.rincianOverrides) ? body.rincianOverrides : [] });
+    // Unduhan admin tidak memakai jatah unduh sekolah (jalur ekspor admin lain juga tidak).
+    if (!adminTanpaSekolahSendiri) await consumeActionQuota(req, 'DOWNLOAD');
+    const namaSekolah = String(meta.namaSekolah || 'Sekolah').replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
+    const namaSingkat = namaSekolah.replace(/^SD\s+NEGERI\s+/i, 'SDN ').replace(/^SEKOLAH DASAR NEGERI\s+/i, 'SDN ').trim();
+    const periodTahun = result.periodYear || new Date().getFullYear();
+    const periodSemester = result.periodSemester || 1;
+    const nama = `Format Lap Persediaan Semester ${periodSemester} ${periodTahun} ${namaSingkat}.xlsx`;
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + nama + '"');
+    res.setHeader('X-Persediaan-Sheet', result.sheetName);
+    res.setHeader('X-Persediaan-Rows', String(result.rows));
+    res.send(result.buffer);
+  } catch (e) {
+    console.error('[export-persediaan-template]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Gagal membuat template persediaan.', code: e.code || 'PERSEDIAAN_TEMPLATE_FAILED', unmapped: e.unmapped });
+  }
+});
+
+/* Unduh template persediaan untuk SEMUA sekolah dalam cakupan, satu berkas ZIP
+ * (permintaan pemilik 2026-11-27, mengikuti pola "Template Lengkap" yang punya
+ * pilihan per sekolah dan semua sekolah).
+ *
+ * Isi tiap berkas dihitung di server dari dataset BHP tersimpan untuk periode yang
+ * sama dengan rekap, jadi hasilnya tidak bergantung pada sekolah mana yang sedang
+ * dibuka di layar. */
+app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, res) => {
+  try {
+    const user = req.currentUser || {};
+    const body = req.body || {};
+    const catalog = await adminExportCatalog(user);
+    const periodeId = String(body.periodeId || '').trim()
+      || String(catalog.activePeriod && catalog.activePeriod.id || '').trim();
+    const schools = Array.isArray(catalog.schools) ? catalog.schools : [];
+    if (!schools.length) { const error = new Error('Tidak ada sekolah dalam scope download.'); error.status = 404; error.code = 'ADMIN_EXPORT_EMPTY_SCOPE'; throw error; }
+    const payloads = await listRegionalTransactionPayloads({
+      schoolIds: schools.map(s => s.id), periodeId: periodeId || null, regionalRole: user.role
+    });
+    if (!payloads.length) { const error = new Error('Belum ada dataset BHP siap diunduh pada scope dan periode ini.'); error.status = 404; error.code = 'ADMIN_EXPORT_NO_DATA'; throw error; }
+    const byId = new Map(schools.map(s => [String(s.id), s]));
+    const entries = payloads
+      .map(payload => ({ payload, school: byId.get(String(payload.schoolId)) }))
+      .filter(item => item.school && Array.isArray(item.payload.bhp) && item.payload.bhp.length)
+      .sort((a, b) => compareAdminExportSchoolAlphabetical(a.school, b.school));
+    if (!entries.length) { const error = new Error('Belum ada BHP sekolah yang bisa dipetakan ke persediaan.'); error.status = 404; error.code = 'ADMIN_EXPORT_NO_DATA'; throw error; }
+
+    const JSZip = require('jszip');
+    const zip = new JSZip();
+    const dipakai = new Set();
+    let semesterTerakhir = null;
+    let tahunTerakhir = null;
+    for (const { payload, school } of entries) {
+      const npsn = String(school.npsn || '').trim();
+      const meta = {
+        npsn, namaSekolah: school.nama, kecamatan: school.kecamatan,
+        kabupaten: user.kabupaten || 'Subang', provinsi: 'Jawa Barat', periode: payload.periodeId
+      };
+      const hasil = await exportPersediaanTemplate({ meta, bhp: payload.bhp, periode: payload.periodeId, rincianOverrides: [] });
+      const namaSekolah = String(meta.namaSekolah || 'Sekolah').replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
+      const namaSingkat = namaSekolah.replace(/^SD\s+NEGERI\s+/i, 'SDN ').replace(/^SEKOLAH DASAR NEGERI\s+/i, 'SDN ').trim();
+      const tahun = hasil.periodYear || new Date().getFullYear();
+      const semester = hasil.periodSemester || 1;
+      semesterTerakhir = semester;
+      tahunTerakhir = tahun;
+      // NPSN ikut di nama berkas supaya dua sekolah bernama mirip tidak saling menimpa.
+      let nama = `Format Lap Persediaan Semester ${semester} ${tahun} ${namaSingkat} (${npsn}).xlsx`;
+      let urutan = 2;
+      while (dipakai.has(nama.toLowerCase())) { nama = `Format Lap Persediaan Semester ${semester} ${tahun} ${namaSingkat} (${npsn}) ${urutan++}.xlsx`; }
+      dipakai.add(nama.toLowerCase());
+      zip.file(nama, hasil.buffer);
+    }
+
+    const scopeLabel = String(catalog.activePeriod && catalog.activePeriod.nama_periode || '').trim()
+      || `Semester ${semesterTerakhir || 1} ${tahunTerakhir || new Date().getFullYear()}`;
+    const isi = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+    const namaZip = `Template Persediaan ${adminDisplayScopeForExport(user)} ${scopeLabel}.zip`
+      .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + namaZip + '"');
+    res.setHeader('X-Persediaan-Files', String(entries.length));
+    return res.send(isi);
+  } catch (e) {
+    console.error('[admin/export-persediaan-zip]', e.message);
+    return res.status(e.status || 500).json({ error: e.message || 'Gagal membuat ZIP template persediaan.', code: e.code || 'PERSEDIAAN_ZIP_FAILED' });
+  }
+});
+
+app.post('/api/export-persediaan-pdf', requirePersediaanPro, requireSchoolPayloadSelf, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const hasil = hitungPersediaan(itemPersediaanDariBody(body));
+    const buf = await buatPdfPersediaan({ meta: body.meta || {}, hasil, sisa: body.sisa || {} });
+    await consumeActionQuota(req, 'DOWNLOAD');
+    const nama = 'Laporan Persediaan ' + (body.meta && body.meta.namaSekolah ? body.meta.namaSekolah : '') +
+      (body.meta && body.meta.periode ? ' ' + body.meta.periode : '') + '.pdf';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="' + nama.replace(/"/g, '').replace(/\s+/g, ' ').trim() + '"');
+    res.send(buf);
+  } catch (e) {
+    console.error('[export-persediaan-pdf]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Gagal membuat PDF persediaan.', code: e.code || 'PERSEDIAAN_PDF_FAILED' });
   }
 });
 
@@ -4087,7 +4754,23 @@ app.get('/api/settings', requireSuperAdmin, async (req, res) => {
 });
 
 app.get('/healthz', (req, res) => {
-  res.json({ ok: true, service: 'bosp-pdf-mapper', dbConfigured: supabaseConfigured(), uptime_s: Math.floor(process.uptime()) });
+  res.json({
+    ok: true,
+    service: 'bosp-pdf-mapper',
+    mode: 'desktop-offline',
+    storage: 'appdata',
+    dataDir: appPaths.DATA_DIR,
+    backupDir: appPaths.BACKUP_DIR,
+    dbEngine: 'sqlite',
+    dbHost: supabaseHost(),
+    dbConfigured: supabaseConfigured(),
+    googleLogin: googleConfigured,
+    proPayment: midtrans.configured(),
+    quotaEnforced: quotaEnforcementEnabled(),
+    // Token proses: dipakai cangkang desktop memastikan port ini benar-benar miliknya.
+    instanceId: process.env.BOSP_INSTANCE_ID || null,
+    uptime_s: Math.floor(process.uptime())
+  });
 });
 
 app.get('/api/admin/export-options', requireRegionalRead, async (req, res) => {
@@ -4235,6 +4918,8 @@ app.get('/api/school/profile', async (req, res) => {
     if (!user || !isSchoolRole(user) || !user.npsn) {
       return res.status(403).json({ error: 'Hanya akun sekolah yang punya profil sekolah.', code: 'SCHOOL_PROFILE_FORBIDDEN' });
     }
+    const localSchool = await getSchoolByNpsn(user.npsn);
+    if (localSchool) return res.json({ school: { npsn: localSchool.npsn, namaSekolah: localSchool.nama_sekolah, alamat: localSchool.alamat || '', kecamatan: localSchool.kecamatan && localSchool.kecamatan.nama || '', kepalaSekolah: localSchool.nama_kepala || '', nipKepala: localSchool.nip_kepala || '', bendahara: localSchool.nama_bendahara || '', nipBendahara: localSchool.nip_bendahara || '' } });
     const found = await findSchoolByNpsn(user.npsn);
     if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan pada DAFTAR SEKOLAH.', code: 'SCHOOL_PROFILE_NOT_FOUND' });
     res.json({ school: schoolProfileFromFound(found) });
@@ -4251,6 +4936,16 @@ app.post('/api/school/profile', async (req, res) => {
       return res.status(403).json({ error: 'Hanya akun sekolah yang boleh memperbarui profil sekolah.', code: 'SCHOOL_PROFILE_FORBIDDEN' });
     }
     const { kepalaSekolah, nipKepala, bendahara, nipBendahara, alamat } = req.body || {};
+    const localSchool = await getSchoolByNpsn(user.npsn);
+    if (localSchool) {
+      try {
+        const updatedLocal = await updateSchoolProfileLocal({ schoolId: localSchool.id, namaKepala: kepalaSekolah, nipKepala, namaBendahara: bendahara, nipBendahara, alamat });
+        return res.json({ saved: true, school: { npsn: updatedLocal.npsn, namaSekolah: updatedLocal.nama_sekolah, alamat: updatedLocal.alamat || '', kecamatan: localSchool.kecamatan && localSchool.kecamatan.nama || '', kepalaSekolah: updatedLocal.nama_kepala || '', nipKepala: updatedLocal.nip_kepala || '', bendahara: updatedLocal.nama_bendahara || '', nipBendahara: updatedLocal.nip_bendahara || '' } });
+      } catch (error) {
+        if (error.message === 'SCHOOL_PROFILE_EMPTY') return res.status(400).json({ error: 'Tidak ada perubahan yang dikirim.', code: 'SCHOOL_PROFILE_EMPTY' });
+        throw error;
+      }
+    }
     const found = await findSchoolByNpsn(user.npsn);
     if (!found) return res.status(404).json({ error: 'Data sekolah tidak ditemukan pada DAFTAR SEKOLAH.', code: 'SCHOOL_PROFILE_NOT_FOUND' });
     const cells = {};
@@ -4326,6 +5021,26 @@ const sessionControlApi = sessionControl.pasang(app, {
 // `sessionStore.load()`, tetapi kunci `activeSessions` bisa menunjuk token mati).
 try { sessionControlApi.prune(); } catch (error) { console.error('[session-control]', error.message); }
 
-app.listen(PORT, () => {
-  console.log('Aplikasi BOSP PDF Mapper berjalan di http://localhost:' + PORT);
+/* Jalur darurat reset akun lokal: data/reset-password.txt dibaca SEKALI saat start.
+ * Tidak ada jaringan, tidak ada berkas yang disajikan lewat HTTP. */
+try {
+  require('./lib/local-admin-reset').applyOnStartup().catch(error => {
+    console.error('[local-admin-reset]', error.message);
+  });
+} catch (error) {
+  console.error('[local-admin-reset]', error.message);
+}
+
+app.listen(PORT, HOST, () => {
+  console.log('Aplikasi BOSP PDF Mapper berjalan di http://' + HOST + ':' + PORT);
+  console.log('  data   : ' + appPaths.DATA_DIR);
+  console.log('  template: ' + appPaths.TEMPLATE_DIR);
+  console.log('  backup : ' + appPaths.BACKUP_DIR);
+  /* Cadangan harian: dijalankan sekali saat start, lalu dicek tiap 6 jam.
+   * Kegagalan cadangan tidak boleh menghentikan aplikasi. */
+  try {
+    require('./lib/local-backup').startScheduler();
+  } catch (error) {
+    console.error('[local-backup] gagal memulai cadangan otomatis: ' + error.message);
+  }
 });
