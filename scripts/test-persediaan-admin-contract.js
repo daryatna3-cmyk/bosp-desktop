@@ -56,6 +56,7 @@ const KEC = 'kec-purwadadi';
 const KEC_LAIN = 'kec-cibogo';
 const S1 = 'sch-1';
 const S2 = 'sch-2';
+const S3 = 'sch-3';
 const PERIODE = 'per-2026-s1';
 const ADMIN = { username: 'ujipersediaan', password: 'Rahasia-12345' };
 
@@ -70,6 +71,14 @@ async function isiFixtures() {
   await db.request('schools', {}, {
     method: 'POST',
     body: { id: S2, npsn: '20500099', nama_sekolah: 'SDN CIBOGO I', nama_normalized: 'sdn cibogo i', status: 'NEGERI', kecamatan_id: KEC_LAIN, kabupaten_id: KAB, active: 1 }
+  });
+  /* Sekolah besar: satu baris BHP untuk SETIAP barang pada kamus persediaan.
+   * Hasilnya jauh melewati 544 baris kapasitas template (dulu menggelembungkan
+   * error "Data (N baris) melebihi kapasitas template." dan menggagalkan unduhan
+   * semua sekolah). */
+  await db.request('schools', {}, {
+    method: 'POST',
+    body: { id: S3, npsn: '20500002', nama_sekolah: 'SDN PURWADADI II', nama_normalized: 'sdn purwadadi ii', status: 'NEGERI', kecamatan_id: KEC, kabupaten_id: KAB, active: 1 }
   });
   await db.request('users', {}, {
     method: 'POST',
@@ -89,6 +98,19 @@ async function isiFixtures() {
     ],
     sourceFilename: 'BHP-S1.pdf', sourceHash: 'h-bhp-1', parserVersion: 'school-upload-v1', uploadedBy: 'usr-admin-kec',
     metadata: { npsn: '20500001' }
+  });
+  const kamus = require('../lib/data/korek-persediaan.json');
+  const bhpBesar = kamus.master.map((barang, index) => ({
+    tanggal: '2026-02-10', kode_kegiatan: '1.01.01', kode_rekening: barang.kodeBelanja,
+    nomor_bukti: String(100 + index), id_barang: 'B' + String(index + 1).padStart(3, '0'),
+    uraian: barang.uraian, jumlah: 2 + (index % 5), harga_satuan: 10000 + index,
+    realisasi: 20000 + index, source_row: index + 1
+  }));
+  await db.replaceTransactionDataset({
+    schoolId: S3, periodeId: PERIODE, datasetType: 'BHP',
+    rows: bhpBesar,
+    sourceFilename: 'BHP-S3.pdf', sourceHash: 'h-bhp-3', parserVersion: 'school-upload-v1', uploadedBy: 'usr-admin-kec',
+    metadata: { npsn: '20500002' }
   });
 }
 
@@ -228,6 +250,60 @@ async function main() {
     // Nama berkas menyebut sekolah supaya bisa dibedakan saat diekstrak.
     assert.ok(/PURWADADI/i.test(isi.join(' ')), 'nama berkas dalam ZIP tidak menyebut sekolah: ' + isi.join(','));
     assert.ok(String(res.headers.get('x-persediaan-files') || '0') !== '0', 'jumlah berkas tidak dilaporkan');
+  });
+
+  /* Regresi 2026-11-27: template resmi hanya punya 544 baris data (10..553).
+   * Sekolah dengan BHP besar dulu membuat SELURUH unduhan gagal dengan
+   * "Data (626 baris) melebihi kapasitas template." Sekarang grid baris diperluas
+   * di tempat: tidak ada baris hilang, blok tanda tangan tetap utuh di bawah data. */
+  await uji('Unduh SEMUA sekolah tetap berhasil walau satu sekolah >544 baris', async () => {
+    const res = await api('/api/admin/export-persediaan-zip', { method: 'POST', body: JSON.stringify({}) });
+    const buf = Buffer.from(await res.arrayBuffer());
+    assert.strictEqual(res.status, 200, 'status ' + res.status + ' ' + buf.toString('utf8').slice(0, 200));
+    const JSZip = require('jszip');
+    const zip = await JSZip.loadAsync(buf);
+    const daftar = Object.keys(zip.files);
+    const besar = daftar.find(n => /PURWADADI II/i.test(n) && n.toLowerCase().endsWith('.xlsx'));
+    assert.ok(besar, 'berkas sekolah besar tidak ada di ZIP: ' + daftar.join(', '));
+    assert.ok(!daftar.some(n => /INFO - sekolah belum bisa/i.test(n)), 'masih ada sekolah yang dilewati: ' + daftar.join(', '));
+    const xlsx = await JSZip.loadAsync(await zip.file(besar).async('nodebuffer'));
+    const xml = await xlsx.file('xl/worksheets/sheet3.xml').async('string');
+    const nomorBaris = [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*>/g)].map(m => Number(m[1]));
+    const barisTerakhir = Math.max(...nomorBaris);
+    // Data dimulai baris 10; template asli berhenti di 553 (544 baris).
+    assert.ok(barisTerakhir > 553, 'grid tidak diperluas, baris terakhir ' + barisTerakhir);
+    const autoFilter = (xml.match(/<autoFilter ref="([A-Z]+\d+):([A-Z]+)(\d+)"/) || []);
+    assert.ok(autoFilter[3] && Number(autoFilter[3]) > 553, 'autoFilter tidak ikut diperluas: ' + (autoFilter[0] || '-'));
+    assert.ok(new RegExp('r="' + barisTerakhir + '"').test(xml), 'baris terakhir hilang dari sheet');
+    // Batas atas area data = ujung autoFilter (template asli 553).
+    const barisDataAkhir = Number(autoFilter[3]);
+    // Blok tanda tangan tidak boleh tinggal di atas data: sel nama sekolah
+    // (formula A2) dan sel tanggalnya harus sudah di bawah baris data terakhir.
+    // Seluruh sel (bukan regex malas) supaya sel kosong bergaya `<c .../>` tidak
+    // membuat pencarian melompat ke sel berikutnya.
+    const selFormula = (kolom, pola) => {
+      const hasil = [];
+      const re = /<c\b([^>]*\br="([A-Z]{1,3})(\d+)"[^>]*?)(?:\/>|>((?:(?!<\/c>)[\s\S])*?)<\/c>)/g;
+      let m;
+      while ((m = re.exec(xml))) {
+        if (m[2] !== kolom || !m[4]) continue;
+        if (pola.test(m[4])) hasil.push({ baris: Number(m[3]), isi: m[4] });
+      }
+      return hasil;
+    };
+    const selNama = selFormula('B', /<f>A2<\/f>/).map(x => x.baris);
+    assert.strictEqual(selNama.length, 1, 'sel nama sekolah di blok tanda tangan harus tepat satu, dapat ' + selNama.length);
+    assert.ok(selNama[0] > barisDataAkhir, 'sel nama sekolah masih menempel di area data: B' + selNama[0] + ' (data sampai ' + barisDataAkhir + ')');
+    // Formula di dalam blok yang digeser harus menunjuk sel yang ikut bergeser.
+    assert.ok(selFormula('AA', new RegExp('<f>B' + selNama[0] + '</f>')).some(x => x.baris === selNama[0]),
+      'formula AA nama tidak ikut bergeser');
+    const selTanggal = selFormula('AA', /Lap\. Persediaan 108'!E111/).map(x => x.baris);
+    assert.ok(selTanggal.length >= 1, 'sel tanggal tanda tangan tidak ditemukan');
+    assert.ok(selTanggal.some(n => n > barisDataAkhir), 'sel tanggal tanda tangan masih di atas data: ' + selTanggal.join(',')
+      + ' | data sampai ' + barisDataAkhir + ' | baris terakhir ' + barisTerakhir);
+    // Tidak boleh ada sel blok tanda tangan yang tertinggal di tengah area data.
+    const bocor = selTanggal.filter(n => n >= 10 && n <= barisDataAkhir);
+    assert.deepStrictEqual(bocor, [], 'sel tanda tangan tertinggal di area data: ' + bocor.join(','));
   });
 
   await uji('Unduh template persediaan admin: di luar cakupan ditolak', async () => {

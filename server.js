@@ -3888,6 +3888,7 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
     const JSZip = require('jszip');
     const zip = new JSZip();
     const dipakai = new Set();
+    const dilewati = [];
     let semesterTerakhir = null;
     let tahunTerakhir = null;
     for (const { payload, school } of entries) {
@@ -3896,7 +3897,18 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
         npsn, namaSekolah: school.nama, kecamatan: school.kecamatan,
         kabupaten: user.kabupaten || 'Subang', provinsi: 'Jawa Barat', periode: payload.periodeId
       };
-      const hasil = await exportPersediaanTemplate({ meta, bhp: payload.bhp, periode: payload.periodeId, rincianOverrides: [] });
+      // Satu sekolah bermasalah TIDAK boleh menggagalkan seluruh paket unduhan
+      // (permintaan pemilik 2026-11-27: "ko gabisa unduh semua sekolah" gara-gara
+      // satu sekolah berisi lebih banyak baris daripada kapasitas template).
+      // Sekolah yang gagal dicatat, sisanya tetap dikirim.
+      let hasil;
+      try {
+        hasil = await exportPersediaanTemplate({ meta, bhp: payload.bhp, periode: payload.periodeId, rincianOverrides: [] });
+      } catch (e) {
+        console.error('[admin/export-persediaan-zip] lewati', npsn, e.code || '', e.message);
+        dilewati.push({ nama: String(school.nama || npsn || '').trim(), alasan: e.code === 'PERSEDIAAN_UNMAPPED' ? 'Ada baris BHP yang belum cocok dengan kamus persediaan.' : (e.message || 'Gagal dibuat.') });
+        continue;
+      }
       const namaSekolah = String(meta.namaSekolah || 'Sekolah').replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
       const namaSingkat = namaSekolah.replace(/^SD\s+NEGERI\s+/i, 'SDN ').replace(/^SEKOLAH DASAR NEGERI\s+/i, 'SDN ').trim();
       const tahun = hasil.periodYear || new Date().getFullYear();
@@ -3910,6 +3922,21 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
       dipakai.add(nama.toLowerCase());
       zip.file(nama, hasil.buffer);
     }
+    if (!dipakai.size) {
+      const pesan = dilewati.length === 1
+        ? `${dilewati[0].nama}: ${dilewati[0].alasan}`
+        : `Tidak ada sekolah yang bisa diunduh (${dilewati.length} sekolah gagal dibuat). ${dilewati.slice(0, 3).map(x => x.nama).join(', ')}${dilewati.length > 3 ? ', ...' : ''}`;
+      const error = new Error(pesan); error.status = 422; error.code = 'PERSEDIAAN_ZIP_ALL_FAILED'; throw error;
+    }
+    if (dilewati.length) {
+      // Daftar sekolah yang belum bisa dibuat ikut masuk ke dalam ZIP supaya admin
+      // tahu sekolah mana yang perlu diperiksa, tanpa menebak-nebak.
+      const info = ['Sekolah berikut belum bisa dibuatkan template persediaan:', '']
+        .concat(dilewati.map((x, i) => `${i + 1}. ${x.nama} — ${x.alasan}`))
+        .concat(['', 'Sekolah lain pada paket ini tetap tersedia di dalam ZIP.'])
+        .join('\r\n');
+      zip.file('INFO - sekolah belum bisa diunduh.txt', info);
+    }
 
     const scopeLabel = String(catalog.activePeriod && catalog.activePeriod.nama_periode || '').trim()
       || `Semester ${semesterTerakhir || 1} ${tahunTerakhir || new Date().getFullYear()}`;
@@ -3918,7 +3945,8 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
       .replace(/[<>:"/\\|?*\x00-\x1F]/g, ' ').replace(/\s+/g, ' ').trim();
     res.setHeader('Content-Type', 'application/zip');
     res.setHeader('Content-Disposition', 'attachment; filename="' + namaZip + '"');
-    res.setHeader('X-Persediaan-Files', String(entries.length));
+    res.setHeader('X-Persediaan-Files', String(dipakai.size));
+    res.setHeader('X-Persediaan-Skipped', String(dilewati.length));
     return res.send(isi);
   } catch (e) {
     console.error('[admin/export-persediaan-zip]', e.message);

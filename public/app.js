@@ -3123,11 +3123,19 @@
         body.rincianOverrides = (state['rincian-barang'] || []).filter(row => row.rowType === 'item')
           .map(row => ({ kodePersediaan: row.kodePersediaan, jumlahBeban: row.jumlahBeban }));
         await download('/api/export-persediaan-template', 'Template Persediaan Barang.xlsx', () => JSON.stringify(body));
+        tutupDialogUnduhPersediaan();
       } else {
         if (!admin) throw new Error('Pilihan semua sekolah hanya tersedia untuk akun admin.');
-        await download('/api/admin/export-persediaan-zip', 'Template Persediaan Semua Sekolah.zip', () => JSON.stringify({ periodeId: body.periodeId || '' }));
+        const headers = await download('/api/admin/export-persediaan-zip', 'Template Persediaan Semua Sekolah.zip', () => JSON.stringify({ periodeId: body.periodeId || '' }));
+        const berkas = Number(headers && headers.get('X-Persediaan-Files') || 0);
+        const dilewati = Number(headers && headers.get('X-Persediaan-Skipped') || 0);
+        const pesan = dilewati > 0
+          ? `${berkas} berkas diunduh, ${dilewati} sekolah dilewati. Lihat "INFO - sekolah belum bisa diunduh.txt" di dalam ZIP.`
+          : `${berkas || 'Semua'} berkas template persediaan diunduh.`;
+        if (status) status.textContent = pesan;
+        toast(pesan, dilewati > 0);
+        tutupDialogUnduhPersediaan();
       }
-      tutupDialogUnduhPersediaan();
     } catch (error) {
       if (status) status.textContent = error.message;
       toast(error.message, true);
@@ -4763,8 +4771,11 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
-  }
-  function bindDownload(sel, url, filename, bodyFactory) {
+     // Header dikembalikan supaya pemanggil bisa melaporkan jumlah berkas / sekolah
+     // yang dilewati (mis. unduh template persediaan semua sekolah).
+     return res.headers;
+   }
+   function bindDownload(sel, url, filename, bodyFactory) {
     $(sel).addEventListener('click', async () => {
       const btn = $(sel);
       btn.disabled = true;
