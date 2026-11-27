@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-11-27T18:07:23.641Z",
+  "createdAt": "2026-11-27T20:32:42.546Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -105,17 +105,17 @@
     },
     {
       "path": "public/app.js",
-      "from": 4735,
-      "to": 4773,
+      "from": 4728,
+      "to": 4766,
       "label": "download: fetch, blob, nama file, lampiran (HASIL unduhan)",
       "mustInclude": "URL.createObjectURL(blob)",
-      "sha256": "535e28e91576587f93a03f109911343fc6698984422a5669ae0fb6a8ab34180b",
-      "snippet": "      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });\n    } catch (error) {\n      clearInterval(stagedTimer);\n      updateDownloadProgress(0, 0, true);\n      throw error;\n    }\n    if (!res.ok) {\n      clearInterval(stagedTimer);\n      let msg = 'Ekspor gagal';\n      try { msg = (await res.json()).error || msg; } catch (e) { /* ignore */ }\n      throw new Error(msg);\n    }\n      let blob;\n      const total = Number(res.headers.get('Content-Length') || 0);\n      const reader = res.body && res.body.getReader ? res.body.getReader() : null;\n      if (reader) {\n        const chunks = [];\n        let loaded = 0;\n        let next;\n        while (!(next = await reader.read()).done) {\n          chunks.push(next.value); loaded += next.value.byteLength;\n          if (typeof window.updateDownloadProgress === 'function') window.updateDownloadProgress(loaded, total);\n        }\n        blob = new Blob(chunks, { type: res.headers.get('Content-Type') || 'application/octet-stream' });\n      } else blob = await res.blob();\n      const remainingStage = stagedDuration - (Date.now() - stagedStartedAt);\n      if (remainingStage > 0) await new Promise(resolve => setTimeout(resolve, remainingStage));\n      clearInterval(stagedTimer);\n      updateDownloadProgress(1, 1);\n      const disposition = res.headers.get('Content-Disposition') || '';\n      const utf8Name = /filename\\*=UTF-8''([^;]+)/i.exec(disposition);\n      const plainName = /filename=\"?([^\";]+)\"?/i.exec(disposition);\n      const serverFilename = utf8Name ? decodeURIComponent(utf8Name[1]) : plainName ? plainName[1].trim() : '';\n      const a = document.createElement('a');\n    a.href = URL.createObjectURL(blob);\n    a.download = serverFilename || filename;\n    document.body.appendChild(a);\n    a.click();\n    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);"
+      "sha256": "fa5d42c38513acf67bc2bf9b53a4a01ec12691ae2af9d32997c00de08a2471e7",
+      "snippet": "    let res;\n    try {\n      res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });\n    } catch (error) {\n      clearInterval(stagedTimer);\n      updateDownloadProgress(0, 0, true);\n      throw error;\n    }\n    if (!res.ok) {\n      clearInterval(stagedTimer);\n      let msg = 'Ekspor gagal';\n      try { msg = (await res.json()).error || msg; } catch (e) { /* ignore */ }\n      throw new Error(msg);\n    }\n      let blob;\n      const total = Number(res.headers.get('Content-Length') || 0);\n      const reader = res.body && res.body.getReader ? res.body.getReader() : null;\n      if (reader) {\n        const chunks = [];\n        let loaded = 0;\n        let next;\n        while (!(next = await reader.read()).done) {\n          chunks.push(next.value); loaded += next.value.byteLength;\n          if (typeof window.updateDownloadProgress === 'function') window.updateDownloadProgress(loaded, total);\n        }\n        blob = new Blob(chunks, { type: res.headers.get('Content-Type') || 'application/octet-stream' });\n      } else blob = await res.blob();\n      clearInterval(stagedTimer);\n      updateDownloadProgress(1, 1);\n      const disposition = res.headers.get('Content-Disposition') || '';\n      const utf8Name = /filename\\*=UTF-8''([^;]+)/i.exec(disposition);\n      const plainName = /filename=\"?([^\";]+)\"?/i.exec(disposition);\n      const serverFilename = utf8Name ? decodeURIComponent(utf8Name[1]) : plainName ? plainName[1].trim() : '';\n      const a = document.createElement('a');\n    a.href = URL.createObjectURL(blob);\n    a.download = serverFilename || filename;\n    document.body.appendChild(a);\n    a.click();\n    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);"
     },
     {
       "path": "public/app.js",
-      "from": 4843,
-      "to": 4861,
+      "from": 4836,
+      "to": 4854,
       "label": "updateDownloadProgress: persentase ke lebar bar",
       "mustInclude": "function updateDownloadProgress",
       "sha256": "4daa70bbacdec6f4ad89e2399c45dcab8ed1941c293590773183a014380dddb2",
@@ -172,13 +172,13 @@
       "to": 4829,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
       "mustInclude": "bindTopDownload('#dl-excel'",
-      "sha256": "2c17fe2385da41030ac577c134d59f44df7e57ed63d6dfeeee77588a99e4f0f8",
-      "snippet": "  function bindTopDownload(sel, url, filename) {\n    $(sel).addEventListener('click', async () => {\n      adminExportKind = adminExportKindFromUrl(url);\n      if (isAdminScopedExportUser()) return openAdminExportModal();\n      const btn = $(sel);\n      btn.disabled = true;\n      try { await download(url, filename); }\n      catch (e) { toast(e.message, true); }\n      btn.disabled = false;\n    });\n  }\n  bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');\n  // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.\n  bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');"
+      "sha256": "e9f835c5d4602d8472a9a537f2eb555a8066da58d89aa178d80af8228307efaa",
+      "snippet": "      catch (e) { toast(e.message, true); }\n      btn.disabled = false;\n    });\n  }\n  bindTopDownload('#dl-excel', '/api/export-excel', 'KertasKerjaBOSP_BKU.xlsx');\n  // Tombol PDF di kartu Unduh juga memakai satu modal admin yang sama.\n  bindTopDownload('#dl-pdf', '/api/export-pdf', 'KertasKerjaBOSP.pdf');\n  let adminExportOptions = null;\n  let adminExportMode = null;\n  let adminExportKind = 'full';\n  let adminExportSchoolReady = false;\n  function isAdminScopedExportUser() {\n    return Boolean(state.currentUser && ['ADMIN_KECAMATAN', 'ADMIN_KABUPATEN', 'SUPER_ADMIN'].includes(state.currentUser.role));\n  }"
     },
     {
       "path": "public/app.js",
-      "from": 5017,
-      "to": 5027,
+      "from": 5010,
+      "to": 5020,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
       "mustInclude": "$('#dl-full').addEventListener('click'",
       "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",

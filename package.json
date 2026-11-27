@@ -1,6 +1,6 @@
 {
   "name": "bosp-pdf-mapper",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
   "author": "Next'S Studio",
   "main": "main.js",
@@ -141,7 +141,7 @@
       "target": [
         "nsis"
       ],
-      "icon": "public/icons/logo.png"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -151,7 +151,7 @@
       "createStartMenuShortcut": true,
       "shortcutName": "BOSP PDF Mapper",
       "runAfterFinish": true,
-      "artifactName": "BOSP-Setup-${version}.exe"
+      "artifactName": "BOSP-Setup-${version}.exe", "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico"
     }
   }
 }

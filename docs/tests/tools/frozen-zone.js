@@ -189,8 +189,8 @@ const FROZEN_REGIONS = [
   // TAHAPAN PROGRES (indikator UI yang boleh disetel) tidak ikut beku, sementara
   // bagian yang menentukan HASIL unduhan tetap terkunci.
   { path: 'public/app.js', from: 4688, to: 4714, label: 'payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim', mustInclude: 'function payloadArkas()' },
-  { path: 'public/app.js', from: 4735, to: 4773, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'URL.createObjectURL(blob)' },
-  { path: 'public/app.js', from: 4843, to: 4861, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function updateDownloadProgress' },
+  { path: 'public/app.js', from: 4728, to: 4766, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'URL.createObjectURL(blob)' },
+  { path: 'public/app.js', from: 4836, to: 4854, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function updateDownloadProgress' },
   { path: 'server.js', from: 3773, to: 3833, label: 'export routes akun sekolah (export-excel + export-arkas + export-pdf)', mustInclude: "app.post('/api/export-arkas'" },
   { path: 'server.js', from: 4915, to: 5016, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
 
@@ -212,7 +212,7 @@ const FROZEN_REGIONS = [
   { path: 'server.js', from: 3807, to: 3820, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
   { path: 'server.js', from: 4986, to: 5016, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
   { path: 'public/app.js', from: 4816, to: 4829, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
-  { path: 'public/app.js', from: 5017, to: 5027, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
+  { path: 'public/app.js', from: 5010, to: 5020, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];
 
 function sha256(text) {

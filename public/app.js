@@ -4714,22 +4714,17 @@
   }
   async function download(url, filename, bodyFactory) {
     updateDownloadProgress(0, 0);
-    const stagedDuration = String(url || '').includes('export-full') ? 60000 : 0;
-    const stagedStartedAt = Date.now();
     let stagedProgress = 0;
-    // Tahapan progres: 1% demi 1% (1, 2, 3, ... 100). Sebelumnya melompat
-    // 5, 10, 20, 30, ... 95 sehingga angka persentase tidak seimbang dengan panjang
-    // bar. Lebar bar diisi `percent + '%'`, jadi satu langkah kini tepat 1% lebar.
-    const stagedSteps = Array.from({ length: 100 }, (_, index) => index + 1);
-    // Jeda per langkah dihitung dari durasi yang diharapkan supaya 100 langkah pas
-    // dengan durasinya (ekspor penuh 60 detik -> 600 ms per langkah).
-    const stagedStepMs = stagedDuration ? Math.round(stagedDuration / 100) : 1000;
+    /* Progres hanya "menunggu server": naik 1% per 500 ms sampai 95%, dan 100%
+     * baru muncul saat berkas benar-benar diterima. Tidak ada lagi durasi buatan
+     * 60 detik untuk export-full — dulu berkas sudah siap di server tetapi
+     * penyimpanan sengaja ditahan sampai animasinya penuh, sehingga "Template
+     * Lengkap" terasa jauh lebih lambat daripada "Template Persediaan". */
     const stagedTimer = setInterval(() => {
-      // 100% hanya muncul saat unduhan benar-benar selesai, bukan dari timer ini.
-      if (stagedProgress >= 99) return;
-      stagedProgress = stagedSteps.find(step => step > stagedProgress) || 99;
+      if (stagedProgress >= 95) return;
+      stagedProgress += 1;
       updateDownloadProgress(stagedProgress, 100);
-    }, stagedStepMs);
+    }, 500);
     let res;
     try {
       res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: bodyFactory ? bodyFactory() : payload() });
@@ -4757,8 +4752,6 @@
         }
         blob = new Blob(chunks, { type: res.headers.get('Content-Type') || 'application/octet-stream' });
       } else blob = await res.blob();
-      const remainingStage = stagedDuration - (Date.now() - stagedStartedAt);
-      if (remainingStage > 0) await new Promise(resolve => setTimeout(resolve, remainingStage));
       clearInterval(stagedTimer);
       updateDownloadProgress(1, 1);
       const disposition = res.headers.get('Content-Disposition') || '';

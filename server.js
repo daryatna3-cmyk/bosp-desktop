@@ -1697,7 +1697,7 @@ async function resolveAdminExportPayload(req, body = {}) {
       npsn: String(school.npsn || '').trim(),
       nama: school.nama,
       alamat: school.alamat || '',
-      kecamatan: school.kecamatan || '',
+      kecamatan: school.kecamatan && school.kecamatan.nama || school.kecamatan || '',
       kecamatanId: school.kecamatanId || null,
       kabupaten: school.kabupaten || user.kabupaten || ''
     })),
