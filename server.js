@@ -3831,11 +3831,16 @@ app.post('/api/export-persediaan-template', requirePersediaanScope, async (req, 
       : await resolveSchoolExportPayload(req, body, { preferStaged: true });
     const meta = { ...(body.meta || {}), ...(payload.meta || {}) };
     const activeUser = req.currentUser || {};
+    // Admin tidak punya sesi sekolah, jadi nama/NIP kepala & bendahara diambil dari
+    // master sekolah yang diunduh — tanpa ini blok tanda tangan BA SO keluar kosong.
+    const indukSekolah = adminTanpaSekolahSendiri
+      ? (await getSchoolByNpsn(req.persediaanSchool.npsn).catch(() => null) || {})
+      : {};
     for (const [target, keys] of Object.entries({
       kepalaSekolah: ['kepalaSekolah', 'namaKepala', 'nama_kepala'], nipKepala: ['nipKepala', 'nip_kepala'],
       bendahara: ['bendahara', 'namaBendahara', 'nama_bendahara'], nipBendahara: ['nipBendahara', 'nip_bendahara']
     })) {
-      const value = keys.map(key => meta[key] || payload.meta && payload.meta[key] || activeUser[key]).find(Boolean);
+      const value = keys.map(key => meta[key] || payload.meta && payload.meta[key] || activeUser[key] || indukSekolah[key]).find(Boolean);
       if (value) meta[target] = value;
     }
     const bhp = Array.isArray(payload.bhp) ? payload.bhp : (Array.isArray(body.bhp) ? body.bhp : []);
@@ -3893,9 +3898,15 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
     let tahunTerakhir = null;
     for (const { payload, school } of entries) {
       const npsn = String(school.npsn || '').trim();
+      // Blok tanda tangan BA SO diisi dari master sekolah, bukan dikosongkan:
+      // akun admin tidak punya sesi sekolah, jadi nama/NIP kepala & bendahara harus
+      // diambil dari data sekolah yang diunduh (permintaan pemilik 2026-11-27).
+      const induk = await getSchoolByNpsn(npsn).catch(() => null) || {};
       const meta = {
         npsn, namaSekolah: school.nama, kecamatan: school.kecamatan,
-        kabupaten: user.kabupaten || 'Subang', provinsi: 'Jawa Barat', periode: payload.periodeId
+        kabupaten: user.kabupaten || 'Subang', provinsi: 'Jawa Barat', periode: payload.periodeId,
+        kepalaSekolah: induk.nama_kepala || '', nipKepala: induk.nip_kepala || '',
+        bendahara: induk.nama_bendahara || '', nipBendahara: induk.nip_bendahara || ''
       };
       // Satu sekolah bermasalah TIDAK boleh menggagalkan seluruh paket unduhan
       // (permintaan pemilik 2026-11-27: "ko gabisa unduh semua sekolah" gara-gara

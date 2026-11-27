@@ -192,7 +192,7 @@ const FROZEN_REGIONS = [
   { path: 'public/app.js', from: 4735, to: 4773, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'URL.createObjectURL(blob)' },
   { path: 'public/app.js', from: 4843, to: 4861, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function updateDownloadProgress' },
   { path: 'server.js', from: 3672, to: 3732, label: 'export routes akun sekolah (export-excel + export-arkas + export-pdf)', mustInclude: "app.post('/api/export-arkas'" },
-  { path: 'server.js', from: 4803, to: 4904, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
+  { path: 'server.js', from: 4814, to: 4915, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
 
   // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
   //
@@ -210,7 +210,7 @@ const FROZEN_REGIONS = [
   // terkunci sempat menunjuk kode yang bukan sasarannya.
   { path: 'server.js', from: 3660, to: 3682, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
   { path: 'server.js', from: 3706, to: 3719, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
-  { path: 'server.js', from: 4874, to: 4904, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
+  { path: 'server.js', from: 4885, to: 4915, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
   { path: 'public/app.js', from: 4816, to: 4829, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
   { path: 'public/app.js', from: 5017, to: 5027, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];

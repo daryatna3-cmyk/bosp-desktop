@@ -267,6 +267,13 @@ async function main() {
     assert.ok(besar, 'berkas sekolah besar tidak ada di ZIP: ' + daftar.join(', '));
     assert.ok(!daftar.some(n => /INFO - sekolah belum bisa/i.test(n)), 'masih ada sekolah yang dilewati: ' + daftar.join(', '));
     const xlsx = await JSZip.loadAsync(await zip.file(besar).async('nodebuffer'));
+    /* Berkas wajib bebas calcChain yang sudah usang. Tanpa ini Excel menampilkan
+     * "Kami menemukan masalah dengan beberapa isi ... (Properti perhitungan)" lalu
+     * membuang rumus saat memperbaiki berkas (laporan pemilik 2026-11-27). */
+    assert.ok(!xlsx.file('xl/calcChain.xml'), 'calcChain.xml masih ada di berkas');
+    assert.ok(!/calcChain/.test(await xlsx.file('[Content_Types].xml').async('string')), 'calcChain masih tercatat di [Content_Types].xml');
+    assert.ok(!/calcChain/.test(await xlsx.file('xl/_rels/workbook.xml.rels').async('string')), 'calcChain masih tertaut di workbook.xml.rels');
+    assert.ok(/fullCalcOnLoad="1"/.test(await xlsx.file('xl/workbook.xml').async('string')), 'fullCalcOnLoad tidak diminta');
     const xml = await xlsx.file('xl/worksheets/sheet3.xml').async('string');
     const nomorBaris = [...xml.matchAll(/<row\b[^>]*\br="(\d+)"[^>]*>/g)].map(m => Number(m[1]));
     const barisTerakhir = Math.max(...nomorBaris);
