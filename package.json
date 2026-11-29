@@ -1,6 +1,6 @@
 {
   "name": "bosp-pdf-mapper",
-  "version": "1.0.8",
+  "version": "1.0.16",
   "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
   "author": "Next'S Studio",
   "main": "main.js",
@@ -85,6 +85,7 @@
     "ikatan:lepas": "node scripts/lepas-ikatan-akun.js",
     "ikatan:lihat": "node scripts/lepas-ikatan-akun.js",
     "dist": "electron-builder --win nsis",
+    "nsis:patch": "node scripts/patch-nsis-installer.js",
     "dist:dir": "electron-builder --win dir",
     "uji:paket": "node scripts/uji-paket.js",
     "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
@@ -125,6 +126,7 @@
       "lib/**/*",
       "public/**/*",
       "template/**/*",
+    "seed/**/*",
       "supabase/**/*",
       "sample/ref/**/*",
       "package.json",
@@ -150,8 +152,13 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "BOSP PDF Mapper",
-      "runAfterFinish": true,
-      "artifactName": "BOSP-Setup-${version}.exe", "installerIcon": "build/icon.ico", "uninstallerIcon": "build/icon.ico"
+            "runAfterFinish": true,
+      "artifactName": "BOSP-Setup-${version}.exe",
+      "include": "build/installer.nsh",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp",
+      "installerIcon": "build/icon.ico",
+ "uninstallerIcon": "build/icon.ico"
     }
   }
 }
