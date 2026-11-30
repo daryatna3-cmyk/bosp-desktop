@@ -7526,34 +7526,28 @@ body[data-theme="dark"] #template-upload-modal .tpl-row:nth-of-type(3) { border-
 body[data-theme="dark"] #template-upload-modal .tpl-row:nth-of-type(4) { border-color: rgba(172,128,249,.52) !important; background: linear-gradient(120deg,rgba(76,51,128,.38),#132442 78%) !important; }
 body[data-theme="dark"] #template-upload-modal .tpl-row:nth-of-type(5) { border-color: rgba(238,112,153,.5) !important; background: linear-gradient(120deg,rgba(115,45,70,.34),#132442 78%) !important; }
 
-/* Dialog pemulihan akun (kode bertanda tangan dari admin kabupaten). */
-#pemulihan-akun { width: min(460px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 22px 22px 18px; }
-#pemulihan-akun.hidden { display: none !important; }
-#pemulihan-akun h2 { margin: 0 34px 6px 0; font-size: 18px; color: #173b78; }
-#pemulihan-akun .plh-lead { margin: 0 0 14px; color: #596b85; font-size: 12px; line-height: 1.55; }
-#pemulihan-akun .plh-hint { display: block; margin: -2px 0 2px; color: #617893; font-size: 10.5px; line-height: 1.4; }
-#pemulihan-akun .plh-baris { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-#pemulihan-akun label { display: block; color: #334155; font-size: 12px; font-weight: 700; }
-#pemulihan-akun input, #pemulihan-akun textarea { width: 100%; min-height: 38px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; color: #172b4d; font: inherit; font-size: 12.5px; }
-#pemulihan-akun textarea { min-height: 66px; resize: vertical; overflow-wrap: anywhere; font-family: Consolas, ui-monospace, monospace; font-size: 11.5px; }
-#pemulihan-akun input:focus, #pemulihan-akun textarea:focus { outline: 2px solid #60a5fa; outline-offset: 1px; }
-#pemulihan-akun .plh-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: #64748b; cursor: pointer; }
-#pemulihan-akun .plh-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-#pemulihan-akun .plh-close:hover { background: #eef2f7; }
-#pemulihan-akun .plh-message { padding: 9px 10px; border-radius: 8px; background: #eff6ff; color: #1d4ed8; font-size: 11.5px; line-height: 1.45; }
-#pemulihan-akun .plh-message.hidden { display: none; }
-#pemulihan-akun .plh-message.error { background: #fef2f2; color: #b91c1c; }
-#pemulihan-akun .plh-aksi { display: flex; justify-content: flex-end; gap: 9px; margin-top: 6px; }
-#pemulihan-akun .plh-btn { min-height: 38px; padding: 0 16px; border: 1px solid #cbd5e1; border-radius: 9px; background: #f8fafc; color: #1f2937; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
-#pemulihan-akun .plh-ghost:hover { background: #eef2f7; }
-#pemulihan-akun .plh-primary { border-color: #2563eb; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; }
-#pemulihan-akun .plh-primary:hover { filter: brightness(1.05); }
-#pemulihan-akun .plh-primary:disabled { opacity: .6; cursor: default; }
-@media (max-width: 420px) { #pemulihan-akun .plh-baris { grid-template-columns: 1fr; } }
-body[data-theme="dark"] #pemulihan-akun { background: #132133; border-color: #2b4467; color: #e8f1ff; }
-body[data-theme="dark"] #pemulihan-akun h2 { color: #cfe2fb; }
-body[data-theme="dark"] #pemulihan-akun .plh-lead, body[data-theme="dark"] #pemulihan-akun .plh-hint { color: #8fa7c5; }
-body[data-theme="dark"] #pemulihan-akun label { color: #cfe2fb; }
-body[data-theme="dark"] #pemulihan-akun input, body[data-theme="dark"] #pemulihan-akun textarea { background: #0f1c31; border-color: #2b4467; color: #e8f1ff; }
-body[data-theme="dark"] #pemulihan-akun .plh-btn { background: #182b42; border-color: #2b4467; color: #e8f1ff; }
-body[data-theme="dark"] #pemulihan-akun .plh-primary { background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #ffffff; }
+/* Halaman pemulihan akun: kotak kode di tempat Catatan pada halaman verifikasi. */
+/* Layar pendek: halaman pemulihan digulir, bukan dipotong. Halaman verifikasi
+   pendaftaran tidak terpengaruh karena memakai kelas .pemulihan-mode. */
+.login-screen.register-mode.pemulihan-mode { overflow-y: auto; overflow-x: hidden; }
+/* min-height:100% membuat kotak form selalu setinggi layar; sisa padding membuat
+   bilah gulir muncul walau isi sudah muat. Jadi biarkan kotak setinggi isinya. */
+.login-screen.register-mode.pemulihan-mode .verification-container { height: auto; max-height: none; min-height: 0; overflow: visible; padding-bottom: 0; }
+.login-screen.register-mode.pemulihan-mode .verif-main { overflow: visible; }
+#pemulihan-form .verif-note-card { align-items: flex-end; }
+#pemulihan-form .verif-note-content { flex: 1 1 auto; min-width: 0; }
+/* Dua kolom sandi: halaman pemulihan punya tiga isian akun (email, sandi, ulangi)
+   sedangkan halaman pendaftaran hanya dua. Dengan sandi berdampingan, tinggi kartu
+   akun kembali sama sehingga seluruh halaman muat tanpa terpotong. */
+#pemulihan-form .p-sandi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#pemulihan-form .p-sandi-row .form-group { min-width: 0; }
+#pemulihan-form .p-sandi-row input { min-width: 0; }
+/* Kepala halaman diturunkan agar logo dan judul tidak menempel di tepi atas. */
+#pemulihan-form .verif-header { margin-top: 30px; }
+/* Kotak kode setinggi isian lain (34 px). Kode berupa satu deret tanpa spasi,
+   jadi cukup satu baris dengan gulir mendatar di dalam kotak. */
+#p-kode { width: 100%; height: 34px; min-height: 34px; max-height: 34px; padding: 5px 10px; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff; color: #17264b; font-family: Consolas, ui-monospace, monospace; font-size: 11px; line-height: 22px; resize: none; overflow-x: auto; overflow-y: hidden; white-space: pre; }
+#p-kode:focus { outline: none; border-color: #6aa6f2; box-shadow: 0 0 0 3px rgba(47, 124, 246, .18); }
+#pemulihan-form .verif-note-card .btn-save-action:disabled { opacity: .6; cursor: default; transform: none; }
+#pemulihan-form .verif-note-card .icb-title { color: #3d5f96; }
+#pemulihan-form .info-alert-inline.hidden { display: none; }

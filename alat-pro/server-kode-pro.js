@@ -43,7 +43,10 @@ const BERKAS_HTML = path.join(__dirname, 'index.html');
 const FOLDER_IKON = path.join(__dirname, 'ikon');
 const IKON_DIIZINKAN = new Set([
   'logo.png', 'sekolah.png', 'periode.png', 'catatan.png',
-  'verifide.png', 'locked.png', 'sinkron.png'
+  'verifide.png', 'locked.png', 'sinkron.png',
+  // Ikon kepala kartu dari sample/ref: roda gigi untuk pelepasan ikatan
+  // perangkat, ikon tema untuk pemulihan akun, ikon review data untuk riwayat.
+  'pelepasan.png', 'pemulihan.png', 'tema.png', 'review-data.png'
 ]);
 /* Riwayat bisa dialihkan lewat env supaya pengujian tidak mengotori catatan asli. */
 const BERKAS_RIWAYAT = process.env.BOSP_ALAT_RIWAYAT || path.join(__dirname, 'riwayat-kode.csv');

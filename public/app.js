@@ -1674,6 +1674,11 @@
     $('#login-form').classList.remove('hidden');
     $('#show-register').classList.remove('hidden');
     $('#register-form').classList.add('hidden');
+    $('#pemulihan-form')?.classList.add('hidden');
+    $('#login-screen').classList.remove('pemulihan-mode');
+    ['#p-npsn', '#p-email', '#p-password', '#p-password2', '#p-kode'].forEach(sel => { const el = $(sel); if (el) el.value = ''; });
+    ['#p-v-npsn', '#p-v-nama', '#p-v-kepala', '#p-v-nip-kepala', '#p-v-bendahara', '#p-v-nip-bendahara'].forEach(sel => { const el = $(sel); if (el) el.value = '-'; });
+    $('#register-form').classList.add('hidden');
     $('#login-screen').classList.remove('register-mode');
     $('#school-preview').classList.add('hidden');
     const npsnStatus = $('#npsn-status-slot');
@@ -1713,6 +1718,7 @@
   function openRegisterMode(emailReset = false) {
     state.emailResetMode = emailReset;
     $('#login-screen').classList.add('register-mode');
+    $('#login-screen').classList.remove('pemulihan-mode');
     $('#login-form').classList.add('hidden');
     $('#show-register').classList.add('hidden');
     $('#register-form').classList.remove('hidden');
@@ -1861,77 +1867,137 @@
     } finally { submit.disabled = false; }
   });
 
-  /* ---------- pemulihan akun dengan kode bertanda tangan (desktop) ----------
-   * Kode dibuat pemilik aplikasi di alat-pro dan dikirim lewat WhatsApp. Yang
-   * diperiksa di sini hanya tanda tangan Ed25519 dengan kunci publik bawaan, jadi
-   * tidak butuh internet dan kode tidak bisa dipalsukan. */
-  const pemulihanAkun = $('#pemulihan-akun');
-  const pemulihanAkunOverlay = $('#pemulihan-akun-overlay');
-  const pemulihanAkunMessage = $('#pemulihan-akun-message');
-  function pesanPemulihanAkun(teks, jenis = '') {
-    if (!pemulihanAkunMessage) return;
-    pemulihanAkunMessage.textContent = teks || '';
-    pemulihanAkunMessage.className = 'plh-message' + (jenis ? ' ' + jenis : '') + (teks ? '' : ' hidden');
+  /* ---------- halaman pemulihan akun (kode bertanda tangan dari admin) ----------
+   * Memakai tata letak yang sama dengan Verifikasi Daftar Sekolah. Kode diperiksa
+   * dengan kunci publik bawaan, jadi tidak butuh internet dan tidak bisa dipalsukan. */
+  let sekolahPemulihan = null;
+  function pesanPemulihan(teks, jenis = '') {
+    const kotak = $('#p-verify-message');
+    if (!kotak) return;
+    kotak.textContent = teks || '';
+    kotak.className = 'login-message' + (jenis ? ' ' + jenis : '') + (teks ? '' : ' hidden');
   }
-  function tutupPemulihanAkun() {
-    if (!pemulihanAkun) return;
-    pemulihanAkun.classList.add('hidden');
-    pemulihanAkunOverlay?.classList.add('hidden');
-    document.body.classList.remove('pemulihan-akun-open');
-    $('#pemulihan-akun-form')?.reset();
-    pesanPemulihanAkun('');
+  function pesanAkunPemulihan(teks, jenis = '') {
+    const kotak = $('#p-register-message');
+    if (!kotak) return;
+    kotak.textContent = teks || '';
+    kotak.className = 'login-message' + (jenis ? ' ' + jenis : '') + (teks ? '' : ' hidden');
   }
-  function bukaPemulihanAkun() {
-    if (!pemulihanAkun || $('#login-screen')?.classList.contains('hidden')) return;
-    pemulihanAkun.classList.remove('hidden');
-    pemulihanAkunOverlay?.classList.remove('hidden');
-    document.body.classList.add('pemulihan-akun-open');
-    pesanPemulihanAkun('');
-    $('#pemulihan-akun-target')?.focus();
+  function setNilai(sel, nilai) { const el = $(sel); if (el) el.value = nilai == null || nilai === '' ? '-' : nilai; }
+  function bukaPemulihan() {
+    if (!$('#pemulihan-form')) return;
+    $('#login-screen').classList.add('register-mode');
+    $('#login-screen').classList.add('pemulihan-mode');
+    $('#login-form').classList.add('hidden');
+    $('#show-register').classList.add('hidden');
+    $('#pemulihan-form').classList.remove('hidden');
+    sekolahPemulihan = null;
+    ['#p-npsn', '#p-email', '#p-password', '#p-password2', '#p-kode'].forEach(sel => { const el = $(sel); if (el) el.value = ''; });
+    ['#p-v-npsn', '#p-v-nama', '#p-v-kepala', '#p-v-nip-kepala', '#p-v-bendahara', '#p-v-nip-bendahara'].forEach(sel => setNilai(sel, '-'));
+    const slot = $('#p-npsn-status-slot');
+    if (slot) { slot.className = 'npsn-status-slot hidden'; const gambar = slot.querySelector('img'); if (gambar) gambar.removeAttribute('src'); }
+    const teksStatus = $('#p-npsn-status-text');
+    if (teksStatus) { teksStatus.textContent = ''; teksStatus.className = ''; }
+    $('#pemulihan-form .info-alert-inline')?.classList.remove('hidden');
+    pesanPemulihan('');
+    pesanAkunPemulihan('');
+    $('#p-npsn').focus();
   }
-  $('#pemulihan-akun-open')?.addEventListener('click', bukaPemulihanAkun);
-  $('#pemulihan-akun-close')?.addEventListener('click', tutupPemulihanAkun);
-  $('#pemulihan-akun-cancel')?.addEventListener('click', tutupPemulihanAkun);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && pemulihanAkun && !pemulihanAkun.classList.contains('hidden')) tutupPemulihanAkun();
-  });
-  $('#pemulihan-akun-form')?.addEventListener('submit', async event => {
-    event.preventDefault();
-    const target = String($('#pemulihan-akun-target')?.value || '').trim();
-    const kode = String($('#pemulihan-akun-kode')?.value || '').trim().replace(/\s+/g, '');
-    const emailBaru = String($('#pemulihan-akun-email')?.value || '').trim();
-    const sandi = String($('#pemulihan-akun-sandi')?.value || '');
-    const ulangi = String($('#pemulihan-akun-ulangi')?.value || '');
-    const submit = $('#pemulihan-akun-submit');
-    if (!target) return pesanPemulihanAkun('Isi NPSN sekolah atau username akun dulu.', 'error');
-    if (!kode) return pesanPemulihanAkun('Tempel kode pemulihan dari admin kabupaten.', 'error');
-    if (sandi.length < 6) return pesanPemulihanAkun('Sandi baru minimal 6 karakter.', 'error');
-    if (sandi !== ulangi) return pesanPemulihanAkun('Ulangi sandi belum sama dengan sandi baru.', 'error');
-    submit.disabled = true;
-    pesanPemulihanAkun('Memeriksa kode dan membuat cadangan data…');
+  function tutupPemulihan() {
+    $('#pemulihan-form')?.classList.add('hidden');
+    $('#login-screen').classList.remove('pemulihan-mode');
+    $('#login-screen').classList.remove('register-mode');
+    $('#login-form').classList.remove('hidden');
+    $('#show-register').classList.remove('hidden');
+    $('#login-username').focus();
+  }
+  $('#pemulihan-akun-open')?.addEventListener('click', bukaPemulihan);
+  $('#p-back')?.addEventListener('click', tutupPemulihan);
+  $('#p-verify')?.addEventListener('click', async () => {
+    const npsn = String($('#p-npsn')?.value || '').trim();
+    const slot = $('#p-npsn-status-slot');
+    const teksStatus = $('#p-npsn-status-text');
+    if (slot) { slot.className = 'npsn-status-slot hidden'; const gambar = slot.querySelector('img'); if (gambar) gambar.removeAttribute('src'); }
+    if (teksStatus) { teksStatus.textContent = ''; teksStatus.className = ''; }
+    sekolahPemulihan = null;
+    if (!/^\d{6,12}$/.test(npsn)) { pesanPemulihan('NPSN harus 6–12 angka.', 'error'); return; }
+    pesanPemulihan('Memeriksa data sekolah…');
     try {
-      const response = await fetch('/api/auth/recover-account', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kode, target, sandiBaru: sandi, emailBaru: emailBaru || undefined })
+      const res = await fetch('/api/auth/verify-school', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ npsn })
       });
-      const hasil = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(hasil.error || 'Akun gagal dipulihkan.');
-      const usernameAkhir = hasil.username || emailBaru || target;
-      tutupPemulihanAkun();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        if (data.code === 'NPSN_NOT_REGISTERED') {
+          if (slot) {
+            slot.className = 'npsn-status-slot not-registered';
+            const gambar = slot.querySelector('img');
+            if (gambar) { gambar.src = '/ref-assets/Icon Card Verifikasi/Icon NPSN tidak Terdaftar.png'; gambar.alt = 'NPSN tidak terdaftar'; }
+          }
+          if (teksStatus) { teksStatus.textContent = 'NPSN Tidak Terdaftar Mohon Periksa Kembali'; teksStatus.className = 'not-registered'; }
+        }
+        throw new Error(data.error || 'Verifikasi gagal.');
+      }
+      const s = data.school || {};
+      setNilai('#p-v-npsn', s.npsn);
+      setNilai('#p-v-nama', s.namaSekolah);
+      setNilai('#p-v-kepala', s.kepalaSekolah);
+      setNilai('#p-v-nip-kepala', s.nipKepala);
+      setNilai('#p-v-bendahara', s.bendahara);
+      setNilai('#p-v-nip-bendahara', s.nipBendahara);
+      if (!data.registered) {
+        pesanPemulihan('Sekolah ini belum punya akun login. Pakai tombol Daftar di halaman login untuk membuat akun.', 'error');
+        return;
+      }
+      sekolahPemulihan = s;
+      if (slot) { slot.className = 'npsn-status-slot matched'; const gambar = slot.querySelector('img'); if (gambar) { gambar.src = '/ref-assets/Icon Card Verifikasi/Data Cocok.png'; gambar.alt = 'Data cocok'; } }
+      if (teksStatus) { teksStatus.textContent = 'Data cocok. Isi akun baru dan kode pemulihan.'; teksStatus.className = 'matched'; }
+      $('#pemulihan-form .info-alert-inline')?.classList.add('hidden');
+      /* Tanpa notifikasi tambahan: ikon "Data Cocok" di kartu Identitas sudah
+       * menandakan NPSN valid, jadi kotak pesan dibiarkan kosong. */
+      pesanPemulihan('');
+      $('#p-kode').focus();
+    } catch (error) {
+      pesanPemulihan(error.message, 'error');
+    }
+  });
+  $('#p-submit')?.addEventListener('click', async () => {
+    const tombol = $('#p-submit');
+    const kode = String($('#p-kode')?.value || '').trim().replace(/\s+/g, '');
+    const sandi = String($('#p-password')?.value || '');
+    const ulangi = String($('#p-password2')?.value || '');
+    const email = String($('#p-email')?.value || '').trim();
+    if (!sekolahPemulihan) { pesanPemulihan('Tekan Cek Data dulu supaya NPSN terverifikasi.', 'error'); $('#p-npsn').focus(); return; }
+    if (!kode) { pesanAkunPemulihan('Tempel kode pemulihan dari admin di kotak bawah.', 'error'); $('#p-kode').focus(); return; }
+    if (sandi.length < 6) { pesanAkunPemulihan('Password baru minimal 6 karakter.', 'error'); $('#p-password').focus(); return; }
+    if (sandi !== ulangi) { pesanAkunPemulihan('Ulangi password belum sama dengan password baru.', 'error'); $('#p-password2').focus(); return; }
+    if (tombol) tombol.disabled = true;
+    pesanAkunPemulihan('Memeriksa kode dan membuat cadangan data…');
+    try {
+      const res = await fetch('/api/auth/recover-account', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode, target: sekolahPemulihan.npsn, sandiBaru: sandi, emailBaru: email || undefined })
+      });
+      const hasil = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(hasil.error || 'Akun gagal dipulihkan.');
+      const namaAkhir = hasil.username || email || sekolahPemulihan.npsn;
+      tutupPemulihan();
       const kolomAkun = $('#login-username');
-      if (kolomAkun) kolomAkun.value = usernameAkhir;
+      if (kolomAkun) kolomAkun.value = namaAkhir;
       const kolomSandi = $('#login-password');
       if (kolomSandi) { kolomSandi.value = ''; kolomSandi.focus(); }
       const pesanLogin = $('#login-message');
       if (pesanLogin) {
-        pesanLogin.textContent = (hasil.message || 'Akun dipulihkan.') + ' Masukkan sandi baru yang tadi Anda ketik untuk login.';
+        pesanLogin.textContent = (hasil.message || 'Akun dipulihkan.') + ' Masukkan password baru yang tadi Anda ketik untuk login.';
         pesanLogin.className = 'login-message';
       }
     } catch (error) {
-      pesanPemulihanAkun(error.message, 'error');
-    } finally { submit.disabled = false; }
+      pesanAkunPemulihan(error.message, 'error');
+    } finally {
+      if (tombol) tombol.disabled = false;
+    }
   });
+  $('#pemulihan-form')?.addEventListener('submit', event => { event.preventDefault(); $('#p-submit')?.click(); });
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault();
     const message = $('#login-message');

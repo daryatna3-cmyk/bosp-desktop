@@ -39,7 +39,16 @@
       linear-gradient(180deg, var(--bg1), var(--bg2) 60%, var(--bg1));
     background-attachment:fixed;
   }
-  main{ max-width:900px; margin:0 auto; padding:26px 18px 72px; }
+   main{ max-width:1180px; margin:0 auto; padding:26px 18px 72px; }
+
+   /* Dua kartu berdampingan: kiri-kanan pada layar lebar, menumpuk di layar sempit.
+      Tinggi kedua kartu disamakan (stretch) supaya tidak ada yang besar-kecil. */
+   .grid-dua{ display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:stretch; margin:0 0 18px; }
+   .grid-dua > section{ margin:0; display:flex; }
+   .grid-dua > section > .card{ width:100%; display:flex; flex-direction:column; }
+   /* Isi kartu pendek diletakkan di tengah supaya tidak menggantung di atas. */
+   .grid-dua .card-purple{ justify-content:center; }
+   @media(max-width:960px){ .grid-dua{ grid-template-columns:1fr; } }
 
   /* ══ HERO ══════════════════════════════════════════════ */
   .hero{
@@ -64,7 +73,7 @@
     box-shadow:0 2px 0 rgba(255,255,255,.98) inset,0 -3px 0 rgba(16,42,67,.05) inset,0 20px 30px -15px rgba(12,36,58,.58),0 7px 12px -7px rgba(12,36,58,.26);
     transform:perspective(520px) rotateY(-5deg) rotateX(3deg);
   }
-  @media (prefers-color-scheme: dark){ .logo-tile{ background:linear-gradient(180deg,#1b2836,#131d27); } }
+   @media (prefers-color-scheme: dark){ .logo-tile{ background:none; } }
   .logo-tile img{ width:72px; height:72px; object-fit:contain; filter:drop-shadow(0 10px 12px rgba(12,36,58,.34)); }
   .hero-text{ flex:1 1 280px; min-width:230px; }
   .hero h1{ font-size:1.78rem; margin:0 0 3px; letter-spacing:-.015em; }
@@ -164,12 +173,12 @@
   /* Isian mengikuti kolom teks (62px ikon + 16px jarak) supaya sejajar label. */
   .geser{ padding-left:78px; }
 
-  textarea, input[type="date"], select{
-    width:100%; font:inherit; color:var(--ink);
-    background:var(--card); border:1px solid var(--line); border-radius:12px;
-    padding:11px 14px; box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 4px 9px -8px rgba(12,36,58,.5);
-  }
-  textarea{ min-height:78px; resize:vertical; line-height:1.6; }
+   textarea, input[type="text"], input[type="date"], select{
+     width:100%; font:inherit; color:var(--ink);
+     background:var(--card); border:1px solid var(--line); border-radius:12px;
+     padding:11px 14px; box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 4px 9px -8px rgba(12,36,58,.5);
+   }
+   textarea{ min-height:78px; resize:vertical; line-height:1.6; }
   .bungkus-pilih{ position:relative; }
   .bungkus-pilih::after{
     content:""; position:absolute; right:16px; top:50%; width:8px; height:8px; margin-top:-6px;
@@ -249,14 +258,23 @@
   .kode-aksi{ display:flex; gap:8px; flex-wrap:wrap; }
 
   /* ══ RIWAYAT ═══════════════════════════════════════════ */
-  .isi-riwayat{ margin-top:12px; overflow-x:auto; }
-  table{ width:100%; border-collapse:collapse; font-size:.84rem; }
-  th, td{ text-align:left; padding:9px 7px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); white-space:nowrap; }
-  tbody tr:last-child td{ border-bottom:0; }
-  td.kode-sel{ font-family:Consolas,ui-monospace,monospace; font-size:.72rem; word-break:break-all; color:var(--muted); }
-  td.waktu{ white-space:nowrap; font-variant-numeric:tabular-nums; }
-  td.angka{ white-space:nowrap; font-variant-numeric:tabular-nums; }
+   /* Satu riwayat = satu baris tabel, dan tiap sel cukup satu baris teks.
+      Kolom Kode mengambil sisa lebar kartu; kode yang tidak muat dipotong
+      dengan tanda … (teks utuhnya muncul saat kursor diarahkan ke sel itu). */
+   .isi-riwayat{ margin-top:12px; overflow-x:hidden; }
+   table{ width:100%; border-collapse:collapse; font-size:.84rem; table-layout:auto; }
+   th, td{
+     text-align:left; padding:9px 7px; border-bottom:1px solid var(--line); vertical-align:middle;
+     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+   }
+   th{ font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+   tbody tr:last-child td{ border-bottom:0; }
+   td.kode-sel{
+     font-family:Consolas,ui-monospace,monospace; font-size:.72rem; color:var(--muted);
+     max-width:0; width:100%;
+   }
+   td.waktu{ font-variant-numeric:tabular-nums; }
+   td.angka{ font-variant-numeric:tabular-nums; }
   .kosong{ margin-top:10px; color:var(--muted); font-size:.9rem; }
 
   /* ══ KAKI ══════════════════════════════════════════════ */
@@ -287,7 +305,8 @@
   .hero::before{inset:2px;border-radius:30px;background:linear-gradient(168deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 24%,transparent 56%),linear-gradient(120deg,transparent 64%,rgba(255,255,255,.14) 65%,transparent 67%)}
   .hero::after{content:"";position:absolute;inset:auto 4% 0;height:4px;border-radius:50%;background:linear-gradient(90deg,transparent,#72e9ff,#fff,#67baff,transparent);filter:blur(2px);pointer-events:none}
   .hero-top{gap:24px;min-height:164px;align-items:center}
-  .logo-tile{width:148px;height:148px;flex-basis:148px;border:2px solid rgba(255,255,255,.8);border-radius:30px;background:linear-gradient(145deg,#fff,#cceaff 62%,#75caff);box-shadow:0 3px 0 rgba(255,255,255,.95) inset,0 -7px 0 rgba(4,47,148,.24) inset,0 0 0 5px rgba(34,200,255,.22),0 18px 28px -12px rgba(0,20,80,.64);transform:perspective(700px) rotateY(-7deg) rotateX(5deg)}
+   /* Logo hero juga tanpa kotak: hanya artwork-nya yang tampil. */
+   .logo-tile{width:148px;height:148px;flex-basis:148px;border:0;border-radius:0;background:none;box-shadow:none;transform:none}
   .logo-tile img{width:124px;height:124px;filter:drop-shadow(0 10px 9px rgba(0,20,90,.34))}
   .hero-text{flex-basis:400px}
   .hero h1{font-size:clamp(2rem,4vw,3.35rem);line-height:1.05;letter-spacing:-.035em;color:#fff;text-shadow:0 2px 0 rgba(0,22,94,.48),0 7px 14px rgba(0,15,69,.48)}
@@ -316,18 +335,18 @@
   .card:hover{transform:perspective(1300px) rotateX(0) translateY(-3px);box-shadow:0 3px 0 #fff inset,0 -6px 0 rgba(31,85,159,.09) inset,0 0 0 2px rgba(54,137,220,.18),0 34px 45px -20px rgba(20,64,128,.56),0 13px 19px -9px rgba(20,64,128,.28)}
   .card-blue{border-color:#86c8ff;background:radial-gradient(ellipse at 100% 0%,rgba(84,194,255,.35),transparent 45%),linear-gradient(150deg,#f8fdff,#d9eeff 65%,#c3e2ff);box-shadow:0 3px 0 #fff inset,0 -7px 0 rgba(29,92,175,.15) inset,0 0 0 3px rgba(45,149,255,.12),0 26px 36px -17px rgba(7,82,180,.48),0 9px 15px -8px rgba(7,82,180,.24)}
   .card-blue .card-head{position:relative;margin:-23px -25px 20px;padding:13px 22px;border-radius:22px 22px 17px 17px;color:#fff;background:linear-gradient(180deg,#63d9ff 0%,#1688f1 40%,#0753c7 100%);border-bottom:3px solid #67c8ff;box-shadow:0 3px 0 rgba(255,255,255,.55) inset,0 -5px 0 rgba(0,35,130,.34) inset,0 8px 14px -7px rgba(0,50,132,.52);text-shadow:0 2px 2px rgba(0,34,105,.45)}
-  .card-blue .card-head>img{width:58px;height:58px;flex-basis:58px;padding:5px;border:1px solid rgba(255,255,255,.78);border-radius:17px;background:linear-gradient(145deg,#fff,#a8e6ff);box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(0,56,144,.18) inset,0 6px 10px rgba(0,25,94,.33)}
+   /* Ikon kepala kartu tampil apa adanya: tanpa kotak putih, border, atau bingkai. */
+   .card-blue .card-head>img{width:58px;height:58px;flex-basis:58px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 4px rgba(0,20,80,.34))}
   .card-blue .card-head h2,.card-purple .card-head h2,.card-green .card-head h2,.card-orange .card-head h2{color:inherit}
   .card-blue .card-head .sub{color:#e8f6ff}
   .card-purple{border-color:#dcb7ff;background:radial-gradient(ellipse at 100% 0%,rgba(222,164,255,.35),transparent 42%),linear-gradient(150deg,#fffaff,#f0e2ff 62%,#dfc8ff);box-shadow:0 3px 0 #fff inset,0 -6px 0 rgba(105,38,177,.12) inset,0 0 0 2px rgba(172,98,225,.1),0 24px 36px -18px rgba(104,51,161,.4),0 8px 14px -8px rgba(104,51,161,.22)}
   .card-green{border-color:#a8e17e;background:radial-gradient(ellipse at 0% 100%,rgba(119,227,111,.26),transparent 48%),linear-gradient(150deg,#fbfff6,#e6f8d9 65%,#d2f0b8);box-shadow:0 3px 0 #fff inset,0 -6px 0 rgba(64,132,30,.1) inset,0 0 0 2px rgba(100,179,57,.1),0 24px 36px -18px rgba(65,117,30,.4),0 8px 14px -8px rgba(65,117,30,.22)}
   .card-orange{border-color:#ffc76d;background:radial-gradient(ellipse at 0% 0%,rgba(255,221,114,.42),transparent 46%),linear-gradient(150deg,#fffdf6,#ffedc4 65%,#ffdda0);box-shadow:0 3px 0 #fff inset,0 -6px 0 rgba(172,93,0,.12) inset,0 0 0 2px rgba(229,151,37,.12),0 24px 36px -18px rgba(153,91,15,.42),0 8px 14px -8px rgba(153,91,15,.23)}
-  .card-purple .ikon-field,.card-green .ikon-field{border:1px solid rgba(255,255,255,.9);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(199,226,255,.6));box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(35,70,117,.08) inset,0 10px 15px -10px rgba(54,83,128,.4)}
-  .card-purple .ikon-field{background:linear-gradient(145deg,#fff,#e4ccff);box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(94,43,145,.1) inset,0 10px 15px -10px rgba(94,43,145,.35)}
-  .card-green .ikon-field{background:linear-gradient(145deg,#fff,#d1f2b7);box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(57,116,24,.1) inset,0 10px 15px -10px rgba(57,116,24,.32)}
+   /* Sama seperti ikon kepala kartu: ikon kartu ungu/hijau tanpa kotak pembungkus. */
+   .card-purple .ikon-field,.card-green .ikon-field{border:0;border-radius:0;background:none;box-shadow:none}
   .card-green .btn{background:linear-gradient(180deg,#5fe989,#13b95b 44%,#08743a);box-shadow:0 3px 0 rgba(255,255,255,.48) inset,0 -4px 0 rgba(0,67,30,.32) inset,0 14px 21px -10px rgba(5,122,54,.66),0 6px 10px -6px rgba(5,84,40,.36)}
   .card-green .btn:hover{box-shadow:0 3px 0 rgba(255,255,255,.5) inset,0 -4px 0 rgba(0,67,30,.32) inset,0 18px 25px -10px rgba(5,122,54,.72)}
-  .release-input-row input,textarea,input[type="date"],select{border-color:#b6d4f1;border-radius:15px;background:linear-gradient(180deg,#fff,#f2f8ff);box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(26,83,145,.04) inset,0 7px 12px -9px rgba(13,64,128,.34)}
+   .release-input-row input,textarea,input[type="text"],input[type="date"],select{border-color:#b6d4f1;border-radius:15px;background:linear-gradient(180deg,#fff,#f2f8ff);box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(26,83,145,.04) inset,0 7px 12px -9px rgba(13,64,128,.34)}
   .btn{border:2px solid rgba(255,255,255,.78);background:linear-gradient(180deg,#69dfff 0%,#168bfa 28%,#0755cc 68%,#06389e 100%);box-shadow:0 3px 0 rgba(255,255,255,.55) inset,0 -5px 0 rgba(0,31,119,.42) inset,0 0 0 2px rgba(15,96,218,.2),0 15px 23px -10px rgba(0,57,161,.65),0 6px 10px -6px rgba(3,40,112,.46);text-shadow:0 1px 2px rgba(0,20,77,.46)}
   .btn:not(:disabled):hover{filter:brightness(1.08);box-shadow:0 3px 0 rgba(255,255,255,.62) inset,0 -5px 0 rgba(0,31,119,.42) inset,0 0 0 3px rgba(15,96,218,.22),0 20px 28px -10px rgba(0,57,161,.72),0 8px 13px -6px rgba(3,40,112,.5)}
   .btn-kecil{background:linear-gradient(180deg,#fff,#e6f3ff);border-color:#b4d5f4;box-shadow:0 2px 0 #fff inset,0 -3px 0 rgba(25,79,143,.07) inset,0 9px 13px -9px rgba(18,67,126,.4)}
@@ -349,7 +368,7 @@
     .rinci.berkas{background:#142f24;border-color:#35684b}
     .feature-blue{background:linear-gradient(180deg,#118fc5,#0754ac)}.feature-green{background:linear-gradient(180deg,#159454,#07552f)}.feature-purple{background:linear-gradient(180deg,#973bc9,#542087)}
     .card-green .btn{background:linear-gradient(180deg,#55d878,#0d994b 48%,#056332)}
-    .release-input-row input,textarea,input[type="date"],select{background:linear-gradient(180deg,#172a3c,#101e2d);border-color:#345879}
+     .release-input-row input,textarea,input[type="text"],input[type="date"],select{background:linear-gradient(180deg,#172a3c,#101e2d);border-color:#345879}
     .btn-kecil{background:linear-gradient(180deg,#20384f,#14283c);border-color:#345879}
     .kosong{background:linear-gradient(180deg,#392f1d,#292315)}
   }
@@ -407,7 +426,7 @@
   <div class="feature-ribbon" aria-label="Fitur alat">
     <div class="feature-tile feature-blue"><img src="/ikon/locked.png" alt="" /><span>1 Kode = 1 NPSN</span></div>
     <div class="feature-tile feature-green"><img src="/ikon/sekolah.png" alt="" /><span>Masa aktif 6–36 bulan</span></div>
-    <div class="feature-tile feature-purple"><img src="/ikon/sinkron.png" alt="" /><span>Riwayat arsip lokal</span></div>
+    <div class="feature-tile feature-purple"><img src="/ikon/review-data.png" alt="" /><span>Riwayat arsip lokal</span></div>
   </div>
 
   <section>
@@ -424,55 +443,50 @@
 
   <div class="kotak-galat sembunyi" id="peringatan-kunci"></div>
 
-  <section>
-    <div class="card card-release card-blue">
-      <div class="card-head">
-        <img src="/ikon/locked.png" alt="" />
-        <div class="judul">
-          <h2>Kode Pelepasan Ikatan Perangkat</h2>
-          <span class="sub">Masukkan NPSN yang sama dengan sekolah pada perangkat terikat. Kode berlaku 15 menit dan hanya dapat dipakai sekali.</span>
+  <div class="grid-dua">
+    <section>
+      <div class="card card-release card-blue">
+        <div class="card-head">
+          <img src="/ikon/pelepasan.png" alt="" />
+          <div class="judul">
+            <h2>Kode Pelepasan Ikatan Perangkat</h2>
+          </div>
         </div>
-      </div>
-      <label for="npsn-pelepas-ikatan">NPSN sekolah terikat</label>
-      <div class="release-input-row">
-        <input id="npsn-pelepas-ikatan" inputmode="numeric" maxlength="12" placeholder="Contoh: 20233250" />
-        <button class="btn btn-buat" type="button" id="tombol-buat-pelepas-ikatan">Buat Kode Pelepasan</button>
-      </div>
-      <div id="pesan-pelepas-ikatan" class="pesan" role="status"></div>
-      <div id="hasil-pelepas-ikatan" class="release-result sembunyi"></div>
-    </div>
-  </section>
-  <section>
-    <div class="card card-release card-blue">
-      <div class="card-head">
-        <img src="/ikon/locked.png" alt="" />
-        <div class="judul">
-          <h2>Kode Pemulihan Akun</h2>
-          <span class="sub">Untuk sekolah yang lupa email login atau sandi. Masukkan NPSN untuk akun sekolah, atau username untuk akun admin. Kode ditandatangani di laptop ini, dipakai sekali, dan tidak memuat sandi.</span>
+        <label for="npsn-pelepas-ikatan">NPSN sekolah terikat</label>
+        <div class="release-input-row">
+          <input id="npsn-pelepas-ikatan" inputmode="numeric" maxlength="12" placeholder="Contoh: 20233250" />
+          <button class="btn btn-buat" type="button" id="tombol-buat-pelepas-ikatan">Buat Kode Pelepasan</button>
         </div>
+        <div id="pesan-pelepas-ikatan" class="pesan" role="status"></div>
+        <div id="hasil-pelepas-ikatan" class="release-result sembunyi"></div>
       </div>
-      <label for="target-pemulihan">NPSN sekolah atau username admin</label>
-      <div class="release-input-row">
-        <input id="target-pemulihan" maxlength="120" placeholder="Contoh: 20233250 atau sdn_balewinaya@gmail.com" />
-        <select id="menit-pemulihan" aria-label="Masa berlaku kode pemulihan">
-          <option value="60" selected>Berlaku 60 menit</option>
-          <option value="180">Berlaku 3 jam</option>
-          <option value="1440">Berlaku 24 jam</option>
-        </select>
-        <button class="btn btn-buat" type="button" id="tombol-buat-pemulihan">Buat Kode Pemulihan</button>
+    </section>
+    <section>
+      <div class="card card-release card-blue">
+        <div class="card-head">
+          <img src="/ikon/tema.png" alt="" />
+          <div class="judul">
+            <h2>Kode Pemulihan Akun</h2>
+          </div>
+        </div>
+        <label for="target-pemulihan">NPSN sekolah atau username admin</label>
+        <div class="release-input-row">
+          <input id="target-pemulihan" maxlength="120" placeholder="NPSN atau username admin" />
+          <button class="btn btn-buat" type="button" id="tombol-buat-pemulihan">Buat Kode Pemulihan</button>
+        </div>
+        <div id="pesan-pemulihan" class="pesan" role="status"></div>
+        <div id="hasil-pemulihan" class="release-result sembunyi"></div>
       </div>
-      <div id="pesan-pemulihan" class="pesan" role="status"></div>
-      <div id="hasil-pemulihan" class="release-result sembunyi"></div>
-    </div>
-  </section>
+    </section>
+  </div>
 
+  <div class="grid-dua">
   <section>
     <div class="card card-purple">
       <div class="baris-field">
         <div class="ikon-field"><img src="/ikon/periode.png" alt="" /></div>
         <div class="isi-field">
           <label for="durasi">Masa aktif</label>
-          <span class="petunjuk">Berlaku sejak kode dimasukkan di aplikasi</span>
           <div class="bungkus-pilih">
             <select id="durasi">
               <option value="12" selected>12 bulan</option>
@@ -496,17 +510,18 @@
         <div class="ikon-field"><img src="/ikon/sekolah.png" alt="" /></div>
         <div class="isi-field">
           <label for="npsn">NPSN sekolah</label>
-          <span class="petunjuk">Satu per baris, atau pisahkan dengan koma untuk banyak sekolah sekaligus</span>
         </div>
         <button class="btn btn-buat" type="button" id="tombol-buat">Buat Kode</button>
       </div>
       <div class="geser" style="margin-top:12px">
-        <textarea id="npsn" placeholder="20233250&#10;20512345"></textarea>
+        <input id="npsn" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Contoh: 20233250, 20512345" />
         <div class="pesan" id="pesan"></div>
         <div class="kotak-galat sembunyi" id="kotak-galat"></div>
       </div>
     </div>
   </section>
+  </div>
 
   <section class="sembunyi" id="kartu-hasil">
     <div class="card">
@@ -514,7 +529,6 @@
         <img src="/ikon/locked.png" alt="" />
         <div class="judul">
           <h2 id="judul-hasil">Kode siap dipakai</h2>
-          <span class="sub">Salin kodenya, lalu kirim ke sekolah lewat pesan WhatsApp.</span>
         </div>
         <div class="aksi-kepala">
           <button class="btn-kecil" type="button" id="salin-semua">Salin semua pesan</button>
@@ -528,7 +542,7 @@
   <section>
     <div class="card card-orange">
       <div class="card-head">
-        <img src="/ikon/sinkron.png" alt="" />
+        <img src="/ikon/review-data.png" alt="" />
         <div class="judul">
           <h2>Riwayat terakhir</h2>
           <span class="sub" id="teks-riwayat">Kode yang pernah dibuat lewat alat ini.</span>
@@ -689,7 +703,8 @@
     var tombol = this;
     var target = (el('target-pemulihan').value || '').trim();
     if (!target) { pesanPemulihan('Isi NPSN sekolah atau username admin dulu.', 'galat'); return; }
-    var menit = Number(el('menit-pemulihan').value || 60);
+    /* Masa berlaku kode pemulihan tetap 1 hari (1440 menit); tidak ada pilihan lagi. */
+    var menit = 1440;
     pesanPemulihan('Menandatangani kode…');
     tombol.disabled = true;
     minta('/api/buat-pemulihan', { method: 'POST', badan: { target: target, menit: menit } }).then(function (data) {
@@ -894,7 +909,9 @@
           ? t.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
           : '-';
         var jenis = document.createElement('td');
-        jenis.textContent = b.jenis === 'DEVICE_RELEASE' ? 'Pelepasan ikatan' : 'Aktivasi PRO';
+        /* Tiap jenis kode punya label sendiri; selain dua ini adalah kode PRO. */
+        var labelJenis = { DEVICE_RELEASE: 'Pelepasan ikatan', ACCOUNT_RECOVERY: 'Pemulihan akun' };
+        jenis.textContent = labelJenis[b.jenis] || 'Aktivasi PRO';
         var npsn = document.createElement('td');
         npsn.className = 'angka';
         npsn.textContent = b.jenis === 'DEVICE_RELEASE' ? (b.npsn ? 'NPSN ' + b.npsn : 'Perangkat') : (b.npsn || '-');
@@ -904,6 +921,9 @@
         var kode = document.createElement('td');
         kode.className = 'kode-sel';
         kode.textContent = b.kode || '-';
+        /* Kode dipotong jadi satu baris; teks lengkapnya tetap bisa dibaca
+           dengan mengarahkan kursor ke sel. */
+        kode.title = b.kode || '-';
         r.appendChild(waktu);
         r.appendChild(jenis);
         r.appendChild(npsn);

@@ -6,7 +6,7 @@
   <title>Kertas Kerja BOSP</title>
   <link id="browser-favicon-light" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Terang.png?browser=light-v10" media="(prefers-color-scheme: light)" />
   <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
-  <link rel="stylesheet" href="style.css?v=82" />
+  <link rel="stylesheet" href="style.css?v=87" />
   <link rel="stylesheet" href="account-settings.css?v=4" />
 </head>
 <body class="role-pending">
@@ -195,42 +195,6 @@
             </form>
           </section>
           
-          <div id="pemulihan-akun-overlay" class="device-binding-reset-overlay hidden" aria-hidden="true"></div>
-          <section id="pemulihan-akun" class="device-binding-reset hidden" role="dialog" aria-modal="true" aria-labelledby="pemulihan-akun-title" tabindex="-1">
-            <button id="pemulihan-akun-close" class="plh-close" type="button" aria-label="Tutup">
-              <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="m6.5 6.5 11 11"/><path d="m17.5 6.5-11 11"/></svg>
-            </button>
-            <h2 id="pemulihan-akun-title">Pemulihan Akun</h2>
-            <p class="plh-lead">Dipakai kalau email login atau sandi lupa. Minta kode pemulihan ke admin kabupaten, lalu isi NPSN sekolah (atau username akun admin) beserta kodenya.</p>
-            <form id="pemulihan-akun-form" novalidate>
-              <label for="pemulihan-akun-target">NPSN sekolah atau username</label>
-              <input id="pemulihan-akun-target" name="target" type="text" autocomplete="off" maxlength="120" placeholder="Contoh: 20233250" />
-              <span class="plh-hint">Sekolah memakai NPSN. Akun admin memakai username atau email loginnya.</span>
-
-              <label for="pemulihan-akun-kode">Kode pemulihan</label>
-              <textarea id="pemulihan-akun-kode" name="kode" rows="3" required placeholder="Tempel kode dari admin kabupaten di sini…"></textarea>
-
-              <label for="pemulihan-akun-email">Email login baru (opsional)</label>
-              <input id="pemulihan-akun-email" name="email" type="email" autocomplete="off" maxlength="160" placeholder="Kosongkan bila email lama masih dipakai" />
-
-              <div class="plh-baris">
-                <div>
-                  <label for="pemulihan-akun-sandi">Sandi baru</label>
-                  <input id="pemulihan-akun-sandi" name="sandi" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 6 karakter" />
-                </div>
-                <div>
-                  <label for="pemulihan-akun-ulangi">Ulangi sandi baru</label>
-                  <input id="pemulihan-akun-ulangi" name="ulangi" type="password" autocomplete="new-password" maxlength="128" placeholder="Ketik ulang" />
-                </div>
-              </div>
-
-              <div id="pemulihan-akun-message" class="plh-message hidden" role="status" aria-live="polite"></div>
-              <div class="plh-aksi">
-                <button id="pemulihan-akun-cancel" type="button" class="plh-btn plh-ghost">Batal</button>
-                <button id="pemulihan-akun-submit" type="submit" class="plh-btn plh-primary">Pulihkan Akun</button>
-              </div>
-            </form>
-          </section>
 
           <div class="login-card-footer">
               Belum punya akun? Klik <button id="show-register" class="link-btn" type="button">Daftar di Sini</button>
@@ -390,6 +354,151 @@
                 <p id="register-note-text">Password dibuat acak otomatis. Anda dapat mengubahnya sebelum menyimpan.</p>
               </div>
               <button id="btn-submit-register" class="btn-save-action" type="button">Simpan</button>
+            </div>
+          </div>
+        </div>
+
+      </form>
+
+      <!-- Halaman pemulihan akun: tiruan tata letak Verifikasi Daftar Sekolah,
+           kotak Catatan diganti kotak kode pemulihan di samping tombol simpan. -->
+      <form id="pemulihan-form" class="verification-container hidden" novalidate>
+        <div class="verif-header">
+          <div class="verif-title-block">
+            <div class="verif-brand-title">
+              <img src="/icons/logo.png" class="verif-header-logo" alt="Logo" />
+              <div>
+                <h1>Pemulihan Akun</h1>
+                <p>Pulihkan akun dengan kode pemulihan dari admin</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="verif-main">
+          <div class="verif-col-left">
+            <div class="verif-card verif-identity-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></div>
+                <div class="verif-identity-heading-copy">
+                  <div class="verif-identity-title-row">
+                    <div class="verif-section-title">Identitas Sekolah</div>
+                  </div>
+                  <p class="verif-section-sub">Masukkan Nomor Pokok Sekolah Nasional (NPSN) sekolah yang akunnya lupa email atau password.</p>
+                </div>
+                <span id="p-npsn-status-slot" class="npsn-status-slot hidden" role="status" aria-live="polite">
+                  <img alt="" />
+                </span>
+              </div>
+              <div class="input-action-row">
+                <div class="form-group flex-1">
+                  <label>NPSN <span class="required-mark">*</span> <span id="p-npsn-status-text"></span></label>
+                  <div class="input-action-group">
+                    <input id="p-npsn" inputmode="numeric" placeholder="Masukkan NPSN" />
+                    <button id="p-verify" class="btn-blue-action" type="button">Cek Data</button>
+                    <button id="p-back" class="btn-danger-action" type="button">Batal</button>
+                  </div>
+                </div>
+              </div>
+              <div class="info-alert-inline">
+                <img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Peringatan" class="verif-status-img" />
+                Masukkan NPSN sekolah, lalu tempel kode pemulihan di kotak bawah sebelum menekan Pulihkan Akun.
+              </div>
+            </div>
+            <div id="p-verify-message" class="login-message hidden" role="alert"></div>
+
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-emblem"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Data Sekolah</div>
+                  <p class="verif-section-sub">Data NPSN dan Nama Sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="verif-data-fields">
+                <div class="form-group">
+                  <label for="p-v-npsn">NPSN</label>
+                  <input id="p-v-npsn" readonly value="-" />
+                </div>
+                <div class="form-group">
+                  <label for="p-v-nama">Nama Sekolah</label>
+                  <input id="p-v-nama" readonly value="-" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="verif-col-mid">
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-user"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Kepala Sekolah</div>
+                  <p class="verif-section-sub">Data kepala sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nama Kepala Sekolah</label>
+                <input id="p-v-kepala" readonly placeholder="-" />
+              </div>
+              <div class="form-group">
+                <label>NIP Kepala Sekolah</label>
+                <input id="p-v-nip-kepala" readonly placeholder="-" />
+              </div>
+            </div>
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-file"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Bendahara Sekolah</div>
+                  <p class="verif-section-sub">Data bendahara sekolah sesuai Dapodik.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Nama Bendahara</label>
+                <input id="p-v-bendahara" readonly placeholder="-" />
+              </div>
+              <div class="form-group">
+                <label>NIP Bendahara</label>
+                <input id="p-v-nip-bendahara" readonly placeholder="-" />
+              </div>
+            </div>
+          </div>
+
+          <div class="verif-col-right">
+            <div class="verif-deco-panel">
+              <img src="/icons/logo.png" class="verif-logo" alt="Logo" />
+            </div>
+            <div class="verif-card">
+              <div class="verif-card-heading">
+                <div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-lock"/></svg></div>
+                <div>
+                  <div class="verif-section-title">Akun Login Baru</div>
+                  <p class="verif-section-sub">Email dan password yang akan dipakai masuk setelah dipulihkan.</p>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="p-email">Email / Username (opsional)</label>
+                <input id="p-email" autocomplete="username" placeholder="Kosongkan bila email lama tetap dipakai" />
+              </div>
+              <div class="p-sandi-row">
+                <div class="form-group">
+                  <label for="p-password">Password baru</label>
+                  <input id="p-password" type="password" autocomplete="new-password" placeholder="Minimal 6 karakter" />
+                </div>
+                <div class="form-group">
+                  <label for="p-password2">Ulangi password</label>
+                  <input id="p-password2" type="password" autocomplete="new-password" placeholder="Ketik ulang" />
+                </div>
+              </div>
+              <div id="p-register-message" class="login-message hidden" role="alert"></div>
+            </div>
+            <div class="verif-card verif-note-card">
+              <div class="verif-note-content">
+                <div class="icb-title"><img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Kode" class="verif-status-img" /> Kode pemulihan</div>
+                <textarea id="p-kode" rows="1" placeholder="Tempel kode pemulihan dari admin di sini…"></textarea>
+              </div>
+              <button id="p-submit" class="btn-save-action" type="button">Pulihkan Akun</button>
             </div>
           </div>
         </div>
@@ -1114,7 +1223,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=83"></script>
+  <script src="app.js?v=85"></script>
 </body>
 </html>
 
