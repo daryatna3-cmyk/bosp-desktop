@@ -186,7 +186,9 @@ if ($CertPath) {
   if ($CertPassword) { $env:CSC_KEY_PASSWORD = $CertPassword }
   Tulis "Tanda tangan: $pfx" 'Cyan'
 } else {
-  Tulis "Tanda tangan: TIDAK ADA sertifikat (installer akan dicap \"Unknown publisher\")" 'Yellow'
+  # Kutip ganda di dalam teks dipakai lewat kutip tunggal: `\"` menutup string dan
+  # membuat "Unknown" dibaca sebagai nilai -ForegroundColor (build gagal 2026-11-30).
+  Tulis 'Tanda tangan: TIDAK ADA sertifikat (installer akan dicap "Unknown publisher")' 'Yellow'
 }
 Tulis ''
 
