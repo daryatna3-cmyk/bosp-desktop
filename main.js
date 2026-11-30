@@ -27,7 +27,7 @@ const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
-const { spawn } = require('child_process');
+const { spawn, execFile } = require('child_process');
 const shellHelpers = require('./lib/desktop-shell');
 const updater = require('./lib/updater');
 
@@ -53,6 +53,9 @@ const lamaSejakMulai = () => (Date.now() - MULAI_MS) + 'ms';
 const asalAplikasi = () => 'http://' + LOOPBACK + ':' + serverPort;
 
 let mainWindow = null;
+/* Jendela splash kecil (logo + keterangan saja). Dibuat sebelum server lokal siap
+ * supaya pengguna tidak melihat jendela aplikasi kosong/putih saat start. */
+let splashWindow = null;
 let serverProcess = null;
 let serverPort = 0;
 let quitting = false;
@@ -189,15 +192,14 @@ function spawnServer(port, token) {
 
 function matikanProses(child) {
   if (!child || child.exitCode !== null) return;
-  try {
-    if (process.platform === 'win32') {
-      spawn('taskkill', ['/pid', String(child.pid), '/f', '/t'], { windowsHide: true });
-    } else {
-      child.kill('SIGTERM');
-    }
-  } catch (error) {
-    log('gagal menghentikan proses server: ' + error.message);
+  if (process.platform === 'win32' && Number.isInteger(child.pid) && child.pid > 0) {
+    execFile('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true }, error => {
+      const berhenti = shellHelpers.stopChildProcessAfterTaskkill(child, error, log);
+      if (error && error.code !== 'ESRCH' && !berhenti && child.exitCode === null) log('server masih hidup setelah permintaan berhenti');
+    });
+    return;
   }
+  shellHelpers.stopChildProcess(child, log);
 }
 
 async function startServer() {
@@ -254,6 +256,52 @@ function jalankanBackup() {
 
 /* ---------- jendela ---------- */
 
+/* Splash: jendela kecil tanpa bingkai, latar transparan, isinya hanya logo +
+ * keterangan proses. Jendela utama TIDAK dimuatkan halaman apa pun selama splash
+ * tampil, jadi tidak ada halaman/area putih besar yang muncul lebih dulu. */
+function buatSplash() {
+  if (splashWindow && !splashWindow.isDestroyed()) return splashWindow;
+  splashWindow = new BrowserWindow({
+    width: 420,
+    height: 300,
+    show: false,
+    frame: false,
+    transparent: true,
+    backgroundColor: '#00000000',
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
+    fullscreenable: false,
+    skipTaskbar: false,
+    center: true,
+    hasShadow: false,
+    title: 'Kertas Kerja BOSP',
+    icon: path.join(RESOURCE_ROOT, 'public', 'logo.png'),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      devTools: false
+    }
+  });
+  splashWindow.once('ready-to-show', () => {
+    if (!splashWindow || splashWindow.isDestroyed()) return;
+    splashWindow.show();
+    log('splash tampil setelah ' + lamaSejakMulai());
+  });
+  splashWindow.on('closed', () => { splashWindow = null; });
+  splashWindow.loadFile(path.join(RESOURCE_ROOT, 'public', 'mulai.html'));
+  return splashWindow;
+}
+
+function tutupSplash() {
+  if (splashWindow && !splashWindow.isDestroyed()) {
+    splashWindow.close();
+    log('splash ditutup setelah ' + lamaSejakMulai());
+  }
+  splashWindow = null;
+}
+
 function buatJendela(opsi = {}) {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -296,19 +344,19 @@ function buatJendela(opsi = {}) {
     /* Aplikasi tabel/dashboard dibuka memenuhi layar; mencegah jendela kecil di setiap startup. */
     mainWindow.maximize();
     mainWindow.show();
+    /* Splash baru ditutup setelah halaman aplikasi benar-benar siap tampil,
+     * supaya tidak ada jeda layar kosong di antaranya. */
+    tutupSplash();
     log('jendela tampil setelah ' + lamaSejakMulai());
   });
-  mainWindow.on('closed', () => { mainWindow = null; });
+  mainWindow.on('closed', () => { mainWindow = null; tutupSplash(); });
   if (serverPort) {
     /* Jendela dibuat belakangan (mis. lewat app.on('activate')) saat server sudah ada. */
     mainWindow.loadURL(asalAplikasi() + '/');
-  } else if (opsi.splash) {
-    /* Server lokal butuh ~1-2 detik sebelum halaman bisa dimuat. Tanpa halaman tunggu,
-     * pengguna melihat layar kosong selama itu dan mengira aplikasi gagal dibuka. */
-    mainWindow.loadFile(path.join(RESOURCE_ROOT, 'public', 'mulai.html'));
   }
   /* Port belum ada: halaman asli dimuat oleh muatHalamanAplikasi() setelah server siap.
-   * JANGAN memanggil loadURL dengan port kosong — halaman tidak akan pernah termuat. */
+   * JANGAN memanggil loadURL dengan port kosong — halaman tidak akan pernah termuat.
+   * Jendela sengaja dibiarkan tanpa isi selama splash tampil (lihat buatSplash). */
   return mainWindow;
 }
 
@@ -320,6 +368,13 @@ function muatHalamanAplikasi(jendela) {
   }
   const alamat = asalAplikasi() + '/';
   log('memuat halaman aplikasi: ' + alamat);
+  /* Kalau halaman gagal dimuat, splash jangan menggantung sendirian: tutup splash
+   * supaya jendela utama (beserta pesan galatnya) terlihat pengguna. */
+  jendela.webContents.once('did-fail-load', (_event, kode, deskripsi) => {
+    log('halaman aplikasi gagal dimuat: ' + kode + ' ' + deskripsi);
+    if (!jendela.isDestroyed()) { jendela.maximize(); jendela.show(); }
+    tutupSplash();
+  });
   jendela.loadURL(alamat).catch(error => log('GAGAL memuat halaman: ' + error.message));
 }
 
@@ -333,13 +388,13 @@ function kirimUnduh(saluran, data) {
   jendelaUnduh.webContents.send(saluran, data);
 }
 
-function bukaJendelaUnduh(versi) {
+function bukaJendelaUnduh(versi, tema) {
   if (jendelaUnduh && !jendelaUnduh.isDestroyed()) return jendelaUnduh;
   unduhSiap = false;
   statusUnduhTertunda = null;
   jendelaUnduh = new BrowserWindow({
-    width: 540,
-    height: 188,
+    width: 560,
+    height: 206,
     useContentSize: true,
     resizable: false,
     minimizable: false,
@@ -350,7 +405,8 @@ function bukaJendelaUnduh(versi) {
     alwaysOnTop: true,
     skipTaskbar: false,
     title: 'Mengunduh pembaruan',
-    backgroundColor: '#0d2240',
+    backgroundColor: '#00000000',
+    transparent: true,
     icon: path.join(RESOURCE_ROOT, 'public', 'logo.png'),
     webPreferences: {
       preload: path.join(__dirname, 'lib', 'preload-unduh.js'),
@@ -384,8 +440,94 @@ function bukaJendelaUnduh(versi) {
       try { pembatalUnduh.abort(); } catch (_) {}
     }
   });
-  jendelaUnduh.loadFile(path.join(RESOURCE_ROOT, 'public', 'unduh-progres.html'));
+  const opsiMuat = (tema === 'gelap' || tema === 'terang') ? { query: { tema } } : undefined;
+  jendelaUnduh.loadFile(path.join(RESOURCE_ROOT, 'public', 'unduh-progres.html'), opsiMuat);
   return jendelaUnduh;
+}
+
+/* Tema yang sedang dipakai halaman utama (kunci bosp-theme: light/dark/system).
+ * Kartu pembaruan memakainya supaya tidak menyala dengan mode yang berlawanan. */
+async function temaAplikasi() {
+  try {
+    if (!mainWindow || mainWindow.isDestroyed()) return '';
+    const nilai = await mainWindow.webContents.executeJavaScript(
+      "(() => { try { return localStorage.getItem('bosp-theme') || ''; } catch (_) { return ''; } })()",
+      true
+    );
+    if (nilai === 'dark') return 'gelap';
+    if (nilai === 'light') return 'terang';
+    return 'system';
+  } catch (_) {
+    return '';
+  }
+}
+
+/* Menyiapkan pemasangan pembaruan.
+ *
+ * Tiga berkas ditulis ke folder sementara, bukan ke folder aplikasi — installer
+ * menghapus isi folder aplikasi saat memperbarui:
+ *   bosp-pasang-ui.ps1         kartu "Proses Instalasi" (WPF) di proses lain
+ *   bosp-pasang-pembaruan.cmd  pembungkus: kartu → installer → penanda
+ *   bosp-pasang-penanda.txt    kode keluar installer, dibaca kartu
+ *
+ * Installer dijalankan dengan /S --updated --force-run. --force-run adalah
+ * jalur resmi NSIS untuk membuka aplikasi lagi sesudah pemasangan
+ * (installSection.nsh: ${if} ${isForceRun} ${andIf} ${Silent} → doStartApp).
+ * Tanpa flag itu mode /S tidak punya halaman akhir, jadi tidak ada satu pun
+ * yang menyalakan aplikasi kembali — itulah sebabnya dulu harus dibuka manual.
+ */
+function estimasiDetikPasang(ukuranByte) {
+  const mb = Math.max(0, Number(ukuranByte) || 0) / 1048576;
+  return Math.min(180, Math.max(40, Math.round(45 + mb * 0.12)));
+}
+
+function jalankanPemasangan({ installer, versi, tema, ukuranByte }) {
+  if (!installer || !fs.existsSync(installer)) {
+    log('pemasangan dibatalkan: berkas installer tidak ditemukan');
+    return false;
+  }
+  const folder = app.getPath('temp');
+  const skrip = path.join(folder, 'bosp-pasang-ui.ps1');
+  const ikonPasang = path.join(folder, 'bosp-ikon-perangkat.png');
+  const pembungkus = path.join(folder, 'bosp-pasang-pembaruan.cmd');
+  const penanda = path.join(folder, 'bosp-pasang-penanda.txt');
+  const catatanPasang = path.join(path.dirname(logFile()), 'pasang.log');
+  try {
+    /* PowerShell 5.1 membaca berkas tanpa BOM sebagai ANSI, sehingga tanda
+     * seperti ⚙ ⏱ ± rusak. BOM ditambahkan saat menyalin ke folder sementara. */
+    const sumber = path.join(__dirname, 'lib', 'pasang-ui.ps1');
+    const sumberIkonPasang = path.join(RESOURCE_ROOT, 'sample', 'ref', 'Icon Mode User', 'PERANGKAT.png');
+    fs.writeFileSync(skrip, '\ufeff' + fs.readFileSync(sumber, 'utf8'), 'utf8');
+    fs.copyFileSync(sumberIkonPasang, ikonPasang);
+    try { fs.unlinkSync(penanda); } catch (_) {}
+    const isi = updater.susunPembungkusPasang({
+      installer,
+      exe: process.execPath,
+      skrip,
+      penanda,
+      tema: (tema === 'gelap' || tema === 'terang') ? tema : '',
+      ikonPasang,
+      log: catatanPasang,
+      ukuranByte: ukuranByte || 0,
+      perkiraanDetik: estimasiDetikPasang(ukuranByte)
+    });
+    fs.writeFileSync(pembungkus, isi, 'utf8');
+    log('memasang pembaruan ' + versi + ': ' + pembungkus);
+    spawn('cmd.exe', ['/c', pembungkus], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+    return true;
+  } catch (error) {
+    /* Kartu gagal disiapkan (mis. folder sementara terkunci). Pemasangan tetap
+     * harus jalan — installer sendiri sudah membuka aplikasi lagi berkat
+     * --force-run, hanya kartunya yang tidak muncul. */
+    log('kartu instalasi gagal disiapkan (' + error.message + '); installer dijalankan langsung');
+    try {
+      spawn(installer, updater.ARGUMEN_PASANG, { detached: true, stdio: 'ignore' }).unref();
+      return true;
+    } catch (gagal) {
+      log('installer gagal dijalankan: ' + gagal.message);
+      return false;
+    }
+  }
 }
 
 function tutupJendelaUnduh() {
@@ -422,14 +564,12 @@ function pasangPenangananUnduhan() {
 
 function alamatManifest() {
   if (process.env.BOSP_UPDATE_URL) return String(process.env.BOSP_UPDATE_URL).trim();
-  try {
-    const berkas = path.join(folderAppPath(), 'update.json');
-    const isi = JSON.parse(fs.readFileSync(berkas, 'utf8'));
-    const url = isi && isi.url ? String(isi.url).trim() : '';
-    return url || null;
-  } catch (_) {
-    return null;
-  }
+  /* Pemasangan baru belum punya update.json. Berkasnya dibuat otomatis dengan
+   * alamat bawaan supaya pengguna tidak melihat "Sumber pembaruan belum diatur". */
+  const hasil = updater.pastikanManifest(path.join(folderAppPath(), 'update.json'));
+  if (hasil.dibuat) log('update.json bawaan dibuat: ' + hasil.url);
+  if (hasil.error) log('update.json gagal dibuat (' + hasil.error + '), memakai alamat bawaan');
+  return hasil.url || null;
 }
 
 /* Cek pembaruan → unduh installer → tawarkan pemasangan otomatis.
@@ -488,7 +628,8 @@ async function cekPembaruan() {
     const pengendali = new AbortController();
     pembatalUnduh = pengendali;
     unduhBerjalan = true;
-    bukaJendelaUnduh(info.versiBaru);
+    const tema = await temaAplikasi();
+    bukaJendelaUnduh(info.versiBaru, tema);
     const mulaiUnduh = Date.now();
     let terakhirKirim = 0;
     let hasil;
@@ -523,48 +664,30 @@ async function cekPembaruan() {
       if (mainWindow) mainWindow.setProgressBar(-1);
     }
 
-    /* Biarkan pengguna sempat melihat 100% sebelum jendela progres ditutup. */
+    /* Unduhan selesai: kartu unduh berhenti di 100%, lalu pemasangan langsung
+     * dijalankan tanpa kotak dialog tambahan — kartu instalasi yang mengambil
+     * alih sesudah jendela ini ditutup. */
     kirimUnduh('unduh:selesai', { bytes: hasil.bytes, total: hasil.total });
     log('unduh pembaruan selesai: ' + Math.round(hasil.bytes / 1048576) + ' MB');
-    await new Promise(selesai => setTimeout(selesai, 800));
+    await new Promise(selesai => setTimeout(selesai, 900));
     tutupJendelaUnduh();
+    await new Promise(selesai => setTimeout(selesai, 120));
 
-    const pasang = await dialog.showMessageBox(mainWindow, {
-      type: 'question',
-      buttons: ['Instal sekarang', 'Nanti'],
-      defaultId: 0,
-      cancelId: 1,
-      title: 'Unduhan selesai',
-      message: 'Berkas pembaruan sudah diunduh (' + Math.round(hasil.bytes / 1048576) + ' MB).',
-      detail: 'Aplikasi akan ditutup, pemasangan berjalan otomatis, lalu aplikasi terbuka kembali sendiri. Data Anda tidak dihapus.'
-    });
-    if (pasang.response !== 0) {
-      shell.showItemInFolder(tujuan);
+    const siapPasang = jalankanPemasangan({ installer: tujuan, versi: info.versiBaru, tema, ukuranByte: hasil.bytes });
+    if (!siapPasang) {
+      /* Pemasangan otomatis gagal disiapkan: jangan tinggalkan pengguna tanpa
+       * jalan keluar. Berkas pembaruannya tetap ada dan bisa diklik manual. */
+      dialog.showMessageBox(mainWindow, {
+        type: 'warning',
+        title: 'Pemasangan tidak bisa dijalankan otomatis',
+        message: 'Berkas pembaruan sudah diunduh, tetapi pemasangnya tidak bisa dijalankan dari aplikasi.',
+        detail: 'Jalankan berkas ini untuk memperbarui:\n' + tujuan
+      });
       return;
     }
-
-    /* Installer NSIS dijalankan senyap (/S). Mode senyap tidak punya halaman akhir,
-     * dan justru halaman itulah yang menyalakan aplikasi lagi sesudah pemasangan
-     * (lihat assistedInstaller.nsh: StartApp dipasang lewat MUI_PAGE_FINISH).
-     * Karena itu installer dijalankan lewat pembungkus yang menunggu sampai benar
-     * selesai, lalu membuka aplikasi kembali — supaya pengguna tidak perlu
-     * menghidupkannya sendiri setelah memperbarui. */
-    log('menjalankan installer: ' + tujuan);
-    let pembungkus = null;
-    try {
-      pembungkus = path.join(app.getPath('temp'), 'bosp-pasang-pembaruan.cmd');
-      const isi = updater.susunPembungkusPasang({ installer: tujuan, exe: process.execPath });
-      fs.writeFileSync(pembungkus, isi, 'utf8');
-      log('pembungkus pasang: ' + pembungkus);
-      spawn('cmd.exe', ['/c', pembungkus], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    } catch (error) {
-      /* Kalau pembungkus gagal dibuat, tetap pasang lewat jalur lama supaya
-       * pembaruan tidak batal — pengguna hanya perlu membuka aplikasi sendiri. */
-      log('pembungkus gagal (' + error.message + '), memakai jalur lama');
-      if (pembungkus) { try { fs.unlinkSync(pembungkus); } catch (_) {} }
-      spawn(tujuan, ['/S'], { detached: true, stdio: 'ignore' }).unref();
-    }
-    setTimeout(() => app.quit(), 1200);
+    /* Aplikasi ditutup supaya installer bebas mengganti berkasnya. Kalau ada
+     * perubahan yang belum tersimpan, before-quit masih bisa membatalkannya. */
+    setTimeout(() => app.quit(), 500);
   } catch (error) {
     pembatalUnduh = null;
     unduhBerjalan = false;
@@ -748,6 +871,13 @@ function pasangIpc() {
     try { pembatalUnduh.abort(); } catch (_) {}
   });
 
+  /* Tombol Tutup dipakai sesudah unduhan gagal; jendela ditutup tanpa
+   * membatalkan apa pun (tidak ada unduhan yang sedang berjalan). */
+  ipcMain.on('unduh:tutup', () => {
+    log('unduh: jendela progres ditutup pengguna');
+    tutupJendelaUnduh();
+  });
+
   /* ---------- Cetak PDF lalu buka melalui aplikasi default Windows. ---------- */
 
   ipcMain.handle('cetak:pdf', async (event, opsi) => {
@@ -796,19 +926,23 @@ if (!kunciInstance) {
     /* Jendela dibuat SEBELUM menunggu server lokal, dengan halaman tunggu ringan.
      * Uji otomatis tetap memakai halaman asli saja supaya pemeriksaannya tidak
      * membaca halaman tunggu. */
-    const pakaiHalamanTunggu = !SMOKE
+    const pakaiSplash = !SMOKE
       && !process.argv.includes('--shot')
       && !process.argv.includes('--uji-pembaruan');
-    log('mode: smoke=' + SMOKE + ' halamanTunggu=' + pakaiHalamanTunggu
+    log('mode: smoke=' + SMOKE + ' splash=' + pakaiSplash
       + ' arg=' + process.argv.slice(1).join(' '));
     pasangPenangananUnduhan();
     susunMenu();
-    const jendela = buatJendela({ splash: pakaiHalamanTunggu });
+    /* Splash kecil tampil lebih dulu; jendela utama tetap tersembunyi tanpa isi
+     * sampai server lokal siap, jadi tidak ada halaman putih besar di awal. */
+    if (pakaiSplash) buatSplash();
+    const jendela = buatJendela();
     log('jendela dibuat; port=' + (serverPort || 'belum ada'));
     try {
       await startServer();
     } catch (error) {
       log('GAGAL start server: ' + error.message);
+      tutupSplash();
       dialog.showMessageBoxSync({
         type: 'error',
         title: 'Aplikasi gagal dimulai',

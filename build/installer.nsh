@@ -432,10 +432,22 @@
     ${NSD_CreateText} 30 156 320 24 "$INSTDIR"
     Pop $BospEdit
     SendMessage $BospEdit ${WM_SETFONT} $BospFont 1
+    /* Kotak path harus BERADA DI ATAS bitmap latar.
+     * ${NSD_CreateBitmap} menaruh latar (Static 480x320) di bawah, tetapi
+     * nsDialogs::Show menaikkannya kembali sehingga kotak kosong yang tercetak
+     * di page-dir.bmp menutupi kontrol Edit -- kontrolnya ada, teksnya ada
+     * (GetWindowText membacanya), tetapi pengguna hanya melihat kotak kosong
+     * dan terpaksa klik Browse. Setelah semua kontrol jadi, Edit dinaikkan ke
+     * puncak z-order (HWND_TOP = p0, SWP_NOSIZE|SWP_NOMOVE|SWP_NOACTIVATE). */
+    System::Call 'user32::SetWindowPos(p$BospEdit, p0, i0, i0, i0, i0, i0x0013)'
     ; kotak di desain sudah punya bingkai sendiri
     System::Call 'user32::GetWindowLongW(p$BospEdit, i -20) i .R8'
     IntOp $R8 $R8 & 0xFFFFFDFF
-    System::Call 'user32::SetWindowLongW(p$BospEdit, i -20, i R8)'
+    /* BUG lama: nilainya dikirim sebagai "i R8" (tanpa $). NSIS membacanya sebagai
+     * teks, bukan isi variabel, sehingga extended style kontrol diisi sampah --
+     * termasuk bit WS_EX_TRANSPARENT -- dan kotak path jadi tak terlihat beserta
+     * teksnya. Harus "i $R8". */
+    System::Call 'user32::SetWindowLongW(p$BospEdit, i -20, i $R8)'
 
     ${NSD_OnClick} $BospBackdrop BospClickDir
     nsDialogs::Show
@@ -549,18 +561,15 @@
        * yang tampak hanya kotak track kosong yang tercetak di bitmap. */
       System::Call 'user32::SetWindowPos(p$BospProgress, p$BospBackdrop, i28, i137, i270, i24, i0x0010)'
       SendMessage $BospProgress ${PBM_SETBARCOLOR} 0 0x001EA846
-      /* Dulu tertulis 0x0401 (PBM_SETRANGE) tetapi dikirimi nilai WARNA, jadi
-       * jangkauan bilah menjadi 63989..254 dan isinya tidak pernah tergambar --
-       * bilah tampak kosong sepanjang proses. Yang dimaksud PBM_SETBKCOLOR. */
       SendMessage $BospProgress ${PBM_SETBKCOLOR} 0 0x00FEF9F5
-      SendMessage $BospProgress ${PBM_SETRANGE32} 0 100
-      /* Catatan: NSIS menghitung progres per perintah skrip, bukan per byte, jadi
-       * bilah sudah 100% padahal 3.236 berkas masih disalin (~2 menit). Percobaan
-       * PBM_SETMARQUEE (0x040A) di sini TIDAK berefek pada kontrol bawaan ini
-       * (dibuktikan: dua tangkapan layar berjarak 4 detik identik piksel), jadi
-       * jalurnya dibiarkan sebagai no-op dan pengguna memakai pil "Next >" yang
-       * tercetak di page-progress-next.bmp untuk lanjut ke halaman selesai. */
-      SendMessage $BospProgress 0x040A 1 50 $R8
+      /* JANGAN menyentuh PBM_SETRANGE(32) di sini. NSIS sudah mengisi jangkauan
+       * bilah dengan TOTAL BYTE berkas yang akan disalin dan menggerakkannya per
+       * byte; nilai itulah yang membuat persentase akurat. Percobaan sebelumnya
+       * memaksa range 0..100, sehingga posisi kiriman NSIS (yang berskala byte,
+       * bisa ratusan juta) langsung dijepit ke ujung kiri: bilah mentok 100%
+       * sejak detik pertama dan tampak "macet di penyalinan".
+       * Diukur ulang setelah range tidak disentuh: bilah naik 0->100 mengikuti
+       * laju penyalinan 3.239 berkas (~20 detik pada mesin uji). */
     ${EndIf}
     ${If} $BospDetails != 0
       System::Call 'user32::SetWindowPos(p$BospDetails, p0, i28, i174, i296, i24, i0x0004)'

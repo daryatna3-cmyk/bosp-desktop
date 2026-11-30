@@ -5,40 +5,56 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' file: data:" />
 <title>Kertas Kerja BOSP</title>
 <style>
-  /* Halaman tunggu: dimuat dari disk (file://) sebelum server lokal siap,
-   * jadi tidak boleh bergantung pada berkas lain, font luar, atau jaringan. */
+  /* Splash kecil: dimuat dari disk (file://) sebelum server lokal siap, jadi tidak
+   * boleh bergantung pada berkas lain, font luar, atau jaringan.
+   * Latar jendela transparan; yang tampil hanya kartu logo + keterangan proses. */
   html, body {
     margin: 0;
     height: 100%;
-    background: #f4f6fb;
-    color: #1f2937;
+    background: transparent;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     -webkit-user-select: none;
     user-select: none;
+    overflow: hidden;
   }
   body {
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 22px;
   }
-  /* Logo aplikasi asli (public/icons/logo.png) — bukan kotak huruf. */
+  .kartu {
+    width: 336px;
+    padding: 26px 22px 24px;
+    box-sizing: border-box;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #12305a 0%, #0d2340 58%, #0a1b31 100%);
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: 0 18px 44px rgba(8, 20, 38, .38);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    -webkit-app-region: drag;
+  }
   .lambang {
     width: auto;
-    height: 84px;
-    max-width: 220px;
+    height: 74px;
+    max-width: 200px;
     object-fit: contain;
-    filter: drop-shadow(0 10px 22px rgba(31, 41, 55, .18));
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .35));
   }
-  .judul { font-size: 17px; font-weight: 600; letter-spacing: .2px; }
-  .pesan { font-size: 13px; color: #64748b; }
+  .judul {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    color: #ffffff;
+  }
   .titik { display: flex; gap: 7px; }
   .titik span {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: #1f7a5a;
+    background: #6ee7b7;
     opacity: .25;
     animation: denyut 1.15s ease-in-out infinite;
   }
@@ -48,15 +64,24 @@
     0%, 100% { opacity: .22; transform: translateY(0); }
     50%      { opacity: 1;   transform: translateY(-3px); }
   }
+  .pesan {
+    font-size: 12.5px;
+    color: #a8bdd6;
+    text-align: center;
+    line-height: 1.45;
+    min-height: 18px;
+  }
   @media (prefers-reduced-motion: reduce) {
     .titik span { animation: none; opacity: .6; }
   }
 </style>
 </head>
 <body>
-  <img class="lambang" src="icons/logo.png" alt="Kertas Kerja BOSP" draggable="false" />
-  <div class="judul">Kertas Kerja BOSP</div>
-  <div class="titik"><span></span><span></span><span></span></div>
-  <div class="pesan">Menyiapkan data lokal…</div>
+  <div class="kartu">
+    <img class="lambang" src="icons/logo.png" alt="Kertas Kerja BOSP" draggable="false" />
+    <div class="judul">Kertas Kerja BOSP</div>
+    <div class="titik"><span></span><span></span><span></span></div>
+    <div class="pesan">Menyiapkan data lokal…</div>
+  </div>
 </body>
 </html>
