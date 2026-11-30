@@ -117,3 +117,7 @@ bosp-serve.*
 # 13.279 baris BKU, 5.574 baris BHP) — dipakai saat membangun installer, TIDAK
 # untuk disimpan di repo. Sama alasannya dengan aturan /sample/*.pdf di atas.
 /seed/
+
+# Keluaran pratinjau halaman installer (dihasilkan gen.py).
+/build/skin/out/
+
