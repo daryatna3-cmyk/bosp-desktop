@@ -86,7 +86,7 @@ if ($pilih -eq 'gelap') {
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Proses Instalasi" Width="600" Height="246"
+        Title="Proses Instalasi" Width="600" Height="254"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="True" Topmost="True"
         WindowStartupLocation="CenterScreen"
@@ -213,7 +213,7 @@ $xaml = @'
           <StackPanel Grid.Column="1" Margin="12,2,16,0">
             <TextBlock x:Name="judul" Text="Proses Instalasi" FontSize="20" FontWeight="SemiBold"
                        Foreground="{TEMA:TINTA}" TextTrimming="CharacterEllipsis"/>
-            <TextBlock x:Name="sub" Text="Mohon tunggu, aplikasi sedang diinstal ke perangkat Anda..."
+            <TextBlock x:Name="sub" Text="Mohon tunggu, pembaruan sedang dipasang..."
                        FontSize="12" Foreground="{TEMA:LEMBUT}" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
             <Border x:Name="trek" Height="13" CornerRadius="7" Background="{TEMA:TREK}"
                     BorderBrush="{TEMA:TREK_GARIS}" BorderThickness="1" Margin="0,12,0,0" ClipToBounds="True">
@@ -233,9 +233,9 @@ $xaml = @'
             </Border>
             <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
               <TextBlock x:Name="meta1" FontSize="11.5" Foreground="{TEMA:LEMBUT}" Text="&#x2193; menyiapkan"/>
-              <TextBlock Text="  •  " FontSize="11.5" Foreground="{TEMA:SAMAR}"/>
-              <TextBlock x:Name="meta2" FontSize="11.5" Foreground="{TEMA:LEMBUT}" Text="&#x26A1; menghitung"/>
-              <TextBlock Text="  •  " FontSize="11.5" Foreground="{TEMA:SAMAR}"/>
+              <TextBlock x:Name="pemisah1" Text="  •  " FontSize="11.5" Foreground="{TEMA:SAMAR}"/>
+               <TextBlock x:Name="meta2" FontSize="11.5" Foreground="{TEMA:LEMBUT}" Text="&#x26A1; menghitung"/>
+               <TextBlock x:Name="pemisah2" Text="  •  " FontSize="11.5" Foreground="{TEMA:SAMAR}"/>
               <TextBlock x:Name="meta3" FontSize="11.5" Foreground="{TEMA:LEMBUT}" Text="&#x23F1; &#177; menit"/>
             </StackPanel>
           </StackPanel>
@@ -298,8 +298,17 @@ $elPersen = $jendela.FindName('persen')
 $elMeta1 = $jendela.FindName('meta1')
 $elMeta2 = $jendela.FindName('meta2')
 $elMeta3 = $jendela.FindName('meta3')
+$elPemisah1 = $jendela.FindName('pemisah1')
+$elPemisah2 = $jendela.FindName('pemisah2')
 $elInfo = $jendela.FindName('info')
 $elTombol = $jendela.FindName('tombol')
+# Titik pemisah ikut disembunyikan kalau bagian di sebelahnya kosong,
+# supaya keadaan "selesai" tidak menyisakan titik menggantung.
+function RapikanPemisah {
+  $elPemisah1.Visibility = if ([string]::IsNullOrWhiteSpace($elMeta2.Text)) { [System.Windows.Visibility]::Collapsed } else { [System.Windows.Visibility]::Visible }
+  $elPemisah2.Visibility = if ([string]::IsNullOrWhiteSpace($elMeta3.Text)) { [System.Windows.Visibility]::Collapsed } else { [System.Windows.Visibility]::Visible }
+}
+
 $elIkonPasang = $jendela.FindName('ikonPasang')
 $elIkonCadangan = $jendela.FindName('ikonCadangan')
 
@@ -352,8 +361,8 @@ $timer.Add_Tick({
       Catat ('penanda terbaca; exit=' + $kode + ' selama=' + [Math]::Round($lewat, 1) + ' dtk')
       if ($kode -ne 0) {
         $elJudul.Text = 'Instalasi gagal'
-        $elSub.Text = ('Pemasangan berhenti dengan kode ' + $kode + '. Aplikasi dicoba dibuka kembali.')
-        $elInfo.Text = 'Berkas pembaruan masih tersimpan; jalankan pemasangnya secara manual bila perlu.'
+        $elSub.Text = ('Pemasangan berhenti (kode ' + $kode + ').')
+        $elInfo.Text = 'Pasang manual dari berkas pembaruan yang tersimpan.'
         $elPersen.Foreground = $w['GALAT']
         $elPersen.Text = 'Gagal'
         $elPersen.FontSize = 20
@@ -362,7 +371,7 @@ $timer.Add_Tick({
         return
       }
       $elJudul.Text = 'Instalasi selesai'
-      $elSub.Text = 'Pembaruan terpasang. Aplikasi dibuka kembali otomatis...'
+      $elSub.Text = 'Aplikasi dibuka kembali otomatis.'
       $elInfo.Text = 'Versi baru sudah terpasang di perangkat Anda.'
       $elPersen.Text = '100%'
       $elPersen.Foreground = $w['SELESAI1']
@@ -371,6 +380,7 @@ $timer.Add_Tick({
       $elMeta1.Text = '✓ pemasangan selesai'
       $elMeta2.Text = ''
       $elMeta3.Text = ''
+      RapikanPemisah
       $elTombol.Content = 'Tutup'
       $script:tutupPada = (Get-Date).AddSeconds(2.4)
       return
@@ -379,7 +389,7 @@ $timer.Add_Tick({
     if ($lewat -gt $BatasDetik) {
       $script:selesai = $true
       Catat ('penanda tidak muncul dalam ' + $BatasDetik + ' dtk; kartu ditutup')
-      $elInfo.Text = 'Pemasangan memakan waktu lebih lama dari perkiraan. Cek aplikasi setelah beberapa saat.'
+      $elInfo.Text = 'Pemasangan lebih lama dari perkiraan. Cek aplikasi beberapa saat lagi.'
       $script:tutupPada = (Get-Date).AddSeconds(6)
       return
     }

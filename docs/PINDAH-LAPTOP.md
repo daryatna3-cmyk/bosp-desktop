@@ -39,7 +39,7 @@ pindahkan kunci SSH lewat USB (TERPISAH)                  pasang Node.js 22
 
 ---
 
-## 2. ⚠️ PENTING — dokumen sekolah SUDAH ada di riwayat git
+## 2. ✅ SELESAI — dokumen sekolah SUDAH dibersihkan dari riwayat git (2026-11-30)
 
 `git ls-files sample` menunjukkan **8 dokumen sekolah NYATA** ikut terlacak sejak awal:
 
@@ -67,8 +67,11 @@ mengecualikan `/sample/*.xlsx`, sehingga PDF-nya ikut ke **setiap commit sejak a
 | B. Remote privat | buat repo privat → `git remote add origin <url>` → `git push -u origin master` | Data sekolah ikut terunggah; pastikan benar-benar privat |
 | C. Bersihkan riwayat | `git filter-repo` / BFG untuk membuang `sample/*.pdf`, lalu force-push | Paling bersih, tetapi **menulis ulang 581 commit** — jangan tanpa cadangan & rencana |
 
-Sejak **2026-09-25** `.gitignore` sudah menambah `/sample/*.pdf` supaya dokumen **baru** tidak ikut
-lagi. Berkas lama tetap ada di riwayat sampai pilihan C dijalankan.
+**Status 2026-11-30:** pilihan C sudah dijalankan. Seluruh dokumen keuangan sekolah (Contoh File Pdf/ 93 berkas, sample/*.pdf 8 berkas, rekap kecamatan, dan 2 xlsx bukti audit — total 104 berkas) dihapus dari **seluruh riwayat** dengan `git filter-branch`, lalu `gc`. Riwayat bersih, dan `.gitignore` sekarang mengunci jalur-jalurnya supaya tidak masuk lagi.
+
+Berkas aslinya **tetap ada di laptop pengembang** (tidak ter-track). Cadangan riwayat sebelum penulisan ulang: `D:\bosp-backup-riwayat-20261130-1606.bundle` — hapus sendiri kalau sudah yakin.
+
+Sejak **2026-09-25** `.gitignore` sudah menambah `/sample/*.pdf` supaya dokumen **baru** tidak ikut lagi.
 
 ---
 

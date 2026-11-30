@@ -120,4 +120,13 @@ bosp-serve.*
 
 # Keluaran pratinjau halaman installer (dihasilkan gen.py).
 /build/skin/out/
-
+# ---------------------------------------------------------------- dokumen sekolah
+# Berkas asli sekolah tetap ada di laptop pengembang, tapi TIDAK boleh masuk git:
+# sudah dihapus dari seluruh riwayat pada 2026-11-30.
+/Contoh File Pdf/
+/sample/*.pdf
+/1. REKAPAN*.xlsx
+/docs/tests/evidence/**/*.xlsx
+/_backup-dokumen-sekolah/
+/_hapus-daftar*.txt
+/_ss/

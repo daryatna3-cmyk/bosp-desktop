@@ -399,7 +399,7 @@ function bukaJendelaUnduh(versi, tema) {
   unduhSiap = false;
   statusUnduhTertunda = null;
   jendelaUnduh = new BrowserWindow({
-    width: 560,
+    width: 600,
     height: 206,
     useContentSize: true,
     resizable: false,
@@ -502,7 +502,7 @@ function jalankanPemasangan({ installer, versi, tema, ukuranByte }) {
     /* PowerShell 5.1 membaca berkas tanpa BOM sebagai ANSI, sehingga tanda
      * seperti ⚙ ⏱ ± rusak. BOM ditambahkan saat menyalin ke folder sementara. */
     const sumber = path.join(__dirname, 'lib', 'pasang-ui.ps1');
-    const sumberIkonPasang = path.join(RESOURCE_ROOT, 'sample', 'ref', 'Icon Mode User', 'PERANGKAT.png');
+    const sumberIkonPasang = path.join(RESOURCE_ROOT, 'sample', 'ref', 'icon untuk pembaharuan', 'Ikon Instal Pembaharuan.png');
     fs.writeFileSync(skrip, '\ufeff' + fs.readFileSync(sumber, 'utf8'), 'utf8');
     fs.copyFileSync(sumberIkonPasang, ikonPasang);
     try { fs.unlinkSync(penanda); } catch (_) {}
