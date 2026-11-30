@@ -215,14 +215,20 @@ const VERSI_LEMBAR = 'sp-62';
 .sp-tabel input[readonly] { color: var(--muted); background: var(--surface-3); }
 
 /* MODAL — pratinjau dokumen & daftar pegawai */
-.sp-modal { position: fixed; inset: 0; z-index: 9000; background: rgba(4, 10, 22, .62); display: flex;
-  align-items: flex-start; justify-content: center; padding: 22px; overflow: auto; }
-.sp-modal[hidden] { display: none; }
- .sp-modal-kotak { background: #ffffff; border: 1px solid #cbd8e8; border-radius: 12px;
-   box-shadow: 0 18px 50px rgba(15, 42, 76, .28); width: min(1040px, 100%); }
- body[data-theme="dark"] .sp-modal-kotak { background: var(--surface-2); border-color: var(--line); box-shadow: var(--shadow-card); }
-.sp-modal-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
-.sp-modal-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--ink); }
+ .sp-modal { position: fixed; inset: 0; z-index: 9000; background: radial-gradient(ellipse at 50% 0%,rgba(44,155,255,.22),transparent 55%),rgba(5,17,49,.72); backdrop-filter: blur(5px) saturate(1.15); display: flex;
+   align-items: flex-start; justify-content: center; padding: 22px; overflow: auto; }
+ .sp-modal[hidden] { display: none; }
+  .sp-modal-kotak { position: relative; background: radial-gradient(ellipse at 100% 0%,rgba(107,234,255,.17),transparent 42%),linear-gradient(150deg,#fff 0%,#f2f9ff 65%,#e3f0ff 100%); border: 1px solid rgba(105,222,255,.92); border-radius: 20px;
+    box-shadow: 0 0 0 2px rgba(25,120,255,.18),0 0 24px rgba(53,177,255,.3),0 28px 66px rgba(4,22,69,.48),inset 0 2px 0 #fff; width: min(1040px, 100%); }
+  body[data-theme="dark"] .sp-modal-kotak { background: radial-gradient(ellipse at 100% 0%,rgba(33,154,255,.18),transparent 44%),linear-gradient(150deg,#152a4b 0%,#101e3a 68%,#111b36 100%); border-color: rgba(89,205,255,.65); box-shadow: 0 0 0 2px rgba(41,125,255,.16),0 0 22px rgba(54,156,255,.25),0 24px 58px rgba(0,0,0,.54),inset 0 2px 0 rgba(163,220,255,.12); }
+ .sp-modal-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 13px 16px; border: 0; border-bottom: 1px solid rgba(135,224,255,.55); border-radius: 19px 19px 0 0; background: radial-gradient(ellipse at 8% 0%,rgba(80,223,255,.65),transparent 46%),linear-gradient(118deg,#0752ba 0%,#075fe1 48%,#252db9 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.48),inset 0 -4px 0 rgba(0,25,106,.24),0 6px 15px rgba(0,60,170,.22); }
+ .sp-modal-head h3 { margin: 0; font-size: 14px; font-weight: 800; color: #fff; text-shadow: 0 2px 0 rgba(0,24,91,.48),0 0 12px rgba(100,226,255,.35); }
+ body[data-theme="dark"] .sp-modal-head { border-bottom-color: rgba(79,196,255,.44); background: radial-gradient(ellipse at 8% 0%,rgba(47,202,255,.45),transparent 47%),linear-gradient(112deg,#073873,#0755b3 55%,#25277f); }
+ .sp-modal-head .kp-btn { border-color: rgba(174,238,255,.88); border-radius: 12px; background: linear-gradient(180deg,#6ce4ff 0%,#1688f5 35%,#0753c9 72%,#073a9d 100%); color: #fff; box-shadow: 0 2px 0 rgba(255,255,255,.66) inset,0 -4px 0 rgba(0,27,112,.32) inset,0 0 0 1px rgba(22,107,222,.18),0 10px 20px -9px rgba(0,64,168,.66); text-shadow: 0 1px 2px rgba(0,26,92,.38); }
+ .sp-modal-head .kp-btn:hover { filter: brightness(1.08); box-shadow: 0 0 14px rgba(77,211,255,.42),0 12px 22px -9px rgba(0,64,168,.72); }
+ .sp-modal-body { background: linear-gradient(180deg,rgba(224,243,255,.64),rgba(247,251,255,.8)); }
+ body[data-theme="dark"] .sp-modal-body { background: linear-gradient(180deg,#132747,#101d36); color: #e7f1ff; }
+
 .sp-modal-head .sp-flex { margin-left: auto; display: flex; gap: 8px; }
 .sp-modal-body { padding: 14px; max-height: calc(100vh - 170px); overflow: auto; }
 .sp-catatan { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
@@ -2255,6 +2261,12 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     if (S.tab === 'sppd') renderSemua();
   }
 
-  window.BospSppd = { mulai, pilihTab, __terpasang: true, keadaan: S, versi: VERSI_LEMBAR };
+  function perbaruiAlamatProfil(alamat) {
+    const nilai = teks(alamat);
+    if (!S.identitas) S.identitas = {};
+    S.identitas.alamat = nilai;
+  }
+
+  window.BospSppd = { mulai, pilihTab, perbaruiAlamatProfil, __terpasang: true, keadaan: S, versi: VERSI_LEMBAR };
   tungguMasuk();
 })();

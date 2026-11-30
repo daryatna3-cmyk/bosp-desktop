@@ -256,14 +256,17 @@ function jalankanBackup() {
 
 /* ---------- jendela ---------- */
 
-/* Splash: jendela kecil tanpa bingkai, latar transparan, isinya hanya logo +
- * keterangan proses. Jendela utama TIDAK dimuatkan halaman apa pun selama splash
- * tampil, jadi tidak ada halaman/area putih besar yang muncul lebih dulu. */
+/* Splash: jendela tanpa bingkai, latar transparan, isinya logo + judul + keterangan
+ * proses yang mengambang tanpa kartu, bingkai, atau bilah judul (lihat public/mulai.html).
+ * Jendela utama TIDAK dimuatkan halaman apa pun selama splash tampil, jadi tidak
+ * ada halaman/area putih besar yang muncul lebih dulu.
+ * Ukuran 640x500 memberi ruang untuk logo 210 px + judul + titik + pesan, tanpa
+ * latar apa pun di sekelilingnya. */
 function buatSplash() {
   if (splashWindow && !splashWindow.isDestroyed()) return splashWindow;
   splashWindow = new BrowserWindow({
-    width: 420,
-    height: 300,
+    width: 640,
+    height: 500,
     show: false,
     frame: false,
     transparent: true,
@@ -278,6 +281,9 @@ function buatSplash() {
     title: 'Kertas Kerja BOSP',
     icon: path.join(RESOURCE_ROOT, 'public', 'logo.png'),
     webPreferences: {
+      /* Tombol kecilkan/tutup di bilah judul splash memakai jembatan yang sama
+       * dengan jendela aplikasi, tetapi dengan kanal khusus splash. */
+      preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -846,6 +852,18 @@ function pasangIpc() {
     else mainWindow.maximize();
   });
   ipcMain.on('jendela:tutup', () => { if (mainWindow) mainWindow.close(); });
+
+  /* Kendali dari bilah judul layar pembuka. Saat splash ditutup pengguna, peluncuran
+   * dibatalkan: jendela utama masih tersembunyi tanpa isi, jadi aplikasi keluar utuh
+   * (bukan menyisakan proses yang tidak terlihat). */
+  ipcMain.on('splash:minimize', () => {
+    if (splashWindow && !splashWindow.isDestroyed()) splashWindow.minimize();
+  });
+  ipcMain.on('splash:tutup', () => {
+    log('splash ditutup pengguna; peluncuran dibatalkan');
+    tutupSplash();
+    app.quit();
+  });
 
   ipcMain.on('menu:buka', (event, data) => {
     const nama = data && data.nama;

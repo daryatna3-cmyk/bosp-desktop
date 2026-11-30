@@ -1,7 +1,11 @@
 /* Pengaturan Akun — permukaan 3D yang mengikuti tema aplikasi */
+.account-settings-modal { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(15, 42, 76, .24); }
+.account-settings-modal.hidden { display: none !important; }
+.account-settings-modal .account-settings-card { position: relative; width: min(920px, calc(100vw - 48px)); max-height: calc(100vh - 48px); overflow: auto; }
+.account-settings-modal .account-settings-close { position: absolute; top: 12px; right: 14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; background: #fff; box-shadow: 0 4px 14px rgba(15,42,76,.2); }
 .account-settings-card {
   max-width: 920px;
-  margin: 18px auto 0;
+  margin: 0 auto;
   padding: 30px 34px 34px;
   border: 1px solid var(--account-border, #e4ebf5);
   border-radius: 22px;
@@ -18,7 +22,7 @@
 }
 .account-settings-icon { width: 54px; height: 54px; border-radius: 15px; }
 .account-settings-mini-icon { width: 38px; height: 38px; border-radius: 12px; }
-.account-settings-icon .ico { width: 27px; height: 27px; }
+.account-settings-icon .account-settings-art { width: 44px; height: 44px; object-fit: contain; display: block; }
 .account-settings-mini-icon .ico { width: 19px; height: 19px; }
 .account-settings-heading h2 { margin: 2px 0 5px; color: #10234a; font-size: 25px; letter-spacing: -.025em; }
 .account-settings-heading p, .account-settings-section-head p { margin: 0; color: #697991; font-size: 13px; line-height: 1.45; }
@@ -102,3 +106,71 @@
 }
 @media (max-width: 640px) { .session-control-row { flex-direction: column; } .session-control-revoke { align-self: flex-end; } }
 @media (max-width: 640px) { .account-settings-card { margin-top: 8px; padding: 22px 16px; border-radius: 16px; } .account-settings-heading h2 { font-size: 21px; } .account-settings-section { padding: 18px 14px; } }
+
+/* Neon 3D skin: selector IDs keep these modal-only overrides above the base
+   account form rules loaded from this stylesheet. */
+#account-settings-modal .account-settings-card {
+  padding: 0;
+  border: 1px solid rgba(105, 222, 255, .88);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 100% 0%, rgba(107, 234, 255, .17), transparent 42%), linear-gradient(150deg, #ffffff 0%, #f2f9ff 65%, #e3f0ff 100%);
+  box-shadow: 0 0 0 2px rgba(25, 120, 255, .18), 0 0 24px rgba(53, 177, 255, .3), 0 28px 66px rgba(4, 22, 69, .48), inset 0 2px 0 #fff, inset 0 -5px 0 rgba(29, 93, 180, .08);
+}
+#account-settings-modal .account-settings-heading {
+  align-items: center;
+  margin: 0 0 18px;
+  padding: 22px 26px 18px;
+  border-bottom: 1px solid rgba(135, 224, 255, .55);
+  background: radial-gradient(ellipse at 8% 0%, rgba(80, 223, 255, .65), transparent 46%), linear-gradient(118deg, #0752ba 0%, #075fe1 48%, #252db9 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.48), inset 0 -4px 0 rgba(0,25,106,.24), 0 6px 15px rgba(0,60,170,.22);
+}
+#account-settings-modal .account-settings-heading h2 { color: #fff; text-shadow: 0 2px 0 rgba(0, 24, 91, .48), 0 0 12px rgba(100, 226, 255, .35); }
+#account-settings-modal .account-settings-heading p { color: #d9f2ff; }
+#account-settings-modal .account-settings-icon { border-color: rgba(178,240,255,.9); background: linear-gradient(150deg,#fff,#c7eeff); box-shadow: 0 0 16px rgba(86,208,255,.34),0 9px 18px rgba(0,34,104,.28),inset 0 2px 0 #fff; }
+#account-settings-modal .account-settings-close {
+  border: 1px solid #a8eeff;
+  color: #fff;
+  background: linear-gradient(165deg, #71e7ff 0%, #1689ef 46%, #1449c4 100%);
+  box-shadow: 0 2px 0 rgba(255,255,255,.66) inset, 0 -3px 0 rgba(0,25,105,.38) inset, 0 0 12px rgba(79,214,255,.46), 0 7px 14px rgba(0,44,133,.36);
+}
+#account-settings-modal .account-settings-close:hover { color: #fff; transform: translateY(-1px) scale(1.04); filter: brightness(1.12); }
+#account-settings-modal .account-settings-section { margin: 0 22px 18px; border-color: #8edcff; border-radius: 17px; background: linear-gradient(145deg,#fff,#eaf6ff); box-shadow: 0 0 0 1px rgba(89,194,255,.14),0 12px 23px -14px rgba(11,73,148,.46),inset 0 2px 0 #fff; }
+#account-settings-modal .account-settings-section-head h3 { color: #124c98; }
+#account-settings-modal .account-settings-section-head p { color: #506b91; }
+#account-settings-modal .account-password-wrap input { border-color: #acd0f4; border-radius: 12px; background: linear-gradient(180deg,#fff,#edf6ff); box-shadow: 0 2px 0 #fff inset,0 -3px 0 rgba(28,89,164,.05) inset,0 7px 14px -10px rgba(11,69,144,.5); }
+#account-settings-modal .account-password-wrap input:focus { border-color: #36cfff; box-shadow: 0 0 0 3px rgba(48,188,255,.22),0 0 16px rgba(40,167,255,.22),inset 0 1px 0 #fff; }
+#account-settings-modal .account-green-button,
+#account-settings-modal .session-control-refresh { color: #fff; border-color: #82ffc0; background: linear-gradient(180deg,#65f4a5,#13bc70 48%,#087849); box-shadow: 0 2px 0 rgba(255,255,255,.62) inset,0 -4px 0 rgba(0,68,41,.28) inset,0 0 13px rgba(54,235,154,.32),0 9px 17px rgba(8,119,70,.28); text-shadow: 0 1px 2px rgba(0,64,40,.42); }
+#account-settings-modal .account-google-button { color: #fff; border-color: #85eaff; background: linear-gradient(180deg,#67e4ff,#148cf0 42%,#194cbf); box-shadow: 0 2px 0 rgba(255,255,255,.62) inset,0 -4px 0 rgba(0,29,111,.26) inset,0 0 13px rgba(54,190,255,.32),0 9px 17px rgba(8,72,158,.28); }
+#account-settings-modal .session-control-row { border-color: #a4d8ff; background: linear-gradient(145deg,#fff,#eaf5ff); box-shadow: 0 2px 0 #fff inset,0 -3px 0 rgba(26,88,155,.04) inset,0 9px 17px -11px rgba(12,75,148,.42),0 0 12px rgba(58,174,255,.12); }
+#account-settings-modal .session-control-revoke { color: #a92234; border-color: #ffc3ca; background: linear-gradient(180deg,#fff,#fff0f1); }
+@media (max-width: 640px) {
+  #account-settings-modal .account-settings-heading { padding: 18px 17px 15px; }
+  #account-settings-modal .account-settings-section { margin: 0 12px 14px; padding: 17px 13px; }
+}
+@media screen {
+  body[data-theme="dark"] #account-settings-modal .account-settings-card,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-card { border-color: rgba(89,205,255,.65); background: radial-gradient(ellipse at 100% 0%,rgba(33,154,255,.18),transparent 44%),linear-gradient(150deg,#152a4b 0%,#101e3a 68%,#111b36 100%); box-shadow: 0 0 0 2px rgba(41,125,255,.16),0 0 22px rgba(54,156,255,.25),0 24px 58px rgba(0,0,0,.54),inset 0 2px 0 rgba(163,220,255,.12); }
+  body[data-theme="dark"] #account-settings-modal .account-settings-heading,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-heading { background: radial-gradient(ellipse at 8% 0%,rgba(47,202,255,.45),transparent 47%),linear-gradient(112deg,#073873,#0755b3 55%,#25277f); border-color: rgba(79,196,255,.44); }
+  body[data-theme="dark"] #account-settings-modal .account-settings-heading h2,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-heading h2 { color: #fff; }
+  body[data-theme="dark"] #account-settings-modal .account-settings-heading p,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-heading p { color: #c7eaff; }
+  body[data-theme="dark"] #account-settings-modal .account-settings-section,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-section { border-color: rgba(93,177,255,.4); background: linear-gradient(145deg,#1a3154,#132442); box-shadow: 0 0 12px rgba(51,143,255,.12),0 8px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(166,216,255,.1); }
+  body[data-theme="dark"] #account-settings-modal .account-settings-section-head h3,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-section-head h3 { color: #e9f4ff; }
+  body[data-theme="dark"] #account-settings-modal .account-settings-section-head p,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-settings-section-head p { color: #aec9e8; }
+  body[data-theme="dark"] #account-settings-modal .account-password-wrap input,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-password-wrap input { border-color: #3b6395; background: linear-gradient(180deg,#10213f,#0c1931); color: #edf6ff; }
+  body[data-theme="dark"] #account-settings-modal .account-green-button,
+  body[data-theme="dark"] #account-settings-modal .session-control-refresh,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-green-button,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .session-control-refresh { color: #fff; background: linear-gradient(180deg,#46e794,#0d995b 50%,#075738); border-color: #53f0a5; }
+  body[data-theme="dark"] #account-settings-modal .account-google-button,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .account-google-button { color: #fff; background: linear-gradient(180deg,#38cbed,#0874d7 48%,#183d9d); border-color: #4bd7ff; }
+  body[data-theme="dark"] #account-settings-modal .session-control-row,
+  html[data-theme-choice="system"] body:not([data-theme="light"]) #account-settings-modal .session-control-row { border-color: rgba(93,177,255,.4); background: linear-gradient(145deg,#1a3154,#132442); }
+}

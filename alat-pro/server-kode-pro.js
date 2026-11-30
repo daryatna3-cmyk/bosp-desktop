@@ -1,0 +1,486 @@
+'use strict';
+
+/*
+ * server-kode-pro.js — alat lokal pembuat kode aktivasi PRO.
+ *
+ * Kenapa ada: `scripts/buat-kode-pro.js` sudah bisa membuat kode, tapi harus lewat
+ * terminal (hafal nama argumen, tempel NPSN, salin keluaran). Alat ini memberi
+ * formulir di browser supaya pembuatan kode jadi beberapa klik.
+ *
+ * PRINSIP KEAMANAN
+ *  - Hanya mendengarkan di 127.0.0.1 (tidak bisa diakses dari jaringan/HP lain).
+ *  - Setiap permintaan wajib membawa token acak yang dibuat saat server mulai,
+ *    jadi proses lain di laptop yang sama tidak bisa memakai alat ini diam-diam.
+ *  - Header Host diperiksa untuk menutup celah DNS rebinding.
+ *  - Kunci privat HANYA dibaca di proses Node ini. Browser tidak pernah menerima
+ *    kunci, hanya kode hasil tanda tangannya.
+ *  - Kalau kunci privat tidak cocok dengan kunci publik yang tertanam di
+ *    lib/pro-license.js, alat MENOLAK membuat kode — kode seperti itu akan
+ *    ditolak aplikasi, jadi lebih baik gagal di sini daripada diam-diam salah.
+ *
+ * Jalankan:
+ *   node alat-pro/server-kode-pro.js --buka
+ *   (atau klik dua kali "Buat Kode PRO.cmd")
+ *
+ * Opsi lain: --port 4599   (bawaan: port acak yang kosong)
+ */
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { exec } = require('child_process');
+const { verifyKode, verifyDeviceReleaseCode, b64urlEncode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
+const deviceReleaseCode = require('../lib/device-release-code');
+
+const HOST = '127.0.0.1';
+const PORT_DIMINTA = Number(argNilai('--port', '0')) || 0;
+const BUKA_BROWSER = process.argv.includes('--buka');
+const TOKEN = crypto.randomBytes(18).toString('hex');
+const BERKAS_HTML = path.join(__dirname, 'index.html');
+/* Ikon diambil dari aset asli proyek (sample/ref) dan sudah diperkecil. */
+const FOLDER_IKON = path.join(__dirname, 'ikon');
+const IKON_DIIZINKAN = new Set([
+  'logo.png', 'sekolah.png', 'periode.png', 'catatan.png',
+  'verifide.png', 'locked.png', 'sinkron.png'
+]);
+/* Riwayat bisa dialihkan lewat env supaya pengujian tidak mengotori catatan asli. */
+const BERKAS_RIWAYAT = process.env.BOSP_ALAT_RIWAYAT || path.join(__dirname, 'riwayat-kode.csv');
+const BATAS_BADAN = 128 * 1024;
+
+function argNilai(nama, bawaan) {
+  const i = process.argv.indexOf(nama);
+  if (i < 0) return bawaan;
+  const nilai = process.argv[i + 1];
+  return nilai && !nilai.startsWith('--') ? nilai : bawaan;
+}
+
+/* ------------------------------------------------------------------ kunci */
+
+function lokasiKunciPrivat() {
+  return process.env.BOSP_PRO_PRIVATE_KEY
+    || path.join(process.env.APPDATA || '', 'BOSP', 'kunci-pro', 'privat.pem');
+}
+
+const jalurKunci = lokasiKunciPrivat();
+let kunciPrivat = null;
+let galatKunci = '';
+let publikKode = '';
+let publikCocok = false;
+
+try {
+  kunciPrivat = crypto.createPrivateKey(fs.readFileSync(jalurKunci, 'utf8'));
+  publikKode = crypto.createPublicKey(kunciPrivat)
+    .export({ type: 'spki', format: 'der' })
+    .toString('base64');
+  publikCocok = publikKode === PUBLIC_KEY_B64;
+} catch (error) {
+  galatKunci = error && error.code === 'ENOENT'
+    ? 'Kunci privat tidak ditemukan di ' + jalurKunci
+    : 'Kunci privat tidak bisa dibaca: ' + (error && error.message);
+}
+
+/* Masih boleh membuat kode? Kunci harus ada DAN cocok dengan kunci publik app.
+ * Pengecualian hanya lewat env khusus (dipakai saat rotasi kunci, bukan sehari-hari). */
+const izinKunciBeda = process.env.BOSP_PRO_IZINKAN_KUNCI_BEDA === '1';
+const siapMembuat = Boolean(kunciPrivat) && (publikCocok || izinKunciBeda);
+
+/* --------------------------------------------------------- buat & simpan */
+
+function hariIni() {
+  const t = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+}
+
+function sampaiDariBulan(bulan) {
+  const t = new Date();
+  t.setMonth(t.getMonth() + bulan);
+  const p = (n) => String(n).padStart(2, '0');
+  return t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate());
+}
+
+/* Sama persis dengan scripts/buat-kode-pro.js: payload JSON apa adanya,
+ * ditandatangani Ed25519, lalu base64url. Jangan mengubah urutan kunci payload
+ * tanpa mengubah generator CLI juga. */
+function tandaTangani(npsn, sampai) {
+  const payload = JSON.stringify({ v: 1, npsn: String(npsn), sampai, plan: 'PRO' });
+  const tandaTangan = crypto.sign(null, Buffer.from(payload, 'utf8'), kunciPrivat);
+  return b64urlEncode(Buffer.from(payload, 'utf8')) + '.' + b64urlEncode(tandaTangan);
+}
+
+function tandaTanganiPelepasan(request) {
+  return deviceReleaseCode.signReleaseCode(request, kunciPrivat);
+}
+
+function catatRiwayat(baris, jenis = 'PRO') {
+  try {
+    const ada = fs.existsSync(BERKAS_RIWAYAT);
+    let isi = '';
+    if (ada) {
+      isi = fs.readFileSync(BERKAS_RIWAYAT, 'utf8').replace(/^\ufeff/, '');
+      const barisLama = isi.split(/\r?\n/);
+      if (!(barisLama[0] || '').split(',').includes('jenis')) {
+        const dikonversi = barisLama.slice(1).filter(Boolean).map((garis) => {
+          const kolom = pecahBarisCsv(garis);
+          return [kolom[0], 'PRO', kolom[1], kolom[2], kolom[3]].map(kutipCsv).join(',');
+        });
+        isi = 'waktu,jenis,npsn,sampai,kode\n' + (dikonversi.length ? dikonversi.join('\n') + '\n' : '');
+        fs.writeFileSync(BERKAS_RIWAYAT, '\ufeff' + isi, 'utf8');
+      }
+    }
+    const teks = baris.map((b) => [
+      new Date().toISOString(),
+      jenis,
+      b.npsn || '',
+      b.sampai || '',
+      b.kode || ''
+    ].map(kutipCsv).join(',')).join('\n') + '\n';
+    if (!ada) fs.writeFileSync(BERKAS_RIWAYAT, '\ufeffwaktu,jenis,npsn,sampai,kode\n' + teks, 'utf8');
+    else fs.appendFileSync(BERKAS_RIWAYAT, teks, 'utf8');
+  } catch (_) { /* riwayat bersifat catatan tambahan, bukan penghalang */ }
+}
+
+function kutipCsv(nilai) {
+  const teks = String(nilai == null ? '' : nilai);
+  return /[",\n]/.test(teks) ? '"' + teks.replace(/"/g, '""') + '"' : teks;
+}
+
+/* Pemecah satu baris CSV. Regex sederhana tidak cukup: alternatif `[^,]*` bisa
+ * cocok dengan string kosong sehingga kolom bergeser (bug yang pernah terjadi:
+ * NPSN muncul di kolom "sampai"). Parser di bawah mengikuti aturan kutip CSV. */
+function pecahBarisCsv(garis) {
+  const kolom = [];
+  let sel = '';
+  let dalamKutip = false;
+  for (let i = 0; i < garis.length; i += 1) {
+    const c = garis[i];
+    if (dalamKutip) {
+      if (c === '"') {
+        if (garis[i + 1] === '"') { sel += '"'; i += 1; }
+        else dalamKutip = false;
+      } else {
+        sel += c;
+      }
+    } else if (c === '"') {
+      dalamKutip = true;
+    } else if (c === ',') {
+      kolom.push(sel);
+      sel = '';
+    } else {
+      sel += c;
+    }
+  }
+  kolom.push(sel);
+  return kolom;
+}
+
+function bacaRiwayat(batas) {
+  try {
+    if (!fs.existsSync(BERKAS_RIWAYAT)) return [];
+    const garis = fs.readFileSync(BERKAS_RIWAYAT, 'utf8').replace(/^\ufeff/, '').trim().split(/\r?\n/);
+    const header = garis.shift() || '';
+    const tipeBaru = header.split(',').includes('jenis');
+    return garis.slice(-batas).reverse().map((g) => {
+      const kolom = pecahBarisCsv(g);
+      return tipeBaru
+        ? { waktu: kolom[0], jenis: kolom[1], npsn: kolom[2], sampai: kolom[3], kode: kolom[4] }
+        : { waktu: kolom[0], jenis: 'PRO', npsn: kolom[1], sampai: kolom[2], kode: kolom[3] };
+    });
+  } catch (_) {
+    return [];
+  }
+}
+
+/* ------------------------------------------------------------- penanganan */
+
+function kirimJson(res, status, data) {
+  const badan = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(badan);
+}
+
+function bacaBadan(req) {
+  return new Promise((selesai, gagal) => {
+    let total = 0;
+    const potong = [];
+    req.on('data', (c) => {
+      total += c.length;
+      if (total > BATAS_BADAN) { gagal(new Error('Data terlalu besar.')); req.destroy(); return; }
+      potong.push(c);
+    });
+    req.on('end', () => {
+      try {
+        selesai(potong.length ? JSON.parse(Buffer.concat(potong).toString('utf8')) : {});
+      } catch (_) {
+        gagal(new Error('Format data tidak dikenal.'));
+      }
+    });
+    req.on('error', gagal);
+  });
+}
+
+/* Token boleh lewat query (?t=) atau header, supaya halaman bisa memuat
+ * berkasnya sendiri lalu memakai header untuk permintaan berikutnya. */
+function tokenSah(req, url) {
+  const dariQuery = url.searchParams.get('t');
+  const dariHeader = req.headers['x-alat-token'];
+  const cocok = (nilai) => typeof nilai === 'string'
+    && nilai.length === TOKEN.length
+    && crypto.timingSafeEqual(Buffer.from(nilai), Buffer.from(TOKEN));
+  return cocok(dariQuery) || cocok(dariHeader);
+}
+
+function hostSah(req, port) {
+  return String(req.headers.host || '') === HOST + ':' + port;
+}
+
+async function tanganiBuatPelepasan(req, res) {
+  if (!siapMembuat) {
+    return kirimJson(res, 409, {
+      ok: false,
+      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi.',
+      kodeAlasan: 'KUNCI_TIDAK_SIAP'
+    });
+  }
+  let badan;
+  try { badan = await bacaBadan(req); }
+  catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
+  const npsn = String(badan.npsn || '').trim();
+  if (badan.permintaan !== undefined) return kirimJson(res, 400, { ok: false, error: 'Format lama tidak didukung. Masukkan NPSN sekolah terikat.', kodeAlasan: 'FORMAT_PERMINTAAN_LAMA' });
+  if (!/^\d{6,12}$/.test(npsn)) return kirimJson(res, 400, { ok: false, error: 'NPSN harus 6–12 angka.', kodeAlasan: 'NPSN_TIDAK_VALID' });
+  const issuedAt = Date.now();
+  const expiresAt = issuedAt + deviceReleaseCode.RELEASE_TTL_MS;
+  const nonce = crypto.randomBytes(24).toString('base64url');
+  const kode = tandaTanganiPelepasan({ npsn, issuedAt, expiresAt, nonce });
+  const verifikasi = verifyDeviceReleaseCode(kode, { npsn, sekarang: Date.now() });
+  if (!verifikasi.ok) return kirimJson(res, 500, { ok: false, error: 'Kode pelepasan gagal diverifikasi ulang.' });
+  catatRiwayat([{ npsn, sampai: new Date(expiresAt).toISOString(), kode }], 'DEVICE_RELEASE');
+  return kirimJson(res, 200, { ok: true, hasil: { kode, npsn, expiresAt, sah: true } });
+}
+
+async function tanganiBuat(req, res) {
+  if (!siapMembuat) {
+    return kirimJson(res, 409, {
+      ok: false,
+      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi, jadi kode yang dibuat tidak akan diterima.',
+      kodeAlasan: 'KUNCI_TIDAK_SIAP'
+    });
+  }
+
+  let badan;
+  try {
+    badan = await bacaBadan(req);
+  } catch (error) {
+    return kirimJson(res, 400, { ok: false, error: error.message });
+  }
+
+  const mentah = Array.isArray(badan.npsn) ? badan.npsn : String(badan.npsn || '').split(/[\s,;]+/);
+  const daftar = [...new Set(mentah.map((n) => String(n == null ? '' : n).trim()).filter(Boolean))];
+
+  if (!daftar.length) return kirimJson(res, 400, { ok: false, error: 'Isi minimal satu NPSN.' });
+  const npsnSalah = daftar.filter((n) => !/^\d{6,12}$/.test(n));
+  if (npsnSalah.length) {
+    return kirimJson(res, 400, { ok: false, error: 'NPSN harus 6–12 angka. Periksa: ' + npsnSalah.slice(0, 5).join(', ') });
+  }
+
+  let sampai;
+  const tanggalManual = String(badan.sampai || '').trim();
+  if (tanggalManual) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(tanggalManual)) {
+      return kirimJson(res, 400, { ok: false, error: 'Format tanggal harus YYYY-MM-DD.' });
+    }
+    if (tanggalManual <= hariIni()) {
+      return kirimJson(res, 400, { ok: false, error: 'Tanggal berakhir harus setelah hari ini (' + hariIni() + '), kalau tidak kodenya langsung kedaluwarsa.' });
+    }
+    sampai = tanggalManual;
+  } else {
+    const bulan = Number(badan.bulan || 12);
+    if (!Number.isFinite(bulan) || bulan < 1 || bulan > 60) {
+      return kirimJson(res, 400, { ok: false, error: 'Masa aktif harus 1–60 bulan.' });
+    }
+    sampai = sampaiDariBulan(Math.round(bulan));
+  }
+
+  const hasil = daftar.map((npsn) => {
+    const kode = tandaTangani(npsn, sampai);
+    /* Uji ulang hasilnya dengan verifikator yang dipakai aplikasi. Kalau ini
+     * gagal, berarti ada yang tidak beres dan kode tidak boleh dikirim. */
+    const cek = verifyKode(kode, { npsn });
+    return { npsn, sampai, kode, sah: Boolean(cek.ok), alasan: cek.ok ? '' : cek.alasan };
+  });
+
+  if (hasil.some((h) => !h.sah)) {
+    return kirimJson(res, 500, {
+      ok: false,
+      error: 'Kode gagal diverifikasi ulang oleh aplikasi. Tidak ada kode yang dikeluarkan.',
+      rincian: hasil.filter((h) => !h.sah)
+    });
+  }
+
+  catatRiwayat(hasil);
+  return kirimJson(res, 200, { ok: true, sampai, jumlah: hasil.length, hasil });
+}
+
+/* -------------------------------------------------------------- peladen */
+
+const server = http.createServer(async (req, res) => {
+  const alamat = server.address();
+  const port = alamat ? alamat.port : PORT_DIMINTA;
+
+  if (!hostSah(req, port)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Akses ditolak.');
+  }
+
+  let url;
+  try {
+    url = new URL(req.url, 'http://' + HOST + ':' + port);
+  } catch (_) {
+    res.writeHead(400);
+    return res.end();
+  }
+
+  /* Ikon dekoratif dilayani tanpa token: tag <img> tidak bisa mengirim
+     header x-alat-token. Daftar nama dikunci supaya tidak bisa dipakai
+     membaca berkas lain di folder alat-pro. */
+  if (req.method === 'GET' && url.pathname.startsWith('/ikon/')) {
+    const nama = url.pathname.slice('/ikon/'.length);
+    if (!IKON_DIIZINKAN.has(nama)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Ikon tidak ada.');
+    }
+    let isi;
+    try {
+      isi = fs.readFileSync(path.join(FOLDER_IKON, nama));
+    } catch (_) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Ikon tidak ada.');
+    }
+    res.writeHead(200, {
+      'Content-Type': 'image/png',
+      'Content-Length': isi.length,
+      'Cache-Control': 'public, max-age=3600',
+      'X-Content-Type-Options': 'nosniff'
+    });
+    return res.end(isi);
+  }
+
+  if (!tokenSah(req, url)) {
+    if (url.pathname === '/') {
+      res.writeHead(401, { 'Content-Type': 'text/html; charset=utf-8' });
+      return res.end('<!doctype html><meta charset="utf-8"><title>Akses ditolak</title>'
+        + '<body style="font:16px/1.6 system-ui;padding:40px;color:#1d2129">'
+        + '<h1 style="font-size:20px">Tautan tidak sah</h1>'
+        + '<p>Buka alat ini lewat tautan yang tercetak di jendela terminal, '
+        + 'atau klik dua kali <b>Buat Kode PRO.cmd</b> lagi.</p></body>');
+    }
+    return kirimJson(res, 401, { ok: false, error: 'Token tidak sah.' });
+  }
+
+  if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    let html;
+    try {
+      html = fs.readFileSync(BERKAS_HTML, 'utf8');
+    } catch (_) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('Berkas index.html tidak ditemukan di folder alat-pro.');
+    }
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer'
+    });
+    return res.end(html);
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/kunci') {
+    return kirimJson(res, 200, {
+      ok: true,
+      ada: Boolean(kunciPrivat),
+      siap: siapMembuat,
+      cocok: publikCocok,
+      lokasi: jalurKunci,
+      galat: galatKunci,
+      hariIni: hariIni()
+    });
+  }
+
+  if (req.method === 'GET' && url.pathname === '/api/riwayat') {
+    return kirimJson(res, 200, { ok: true, riwayat: bacaRiwayat(25) });
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/buat') {
+    return tanganiBuat(req, res);
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/buat-pelepas-ikatan') {
+    return tanganiBuatPelepasan(req, res);
+  }
+
+  /* Tombol tutup di halaman benar-benar mematikan alat, supaya tidak ada proses
+   * yang tertinggal menunggu di port lokal setelah pekerjaan selesai. */
+  if (req.method === 'POST' && url.pathname === '/api/tutup') {
+    kirimJson(res, 200, { ok: true, pesan: 'Alat dimatikan.' });
+    setTimeout(() => {
+      console.log('\n  Alat dimatikan dari halaman.');
+      server.close(() => process.exit(0));
+      setTimeout(() => process.exit(0), 500);
+    }, 200);
+    return undefined;
+  }
+
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Tidak ditemukan.');
+});
+
+server.on('error', (error) => {
+  if (error && error.code === 'EADDRINUSE') {
+    console.error('Port ' + PORT_DIMINTA + ' sedang dipakai. Jalankan tanpa --port agar port dipilih otomatis.');
+  } else {
+    console.error('Server gagal jalan:', error && error.message);
+  }
+  process.exit(1);
+});
+
+server.listen(PORT_DIMINTA, HOST, () => {
+  const port = server.address().port;
+  const tautan = 'http://' + HOST + ':' + port + '/?t=' + TOKEN;
+
+  console.log('');
+  console.log('  Pembuat Kode Aktivasi PRO');
+  console.log('  ' + '-'.repeat(46));
+  console.log('  Kunci privat : ' + jalurKunci);
+  if (!kunciPrivat) {
+    console.log('  Status       : TIDAK ADA — ' + galatKunci);
+    console.log('                 Buat dulu: npm run kunci-pro');
+  } else if (!publikCocok) {
+    console.log('  Status       : KUNCI TIDAK COCOK dengan kunci publik aplikasi.');
+    console.log('                 Kode yang dibuat akan ditolak aplikasi. Periksa');
+    console.log('                 PUBLIC_KEY_B64 di lib/pro-license.js.');
+  } else {
+    console.log('  Status       : siap (kunci cocok dengan aplikasi)');
+  }
+  console.log('  Riwayat      : ' + BERKAS_RIWAYAT);
+  console.log('');
+  console.log('  Buka tautan ini di browser:');
+  console.log('  ' + tautan);
+  console.log('');
+  console.log('  Tutup jendela ini (atau tekan Ctrl+C) untuk mematikan alat.');
+  console.log('');
+
+  if (BUKA_BROWSER && process.platform === 'win32') {
+    exec('start "" "' + tautan + '"');
+  }
+});
+
+process.on('SIGINT', () => {
+  console.log('\n  Alat dimatikan.');
+  server.close(() => process.exit(0));
+  setTimeout(() => process.exit(0), 500);
+});

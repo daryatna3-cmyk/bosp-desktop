@@ -45,7 +45,7 @@
       /* --- 2. susunan panel Profil Sekolah (Kepala + Bendahara berdampingan) --- */
       + '#school-profile-modal .history-modal-card{width:min(680px,calc(100vw - 32px))}'
       + '.sp-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}'
-      + '.sp-stack > .verif-card:first-child,.sp-stack > .verif-note-card{grid-column:1/-1}'
+      + '.sp-stack > .sp-identity-card,.sp-stack > .verif-note-card{grid-column:1/-1}'
       + '@media (max-width:820px){.sp-stack{grid-template-columns:minmax(0,1fr)}}'
       /* --- 3. Gaya KOLOM ISIAN, disalin dari aturan ber-scope
        * `.verification-container input` di style.css (baris 1621-1631). Tanpa ini
@@ -62,6 +62,31 @@
       + '#school-profile-body .verif-data-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}'
       + '#school-profile-body .sp-lebar{grid-column:1/-1}'
       + '@media (max-width:820px){#school-profile-body .verif-data-fields{grid-template-columns:minmax(0,1fr)}}'
+      + '#school-profile-body .sp-identity-card{grid-column:1/-1}'
+      + '#school-profile-body .account-password-wrap{position:relative;width:100%}'
+      + '#school-profile-body .account-password-wrap input{padding-right:46px}'
+      + '#school-profile-body .account-password-toggle{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:7px;background:transparent;color:#526783;cursor:pointer}'
+      + '#school-profile-body .account-password-toggle .settings-inline-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}'
+      + '#school-profile-modal{align-items:center!important;justify-content:center!important;padding:16px!important}'
+      + '#school-profile-modal .history-modal-card{width:min(680px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:hidden}'
+      + '#school-profile-modal .history-modal-head{padding:12px 16px 8px}'
+      + '#school-profile-body{padding:8px 12px!important}'
+      + '#school-profile-body .sp-stack{gap:8px}'
+      + '#school-profile-body .verif-card{padding:10px 12px 8px}'
+      + '#school-profile-body .verif-card-heading{gap:8px}'
+      + '#school-profile-body .verif-section-sub{margin-bottom:6px!important}'
+      + '#school-profile-body .form-group{gap:5px!important;margin-bottom:6px!important}'
+      + '#school-profile-body input{height:36px}'
+      + '#school-profile-body .account-password-wrap input{height:36px;padding:9px 42px 9px 11px}'
+      + '#school-profile-body .sp-identity-card{border-color:#62d8e6;background:linear-gradient(135deg,#edfcff 0%,#f7fdff 62%,#f1f1ff 100%);box-shadow:0 0 0 1px rgba(37,196,215,.14),0 12px 23px -14px rgba(20,106,153,.42),inset 0 2px 0 #fff}'
+      + '#school-profile-body .sp-stack > .verif-card:nth-child(2){border-color:#ba9cf0;background:linear-gradient(135deg,#f5f0ff 0%,#fff 58%,#f5f8ff 100%);box-shadow:0 0 0 1px rgba(140,92,220,.13),0 12px 23px -14px rgba(88,55,154,.35),inset 0 2px 0 #fff}'
+      + '#school-profile-body .sp-stack > .verif-card:nth-child(3){border-color:#f0c46d;background:linear-gradient(135deg,#fff8e8 0%,#fff 58%,#fff7f1 100%);box-shadow:0 0 0 1px rgba(229,164,46,.14),0 12px 23px -14px rgba(153,96,23,.34),inset 0 2px 0 #fff}'
+      + '#school-profile-body .sp-stack > .verif-note-card{border-color:#70d7a7;background:linear-gradient(135deg,#edfff5,#f8fffb 65%,#effdff);box-shadow:0 0 0 1px rgba(44,193,123,.13),0 12px 23px -14px rgba(33,124,93,.32),inset 0 2px 0 #fff}'
+      + '#school-profile-body .sp-identity-card .verif-card-icon{background:linear-gradient(145deg,#52deed,#118eb7 55%,#1556bc);box-shadow:0 6px 10px rgba(17,142,183,.3),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -3px 0 rgba(9,65,126,.25)}'
+      + '#school-profile-body .sp-stack > .verif-card:nth-child(2) .verif-card-icon{background:linear-gradient(145deg,#c09aff,#8952e5 55%,#5432ad);box-shadow:0 6px 10px rgba(91,54,167,.3),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -3px 0 rgba(48,27,106,.25)}'
+      + '#school-profile-body .sp-stack > .verif-card:nth-child(3) .verif-card-icon{background:linear-gradient(145deg,#ffd978,#ed9d28 55%,#af5917);box-shadow:0 6px 10px rgba(168,99,22,.3),inset 0 2px 2px rgba(255,255,255,.42),inset 0 -3px 0 rgba(103,52,10,.25)}'
+      + '#school-profile-body .sp-profile-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}'
+      + '#school-profile-body #sp-save-status{max-width:100%}'
       + 'body[data-theme="dark"] #school-profile-body input,body[data-theme="dark"] #school-profile-body input[readonly]{background:rgba(12,29,63,.86)!important;border-color:#416aa4!important;color:#e5edf9!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.30),0 0 0 1px rgba(111,169,255,.08)!important}'
       + 'body[data-theme="dark"] #school-profile-body input:focus{background:rgba(25,55,102,.92)!important;border-color:#6ea4ff!important;color:#f3f8ff!important;box-shadow:0 0 0 3px rgba(79,131,232,.20),inset 0 1px 0 rgba(210,232,255,.12)!important}'
       + 'body[data-theme="dark"] #school-profile-body .form-group label{color:#eef4ff!important}'
@@ -84,6 +109,10 @@
       + 'background:rgba(18,50,92,.68)!important;'
       + 'border-color:rgba(111,169,255,.30)!important;'
       + 'color:#cfe1fb!important}'
+      + 'body[data-theme="dark"] #school-profile-body .sp-identity-card{border-color:rgba(52,210,226,.42)!important;background:linear-gradient(135deg,rgba(12,74,91,.58),rgba(13,38,67,.82) 65%,rgba(37,39,91,.55))!important}'
+      + 'body[data-theme="dark"] #school-profile-body .sp-stack > .verif-card:nth-child(2){border-color:rgba(174,128,249,.4)!important;background:linear-gradient(135deg,rgba(66,44,107,.52),rgba(18,36,66,.84) 65%,rgba(27,40,76,.7))!important}'
+      + 'body[data-theme="dark"] #school-profile-body .sp-stack > .verif-card:nth-child(3){border-color:rgba(239,187,87,.4)!important;background:linear-gradient(135deg,rgba(104,74,25,.48),rgba(20,38,64,.84) 65%,rgba(34,40,74,.7))!important}'
+      + 'body[data-theme="dark"] #school-profile-body .sp-stack > .verif-note-card{border-color:rgba(75,215,154,.38)!important;background:linear-gradient(135deg,rgba(14,72,57,.48),rgba(14,39,65,.84) 65%,rgba(18,58,76,.64))!important}'
       + 'body[data-theme="dark"] #school-profile-body .icb-title{color:#cfe1fb!important}';
     (document.head || document.documentElement).appendChild(style);
   }
@@ -468,12 +497,17 @@
       if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
       const items = Array.isArray(data.items) ? data.items : [];
       if (!items.length) { historyBody.innerHTML = '<div class="history-empty">Belum ada periode tersimpan dalam folder.</div>'; return; }
+      /* Kunci periode hanya boleh dibuka pihak yang menguncinya (Admin Kabupaten / Super Admin).
+       * Tanpa tombol ini sekolah buntu: setiap Sinkron ditolak DATASET_IMMUTABLE. */
+      const canUnlock = ['SUPER_ADMIN', 'ADMIN_KABUPATEN'].includes(String(state.currentUser && state.currentUser.role || '').toUpperCase());
       historyBody.innerHTML = items.map(item => {
         const status = String(item.status || '').toUpperCase();
         const tabs = Array.isArray(item.datasetTypes) ? item.datasetTypes.join(' + ') : '';
         const when = item.syncedAt || item.uploadedAt;
         const deleteButton = item.canDelete ? `<button class="history-delete" type="button" data-history-delete="${escAttr(item.groupId)}">Hapus</button>` : '';
-        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Update: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Update belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci'}</span></div></div>${deleteButton}</div>`;
+        const unlockButton = canUnlock && status === 'LOCKED' && item.datasetType !== 'ARKAS' ? `<button class="history-unlock" type="button" data-history-unlock="${escAttr(item.groupId)}">Buka kunci</button>` : '';
+        const actions = unlockButton || deleteButton ? `<div class="history-actions">${unlockButton}${deleteButton}</div>` : '';
+        return `<div class="history-item"><div class="history-item-main" data-history-select="${escAttr(item.groupId)}"><div class="history-item-title">${esc(item.primaryLabel || historyLabel(item))}</div>${item.secondaryLabel ? `<div class="history-item-subtitle">${esc(item.secondaryLabel)}</div>` : ''}<div class="history-item-meta"><span>${esc(tabs)}</span><span class="history-status ${historyStatusClass(status)}">${esc(status)}</span><span>${when ? 'Update: ' + esc(new Date(when).toLocaleString('id-ID')) : 'Update belum tersedia'}</span><span>${item.canDelete ? 'Dapat dihapus' : 'Terkunci'}</span></div></div>${actions}</div>`;
       }).join('');
     } catch (error) { historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`; }
   }
@@ -534,6 +568,17 @@
   historyBody?.addEventListener('click', async event => {
     const select = event.target.closest('[data-history-select]');
     if (select) { await selectHistoryGroup(select.dataset.historySelect); return; }
+    const unlock = event.target.closest('[data-history-unlock]');
+    if (unlock) {
+      if (!window.confirm('Buka kunci periode ini? Data LOCKED pada kelompok ini kembali ke status VERIFIED dan bisa ditimpa saat sekolah menekan Sinkron.')) return;
+      try {
+        const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(unlock.dataset.historyUnlock) + '/unlock', { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) toast(data.error || 'Kunci tidak dapat dibuka', true);
+        else { toast('Kunci dibuka: ' + Number(data.datasets || 0) + ' dataset · ' + Number(data.schools || 0) + ' sekolah'); await loadDatasetHistory(); }
+      } catch (_) { toast('Koneksi terputus. Kunci belum dibuka; periksa lalu coba lagi.', true); }
+      return;
+    }
     const del = event.target.closest('[data-history-delete]');
     if (!del) return;
     if (!window.confirm('Hapus seluruh riwayat periode ini? Dataset yang sudah LOCKED tidak dapat dihapus.')) return;
@@ -598,7 +643,7 @@
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Sinkronisasi gagal');
+      if (!res.ok) { const error = new Error(data.error || 'Sinkronisasi gagal'); error.code = data.code; throw error; }
       if (data.derived && data.derived.computed) state.derivedSnapshot = data.derived;
       else if (data.persistence && data.persistence.derivedSnapshot) state.derivedSnapshot = data.persistence.derivedSnapshot;
       state.regionalStaged = [];
@@ -610,7 +655,10 @@
       toast(state.currentUser && state.currentUser.role === 'ADMIN_KABUPATEN' ? 'Data berhasil divalidasi' : 'Data tersimpan' + namaPeriode);
       return data;
     } catch (e) {
-      toast('Sinkronisasi gagal: ' + e.message, true);
+      // Pesan DATASET_IMMUTABLE sudah berupa kalimat lengkap dari server (sebut jenis
+      // data + periode + cara membuka kunci). Jangan diberi awalan "Sinkronisasi gagal:"
+      // lagi supaya tidak terbaca seperti galat teknis.
+      toast(e.code === 'DATASET_IMMUTABLE' ? e.message : 'Sinkronisasi gagal: ' + e.message, true);
       throw e;
     } finally {
       if (button) button.disabled = false;
@@ -1199,41 +1247,19 @@
       : '/ref-assets/Penggantian%20Icon/1%20SDN.png';
   }
   /* ---------- Cangkang desktop (Electron) ----------
-     Jendela dibuat tanpa bingkai, jadi: menu pindah ke pojok kiri bawah,
-     tombol minimize/maksimize/tutup menyatu dengan ikon di kanan atas,
-     dan cetak memakai pratinjau sendiri (Electron tidak punya pratinjau cetak). */
+     Jendela dibuat tanpa bingkai. Area topbar tetap bisa dipakai untuk menggeser
+     jendela, tetapi tidak menambahkan ikon kontrol jendela di samping ikon aplikasi. */
   function pasangCangkangDesktop() {
     if (!window.bospDesktop) return;
     pastikanGayaCetak();
     document.body.classList.add('desktop-shell');
 
-    // 2. Kendali jendela menyatu dengan ikon kanan atas.
-    const wrapAkun = document.querySelector('.account-menu-wrap');
-    const induk = wrapAkun && wrapAkun.parentElement;
-    if (!document.getElementById('shell-window-controls')) {
-      const kendali = document.createElement('div');
-      kendali.id = 'shell-window-controls';
-      kendali.className = 'shell-window-controls';
-      kendali.innerHTML = '<button type="button" data-win="min" title="Perkecil" aria-label="Perkecil">'
-        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>'
-        + '<button type="button" data-win="max" title="Perbesar" aria-label="Perbesar">'
-        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.3" y="2.3" width="7.4" height="7.4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>'
-        + '<button type="button" data-win="close" class="tutup" title="Tutup" aria-label="Tutup">'
-        + '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.6 2.6l6.8 6.8M9.4 2.6l-6.8 6.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>';
-      kendali.classList.add('shell-no-drag');
-      document.body.appendChild(kendali);
-      kendali.addEventListener('click', e => {
-        const tombol = e.target.closest('[data-win]');
-        if (!tombol) return;
-        if (tombol.dataset.win === 'min') window.bospDesktop.minimize();
-        if (tombol.dataset.win === 'max') window.bospDesktop.toggleMaximize();
-        if (tombol.dataset.win === 'close') window.bospDesktop.tutup();
-      });
-    }
+    const topbar = document.querySelector('.topbar');
+    document.getElementById('shell-window-controls')?.remove();
 
     // 3. Area geser jendela: pita tipis di atas supaya jendela bisa dipindah.
     if (!document.getElementById('shell-drag-strip')) { const strip = document.createElement('div'); strip.id = 'shell-drag-strip'; strip.className = 'shell-drag-strip shell-no-drag'; document.body.appendChild(strip); }
-    const bilah = (wrapAkun && (wrapAkun.closest('header') || wrapAkun.parentElement.parentElement)) || null;
+    const bilah = topbar;
     if (bilah) {
       bilah.classList.add('shell-drag');
       bilah.querySelectorAll('button, input, a, select, .account-menu').forEach(el => el.classList.add('shell-no-drag'));
@@ -1276,19 +1302,22 @@
     const admin = isAdminUser(user);
     const school = Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
     const email = user && (user.googleEmail || user.username || user.email) || state.googleEmail || '-';
-    const name = admin ? adminDisplayName(user) : ((user && (user.namaSekolah || user.name)) || state.meta.namaSekolah || 'Akun sekolah');
-    const initials = String(name || 'SD').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase() || 'SD';
-    ['#avatar', '#account-menu-avatar'].forEach(sel => { const el = $(sel); if (el) el.textContent = initials; });
-    const nameEl = $('#account-menu-name'); if (nameEl) nameEl.textContent = name;
-    const emailEl = $('#account-menu-email'); if (emailEl) emailEl.textContent = admin ? `${email} · ${adminDisplayScope(user)}` : email;
+    $('#settings-account-open')?.classList.toggle('hidden', !admin);
+    $('#account-password-section')?.classList.toggle('hidden', !admin);
+    $('#account-settings-divider')?.classList.toggle('hidden', !admin);
+    $('#settings-logout-open')?.classList.toggle('hidden', !(admin || school));
+    $('#settings-school-profile-open')?.classList.toggle('hidden', !school);
+    $('#settings-pro-open')?.classList.toggle('hidden', !school);
+    $('#settings-account-profile')?.classList.toggle('hidden', !(admin || school));
+    const proStatus = $('#settings-pro-status');
+    $('#settings-pro-status')?.classList.toggle('hidden', !school);
     const googleStatus = $('#admin-google-status');
     if (googleStatus) {
       googleStatus.textContent = (admin || school) && user.googleEmail ? `Google tertaut: ${user.googleEmail}` : '';
       googleStatus.classList.toggle('hidden', !((admin || school) && user.googleEmail));
     }
 
-    // Menu Profil Sekolah dipasang terpisah dari blok Google: dulu terkurung di dalamnya,
-    // sehingga menghapus bagian Google ikut menghilangkan menu ini.
+    // Visibilitas menu akun ditangani submenu Pengaturan di sidebar.
     pasangMenuProfilSekolah();
 
     /* ---------- Profil Sekolah (akun sekolah) ----------
@@ -1334,16 +1363,16 @@
           installProPlansStyles();
           body.innerHTML =
             '<div class="sp-stack">'
-            + '<div class="verif-card">'
+            + '<div class="verif-card sp-identity-card">'
             + '<div class="verif-card-heading">'
             + '<div class="verif-card-icon" aria-hidden="true"><svg class="ico"><use href="#i-clipboard"/></svg></div>'
             + '<div><div class="verif-section-title">Identitas Sekolah</div>'
-            + '<p class="verif-section-sub">Kolom identitas sekolah tidak dapat diubah dari sini.</p></div>'
+            + '<p class="verif-section-sub">NPSN dan nama sekolah tetap. Alamat dapat diperbarui.</p></div>'
             + '</div>'
             + '<div class="verif-data-fields">'
             + '<div class="form-group"><label>NPSN</label><input value="' + amanHtml(s.npsn) + '" readonly /></div>'
             + '<div class="form-group"><label>Nama Sekolah</label><input value="' + amanHtml(s.namaSekolah) + '" readonly /></div>'
-            + '<div class="form-group sp-lebar"><label>Alamat</label><input value="' + amanHtml(s.alamat) + '" readonly /></div>'
+            + '<div class="form-group sp-lebar"><label for="sp-alamat">Alamat</label><input id="sp-alamat" placeholder="Alamat sekolah" value="' + amanHtml(s.alamat) + '" /></div>'
             + '</div>'
             + '</div>'
             + '<div class="verif-card">'
@@ -1354,6 +1383,7 @@
             + '</div>'
             + '<div class="form-group"><label>Nama Kepala Sekolah</label><input id="sp-kepala" placeholder="-" value="' + amanHtml(s.kepalaSekolah) + '" /></div>'
             + '<div class="form-group"><label>NIP Kepala Sekolah</label><input id="sp-nip-kepala" placeholder="-" value="' + amanHtml(s.nipKepala) + '" /></div>'
+            + '<div class="form-group"><label for="sp-password-current">Password saat ini</label><div class="account-password-wrap"><input id="sp-password-current" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="sp-password-current" aria-label="Tampilkan password"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>'
             + '</div>'
             + '<div class="verif-card">'
             + '<div class="verif-card-heading">'
@@ -1363,20 +1393,58 @@
             + '</div>'
             + '<div class="form-group"><label>Nama Bendahara</label><input id="sp-bendahara" placeholder="-" value="' + amanHtml(s.bendahara) + '" /></div>'
             + '<div class="form-group"><label>NIP Bendahara</label><input id="sp-nip-bendahara" placeholder="-" value="' + amanHtml(s.nipBendahara) + '" /></div>'
+            + '<div class="form-group"><label for="sp-password-new">Password baru</label><div class="account-password-wrap"><input id="sp-password-new" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="sp-password-new" aria-label="Tampilkan password"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>'
             + '</div>'
             + '<div class="verif-card verif-note-card">'
             + '<div class="verif-note-content">'
             + '<div class="icb-title"><img src="/ref-assets/Icon Card Verifikasi/Icon Peringatan dan Catatan.png" alt="Catatan" class="verif-status-img" /> Simpan perubahan</div>'
-            + '<p>Perubahan langsung berlaku setelah disimpan.</p>'
+            + '<p id="sp-save-status">Perubahan langsung berlaku setelah disimpan.</p>'
             + '</div>'
-            + '<button type="button" id="sp-save" class="btn-save-action">Simpan</button>'
+            + '<div class="sp-profile-actions"><button type="button" id="sp-change-password" class="btn-save-action">Ganti Password</button>'
+            + '<button type="button" id="sp-save" class="btn-save-action">Simpan Profil</button></div>'
             + '</div>'
             + '</div>';
+          document.querySelectorAll('#school-profile-body .account-password-toggle').forEach(btn => btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            const visible = input.type === 'text';
+            input.type = visible ? 'password' : 'text';
+            btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
+          }));
+          document.getElementById('sp-change-password').addEventListener('click', async () => {
+            const currentPassword = document.getElementById('sp-password-current').value;
+            const newPassword = document.getElementById('sp-password-new').value;
+            const status = document.getElementById('sp-save-status');
+            if (!currentPassword || !newPassword) {
+              status.textContent = 'Isi password saat ini dan password baru.';
+              return;
+            }
+            const btn = document.getElementById('sp-change-password');
+            btn.disabled = true;
+            status.textContent = 'Menyimpan password...';
+            try {
+              const passwordRes = await fetch('/api/admin/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ currentPassword, newPassword })
+              });
+              const passwordData = await passwordRes.json();
+              if (!passwordRes.ok) throw new Error(passwordData.error || 'Gagal mengubah password.');
+              document.getElementById('sp-password-current').value = '';
+              document.getElementById('sp-password-new').value = '';
+              status.textContent = passwordData.message || 'Password berhasil diubah.';
+            } catch (error) {
+              status.textContent = error.message;
+            } finally {
+              btn.disabled = false;
+            }
+          });
           document.getElementById('sp-save').addEventListener('click', async () => {
             const btn = document.getElementById('sp-save');
             if (btn) btn.disabled = true;
             try {
               const kirim = {
+                alamat: document.getElementById('sp-alamat').value,
                 kepalaSekolah: document.getElementById('sp-kepala').value,
                 nipKepala: document.getElementById('sp-nip-kepala').value,
                 bendahara: document.getElementById('sp-bendahara').value,
@@ -1389,6 +1457,20 @@
               });
               const data2 = await res2.json();
               if (!res2.ok) throw new Error(data2.error || 'Gagal menyimpan profil sekolah.');
+              const alamatBaru = String(data2.school?.alamat ?? kirim.alamat).trim();
+              state.meta = { ...(state.meta || {}), alamat: alamatBaru };
+              if (state.currentUser && typeof state.currentUser === 'object') state.currentUser.alamat = alamatBaru;
+              if (window.BospKwitansi?.keadaan?.identitas) {
+                window.BospKwitansi.keadaan.identitas.alamat = alamatBaru;
+                window.BospKwitansi.keadaan.alamat = alamatBaru;
+                const inputAlamatKwitansi = document.getElementById('kp-alamat');
+                if (inputAlamatKwitansi) inputAlamatKwitansi.value = alamatBaru;
+                window.BospKwitansi.perbaruiAlamatProfil?.(alamatBaru);
+              }
+              if (window.BospSppd?.keadaan?.identitas) {
+                window.BospSppd.keadaan.identitas.alamat = alamatBaru;
+                window.BospSppd.perbaruiAlamatProfil?.(alamatBaru);
+              }
               toast('Profil sekolah disimpan.');
               document.getElementById('school-profile-modal')?.remove();
             } catch (e) {
@@ -1405,7 +1487,7 @@
         });
     }
 
-    // Modal profil dipakai dari pintasan PENGATURAN tanpa mengganti tab aktif.
+    // Fungsi ini dipanggil melalui item Profil Sekolah pada submenu sidebar.
     openSchoolProfileFromSettings = openSchoolProfile;
     function pasangMenuProfilSekolah() {
       if (!isSchoolRole(state.currentUser)) return;
@@ -1426,6 +1508,29 @@
     const el = $('#sidebar-year');
     if (el) el.textContent = 'TAHUN ANGGARAN ' + year;
   }
+  /* Versi aplikasi ditampilkan di samping judul. Angkanya diambil dari server
+   * (/api/app-info -> package.json), jadi tidak pernah bisa basi walau lupa
+   * diperbarui di HTML. Satu permintaan saja per sesi; kalau gagal, labelnya
+   * disembunyikan daripada menampilkan angka yang salah. */
+  let versiAplikasi = null;
+  function tampilkanVersiAplikasi() {
+    const el = $('#app-versi');
+    if (!el) return;
+    const tulis = (versi) => {
+      if (!versi) return;
+      el.textContent = 'v' + versi;
+      el.classList.remove('hidden');
+    };
+    if (versiAplikasi) { tulis(versiAplikasi); return; }
+    fetch('/api/app-info', { headers: { Accept: 'application/json' } })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !data.version) return;
+        versiAplikasi = data.version;
+        tulis(versiAplikasi);
+      })
+      .catch(() => { /* tanpa versi lebih baik daripada versi salah */ });
+  }
   function applySidebarTooltips() {
     const labels = {
       arkas: 'RKAS', bku: 'BKU', pajak: 'PAJAK', rekap: 'REKAP SEMESTER', ro: 'RO',
@@ -1442,6 +1547,7 @@
   }
   function showLoggedIn(user) {
     updateSidebarYear();
+    tampilkanVersiAplikasi();
     installResponsiveRuntimeStyles();
     applySidebarTooltips();
     state.currentUser = user || null;
@@ -1460,14 +1566,16 @@
       search.placeholder = user && user.role === 'ADMIN_KABUPATEN' ? 'Cari kecamatan / nama sekolah...' : 'Cari nama sekolah...';
     }
     const admin = isAdminUser(user);
+    const topbarExit = $('#topbar-exit');
+    if (topbarExit) topbarExit.classList.toggle('hidden', !window.bospDesktop);
     const periodControl = $('#admin-period-control');
     if (periodControl) periodControl.classList.toggle('hidden', !admin || user.role === 'SUPER_ADMIN');
     const validationControl = $('#admin-validation-control');
     if (validationControl) validationControl.classList.toggle('hidden', !admin || user.role !== 'ADMIN_KABUPATEN');
     const syncControl = $('#btn-sync');
     if (syncControl) syncControl.classList.toggle('hidden', admin && user.role === 'ADMIN_KABUPATEN');
-    // Paket .bosp hanya untuk akun sekolah: admin tidak punya data sekolah sendiri.
-    const eksporPaketControl = $('#btn-ekspor-paket');
+    // Pintasan ekspor paket .bosp hanya untuk akun sekolah.
+    const eksporPaketControl = $('#nav-ekspor-paket');
     if (eksporPaketControl) eksporPaketControl.classList.toggle('hidden', !isSchoolRole(user));
     if (user.role !== 'ADMIN_KABUPATEN') {
       $('#admin-validation-menu')?.classList.add('hidden');
@@ -1476,19 +1584,19 @@
     // RESET EMAIL kini sub-tab DI DALAM PENGATURAN (permintaan pemilik 2026-09-18) — tombol
     // menu tersendiri di sidebar sudah dihapus, jadi yang di-toggle adalah tombol sub-tabnya.
     const adminResetTab = $('#stab-reset-email-btn');
-    const adminSettings = $('#account-admin-settings');
     if (adminResetTab) adminResetTab.classList.toggle('hidden', !admin);
-    if (adminSettings) adminSettings.classList.toggle('hidden', !(admin || (user && ['USER', 'SEKOLAH'].includes(user.role))));
     // Tab PENGATURAN diaktifkan kembali untuk seluruh role admin. Di dalamnya ada
     // referensi KODE REKENING / DAFTAR SEKOLAH dan unggah template Kertas Kerja.
     const desktopSchoolTemplateAccess = Boolean(window.bospDesktop) && !admin && Boolean(user) && ['USER', 'SEKOLAH'].includes(user.role);
     const settingsTemplateOpen = $('#settings-template-open');
     const settingsUpdateOpen = $('#settings-update-open');
-    const settingsProfileOpen = $('#settings-school-profile-open');
     const settingsToggle = document.querySelector('[data-nav-toggle="settings"]');
     settingsTemplateOpen?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess));
     settingsUpdateOpen?.classList.toggle('hidden', !Boolean(window.bospDesktop));
-    settingsProfileOpen?.classList.toggle('hidden', !isSchoolRole(user));
+    $('#settings-account-open')?.classList.toggle('hidden', !admin);
+    $('#settings-logout-open')?.classList.toggle('hidden', !(admin || isSchoolRole(user)));
+    $('#settings-school-profile-open')?.classList.toggle('hidden', !isSchoolRole(user));
+    $('#settings-pro-open')?.classList.toggle('hidden', !isSchoolRole(user));
     settingsToggle?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess || Boolean(window.bospDesktop)));
     if (desktopSchoolTemplateAccess) pasangPengaturanSekolah();
     // Keputusan pemilik 2026-09-12: tab RKAS TIDAK ditampilkan untuk ADMIN_KABUPATEN,
@@ -1687,7 +1795,7 @@
     else if (state.googleEmail) googleRegister(verifiedSchool);
     else submitRegistration();
   });
-  /* Pemulihan ikatan: pintasan hanya membuka dialog, server memverifikasi admin dan backup. */
+  /* Kode pelepasan bertanda tangan Ed25519; NPSN aktif dicocokkan server-side. */
   const deviceBindingReset = $('#device-binding-reset');
   const deviceBindingResetOverlay = $('#device-binding-reset-overlay');
   const deviceBindingResetForm = $('#device-binding-reset-form');
@@ -1698,7 +1806,6 @@
     deviceBindingResetOverlay?.classList.add('hidden');
     document.body.classList.remove('device-binding-reset-open');
     deviceBindingResetForm?.reset();
-    samarkanPasswordIkatan();
     if (deviceBindingResetMessage) {
       deviceBindingResetMessage.textContent = '';
       deviceBindingResetMessage.className = 'device-binding-reset-message hidden';
@@ -1709,8 +1816,7 @@
     deviceBindingReset.classList.remove('hidden');
     deviceBindingResetOverlay?.classList.remove('hidden');
     document.body.classList.add('device-binding-reset-open');
-    if ($('#login-username')?.value && $('#device-binding-reset-username')) $('#device-binding-reset-username').value = $('#login-username').value;
-    $('#device-binding-reset-username')?.focus();
+    $('#device-binding-reset-code')?.focus();
   }
   document.addEventListener('keydown', event => {
     if (event.ctrlKey && event.shiftKey && !event.altKey && String(event.key).toLowerCase() === 'z') {
@@ -1723,58 +1829,35 @@
   $('#device-binding-reset-open')?.addEventListener('click', bukaDialogLepasIkatan);
   $('#device-binding-reset-close')?.addEventListener('click', tutupDialogLepasIkatan);
   $('#device-binding-reset-cancel')?.addEventListener('click', tutupDialogLepasIkatan);
-  /* Ikon mata di kolom password: tampilkan/sembunyikan isi tanpa mengubah nilai. */
-  function samarkanPasswordIkatan() {
-    const input = $('#device-binding-reset-password');
-    const tombol = $('#device-binding-reset-toggle');
-    if (input) input.type = 'password';
-    if (tombol) {
-      tombol.classList.remove('aktif');
-      tombol.setAttribute('aria-pressed', 'false');
-      tombol.setAttribute('aria-label', 'Tampilkan password');
-    }
+  function tampilPesanPelepasan(teks, jenis = '') {
+    if (!deviceBindingResetMessage) return;
+    deviceBindingResetMessage.textContent = teks;
+    deviceBindingResetMessage.className = 'device-binding-reset-message' + (jenis ? ' ' + jenis : '');
   }
-  $('#device-binding-reset-toggle')?.addEventListener('click', () => {
-    const input = $('#device-binding-reset-password');
-    const tombol = $('#device-binding-reset-toggle');
-    if (!input || !tombol) return;
-    const tampil = input.type === 'password';
-    input.type = tampil ? 'text' : 'password';
-    tombol.classList.toggle('aktif', tampil);
-    tombol.setAttribute('aria-pressed', tampil ? 'true' : 'false');
-    tombol.setAttribute('aria-label', tampil ? 'Sembunyikan password' : 'Tampilkan password');
-    if (tampil) input.focus({ preventScroll: true });
-  });
   deviceBindingResetForm?.addEventListener('submit', async event => {
     event.preventDefault();
-    const username = String($('#device-binding-reset-username')?.value || '').trim();
-    const passwordInput = $('#device-binding-reset-password');
-    const password = String(passwordInput?.value || '');
+    const kode = String($('#device-binding-reset-code')?.value || '').trim();
     const submit = $('#device-binding-reset-submit');
-    if (!username || !password) {
-      deviceBindingResetMessage.textContent = 'Username admin dan password wajib diisi.';
-      deviceBindingResetMessage.className = 'device-binding-reset-message error';
+    if (!kode) {
+      tampilPesanPelepasan('Masukkan kode pelepasan sekolah atau kode permanen admin yang sesuai wilayah.', 'error');
       return;
     }
     submit.disabled = true;
-    deviceBindingResetMessage.textContent = 'Memverifikasi admin dan membuat cadangan database…';
-    deviceBindingResetMessage.className = 'device-binding-reset-message';
+    tampilPesanPelepasan('Memverifikasi kode dan membuat cadangan database…');
     try {
       const response = await fetch('/api/auth/release-device-binding', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password })
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kode })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Ikatan gagal dilepas.');
-      passwordInput.value = '';
-      deviceBindingResetMessage.textContent = (result.message || 'Ikatan berhasil dilepas.') + (result.backup?.dir ? ' Cadangan: ' + result.backup.dir : '');
-      deviceBindingResetMessage.className = 'device-binding-reset-message success';
+      $('#device-binding-reset-code').value = '';
+      tampilPesanPelepasan((result.message || 'Ikatan berhasil dilepas.') + (result.backup?.dir ? ' Cadangan: ' + result.backup.dir : ''), 'success');
       const trigger = $('#device-binding-reset-open');
       if (trigger) trigger.disabled = true;
       const loginMessage = $('#login-message');
       if (loginMessage) { loginMessage.textContent = 'Ikatan sudah dilepas. Sekarang login dengan akun sekolah yang baru.'; loginMessage.className = 'login-message'; }
     } catch (error) {
-      deviceBindingResetMessage.textContent = error.message;
-      deviceBindingResetMessage.className = 'device-binding-reset-message error';
+      tampilPesanPelepasan(error.message, 'error');
     } finally { submit.disabled = false; }
   });
 
@@ -2113,21 +2196,6 @@
     if (menu) menu.classList.add('hidden');
     showLoggedOut();
   }
-  const accountToggle = $('#account-menu-toggle');
-  const accountMenu = $('#account-menu');
-  if (accountToggle && accountMenu) {
-    accountToggle.addEventListener('click', e => {
-      e.stopPropagation();
-      const open = accountMenu.classList.toggle('hidden');
-      accountToggle.setAttribute('aria-expanded', String(!open));
-    });
-    document.addEventListener('click', e => {
-      if (!e.target.closest('.account-menu-wrap')) {
-        accountMenu.classList.add('hidden');
-        accountToggle.setAttribute('aria-expanded', 'false');
-      }
-    });
-  }
   function handleRegionalSchoolSearchInput(event, target) {
     const value = event.target.value;
     const npsn = resolveRegionalSchoolSearch(value);
@@ -2145,29 +2213,111 @@
   }
   $('#regional-school-select')?.addEventListener('input', event => handleRegionalSchoolSearchInput(event, 'view'));
   $('#editor-regional-school-select')?.addEventListener('input', event => handleRegionalSchoolSearchInput(event, 'editor'));
-  $('#account-logout')?.addEventListener('click', performLogout);
-  $('#account-admin-settings')?.addEventListener('click', () => {
-    switchModule('admin-account');
-    $('#account-menu')?.classList.add('hidden');
+  $('#topbar-exit')?.addEventListener('click', () => window.bospDesktop?.tutup());
+  // Tautan logout lama tetap mendukung konfirmasi/tab yang sudah ada; submenu Keluar
+  // yang baru langsung memakai performLogout tanpa membuka panel Pengaturan.
+  $('#settings-logout')?.addEventListener('click', event => {
+    event.preventDefault();
+    performLogout();
   });
-  $('#settings-template-open')?.addEventListener('click', () => {
-    if (!state.currentUser || (!isAdminUser(state.currentUser) && !(Boolean(window.bospDesktop) && isSchoolRole(state.currentUser)))) return;
-    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+  $('#account-logout')?.addEventListener('click', performLogout);
+
+  // Modal Pengaturan Akun ditempatkan di document.body agar tidak terkurung oleh
+  // panel Pengaturan yang tersembunyi. Isi form dan kontrol sesi tetap elemen yang sama.
+  const accountSettingsModal = $('#account-settings-modal');
+  if (accountSettingsModal && accountSettingsModal.parentElement !== document.body) {
+    document.body.appendChild(accountSettingsModal);
+  }
+  function tutupMenuPengaturanSidebar() {
     const group = $('#nav-group-settings');
     if (group) group.hidden = true;
-    openTemplateUploadModal();
+    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+  }
+  function bukaPengaturanAkunPopup() {
+    if (!state.currentUser || !(isAdminUser(state.currentUser) || isSchoolRole(state.currentUser))) return;
+    tutupMenuPengaturanSidebar();
+    accountSettingsModal?.classList.remove('hidden');
+    if (isAdminUser(state.currentUser)) kontrolSesiBuka();
+  }
+  function tutupPengaturanAkunPopup() {
+    accountSettingsModal?.classList.add('hidden');
+    kontrolSesiTutup();
+  }
+  $('#settings-account-open')?.addEventListener('click', bukaPengaturanAkunPopup);
+  $('#account-settings-close')?.addEventListener('click', tutupPengaturanAkunPopup);
+  accountSettingsModal?.querySelector('.account-settings-card')?.addEventListener('click', event => event.stopPropagation());
+  accountSettingsModal?.addEventListener('click', event => {
+    if (event.target === accountSettingsModal) tutupPengaturanAkunPopup();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && accountSettingsModal && !accountSettingsModal.classList.contains('hidden')) tutupPengaturanAkunPopup();
+  });
+  $('#settings-logout-open')?.addEventListener('click', event => {
+    event.preventDefault();
+    tutupMenuPengaturanSidebar();
+    performLogout();
   });
   $('#settings-school-profile-open')?.addEventListener('click', () => {
+    tutupMenuPengaturanSidebar();
     if (!isSchoolRole(state.currentUser)) return;
-    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
-    const group = $('#nav-group-settings');
-    if (group) group.hidden = true;
     if (typeof openSchoolProfileFromSettings === 'function') openSchoolProfileFromSettings();
   });
-  $('#settings-update-open')?.addEventListener('click', async () => {
-    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+  $('#settings-pro-open')?.addEventListener('click', () => {
+    tutupMenuPengaturanSidebar();
+    if (isSchoolRole(state.currentUser)) openProPlans();
+  });
+
+  $('#settings-pro-manage')?.addEventListener('click', () => openProPlans());
+  const PENGATURAN_SUBMENU = new Set(['account', 'profile', 'pro', 'logout']);
+  function pilihTabPengaturan(nama) {
+    const panel = $('#panel-settings');
+    if (PENGATURAN_SUBMENU.has(nama)) {
+      const item = document.getElementById(({ account: 'settings-account-open', profile: 'settings-school-profile-open', pro: 'settings-pro-open', logout: 'settings-logout-open' })[nama]);
+      if (!panel || !item || item.classList.contains('hidden')) return false;
+      const group = $('#nav-group-settings');
+      if (nama === 'profile') {
+        bukaPanelPengaturan();
+        group.hidden = true;
+        document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+        if (typeof openSchoolProfileFromSettings === 'function') openSchoolProfileFromSettings();
+        return true;
+      }
+      bukaPanelPengaturan();
+      panel.classList.add('settings-subview');
+      $$('.spanel').forEach(section => section.classList.toggle('active', section.id === 'stab-' + nama));
+      document.querySelectorAll('.sidebar-settings .nav-group-items .nav-item').forEach(button => button.classList.toggle('active', button === item));
+      if (nama === 'account' && isAdminUser(state.currentUser)) kontrolSesiBuka();
+      else kontrolSesiTutup();
+      if (nama === 'pro' && isSchoolRole(state.currentUser)) proSegarkanLencana();
+      return true;
+    }
+    const tombol = document.querySelector(`.tab[data-stab="${nama}"]`);
+    if (!tombol || tombol.classList.contains('hidden')) return false;
+    panel?.classList.remove('settings-subview');
+    $$('.spanel').forEach(section => section.classList.remove('active'));
+    tombol.click();
+    return true;
+  }
+  function bukaPanelPengaturan() {
+    $('#panel-settings')?.classList.remove('hidden');
+    $('#panel-settings')?.classList.add('active');
+    document.querySelectorAll('.panel').forEach(panel => {
+      if (panel.id !== 'panel-settings') panel.classList.remove('active');
+    });
+    document.body.dataset.module = 'pengaturan';
+    document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+    document.querySelector('[data-nav-toggle="settings"]')?.classList.add('active');
     const group = $('#nav-group-settings');
     if (group) group.hidden = true;
+    document.querySelector('[data-nav-toggle="settings"]')?.setAttribute('aria-expanded', 'false');
+  }
+  $('#settings-template-open')?.addEventListener('click', () => {
+    if (!state.currentUser || (!isAdminUser(state.currentUser) && !(Boolean(window.bospDesktop) && isSchoolRole(state.currentUser)))) return;
+    tutupMenuPengaturanSidebar();
+    openTemplateUploadModal();
+  });
+  $('#settings-update-open')?.addEventListener('click', async () => {
+    tutupMenuPengaturanSidebar();
     if (!window.bospDesktop || typeof window.bospDesktop.cekPembaruan !== 'function') {
       toast('Cek update hanya tersedia pada aplikasi desktop.', true);
       return;
@@ -2190,10 +2340,9 @@
     if (!input) return;
     const visible = input.type === 'text';
     input.type = visible ? 'password' : 'text';
-    const eyeAsset = btn.dataset.iconEye;
     btn.innerHTML = visible
-      ? `<img class="password-icon-asset" src="${eyeAsset}" alt="Tampilkan password" />`
-      : '<svg class="ico-sm"><use href="#i-eye-off"/></svg>';
+      ? '<svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>'
+      : '<svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a14.8 14.8 0 0 1-3 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>';
     btn.setAttribute('aria-label', visible ? 'Tampilkan password' : 'Sembunyikan password');
   }));
 
@@ -2225,7 +2374,9 @@
   }
   function kontrolSesiTerbuka() {
     const panel = kontrolSesiPanel();
-    return Boolean(panel && panel.classList.contains('active'));
+    const modal = document.getElementById('account-settings-modal');
+    return Boolean(panel && modal && !modal.classList.contains('hidden')
+      && !panel.classList.contains('hidden'));
   }
   function kontrolSesiWaktu(nilai) {
     const ms = typeof nilai === 'number' ? nilai : Date.parse(String(nilai || ''));
@@ -2418,6 +2569,7 @@
     const admin = isAdminUser(state.currentUser);
     bagian.classList.toggle('hidden', !admin);
     if (!admin) { kontrolSesiHentikanPolling(); return; }
+    if (!kontrolSesiTerbuka()) { kontrolSesiHentikanPolling(); return; }
     kontrolSesiMuat(true);
     kontrolSesiMulaiPolling();
   }
@@ -2543,7 +2695,27 @@
       + 'body[data-theme="dark"] .pro-banner-ok{background:#14301f;border-color:#2c5a3c;color:#9fdcb4}'
       + 'body[data-theme="dark"] .pro-banner-tunggu{background:#33280f;border-color:#5c4a1f;color:#f0cf8a}'
       + 'body[data-theme="dark"] .pro-bayar-tombol.pro-perpanjang{background:#182b4d;border-color:#3b6fd4;color:#9cc2ff}'
-      + 'body[data-theme="dark"] .pro-tombol-baru{background:#141f36;color:#8fa1bb}';
+      + 'body[data-theme="dark"] .pro-tombol-baru{background:#141f36;color:#8fa1bb}'
+      /* Aksen PRO lebih variatif, tetap mempertahankan ukuran dan struktur komponen. */
+      + '.pro-kartu{border-color:#75cde8;background:radial-gradient(ellipse at 0% 0%,rgba(43,211,226,.15),transparent 38%),linear-gradient(150deg,#effcff 0%,#fff 54%,#f6efff 100%);box-shadow:0 0 0 1px rgba(55,181,222,.12),0 14px 25px -15px rgba(54,87,158,.38),inset 0 2px 0 #fff}'
+      + '.pro-harga{color:#0f83bd}.pro-setara{background:linear-gradient(100deg,#dff8ff,#ebe4ff);color:#5639b4}'
+      + '.pro-punya .bulat{background:linear-gradient(145deg,#54dcbc,#12a677 55%,#096450);box-shadow:0 0 10px rgba(36,190,144,.25),inset 0 1px 0 rgba(255,255,255,.6)}'
+      + '.pro-rinci .total{background:linear-gradient(100deg,#e1faff,#ece5ff 65%,#fff0da);color:#3949b5}'
+      + '.pro-cara{border-color:#b99be9;background:linear-gradient(145deg,#f4efff,#fff 68%,#eefaff);box-shadow:0 0 0 1px rgba(136,91,211,.08),0 10px 18px -13px rgba(102,70,154,.32),inset 0 1px 0 #fff}'
+      + '.pro-cara-judul svg{color:#7950d0}.pro-nomor{background:linear-gradient(145deg,#d6c4ff,#a77be8);color:#38227f;box-shadow:0 2px 0 rgba(255,255,255,.8) inset,0 3px 6px rgba(91,57,151,.18)}'
+      + '.pro-metode-satu{border-color:#58cfe2;background:linear-gradient(110deg,#e9fcff,#f3efff 70%,#fff8eb);box-shadow:0 0 0 1px rgba(46,184,209,.12),0 8px 16px -12px rgba(35,103,168,.3)}'
+      + '.pro-metode-satu .radio{background:linear-gradient(145deg,#22c5dc,#226be0 60%,#7544d1);box-shadow:inset 0 0 0 4px #fff,0 0 9px rgba(52,158,237,.3)}'
+      + '.pro-bayar-tombol:not([disabled]){border:1px solid #b3e5ff;background:linear-gradient(100deg,#15c5da 0%,#1679e8 52%,#8546d7 100%);box-shadow:0 2px 0 rgba(255,255,255,.68) inset,0 -4px 0 rgba(28,31,105,.3) inset,0 0 15px rgba(62,160,236,.3),0 10px 18px rgba(70,67,160,.24);color:#fff}'
+      + '.pro-aktivasi-tombol{width:100%;min-height:50px;border:1px solid #b6f5df;border-radius:12px;background:linear-gradient(100deg,#16c5ad 0%,#168be0 52%,#7647d8 100%);color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;box-shadow:0 2px 0 rgba(255,255,255,.66) inset,0 -4px 0 rgba(19,40,100,.28) inset,0 0 16px rgba(38,187,194,.3),0 10px 18px rgba(69,78,157,.25);text-shadow:0 1px 2px rgba(16,37,93,.4);cursor:pointer;transition:transform .13s ease,filter .13s ease,box-shadow .13s ease}'
+      + '.pro-aktivasi-tombol:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 0 17px rgba(48,201,211,.42),0 12px 20px rgba(69,78,157,.3)}'
+      + '.pro-aktivasi-tombol:active{transform:translateY(1px)}'
+      + '.pro-banner-ok{box-shadow:0 0 12px rgba(39,190,111,.12)}.pro-banner-tunggu{box-shadow:0 0 12px rgba(230,161,21,.13)}'
+      + 'body[data-theme="dark"] .pro-kartu{border-color:rgba(61,202,235,.42);background:radial-gradient(ellipse at 0% 0%,rgba(24,153,171,.16),transparent 38%),linear-gradient(150deg,#152d49 0%,#111e3a 58%,#282044 100%)}'
+      + 'body[data-theme="dark"] .pro-cara{border-color:rgba(172,128,249,.42);background:linear-gradient(145deg,rgba(66,44,107,.45),#142441 68%,rgba(18,65,82,.5))}'
+      + 'body[data-theme="dark"] .pro-metode-satu{border-color:rgba(63,205,225,.48);background:linear-gradient(110deg,rgba(14,75,91,.58),rgba(51,41,91,.58) 70%,rgba(89,62,24,.35))}'
+      + 'body[data-theme="dark"] .pro-rinci .total{background:linear-gradient(100deg,rgba(18,91,112,.55),rgba(67,48,113,.55) 68%,rgba(103,70,25,.42));color:#c4d5ff}'
+      + 'body[data-theme="dark"] .pro-bayar-tombol:not([disabled]),body[data-theme="dark"] .pro-aktivasi-tombol{border-color:#73e3f4;background:linear-gradient(100deg,#0e9eb3 0%,#1766c9 52%,#7040c2 100%);color:#fff}'
+      + 'body[data-theme="dark"] .pro-kotak:focus{outline-color:#b28bff}';
     document.head.appendChild(style);
   }
 
@@ -2627,33 +2799,39 @@
     const aktif = Boolean(pro.aktif);
     const tombol = document.getElementById('account-upgrade');
     document.querySelectorAll('.pro-chip').forEach(x => x.remove());
-    if (!tombol) return;
-    const label = tombol.querySelector('span');
+    const label = tombol && tombol.querySelector('span');
     const sampai = aktif && pro.proUntil ? new Date(pro.proUntil).toLocaleDateString('id-ID') : '';
-    // Tidak ada teks yang disembunyikan di balik kursor: keterangan masa aktif ditulis terbuka.
-    tombol.removeAttribute('title');
-    if (label) {
-      label.removeAttribute('title');
-      if (aktif) {
-        label.className = 'pro-menu-isi';
-        label.innerHTML = '<span class="pro-menu-nama">Paket Pro Aktif</span>'
-          + '<span class="pro-menu-masa">Aktif sampai ' + sampai + '</span>';
-      } else {
-        label.className = '';
-        label.textContent = 'Upgrade to Pro';
+    if (tombol) {
+      tombol.removeAttribute('title');
+      if (label) {
+        label.removeAttribute('title');
+        if (aktif) {
+          label.className = 'pro-menu-isi';
+          label.innerHTML = '<span class="pro-menu-nama">Paket Pro Aktif</span>'
+            + '<span class="pro-menu-masa">Aktif sampai ' + sampai + '</span>';
+        } else {
+          label.className = '';
+          label.textContent = 'Paket PRO';
+        }
       }
     }
+    const settingsProNavLabel = document.getElementById('settings-pro-open-label');
+    const settingsProNavUntil = document.getElementById('settings-pro-open-until');
+    if (settingsProNavLabel) settingsProNavLabel.textContent = aktif ? 'Paket Pro Aktif' : 'Paket PRO';
+    if (settingsProNavUntil) settingsProNavUntil.textContent = aktif && sampai ? 'Aktif sampai ' + sampai : '';
+    const settingsProLabel = document.getElementById('settings-pro-label');
+    const settingsProDescription = document.getElementById('settings-pro-description');
+    const settingsProStatus = document.getElementById('settings-pro-status');
+    if (settingsProLabel) settingsProLabel.textContent = aktif ? 'Paket PRO Aktif' : 'Paket PRO Belum Aktif';
+    if (settingsProDescription) settingsProDescription.textContent = aktif
+      ? 'Paket PRO aktif sampai ' + sampai + '. Kelola rincian dan status paket dari sini.'
+      : 'Aktifkan paket PRO untuk membuka fitur tambahan akun sekolah.';
+    settingsProStatus?.classList.toggle('hidden', !isSchoolRole(state.currentUser));
+    const settingsProManage = document.getElementById('settings-pro-manage');
+    if (settingsProManage) settingsProManage.textContent = aktif ? 'Lihat / Kelola Paket PRO' : 'Aktifkan Paket PRO';
   }
 
-  // Menu akun dibuka → tulisan status PRO disegarkan. Dipasang sebagai pendengar TERPISAH
-  // (bukan menambal handler menu akun yang sudah ada) supaya handler itu tidak perlu disentuh:
-  // handler menu letaknya berdempetan dengan kode pencarian sekolah regional, dan menyentuhnya
-  // membuat audit role menandai perubahan UI/FILTER tanpa gate admin.
-  document.getElementById('account-menu-toggle')?.addEventListener('click', () => {
-    const menu = document.getElementById('account-menu');
-    // Pendengar ini dipasang SESUDAH pendengar menu, jadi kelas `hidden` sudah diperbarui.
-    if (menu && !menu.classList.contains('hidden')) proSegarkanLencana();
-  });
+  // Status PRO dimuat saat item sidebar membuka panel Paket PRO.
 
   // Membaca status terbaru dari server lalu memasang lencananya.
   async function proSegarkanLencana() {
@@ -3057,11 +3235,6 @@
     proPasang(info, status);
   }
 
-  $('#account-upgrade')?.addEventListener('click', () => {
-    $('#account-menu')?.classList.add('hidden');
-    $('#account-menu-toggle')?.setAttribute('aria-expanded', 'false');
-    openProPlans();
-  });
   $('#theme-toggle')?.addEventListener('click', () => {
     const current = document.body.dataset.theme === 'dark' ? 'dark' : 'light';
     applyTheme(current === 'dark' ? 'light' : 'dark');
@@ -3079,6 +3252,7 @@
     $('#account-theme-toggle')?.setAttribute('aria-expanded', 'false');
   }));
   updateSidebarYear();
+  tampilkanVersiAplikasi();
   const initialTheme = localStorage.getItem(THEME_KEY) || 'system';
   applyTheme(initialTheme, false);
 
@@ -3192,10 +3366,14 @@
 
   function switchModule(mod, opsi = {}) {
     if (mod === 'pengaturan' || mod === 'email-reset-admin') {
-      $('#panel-settings')?.classList.add('hidden');
-      $('#panel-settings')?.classList.remove('active');
-      $('#panel-admin-account')?.classList.add('hidden');
-      $('#panel-admin-account')?.classList.remove('active');
+      bukaPanelPengaturan();
+      $('#panel-settings')?.classList.remove('settings-subview');
+      $$('.spanel').forEach(section => section.classList.remove('active'));
+      saveLastModule(state.currentUser, 'pengaturan');
+      if (mod === 'email-reset-admin') pilihTabPengaturan('reset-email');
+      else if (!document.querySelector('.tabs .tab.active:not(.hidden)')) pilihTabPengaturan('kode');
+      kontrolSesiTutup();
+      loadSettings();
       return;
     }
     if ((mod === 'rincian-barang' || mod === 'persediaan') && !opsi.proVerified) {
@@ -3267,9 +3445,9 @@
       if (previousModule !== mod) showViewLoading(SHEET_MODULES[mod].title);
       loadSheetView();
     } else if (mod === 'admin-account') {
-      $('#panel-admin-account').classList.remove('hidden');
-      $('#panel-admin-account').classList.add('active');
-      // Muat daftar sesi + mulai polling hanya selama panel ini terbuka.
+      bukaPanelPengaturan();
+      pilihTabPengaturan('account');
+      // Muat daftar sesi + mulai polling hanya selama tab AKUN terbuka.
       kontrolSesiBuka();
     } else if (mod === 'unduh') {
       $('#panel-unduh').classList.add('active');
@@ -3875,7 +4053,8 @@
     document.querySelectorAll('[data-school]').forEach(el => { el.textContent = displayScope; });
     $('#brand-title').textContent = admin ? displayName : 'Kertas Kerja 2026 Semester I';
     $('#brand-school').textContent = displayScope;
-    $('#avatar').textContent = (admin ? displayName : (state.meta.namaSekolah || 'SD')).slice(0, 2).toUpperCase();
+    const avatarLabel = $('#avatar');
+    if (avatarLabel) avatarLabel.textContent = (admin ? displayName : (state.meta.namaSekolah || 'SD')).slice(0, 2).toUpperCase();
     $('#table-title').textContent = mod.tableTitle;
     // Nama sekolah aktif tampil di sebelah judul tabel. Berjalan untuk seluruh
     // tab editor: ARKAS, BKU, dan BHP.
@@ -5003,7 +5182,11 @@
       tombol.disabled = false;
     }
   }
-  $('#btn-ekspor-paket')?.addEventListener('click', openPaketEksporModal);
+  $('#nav-ekspor-paket')?.addEventListener('click', () => {
+    document.querySelector('[data-nav-toggle="kerja"]')?.setAttribute('aria-expanded', 'true');
+    $('#nav-group-kerja')?.removeAttribute('hidden');
+    openPaketEksporModal();
+  });
   $('#paket-ekspor-close')?.addEventListener('click', () => $('#paket-ekspor-modal')?.classList.add('hidden'));
   $('#paket-ekspor-unduh')?.addEventListener('click', unduhPaketSekolah);
 
@@ -6532,10 +6715,13 @@ const viewLoading = new Set();
       $$('.tab[data-stab]').forEach(b => b.classList.remove('active'));
       $$('.spanel').forEach(p => p.classList.remove('active'));
       btn.classList.add('active');
-      $('#stab-' + btn.dataset.stab).classList.add('active');
+      $('#stab-' + btn.dataset.stab)?.classList.add('active');
       if (btn.dataset.stab === 'template') loadTemplates();
       if (btn.dataset.stab === 'reset-email') loadEmailResetRequests();
       if (btn.dataset.stab === 'backup') loadBackupList();
+      if (btn.dataset.stab === 'account' && isAdminUser(state.currentUser)) kontrolSesiBuka();
+      else kontrolSesiTutup();
+      if (btn.dataset.stab === 'pro' && isSchoolRole(state.currentUser)) proSegarkanLencana();
     });
   });
 

@@ -94,6 +94,11 @@
     s.textContent = [
       /* bar alat — satu bahasa bevel 3D, warna dibedakan per fungsi */
       '.kp-btn,.kp-mini-btn,.kp-upload-bku,.kw-pilih-batch,.kw-pilih-cancel{appearance:none;border:1px solid transparent;border-radius:9px;padding:9px 14px;font:800 12px inherit;letter-spacing:.02em;cursor:pointer;color:#fff;background:linear-gradient(180deg,#67b0ff 0%,#2876df 46%,#0c48b5 100%);box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(4,30,90,.65) inset,0 2px 0 #063b95,0 4px 8px rgba(8,43,112,.24);text-shadow:0 1px 1px rgba(3,27,78,.55);transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}',
+      'body[data-theme="dark"] .kw-pilih-panel{border-color:rgba(89,205,255,.65);background:radial-gradient(ellipse at 100% 0%,rgba(33,154,255,.18),transparent 44%),linear-gradient(150deg,#152a4b 0%,#101e3a 68%,#111b36 100%);box-shadow:0 0 0 2px rgba(41,125,255,.16),0 0 22px rgba(54,156,255,.25),0 24px 58px rgba(0,0,0,.54),inset 0 2px 0 rgba(163,220,255,.12)}',
+      'body[data-theme="dark"] .kw-pilih-head{border-color:rgba(79,196,255,.44);background:radial-gradient(ellipse at 8% 0%,rgba(47,202,255,.45),transparent 47%),linear-gradient(112deg,#073873,#0755b3 55%,#25277f)}',
+      'body[data-theme="dark"] .kw-pilih-card{border-color:rgba(93,177,255,.4);background:linear-gradient(145deg,#1a3154,#132442)}',
+      'body[data-theme="dark"] .kw-pilih-thumb{border-color:#345580;background:linear-gradient(145deg,#122442,#0e1d37)}',
+
       '.kp-btn:hover,.kp-mini-btn:hover,.kp-upload-bku:hover,.kw-pilih-batch:hover,.kw-pilih-cancel:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(4,30,90,.65) inset,0 3px 0 #063b95,0 6px 12px rgba(8,43,112,.28)}',
       '.kp-btn:active,.kp-mini-btn:active,.kp-upload-bku:active,.kw-pilih-batch:active,.kw-pilih-cancel:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.75) inset,0 -1px 0 rgba(4,30,90,.55) inset,0 1px 0 #063b95,0 2px 4px rgba(8,43,112,.2)}',
       '#kp-cetak{background:linear-gradient(180deg,#67b0ff 0%,#2876df 46%,#0c48b5 100%);border-color:#2366bd}',
@@ -331,10 +336,25 @@
        '.kw-nilai-nominal{font-weight:700;font-style:italic;white-space:nowrap;}',
        /* area cetak: F4 (210×330mm) dengan setelan yang sama dengan Excel —
           margin atas 1,26" (=32mm), sisi kanan-kiri 0, rata tengah, skala 78%. */
-        /* ── Kartu pilihan sebelum cetak ───────────────────────────────────── */
-        '#kw-pilih-cetak{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:rgba(8,24,52,.52);padding:18px}',
-        '#kw-pilih-cetak.terbuka{display:flex}',
-        '.kw-pilih-panel{width:min(920px,96vw);max-height:92vh;overflow:auto;background:#f5faff;border:1px solid #6da9e5;border-radius:14px;box-shadow:0 18px 60px rgba(3,23,76,.42);padding:22px}',
+         /* ── Kartu pilihan sebelum cetak ───────────────────────────────────── */
+         '#kw-pilih-cetak{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 0%,rgba(44,155,255,.22),transparent 55%),rgba(5,17,49,.72);backdrop-filter:blur(5px) saturate(1.15);padding:18px}',
+         '#kw-pilih-cetak.terbuka{display:flex}',
+         '.kw-pilih-panel{position:relative;width:min(920px,96vw);max-height:92vh;overflow:auto;background:radial-gradient(ellipse at 100% 0%,rgba(107,234,255,.17),transparent 42%),linear-gradient(150deg,#fff 0%,#f2f9ff 65%,#e3f0ff 100%);border:1px solid rgba(105,222,255,.92);border-radius:20px;box-shadow:0 0 0 2px rgba(25,120,255,.18),0 0 24px rgba(53,177,255,.3),0 28px 66px rgba(4,22,69,.48),inset 0 2px 0 #fff;padding:22px}',
+         '.kw-pilih-head{position:relative;margin:-22px -22px 16px;padding:18px 22px 16px;border-bottom:1px solid rgba(135,224,255,.55);border-radius:19px 19px 0 0;background:radial-gradient(ellipse at 8% 0%,rgba(80,223,255,.65),transparent 46%),linear-gradient(118deg,#0752ba 0%,#075fe1 48%,#252db9 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.48),inset 0 -4px 0 rgba(0,25,106,.24),0 6px 15px rgba(0,60,170,.22);color:#fff}',
+         '.kw-pilih-head h3{color:#fff;text-shadow:0 2px 0 rgba(0,24,91,.48),0 0 12px rgba(100,226,255,.35)}',
+         '.kw-pilih-head p{color:#d9f2ff}',
+         '.kw-pilih-close{width:36px;height:36px;border:1px solid #a8eeff;border-radius:50%;background:linear-gradient(165deg,#71e7ff 0%,#1689ef 46%,#1449c4 100%);color:#fff;box-shadow:0 2px 0 rgba(255,255,255,.66) inset,0 -3px 0 rgba(0,25,105,.38) inset,0 0 12px rgba(79,214,255,.46),0 7px 14px rgba(0,44,133,.36)}',
+         '.kw-pilih-card{border-color:#82d8ff;background:linear-gradient(145deg,#fff,#eaf5ff);box-shadow:0 2px 0 #fff inset,0 10px 20px -12px rgba(0,71,153,.42),0 0 14px rgba(70,175,255,.15)}',
+         '.kw-pilih-card:hover{border-color:#36cfff;box-shadow:0 0 16px rgba(77,211,255,.4),0 12px 22px -9px rgba(0,64,168,.55)}',
+         '.kw-pilih-thumb{border-color:#a9d8fa;background:linear-gradient(145deg,#f8fcff,#e5f3ff);box-shadow:inset 0 2px 5px rgba(20,65,122,.1),0 1px 0 #fff}',
+         '.kw-pilih-batch{border-color:#91edff;border-radius:12px;background:linear-gradient(180deg,#65e4ff,#1387f3 42%,#193fba);box-shadow:0 2px 0 rgba(255,255,255,.58) inset,0 -4px 0 rgba(0,29,111,.3) inset,0 0 14px rgba(54,190,255,.35),0 10px 18px rgba(8,72,158,.3);color:#fff}',
+         '.kw-pilih-batch.ringan{border-color:#82ffc0;background:linear-gradient(180deg,#65f4a5,#13bc70 48%,#087849);box-shadow:0 2px 0 rgba(255,255,255,.62) inset,0 -4px 0 rgba(0,68,41,.28) inset,0 0 13px rgba(54,235,154,.32),0 9px 17px rgba(8,119,70,.28);color:#fff}',
+         '.kw-pilih-cancel{border-color:#a8d2f4;border-radius:12px;background:linear-gradient(180deg,#fff,#e7f4ff);color:#1761b7;box-shadow:0 2px 0 #fff inset,0 8px 14px -9px rgba(18,67,126,.4)}',
+         'body[data-theme="dark"] .kw-pilih-panel{border-color:rgba(89,205,255,.65);background:radial-gradient(ellipse at 100% 0%,rgba(33,154,255,.18),transparent 44%),linear-gradient(150deg,#152a4b 0%,#101e3a 68%,#111b36 100%);box-shadow:0 0 0 2px rgba(41,125,255,.16),0 0 22px rgba(54,156,255,.25),0 24px 58px rgba(0,0,0,.54),inset 0 2px 0 rgba(163,220,255,.12)}',
+         'body[data-theme="dark"] .kw-pilih-head{border-color:rgba(79,196,255,.44);background:radial-gradient(ellipse at 8% 0%,rgba(47,202,255,.45),transparent 47%),linear-gradient(112deg,#073873,#0755b3 55%,#25277f)}',
+         'body[data-theme="dark"] .kw-pilih-card{border-color:rgba(93,177,255,.4);background:linear-gradient(145deg,#1a3154,#132442)}',
+         'body[data-theme="dark"] .kw-pilih-thumb{border-color:#345580;background:linear-gradient(145deg,#122442,#0e1d37)}',
+
         '.kw-pilih-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;color:#103d78}',
         '.kw-pilih-head h3{margin:0;font:800 20px/1.2 Georgia,"Times New Roman",serif}',
         '.kw-pilih-head p{margin:5px 0 0;color:#526f91;font-size:12px}',
@@ -1382,6 +1402,21 @@
     window.addEventListener('resize', ukurPratinjau);
   }
 
+  /* Perbarui alamat saat profil disimpan; render ulang memakai alamat terbaru. */
+  function perbaruiAlamatProfil(alamat) {
+    const nilai = String(alamat == null ? '' : alamat).replace(/\s+/g, ' ').trim();
+    K.alamat = nilai;
+    if (!K.identitas) K.identitas = {};
+    K.identitas.alamat = nilai;
+    const input = $('#kp-alamat');
+    if (input) input.value = nilai;
+    if (K.kwitansi) {
+      if (!K.kwitansi.sekolah) K.kwitansi.sekolah = {};
+      K.kwitansi.sekolah.alamat = nilai;
+    }
+    renderPratinjau();
+  }
+
   /* ── dipanggil app.js saat tab PERSEDIAAN dibuka ─────────────────────────── */
   async function tampilkan() {
     if (!K.identitas) return;
@@ -1498,6 +1533,6 @@
      Login berikutnya memberi sinyal ini agar Persediaan langsung dipasang tanpa refresh. */
   window.addEventListener('bosp:login-ready', () => { mulai().catch(() => {}); });
 
-  window.BospKwitansi = { tampilkan, mulai, pasangMenu, __terpasang: true, keadaan: K };
+  window.BospKwitansi = { tampilkan, mulai, pasangMenu, perbaruiAlamatProfil, __terpasang: true, keadaan: K };
   mulai();
 })();

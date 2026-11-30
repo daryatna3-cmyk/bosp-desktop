@@ -6,8 +6,8 @@
   <title>Kertas Kerja BOSP</title>
   <link id="browser-favicon-light" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Terang.png?browser=light-v10" media="(prefers-color-scheme: light)" />
   <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
-  <link rel="stylesheet" href="style.css?v=80" />
-  <link rel="stylesheet" href="account-settings.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=82" />
+  <link rel="stylesheet" href="account-settings.css?v=4" />
 </head>
 <body class="role-pending">
   <!-- `role-pending` = peran BELUM diketahui saat paint pertama (B.1 nomor 1, 2026-09-18).
@@ -166,7 +166,7 @@
               </div>
               <div class="dbk-titles">
                 <h2 id="device-binding-reset-title">Lepas Ikatan Perangkat</h2>
-                <p id="device-binding-reset-description">Masukkan akun dan password admin untuk verifikasi. Cadangan database dibuat sebelum ikatan dilepas; data sekolah tidak dihapus.</p>
+                <p id="device-binding-reset-description">Akun sekolah: minta kode pelepasan berdasarkan NPSN sekolah. Akun admin: masukkan kode permanen 12 karakter sesuai wilayah akun admin. Cadangan dibuat sebelum ikatan dilepas; data aplikasi tidak dihapus.</p>
               </div>
               <button id="device-binding-reset-close" class="dbk-close" type="button" aria-label="Tutup">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11"/><path d="m17.5 6.5-11 11"/></svg>
@@ -177,54 +177,27 @@
               <div class="dbk-body">
                 <div class="dbk-field">
                   <span class="dbk-ico" aria-hidden="true">
-                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg>
-                  </span>
-                  <div class="dbk-field-main">
-                    <label for="device-binding-reset-username">Username admin</label>
-                    <div class="dbk-input">
-                      <input id="device-binding-reset-username" name="username" autocomplete="username" required placeholder="Masukkan username admin…" />
-                      <span class="dbk-trail" aria-hidden="true">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8.6" r="3.6"/><path d="M4.8 20.2a7.2 7.2 0 0 1 14.4 0"/></svg>
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="dbk-field">
-                  <span class="dbk-ico" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><rect x="4.6" y="10.4" width="14.8" height="9.6" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/><circle cx="12" cy="15.2" r="1.3"/></svg>
                   </span>
                   <div class="dbk-field-main">
-                    <label for="device-binding-reset-password">Password admin</label>
+                    <label for="device-binding-reset-code">Kode pelepasan</label>
                     <div class="dbk-input">
-                      <input id="device-binding-reset-password" name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password admin…" />
-                      <button id="device-binding-reset-toggle" class="dbk-trail dbk-eye" type="button" aria-label="Tampilkan password" aria-pressed="false">
-                        <svg class="dbk-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 12S6.5 6.4 12 6.4 20.8 12 20.8 12 17.5 17.6 12 17.6 3.2 12 3.2 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="m4.6 19.4 14.8-14.8"/></svg>
-                        <svg class="dbk-eye-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.2 12S6.5 6.4 12 6.4 20.8 12 20.8 12 17.5 17.6 12 17.6 3.2 12 3.2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>
-                      </button>
+                      <textarea id="device-binding-reset-code" name="kode" rows="3" required placeholder="Kode NPSN sekolah atau kode admin 12 karakter…"></textarea>
                     </div>
                   </div>
                 </div>
-
                 <div id="device-binding-reset-message" class="device-binding-reset-message hidden" role="status" aria-live="polite"></div>
               </div>
-
               <div class="dbk-foot">
-                <button id="device-binding-reset-cancel" type="button" class="dbk-btn dbk-btn-ghost">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.7-6"/><path d="M20 4.2v4.6h-4.6"/></svg>
-                  Batal
-                </button>
-                <button id="device-binding-reset-submit" type="submit" class="dbk-btn dbk-btn-primary">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 19.8 6v6.3c0 4.9-3.2 8.2-7.8 9.6-4.6-1.4-7.8-4.7-7.8-9.6V6z"/><path d="m8.6 12.1 2.4 2.4 4.4-4.6"/></svg>
-                  Verifikasi &amp; Lepas Ikatan
-                </button>
+                <button id="device-binding-reset-cancel" type="button" class="dbk-btn dbk-btn-ghost">Batal</button>
+                <button id="device-binding-reset-submit" type="submit" class="dbk-btn dbk-btn-primary">Verifikasi &amp; Lepas Ikatan</button>
               </div>
             </form>
           </section>
           
           <div class="login-card-footer">
               Belum punya akun? Klik <button id="show-register" class="link-btn" type="button">Daftar di Sini</button>
-              <button id="device-binding-reset-open" class="device-binding-reset-open hidden" type="button">Pemulihan admin</button>
+              <button id="device-binding-reset-open" class="device-binding-reset-open hidden" type="button">Lepas Ikatan Perangkat</button>
           </div>
         </div>
       </div>
@@ -394,7 +367,10 @@
       <div class="side-logo">
         <img src="icons/logo.png?v=1" class="logo-img" alt="Logo" />
         <div class="side-logo-text">
-          <div class="side-logo-title">KERTAS KERJA BOSP</div>
+          <!-- Teks versi diisi public/app.js dari /api/app-info, yang membacanya
+               dari package.json. Jadi angkanya TIDAK ditulis tangan di sini dan
+               otomatis ikut setiap kali versi aplikasi dinaikkan. -->
+          <div class="side-logo-title">KERTAS KERJA BOSP<span class="app-versi hidden" id="app-versi" title="Versi aplikasi"></span></div>
           <div class="side-logo-sub" id="sidebar-year">TAHUN ANGGARAN</div>
         </div>
       </div>
@@ -409,6 +385,7 @@
             <button class="nav-item" data-module="pajak"><svg class="nav-ico"><use href="#i-receipt"/></svg>PAJAK</button>
             <button class="nav-item" data-module="rekap"><svg class="nav-ico"><use href="#i-chart"/></svg>REKAP SEMESTER</button>
             <button class="nav-item" data-module="belanja"><svg class="nav-ico"><use href="#i-bag"/></svg>REKAP BELANJA</button>
+            <button class="nav-item" id="nav-ekspor-paket" type="button"><svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Ekspor Paket</button>
           </div>
         </div>
         <!-- Impor paket .bosp: menu sendiri, terpisah dari BKU/BHP (permintaan pemilik
@@ -426,9 +403,12 @@
         <div class="nav-accordion" data-nav-group="settings">
           <button class="nav-item nav-group-toggle" type="button" data-nav-toggle="settings" aria-expanded="false" aria-controls="nav-group-settings"><svg class="nav-ico"><use href="#i-gear"/></svg><span>PENGATURAN</span><svg class="nav-group-chevron"><use href="#i-chev"/></svg></button>
           <div class="nav-group-items" id="nav-group-settings" hidden>
+            <button class="nav-item" id="settings-account-open" type="button"><svg class="nav-ico"><use href="#i-gear"/></svg>Pengaturan Akun</button>
+            <button class="nav-item" id="settings-school-profile-open" type="button"><svg class="nav-ico"><use href="#i-user"/></svg>Profil Sekolah</button>
+            <button class="nav-item" id="settings-pro-open" type="button"><svg class="nav-ico"><use href="#i-shield"/></svg><span class="settings-pro-nav-copy"><span id="settings-pro-open-label">Paket PRO</span><small id="settings-pro-open-until"></small></span></button>
             <button class="nav-item" id="settings-template-open" type="button"><svg class="nav-ico"><use href="#i-file"/></svg>Unggah Template</button>
             <button class="nav-item" id="settings-update-open" type="button"><svg class="nav-ico"><use href="#i-clock"/></svg>Cek Update</button>
-            <button class="nav-item" id="settings-school-profile-open" type="button"><svg class="nav-ico"><use href="#i-user"/></svg>Profil Sekolah</button>
+            <button class="nav-item" id="settings-logout-open" type="button"><svg class="nav-ico"><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/><path d="M3 12h12m-5-5 5 5-5 5"/></svg>Keluar</button>
           </div>
         </div>
       </div>
@@ -467,36 +447,7 @@
           </div>
         </div>
         <button class="icon-btn" id="btn-sync" title="Sinkron" aria-label="Sinkron"><img src="/ref-assets/Penggantian%20Icon/2.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
-        <button class="icon-btn hidden" id="btn-ekspor-paket" title="Ekspor paket untuk admin kecamatan" aria-label="Ekspor paket untuk admin kecamatan"><img src="/ref-assets/Icon%20Top%20Bar/Ikon%20ekspor%20512.png" class="icon-img icon-img-3d" alt="Ekspor paket" /></button>
-        <div class="account-menu-wrap">
-          <button id="account-menu-toggle" class="avatar-wrap" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="account-menu">
-            <img src="/ref-assets/Penggantian%20Icon/3.png" class="avatar avatar-image" id="avatar" alt="Akun pengguna" />
-            <svg class="chev"><use href="#i-chev"/></svg>
-          </button>
-          <div id="account-menu" class="account-menu hidden" role="menu">
-            <div class="account-menu-profile">
-              <img src="/ref-assets/Penggantian%20Icon/3.png" class="account-menu-avatar avatar-image" id="account-menu-avatar" alt="Akun pengguna" />
-              <div class="account-menu-user">
-                <b id="account-menu-name">Akun sekolah</b>
-                <span id="account-menu-email">-</span>
-              </div>
-              <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
-            </div>
-            <button class="account-menu-item account-upgrade" id="account-upgrade" type="button" role="menuitem">
-              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/ChatGPT%20Image%20Aug%2018%2C%202026%2C%2011_06_29%20AM.png" alt="Upgrade to Pro" />
-              <span>Upgrade to Pro</span>
-              <svg class="account-menu-arrow"><use href="#i-chev-r"/></svg>
-            </button>
-            <button class="account-menu-item" id="account-admin-settings" type="button" role="menuitem">
-              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Pengaturan%20akun.png" alt="Pengaturan akun" />
-              <span>Pengaturan Akun</span>
-            </button>
-            <button class="account-menu-item account-logout" id="account-logout" type="button" role="menuitem">
-              <img class="menu-item-img" src="/ref-assets/Icon%20Mode%20User/Keluar.png" alt="Keluar" />
-              <span>Keluar</span>
-            </button>
-          </div>
-        </div>
+        <button class="icon-btn topbar-exit-btn hidden" id="topbar-exit" type="button" title="Keluar dari aplikasi" aria-label="Keluar dari aplikasi"><img class="icon-img icon-img-3d" src="/ref-assets/Icon%20Mode%20User/Keluar.png" alt="Keluar" /></button>
       </div>
       <div id="notification-panel" class="notification-panel hidden" role="dialog" aria-modal="false" aria-labelledby="notification-title">
         <div class="notification-panel-head"><div><h3 id="notification-title">Notifikasi</h3><p id="notification-subtitle">Aktivitas akun dan data terbaru</p></div><button id="notification-close" class="notification-close" type="button" aria-label="Tutup">×</button></div>
@@ -715,38 +666,7 @@
       <!-- RINCIAN BARANG memakai panel-editor bersama, agar tabel dan kartu identitas
            sama seperti RKAS. Sidebar modulnya sendiri; hanya markup tabel yang dipakai. -->
 
-      <!-- ===== Pengaturan akun admin ===== -->
-      <section id="panel-admin-account" class="panel hidden">
-        <div class="account-settings-card">
-          <div class="account-settings-heading">
-            <div class="account-settings-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/10.png" alt="Pengaturan Akun" /></div>
-            <div><h2>PENGATURAN AKUN</h2><p>Kelola keamanan password akun Anda.</p></div>
-          </div>
-          <div class="account-settings-section">
-            <div class="account-settings-section-head"><div class="account-settings-mini-icon"><img class="numbered-icon" src="/ref-assets/Penggantian%20Icon/11.png" alt="Ganti Password" /></div><div><h3>Ganti Password</h3><p>Pastikan password baru Anda kuat dan mudah diingat.</p></div></div>
-            <div class="account-field"><label for="admin-current-password">Password saat ini</label><div class="account-password-wrap"><input id="admin-current-password" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="admin-current-password" data-icon-eye="/ref-assets/Penggantian%20Icon/6.png" aria-label="Tampilkan password"><img class="password-icon-asset" src="/ref-assets/Penggantian%20Icon/6.png" alt="Tampilkan password" /></button></div></div>
-            <div class="account-field"><label for="admin-new-password">Password baru</label><div class="account-password-wrap"><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="admin-new-password" data-icon-eye="/ref-assets/Penggantian%20Icon/6.png" aria-label="Tampilkan password"><img class="password-icon-asset" src="/ref-assets/Penggantian%20Icon/6.png" alt="Tampilkan password" /></button></div></div>
-            <button id="admin-change-password" class="account-green-button" type="button"><svg class="ico-sm"><use href="#i-shield"/></svg>Ganti Password</button>
-          </div>
-          <div class="account-settings-divider"></div>
-          <!-- ===== Kontrol sesi (daftar akun + pencabutan selektif) ===== -->
-          <div class="account-settings-section session-control-section" id="session-control">
-            <div class="account-settings-section-head">
-              <div class="account-settings-mini-icon"><svg class="ico"><use href="#i-shield"/></svg></div>
-              <div><h3>Daftar akun yang sedang login</h3><p>Lihat akun yang sedang memakai sistem. Tombol di setiap baris hanya mencabut sesi akun tersebut.</p></div>
-            </div>
-            <div class="session-control-toolbar">
-              <div><strong id="session-control-count">0 akun</strong><span id="session-control-status" class="session-control-status" role="status" aria-live="polite">Memuat daftar akun…</span></div>
-              <button id="session-control-refresh" class="session-control-refresh" type="button">Muat ulang</button>
-            </div>
-            <ul id="session-control-list" class="session-control-list" aria-label="Daftar akun yang sedang login">
-              <li class="session-control-empty">Memuat daftar akun…</li>
-            </ul>
-            <p id="session-control-note" class="session-control-note hidden" role="alert"></p>
-          </div>
-          <div id="admin-account-message" class="login-message hidden" role="alert"></div>
-        </div>
-      </section>
+      <!-- Panel admin-account tetap menjadi alias kompatibilitas modul lama; kontennya kini di tab AKUN. -->
 
       <!-- ===== Pengaturan ===== -->
       <section id="panel-settings" class="panel hidden">
@@ -764,10 +684,64 @@
           <button class="tab active" data-stab="kode"><span id="stab-kode-count">KODE REKENING</span></button>
           <button class="tab" data-stab="sekolah">DAFTAR SEKOLAH</button>
           <button class="tab" data-stab="template">TEMPLATE</button>
-          <!-- Dulu menu terpisah di sidebar; kini sub-tab di sini (hanya tampil untuk admin). -->
+          <!-- Reset Email dan Backup tetap menjadi tab fitur pengaturan; menu akun berada di sidebar. -->
           <button class="tab hidden" data-stab="reset-email" id="stab-reset-email-btn">RESET EMAIL</button>
           <!-- Cadangan & pemulihan basis data lokal (permintaan pemilik 2026-11-28). -->
           <button class="tab" data-stab="backup" id="stab-backup-btn">BACKUP</button>
+
+        </div>
+
+        <div id="stab-account" class="spanel">
+          <div id="account-settings-modal" class="account-settings-modal hidden" role="dialog" aria-modal="true" aria-labelledby="account-settings-title">
+            <section id="panel-admin-account" class="account-settings-card settings-account-security">
+              <button type="button" id="account-settings-close" class="history-close account-settings-close" aria-label="Tutup">&times;</button>
+              <div class="account-settings-heading">
+              <div class="account-settings-icon"><img class="account-settings-art" src="/ref-assets/Icon%20Mode%20User/Pengaturan%20akun.png" alt="" aria-hidden="true" /></div>
+              <div><h2 id="account-settings-title">PENGATURAN AKUN</h2><p>Kelola sesi akun yang sedang menggunakan sistem.</p></div>
+            </div>
+            <div class="account-settings-section hidden" id="account-password-section">
+              <div class="account-settings-section-head"><div class="account-settings-mini-icon"><svg class="ico"><use href="#i-shield"/></svg></div><div><h3>Ganti Password</h3><p>Pastikan password baru Anda kuat dan mudah diingat.</p></div></div>
+              <div class="account-field"><label for="admin-current-password">Password saat ini</label><div class="account-password-wrap"><input id="admin-current-password" type="password" autocomplete="current-password" /><button type="button" class="account-password-toggle" data-target="admin-current-password" aria-label="Tampilkan password"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+              <div class="account-field"><label for="admin-new-password">Password baru</label><div class="account-password-wrap"><input id="admin-new-password" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" /><button type="button" class="account-password-toggle" data-target="admin-new-password" aria-label="Tampilkan password"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+              <button id="admin-change-password" class="account-green-button" type="button"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Ganti Password</button>
+            </div>
+            <div class="account-settings-divider hidden" id="account-settings-divider"></div>
+              <div class="account-settings-section session-control-section hidden" id="session-control">
+              <div class="account-settings-section-head">
+                <div class="account-settings-mini-icon"><svg class="ico"><use href="#i-shield"/></svg></div>
+                <div><h3>Daftar akun yang sedang login</h3><p>Lihat akun yang sedang memakai sistem. Tombol di setiap baris hanya mencabut sesi akun tersebut.</p></div>
+              </div>
+              <div class="session-control-toolbar">
+                <div><strong id="session-control-count">0 akun</strong><span id="session-control-status" class="session-control-status" role="status" aria-live="polite">Memuat daftar akun…</span></div>
+                <button id="session-control-refresh" class="session-control-refresh" type="button">Muat ulang</button>
+              </div>
+              <ul id="session-control-list" class="session-control-list" aria-label="Daftar akun yang sedang login"><li class="session-control-empty">Memuat daftar akun…</li></ul>
+              <p id="session-control-note" class="session-control-note hidden" role="alert"></p>
+            </div>
+            <div id="admin-account-message" class="login-message hidden" role="alert"></div>
+            </section>
+          </div>
+        </div>
+        <div id="stab-logout" class="spanel">
+          <div class="settings-logout-panel">
+            <span class="settings-logout-icon" aria-hidden="true"><svg class="settings-inline-icon" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></span>
+            <div><h3>Keluar dari akun ini?</h3><p>Sesi akun saat ini akan ditutup dan Anda kembali ke halaman masuk. Data lokal tetap tersimpan.</p></div>
+            <button id="settings-logout" class="settings-logout-button" type="button"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg> Keluar</button>
+          </div>
+        </div>
+        <div id="stab-profile" class="spanel">
+          <div class="settings-profile-panel">
+            <span class="settings-profile-icon" aria-hidden="true"><svg class="settings-inline-icon" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg></span>
+            <div><h3>Profil Sekolah</h3><p>Perbarui nama kepala sekolah dan bendahara pada profil terdaftar.</p></div>
+            <button id="settings-profile-open" class="settings-profile-button" type="button"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-7h6v7"/></svg> Buka Profil</button>
+          </div>
+        </div>
+        <div id="stab-pro" class="spanel">
+          <div class="settings-pro-panel">
+            <span class="settings-pro-icon" aria-hidden="true"><svg class="settings-inline-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <div><h3>Paket PRO</h3><p id="settings-pro-description">Lihat status dan kelola paket PRO akun sekolah.</p></div>
+            <button id="settings-pro-manage" class="settings-pro-button" type="button"><svg class="settings-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg> Kelola Paket PRO</button>
+          </div>
         </div>
 
         <div id="stab-backup" class="spanel">
@@ -1102,7 +1076,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=81"></script>
+  <script src="app.js?v=83"></script>
 </body>
 </html>
 

@@ -14,6 +14,9 @@ contextBridge.exposeInMainWorld('bospDesktop', {
   minimize: () => ipcRenderer.send('jendela:minimize'),
   toggleMaximize: () => ipcRenderer.send('jendela:maksimalkan'),
   tutup: () => ipcRenderer.send('jendela:tutup'),
+  /* Khusus layar pembuka: mengubah/menutup jendela splash, bukan jendela aplikasi. */
+  splashMinimize: () => ipcRenderer.send('splash:minimize'),
+  splashTutup: () => ipcRenderer.send('splash:tutup'),
   bukaMenu: (nama, x, y) => ipcRenderer.send('menu:buka', { nama, x, y }),
   cekPembaruan: () => ipcRenderer.invoke('app:cek-pembaruan'),
   /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena

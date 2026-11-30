@@ -104,6 +104,10 @@ async function main() {
 
   console.log('\n[5] Kontrak keamanan main.js');
   const main = fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8');
+  const mainBody = main.replace(/\\/g, '/').replace(/\\s+/g, ' ');
   check('contextIsolation aktif', /contextIsolation:\s*true/.test(main));
   check('nodeIntegration mati', /nodeIntegration:\s*false/.test(main));
   check('sandbox aktif', /sandbox:\s*true/.test(main));
@@ -114,15 +118,22 @@ async function main() {
   check('jendela baru dari tautan ditolak', /setWindowOpenHandler/.test(main) && /action:\s*'deny'/.test(main));
   check('navigasi keluar diblokir', /will-navigate/.test(main));
   check('server dijalankan sebagai proses anak', /spawn\(process\.execPath/.test(main));
+  check('server dihentikan tanpa spawn taskkill yang melempar ENOENT', /stopChildProcessAfterTaskkill/.test(main) && /execFile\('taskkill\.exe'/.test(main) && !/spawn\('taskkill'/.test(main));
+  const fakeChildEvents = new (require('events').EventEmitter)();
+  fakeChildEvents.exitCode = null;
+  fakeChildEvents.kill = () => { fakeChildEvents.emit('error', Object.assign(new Error('spawn taskkill ENOENT'), { code: 'ENOENT' })); return false; };
+  let stopErrorHandled = false;
+  const fallbackStopped = helpers.stopChildProcessAfterTaskkill(fakeChildEvents, Object.assign(new Error('taskkill missing'), { code: 'ENOENT' }), () => { stopErrorHandled = true; });
+  check('fallback stop aman saat taskkill tidak tersedia', fallbackStopped === false && stopErrorHandled);
+  check('tombol keluar topbar memakai icon keluar dan menutup aplikasi', indexHtml.includes('id="topbar-exit"') && indexHtml.includes('src="/ref-assets/Icon%20Mode%20User/Keluar.png"') && appJs.includes("$('#topbar-exit')?.addEventListener('click', () => window.bospDesktop?.tutup());"));
+  check('keluar topbar ditempatkan sebelum avatar', /id="topbar-exit"[\s\S]{0,350}id="account-menu-toggle"/.test(indexHtml));
+  check('tombol Keluar Akun lama tetap memakai aksi logout', /id="account-logout"/.test(indexHtml) && /\$\('#account-logout'\)\?\.addEventListener\('click', performLogout\)/.test(appJs));
   check('server dimatikan saat aplikasi keluar', /stopServer\(\)/.test(main));
   check('unduhan diarahkan ke folder Downloads', /will-download/.test(main) && /getPath\('downloads'\)/.test(main));
   check('menu punya Backup Sekarang', /label:\s*'Backup Sekarang'/.test(main));
   check('menu punya Buka Folder Data', /label:\s*'Buka Folder Data'/.test(main));
   check('menu punya Pratinjau Cetak', /label:\s*'Pratinjau Cetak…/.test(main));
   check('pintasan Ctrl+P membuka pratinjau', /before-input-event/.test(main) && /mintaPratinjauCetak\(\)/.test(main));
-  const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
-  const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
-  const css = fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8');
   check('tab RO disembunyikan tapi dipertahankan', /data-module="ro" data-nav-hidden="1" hidden/.test(indexHtml));
   check('tab BA REKON disembunyikan tapi dipertahankan', /data-module="barekon" data-nav-hidden="1" hidden/.test(indexHtml));
   check('tab LAM BA REKON disembunyikan tapi dipertahankan', /data-module="lam" data-nav-hidden="1" hidden/.test(indexHtml));
@@ -151,11 +162,11 @@ async function main() {
   const progresHtml = fs.readFileSync(path.join(ROOT, 'public', 'unduh-progres.html'), 'utf8');
   const preloadUnduh = fs.readFileSync(path.join(ROOT, 'lib', 'preload-unduh.js'), 'utf8');
   check('jendela progres unduhan dibuka dari halaman khusus',
-    /function bukaJendelaUnduh/.test(main) && /loadFile\(path\.join\(RESOURCE_ROOT, 'public', 'unduh-progres\.html'\)\)/.test(main));
+    /function bukaJendelaUnduh/.test(main) && main.includes("unduh-progres.html'), opsiMuat"));
   check('status unduhan dikirim ke jendela progres',
     /unduh:progres/.test(main) && /unduh:progres/.test(preloadUnduh) && /setProgressBar\(persen \/ 100\)/.test(main));
   check('halaman progres menampilkan persentase dan ukuran berkas',
-    /id="persen"/.test(progresHtml) && /id="bar"/.test(progresHtml) && /id="ukuran"/.test(progresHtml)
+    /id="persen"/.test(progresHtml) && /id="bar"/.test(progresHtml) && /id="teks-ukuran"/.test(progresHtml)
       && /toLocaleString\('id-ID'/.test(progresHtml));
   check('tahap verifikasi sha256 tampil di jendela progres', /tahap === 'verifikasi'/.test(progresHtml) && /onTahap/.test(main));
   check('tombol Batal memakai AbortController dan menghapus berkas',

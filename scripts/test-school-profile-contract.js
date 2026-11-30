@@ -85,44 +85,26 @@ assert.ok(
   'sesi verifikasi pun menulis kepala sekolah ke kolom L — jadi rujukannya sama'
 );
 
-/* ---------- 4 & 5. Tampilan di akun sekolah ---------- */
+/* ---------- 4 & 5. Tampilan profil sekolah dan pemakaian alamat ---------- */
 
-assert.ok(/function openSchoolProfile\(\) \{/.test(app), 'harus ada pungsi pembuka profil sekolah');
-assert.ok(/function pasangMenuProfilSekolah\(\) \{/.test(app), 'harus ada pungsi pemasang tombolnya');
-assert.ok(
-  /if \(!isSchoolRole\(user\)\) return;/.test(app),
-  'tombol hanya untuk akun sekolah'
-);
-assert.ok(
-  /pasangMenuProfilSekolah\(\);/.test(app),
-  'pemasang tombol harus benar-benar dipanggil saat akun masuk'
-);
-assert.ok(
-  /const menu = \$\('#account-menu'\);/.test(app),
-  'tombol ditempel ke menu akun yang sudah ada — tidak menyentuh index.html'
-);
-assert.ok(
-  /if \(!menu \|\| document\.getElementById\('account-school-profile'\)\) return;/.test(app),
-  'pemasangan harus aman diulang (idempoten)'
-);
-assert.ok(
-  /btn\.className = 'account-menu-item';/.test(app),
-  'tombol memakai kelas gaya yang sudah ada — berkas CSS termasuk zona beku'
-);
-assert.ok(
-  /fetch\('\/api\/school\/profile'\)/.test(app),
-  'panel harus memuat data dari alamat muat'
-);
+assert.ok(/function openSchoolProfile\(\) \{/.test(app), 'harus ada fungsi pembuka profil sekolah');
+assert.ok(/\$\('#settings-school-profile-open'\)\?\.classList\.toggle\('hidden', !school\)/.test(app), 'menu Profil Sekolah hanya tampil untuk akun sekolah');
+assert.ok(/\$\('#settings-school-profile-open'\)\?\.addEventListener\('click'/.test(app), 'item sidebar harus membuka profil sekolah');
+assert.ok(/fetch\('\/api\/school\/profile'\)/.test(app), 'panel harus memuat profil dari endpoint yang tersedia');
 for (const kolom of ['sp-kepala', 'sp-nip-kepala', 'sp-bendahara', 'sp-nip-bendahara']) {
-  assert.ok(app.includes(kolom), 'kolom yang dapat diubah harus ada: ' + kolom);
+  assert.ok(app.includes(kolom), 'kolom yang sudah ada harus tetap dipertahankan: ' + kolom);
 }
-assert.ok(
-  /body: JSON\.stringify\(kirim\)/.test(app),
-  'penyimpanan harus mengirim perubahan ke server'
-);
-assert.ok(
-  /toast\('Profil sekolah disimpan\.'\)/.test(app),
-  'harus ada pemberitahuan setelah berhasil disimpan'
-);
+assert.ok(app.indexOf('id="sp-nip-kepala"') < app.indexOf('id="sp-password-current"'), 'password saat ini harus berada setelah NIP Kepala Sekolah');
+assert.ok(app.indexOf('id="sp-nip-bendahara"') < app.indexOf('id="sp-password-new"'), 'password baru harus berada setelah NIP Bendahara');
+assert.ok(/fetch\('\/api\/admin\/change-password'/.test(app), 'password baru harus memakai endpoint ganti password yang ada');
+assert.ok(/id="sp-alamat"[^>]*value=/.test(app) && !/id="sp-alamat"[^>]*readonly/.test(app), 'alamat harus dapat diedit pada profil sekolah');
+assert.ok(/body: JSON\.stringify\(kirim\)/.test(app), 'profil termasuk alamat harus dikirim ke server');
+assert.ok(/\$\('#account-password-section'\)\?\.classList\.toggle\('hidden', !admin\)/.test(app), 'form password pengaturan akun tidak boleh tampil untuk sekolah; fungsi admin tetap dipisahkan');
+assert.ok(/toast\('Profil sekolah disimpan\.'\)/.test(app), 'harus ada pemberitahuan setelah profil berhasil disimpan');
 
-console.log('OK  kontrak profil sekolah oleh akun sekolah (hanya kolom E/L/M/N/O, NPSN dari sesi, langsung simpan) — semua syarat terpenuhi');
+const kwitansi = fs.readFileSync(path.join(root, 'public', 'kwitansi-ui.js'), 'utf8');
+const sppd = fs.readFileSync(path.join(root, 'public', 'sppd-ui.js'), 'utf8');
+assert.ok(/function perbaruiAlamatProfil\(alamat\)/.test(kwitansi) && /K\.kwitansi\.sekolah\.alamat = nilai/.test(kwitansi) && /renderPratinjau\(\)/.test(kwitansi), 'alamat yang disimpan harus memperbarui dan merender ulang kwitansi aktif');
+assert.ok(/function perbaruiAlamatProfil\(alamat\)/.test(sppd) && /S\.identitas\.alamat = nilai/.test(sppd) && /teks\(i\.alamat\)/.test(sppd), 'alamat yang disimpan harus dipakai pada dokumen SPPD');
+
+console.log('OK  kontrak profil sekolah (alamat + password) dan pemakaian alamat pada kwitansi/SPPD — semua syarat terpenuhi');

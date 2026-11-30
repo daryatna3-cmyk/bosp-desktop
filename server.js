@@ -17,6 +17,17 @@ if (appLayout.migration && appLayout.migration.migrated) {
 if (appLayout.migration && appLayout.migration.error) {
   console.error('[app-paths] migrasi data lama gagal: ' + appLayout.migration.error);
 }
+/* Data awal dari installer (seed/bosp.db). Tanpa langkah ini laptop yang baru
+ * dipasang mulai dengan DB kosong: master sekolah tidak ada (SCHOOL_NOT_FOUND)
+ * dan dataset BKU/BHP/RKAS 0 baris. */
+const seeding = appLayout.seeding || {};
+if (seeding.seeded) {
+  console.log('[app-paths] data awal disalin dari installer: ' + Math.round(seeding.bytes / 1048576) + ' MB');
+} else if (seeding.error) {
+  console.error('[app-paths] penyemaian data awal gagal: ' + seeding.error);
+} else if (seeding.skipped && seeding.skipped !== 'DB_SUDAH_ADA') {
+  console.log('[app-paths] data awal tidak disalin: ' + seeding.skipped);
+}
 
 const crypto = require('crypto');
 const { promisify } = require('util');
@@ -75,6 +86,7 @@ const {
    replaceSchoolArkasDataset,
    listDatasetHistory,
    deleteDatasetHistory,
+   unlockDataset,
 
    replaceTransactionDataset,
   getUserByUsername,
@@ -120,6 +132,31 @@ const proLicense = require('./lib/pro-license');
 const kredensialLokal = require('./lib/kredensial-lokal');
 const ikatanAkun = require('./lib/ikatan-akun');
 const localBackup = require('./lib/local-backup');
+const adminReleaseCodes = require('./lib/admin-release-codes');
+const deviceReleaseInProgress = new Set();
+const DEVICE_RELEASE_LEDGER = path.resolve(process.env.BOSP_DEVICE_RELEASE_LEDGER || appPaths.dataPath('device-release-codes-used.json'));
+function bacaLedgerPelepasan(now = Date.now()) {
+  try {
+    const items = JSON.parse(fs.readFileSync(DEVICE_RELEASE_LEDGER, 'utf8'));
+    if (!Array.isArray(items)) return [];
+    if (items.some(item => !item || typeof item.nonce !== 'string' || !Number.isSafeInteger(Number(item.expiresAt)))) throw new Error('Format ledger kode pelepasan rusak.');
+    return items.filter(item => Number(item.expiresAt) > now);
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return [];
+    throw new Error('Ledger kode pelepasan tidak dapat dibaca: ' + (error && error.message || 'kesalahan tidak diketahui'));
+  }
+}
+function simpanLedgerPelepasan(items) {
+  fs.mkdirSync(path.dirname(DEVICE_RELEASE_LEDGER), { recursive: true });
+  const temp = DEVICE_RELEASE_LEDGER + '.' + process.pid + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
+  try {
+    fs.writeFileSync(temp, JSON.stringify(items) + '\n', { encoding: 'utf8', flag: 'wx' });
+    fs.renameSync(temp, DEVICE_RELEASE_LEDGER);
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch (_) {}
+    throw error;
+  }
+}
 const { assertGroupsMatchActivePeriod, assertArkasYearsMatchActivePeriod, periodMismatchError } = require('./lib/sync-period-gate');
 const kwitansiRoutes = require('./lib/kwitansi-routes');
 const sppdRoutes = require('./lib/sppd-routes');
@@ -271,6 +308,24 @@ function sweepPayloadStore() {
   const now = Date.now();
   for (const [k, v] of payloadStore) if (v.updatedAt + PAYLOAD_TTL_MS < now) payloadStore.delete(k);
 }
+/* Penjaga LOCKED ada di lapisan basis data: `replaceTransactionDataset` melempar
+ * Error('DATASET_IMMUTABLE') tanpa penjelasan. Pesan mentah itu tidak bisa dibaca
+ * pengguna, jadi diterjemahkan di sini: sebut jenis data + periode, kirim 423
+ * (terkunci, bukan galat server 500), dan sertakan jalan keluarnya. Kode mesin
+ * tetap `DATASET_IMMUTABLE` supaya pemanggil/uji lama tidak berubah. */
+function galatDatasetTerkunci(type, periodeLabel) {
+  const jenis = String(type || '').toUpperCase();
+  const periode = String(periodeLabel || '').trim();
+  const error = new Error(`Data ${jenis || 'transaksi'}${periode ? ' periode ' + periode : ''} sudah dikunci (LOCKED) sehingga tidak bisa ditimpa. Buka kunci dulu lewat Folder Riwayat, lalu klik Sinkron lagi.`);
+  error.status = 423;
+  error.code = 'DATASET_IMMUTABLE';
+  return error;
+}
+function teruskanGalatDataset(err, type, periodeLabel) {
+  if (err && String(err.message || '') === 'DATASET_IMMUTABLE') return galatDatasetTerkunci(type, periodeLabel);
+  return err;
+}
+
 async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], parserVersion = 'school-upload-v1', activePeriod = null } = {}) {
   if (!supabaseConfigured()) return { persisted: false, reason: 'SUPABASE_NOT_CONFIGURED', datasets: [] };
   const school = await getSchoolByNpsn(npsn);
@@ -311,25 +366,28 @@ async function persistPayloadDatasets(req, payload, { npsn, sourceFiles = [], pa
       const rows = group[type.toLowerCase()];
       if (!rows.length) continue;
       const files = sourceFiles.length ? sourceFiles : [payload.filename || null].filter(Boolean);
-      const saved = await replaceTransactionDataset({
-        schoolId: school.id,
-        periodeId: period.id,
-        datasetType: type,
-        rows,
-        sourceFilename: files.join(', '),
-        sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
-        parserVersion,
-        uploadedBy: req.currentUser && req.currentUser.id,
-        metadata: {
-          npsn: school.npsn,
-          nama_sekolah: school.nama_sekolah,
-          source_files: files,
-          rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
-          document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {},
-          sumber_dana: canonicalSourceFund(payload.meta || {}, payload.metadata || {}),
-          derived_snapshot: derived.snapshot
-        }
-      });
+      let saved;
+      try {
+        saved = await replaceTransactionDataset({
+          schoolId: school.id,
+          periodeId: period.id,
+          datasetType: type,
+          rows,
+          sourceFilename: files.join(', '),
+          sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
+          parserVersion,
+          uploadedBy: req.currentUser && req.currentUser.id,
+          metadata: {
+            npsn: school.npsn,
+            nama_sekolah: school.nama_sekolah,
+            source_files: files,
+            rekap_edits: payload.metadata && payload.metadata.rekap_edits || {},
+            document_edits: payload.metadata && payload.metadata.document_edits && typeof payload.metadata.document_edits === 'object' ? payload.metadata.document_edits : {},
+            sumber_dana: canonicalSourceFund(payload.meta || {}, payload.metadata || {}),
+            derived_snapshot: derived.snapshot
+          }
+        });
+      } catch (err) { throw teruskanGalatDataset(err, type, period && period.nama_periode); }
       persisted.push({ npsn: school.npsn, schoolId: school.id, periodId: period.id, year: group.year, semester: group.semester, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }
   }
@@ -485,6 +543,13 @@ app.use(express.static(appPaths.resourcePath('public'), {
 }));
 // Asset autentikasi lokal dari sample/ref, tidak bergantung CDN eksternal.
 app.use('/ref-assets', express.static(appPaths.resourcePath('sample', 'ref')));
+/* Versi aplikasi untuk label di samping judul ("KERTAS KERJA BOSP v1.0.18").
+ * Sumbernya package.json (APLIKASI_VERSI), jadi label ikut naik sendiri setiap
+ * versi dinaikkan. Isinya hanya nomor versi — tanpa data sekolah atau akun. */
+app.get('/api/app-info', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ ok: true, version: APLIKASI_VERSI });
+});
 app.use(express.json({ limit: '25mb' }));
 
 function auditActionFor(req, statusCode) {
@@ -920,56 +985,121 @@ app.post('/api/admin/link-google-email-legacy-disabled', async (req, res) => {
   }
 });
 app.post('/api/auth/release-device-binding', async (req, res) => {
-  const desktopReleaseKey = String(process.env.BOSP_DEVICE_RELEASE_KEY || '').trim();
-  const suppliedDesktopReleaseKey = String(req.get('X-BOSP-Desktop-Release-Key') || '');
-  const desktopTrusted = String(process.env.BOSP_DESKTOP || '') === '1';
-  const releaseKeyValid = Boolean(desktopReleaseKey && suppliedDesktopReleaseKey
-    && desktopReleaseKey.length === suppliedDesktopReleaseKey.length
-    && crypto.timingSafeEqual(Buffer.from(desktopReleaseKey), Buffer.from(suppliedDesktopReleaseKey)));
-  if (!desktopTrusted && !releaseKeyValid) {
+  if (String(process.env.BOSP_DESKTOP || '') !== '1') {
     return res.status(404).json({ error: 'Fitur ini hanya tersedia di aplikasi desktop.', code: 'DESKTOP_ONLY' });
   }
-  const rawUsername = String(req.body?.username || '').trim();
-  const password = String(req.body?.password || '');
-  if (!rawUsername || !password) {
-    return res.status(400).json({ error: 'Username admin dan password wajib diisi.', code: 'ADMIN_CREDENTIALS_REQUIRED' });
+  if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'challenge')) {
+    return res.status(400).json({ error: 'Format challenge lama tidak didukung. Gunakan kode yang dibuat berdasarkan NPSN.', code: 'FORMAT_CHALLENGE_LAMA' });
   }
+    const kode = String(req.body?.kode || '').trim().replace(/\s+/g, '').toUpperCase();
+  if (!kode) return res.status(400).json({ error: 'Kode pelepasan wajib diisi.', code: 'DEVICE_RELEASE_CODE_REQUIRED' });
 
+  let nonce;
+  let sedang = false;
   try {
-    const admin = await findUserByCredentials(rawUsername, password);
-    if (!admin || !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(admin.role)) {
-      return res.status(403).json({ error: 'Kredensial admin tidak valid atau akun ini bukan admin.', code: 'ADMIN_AUTH_REQUIRED' });
-    }
-
     const currentBinding = await ikatanAkun.baca();
-    if (!currentBinding) {
-      return res.status(409).json({ error: 'Perangkat ini memang belum terikat ke akun sekolah.', code: 'DEVICE_NOT_BOUND' });
+    if (!currentBinding) return res.status(409).json({ error: 'Perangkat ini memang belum terikat ke akun sekolah atau admin.', code: 'DEVICE_NOT_BOUND' });
+    if (currentBinding.userId && currentBinding.role && currentBinding.role !== 'SEKOLAH' && !['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(currentBinding.role)) {
+      return res.status(409).json({ error: 'Jenis akun yang terikat tidak didukung untuk pelepasan.', code: 'DEVICE_BINDING_ROLE_UNSUPPORTED' });
     }
+    const results = [];
+    let penggunaanKunci = null;
+    let adminUser = null;
+    let schoolAdminCode = null;
+    try {
+      const schoolCode = proLicense.verifyDeviceReleaseCode(kode, { npsn: currentBinding.npsn, sekarang: Date.now() });
+      if (schoolCode.ok) {
+        results.push({ kind: 'school', ok: true, payload: schoolCode.payload, expiresAt: schoolCode.expiresAt });
+        penggunaanKunci = 'school:' + schoolCode.payload.nonce;
+      } else results.push({ kind: 'school', ok: false, code: schoolCode.kodeAlasan });
+    } catch (error) {
+      console.error('[auth/release-device-binding][school-code]', error.message);
+    }
+    try {
+      const sekolahTerikat = currentBinding.npsn ? await getSchoolByNpsn(currentBinding.npsn) : null;
+      const wilayahSekolah = sekolahTerikat ? {
+        kecamatan: sekolahTerikat.kecamatan && sekolahTerikat.kecamatan.nama,
+        kabupaten: sekolahTerikat.kabupaten && sekolahTerikat.kabupaten.nama,
+        npsn: sekolahTerikat.npsn
+      } : {};
+      schoolAdminCode = adminReleaseCodes.verifyAdminReleaseCodeForSchool(kode, wilayahSekolah);
+      if (schoolAdminCode.ok) {
+        results.push({ kind: 'admin', ok: true, scope: schoolAdminCode.scope });
+        penggunaanKunci = schoolAdminCode.key;
+      }
+    } catch (error) {
+      console.error('[auth/release-device-binding][school-admin-code]', error.message);
+    }
+    try {
+      adminUser = currentBinding.role && ['SUPER_ADMIN', 'ADMIN_KABUPATEN', 'ADMIN_KECAMATAN'].includes(currentBinding.role)
+        ? { id: currentBinding.userId, active: true, role: currentBinding.role, kecamatan_id: currentBinding.kecamatanId, kabupaten_id: currentBinding.kabupatenId }
+        : (currentBinding.userId ? await getUserByUsername(currentBinding.username) : null);
+      const regions = adminUser ? await getRegionNames({ kecamatanId: adminUser.kecamatan_id, kabupatenId: adminUser.kabupaten_id }) : {};
+      const adminCode = adminReleaseCodes.verifyAdminReleaseCode(kode, adminUser, regions);
+      if (adminCode.ok) {
+        results.push({ kind: 'admin', ok: true, scope: adminCode.scope });
+        penggunaanKunci = adminCode.key;
+      } else results.push({ kind: 'admin', ok: false, code: adminCode.reason });
+    } catch (error) {
+      console.error('[auth/release-device-binding][admin-code]', error.message);
+    }
+    const hasilBerhasil = results.find(result => result.ok);
+    if (!hasilBerhasil) {
+      const alasan = results.find(result => result.kind === 'school' && result.code === 'KODE_NPSN_LAIN');
+      return res.status(403).json({
+        error: alasan ? 'Kode sekolah ini tidak cocok dengan NPSN ikatan perangkat.' : 'Kode pelepasan tidak dikenal atau tidak berlaku untuk akun/perangkat ini.',
+        code: alasan ? 'KODE_NPSN_LAIN' : 'DEVICE_RELEASE_CODE_INVALID'
+      });
+    }
+    const adminCodeSuccess = hasilBerhasil.kind === 'admin';
+    nonce = penggunaanKunci;
+    if (deviceReleaseInProgress.has(nonce)) return res.status(409).json({ error: 'Kode pelepasan sedang diproses. Tunggu hasilnya.', code: 'DEVICE_RELEASE_IN_PROGRESS' });
+    if (!adminCodeSuccess) {
+      const ledger = bacaLedgerPelepasan();
+      if (ledger.some(item => item.nonce === nonce)) return res.status(410).json({ error: 'Kode pelepasan ini sudah pernah dipakai.', code: 'DEVICE_RELEASE_CODE_USED' });
+    }
+    deviceReleaseInProgress.add(nonce);
+    sedang = true;
 
     const backupName = 'sebelum-lepas-ikatan-' + new Date().toISOString().replace(/[:.]/g, '-');
     const backup = await localBackup.runBackup({ force: true, name: backupName });
     if (!backup || backup.ok !== true || backup.created !== true) {
       console.error('[auth/release-device-binding] backup gagal:', backup && backup.error || 'hasil backup tidak sukses');
-      return res.status(500).json({ error: 'Cadangan data gagal dibuat. Ikatan tidak diubah; coba lagi atau gunakan metode manual.', code: 'DEVICE_BINDING_BACKUP_FAILED' });
+      return res.status(500).json({ error: 'Cadangan data gagal dibuat. Ikatan tidak diubah; coba lagi.', code: 'DEVICE_BINDING_BACKUP_FAILED' });
     }
 
-    await ikatanAkun.lepas();
+    const latestBinding = await ikatanAkun.baca();
+    if (!latestBinding || latestBinding.username !== currentBinding.username || latestBinding.userId !== currentBinding.userId || String(latestBinding.npsn || '') !== String(currentBinding.npsn || '')) {
+      return res.status(409).json({ error: 'Ikatan berubah saat proses berjalan. Ikatan tidak dilepas.', code: 'DEVICE_RELEASE_BINDING_CHANGED' });
+    }
+    /* Catat nonce sebelum mutasi ikatan: bila proses terputus sesudahnya, kode
+     * tetap tidak bisa diputar ulang. Backup sudah berhasil dan ikatan belum diubah. */
+    if (!adminCodeSuccess) {
+      simpanLedgerPelepasan([...bacaLedgerPelepasan(), { nonce, expiresAt: hasilBerhasil.expiresAt }]);
+    }
+    try {
+      await ikatanAkun.lepas();
+    } catch (error) {
+      if (!adminCodeSuccess) simpanLedgerPelepasan(bacaLedgerPelepasan().filter(item => item.nonce !== nonce));
+      throw error;
+    }
     try {
       await createAuditLog({
-        actorUserId: admin.id || admin.adminId || null,
         action: 'DESKTOP_DEVICE_BINDING_RELEASED',
         entityType: 'ikatan_perangkat',
         entityId: '1',
-        metadata: { previous_username: currentBinding.username, admin_username: admin.username, backup_dir: backup.dir }
+        metadata: { previous_username: currentBinding.username, npsn: currentBinding.npsn || null, backup_dir: backup.dir }
       });
     } catch (error) {
       console.error('[auth/release-device-binding][audit]', error.message);
     }
 
-    return res.json({ released: true, backup: { dir: backup.dir, dbBytes: backup.dbBytes }, message: 'Ikatan dilepas. Data sekolah tetap tersimpan; silakan login dengan akun sekolah berikutnya.' });
+    return res.json({ released: true, backup: { dir: backup.dir, dbBytes: backup.dbBytes }, message: adminCodeSuccess ? `Ikatan akun admin dilepas dengan kode scope ${hasilBerhasil.scope}. Cadangan berhasil dibuat; data aplikasi tetap tersimpan.` : 'Ikatan akun sekolah dilepas. Cadangan berhasil dibuat; data sekolah tetap tersimpan.' });
   } catch (error) {
     console.error('[auth/release-device-binding]', error);
     return res.status(500).json({ error: 'Gagal melepas ikatan perangkat. Data dan ikatan tidak sengaja dihapus.', code: 'DEVICE_BINDING_RELEASE_FAILED' });
+  } finally {
+    if (sedang) deviceReleaseInProgress.delete(nonce);
   }
 });
 
@@ -1947,6 +2077,53 @@ async function deleteHistoryGroup(req, res, allowLocked) {
     res.status(error.status || 409).json({ error: error.message === 'DATASET_IMMUTABLE' ? 'Periode sudah LOCKED dan tidak dapat dihapus.' : error.message, code: error.code || error.message || 'DATASET_DELETE_FAILED' });
   }
 }
+
+/* Buka kunci periode yang sudah LOCKED.
+ * Tanpa jalan ini sekolah benar-benar buntu: setiap Sinkron ditolak dengan
+ * DATASET_IMMUTABLE (lihat galatDatasetTerkunci), dan tidak ada menu lain untuk
+ * melepasnya. Kunci hanya boleh dibuka pihak yang menguncinya — Admin Kabupaten
+ * atau Super Admin — dan statusnya turun ke VERIFIED, bukan SYNCED, supaya
+ * tingkat tertinggi yang pernah dicapai tidak hilang (keputusan K.3). */
+app.post('/api/dataset-history/group/:groupId/unlock', async (req, res) => {
+  regionalCache.invalidateRegionalCache('dataset-history-unlock');
+  try {
+    const user = getCurrentUser(req);
+    if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+    if (!['SUPER_ADMIN', 'ADMIN_KABUPATEN'].includes(user.role)) {
+      return res.status(403).json({ error: 'Hanya Admin Kabupaten atau Super Admin yang dapat membuka kunci data.', code: 'UNLOCK_FORBIDDEN' });
+    }
+    const scope = await resolveHistoryScope(req);
+    const rawItems = await loadHistoryItems(scope);
+    const grouped = groupHistoryItems(rawItems, scope);
+    const group = grouped.find(item => item.groupId === req.params.groupId);
+    if (!group) return res.status(404).json({ error: 'Riwayat tidak ditemukan dalam scope akun.', code: 'HISTORY_GROUP_NOT_FOUND' });
+    if (group.datasetType === 'ARKAS') return res.status(422).json({ error: 'Kunci ARKAS tidak dibuka dari Folder Riwayat ini.', code: 'UNLOCK_NOT_APPLICABLE' });
+    const schoolMap = new Map(scope.schools.map(school => [String(school.id), school]));
+    const inGroup = rawItems.filter(item => {
+      if (item.datasetType === 'ARKAS') return false;
+      if (group.summaryKind) {
+        const school = schoolMap.get(String(item.schoolId));
+        return String(item.periodId) === String(group.periodId) && historySchoolLevel(school) === group.level;
+      }
+      return String(item.schoolId) === String(group.schoolId) && String(item.periodId) === String(group.periodId);
+    });
+    const locked = inGroup.filter(item => String(item.status || '').toUpperCase() === 'LOCKED');
+    if (!locked.length) return res.status(409).json({ error: 'Tidak ada data terkunci pada periode ini.', code: 'DATASET_NOT_LOCKED' });
+    const unlocked = [];
+    for (const item of locked) {
+      const row = await unlockDataset({ datasetType: item.datasetType, id: item.id, schoolId: item.schoolId, userId: user.id });
+      if (row) unlocked.push({ id: item.id, datasetType: item.datasetType, schoolId: item.schoolId, status: row.status });
+    }
+    /* Jejak audit tidak boleh menggagalkan pembukaan kunci yang sudah tersimpan. */
+    try {
+      await createAuditLog({ actorUserId: user.id, action: 'DATASET_UNLOCK', entityType: 'transaction_datasets', entityId: group.groupId, schoolId: group.schoolId || null, metadata: { group_id: group.groupId, unlocked: unlocked.map(item => item.id) } });
+    } catch (_) { /* abaikan */ }
+    res.json({ ok: true, unlocked, datasets: unlocked.length, schools: new Set(unlocked.map(item => String(item.schoolId))).size });
+  } catch (error) {
+    console.error('[dataset-history/unlock]', error);
+    res.status(error.status || 409).json({ error: error.message === 'DATASET_NOT_LOCKED' ? 'Data pada periode ini tidak sedang terkunci.' : (error.message || 'Buka kunci gagal.'), code: error.code || error.message || 'DATASET_UNLOCK_FAILED' });
+  }
+});
 app.get('/api/admin/periods', requireRegionalRead, async (req, res) => {
   try {
     if (!supabaseConfigured()) return res.status(503).json({ error: 'Supabase belum dikonfigurasi.', code: 'SUPABASE_NOT_CONFIGURED' });
@@ -3006,14 +3183,17 @@ async function persistRegionalGroups(req, groups) {
       const rows = Array.isArray(group[type.toLowerCase()]) ? group[type.toLowerCase()] : [];
       if (!rows.length) continue;
       const files = Array.isArray(group.files) ? group.files : [];
-      const saved = await replaceTransactionDataset({
-        schoolId: school.id, periodeId: period.id, datasetType: type, rows,
-        sourceFilename: files.join(', ') || null,
-        sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
-        parserVersion: 'regional-multi-v1', uploadedBy: req.currentUser.id,
-         metadata: { npsn, nama_sekolah: school.nama_sekolah, source_files: files, regional_role: req.currentUser.role, sumber_dana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }
+      let saved;
+      try {
+        saved = await replaceTransactionDataset({
+          schoolId: school.id, periodeId: period.id, datasetType: type, rows,
+          sourceFilename: files.join(', ') || null,
+          sourceHash: crypto.createHash('sha256').update(JSON.stringify({ files, type, rows })).digest('hex'),
+          parserVersion: 'regional-multi-v1', uploadedBy: req.currentUser.id,
+           metadata: { npsn, nama_sekolah: school.nama_sekolah, source_files: files, regional_role: req.currentUser.role, sumber_dana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }
 
-      });
+        });
+      } catch (err) { throw teruskanGalatDataset(err, type, period && period.nama_periode); }
       persisted.push({ npsn, school: school.nama_sekolah, period: `${year}-S${semester}`, datasetType: type, rows: rows.length, dataset: Array.isArray(saved) ? saved[0] || saved : saved });
     }
     setPayloadEntry(npsn, { meta: { npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: 'Subang', sumberDana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }, metadata: { ...(group.metadata || {}), sumber_dana: canonicalSourceFund({ sumberDana: group.sumberDana }, {}) }, periode: `${year}-S${semester}`, bku: group.bku || [], bhp: group.bhp || [] }, { published: true, owner: payloadOwnerKey(req) });

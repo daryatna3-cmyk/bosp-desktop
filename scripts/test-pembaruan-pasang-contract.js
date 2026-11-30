@@ -26,6 +26,8 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const baca = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const updater = require('../lib/updater');
+const updaterArgumen = () => updater.ARGUMEN_PASANG;
 
 let lulus = 0;
 let gagal = 0;
@@ -53,21 +55,49 @@ cek(
 );
 
 cek(
-  'WIRING exe yang dijalankan ulang adalah aplikasi ini sendiri',
-  /susunPembungkusPasang\(\{ installer: tujuan, exe: process\.execPath \}\)/.test(main),
-  'process.execPath tidak diteruskan sebagai exe, jadi pembungkus tidak tahu aplikasi mana yang dinyalakan'
+  'WIRING pembungkus menerima exe aplikasi, skrip kartu, dan berkas penanda',
+  /susunPembungkusPasang\(\{[\s\S]{0,260}exe: process\.execPath[\s\S]{0,260}skrip[\s\S]{0,120}penanda/.test(main),
+  'process.execPath / skrip / penanda tidak diteruskan, jadi pembungkus tidak tahu aplikasi mana yang dinyalakan atau kapan pemasangan selesai'
 );
 
 cek(
-  'WIRING jalur cadangan tetap ada kalau pembungkus gagal dibuat',
-  /pembungkus gagal/.test(main) && /spawn\(tujuan, \['\/S'\]/.test(main),
-  'fallback spawn(tujuan, ["/S"]) hilang, pembaruan bisa batal total'
+  'WIRING installer dijalankan dengan --force-run (jalur resmi NSIS membuka aplikasi lagi)',
+  Array.isArray(updaterArgumen()) && updaterArgumen().includes('--force-run')
+    && updaterArgumen().includes('--updated') && updaterArgumen().includes('/S'),
+  'tanpa --force-run, mode /S tidak punya halaman akhir sehingga aplikasi tidak pernah dibuka lagi'
 );
 
 cek(
-  'WIRING pemberitahuan menyebut aplikasi terbuka kembali',
-  /terbuka kembali sendiri/.test(main),
-  'teks dialog masih menyiratkan pengguna harus membuka sendiri'
+  'WIRING jalur cadangan tetap ada kalau kartu gagal disiapkan',
+  /kartu instalasi gagal disiapkan/.test(main) && /spawn\(installer, updater\.ARGUMEN_PASANG/.test(main),
+  'fallback spawn(installer, ARGUMEN_PASANG) hilang, pembaruan bisa batal total'
+);
+
+cek(
+  'WIRING kartu instalasi hidup di proses terpisah dari aplikasi',
+  fs.existsSync(path.join(ROOT, 'lib', 'pasang-ui.ps1'))
+    && /'-File "' \+ skrip/.test(baca('lib/updater.js')),
+  'lib/pasang-ui.ps1 tidak ada, atau pembungkus tidak menjalankannya'
+);
+
+cek(
+  'WIRING kartu instalasi disalin dengan BOM agar PowerShell 5.1 tidak merusak tanda',
+  /fs\.writeFileSync\(skrip, '\\ufeff' \+ fs\.readFileSync\(sumber, 'utf8'\), 'utf8'\)/.test(main),
+  'penyalinan tanpa BOM membuat ⚙ ⏱ ± terbaca sebagai ANSI'
+);
+
+cek(
+  'WIRING aset ikon instalasi 3D disalin dari ikon perangkat proyek',
+  /sample', 'ref', 'Icon Mode User', 'PERANGKAT\.png'/.test(main)
+    && /fs\.copyFileSync\(sumberIkonPasang, ikonPasang\)/.test(main)
+    && /ikonPasang,/.test(main),
+  'ikon perangkat tidak disiapkan untuk kartu instalasi terpisah'
+);
+
+cek(
+  'WIRING tema aplikasi diteruskan ke jendela progres',
+  /query: \{ tema \}/.test(main) && /localStorage\.getItem\('bosp-theme'\)/.test(main),
+  'kartu pembaruan tidak mengikuti mode terang/gelap yang sedang dipakai'
 );
 
 cek(
@@ -137,7 +167,8 @@ cek(
 cek(
   'WIRING pembungkus disusun di lib/updater.js, bukan disalin di main.js',
   /susunPembungkusPasang/.test(baca('lib/updater.js'))
-    && /updater\.susunPembungkusPasang\(\{ installer: tujuan, exe: process\.execPath \}\)/.test(main),
+    && /updater\.susunPembungkusPasang\(\{[\s\S]{0,300}installer,/.test(main)
+    && !/start "" \/wait/.test(main),
   'bentuk .cmd masih ditulis langsung di main.js sehingga tidak bisa diuji terpisah'
 );
 
@@ -149,84 +180,97 @@ cek(
 
 /* ---------- FUNGSI ---------- */
 
-const updater = require('../lib/updater');
-
 /* Bentuk berkas diperiksa sebagai TEKS, bukan dengan menjalankannya: perintah
- * `start` hanya ada di cmd.exe, dan lingkungan uji bisa melarang spawn proses
- * (EPERM). Isi berkas inilah yang menentukan perilaku saat dipasang. */
+ * `start` hanya ada di cmd.exe, dan lingkungan uji bisa melarang spawn proses.
+ * Isi berkas inilah yang menentukan perilaku saat dipasang. */
 function ujiBentukPembungkus() {
+  const pemasang = 'C:\\Users\\USER\\AppData\\Roaming\\BOSP\\update\\BOSP-Setup-1.0.9.exe';
+  const aplikasi = 'C:\\Users\\USER\\AppData\\Local\\Programs\\bosp\\Kertas Kerja BOSP.exe';
+  const skrip = 'C:\\Users\\USER\\AppData\\Local\\Temp\\bosp-pasang-ui.ps1';
+  const ikonPasang = 'C:\\Users\\USER\\AppData\\Local\\Temp\\bosp-ikon-perangkat.png';
+  const penanda = 'C:\\Users\\USER\\AppData\\Local\\Temp\\bosp-pasang-penanda.txt';
   const contoh = updater.susunPembungkusPasang({
-    installer: 'C:\\Users\\USER\\AppData\\Roaming\\BOSP\\update\\BOSP-Setup-1.0.7.exe',
-    exe: 'C:\\Users\\USER\\AppData\\Local\\Programs\\bosp\\Kertas Kerja BOSP.exe'
+    installer: pemasang, exe: aplikasi, skrip, penanda, tema: 'gelap', ikonPasang, log: 'C:\\Temp\\pasang.log',
+    ukuranByte: 210283520, perkiraanDetik: 70
   });
   const baris = contoh.split('\r\n').filter(Boolean);
 
   cek('FUNGSI pembungkus diawali @echo off', baris[0] === '@echo off', 'baris pertama: ' + baris[0]);
+
   cek(
-    'FUNGSI installer dijalankan dengan start /wait (menunggu selesai)',
-    baris[1] === 'start "" /wait "C:\\Users\\USER\\AppData\\Roaming\\BOSP\\update\\BOSP-Setup-1.0.7.exe" /S',
+    'FUNGSI kartu instalasi dijalankan lebih dulu, tanpa jendela konsol',
+    /^start "" \/b "%SystemRoot%\\System32\\WindowsPowerShell\\v1\.0\\powershell\.exe" /.test(baris[1] || '')
+      && (baris[1] || '').includes('-File "' + skrip + '"')
+    && (baris[1] || '').includes('-Aplikasi "' + aplikasi + '"')
+    && (baris[1] || '').includes('-IkonPasang "' + ikonPasang + '"')
+    && (baris[1] || '').includes('-Penanda "' + penanda + '"'),
+
     'baris kedua: ' + baris[1]
   );
+
   cek(
-    'FUNGSI aplikasi dijalankan SESUDAH installer, dengan --updated',
-    baris[2] === 'start "" "C:\\Users\\USER\\AppData\\Local\\Programs\\bosp\\Kertas Kerja BOSP.exe" --updated',
+    'FUNGSI kartu ikut tema aplikasi dan ukuran berkas',
+    (baris[1] || '').includes('-Tema "gelap"') && (baris[1] || '').includes('-UkuranByte 210283520'),
+    'baris kedua: ' + baris[1]
+  );
+
+  cek(
+    'FUNGSI installer dijalankan senyap dengan --updated --force-run',
+    baris[2] === 'start "" /wait "' + pemasang + '" /S --updated --force-run',
     'baris ketiga: ' + baris[2]
   );
+
+  cek(
+    'FUNGSI kode keluar installer ditulis ke berkas penanda',
+    baris[3] === '> "' + penanda + '" echo %ERRORLEVEL%',
+    'baris keempat: ' + baris[3]
+  );
+
   cek(
     'FUNGSI berkas memakai akhir baris CRLF (wajib untuk .cmd)',
     contoh.includes('\r\n') && !/[^\r]\n/.test(contoh),
     'ada akhir baris LF tanpa CR'
   );
+
   let menolakKosong = false;
   try { updater.susunPembungkusPasang({}); } catch (_) { menolakKosong = true; }
   cek('FUNGSI menolak permintaan tanpa installer/exe', menolakKosong,
     'pembungkus kosong tetap dibuat sehingga pemasangan berjalan tanpa penjalan ulang');
+
+  const tanpaKartu = updater.susunPembungkusPasang({ installer: pemasang, exe: aplikasi });
+  const barisPolos = tanpaKartu.split('\r\n').filter(Boolean);
+  cek(
+    'FUNGSI tetap bisa memasang walau kartu tidak dipakai',
+    barisPolos.length === 3 && barisPolos[1] === 'start "" /wait "' + pemasang + '" /S --updated --force-run',
+    'pembungkus tanpa kartu: ' + JSON.stringify(barisPolos)
+  );
 }
 
-/* Uji jalankan sungguhan — hanya kalau lingkungan mengizinkan spawn cmd.exe. */
-function ujiJalankanPembungkus() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-pasang-'));
-  const penandaPasang = path.join(tmp, 'penanda-pasang.txt');
-  const penandaApp = path.join(tmp, 'penanda-app.txt');
-  const installer = path.join(tmp, 'installer.cmd');
-  const aplikasi = path.join(tmp, 'aplikasi.cmd');
+/* Mekanisme yang dipakai kartu untuk tahu pemasangan selesai: pembungkus
+ * menulis %ERRORLEVEL% ke berkas penanda. Diuji langsung — kalau ekspansi
+ * %ERRORLEVEL% terjadi terlalu awal, kartu akan membaca kode yang salah. */
+function ujiPenandaKodeKeluar() {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bosp-penanda-'));
+  const penanda = path.join(tmp, 'bosp-pasang-penanda.txt');
+  const skripUji = path.join(tmp, 'uji-penanda.cmd');
+  fs.writeFileSync(skripUji,
+    ['@echo off', 'cmd /c exit 7', '> "' + penanda + '" echo %ERRORLEVEL%', 'exit /b 0'].join('\r\n') + '\r\n',
+    'utf8');
 
-  fs.writeFileSync(installer,
-    '@echo off\r\nping -n 3 127.0.0.1 >nul\r\necho dipasang > "' + penandaPasang + '"\r\n', 'utf8');
-  fs.writeFileSync(aplikasi,
-    '@echo off\r\necho hidup > "' + penandaApp + '"\r\n', 'utf8');
-
-  const pembungkus = path.join(tmp, 'bosp-pasang-pembaruan.cmd');
-  fs.writeFileSync(pembungkus, updater.susunPembungkusPasang({ installer, exe: aplikasi }), 'utf8');
-
-  const mulai = Date.now();
-  execFileSync('cmd.exe', ['/c', pembungkus], { windowsHide: true, timeout: 30000 });
-  const batas = Date.now() + 8000;
-  while (!fs.existsSync(penandaApp) && Date.now() < batas) {
-    execFileSync('cmd.exe', ['/c', 'ping -n 2 127.0.0.1 >nul'], { windowsHide: true });
-  }
-  const lewat = Date.now() - mulai;
-  const adaPasang = fs.existsSync(penandaPasang);
-  const adaApp = fs.existsSync(penandaApp);
-  const appSetelahPasang = adaPasang && adaApp
-    && fs.statSync(penandaApp).mtimeMs >= fs.statSync(penandaPasang).mtimeMs;
-
-  cek('FUNGSI [jalankan] installer tiruan berjalan', adaPasang, 'penanda pemasangan tidak dibuat');
-  cek('FUNGSI [jalankan] aplikasi menyala lagi sesudah pemasangan', adaApp, 'penanda aplikasi tidak dibuat');
-  cek('FUNGSI [jalankan] aplikasi menyala SETELAH installer selesai', appSetelahPasang,
-    'urutan terbalik — pembungkus tidak menunggu');
-  cek('FUNGSI [jalankan] pembungkus menunggu ~1,2 detik', lewat >= 1000,
-    'selesai dalam ' + lewat + 'ms');
+  execFileSync('cmd.exe', ['/c', skripUji], { windowsHide: true, timeout: 20000 });
+  const isi = fs.existsSync(penanda) ? fs.readFileSync(penanda, 'utf8').trim() : '';
+  cek('FUNGSI [jalankan] penanda mencatat kode keluar installer', isi === '7',
+    'isi penanda: ' + JSON.stringify(isi) + ' (seharusnya 7)');
 
   try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (_) {}
 }
 
 ujiBentukPembungkus();
 try {
-  ujiJalankanPembungkus();
+  ujiPenandaKodeKeluar();
 } catch (error) {
   /* Bukan kegagalan produk: lingkungan uji bisa melarang spawn (EPERM). */
-  console.log('DILEWATI  FUNGSI [jalankan] pembungkus .cmd — lingkungan menolak spawn: ' + error.message.split('\n')[0]);
+  console.log('DILEWATI  FUNGSI [jalankan] penanda — lingkungan menolak spawn: ' + error.message.split('\n')[0]);
 }
 
 console.log('');

@@ -278,6 +278,9 @@ CREATE TABLE IF NOT EXISTS ikatan_perangkat (
   id INTEGER PRIMARY KEY CHECK (id = 1),
   user_id TEXT,
   username TEXT NOT NULL,
+  role TEXT,
+  kecamatan_id TEXT,
+  kabupaten_id TEXT,
   npsn TEXT,
   nama_sekolah TEXT,
   dibuat TEXT NOT NULL

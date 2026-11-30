@@ -1,14 +1,8 @@
 'use strict';
 
 /*
- * test-ikatan-akun.js — uji aturan "satu instalasi satu akun".
- *
- * Yang diuji:
- *   1. Login pertama mengikat perangkat ke akun itu.
- *   2. Login akun lain ditolak 403 PERANGKAT_TERIKAT.
- *   3. Login ulang akun yang sama tetap boleh.
- *   4. Pendaftaran akun baru ditutup setelah ada ikatan.
- *   5. Setelah ikatan dilepas, akun lain boleh mengikat.
+ * test-ikatan-akun.js — uji ikatan akun, kode rilis sekolah, kode admin permanen,
+ * backup wajib, submit paralel, pemakaian ulang, dan cakupan admin.
  */
 
 const fs = require('fs');
@@ -16,15 +10,19 @@ const path = require('path');
 const crypto = require('crypto');
 const { promisify } = require('util');
 const scryptAsync = promisify(crypto.scrypt);
+const { signReleaseCode } = require('../lib/device-release-code');
+const proLicense = require('../lib/pro-license');
+const localBackup = require('../lib/local-backup');
+const adminRelease = require('../lib/admin-release-codes');
 
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(ROOT, 'data', `.tmp-ikatan-${process.pid}`);
 process.env.BOSP_APPDATA = TMP;
-delete process.env.BOSP_DATA_DIR;
-delete process.env.BOSP_TEMPLATE_DIR;
-delete process.env.BOSP_BACKUP_DIR;
-delete process.env.BOSP_LOCAL_DB;
+process.env.BOSP_DATA_DIR = path.join(TMP, 'data');
+process.env.BOSP_TEMPLATE_DIR = path.join(TMP, 'template');
+process.env.BOSP_BACKUP_DIR = path.join(TMP, 'backup');
 process.env.BOSP_LOCAL_DB = path.join(TMP, 'data', 'bosp.db');
+process.env.BOSP_DEVICE_RELEASE_LEDGER = path.join(TMP, 'data', 'device-release-codes-used.json');
 process.env.PORT = '3194';
 process.env.BOSP_AUTH_RATE_LIMIT = '1000';
 process.env.BOSP_API_RATE_LIMIT = '10000';
@@ -63,14 +61,51 @@ async function call(method, url, body, cookie) {
   const db = require('../lib/db-local');
   const ikatan = require('../lib/ikatan-akun');
   const now = new Date().toISOString();
+  const adminRelease = require('../lib/admin-release-codes');
+  const adminCode = label => ({ 'Super admin': '98F3LDGGX7AW', 'Kab. Subang': 'BZV65Z3AA5MH', 'Kec. Binong': 'V4RRUBMB58C8', 'Kec. Purwadadi': 'CFZASYTSU26C', 'Kec. Ciasem': 'DX38PJN6MEMC' })[label];
 
-  await db.request('kabupaten', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kab-i', nama: 'Kabupaten I', created_at: now, updated_at: now } });
-  await db.request('kecamatan', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kec-i', kabupaten_id: 'kab-i', nama: 'Kecamatan I', nama_normalized: 'kecamatan i', created_at: now, updated_at: now } });
+  await db.request('kabupaten', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kab-i', nama: 'Subang', nama_normalized: 'subang', created_at: now, updated_at: now } });
+  await db.request('kecamatan', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kec-i', kabupaten_id: 'kab-i', nama: 'Purwadadi', nama_normalized: 'purwadadi', created_at: now, updated_at: now } });
   for (const nomor of ['1', '2']) {
     await db.request('schools', { on_conflict: 'id' }, { method: 'POST', body: { id: 'sc-i' + nomor, npsn: '2023888' + nomor, nama_sekolah: 'SD IKAT ' + nomor, nama_normalized: 'sd ikat ' + nomor, kecamatan_id: 'kec-i', provinsi: 'Jawa Barat', active: 1, created_at: now, updated_at: now } });
     await db.request('users', { on_conflict: 'id' }, { method: 'POST', body: { id: 'u-i' + nomor, username: 'ikat' + nomor + '@uji', password_hash: await hashPassword('SandiUji123'), role: 'SEKOLAH', school_id: 'sc-i' + nomor, active: 1, created_at: now, updated_at: now } });
   }
   await db.request('users', { on_conflict: 'id' }, { method: 'POST', body: { id: 'u-admin-i', username: 'admin@uji', password_hash: await hashPassword('AdminUji123'), role: 'SUPER_ADMIN', active: 1, created_at: now, updated_at: now } });
+  await db.request('users', { on_conflict: 'id' }, { method: 'POST', body: { id: 'u-admin-kec-i', username: 'adminkec@uji', password_hash: await hashPassword('AdminKec123'), role: 'ADMIN_KECAMATAN', kecamatan_id: 'kec-i', kabupaten_id: 'kab-i', active: 1, created_at: now, updated_at: now } });
+  const sekolahUji = await db.getSchoolByNpsn('20238881');
+  const sekolahScope = { kecamatan: sekolahUji.kecamatan.nama, kabupaten: sekolahUji.kabupaten.nama, npsn: sekolahUji.npsn };
+  const kodeKecamatanCocok = adminRelease.verifyAdminReleaseCodeForSchool('CFZASYTSU26C', sekolahScope);
+  const kodeKecamatanLain = adminRelease.verifyAdminReleaseCodeForSchool('DX38PJN6MEMC', sekolahScope);
+  check('kode admin kecamatan sekolah cocok diterima', kodeKecamatanCocok.ok === true);
+  check('kode admin kecamatan lain ditolak', kodeKecamatanLain.ok === false);
+  check('roster memuat 32 digest unik', adminRelease.ADMIN_CODES.length === 32 && adminRelease.ADMIN_CODES.every(item => /^[a-f0-9]{64}$/.test(item.digest)) && new Set(adminRelease.ADMIN_CODES.map(item => item.digest)).size === 32);
+  const adminVerifyChecks = [
+    adminRelease.verifyAdminReleaseCode(adminCode('Kec. Purwadadi'), { active: true, role: 'ADMIN_KECAMATAN', kecamatan_id: 'kec-i', kabupaten_id: 'kab-i' }, { kecamatan: 'Purwadadi', kabupaten: 'Subang' }).ok === true,
+    adminRelease.verifyAdminReleaseCode(adminCode('Kec. Ciasem'), { active: true, role: 'ADMIN_KECAMATAN', kecamatan_id: 'kec-i', kabupaten_id: 'kab-i' }, { kecamatan: 'Purwadadi', kabupaten: 'Subang' }).ok === false,
+    adminRelease.verifyAdminReleaseCode(adminCode('Kab. Subang'), { active: true, role: 'ADMIN_KABUPATEN' }, { kabupaten: 'Subang' }).ok === true,
+    adminRelease.verifyAdminReleaseCode(adminCode('Super admin'), { active: true, role: 'SUPER_ADMIN' }, {}).ok === true
+  ];
+  check('scope kode admin sesuai kabupaten/kecamatan/super admin', adminVerifyChecks.every(Boolean));
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
+  await ikatan.lepas();
+  const loginAdminUji = await call('POST', '/api/auth/login', { username: 'adminkec@uji', password: 'AdminKec123' });
+  equal('login admin kecamatan mengikat role dan cakupan', loginAdminUji.status, 200);
+  const ikatanAdmin = await ikatan.baca();
+  equal('role admin tersimpan dalam ikatan', ikatanAdmin.role, 'ADMIN_KECAMATAN');
+  equal('wilayah admin kecamatan tersimpan dalam ikatan', ikatanAdmin.kecamatanId, 'kec-i');
+  const payloadKodePro = JSON.stringify({ v: 1, npsn: '20238881', sampai: '2099-12-31', plan: 'PRO' });
+  const kodeProUji = proLicense.b64urlEncode(Buffer.from(payloadKodePro)) + '.' + proLicense.b64urlEncode(crypto.sign(null, Buffer.from(payloadKodePro), privateKey));
+  const verifyDeviceReleaseCodeAsTest = proLicense.verifyDeviceReleaseCode;
+  proLicense.verifyDeviceReleaseCode = (kode, opsi) => verifyDeviceReleaseCodeAsTest(kode, { ...opsi, kunciPublik: publicKey });
+  const backupCalls = [];
+  const realBackup = localBackup.runBackup;
+  const releaseLedger = path.join(TMP, 'data', 'device-release-codes-used.json');
+  const releaseCode = (npsn, expiresAt = Date.now() + 15 * 60 * 1000, nonce = crypto.randomBytes(24).toString('base64url')) =>
+    signReleaseCode({ npsn, expiresAt, nonce }, privateKey);
+  localBackup.runBackup = async (options) => {
+    backupCalls.push({ binding: await ikatan.baca(), options });
+    return { ok: true, created: true, dir: path.join(TMP, 'backup-test'), dbBytes: fs.statSync(process.env.BOSP_LOCAL_DB).size };
+  };
 
   require(path.join(ROOT, 'server.js'));
   const batas = Date.now() + 45000;
@@ -106,27 +141,67 @@ async function call(method, url, body, cookie) {
   const status = await call('GET', '/api/auth/google-status');
   equal('status memuat ikatan', status.data && status.data.ikatan && status.data.ikatan.username, 'ikat1@uji');
 
-  console.log('\n[6] Endpoint pemulihan dibatasi dan menolak non-admin');
+  console.log('\n[6] Pelepasan ikatan sekolah: kode DEVICE_RELEASE dan kecocokan NPSN');
   process.env.BOSP_DESKTOP = '';
-  const modeWeb = await call('POST', '/api/auth/release-device-binding', { username: 'admin@uji', password: 'AdminUji123' });
-  equal('endpoint pemulihan menolak mode web', modeWeb.status, 404);
+  const modeWebRelease = await call('POST', '/api/auth/release-device-binding', { kode: 'palsu' });
+  equal('endpoint release menolak mode web', modeWebRelease.status, 404);
   process.env.BOSP_DESKTOP = '1';
-  const adminSalah = await call('POST', '/api/auth/release-device-binding', { username: 'ikat1@uji', password: 'SandiUji123' });
-  equal('akun sekolah tidak berwenang melepas ikatan', adminSalah.status, 403);
-  const sandiSalah = await call('POST', '/api/auth/release-device-binding', { username: 'admin@uji', password: 'salah' });
-  equal('password admin salah ditolak', sandiSalah.status, 403);
-  const adminValid = await call('POST', '/api/auth/release-device-binding', { username: 'admin@uji', password: 'AdminUji123' });
-  equal('admin sah melepas ikatan setelah backup', adminValid.status, 200);
-  equal('balasan menyatakan binding dilepas', adminValid.data && adminValid.data.released, true);
-  check('backup disiapkan sebelum release', Boolean(adminValid.data && adminValid.data.backup && adminValid.data.backup.dbBytes > 0));
+  const statusPerangkat = await call('GET', '/api/auth/google-status');
+  equal('status login memberi NPSN ikatan untuk admin', statusPerangkat.data && statusPerangkat.data.ikatan && statusPerangkat.data.ikatan.npsn, '20238881');
+  equal('endpoint permintaan lama sudah dihapus', (await call('POST', '/api/auth/device-binding-release-request', {})).status, 404);
+  const challengeLama = await call('POST', '/api/auth/release-device-binding', { kode: releaseCode('20238881'), challenge: 'x' });
+  equal('format challenge lama ditolak eksplisit', challengeLama.status, 400);
+  const kodePalsu = await call('POST', '/api/auth/release-device-binding', { kode: 'palsu' });
+  equal('kode asal-asalan ditolak', kodePalsu.status, 403);
+  equal('kredensial admin lama tidak lagi diterima', (await call('POST', '/api/auth/release-device-binding', { username: 'admin@uji', password: 'AdminUji123' })).status, 400);
+  const kodeProDitolak = await call('POST', '/api/auth/release-device-binding', { kode: kodeProUji });
+  equal('kode aktivasi PRO ditolak sebagai kode pelepasan', kodeProDitolak.status, 403);
+  const kodeNpsnLain = releaseCode('20238882');
+  const pinjam = await call('POST', '/api/auth/release-device-binding', { kode: kodeNpsnLain });
+  equal('kode untuk NPSN lain ditolak', pinjam.status, 403);
+  const kodeKedaluwarsa = releaseCode('20238881', Date.now() - 1000);
+  const expiredRelease = await call('POST', '/api/auth/release-device-binding', { kode: kodeKedaluwarsa });
+  equal('kode pelepasan kedaluwarsa ditolak', expiredRelease.status, 403);
+  const kode = releaseCode('20238881');
+  localBackup.runBackup = async () => ({ ok: false, created: false, error: 'uji gagal' });
+  const backupFailedRelease = await call('POST', '/api/auth/release-device-binding', { kode });
+  equal('backup gagal menggagalkan pelepasan', backupFailedRelease.status, 500);
+  equal('ikatan tetap ada jika backup gagal', (await ikatan.baca()).username, 'ikat1@uji');
+  equal('ledger tetap kosong jika backup gagal', fs.existsSync(releaseLedger) ? JSON.parse(fs.readFileSync(releaseLedger, 'utf8')).some(item => item.nonce === proLicense.uraiKode(kode).payload.nonce) : false, false);
+  localBackup.runBackup = async (options) => {
+    backupCalls.push({ binding: await ikatan.baca(), options });
+    await new Promise(resolve => setTimeout(resolve, 150));
+    return { ok: true, created: true, dir: path.join(TMP, 'backup-test'), dbBytes: fs.statSync(process.env.BOSP_LOCAL_DB).size };
+  };
+  const releasePromise = call('POST', '/api/auth/release-device-binding', { kode });
+  await new Promise(resolve => setTimeout(resolve, 25));
+  const concurrentReleasePromise = call('POST', '/api/auth/release-device-binding', { kode });
+  const release = await releasePromise;
+  const concurrentRelease = await concurrentReleasePromise;
+  equal('submit paralel ditolak saat backup berjalan', concurrentRelease.status, 409);
+  equal('kode sah melepas ikatan setelah backup', release.status, 200);
+  equal('balasan menyatakan binding dilepas', release.data && release.data.released, true);
+  check('backup disiapkan sebelum release', Boolean(release.data && release.data.backup && release.data.backup.dbBytes > 0));
+  equal('backup dipanggil sebelum ikatan dilepas', backupCalls[0] && backupCalls[0].binding && backupCalls[0].binding.username, 'ikat1@uji');
   equal('ikatan perangkat kosong sesudah endpoint', await ikatan.baca(), null);
+  const releaseUlang = await call('POST', '/api/auth/release-device-binding', { kode });
+  equal('kode yang sama tidak dapat dipakai ulang', releaseUlang.status, 410);
+  equal('nonce pemakaian tersimpan persisten di ledger', JSON.parse(fs.readFileSync(releaseLedger, 'utf8')).some(item => item.nonce === proLicense.uraiKode(kode).payload.nonce), true);
+  const masukUlangUntukReplay = await call('POST', '/api/auth/login', { username: 'ikat1@uji', password: 'SandiUji123' });
+  equal('akun lama bisa mengikat ulang sebelum uji replay lintas ikatan', masukUlangUntukReplay.status, 200);
+  const replaySetelahRebind = await call('POST', '/api/auth/release-device-binding', { kode });
+  equal('kode lama tetap ditolak setelah perangkat terikat ulang', replaySetelahRebind.status, 410);
+  await ikatan.lepas();
   const masuk3 = await call('POST', '/api/auth/login', { username: 'ikat2@uji', password: 'SandiUji123' });
   equal('akun sekolah lain bisa login sesudah release', masuk3.status, 200);
   const baru = await ikatan.baca();
   equal('perangkat kini terikat akun kedua', baru && baru.username, 'ikat2@uji');
 
+
   db.close();
+  localBackup.runBackup = realBackup;
   fs.rmSync(TMP, { recursive: true, force: true });
+
 
   console.log('\n==================================================');
   console.log('LULUS: ' + lulus + ' pemeriksaan');

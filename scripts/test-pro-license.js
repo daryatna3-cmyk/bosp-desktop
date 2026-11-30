@@ -18,7 +18,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { promisify } = require('util');
 const scryptAsync = promisify(crypto.scrypt);
-const { verifyKode, b64urlEncode, b64urlDecode } = require('../lib/pro-license');
+const { verifyKode, verifyDeviceReleaseCode, b64urlEncode, b64urlDecode } = require('../lib/pro-license');
+const { signReleaseCode } = require('../lib/device-release-code');
 
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(ROOT, 'data', `.tmp-pro-${process.pid}`);
@@ -78,6 +79,13 @@ async function call(method, url, body, cookie) {
     const sah = buatKode('20233250', '2099-12-31', kunci);
 
     const hasilSah = verifyKode(sah, { npsn: '20233250' });
+    equal('kode PRO ditolak sebagai kode pelepasan', verifyDeviceReleaseCode(sah, { npsn: '20233250' }).kodeAlasan, 'KODE_TUJUAN');
+    const kodeLepas = signReleaseCode({ npsn: '20233250', expiresAt: Date.now() + 15 * 60 * 1000, nonce: crypto.randomBytes(24).toString('base64url') }, kunci);
+    equal('kode pelepasan diterima untuk NPSN yang cocok', verifyDeviceReleaseCode(kodeLepas, { npsn: '20233250' }).ok, true);
+    equal('kode pelepasan ditolak untuk NPSN berbeda', verifyDeviceReleaseCode(kodeLepas, { npsn: '20232589' }).kodeAlasan, 'KODE_NPSN_LAIN');
+    const payloadNoncePalsu = JSON.stringify({ v: 1, purpose: 'DEVICE_RELEASE', npsn: '20233250', expiresAt: Date.now() + 60000, nonce: 'short' });
+    const kodeNoncePalsu = b64urlEncode(Buffer.from(payloadNoncePalsu)) + '.' + b64urlEncode(crypto.sign(null, Buffer.from(payloadNoncePalsu), kunci));
+    equal('kode pelepasan tanpa nonce valid ditolak', verifyDeviceReleaseCode(kodeNoncePalsu, { npsn: '20233250' }).kodeAlasan, 'KODE_NONCE');
     check('kode sah diterima', hasilSah.ok === true, JSON.stringify(hasilSah));
 
     const sekolahLain = verifyKode(sah, { npsn: '20232589' });

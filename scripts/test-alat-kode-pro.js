@@ -21,7 +21,7 @@ const http = require('http');
 const crypto = require('crypto');
 const assert = require('assert');
 
-const { verifyKode, uraiKode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
+const { verifyKode, verifyDeviceReleaseCode, uraiKode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
 
 const AKAR = path.resolve(__dirname, '..');
 const ALAT = path.join(AKAR, 'alat-pro', 'server-kode-pro.js');
@@ -201,8 +201,27 @@ async function ujiAlatDenganKunciAsli() {
       tanggalManual.status === 200 && tanggalManual.json && String(tanggalManual.json.sampai).slice(0, 10) === tanggal(400),
       JSON.stringify(tanggalManual.json && tanggalManual.json.error));
 
+    const rilis = await minta(s.port, '/api/buat-pelepas-ikatan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { npsn: '999999999' }
+    });
+    cek('alat membuat kode pelepasan berdasarkan NPSN', rilis.status === 200 && rilis.json && rilis.json.hasil && rilis.json.hasil.sah === true && rilis.json.hasil.npsn === '999999999', JSON.stringify(rilis.json && rilis.json.error));
+    const hasilRilis = rilis.json && rilis.json.hasil || {};
+    const kodeRilis = verifyDeviceReleaseCode(hasilRilis.kode, { npsn: '999999999' });
+    cek('kode pelepasan lolos verifikasi aplikasi', kodeRilis.ok === true, kodeRilis.alasan);
+    cek('kode pelepasan ditolak untuk NPSN lain', verifyDeviceReleaseCode(hasilRilis.kode, { npsn: '888888888' }).kodeAlasan === 'KODE_NPSN_LAIN');
+    cek('payload PRO ditolak sebagai kode pelepasan', verifyDeviceReleaseCode(pertama.kode, { npsn: '999999999' }).kodeAlasan === 'KODE_TUJUAN');
+    const rilisNpsnSalah = await minta(s.port, '/api/buat-pelepas-ikatan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { npsn: 'abc' }
+    });
+    cek('alat menolak NPSN tidak valid', rilisNpsnSalah.status === 400, 'status ' + rilisNpsnSalah.status);
+    const formatLama = await minta(s.port, '/api/buat-pelepas-ikatan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { npsn: '999999999', permintaan: 'token-lama' }
+    });
+    cek('format permintaan lama ditolak secara eksplisit', formatLama.status === 400 && formatLama.json && formatLama.json.kodeAlasan === 'FORMAT_PERMINTAAN_LAMA');
+
     const riwayat = fs.existsSync(riwayatUji) ? fs.readFileSync(riwayatUji, 'utf8') : '';
     cek('riwayat mencatat NPSN yang dibuat', /999999999/.test(riwayat) && /888888888/.test(riwayat));
+    cek('riwayat mencatat jenis PRO dan pelepasan', /PRO/.test(riwayat) && /DEVICE_RELEASE/.test(riwayat));
 
     const daftarRiwayat = await minta(s.port, '/api/riwayat?t=' + s.token);
     cek('riwayat bisa dibaca alat', daftarRiwayat.status === 200 && Array.isArray(daftarRiwayat.json.riwayat) && daftarRiwayat.json.riwayat.length >= 2);
@@ -213,7 +232,7 @@ async function ujiAlatDenganKunciAsli() {
     const barisRiwayat = (daftarRiwayat.json && daftarRiwayat.json.riwayat) || [];
     const kolomBenar = barisRiwayat.length > 0 && barisRiwayat.every((b) =>
       /^\d{6,12}$/.test(String(b.npsn || ''))
-      && /^\d{4}-\d{2}-\d{2}$/.test(String(b.sampai || ''))
+      && (b.jenis === 'DEVICE_RELEASE' ? !Number.isNaN(new Date(b.sampai).getTime()) : /^\d{4}-\d{2}-\d{2}$/.test(String(b.sampai || '')))
       && /^eyJ/.test(String(b.kode || ''))
       && !Number.isNaN(new Date(b.waktu).getTime()));
     cek('kolom riwayat tidak bergeser', kolomBenar, JSON.stringify(barisRiwayat[0] || {}));

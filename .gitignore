@@ -75,3 +75,45 @@ bosp-serve.*
 
 /dist/
 /rilis/
+
+# Sertifikat penanda tangan kode: .pfx itu kunci pribadi, JANGAN pernah masuk repo.
+/sertifikat/
+*.pfx
+
+# Folder cadangan skrip build kalau akar drive D: tidak bisa ditulisi.
+/_build-temp/
+/_build-cache/
+
+# Catatan kode pelepasan akun (berisi NPSN + kode nyata). Sama seperti /Akun Admin.xlsx:
+# alatnya boleh di repo, catatan penerbitannya tidak.
+/Akun Admin - Kode Pelepasan.xlsx
+
+# Berkas kerja/probe saat menyetel tampilan installer. Sumbernya (gen*.py, shot.ps1)
+# tetap terlacak; keluarannya tidak perlu ikut repo.
+/build/skin-lab/
+/build/skin/*.png
+/build/nsis/_fetch/
+/build/uji-*.ps1
+/artifacts/
+/scripts/probe-*.ps1
+/scripts/screenshot-*.ps1
+/scripts/shot-*.ps1
+/scripts/_dbg-find.ps1
+/scripts/fast-flow.ps1
+/scripts/test-next.ps1
+/scripts/tmp-*.js
+
+# Cadangan berkas lama buatan tangan (mis. app.js sebelum fitur X). Riwayatnya ada di git.
+*.bak
+/public/app.js.from-installed-*
+/public/app.js.pre-installer-restore-*
+/public/app.js.recovery-*
+/public/app.js.before-feature-recovery-*
+
+# Salinan proyek sebelum pekerjaan PRO (disimpan lokal, bukan untuk repo).
+/recovery-before-pro/
+
+# Basis data awal untuk installer. Isinya DATA NYATA (1.058 sekolah, 68 pengguna,
+# 13.279 baris BKU, 5.574 baris BHP) — dipakai saat membangun installer, TIDAK
+# untuk disimpan di repo. Sama alasannya dengan aturan /sample/*.pdf di atas.
+/seed/
