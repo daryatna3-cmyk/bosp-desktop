@@ -936,11 +936,52 @@ if (!kunciInstance) {
     }
   });
 
+  /* Pintasan desktop bisa tertinggal menunjuk folder kerja sementara NSIS
+   * (%TEMP%\nsyXXXX.tmp\old-install). Itu terjadi kalau pemasangan berjalan
+   * selagi aplikasi masih terbuka: versi lama dipindahkan ke folder temp, lalu
+   * pintasan sempat ditulis dengan jalur temp itu. Setelah temp dibersihkan,
+   * Windows menolak membukanya dengan pesan "telah diubah atau dipindahkan".
+   * Di sini pintasan seperti itu ditulis ulang ke lokasi aplikasi yang sedang
+   * berjalan. Hanya berkas .lnk di Desktop yang targetnya bernama sama dengan
+   * aplikasi ini yang disentuh; pintasan lain tidak diusik. */
+  function rapikanPintasanDesktop() {
+    if (!app.isPackaged || SMOKE) return;
+    let folder;
+    try { folder = app.getPath('desktop'); } catch (error) { return; }
+    let daftar = [];
+    try {
+      daftar = fs.readdirSync(folder).filter((nama) => nama.toLowerCase().endsWith('.lnk'));
+    } catch (error) { return; }
+    const namaExe = path.basename(process.execPath).toLowerCase();
+    const exeKini = path.resolve(process.execPath).toLowerCase();
+    for (const nama of daftar) {
+      const jalur = path.join(folder, nama);
+      let tautan;
+      try { tautan = shell.readShortcutLink(jalur); } catch (error) { continue; }
+      if (!tautan || !tautan.target) continue;
+      if (path.basename(tautan.target).toLowerCase() !== namaExe) continue;
+      if (path.resolve(tautan.target).toLowerCase() === exeKini) continue;
+      try {
+        shell.writeShortcutLink(jalur, 'update', {
+          target: process.execPath,
+          cwd: path.dirname(process.execPath),
+          icon: process.execPath,
+          iconIndex: 0,
+          description: 'Kertas Kerja BOSP'
+        });
+        log('pintasan desktop diperbaiki: ' + nama + ' -> ' + process.execPath);
+      } catch (error) {
+        log('pintasan desktop tidak bisa diperbaiki (' + nama + '): ' + error.message);
+      }
+    }
+  }
+
   app.whenReady().then(async () => {
     pasangIpc();
     log('aplikasi desktop mulai; versi ' + app.getVersion() + '; paket=' + app.isPackaged
       + '; boot=' + Math.round(process.uptime() * 1000) + 'ms'
       + (process.argv.includes('--updated') ? '; dibuka ulang setelah pembaruan' : ''));
+    rapikanPintasanDesktop();
     /* Jendela dibuat SEBELUM menunggu server lokal, dengan halaman tunggu ringan.
      * Uji otomatis tetap memakai halaman asli saja supaya pemeriksaannya tidak
      * membaca halaman tunggu. */

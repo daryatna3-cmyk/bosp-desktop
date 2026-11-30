@@ -82,15 +82,19 @@
  * hanya punya tombol Cancel, jadi setelah semua berkas terpasang installer
  * langsung maju ke halaman selesai. */
 !macro customInstall
-  /* TIDAK ada klik program di sini.
-   *
-   * Percobaan mengirim BM_CLICK / WM_COMMAND IDOK ke tombol Next dari dalam
-   * section SELALU dibuang NSIS: selama section berjalan tombol Next dalam
-   * keadaan nonaktif, dan .onInstSuccess baru dipanggil setelah wizard selesai
-   * (jadi tidak bisa dipakai untuk memajukan halaman). Yang berhasil adalah
-   * tombol Next ASLI yang diletakkan di kanvas desain oleh BospProgressShow:
-   * NSIS sendiri yang mengaktifkannya begitu section selesai, dan klik pengguna
-   * di situ yang memindahkan wizard ke halaman selesai. */
+  /* Pintasan desktop DIPAKSA dibuat ulang di setiap pemasangan, termasuk saat
+   * memperbarui. Macro bawaan electron-builder ("addDesktopLink") melewati
+   * pembuatan pintasan ketika $keepShortcuts aktif -- dan jalur pembaruan
+   * memang mengaktifkannya. Akibatnya pintasan lama yang targetnya salah
+   * (mis. menunjuk %TEMP%\nsyXXXX.tmp\old-install) ikut bertahan, dan Windows
+   * menolak membukanya dengan pesan "telah diubah atau dipindahkan".
+   * Di sini targetnya ditulis dari $INSTDIR yang sebenarnya. */
+  !ifndef DO_NOT_CREATE_DESKTOP_SHORTCUT
+    !ifdef SHORTCUT_NAME
+      CreateShortCut "$DESKTOP\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0 "" "" "${APP_DESCRIPTION}"
+      ClearErrors
+    !endif
+  !endif
 !macroend
 
 /* Kanvas desain 480x320 px harus tampil 1:1, bukan diskalakan Windows.
