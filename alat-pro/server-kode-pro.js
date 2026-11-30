@@ -31,6 +31,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { exec } = require('child_process');
 const { verifyKode, verifyDeviceReleaseCode, b64urlEncode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
+const recoveryCode = require('../lib/recovery-code');
 const deviceReleaseCode = require('../lib/device-release-code');
 
 const HOST = '127.0.0.1';
@@ -326,6 +327,63 @@ async function tanganiBuat(req, res) {
   return kirimJson(res, 200, { ok: true, sampai, jumlah: hasil.length, hasil });
 }
 
+/* Kode pemulihan akun: sasaran boleh NPSN (akun sekolah) atau username (akun admin).
+ * Kode tidak memuat sandi. Sekolah menentukan sandi barunya sendiri di halaman login,
+ * jadi kode ini aman dikirim lewat WhatsApp: yang bisa dilakukan pemegang kode hanya
+ * memulihkan akun itu, sekali, sebelum masa berlakunya habis. */
+async function tanganiBuatPemulihan(req, res) {
+  if (!siapMembuat) {
+    return kirimJson(res, 409, {
+      ok: false,
+      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi, jadi kode yang dibuat tidak akan diterima.',
+      kodeAlasan: 'KUNCI_TIDAK_SIAP'
+    });
+  }
+  let badan;
+  try { badan = await bacaBadan(req); }
+  catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
+
+  const sasaran = String(badan.target || badan.sasaran || '').trim();
+  if (!sasaran) return kirimJson(res, 400, { ok: false, error: 'Isi NPSN sekolah atau username akun.', kodeAlasan: 'SASARAN_KOSONG' });
+
+  const menit = Number(badan.menit || 60);
+  if (!Number.isFinite(menit) || menit < 5 || menit > 1440) {
+    return kirimJson(res, 400, { ok: false, error: 'Masa berlaku harus 5–1440 menit.', kodeAlasan: 'MENIT_TIDAK_VALID' });
+  }
+
+  const npsn = /^\d{6,12}$/.test(sasaran) ? sasaran : '';
+  const username = npsn ? '' : sasaran.toLowerCase();
+  if (!npsn && !/^[A-Za-z0-9._@+-]{3,120}$/.test(username)) {
+    return kirimJson(res, 400, { ok: false, error: 'Sasaran harus NPSN 6–12 angka atau username/email yang sah.', kodeAlasan: 'SASARAN_TIDAK_VALID' });
+  }
+
+  const issuedAt = Date.now();
+  const expiresAt = issuedAt + Math.round(menit) * 60 * 1000;
+  const nonce = crypto.randomBytes(24).toString('base64url');
+  let kode;
+  try {
+    kode = recoveryCode.signRecoveryCode({ npsn, username, issuedAt, expiresAt, nonce }, kunciPrivat);
+  } catch (error) {
+    return kirimJson(res, 400, { ok: false, error: error.message, kodeAlasan: 'TANDA_TANGAN_GAGAL' });
+  }
+
+  /* Uji ulang dengan verifikator yang dipakai aplikasi: kalau gagal di sini, kode
+   * tidak boleh keluar sama sekali. */
+  const cek = recoveryCode.verifyRecoveryCode(kode, {
+    npsn: npsn || undefined,
+    username: username || undefined,
+    sekarang: Date.now()
+  });
+  if (!cek.ok) {
+    return kirimJson(res, 500, { ok: false, error: 'Kode pemulihan gagal diverifikasi ulang: ' + cek.alasan, kodeAlasan: cek.kodeAlasan });
+  }
+
+  catatRiwayat([{ npsn: npsn || username, sampai: new Date(expiresAt).toISOString(), kode }], 'ACCOUNT_RECOVERY');
+  return kirimJson(res, 200, {
+    ok: true,
+    hasil: { kode, target: npsn || username, jenis: npsn ? 'NPSN' : 'USERNAME', issuedAt, expiresAt, menit: Math.round(menit) }
+  });
+}
 /* -------------------------------------------------------------- peladen */
 
 const server = http.createServer(async (req, res) => {
@@ -421,6 +479,10 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && url.pathname === '/api/buat-pelepas-ikatan') {
     return tanganiBuatPelepasan(req, res);
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/buat-pemulihan') {
+    return tanganiBuatPemulihan(req, res);
   }
 
   /* Tombol tutup di halaman benar-benar mematikan alat, supaya tidak ada proses

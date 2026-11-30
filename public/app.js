@@ -1861,6 +1861,77 @@
     } finally { submit.disabled = false; }
   });
 
+  /* ---------- pemulihan akun dengan kode bertanda tangan (desktop) ----------
+   * Kode dibuat pemilik aplikasi di alat-pro dan dikirim lewat WhatsApp. Yang
+   * diperiksa di sini hanya tanda tangan Ed25519 dengan kunci publik bawaan, jadi
+   * tidak butuh internet dan kode tidak bisa dipalsukan. */
+  const pemulihanAkun = $('#pemulihan-akun');
+  const pemulihanAkunOverlay = $('#pemulihan-akun-overlay');
+  const pemulihanAkunMessage = $('#pemulihan-akun-message');
+  function pesanPemulihanAkun(teks, jenis = '') {
+    if (!pemulihanAkunMessage) return;
+    pemulihanAkunMessage.textContent = teks || '';
+    pemulihanAkunMessage.className = 'plh-message' + (jenis ? ' ' + jenis : '') + (teks ? '' : ' hidden');
+  }
+  function tutupPemulihanAkun() {
+    if (!pemulihanAkun) return;
+    pemulihanAkun.classList.add('hidden');
+    pemulihanAkunOverlay?.classList.add('hidden');
+    document.body.classList.remove('pemulihan-akun-open');
+    $('#pemulihan-akun-form')?.reset();
+    pesanPemulihanAkun('');
+  }
+  function bukaPemulihanAkun() {
+    if (!pemulihanAkun || $('#login-screen')?.classList.contains('hidden')) return;
+    pemulihanAkun.classList.remove('hidden');
+    pemulihanAkunOverlay?.classList.remove('hidden');
+    document.body.classList.add('pemulihan-akun-open');
+    pesanPemulihanAkun('');
+    $('#pemulihan-akun-target')?.focus();
+  }
+  $('#pemulihan-akun-open')?.addEventListener('click', bukaPemulihanAkun);
+  $('#pemulihan-akun-close')?.addEventListener('click', tutupPemulihanAkun);
+  $('#pemulihan-akun-cancel')?.addEventListener('click', tutupPemulihanAkun);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && pemulihanAkun && !pemulihanAkun.classList.contains('hidden')) tutupPemulihanAkun();
+  });
+  $('#pemulihan-akun-form')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const target = String($('#pemulihan-akun-target')?.value || '').trim();
+    const kode = String($('#pemulihan-akun-kode')?.value || '').trim().replace(/\s+/g, '');
+    const emailBaru = String($('#pemulihan-akun-email')?.value || '').trim();
+    const sandi = String($('#pemulihan-akun-sandi')?.value || '');
+    const ulangi = String($('#pemulihan-akun-ulangi')?.value || '');
+    const submit = $('#pemulihan-akun-submit');
+    if (!target) return pesanPemulihanAkun('Isi NPSN sekolah atau username akun dulu.', 'error');
+    if (!kode) return pesanPemulihanAkun('Tempel kode pemulihan dari admin kabupaten.', 'error');
+    if (sandi.length < 6) return pesanPemulihanAkun('Sandi baru minimal 6 karakter.', 'error');
+    if (sandi !== ulangi) return pesanPemulihanAkun('Ulangi sandi belum sama dengan sandi baru.', 'error');
+    submit.disabled = true;
+    pesanPemulihanAkun('Memeriksa kode dan membuat cadangan data…');
+    try {
+      const response = await fetch('/api/auth/recover-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode, target, sandiBaru: sandi, emailBaru: emailBaru || undefined })
+      });
+      const hasil = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(hasil.error || 'Akun gagal dipulihkan.');
+      const usernameAkhir = hasil.username || emailBaru || target;
+      tutupPemulihanAkun();
+      const kolomAkun = $('#login-username');
+      if (kolomAkun) kolomAkun.value = usernameAkhir;
+      const kolomSandi = $('#login-password');
+      if (kolomSandi) { kolomSandi.value = ''; kolomSandi.focus(); }
+      const pesanLogin = $('#login-message');
+      if (pesanLogin) {
+        pesanLogin.textContent = (hasil.message || 'Akun dipulihkan.') + ' Masukkan sandi baru yang tadi Anda ketik untuk login.';
+        pesanLogin.className = 'login-message';
+      }
+    } catch (error) {
+      pesanPemulihanAkun(error.message, 'error');
+    } finally { submit.disabled = false; }
+  });
   $('#login-form').addEventListener('submit', async e => {
     e.preventDefault();
     const message = $('#login-message');
@@ -7320,6 +7391,8 @@ const viewLoading = new Set();
           document.querySelectorAll('.btn-google, .login-divider').forEach(el => el.classList.add('hidden'));
           const forgotEmail = $('#forgot-email-link');
           if (forgotEmail) forgotEmail.classList.add('hidden');
+          const pemulihanOpen = $('#pemulihan-akun-open');
+          if (pemulihanOpen) pemulihanOpen.classList.remove('hidden');
         }
       }
     } catch (e) { state.googleConfigured = false; }

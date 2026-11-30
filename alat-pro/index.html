@@ -442,6 +442,29 @@
       <div id="hasil-pelepas-ikatan" class="release-result sembunyi"></div>
     </div>
   </section>
+  <section>
+    <div class="card card-release card-blue">
+      <div class="card-head">
+        <img src="/ikon/locked.png" alt="" />
+        <div class="judul">
+          <h2>Kode Pemulihan Akun</h2>
+          <span class="sub">Untuk sekolah yang lupa email login atau sandi. Masukkan NPSN untuk akun sekolah, atau username untuk akun admin. Kode ditandatangani di laptop ini, dipakai sekali, dan tidak memuat sandi.</span>
+        </div>
+      </div>
+      <label for="target-pemulihan">NPSN sekolah atau username admin</label>
+      <div class="release-input-row">
+        <input id="target-pemulihan" maxlength="120" placeholder="Contoh: 20233250 atau sdn_balewinaya@gmail.com" />
+        <select id="menit-pemulihan" aria-label="Masa berlaku kode pemulihan">
+          <option value="60" selected>Berlaku 60 menit</option>
+          <option value="180">Berlaku 3 jam</option>
+          <option value="1440">Berlaku 24 jam</option>
+        </select>
+        <button class="btn btn-buat" type="button" id="tombol-buat-pemulihan">Buat Kode Pemulihan</button>
+      </div>
+      <div id="pesan-pemulihan" class="pesan" role="status"></div>
+      <div id="hasil-pemulihan" class="release-result sembunyi"></div>
+    </div>
+  </section>
 
   <section>
     <div class="card card-purple">
@@ -646,6 +669,63 @@
     }).then(function () { tombol.disabled = false; });
   });
 
+
+  /* --------------------------------------------- kode pemulihan akun */
+  function pesanPemulihan(teks, jenis) {
+    var p = el('pesan-pemulihan');
+    p.textContent = teks || '';
+    p.className = 'pesan' + (jenis ? ' ' + jenis : '');
+  }
+
+  function pesanWhatsappPemulihan(hasil) {
+    return 'Kode pemulihan akun Kertas Kerja BOSP\n'
+      + (hasil.jenis === 'NPSN' ? 'NPSN sekolah: ' : 'Username: ') + hasil.target + '\n'
+      + 'Berlaku sampai: ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '\n\n'
+      + hasil.kode + '\n\n'
+      + 'Cara pakai: buka aplikasi, di halaman login klik \"Lupa email atau sandi\", lalu isi NPSN/username, tempel kode ini, dan tentukan email serta sandi baru. Setelah tersimpan, login seperti biasa.';
+  }
+
+  el('tombol-buat-pemulihan').addEventListener('click', function () {
+    var tombol = this;
+    var target = (el('target-pemulihan').value || '').trim();
+    if (!target) { pesanPemulihan('Isi NPSN sekolah atau username admin dulu.', 'galat'); return; }
+    var menit = Number(el('menit-pemulihan').value || 60);
+    pesanPemulihan('Menandatangani kode…');
+    tombol.disabled = true;
+    minta('/api/buat-pemulihan', { method: 'POST', badan: { target: target, menit: menit } }).then(function (data) {
+      var hasil = data.hasil;
+      var kotak = el('hasil-pemulihan');
+      kotak.textContent = '';
+      var ket = document.createElement('p');
+      ket.textContent = 'Kode untuk ' + (hasil.jenis === 'NPSN' ? 'NPSN ' : 'akun ') + hasil.target
+        + ', berlaku sampai ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '.';
+      var kode = document.createElement('code');
+      kode.className = 'kode';
+      kode.textContent = hasil.kode;
+      var baris = document.createElement('div');
+      baris.className = 'kode-aksi';
+      var bKode = document.createElement('button');
+      bKode.type = 'button';
+      bKode.className = 'btn-kecil';
+      bKode.textContent = 'Salin kode';
+      bKode.addEventListener('click', function () { salin(hasil.kode, bKode); });
+      var bPesan = document.createElement('button');
+      bPesan.type = 'button';
+      bPesan.className = 'btn-kecil';
+      bPesan.textContent = 'Salin pesan WhatsApp';
+      bPesan.addEventListener('click', function () { salin(pesanWhatsappPemulihan(hasil), bPesan); });
+      baris.appendChild(bKode);
+      baris.appendChild(bPesan);
+      kotak.appendChild(ket);
+      kotak.appendChild(kode);
+      kotak.appendChild(baris);
+      kotak.classList.remove('sembunyi');
+      pesanPemulihan('Kode pemulihan dibuat. Kirim ke sekolah lewat WhatsApp.', 'ok');
+      muatRiwayat();
+    }).catch(function (e) {
+      pesanPemulihan(e.message, 'galat');
+    }).then(function () { tombol.disabled = false; });
+  });
   el('durasi').addEventListener('change', function () {
     el('bungkus-tanggal').classList.toggle('sembunyi', this.value !== 'manual');
   });

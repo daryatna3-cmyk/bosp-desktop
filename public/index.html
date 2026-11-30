@@ -195,9 +195,47 @@
             </form>
           </section>
           
+          <div id="pemulihan-akun-overlay" class="device-binding-reset-overlay hidden" aria-hidden="true"></div>
+          <section id="pemulihan-akun" class="device-binding-reset hidden" role="dialog" aria-modal="true" aria-labelledby="pemulihan-akun-title" tabindex="-1">
+            <button id="pemulihan-akun-close" class="plh-close" type="button" aria-label="Tutup">
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="m6.5 6.5 11 11"/><path d="m17.5 6.5-11 11"/></svg>
+            </button>
+            <h2 id="pemulihan-akun-title">Pemulihan Akun</h2>
+            <p class="plh-lead">Dipakai kalau email login atau sandi lupa. Minta kode pemulihan ke admin kabupaten, lalu isi NPSN sekolah (atau username akun admin) beserta kodenya.</p>
+            <form id="pemulihan-akun-form" novalidate>
+              <label for="pemulihan-akun-target">NPSN sekolah atau username</label>
+              <input id="pemulihan-akun-target" name="target" type="text" autocomplete="off" maxlength="120" placeholder="Contoh: 20233250" />
+              <span class="plh-hint">Sekolah memakai NPSN. Akun admin memakai username atau email loginnya.</span>
+
+              <label for="pemulihan-akun-kode">Kode pemulihan</label>
+              <textarea id="pemulihan-akun-kode" name="kode" rows="3" required placeholder="Tempel kode dari admin kabupaten di sini…"></textarea>
+
+              <label for="pemulihan-akun-email">Email login baru (opsional)</label>
+              <input id="pemulihan-akun-email" name="email" type="email" autocomplete="off" maxlength="160" placeholder="Kosongkan bila email lama masih dipakai" />
+
+              <div class="plh-baris">
+                <div>
+                  <label for="pemulihan-akun-sandi">Sandi baru</label>
+                  <input id="pemulihan-akun-sandi" name="sandi" type="password" autocomplete="new-password" maxlength="128" placeholder="Minimal 6 karakter" />
+                </div>
+                <div>
+                  <label for="pemulihan-akun-ulangi">Ulangi sandi baru</label>
+                  <input id="pemulihan-akun-ulangi" name="ulangi" type="password" autocomplete="new-password" maxlength="128" placeholder="Ketik ulang" />
+                </div>
+              </div>
+
+              <div id="pemulihan-akun-message" class="plh-message hidden" role="status" aria-live="polite"></div>
+              <div class="plh-aksi">
+                <button id="pemulihan-akun-cancel" type="button" class="plh-btn plh-ghost">Batal</button>
+                <button id="pemulihan-akun-submit" type="submit" class="plh-btn plh-primary">Pulihkan Akun</button>
+              </div>
+            </form>
+          </section>
+
           <div class="login-card-footer">
               Belum punya akun? Klik <button id="show-register" class="link-btn" type="button">Daftar di Sini</button>
               <button id="device-binding-reset-open" class="device-binding-reset-open hidden" type="button">Lepas Ikatan Perangkat</button>
+              <button id="pemulihan-akun-open" class="device-binding-reset-open hidden" type="button">Lupa email atau sandi?</button>
           </div>
         </div>
       </div>

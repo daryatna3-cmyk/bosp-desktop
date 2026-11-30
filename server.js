@@ -132,6 +132,33 @@ const proLicense = require('./lib/pro-license');
 const kredensialLokal = require('./lib/kredensial-lokal');
 const ikatanAkun = require('./lib/ikatan-akun');
 const localBackup = require('./lib/local-backup');
+const recoveryCode = require('./lib/recovery-code');
+/* Kode pemulihan akun: sekali pakai. Nonce yang sudah dipakai dicatat di berkas
+ * kecil terpisah supaya tidak perlu mengubah skema basis data. */
+const pemulihanAkunBerjalan = new Set();
+const RECOVERY_LEDGER = path.resolve(process.env.BOSP_RECOVERY_LEDGER || appPaths.dataPath('account-recovery-codes-used.json'));
+function bacaLedgerPemulihan(now = Date.now()) {
+  try {
+    const items = JSON.parse(fs.readFileSync(RECOVERY_LEDGER, 'utf8'));
+    if (!Array.isArray(items)) return [];
+    if (items.some(item => !item || typeof item.nonce !== 'string' || !Number.isSafeInteger(Number(item.expiresAt)))) throw new Error('Format ledger kode pemulihan rusak.');
+    return items.filter(item => Number(item.expiresAt) > now);
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return [];
+    throw new Error('Ledger kode pemulihan tidak dapat dibaca: ' + (error && error.message || 'kesalahan tidak diketahui'));
+  }
+}
+function simpanLedgerPemulihan(items) {
+  fs.mkdirSync(path.dirname(RECOVERY_LEDGER), { recursive: true });
+  const temp = RECOVERY_LEDGER + '.' + process.pid + '.' + crypto.randomBytes(6).toString('hex') + '.tmp';
+  try {
+    fs.writeFileSync(temp, JSON.stringify(items) + '\n', { encoding: 'utf8', flag: 'wx' });
+    fs.renameSync(temp, RECOVERY_LEDGER);
+  } catch (error) {
+    try { fs.unlinkSync(temp); } catch (_) {}
+    throw error;
+  }
+}
 const adminReleaseCodes = require('./lib/admin-release-codes');
 const deviceReleaseInProgress = new Set();
 const DEVICE_RELEASE_LEDGER = path.resolve(process.env.BOSP_DEVICE_RELEASE_LEDGER || appPaths.dataPath('device-release-codes-used.json'));
@@ -1103,6 +1130,131 @@ app.post('/api/auth/release-device-binding', async (req, res) => {
   }
 });
 
+/* ------------------------------------------------------- pemulihan akun
+ * Sekolah yang lupa email DAN sandi bisa dipulihkan dari jauh: pemilik aplikasi
+ * membuat kode pemulihan di alat-pro (ditandatangani kunci privat), sekolah
+ * menempelkannya di halaman login. Tanda tangan diperiksa dengan kunci publik
+ * yang tertanam di aplikasi, jadi tidak perlu internet dan tidak bisa dipalsukan.
+ * Satu kode hanya sekali pakai; nonce-nya dicatat di RECOVERY_LEDGER. */
+app.post('/api/auth/recover-account', async (req, res) => {
+  if (String(process.env.BOSP_DESKTOP || '') !== '1') {
+    return res.status(404).json({ error: 'Fitur ini hanya tersedia di aplikasi desktop.', code: 'DESKTOP_ONLY' });
+  }
+  const kode = String(req.body && req.body.kode || '').trim().replace(/\s+/g, '');
+  const sasaran = String(req.body && req.body.target || '').trim();
+  const sandiBaru = String(req.body && req.body.sandiBaru || '');
+  const emailBaru = String(req.body && req.body.emailBaru || '').trim().toLowerCase();
+
+  if (!kode) return res.status(400).json({ error: 'Kode pemulihan wajib diisi.', code: 'RECOVERY_CODE_REQUIRED' });
+  if (!sasaran) return res.status(400).json({ error: 'Isi NPSN sekolah atau username akun.', code: 'RECOVERY_TARGET_REQUIRED' });
+  if (sandiBaru.length < 6) return res.status(400).json({ error: 'Sandi baru minimal 6 karakter.', code: 'PASSWORD_TOO_SHORT' });
+  if (sandiBaru.length > 128) return res.status(400).json({ error: 'Sandi baru maksimal 128 karakter.', code: 'PASSWORD_TOO_LONG' });
+  if (emailBaru && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailBaru)) {
+    return res.status(400).json({ error: 'Format email baru tidak valid.', code: 'EMAIL_INVALID' });
+  }
+
+  const npsnSasaran = /^\d{6,12}$/.test(sasaran) ? sasaran : '';
+  const userSasaran = npsnSasaran ? '' : sasaran.toLowerCase();
+  const cek = recoveryCode.verifyRecoveryCode(kode, {
+    npsn: npsnSasaran || undefined,
+    username: userSasaran || undefined,
+    sekarang: Date.now()
+  });
+  if (!cek.ok) return res.status(403).json({ error: cek.alasan, code: cek.kodeAlasan });
+
+  const nonce = String(cek.payload.nonce || '');
+  let sedang = false;
+  try {
+    if (pemulihanAkunBerjalan.has(nonce)) {
+      return res.status(409).json({ error: 'Kode ini sedang diproses. Tunggu hasilnya.', code: 'RECOVERY_IN_PROGRESS' });
+    }
+    let akun = null;
+    let sekolah = null;
+    if (cek.payload.npsn) {
+      sekolah = await getSchoolByNpsn(cek.payload.npsn);
+      if (!sekolah) return res.status(404).json({ error: 'NPSN tidak ada di master sekolah aplikasi ini.', code: 'NPSN_NOT_REGISTERED' });
+      akun = await getSchoolUserBySchoolId(sekolah.id);
+      if (!akun) {
+        return res.status(409).json({
+          error: 'Sekolah ini belum punya akun login. Pakai tombol Daftar di halaman login untuk membuatnya.',
+          code: 'SCHOOL_ACCOUNT_MISSING'
+        });
+      }
+    } else {
+      akun = await getUserByUsername(cek.payload.username);
+      if (!akun) return res.status(404).json({ error: 'Akun tidak ditemukan di perangkat ini.', code: 'ACCOUNT_NOT_FOUND' });
+    }
+
+    const ledger = bacaLedgerPemulihan();
+    if (ledger.some(item => item.nonce === nonce)) {
+      return res.status(410).json({ error: 'Kode pemulihan ini sudah pernah dipakai. Minta kode baru.', code: 'RECOVERY_CODE_USED' });
+    }
+    pemulihanAkunBerjalan.add(nonce);
+    sedang = true;
+
+    const usernameLama = String(akun.username || '');
+    const gantiEmail = Boolean(emailBaru) && emailBaru !== usernameLama.toLowerCase();
+    if (gantiEmail) {
+      const sudahDipakai = await getUserByUsername(emailBaru);
+      if (sudahDipakai && sudahDipakai.id !== akun.id) {
+        return res.status(409).json({ error: 'Email ' + emailBaru + ' sudah dipakai akun lain.', code: 'EMAIL_ALREADY_USED' });
+      }
+    }
+
+    const backupName = 'sebelum-pemulihan-akun-' + new Date().toISOString().replace(/[:.]/g, '-');
+    const backup = await localBackup.runBackup({ force: true, name: backupName });
+    if (!backup || backup.ok !== true || backup.created !== true) {
+      console.error('[auth/recover-account] backup gagal:', backup && backup.error || 'hasil backup tidak sukses');
+      return res.status(500).json({ error: 'Cadangan data gagal dibuat. Sandi tidak diubah; coba lagi.', code: 'RECOVERY_BACKUP_FAILED' });
+    }
+
+    /* Nonce dicatat sebelum mutasi: kalau proses terputus sesudahnya, kode tetap
+     * tidak bisa diputar ulang. Kalau mutasi gagal, catatan itu dibatalkan lagi. */
+    simpanLedgerPemulihan([...ledger, { nonce, expiresAt: cek.expiresAt, sasaran: cek.sasaran.nilai }]);
+    try {
+      const patch = { passwordHash: await hashPassword(sandiBaru), mustChangePassword: false };
+      if (gantiEmail) patch.username = emailBaru;
+      await updateAdminCredentials(akun.id, patch);
+      if (Number(akun.active) !== 1) await dbRequest('users', { id: 'eq.' + akun.id }, { method: 'PATCH', body: { active: 1 } });
+    } catch (error) {
+      simpanLedgerPemulihan(bacaLedgerPemulihan().filter(item => item.nonce !== nonce));
+      throw error;
+    }
+
+    try {
+      await createAuditLog({
+        action: 'ACCOUNT_RECOVERED_BY_SIGNED_CODE',
+        entityType: 'users',
+        entityId: akun.id,
+        metadata: {
+          sasaran: cek.sasaran,
+          npsn: sekolah ? sekolah.npsn : null,
+          email_lama: usernameLama,
+          email_baru: gantiEmail ? emailBaru : null,
+          backup_dir: backup.dir
+        }
+      });
+    } catch (error) {
+      console.error('[auth/recover-account][audit]', error.message);
+    }
+
+    const usernameAkhir = gantiEmail ? emailBaru : usernameLama;
+    return res.json({
+      ok: true,
+      username: usernameAkhir,
+      emailBerubah: gantiEmail,
+      npsn: sekolah ? sekolah.npsn : null,
+      namaSekolah: sekolah ? sekolah.nama_sekolah : null,
+      backup: { dir: backup.dir, dbBytes: backup.dbBytes },
+      message: 'Akun dipulihkan. Login dengan ' + usernameAkhir + ' dan sandi baru Anda.'
+    });
+  } catch (error) {
+    console.error('[auth/recover-account]', error);
+    return res.status(500).json({ error: 'Pemulihan akun gagal diproses. Data tidak diubah.', code: 'RECOVERY_FAILED' });
+  } finally {
+    if (sedang) pemulihanAkunBerjalan.delete(nonce);
+  }
+});
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { username, password, remember } = req.body || {};
