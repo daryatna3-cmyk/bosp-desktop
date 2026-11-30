@@ -42,7 +42,7 @@ function Catat([string]$pesan) {
   } catch { }
 }
 
-Catat ('kartu instalasi mulai; installer=' + $Installer)
+Catat ('kartu instalasi mulai; penanda=' + $Penanda + '; aplikasi=' + $Aplikasi)
 
 # ---------------------------------------------------------------- tema
 $pilih = $Tema
@@ -277,11 +277,12 @@ $xaml = @'
               </ControlTemplate>
             </Button.Template>
           </Button>
-        </Grid>
-      </Grid>
+         </Grid>
+       </Grid>
+     </Grid>
     </Grid>
-  </Border>
-</Window>
+   </Border>
+ </Window>
 '@
 
 foreach ($kunci in $w.Keys) { $xaml = $xaml.Replace('{TEMA:' + $kunci + '}', $w[$kunci]) }
