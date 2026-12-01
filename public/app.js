@@ -3189,6 +3189,15 @@
     let aksi = '';
     if (!bolehBeli) {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Khusus akun sekolah</button>';
+    } else if (!t.configured && t.statusUrl) {
+      /* DESKTOP: kunci Midtrans tidak ada di sini, jadi pembayaran dilakukan di halaman
+       * paket web. Tombol ini yang dipakai mengaktifkan paket setelah pembayaran
+       * terkonfirmasi di server — tanpa menutup aplikasi (keputusan pemilik 2026-12-01). */
+      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
+        + '<p class="pro-catatan">' + (aktif
+          ? 'Paket aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '. Perpanjangan dilakukan lewat halaman paket PRO di web.'
+          : 'Bayar lewat halaman paket PRO di web. Setelah pembayaran terkonfirmasi, tekan tombol ini — paket aktif sendiri tanpa menutup aplikasi.')
+        + '</p>';
     } else if (!t.configured) {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Pembayaran belum aktif</button>';
     } else if (aktif) {
@@ -3320,7 +3329,8 @@
     const batal = document.getElementById('pro-batal-tombol');
     if (batal) batal.addEventListener('click', () => proBatalkan(t.terakhir && t.terakhir.order_id));
     const ket = document.getElementById('pro-bayar-status');
-    if (ket && info && !info.configured) ket.textContent = 'Pembayaran belum aktif di server ini (kunci Midtrans belum terpasang) — hubungi admin kecamatan.';
+    if (ket && info && !info.configured && info.statusUrl) ket.textContent = 'Pembayaran dilakukan lewat halaman paket PRO di web. Tombol di atas memeriksa ke server dan langsung mengaktifkan paket begitu pembayarannya terkonfirmasi.';
+    else if (ket && info && !info.configured) ket.textContent = 'Pembayaran belum aktif di server ini (kunci Midtrans belum terpasang) — hubungi admin kecamatan.';
     else if (ket && !info) ket.textContent = 'Rincian paket gagal dimuat. Coba tutup lalu buka lagi halaman ini.';
   }
 
@@ -3365,8 +3375,10 @@
     }
     if (!ket) return;
     if (!j.ok) { ket.textContent = j.pesan; return; }
-    if (j.status === 'PENDING') { ket.textContent = 'Pembayaran belum masuk untuk pesanan ' + (j.orderId || '') + '.' + (j.message ? ' ' + j.message : ''); return; }
-    if (j.status === 'NONE') { ket.textContent = 'Belum ada pesanan paket PRO untuk akun ini.'; return; }
+    /* Pesan dari server didahulukan: di desktop, "belum ada pesanan" bisa berarti
+     * "server belum bisa dihubungi", dan dua keadaan itu butuh tindakan berbeda. */
+    if (j.status === 'PENDING') { ket.textContent = j.message || ('Pembayaran belum masuk untuk pesanan ' + (j.orderId || '') + '.'); return; }
+    if (j.status === 'NONE') { ket.textContent = j.message || 'Belum ada pesanan paket PRO untuk akun ini.'; return; }
     ket.textContent = 'Status pesanan terakhir: ' + (j.status || 'tidak diketahui') + (j.sudahDiaktifkan ? ' (sudah pernah diaktifkan)' : '') + '.';
     if (!j.aktif) await proMuatUlangPanel();
   }

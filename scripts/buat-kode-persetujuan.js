@@ -13,6 +13,11 @@
  * (%APPDATA%\BOSP\kunci-pro\privat.pem). Siapa pun yang memegang kunci itu bisa menyetujui
  * pendaftaran sekolah mana pun — simpan di komputer admin, jangan dibagikan.
  *
+ * KEADAAN SEKARANG (2026-12-01): kunci itu masih HANYA dipegang pemilik aplikasi, jadi
+ * skrip ini dijalankan pemilik atas permintaan Admin Kecamatan. Kalau nanti alat ini
+ * diserahkan ke Admin Kecamatan, kunci privatnya ikut diserahkan — itu keputusan pemilik,
+ * bukan bawaan skrip.
+ *
  * Contoh:
  *   node scripts/buat-kode-persetujuan.js --pengajuan AJU-20233250-8KQ4M7XT
  *   node scripts/buat-kode-persetujuan.js --pengajuan AJU-20233250-8KQ4M7XT --hari 30

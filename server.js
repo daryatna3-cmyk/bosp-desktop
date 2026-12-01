@@ -2812,6 +2812,10 @@ app.get('/api/pro/info', (req, res, next) => {
       keteranganPajak: tagihan.keteranganPajak,
       mode: midtrans.mode(),
       configured: midtrans.configured(),
+      /* Desktop tidak memegang kunci Midtrans, jadi pembayaran dilakukan di halaman web.
+       * Kalau URL status server diatur, halaman paket tetap bisa menawarkan tombol
+       * "Cek status pembayaran" sebagai jalan aktivasi tanpa menutup aplikasi. */
+      statusUrl: proStatusSync.aktif(),
       snapJsUrl: midtrans.snapJsUrl(),
       clientKey: midtrans.config().clientKey,
       metode: midtrans.daftarMetode(),
@@ -2988,10 +2992,55 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
  * aktivasi yang bisa saling menyimpang. Aman dipanggil berkali-kali: penjaganya pro_until_after.
  */
 app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) => {
-  if (!midtrans.configured()) {
-    return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
-  }
   const user = req.currentUser;
+  /* TOMBOL "CEK STATUS PEMBAYARAN" ADALAH JALUR AKTIVASI (keputusan pemilik 2026-12-01).
+   *
+   * Urutannya penting. Pembayaran lewat halaman paket web/Edge Function TIDAK
+   * meninggalkan pesanan di basis data lokal, jadi memeriksa pesanan lokal lebih dulu
+   * membuat tombol ini menjawab "belum ada pesanan" padahal pembayarannya sudah lunas.
+   * Karena itu server ditanya LEBIH DULU, dan pemeriksaan Midtrans lokal hanya dipakai
+   * kalau server belum mengenal pembayarannya.
+   *
+   * Hasilnya juga langsung ditulis ke basis data lokal (hanya menaikkan), sehingga status
+   * PRO terpakai tanpa menutup aplikasi. */
+  let dariServer = null;
+  try {
+    dariServer = await proStatusSync.selaraskan(user.npsn);
+  } catch (error) {
+    console.error('[pro/sinkron][server]', (error && error.message) || error);
+  }
+  const sampaiServer = dariServer && dariServer.proUntil ? new Date(dariServer.proUntil) : null;
+  const aktifServer = Boolean(sampaiServer && !Number.isNaN(sampaiServer.getTime()) && sampaiServer.getTime() > Date.now());
+  if (aktifServer) {
+    return res.json({
+      ok: true,
+      aktif: true,
+      status: 'PAID',
+      sumber: 'server',
+      sudahDiaktifkan: true,
+      proUntil: sampaiServer.toISOString(),
+      message: 'Pembayaran sudah terkonfirmasi di server.'
+    });
+  }
+  if (!midtrans.configured()) {
+    /* Bukan galat: kunci Midtrans memang tidak ada di desktop. Yang dilaporkan adalah
+     * keadaan sebenarnya. Status lokal tetap dihormati — kalau server sedang tidak bisa
+     * dihubungi, akun yang sudah PRO tidak boleh tiba-tiba tampil FREE. */
+    const lokal = user.id ? await proOrders.statusAkun(user.id).catch(() => null) : null;
+    const aktifLokal = Boolean(lokal && lokal.aktif);
+    return res.json({
+      ok: true,
+      aktif: aktifLokal,
+      status: aktifLokal ? 'PAID' : (dariServer ? 'PENDING' : 'NONE'),
+      sumber: 'lokal',
+      proUntil: aktifLokal ? lokal.proUntil : null,
+      message: aktifLokal
+        ? 'Paket PRO aktif menurut data yang tersimpan di perangkat ini.'
+        : dariServer
+          ? 'Server belum mencatat pembayaran yang lunas untuk akun ini.'
+          : 'Status ke server tidak bisa diperiksa sekarang. Periksa koneksi internet, lalu coba lagi.'
+    });
+  }
   try {
     const konteks = await proOrders.konteksSekolah(user.npsn);
     if (!konteks.akun || !konteks.school) {
