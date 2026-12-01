@@ -1,12 +1,17 @@
 'use strict';
 
 /*
- * test-pro-popup-jalur.js — kontrak popup Paket PRO di desktop.
+ * test-pro-popup-jalur.js — kontrak popup Paket PRO di desktop: SATU kotak, DUA jalan.
  *
- * Kenapa ada: tombol "Cek status pembayaran" sempat dipasang di blok yang salah. Di desktop
- * kunci Midtrans tidak ada, jadi kolom kanan popup memakai proIsiAktivasi() — bukan blok
- * metode pembayaran. Tombol yang dipasang di blok metode pembayaran tidak pernah terlihat.
- * Uji ini menjaga dua jalur aktivasi tetap ada di tempat yang benar-benar digambar.
+ * Keputusan pemilik 2026-12-02: aktivasi versi web (bayar Midtrans) dan versi desktop
+ * (kode dari admin) ditampilkan dalam satu popup. Keterangan paket harus sesuai kenyataan,
+ * dan pemilih metode pembayaran Midtrans harus benar-benar tersedia di desktop.
+ *
+ * Uji ini menjaga tiga hal yang mudah rusak tanpa terlihat:
+ *   1. Kedua jalan aktivasi digambar bersamaan.
+ *   2. Tidak ada dua tombol ber-id sama (yang satu menimpa yang lain).
+ *   3. Desktop benar-benar bisa membuat pesanan: rute /api/pro/pesanan-online ada dan
+ *      lib/pro-online.js memakai Edge Function, bukan kunci Midtrans.
  */
 
 const assert = require('assert');
@@ -16,23 +21,41 @@ const path = require('path');
 const akar = path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(akar, 'public', 'app.js'), 'utf8');
 const server = fs.readFileSync(path.join(akar, 'server.js'), 'utf8');
+const online = fs.readFileSync(path.join(akar, 'lib', 'pro-online.js'), 'utf8');
+const main = fs.readFileSync(path.join(akar, 'main.js'), 'utf8');
+const preload = fs.readFileSync(path.join(akar, 'preload.js'), 'utf8');
 
-const awal = app.indexOf('function proIsiAktivasi(');
-assert.ok(awal > 0, 'proIsiAktivasi harus ada');
-const blok = app.slice(awal, app.indexOf('async function proAktivasi('));
+/* ---------- satu kotak, dua jalan ---------- */
+const awalKanan = app.indexOf('function proIsiKanan(');
+const blokKanan = app.slice(awalKanan, app.indexOf('function proIsiAktivasi('));
+assert.ok(blokKanan.includes('bisaBayar'), 'ada penanda bisa bayar (Midtrans lokal atau lewat function)');
+assert.ok(blokKanan.includes('proIsiAktivasi(status, t, !bisaBayar)'), 'blok kode aktivasi selalu ikut digambar');
+assert.ok(blokKanan.includes("'<p class=\"pro-judul\">Pilih metode pembayaran</p>'"), 'pemilih metode ada saat bisa membayar');
+assert.ok(blokKanan.includes('const bisaBayar = Boolean(t.configured || t.online)'), 'bisa bayar = kunci lokal ATAU function');
 
-assert.ok(blok.includes('id="pro-kode"'), 'kotak kode aktivasi luring tetap ada');
-assert.ok(blok.includes('id="pro-aktivasi-tombol"'), 'tombol Aktifkan PRO tetap ada');
-assert.ok(blok.includes('id="pro-cek-tombol"'), 'tombol Cek status pembayaran ada di kolom yang benar-benar digambar');
-assert.ok(blok.includes('id="pro-bayar-status"'), 'tempat pesan status untuk tombol cek tersedia');
-assert.ok(blok.includes('info && info.statusUrl'), 'tombol cek hanya digambar kalau URL status diatur');
+const awalAktivasi = app.indexOf('function proIsiAktivasi(');
+const blokAktivasi = app.slice(awalAktivasi, app.indexOf('async function proAktivasi('));
+assert.ok(blokAktivasi.includes('id="pro-kode"'), 'kotak kode aktivasi luring tetap ada');
+assert.ok(blokAktivasi.includes('id="pro-aktivasi-tombol"'), 'tombol Aktifkan PRO tetap ada');
+assert.ok(blokAktivasi.includes('tampilkanCek && info && info.statusUrl'), 'tombol cek di blok aktivasi tidak dobel dengan kolom pembayaran');
 
-assert.ok(app.includes('proIsiAktivasi(status, t)'), 'proIsiAktivasi menerima info paket');
-assert.ok(app.includes("document.getElementById('pro-cek-tombol')"), 'tombol cek dipasangi penangan klik di proPasang');
-assert.ok(server.includes('statusUrl: proStatusSync.aktif()'), '/api/pro/info mengirim penanda statusUrl');
+/* ---------- keterangan paket sesuai kenyataan ---------- */
+assert.ok(blokKanan.includes('t.quotaEnforced'), 'batas FREE hanya disebut kalau sedang ditegakkan');
+assert.ok(!blokKanan.includes('Tab <b>PERSEDIAAN</b>'), 'popup tidak mengklaim PERSEDIAAN terkunci');
+assert.ok(app.includes('Semua tab terbuka'), 'keterangan menyebut semua tab terbuka');
 
-/* Klaim lama yang sudah tidak benar tidak boleh kembali. */
-assert.ok(!blok.includes('Tab <b>PERSEDIAAN</b>'), 'popup tidak lagi mengklaim PERSEDIAAN terkunci (sudah dibuka untuk FREE)');
-assert.ok(!blok.includes('Tab PERSEDIAAN terkunci'), 'catatan "terkunci" sudah dibuang');
+/* ---------- jalur pembayaran dari desktop ---------- */
+assert.ok(server.includes("app.post('/api/pro/pesanan-online'"), 'rute pembayaran daring ada');
+assert.ok(server.includes('online: proOnline.aktif()'), '/api/pro/info mengirim penanda online');
+/* Kunci boleh DISEBUT di komentar (menjelaskan kenapa tidak dipakai), tetapi tidak boleh
+ * DIBACA. Yang diuji: tidak ada pembacaan kunci di jalur pembayaran desktop. */
+assert.ok(!online.includes('process.env.MIDTRANS_SERVER_KEY') && !online.includes('clientKey'), 'desktop tidak membaca kunci Midtrans');
+assert.ok(online.includes('BOSP_PRO_PESANAN_URL'), 'URL function diatur lewat lingkungan');
+assert.ok(online.includes("replace(/pro-status\\/?$/, 'pro-buat-pesanan')"), 'URL diturunkan dari URL status kalau tidak diisi');
+assert.ok(app.includes('async function proBayarOnline()'), 'halaman punya jalur bayar daring');
+assert.ok(app.includes("window.bospDesktop.bukaTautan"), 'halaman pembayaran dibuka di peramban');
+assert.ok(preload.includes("ipcRenderer.invoke('app:buka-tautan'"), 'jembatan buka tautan tersedia');
+assert.ok(main.includes("'app.buka-tautan'") || main.includes("'app:buka-tautan'"), 'main menangani buka tautan');
+assert.ok(main.includes("'app.sandbox.midtrans.com'"), 'hanya domain Midtrans yang diizinkan');
 
-console.log('kontrak popup PRO desktop: LULUS');
+console.log('kontrak popup PRO desktop (satu kotak, dua jalan): LULUS');

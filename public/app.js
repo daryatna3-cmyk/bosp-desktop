@@ -3134,19 +3134,31 @@
     const metode = Array.isArray(t.metode) ? t.metode : [];
     const terpilih = metode.filter(m => m.kode === proMetodeDipilih)[0] || null;
     const bolehBeli = t.bolehBeli !== false;
+    /* Dua jalan membayar, satu pemilih metode: kunci Midtrans ada di server ini
+     * (t.configured), atau pesanan dibuatkan Edge Function lalu dibayar di peramban
+     * (t.online). Bedanya hanya siapa yang memegang kunci — bagi sekolah tampilannya sama. */
+    const bisaBayar = Boolean(t.configured || t.online);
     const terakhir = t.terakhir || null;
     // "Menunggu" hanya untuk pesanan yang MASIH masuk akal ditunggu. VA kedaluwarsa 24 jam;
     // setelah itu pesanan lama tidak boleh lagi menghalangi sekolah membuat pesanan baru.
     const umurJam = terakhir && terakhir.created_at ? (Date.now() - new Date(terakhir.created_at).getTime()) / 3600000 : 0;
     const menunggu = !aktif && terakhir && terakhir.status === 'PENDING' && umurJam < 24;
-    const punya = [
-      'Unggah PDF tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>',
-      'Unduh Excel BKU / PAJAK / BHP <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 3x)</span>',
-      'Unduh template lengkap <b>tanpa batas</b> <span style="color:#8a97ab">(FREE 1x)</span>',
+    /* Keterangan paket ditulis menurut keadaan yang BENAR-BENAR berlaku di perangkat ini.
+     * Batas FREE (unggah 3x, Excel 3x, template 1x) hanya dipromosikan kalau memang sedang
+     * ditegakkan; kalau tidak, menyebutnya sebagai pembeda akan menyesatkan pembeli. */
+    const syaratPro = [
+      'Semua tab terbuka: <b>BKU, BHP, ARKAS, PERSEDIAAN, SPPD</b>',
       'Berlaku <b>12 bulan</b> sejak diaktifkan',
       'Perpanjangan menambah dari <b>tanggal berakhir</b> yang masih berlaku',
-      'Tiap jatah dihitung sendiri, tidak saling mengurangi'
-    ].map(x => '<li><span class="bulat">' + PRO_CEK + '</span><span>' + x + '</span></li>').join('');
+      'Masa PRO habis → akun turun ke FREE, data tidak pernah dihapus'
+    ];
+    if (t.quotaEnforced) {
+      syaratPro.push('Unggah PDF tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>');
+      syaratPro.push('Unduh Excel BKU / PAJAK / BHP tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>');
+      syaratPro.push('Unduh template lengkap &amp; Persediaan tanpa batas <span style="color:#8a97ab">(FREE 1x)</span>');
+    }
+    const punya = syaratPro
+      .map(x => '<li><span class="bulat">' + PRO_CEK + '</span><span>' + x + '</span></li>').join('');
     const rinci = t.gross
       ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
         + (proPajakTerlihat ? '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>' : '')
@@ -3189,17 +3201,12 @@
     let aksi = '';
     if (!bolehBeli) {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Khusus akun sekolah</button>';
-    } else if (!t.configured && t.statusUrl) {
-      /* DESKTOP: kunci Midtrans tidak ada di sini, jadi pembayaran dilakukan di halaman
-       * paket web. Tombol ini yang dipakai mengaktifkan paket setelah pembayaran
-       * terkonfirmasi di server — tanpa menutup aplikasi (keputusan pemilik 2026-12-01). */
-      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
-        + '<p class="pro-catatan">' + (aktif
-          ? 'Paket aktif sampai ' + new Date(pro.proUntil).toLocaleDateString('id-ID') + '. Perpanjangan dilakukan lewat halaman paket PRO di web.'
-          : 'Bayar lewat halaman paket PRO di web. Setelah pembayaran terkonfirmasi, tekan tombol ini — paket aktif sendiri tanpa menutup aplikasi.')
-        + '</p>';
-    } else if (!t.configured) {
-      aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Pembayaran belum aktif</button>';
+    } else if (!bisaBayar) {
+      /* Tidak ada cara membayar di perangkat ini: jangan gambar tombol bayar yang mustahil
+       * dipakai. Kalau masih ada URL status, tombol cek tetap ditawarkan. */
+      aksi = t.statusUrl
+        ? '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
+        : '<button type="button" class="btn-blue-action pro-bayar-tombol" disabled>' + PRO_KARTU + 'Pembayaran belum aktif</button>';
     } else if (aktif) {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol pro-perpanjang" id="pro-bayar-tombol">' + PRO_KARTU + 'Perpanjang 12 bulan</button>'
         + '<p class="pro-catatan">Perpanjangan bersifat pilihan dan menambah dari tanggal berakhir '
@@ -3218,8 +3225,9 @@
     }
 
     const belumTerhubung = pro && pro.terhubung === false;
-    /* Desktop tanpa Midtrans: kartu harga tidak relevan, jadi kolom kiri tidak digambar. */
-    return (!t.configured ? '' : '<div class="pro-kartu">'
+    /* Kartu harga selalu digambar: sekarang desktop pun bisa membayar (lewat Edge Function),
+     * jadi angka paket bukan lagi informasi yang mustahil dipakai. */
+    return ('<div class="pro-kartu">'
       + '<span class="pro-tanda"><span class="bulat">' + PRO_CEK + '</span>Satu-satunya paket</span>'
       + '<div class="pro-nama-paket">PRO 12 BULAN</div>'
       + '<div><span class="pro-harga">' + (t.dpp ? rpAja(t.dpp) : '—') + '</span>'
@@ -3230,11 +3238,13 @@
       + rinci
       + '</div>')
       + '<div class="pro-kanan">'
-      /* Desktop tanpa Midtrans: pembayaran tidak mungkin, jadi kolom kanan berisi
-       * aktivasi kode sekolah — bukan tombol bayar yang tidak bisa dipakai. */
-      + (!t.configured
-        ? proIsiAktivasi(status, t)
-        : ('<p class="pro-judul">Pilih metode pembayaran</p>' + banner + kotakPilih + kartuMetode + kotakCara + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>'))
+      /* Satu kolom, dua jalan aktivasi: bayar daring (pemilih metode Midtrans), dan kode
+       * aktivasi luring dari admin. Keduanya digambar bersamaan supaya sekolah tidak perlu
+       * tahu jalur mana yang "resmi" — keduanya menghasilkan paket yang sama. */
+      + (bisaBayar
+        ? ('<p class="pro-judul">Pilih metode pembayaran</p>' + banner + kotakPilih + kartuMetode + kotakCara + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>')
+        : (banner + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>'))
+      + proIsiAktivasi(status, t, !bisaBayar)
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
       + '<p class="pro-catatan">Kode baru akan memperpanjang masa aktif.<br />Masa berlaku PRO 12 bulan sejak diaktifkan. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus.</p>'
@@ -3243,20 +3253,22 @@
 
   /* Kolom kanan modal PRO saat server tidak punya kunci Midtrans (desktop luring):
      yang ditampilkan aktivasi kode, bukan metode pembayaran yang mustahil dipakai. */
-  function proIsiAktivasi(status, info) {
+  /**
+   * @param {object} status status PRO yang sedang berlaku
+   * @param {object} info   jawaban /api/pro/info
+   * @param {boolean} tampilkanCek gambar tombol "Cek status pembayaran" di sini. Diset false
+   *        kalau kolom pembayaran di atas sudah punya tombol yang sama — dua tombol dengan
+   *        id yang sama akan saling menimpa.
+   */
+  function proIsiAktivasi(status, info, tampilkanCek) {
     const aktif = status && status.aktif;
     const sampai = status && status.proUntil ? String(status.proUntil).slice(0, 10) : '';
-    /* Dua jalan aktivasi hidup berdampingan di desktop:
-     *   a. kode aktivasi luring dari admin (jalur lama, tanpa internet), dan
-     *   b. tombol "Cek status pembayaran" untuk pembayaran yang dilakukan di halaman web.
-     * Tombol (b) hanya digambar kalau URL status server diatur — tanpa itu pemeriksaan
-     * tidak punya tujuan, dan tombol mati lebih membingungkan daripada tidak ada. */
-    const tombolCek = (info && info.statusUrl)
-      ? '<p class="pro-cara-judul">' + PRO_KARTU + '<span>Sudah bayar lewat halaman web?</span></p>'
+    const tombolCek = (tampilkanCek && info && info.statusUrl)
+      ? '<p class="pro-cara-judul">' + PRO_KARTU + '<span>Sudah membayar di perangkat lain?</span></p>'
         + '<button class="pro-kotak" id="pro-cek-tombol" type="button">Cek status pembayaran</button>'
-        + '<p class="pro-catatan" id="pro-bayar-status">Tekan tombol ini setelah pembayaran terkonfirmasi. Paket aktif tanpa menutup aplikasi.</p>'
+        + '<p class="pro-catatan">Tekan tombol ini setelah pembayaran terkonfirmasi. Paket aktif tanpa menutup aplikasi.</p>'
       : '';
-    return '<p class="pro-judul">Aktivasi paket PRO</p>'
+    return '<p class="pro-judul pro-judul-kedua">Atau aktivasi dengan kode dari admin</p>'
       + '<div class="pro-cara">'
       + '<p class="pro-cara-judul">' + PRO_KUNCI + '<span>Masukkan kode dari admin</span></p>'
       + '<ol><li><span class="pro-nomor">1</span><span>Siapkan kode aktivasi yang dikasihkan oleh admin.</span></li>'
@@ -3324,13 +3336,18 @@
       proPasang(info, status);
     });
     const tombol = document.getElementById('pro-bayar-tombol');
-    if (tombol && info && info.configured && !tombol.disabled) {
+    if (tombol && info && (info.configured || info.online) && !tombol.disabled) {
       tombol.addEventListener('click', () => {
         /* Pajak baru dibuka saat pengguna benar-benar memulai pembayaran. */
         proPajakTerlihat = true;
         proPasang(info, status);
         const tombolBayar = document.getElementById('pro-bayar-tombol');
-        if (tombolBayar && !tombolBayar.disabled) proBayar();
+        if (!tombolBayar || tombolBayar.disabled) return;
+        /* Kalau kunci Midtrans ada di server ini, Snap dimuat di jendela aplikasi.
+         * Kalau tidak (desktop), pesanan dibuatkan Edge Function dan halaman pembayaran
+         * dibuka di peramban — kunci tidak pernah ikut ke perangkat sekolah. */
+        if (info.configured) proBayar();
+        else proBayarOnline();
       });
     }
     const aktivasiTombol = document.getElementById('pro-aktivasi-tombol');
@@ -3369,6 +3386,46 @@
       return j;
     } catch (error) {
       return { ok: false, pesan: 'Gagal memeriksa status: ' + ((error && error.message) || error) };
+    }
+  }
+
+  /* Pembayaran daring dari desktop. Pesanan dibuat Edge Function (pemegang kunci Midtrans),
+   * lalu halaman pembayaran dibuka di peramban bawaan. Sesudah itu sekolah menekan
+   * "Cek status pembayaran" — bukan menunggu notifikasi, karena notifikasi bisa tidak sampai. */
+  async function proBayarOnline() {
+    const ket = document.getElementById('pro-bayar-status');
+    const tombol = document.getElementById('pro-bayar-tombol');
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menyiapkan pembayaran…'; }
+    if (ket) { ket.style.color = ''; ket.textContent = 'Menyiapkan pesanan…'; }
+    try {
+      const res = await fetch('/api/pro/pesanan-online', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metode: proMetodeDipilih || undefined })
+      });
+      const j = await res.json().catch(() => null);
+      if (!res.ok || !j || !j.ok) {
+        if (ket) { ket.style.color = '#b91c1c'; ket.textContent = (j && (j.error || j.code)) || 'Gagal menyiapkan pembayaran.'; }
+        if (tombol) { tombol.disabled = false; tombol.textContent = 'Bayar sekarang'; }
+        return;
+      }
+      const buka = window.bospDesktop && typeof window.bospDesktop.bukaTautan === 'function';
+      if (j.redirectUrl && buka) {
+        const hasil = await window.bospDesktop.bukaTautan(j.redirectUrl);
+        if (ket) {
+          ket.style.color = '';
+          ket.textContent = (hasil && hasil.ok)
+            ? 'Halaman pembayaran dibuka di peramban. Setelah membayar, tekan "Cek status pembayaran".'
+            : 'Halaman pembayaran tidak bisa dibuka otomatis. Salin alamat ini ke peramban: ' + j.redirectUrl;
+        }
+      } else if (ket) {
+        ket.style.color = '';
+        ket.textContent = 'Pesanan dibuat. Buka alamat pembayaran ini di peramban: ' + (j.redirectUrl || '-');
+      }
+      await proMuatUlangPanel();
+    } catch (error) {
+      if (ket) { ket.style.color = '#b91c1c'; ket.textContent = 'Gagal menyiapkan pembayaran: ' + ((error && error.message) || error); }
+      if (tombol) { tombol.disabled = false; tombol.textContent = 'Bayar sekarang'; }
     }
   }
 
@@ -3443,7 +3500,7 @@
     wrap.setAttribute('aria-label', 'Paket PRO');
     wrap.innerHTML = '<div class="history-modal-card">'
       + '<div class="history-modal-head"><div class="pro-kepala"><span class="kotak-ikon">' + PRO_KARTU + '</span><div><h3>Paket PRO</h3>'
-      + '<p>Aktivasi lewat kode dari admin, atau cek status pembayaran.</p></div></div>'
+      + '<p>Bayar daring lewat Midtrans, atau aktifkan dengan kode dari admin.</p></div></div>'
       + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
       + '<div class="history-modal-body"><div class="pro-produk" id="pro-produk"></div></div></div>';
     document.body.appendChild(wrap);

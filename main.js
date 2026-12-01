@@ -903,6 +903,22 @@ function pasangIpc() {
     return { ok: true };
   });
 
+  /* Halaman pembayaran Midtrans dibuka di peramban bawaan, bukan di dalam jendela aplikasi:
+   * halaman Snap memuat skrip pihak ketiga, dan jendela aplikasi tidak boleh dipakai untuk
+   * itu. Hanya https ke domain Midtrans yang diterima. */
+  ipcMain.handle('app:buka-tautan', async (_event, url) => {
+    const tautan = String(url || '').trim();
+    let alamat = null;
+    try { alamat = new URL(tautan); } catch (_) { return { ok: false, error: 'Alamat tidak valid.' }; }
+    const diizinkan = ['app.midtrans.com', 'app.sandbox.midtrans.com'];
+    if (alamat.protocol !== 'https:' || !diizinkan.includes(alamat.hostname)) {
+      log('buka-tautan ditolak: ' + alamat.hostname);
+      return { ok: false, error: 'Alamat tidak diizinkan.' };
+    }
+    await shell.openExternal(alamat.toString());
+    return { ok: true };
+  });
+
   /* Tombol Batal di jendela progres unduhan. */
   ipcMain.on('unduh:batal', () => {
     if (!pembatalUnduh) return;

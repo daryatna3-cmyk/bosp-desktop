@@ -141,6 +141,7 @@ const ikatanAkun = require('./lib/ikatan-akun');
 const localBackup = require('./lib/local-backup');
 const recoveryCode = require('./lib/recovery-code');
 const persetujuanAkun = require('./lib/persetujuan-akun');
+const proOnline = require('./lib/pro-online');
 /* Kode pemulihan akun: sekali pakai. Nonce yang sudah dipakai dicatat di berkas
  * kecil terpisah supaya tidak perlu mengubah skema basis data. */
 const pemulihanAkunBerjalan = new Set();
@@ -2816,6 +2817,12 @@ app.get('/api/pro/info', (req, res, next) => {
        * Kalau URL status server diatur, halaman paket tetap bisa menawarkan tombol
        * "Cek status pembayaran" sebagai jalan aktivasi tanpa menutup aplikasi. */
       statusUrl: proStatusSync.aktif(),
+      /* Pembayaran daring dari desktop: dibuat oleh Edge Function, bukan di sini. */
+      online: proOnline.aktif(),
+      /* Apakah batas FREE (unggah 3x, Excel 3x, template 1x) benar-benar ditegakkan di
+       * perangkat ini. Halaman paket memakai penanda ini supaya keterangannya jujur:
+       * batas tidak dipromosikan sebagai keunggulan kalau tidak sedang ditegakkan. */
+      quotaEnforced: quotaEnforcementEnabled(),
       snapJsUrl: midtrans.snapJsUrl(),
       clientKey: midtrans.config().clientKey,
       metode: midtrans.daftarMetode(),
@@ -2991,6 +2998,65 @@ app.post('/api/pro/order', requireRole('USER', 'SEKOLAH'), async (req, res) => {
  * seperti notifikasi (activate_pro + penjaga pro_until_after), jadi tetap tidak ada dua jalur
  * aktivasi yang bisa saling menyimpang. Aman dipanggil berkali-kali: penjaganya pro_until_after.
  */
+/* Membuat pesanan PRO DARING dari desktop.
+ *
+ * Kunci Midtrans tidak ada di sini; pesanan dibuat oleh Edge Function `pro-buat-pesanan`
+ * yang memegang kunci itu. Desktop hanya meneruskan NPSN + metode pilihan sekolah, lalu
+ * membuka URL pembayaran di peramban. Baris pesanan tetap dicatat LOKAL (status PENDING)
+ * supaya halaman paket tahu ada pembayaran yang belum selesai — bukan menawarkan
+ * "Bayar sekarang" lagi dan mengundang bayar dua kali. */
+app.post('/api/pro/pesanan-online', requireRole('USER', 'SEKOLAH'), async (req, res) => {
+  const user = req.currentUser;
+  if (!proOnline.aktif()) {
+    return res.status(503).json({ ok: false, code: 'PRO_ONLINE_NOT_CONFIGURED', error: 'Pembayaran daring belum diatur di perangkat ini.' });
+  }
+  try {
+    const konteks = await proOrders.konteksSekolah(user.npsn);
+    if (!konteks.akun || !konteks.school) {
+      return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data.' });
+    }
+    const metode = String((req.body || {}).metode || '').trim();
+    const hasil = await proOnline.buatPesanan({ npsn: user.npsn, metode, tahun: (req.body || {}).tahun });
+    if (!hasil.ok) {
+      return res.status(502).json({ ok: false, code: hasil.code || 'PRO_ONLINE_GAGAL', error: hasil.pesan || 'Pembayaran gagal dibuat.' });
+    }
+    /* Catatan lokal bersifat tambahan: kalau gagal, pembayaran tetap sah di server dan
+     * statusnya tetap bisa ditarik lewat "Cek status pembayaran". */
+    try {
+      const now = new Date().toISOString();
+      await proOrders.buatPesanan({
+        order_id: hasil.orderId,
+        user_id: konteks.akun.id,
+        school_id: konteks.school.id,
+        npsn: String(user.npsn || ''),
+        nama_sekolah: String(konteks.school.nama_sekolah || ''),
+        plan: 'PRO',
+        period_months: hasil.bulan || 12,
+        amount_dpp: hasil.dpp || null,
+        tax_rate: 0.11,
+        amount_tax: hasil.pajak || null,
+        amount_gross: hasil.gross || null,
+        status: 'PENDING',
+        created_at: now,
+        updated_at: now
+      });
+    } catch (catatError) {
+      console.error('[pro/pesanan-online][catat]', catatError.message);
+    }
+    return res.json({
+      ok: true,
+      orderId: hasil.orderId,
+      redirectUrl: hasil.redirectUrl,
+      gross: hasil.gross,
+      bulan: hasil.bulan,
+      metode: metode || null
+    });
+  } catch (error) {
+    console.error('[pro/pesanan-online]', error);
+    res.status(500).json({ ok: false, error: 'Gagal membuat pesanan: ' + ((error && error.message) || error) });
+  }
+});
+
 app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) => {
   const user = req.currentUser;
   /* TOMBOL "CEK STATUS PEMBAYARAN" ADALAH JALUR AKTIVASI (keputusan pemilik 2026-12-01).

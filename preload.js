@@ -19,6 +19,9 @@ contextBridge.exposeInMainWorld('bospDesktop', {
   splashTutup: () => ipcRenderer.send('splash:tutup'),
   bukaMenu: (nama, x, y) => ipcRenderer.send('menu:buka', { nama, x, y }),
   cekPembaruan: () => ipcRenderer.invoke('app:cek-pembaruan'),
+  /* Membuka halaman pembayaran Midtrans di peramban bawaan Windows. Halaman paket TIDAK
+   * membuka URL sembarangan: main.js hanya menerima https ke domain Midtrans. */
+  bukaTautan: (url) => ipcRenderer.invoke('app:buka-tautan', url),
   /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena
    * Electron tidak punya pratinjau cetak bawaan. OPSI WAJIB diteruskan — tanpanya
    * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */
