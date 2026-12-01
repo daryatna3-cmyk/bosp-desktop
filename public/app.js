@@ -2238,6 +2238,13 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Pendaftaran gagal');
+      /* Pendaftaran tidak langsung menjadi akun: Admin Kecamatan harus menyetujui.
+       * Server menjawab 202 + kode pengajuan; akun baru dibuat setelah kode persetujuan
+       * ditempelkan (lihat submitPersetujuan). */
+      if (data.pending) {
+        tampilkanPanelPersetujuan(data);
+        return;
+      }
       try {
         const mauSimpan = $('#simpan-password');
         const aktifSimpan = Boolean(mauSimpan && mauSimpan.checked);
@@ -2253,6 +2260,63 @@
     } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
   }
   $('#register-form').addEventListener('submit', e => { e.preventDefault(); submitRegistration(); });
+
+  /* ===== Persetujuan pendaftaran oleh Admin Kecamatan =====
+   * Panel ini hanya tampil kalau ada pengajuan lokal yang belum diputus. Kode pengajuan
+   * dibuat server; halaman hanya menampilkannya supaya bisa dikirim ke Admin Kecamatan. */
+  function tampilkanPanelPersetujuan(data) {
+    const panel = $('#persetujuan-panel');
+    if (!panel) return;
+    const isian = $('#kode-pengajuan');
+    if (isian) isian.value = data.kodePengajuan || '';
+    panel.classList.remove('hidden');
+    $('#btn-submit-register')?.classList.add('hidden');
+    const message = $('#register-message');
+    if (message) {
+      message.className = 'login-message';
+      message.textContent = 'Pendaftaran diterima. Akun belum aktif sampai Admin Kecamatan memberi kode persetujuan.';
+      message.classList.remove('hidden');
+    }
+    $('#kode-persetujuan')?.focus();
+  }
+  async function muatPengajuanTertunda() {
+    try {
+      const res = await fetch('/api/auth/pendaftaran-menunggu');
+      const data = await res.json();
+      if (data && data.pending) tampilkanPanelPersetujuan(data);
+    } catch (_) { /* tanpa jaringan lokal ini tidak terjadi; abaikan */ }
+  }
+  async function submitPersetujuan() {
+    const message = $('#register-message');
+    const kode = String($('#kode-persetujuan')?.value || '').trim();
+    if (!kode) {
+      message.textContent = 'Kode persetujuan belum diisi.';
+      message.className = 'login-message error';
+      message.classList.remove('hidden');
+      return;
+    }
+    message.classList.remove('hidden');
+    message.className = 'login-message';
+    message.textContent = 'Memeriksa kode persetujuan...';
+    try {
+      const res = await fetch('/api/auth/persetujuan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Kode persetujuan ditolak.');
+      $('#persetujuan-panel')?.classList.add('hidden');
+      message.textContent = 'Akun disetujui. Selamat datang!';
+      message.className = 'login-message success';
+      showLoggedIn(data.user);
+      await bootApplication(false);
+    } catch (err) {
+      message.textContent = err.message;
+      message.className = 'login-message error';
+    }
+  }
+  $('#btn-persetujuan')?.addEventListener('click', submitPersetujuan);
+  $('#show-register')?.addEventListener('click', () => { setTimeout(muatPengajuanTertunda, 60); });
 
   /* Mode pendaftaran Google: tampilkan layar verifikasi sekolah dengan email Google */
   async function showGoogleRegisterMode() {

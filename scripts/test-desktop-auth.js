@@ -33,6 +33,10 @@ process.env.BOSP_API_RATE_LIMIT = '10000';
 process.env.BOSP_APPDATA = path.join(ROOT, 'data', '.tmp-test-appdata-' + process.pid);
 process.env.PORT = String(TEST_PORT);
 process.env.BOSP_ENFORCE_LIFETIME_QUOTA = 'false';
+/* Jalur persetujuan Admin Kecamatan punya berkas uji sendiri
+ * (scripts/test-persetujuan-akun.js). Berkas ini menguji autentikasi biasa, jadi
+ * gerbang persetujuan dimatikan di sini supaya pendaftaran langsung membuat akun. */
+process.env.BOSP_WAJIB_PERSETUJUAN = 'false';
 
 let passed = 0;
 const failures = [];

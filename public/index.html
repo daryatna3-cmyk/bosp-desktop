@@ -347,6 +347,22 @@
                 </div>
               </div>
               <div id="register-message" class="login-message hidden" role="alert"></div>
+              <!-- Persetujuan Admin Kecamatan (keputusan pemilik 2026-12-01). Panel ini
+                   muncul setelah formulir dikirim: pendaftaran belum menjadi akun sampai
+                   kode persetujuan bertanda tangan ditempelkan di sini. -->
+              <div id="persetujuan-panel" class="hidden">
+                <div class="verif-section-title">Menunggu Persetujuan Admin Kecamatan</div>
+                <p class="verif-section-sub">Kirim kode pengajuan di bawah ke Admin Kecamatan. Setelah menerima kode persetujuan, tempelkan pada kotak kedua.</p>
+                <div class="form-group">
+                  <label for="kode-pengajuan">Kode pengajuan</label>
+                  <input id="kode-pengajuan" type="text" readonly autocomplete="off" />
+                </div>
+                <div class="form-group">
+                  <label for="kode-persetujuan">Kode persetujuan dari Admin Kecamatan</label>
+                  <textarea id="kode-persetujuan" rows="3" autocomplete="off" placeholder="Tempelkan kode persetujuan di sini"></textarea>
+                </div>
+                <button id="btn-persetujuan" class="btn-save-action" type="button">Setujui &amp; Buat Akun</button>
+              </div>
             </div>
             <div class="verif-card verif-note-card">
               <div class="verif-note-content">
@@ -1223,7 +1239,7 @@
   </div>
 
   <script src="periode-resolver.js?v=1"></script>
-  <script src="app.js?v=85"></script>
+  <script src="app.js?v=86"></script>
   <!-- Jalur A: panel "Ambil dari ARKAS". Berkas terpisah; app.js tidak diubah. -->
   <script src="arkas-folder.js?v=4" defer></script>
   <script src="pemulihan-akun.js?v=7" defer></script>

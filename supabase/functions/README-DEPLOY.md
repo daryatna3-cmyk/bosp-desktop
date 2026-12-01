@@ -23,10 +23,22 @@ function gagal saat deploy — ia hanya akan menolak semua notifikasi dengan
 production tetapi notifikasi datang dari transaksi sandbox, tanda tangan tidak akan
 pernah cocok.
 
-Keadaan 2026-12-01: secret di project memakai kunci dari `D:\tes\.env`
-(`MIDTRANS_MODE=production`), sedangkan dasbor yang biasa dibuka pemilik adalah
-**Sandbox** dan Notification URL-nya masih `https://kertas-kerja.my.id/api/midtrans/notification`
-(VPS lama). Artinya uji sandbox **belum bisa** memakai secret yang terpasang sekarang.
+**Jangan menebak lingkungan dari bentuk kunci.** Kunci sandbox umumnya berawalan
+`SB-Mid-server-`, tetapi tidak selalu: pada akun ini kunci sandbox-nya berawalan
+`Mid-server-` — sama seperti kunci production. Satu-satunya cara memastikan adalah
+menanyakannya ke API Midtrans (baca-saja, tanpa membuat transaksi):
+
+```
+GET https://api.sandbox.midtrans.com/v2/uji/status   (Basic auth kunci)
+GET https://api.midtrans.com/v2/uji/status           (Basic auth kunci)
+```
+
+Kunci yang sah untuk satu lingkungan menjawab `404 Transaction doesn't exist.`;
+kunci dari lingkungan lain menjawab `401 Unauthorized`.
+
+Keadaan 2026-12-01 (sesudah pengujian): secret memakai kunci sandbox dari
+`D:\.env.local` dengan `MIDTRANS_MODE=sandbox`. Kunci produksi dari `D:\tes\.env`
+sudah **digantikan** — simpan salinannya di tempat aman, jangan di repo.
 
 ## 1. Secret
 
@@ -91,19 +103,43 @@ Supabase, jadi jawaban "FREE" tidak boleh memadamkan PRO yang sah diberikan lewa
 Fungsi ini juga tidak membalas nama, email, atau data sekolah lain — hanya plan, tanggal,
 dan status aktif.
 
-## 6. Sudah dikerjakan 2026-12-01
+## 6. Sudah dikerjakan dan diuji 2026-12-01
 
-- Tiga fungsi ter-deploy ke `srjvzhywfpsqeoczddnx`: `pro-status`, `pro-buat-pesanan`,
-  `midtrans-notifikasi` (yang terakhir dengan `--no-verify-jwt`).
-- Secret `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_MODE` terpasang,
-  diambil dari `D:\tes\.env` (mode production).
-- `pro-status` diuji langsung: `GET /functions/v1/pro-status?npsn=20233250` →
-  `{"ok":true,"plan":"PRO","proUntil":"2027-09-22T11:27:05.818147+00:00","aktif":true}`.
-- `pro-buat-pesanan` diuji validasi: `POST {}` → `400 NPSN_INVALID` (tidak membuat transaksi).
-- Variabel `BOSP_PRO_STATUS_URL` di mesin ini diarahkan ke fungsi `pro-status`.
+Tiga fungsi ter-deploy ke `srjvzhywfpsqeoczddnx`. Hasil uji yang benar-benar dijalankan:
+
+| Uji | Hasil |
+|---|---|
+| `GET /pro-status?npsn=20233250` | `200 {"ok":true,"plan":"PRO","aktif":true}` |
+| `POST /pro-buat-pesanan {}` | `400 NPSN_INVALID` (tidak membuat transaksi) |
+| `POST /pro-buat-pesanan {npsn:20233250}` | `200`, Snap token dibuat, `redirectUrl` → `app.sandbox.midtrans.com` |
+| `POST /midtrans-notifikasi` tanda tangan palsu | `401 SIGNATURE_INVALID` |
+| `POST /midtrans-notifikasi` settlement sah | `200 PAID`, `pro_until` naik tepat 12 bulan, `pro_until_after` terisi |
+| Kirim ulang notifikasi yang sama | `200`, `pro_until` **tidak** bertambah (idempoten) |
+| Notifikasi nominal berbeda | `200 AMOUNT_MISMATCH`, pesanan ditandai FAILED |
+
+Dua cacat ditemukan justru lewat uji ini dan sudah diperbaiki:
+
+1. Notifikasi yang dikirim ulang membalas `500` karena menulis kolom `metadata` yang tidak
+   ada di `pro_orders`. Midtrans akan terus mengulang kiriman yang dijawab 500 — jadi ini
+   bukan cacat kosmetik. Sekarang memakai `raw_notification` (kolom yang memang ada), dan
+   isi mentah notifikasi disimpan tanpa `signature_key`.
+2. Cabang `AMOUNT_MISMATCH` memakai kolom yang sama, jadi ikut gagal 500 sebelum diperbaiki.
+
+Data uji sudah dibersihkan: `pro_until` sekolah uji dikembalikan ke
+`2027-09-22 11:27:05.818147+00` dan baris pesanan uji dihapus.
 
 ## 7. Yang belum dikerjakan
 
-- **Status PRO belum turun ke desktop.** Aktivasi terjadi di Supabase, sedangkan desktop membaca `users.subscription_plan` dari basis data lokal. Sampai ada jalur baca (adapter sinkron Tahap 3 atau satu fungsi status ringkas), sekolah yang sudah bayar tetap terlihat FREE saat memakai aplikasi desktop.
-- **Belum ada pembatasan laju.** Siapa pun yang tahu URL bisa membuat banyak pesanan `PENDING`. Belum berbahaya untuk uang (tidak ada yang aktif tanpa pembayaran sah), tetapi mengotori tabel.
-- **Belum ada token perangkat.** Function menentukan sekolah dari `npsn` di body lalu mencocokkannya ke tabel `schools`; identitas pembeli tidak diverifikasi. Yang menentukan PRO adalah baris pesanan yang dibuat server, jadi uangnya aman — tetapi pencatatan "siapa yang mengklik bayar" belum bisa dipercaya.
+- **URL notifikasi di dasbor Midtrans belum dipindahkan.** Nilainya masih
+  `https://kertas-kerja.my.id/api/midtrans/notification` (VPS lama). Tambahkan URL fungsi
+  ini sebagai entri **kedua** (Midtrans menerima beberapa URL dipisah koma), jangan hapus
+  yang lama sebelum alur baru terbukti di produksi.
+- **Redirection URL Snap sandbox masih `http://example.com`** untuk pembayaran sukses dan
+  gagal. Pembeli akan dilempar ke sana setelah membayar.
+- **Belum ada pembatasan laju.** Siapa pun yang tahu URL bisa membuat banyak pesanan
+  `PENDING`. Tidak berbahaya untuk uang (tidak ada yang aktif tanpa pembayaran sah),
+  tetapi mengotori tabel.
+- **Belum ada token perangkat.** Function menentukan sekolah dari `npsn` di body lalu
+  mencocokkannya ke tabel `schools`; identitas pembeli tidak diverifikasi. Yang menentukan
+  PRO adalah baris pesanan yang dibuat server, jadi uangnya aman — tetapi pencatatan
+  "siapa yang mengklik bayar" belum bisa dipercaya.

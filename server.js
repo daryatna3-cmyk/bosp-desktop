@@ -140,6 +140,7 @@ const kredensialLokal = require('./lib/kredensial-lokal');
 const ikatanAkun = require('./lib/ikatan-akun');
 const localBackup = require('./lib/local-backup');
 const recoveryCode = require('./lib/recovery-code');
+const persetujuanAkun = require('./lib/persetujuan-akun');
 /* Kode pemulihan akun: sekali pakai. Nonce yang sudah dipakai dicatat di berkas
  * kecil terpisah supaya tidak perlu mengubah skema basis data. */
 const pemulihanAkunBerjalan = new Set();
@@ -1267,7 +1268,26 @@ app.post('/api/auth/login', async (req, res) => {
     const { username, password, remember } = req.body || {};
     if (!username || !password) return res.status(400).json({ error: 'Username dan Password wajib diisi.' });
     const user = await findUserByCredentials(username, password);
-    if (!user) return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
+    if (!user) {
+      /* Pendaftaran yang belum disetujui Admin Kecamatan bukan akun. Tanpa cabang ini
+       * pengguna hanya melihat "tidak cocok" dan mengira datanya hilang. */
+      const menunggu = await dbRequest('pendaftaran_menunggu', {
+        username: `eq.${String(username).trim()}`,
+        status: 'MENUNGGU',
+        order: 'dibuat.desc',
+        limit: '1'
+      }).catch(() => null);
+      const pengajuan = Array.isArray(menunggu) ? menunggu[0] : null;
+      if (pengajuan) {
+        return res.status(403).json({
+          code: 'PENDAFTARAN_MENUNGGU',
+          error: 'Pendaftaran ini belum disetujui Admin Kecamatan. Kirim kode pengajuan ' + pengajuan.kode_pengajuan + ' ke Admin Kecamatan, lalu tempelkan kode persetujuannya.',
+          kodePengajuan: pengajuan.kode_pengajuan,
+          npsn: pengajuan.npsn
+        });
+      }
+      return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
+    }
     /* Satu instalasi satu akun: akun pertama yang berhasil login mengikat perangkat. */
     const ikatan = await ikatanAkun.periksa(user);
     if (!ikatan.ok) return res.status(403).json({ code: ikatan.kode, error: ikatan.alasan, ikatan: ikatan.ikatan });
@@ -1353,6 +1373,26 @@ app.post('/api/auth/register', async (req, res) => {
     }
     if (localIdentity.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
     const userPassword = await hashPassword(String(password).trim());
+    /* Persetujuan Admin Kecamatan (keputusan pemilik 2026-12-01). Selama wajib persetujuan,
+     * pendaftaran TIDAK membuat akun. Yang dibuat hanya pengajuan lokal + kode pengajuan
+     * untuk dikirim ke Admin Kecamatan. Akun lahir di /api/auth/persetujuan. */
+    if (wajibPersetujuanAkun()) {
+      const pengajuan = await buatPengajuanAkun({
+        school: localIdentity.school,
+        username: String(username).trim(),
+        passwordHash: userPassword,
+        kepalaSekolah, nipKepala, bendahara, nipBendahara
+      });
+      return res.status(202).json({
+        pending: true,
+        menungguPersetujuan: true,
+        npsn: pengajuan.npsn,
+        username: pengajuan.username,
+        kodePengajuan: pengajuan.kode_pengajuan,
+        expiresInfo: 'Kode persetujuan dari Admin Kecamatan biasanya berlaku 14 hari.',
+        pesan: 'Pendaftaran diterima dan menunggu persetujuan Admin Kecamatan.'
+      });
+    }
     const saved = await registerSchoolAccount({ schoolId: localIdentity.school.id, username: String(username).trim(), passwordHash: userPassword, namaKepala: kepalaSekolah, nipKepala, namaBendahara: bendahara, nipBendahara });
     const school = saved.school;
     const user = { id: saved.user.id, schoolId: school.id, npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: school.kabupaten && school.kabupaten.nama, provinsi: school.provinsi || 'Jawa Barat', username: saved.user.username, role: 'SEKOLAH', kepalaSekolah: school.nama_kepala || '', nipKepala: school.nip_kepala || '', bendahara: school.nama_bendahara || '', nipBendahara: school.nip_bendahara || '' };
@@ -1382,6 +1422,153 @@ app.post('/api/auth/register', async (req, res) => {
     res.status(500).json({ error: 'Pendaftaran gagal: ' + e.message });
   }
 });
+
+/* ========== PERSETUJUAN PENDAFTARAN OLEH ADMIN KECAMATAN ==========
+ * Keputusan pemilik 2026-12-01. Pendaftaran tidak lagi langsung membuat akun: ia
+ * menghasilkan pengajuan lokal + kode pendek untuk dikirim ke Admin Kecamatan. Akun
+ * dibuat hanya setelah kode persetujuan bertanda tangan ditempelkan di aplikasi.
+ *
+ * Nyala secara bawaan.Untuk keadaan darurat/pengujian bisa dimatikan dengan
+ * BOSP_WAJIB_PERSETUJUAN=false — pendaftaran lalu kembali seperti semula. */
+function wajibPersetujuanAkun() {
+  const nilai = String(process.env.BOSP_WAJIB_PERSETUJUAN || '').trim().toLowerCase();
+  return nilai !== 'false' && nilai !== '0' && nilai !== 'off';
+}
+
+async function buatPengajuanAkun({ school, username, passwordHash, kepalaSekolah, nipKepala, bendahara, nipBendahara }) {
+  const npsn = String(school.npsn || '').trim();
+  /* Pengajuan yang belum diputus untuk NPSN yang sama diganti: yang terakhir dikirim
+   * sekolahlah yang berlaku, supaya kode lama tidak bisa dipakai diam-diam. */
+  await dbRequest('pendaftaran_menunggu', { npsn, status: 'MENUNGGU' }, { method: 'DELETE' }).catch(() => null);
+  const nomor = persetujuanAkun.buatNomorPengajuan();
+  const kodePengajuan = persetujuanAkun.formatKodePengajuan(npsn, nomor);
+  const baris = {
+    npsn,
+    nama_sekolah: String(school.nama_sekolah || ''),
+    username: String(username).trim(),
+    password_hash: passwordHash,
+    nomor,
+    kode_pengajuan: kodePengajuan,
+    kepala_sekolah: kepalaSekolah || null,
+    nip_kepala: nipKepala || null,
+    bendahara: bendahara || null,
+    nip_bendahara: nipBendahara || null,
+    status: 'MENUNGGU',
+    dibuat: new Date().toISOString()
+  };
+  await dbRequest('pendaftaran_menunggu', {}, { method: 'POST', body: baris });
+  return baris;
+}
+
+app.get('/api/auth/pendaftaran-menunggu', async (req, res) => {
+  try {
+    const rows = await dbRequest('pendaftaran_menunggu', { status: 'MENUNGGU', order: 'dibuat.desc', limit: '1' });
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) return res.json({ pending: false });
+    return res.json({
+      pending: true,
+      npsn: row.npsn,
+      namaSekolah: row.nama_sekolah || '',
+      username: row.username,
+      kodePengajuan: row.kode_pengajuan,
+      dibuat: row.dibuat
+    });
+  } catch (e) {
+    console.error('[auth/pendaftaran-menunggu]', e);
+    res.status(500).json({ error: 'Gagal membaca pengajuan: ' + e.message });
+  }
+});
+
+app.post('/api/auth/persetujuan', async (req, res) => {
+  try {
+    const kode = String((req.body || {}).kode || '').trim();
+    if (!kode) return res.status(400).json({ error: 'Kode persetujuan belum diisi.', code: 'KODE_KOSONG' });
+
+    /* Satu instalasi satu akun tetap berlaku: kalau sudah terikat, tidak ada yang perlu disetujui. */
+    const ikatanSekarang = await ikatanAkun.baca();
+    if (ikatanSekarang) {
+      return res.status(403).json({
+        code: 'REGISTRASI_DITUTUP',
+        error: 'Aplikasi ini sudah terikat ke akun ' + ikatanSekarang.username + '.'
+      });
+    }
+
+    const rows = await dbRequest('pendaftaran_menunggu', { status: 'MENUNGGU', order: 'dibuat.desc', limit: '1' });
+    const pengajuan = Array.isArray(rows) ? rows[0] : null;
+    if (!pengajuan) {
+      return res.status(404).json({
+        code: 'PENGAJUAN_TIDAK_ADA',
+        error: 'Tidak ada pendaftaran yang menunggu persetujuan di perangkat ini. Isi formulir pendaftaran dulu.'
+      });
+    }
+
+    /* NPSN dan nomor pengajuan diambil dari BASIS DATA, bukan dari isian pengguna —
+     * kode yang disetujui untuk pengajuan lain harus gagal di sini. */
+    const hasil = persetujuanAkun.verifyKodePersetujuan(kode, {
+      npsn: pengajuan.npsn,
+      nomor: pengajuan.nomor
+    });
+    if (!hasil.ok) {
+      return res.status(400).json({ code: hasil.kodeAlasan, error: hasil.alasan });
+    }
+
+    const known = await getSchoolByNpsn(pengajuan.npsn);
+    if (!known) return res.status(404).json({ code: 'NPSN_NOT_REGISTERED', error: 'NPSN pengajuan tidak ada lagi di master sekolah.' });
+    const akunLama = await getSchoolUserBySchoolId(known.id);
+    if (akunLama) {
+      return res.status(409).json({ code: 'SCHOOL_ACCOUNT_ALREADY_EXISTS', error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
+    }
+
+    const saved = await registerSchoolAccount({
+      schoolId: known.id,
+      username: pengajuan.username,
+      passwordHash: pengajuan.password_hash,
+      namaKepala: pengajuan.kepala_sekolah,
+      nipKepala: pengajuan.nip_kepala,
+      namaBendahara: pengajuan.bendahara,
+      nipBendahara: pengajuan.nip_bendahara
+    });
+
+    await dbRequest('pendaftaran_menunggu', { id: pengajuan.id }, {
+      method: 'PATCH',
+      body: { status: 'DISETUJUI', disetujui: new Date().toISOString(), kode_persetujuan: kode.slice(0, 64) }
+    }).catch((e) => console.error('[auth/persetujuan][tandai]', e.message));
+
+    const school = saved.school;
+    const user = { id: saved.user.id, schoolId: school.id, npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: school.kabupaten && school.kabupaten.nama, provinsi: school.provinsi || 'Jawa Barat', username: saved.user.username, role: 'SEKOLAH', kepalaSekolah: school.nama_kepala || '', nipKepala: school.nip_kepala || '', bendahara: school.nama_bendahara || '', nipBendahara: school.nip_bendahara || '' };
+
+    try {
+      await createAuditLog({
+        actorUserId: user.id,
+        action: 'DESKTOP_SCHOOL_REGISTER_DISETUJUI',
+        entityType: 'school',
+        entityId: school.id,
+        schoolId: school.id,
+        metadata: {
+          npsn: school.npsn,
+          username: user.username,
+          kode_pengajuan: pengajuan.kode_pengajuan,
+          kecamatan_kode: hasil.kecamatan || null,
+          berlaku_sampai: new Date(hasil.expiresAt).toISOString(),
+          source: 'desktop-offline'
+        }
+      });
+    } catch (auditError) {
+      console.error('[auth/persetujuan][audit]', auditError.message);
+    }
+
+    try { await ikatanAkun.ikat(user); } catch (ikatanError) { console.error('[auth/persetujuan][ikatan]', ikatanError.message); }
+    setSession(res, user);
+    return res.json({ registered: true, authenticated: true, disetujui: true, sisaHari: hasil.sisaHari, user });
+  } catch (e) {
+    const code = String((e && e.message) || '');
+    if (code === 'USERNAME_ALREADY_USED') return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.', code });
+    if (code === 'SCHOOL_ACCOUNT_ALREADY_EXISTS') return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.', code });
+    console.error('[auth/persetujuan]', e);
+    res.status(500).json({ error: 'Persetujuan gagal diproses: ' + e.message });
+  }
+});
+
 function getCurrentUser(req) {
   const session = getSession(req);
   return session && session.user ? session.user : null;

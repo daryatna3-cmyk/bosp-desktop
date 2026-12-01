@@ -285,3 +285,26 @@ CREATE TABLE IF NOT EXISTS ikatan_perangkat (
   nama_sekolah TEXT,
   dibuat TEXT NOT NULL
 );
+-- Pendaftaran akun yang MENUNGGU persetujuan Admin Kecamatan (keputusan pemilik
+-- 2026-12-01). Akun belum dibuat selama baris ini ada; kode persetujuan bertanda
+-- tangan yang mencocokkan (npsn, nomor) barulah yang membuat akun.
+CREATE TABLE IF NOT EXISTS pendaftaran_menunggu (
+  id TEXT PRIMARY KEY,
+  npsn TEXT NOT NULL,
+  nama_sekolah TEXT,
+  username TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  nomor TEXT NOT NULL,
+  kode_pengajuan TEXT NOT NULL,
+  kepala_sekolah TEXT,
+  nip_kepala TEXT,
+  bendahara TEXT,
+  nip_bendahara TEXT,
+  status TEXT NOT NULL DEFAULT 'MENUNGGU',
+  dibuat TEXT NOT NULL,
+  disetujui TEXT,
+  kode_persetujuan TEXT
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pendaftaran_menunggu_nomor ON pendaftaran_menunggu(nomor);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_pendaftaran_menunggu_npsn ON pendaftaran_menunggu(npsn) WHERE status = 'MENUNGGU';

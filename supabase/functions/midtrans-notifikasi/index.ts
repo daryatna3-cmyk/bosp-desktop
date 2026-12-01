@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           status: 'FAILED',
           updated_at: new Date().toISOString(),
-          metadata: { alasan: 'JUMLAH_TIDAK_COCOK', tagihan, dibayar },
+          raw_notification: { alasan: 'JUMLAH_TIDAK_COCOK', tagihan, dibayar },
         }),
       });
       return json({ ok: true, ignored: true, code: 'AMOUNT_MISMATCH', tagihan, dibayar });
@@ -197,6 +197,13 @@ Deno.serve(async (req) => {
       payment_type: body.payment_type ? String(body.payment_type) : null,
       midtrans_transaction_id: body.transaction_id ? String(body.transaction_id) : null,
       signature_verified: 1,
+      // Bukti mentah disimpan untuk penyelidikan. signature_key dibuang: tanda tangan
+      // tidak boleh disimpan, dan kolomnya tidak dibutuhkan untuk apa pun.
+      raw_notification: (() => {
+        const salinan: Record<string, unknown> = { ...body };
+        delete salinan.signature_key;
+        return salinan;
+      })(),
       updated_at: new Date().toISOString(),
     };
 
@@ -231,13 +238,14 @@ Deno.serve(async (req) => {
           }),
         }).catch(() => null); // audit bukan penghalang aktivasi
       } else {
-        perubahan.metadata = { alasan: 'AKUN_SEKOLAH_TIDAK_DITEMUKAN' };
+        perubahan.raw_notification = { ...(perubahan.raw_notification as Record<string, unknown>), alasan: 'AKUN_SEKOLAH_TIDAK_DITEMUKAN' };
       }
     } else if (status === 'PAID' && sudahDiaktifkan) {
       // Pembayaran kedua untuk pesanan yang sama: jangan aktifkan dua kali,
       // tetapi tanyakan status sebenarnya supaya tidak menutupi penyimpangan.
       const nyata = await tanyaStatus(orderId);
-      perubahan.metadata = {
+      perubahan.raw_notification = {
+        ...(perubahan.raw_notification as Record<string, unknown>),
         catatan: 'SUDAH_DIAKTIFKAN_SEBELUMNYA',
         status_midtrans: nyata ? nyata.transaction_status : null,
       };
