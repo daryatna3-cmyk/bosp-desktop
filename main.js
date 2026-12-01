@@ -30,6 +30,8 @@ const http = require('http');
 const { spawn, execFile } = require('child_process');
 const shellHelpers = require('./lib/desktop-shell');
 const updater = require('./lib/updater');
+/* Jalur A (tambahan): folder tempat user menaruh cetakan BKU/BHP dari ARKAS. */
+const arkasFolder = require('./lib/berkas-arkas');
 
 // Wajib di Windows agar aplikasi dikenali sistem (taskbar, notifikasi).
 app.setAppUserModelId('id.kertas-kerja.bosp.desktop');
@@ -200,6 +202,25 @@ function matikanProses(child) {
     return;
   }
   shellHelpers.stopChildProcess(child, log);
+}
+
+/* Menyiapkan <Dokumen>\Kertas Kerja BOSP\Tahun\<tahun>\BKU dan BHP.
+ * Dijalankan setiap aplikasi dibuka, bukan hanya saat instalasi: folder itu bisa
+ * terhapus user atau tidak pernah dibuat kalau Documents dipindah (OneDrive).
+ * Kegagalan di sini TIDAK boleh menggagalkan start aplikasi — hanya dicatat. */
+function siapkanFolderArkas() {
+  try {
+    const dokumen = app.getPath('documents');
+    const tahun = new Date().getFullYear();
+    const hasil = arkasFolder.pastikanFolder({ dokumen, tahun });
+    if (hasil.dibuat.length) {
+      log('folder berkas ARKAS dibuat: ' + hasil.dibuat.join(' | '));
+    }
+    return hasil;
+  } catch (error) {
+    log('folder berkas ARKAS gagal disiapkan: ' + error.message);
+    return null;
+  }
 }
 
 async function startServer() {
@@ -995,6 +1016,7 @@ if (!kunciInstance) {
     /* Splash kecil tampil lebih dulu; jendela utama tetap tersembunyi tanpa isi
      * sampai server lokal siap, jadi tidak ada halaman putih besar di awal. */
     if (pakaiSplash) buatSplash();
+    siapkanFolderArkas();
     const jendela = buatJendela();
     log('jendela dibuat; port=' + (serverPort || 'belum ada'));
     try {

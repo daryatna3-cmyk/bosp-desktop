@@ -41,6 +41,12 @@ const multer = require('multer');
 const passport = require('passport');
 const GoogleStrategy = require('passport-google-oauth20').Strategy;
 const { parsePdf, parseArkasPdf } = require('./lib/parser');
+/* Jalur A (tambahan): membaca PDF BKU/BHP dari folder milik aplikasi. Modul ini
+ * hanya membaca; tidak ada PDF yang disalin atau disimpan. Jalur lama tetap. */
+const arkasFolder = require('./lib/berkas-arkas');
+/* Draf disimpan terpisah dari tabel dataset: replaceTransactionDataset() selalu
+ * menulis SYNCED, dan draf belum boleh terlihat admin. Isinya baris saja. */
+const drafLokal = require('./lib/draf-lokal');
 const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
@@ -4049,6 +4055,155 @@ app.post('/api/sync-payload', requireSchoolPayloadSelf, async (req, res) => {
   } catch (e) {
     console.error('[sync-payload]', e);
     res.status(e.status || 500).json({ error: e.message || 'Sinkronisasi gagal.', code: e.code || 'SYNC_FAILED' });
+  }
+});
+
+/* ---------- Jalur A: ambil BKU/BHP dari folder aplikasi (TAMBAHAN) ----------
+ * Sekolah menyimpan hasil cetak ARKAS — satu berkas per bulan — ke
+ *   <Dokumen>\Kertas Kerja BOSP\Tahun\<tahun>\BKU  dan  ...\BHP
+ * Dua rute di bawah hanya MEMBACA folder itu, lalu (kalau diminta) menyimpan
+ * dataset dengan status DRAFT. Tidak ada PDF yang disalin, diunggah ke mana pun,
+ * atau disimpan ke basis data. Rute lama tidak diubah sama sekali. */
+app.get('/api/arkas/pindai', requireSchoolSession, async (req, res) => {
+  try {
+    const tahun = Number(req.query.tahun) || arkasFolder.tahunPerangkat();
+    const dokumen = arkasFolder.folderDokumen();
+    const hasil = await arkasFolder.pindai({ dokumen, tahun, bacaPdf: parsePdf });
+    res.json({
+      ok: true,
+      tahun,
+      folder: {
+        akar: hasil.folder.akar,
+        tahunDir: hasil.folder.tahunDir,
+        bku: hasil.folder.jenis.BKU,
+        bhp: hasil.folder.jenis.BHP,
+        dibuat: hasil.folder.dibuat
+      },
+      berkas: hasil.berkas.map(b => ({
+        jenis: b.jenis,
+        bulan: b.bulan,
+        namaBulan: arkasFolder.NAMA_BULAN[b.bulan - 1],
+        namaBerkas: b.nama,
+        sumberBulan: b.sumberBulan,
+        diubah: new Date(b.mtime).toISOString()
+      })),
+      peringatan: hasil.peringatan,
+      diabaikan: hasil.diabaikan.map(d => ({ nama: path.basename(d.jalur), alasan: d.alasan })),
+      semester: Object.values(hasil.semester).map(s => {
+        const cek = arkasFolder.periksaSinkron(s);
+        return {
+          nama: s.nama,
+          angka: s.angka,
+          tahun: s.tahun,
+          bulanAdaBku: s.bku.map(b => arkasFolder.NAMA_BULAN[b - 1]),
+          bulanAdaBhp: s.bhp.map(b => arkasFolder.NAMA_BULAN[b - 1]),
+          lengkap: s.lengkap,
+          bulanKurang: s.kurang.map(b => arkasFolder.NAMA_BULAN[b - 1]),
+          bolehSinkron: cek.boleh,
+          pesanSinkron: cek.pesan
+        };
+      })
+    });
+  } catch (e) {
+    console.error('[arkas/pindai]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Folder tidak dapat dipindai.', code: e.code || 'ARKAS_PINDAI_GAGAL' });
+  }
+});
+
+app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
+  try {
+    const body = req.body || {};
+    const tahun = Number(body.tahun) || arkasFolder.tahunPerangkat();
+    const semester = Number(body.semester);
+    if (![1, 2].includes(semester)) {
+      return res.status(422).json({ error: 'Semester harus 1 atau 2.', code: 'SEMESTER_INVALID' });
+    }
+    const npsn = String(req.currentUser.npsn || '').trim();
+    if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib.', code: 'SCHOOL_SCOPE_REQUIRED' });
+
+    const dokumen = arkasFolder.folderDokumen();
+    const hasil = await arkasFolder.pindai({ dokumen, tahun, bacaPdf: parsePdf });
+    const namaPeriode = 'Semester ' + (semester === 1 ? 'I' : 'II') + ' ' + tahun;
+    const kumpulan = hasil.semester[namaPeriode];
+    if (!kumpulan) {
+      return res.status(404).json({ error: 'Periode ' + namaPeriode + ' tidak dikenal.', code: 'PERIODE_TIDAK_DIKENAL' });
+    }
+
+    const awal = semester === 1 ? 1 : 7;
+    const akhir = semester === 1 ? 6 : 12;
+    const terpilih = hasil.berkas.filter(b => b.bulan >= awal && b.bulan <= akhir);
+    if (!terpilih.length) {
+      return res.status(422).json({ error: 'Belum ada berkas untuk ' + namaPeriode + '.', code: 'BERKAS_KOSONG' });
+    }
+
+    const dibaca = await arkasFolder.bacaBerkas(terpilih, parsePdf);
+    if (!dibaca.bku.length && !dibaca.bhp.length) {
+      return res.status(422).json({
+        error: 'Berkas ' + namaPeriode + ' tidak menghasilkan baris BKU/BHP.',
+        code: 'BARIS_KOSONG',
+        peringatan: hasil.peringatan
+      });
+    }
+
+    /* Draf TIDAK ditulis ke transaction_datasets: fungsi itu selalu menyimpan
+     * status SYNCED (terbukti saat diuji), padahal draf belum boleh terlihat
+     * admin dan belum boleh diteruskan. Yang disimpan hanya barisnya. */
+    const bulanAda = [...new Set([...kumpulan.bku, ...kumpulan.bhp])]
+      .sort((a, b) => a - b)
+      .map(b => arkasFolder.NAMA_BULAN[b - 1]);
+    const draf = drafLokal.simpan({
+      npsn,
+      periode: namaPeriode,
+      tahun,
+      semester,
+      bku: dibaca.bku,
+      bhp: dibaca.bhp,
+      sumber: dibaca.terbaca,
+      bulan: bulanAda,
+      kurang: kumpulan.kurang.map(b => arkasFolder.NAMA_BULAN[b - 1]),
+      peringatan: hasil.peringatan
+    });
+
+    res.json({
+      ok: true,
+      periode: { nama: namaPeriode, tahun, semester },
+      draf,
+      berkas: dibaca.terbaca,
+      gagal: dibaca.gagal,
+      peringatan: hasil.peringatan,
+      lengkap: kumpulan.lengkap,
+      bulanKurang: kumpulan.kurang.map(b => arkasFolder.NAMA_BULAN[b - 1])
+    });
+  } catch (e) {
+    console.error('[arkas/simpan-draf]', e);
+    res.status(e.status || 500).json({ error: e.message || 'Draf gagal disimpan.', code: e.code || 'ARKAS_DRAF_GAGAL' });
+  }
+});
+
+/* Daftar draf milik sekolah yang sedang masuk. Hanya draf; dataset yang sudah
+ * tersinkron tetap dibaca lewat /api/dataset-history seperti biasa. */
+app.get('/api/arkas/draf', requireSchoolSession, async (req, res) => {
+  try {
+    const npsn = String(req.currentUser.npsn || '').trim();
+    if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib.', code: 'SCHOOL_SCOPE_REQUIRED' });
+    res.json({ ok: true, items: drafLokal.daftar({ npsn }) });
+  } catch (e) {
+    console.error('[arkas/draf]', e);
+    res.status(500).json({ error: e.message || 'Daftar draf gagal dimuat.', code: 'ARKAS_DRAF_GAGAL' });
+  }
+});
+
+/* Membuang satu draf. Berkas PDF di folder user tidak ikut disentuh. */
+app.delete('/api/arkas/draf/:periode', requireSchoolSession, async (req, res) => {
+  try {
+    const npsn = String(req.currentUser.npsn || '').trim();
+    if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib.', code: 'SCHOOL_SCOPE_REQUIRED' });
+    const periode = String(req.params.periode || '').trim();
+    const terhapus = drafLokal.hapus({ npsn, periode });
+    res.json({ ok: terhapus, periode });
+  } catch (e) {
+    console.error('[arkas/draf/hapus]', e);
+    res.status(500).json({ error: e.message || 'Draf gagal dihapus.', code: 'ARKAS_DRAF_GAGAL' });
   }
 });
 

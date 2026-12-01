@@ -671,6 +671,12 @@ def chrome_tiles():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    # Penanda versi: build.ps1 membandingkannya dengan package.json supaya
+    # halaman "Selamat datang" tidak pernah lagi mencetak nomor versi lama
+    # (kasus 3.0.11 yang menampilkan 1.0.16).
+    with open(os.path.join(OUT, 'versi.txt'), 'w', encoding='utf-8') as fh:
+        fh.write(app_version())
+
     chrome_tiles()
     page_welcome()
     page_mode('user')

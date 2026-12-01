@@ -43,6 +43,11 @@
 .PARAMETER CertPassword
    Kata sandi .pfx. Kalau kosong, diambil dari CSC_KEY_PASSWORD.
 
+.PARAMETER NamaSertifikat
+   Nama subjek sertifikat yang sudah terpasang di penyimpanan Windows
+   (Cert:\CurrentUser\My), mis. "Next's Studio". Dipakai kalau .pfx dan sandinya
+   tidak tersedia: tidak ada kunci pribadi yang disalin ke folder proyek.
+
 .PARAMETER TsaServer
    Server timestamp penanda tangan. Bawaan http://timestamp.digicert.com.
    Kalau server ini tidak terjangkau (DNS/proksi memblokir), build TETAP jalan
@@ -72,6 +77,7 @@ param(
   [switch]$KeepTemp,
   [string]$CertPath,
   [string]$CertPassword,
+  [string]$NamaSertifikat,
   [string]$TsaServer = 'http://timestamp.digicert.com',
   [switch]$TanpaTimestamp
 )
@@ -185,6 +191,17 @@ if ($CertPath) {
   $env:CSC_LINK = $pfx
   if ($CertPassword) { $env:CSC_KEY_PASSWORD = $CertPassword }
   Tulis "Tanda tangan: $pfx" 'Cyan'
+} elseif ($NamaSertifikat) {
+  # Menandatangani dengan sertifikat yang SUDAH terpasang di penyimpanan Windows
+  # (Cert:\CurrentUser\My). Tidak perlu .pfx dan tidak perlu sandi, jadi tidak ada
+  # salinan kunci pribadi yang dibuat atau ditinggal di folder proyek.
+  $adaCert = Get-ChildItem Cert:\CurrentUser\My |
+    Where-Object { $_.Subject -like "*$NamaSertifikat*" -and $_.HasPrivateKey } |
+    Select-Object -First 1
+  if (-not $adaCert) {
+    throw "Sertifikat '$NamaSertifikat' dengan kunci pribadi tidak ada di Cert:\CurrentUser\My"
+  }
+  Tulis "Tanda tangan: sertifikat '$($adaCert.Subject)' dari penyimpanan Windows (tanpa .pfx)" 'Cyan'
 } else {
   # Kutip ganda di dalam teks dipakai lewat kutip tunggal: `\"` menutup string dan
   # membuat "Unknown" dibaca sebagai nilai -ForegroundColor (build gagal 2026-11-30).
@@ -201,7 +218,7 @@ Tulis ''
 # Caranya: ELECTRON_BUILDER_OFFLINE=true membuat builder melewati cap waktu
 # (windowsSignToolManager.js:195) tanpa mematikan bagian lain.
 $offlineLama = $env:ELECTRON_BUILDER_OFFLINE
-if ($CertPath) {
+if ($CertPath -or $NamaSertifikat) {
   $pakaiTimestamp = $false
   if (-not $TanpaTimestamp) {
     try {
@@ -224,7 +241,23 @@ if ($CertPath) {
 $kodeKeluar = 0
 $galat = $null
 
+# Kulit installer (build/skin/out/*.bmp) mencetak nomor versi ke dalam GAMBAR.
+# Kalau tidak dibuat ulang setiap build, halaman "Selamat datang" akan terus
+# menampilkan versi saat bitmap itu dibuat — inilah sebab installer 3.0.11
+# menampilkan "1.0.16". Karena itu kulit WAJIB dibangkitkan dari package.json
+# sebelum NSIS dijalankan, lalu dicocokkan.
 try {
+  Tulis '== kulit installer (build/skin/gen.py) ==' 'Yellow'
+  $genSkin = Join-Path $ProjectRoot 'build\skin\gen.py'
+  & python $genSkin
+  if ($LASTEXITCODE -ne 0) { throw "gen.py gagal (exit $LASTEXITCODE) - kulit installer tidak bisa dibuat" }
+  $penandaVersi = Join-Path $ProjectRoot 'build\skin\out\versi.txt'
+  $versiKulit = if (Test-Path -LiteralPath $penandaVersi) { (Get-Content -Raw -LiteralPath $penandaVersi).Trim() } else { '(tidak ada)' }
+  if ($versiKulit -ne $versi) {
+    throw "kulit installer mencetak versi '$versiKulit', seharusnya '$versi'. Build dihentikan supaya kotak instal tidak menampilkan versi lama."
+  }
+  Tulis "Kulit installer: versi $versiKulit cocok" 'Cyan'
+
   if (-not $SkipPatch) {
     Tulis '== nsis:patch ==' 'Yellow'
     & npm.cmd run nsis:patch
@@ -234,7 +267,13 @@ try {
   }
 
   Tulis '== electron-builder (npm run dist) ==' 'Yellow'
-  & npm.cmd run dist
+  if ($NamaSertifikat) {
+    # Tanpa .pfx: signtool memilih sertifikat dari penyimpanan Windows lewat /n.
+    Tulis "  sertifikat  : $NamaSertifikat (penyimpanan Windows)" 'DarkGray'
+    & npm.cmd run dist -- ('--config.win.signtoolOptions.certificateSubjectName=' + $NamaSertifikat)
+  } else {
+    & npm.cmd run dist
+  }
   if ($LASTEXITCODE -ne 0) { throw "electron-builder gagal (exit $LASTEXITCODE)" }
 }
 catch {
@@ -286,7 +325,7 @@ finally {
       Tulis ''
       try {
         $sig = Get-AuthenticodeSignature -LiteralPath $hasil.FullName
-        if ($CertPath) {
+        if ($CertPath -or $NamaSertifikat) {
           Tulis ("  Tanda tangan : {0}" -f $sig.Status) $(if ($sig.Status -eq 'Valid') { 'Green' } else { 'Red' })
           Tulis ("  Penanda tangan: {0}" -f $sig.SignerCertificate.Subject) 'DarkGray'
           if ($sig.Status -ne 'Valid') {
