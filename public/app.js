@@ -3233,7 +3233,7 @@
       /* Desktop tanpa Midtrans: pembayaran tidak mungkin, jadi kolom kanan berisi
        * aktivasi kode sekolah — bukan tombol bayar yang tidak bisa dipakai. */
       + (!t.configured
-        ? proIsiAktivasi(status)
+        ? proIsiAktivasi(status, t)
         : ('<p class="pro-judul">Pilih metode pembayaran</p>' + banner + kotakPilih + kartuMetode + kotakCara + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>'))
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
@@ -3243,19 +3243,30 @@
 
   /* Kolom kanan modal PRO saat server tidak punya kunci Midtrans (desktop luring):
      yang ditampilkan aktivasi kode, bukan metode pembayaran yang mustahil dipakai. */
-  function proIsiAktivasi(status) {
+  function proIsiAktivasi(status, info) {
     const aktif = status && status.aktif;
     const sampai = status && status.proUntil ? String(status.proUntil).slice(0, 10) : '';
+    /* Dua jalan aktivasi hidup berdampingan di desktop:
+     *   a. kode aktivasi luring dari admin (jalur lama, tanpa internet), dan
+     *   b. tombol "Cek status pembayaran" untuk pembayaran yang dilakukan di halaman web.
+     * Tombol (b) hanya digambar kalau URL status server diatur — tanpa itu pemeriksaan
+     * tidak punya tujuan, dan tombol mati lebih membingungkan daripada tidak ada. */
+    const tombolCek = (info && info.statusUrl)
+      ? '<p class="pro-cara-judul">' + PRO_KARTU + '<span>Sudah bayar lewat halaman web?</span></p>'
+        + '<button class="pro-kotak" id="pro-cek-tombol" type="button">Cek status pembayaran</button>'
+        + '<p class="pro-catatan" id="pro-bayar-status">Tekan tombol ini setelah pembayaran terkonfirmasi. Paket aktif tanpa menutup aplikasi.</p>'
+      : '';
     return '<p class="pro-judul">Aktivasi paket PRO</p>'
       + '<div class="pro-cara">'
       + '<p class="pro-cara-judul">' + PRO_KUNCI + '<span>Masukkan kode dari admin</span></p>'
       + '<ol><li><span class="pro-nomor">1</span><span>Siapkan kode aktivasi yang dikasihkan oleh admin.</span></li>'
       + '<li><span class="pro-nomor">2</span><span>Tempel kodenya di kotak di bawah, lalu tekan <b>Aktifkan</b>. Tidak perlu internet.</span></li>'
-      + '<li><span class="pro-nomor">3</span><span>Setelah aktif, tab <b>PERSEDIAAN</b> langsung terbuka dan berlaku sampai tanggal pada kode.</span></li></ol>'
+      + '<li><span class="pro-nomor">3</span><span>Setelah aktif, seluruh fitur PRO terbuka dan berlaku sampai tanggal pada kode.</span></li></ol>'
       + '</div>'
       + '<input class="pro-kotak" id="pro-kode" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
       + '<button class="pro-aktivasi-tombol" id="pro-aktivasi-tombol" type="button">Aktifkan PRO</button>'
-      + '<p class="pro-catatan" id="pro-aktivasi-status">' + (aktif ? 'Paket PRO aktif sampai ' + sampai + '.' : 'Belum aktif. Tab PERSEDIAAN terkunci sampai kode dimasukkan.') + '</p>';
+      + '<p class="pro-catatan" id="pro-aktivasi-status">' + (aktif ? 'Paket PRO aktif sampai ' + sampai + '.' : 'Belum aktif.') + '</p>'
+      + tombolCek;
   }
 
   async function proAktivasi() {
@@ -3432,7 +3443,7 @@
     wrap.setAttribute('aria-label', 'Paket PRO');
     wrap.innerHTML = '<div class="history-modal-card">'
       + '<div class="history-modal-head"><div class="pro-kepala"><span class="kotak-ikon">' + PRO_KARTU + '</span><div><h3>Paket PRO</h3>'
-      + '<p>Aktivasi memakai kode dari admin. Tanpa internet.</p></div></div>'
+      + '<p>Aktivasi lewat kode dari admin, atau cek status pembayaran.</p></div></div>'
       + '<button type="button" class="history-close" id="pro-plans-close" aria-label="Tutup">&times;</button></div>'
       + '<div class="history-modal-body"><div class="pro-produk" id="pro-produk"></div></div></div>';
     document.body.appendChild(wrap);
