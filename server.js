@@ -134,6 +134,7 @@ const APLIKASI_VERSI = require('./package.json').version;
 const proPricing = require('./lib/pro-pricing');
 const midtrans = require('./lib/midtrans');
 const proOrders = require('./lib/pro-orders');
+const proStatusSync = require('./lib/pro-status-sync');
 const proLicense = require('./lib/pro-license');
 const kredensialLokal = require('./lib/kredensial-lokal');
 const ikatanAkun = require('./lib/ikatan-akun');
@@ -1272,6 +1273,10 @@ app.post('/api/auth/login', async (req, res) => {
     if (!ikatan.ok) return res.status(403).json({ code: ikatan.kode, error: ikatan.alasan, ikatan: ikatan.ikatan });
     if (activeSessionConflict(user, req)) return res.status(409).json({ code: 'ACCOUNT_ALREADY_ACTIVE', error: 'Akun ini sedang aktif di perangkat atau browser lain.' });
     setSession(res, user, { days: remember ? 30 : 7 });
+    /* Status PRO dari pembayaran diambil dari Supabase saat online, lalu ditulis ke
+     * basis data lokal supaya tetap terlihat saat luring. Dijalankan di latar belakang:
+     * login tidak boleh menunggu jaringan, dan kalau gagal aplikasi tetap jalan. */
+    proStatusSync.selaraskanLatar(user.npsn);
     res.json({ authenticated: true, user });
   } catch (e) {
     console.error('[auth/login]', e);
@@ -2649,7 +2654,23 @@ app.post('/api/pro/aktivasi', requireRole('USER', 'SEKOLAH'), async (req, res) =
     const school = await getSchoolByNpsn(npsn);
     if (!school) return res.status(404).json({ error: 'Data sekolah tidak ditemukan di master lokal.' });
 
-    const sampaiIso = hasil.sampai;
+    /* Masa aktif diambil yang PALING AKHIR, bukan ditimpa.
+     * Dua jalur PRO hidup berdampingan: kode aktivasi (luring) dan pembayaran Midtrans.
+     * Kalau kode ditulis apa adanya, sekolah yang sudah PRO dari pembayaran sampai Juni 2027
+     * lalu memasukkan kode yang berlaku sampai Januari 2027 akan kehilangan 5 bulan.
+     * Karena itu tanggal yang lebih awal tidak boleh memendekkan masa aktif yang sudah ada. */
+    let sampaiIso = hasil.sampai;
+    const akunSekarang = await dbRequest('users', {
+      school_id: 'eq.' + school.id,
+      select: 'id,pro_until',
+      limit: '1'
+    }).catch(() => null);
+    const barisAkun = Array.isArray(akunSekarang) ? akunSekarang[0] : null;
+    const sampaiLama = barisAkun && barisAkun.pro_until ? new Date(barisAkun.pro_until) : null;
+    if (sampaiLama && !Number.isNaN(sampaiLama.getTime()) && sampaiLama.getTime() > new Date(sampaiIso).getTime()) {
+      sampaiIso = sampaiLama.toISOString();
+    }
+
     await dbRequest('users', { school_id: 'eq.' + school.id }, {
       method: 'PATCH',
       body: { subscription_plan: 'PRO', pro_until: sampaiIso }
@@ -4369,6 +4390,9 @@ async function requirePersediaanScope(req, res, next) {
   }
 }
 
+/* Tidak lagi dipakai sejak tab PERSEDIAAN/SPPD dibuka untuk semua akun (2026-12-01).
+ * Disimpan karena aturan pembatas PRO sekarang ada di unduhan; kalau nanti unduhan
+ * template mau ditegakkan, pagar ini tinggal dipasang di rute unduhannya. */
 async function requirePersediaanPro(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
@@ -4553,7 +4577,11 @@ app.post('/api/admin/export-persediaan-zip', requireRegionalRead, async (req, re
   }
 });
 
-app.post('/api/export-persediaan-pdf', requirePersediaanPro, requireSchoolPayloadSelf, async (req, res) => {
+/* KEPUTUSAN PEMILIK 2026-12-01: cetak PDF PERSEDIAAN ikut terbuka untuk akun FREE,
+ * karena tab PERSEDIAAN/SPPD sudah dibuka. Kalau ini dibiarkan PRO-only, sekolah FREE
+ * bisa mengisi tabnya tetapi tidak bisa mencetak hasilnya. Jatah unduh tetap berlaku
+ * lewat consumeActionQuota(). */
+app.post('/api/export-persediaan-pdf', requireSchoolPayloadSelf, async (req, res) => {
   try {
     const body = req.body || {};
     const hasil = hitungPersediaan(itemPersediaanDariBody(body));

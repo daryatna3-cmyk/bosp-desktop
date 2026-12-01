@@ -13,10 +13,22 @@ const akar = path.join(__dirname, '..');
 const panel = fs.readFileSync(path.join(akar, 'public', 'arkas-folder.js'), 'utf8');
 const pemulihan = fs.readFileSync(path.join(akar, 'public', 'pemulihan-akun.js'), 'utf8');
 const html = fs.readFileSync(path.join(akar, 'public', 'index.html'), 'utf8');
+const aplikasi = fs.readFileSync(path.join(akar, 'public', 'app.js'), 'utf8');
 
 /* ---------- ikon topbar ---------- */
 assert.ok(panel.includes("tombol.title = 'Ambil BKU/BHP dari ARKAS'"), 'tooltip harus dipasang di tombol');
 assert.ok(panel.includes('title="Ambil BKU/BHP dari ARKAS" />'), 'tooltip juga harus dipasang di <img>');
+
+/* Tombol ARKAS dibuat SESUDAH app.js menandai .shell-no-drag sekali jalan.
+ * Tanpa tanda itu sendiri, tombolnya berada di area geser jendela Electron
+ * (-webkit-app-region:drag): tidak bisa diklik dan tooltip tidak muncul. */
+assert.ok(aplikasi.includes("bilah.classList.add('shell-drag')"), 'topbar memang area geser jendela');
+assert.ok(aplikasi.includes("bilah.querySelectorAll('button, input, a, select, .account-menu')"),
+  'app.js hanya menandai tombol yang ada saat start');
+assert.ok(panel.includes('shell-no-drag'), 'tombol ARKAS menandai dirinya boleh diklik');
+assert.ok(/className = 'icon-btn shell-no-drag'/.test(panel), 'kelas dipasang sejak tombol dibuat');
+assert.ok(panel.includes('function rapikanNoDrag()'), 'penandaan diulang untuk tombol topbar lain');
+assert.ok(panel.includes('setTimeout(rapikanNoDrag, jeda)'), 'penandaan diulang setelah cangkang desktop siap');
 assert.ok(panel.includes("['notification-toggle', 'theme-toggle']"), 'notifikasi dan tema harus dipindah');
 assert.ok(panel.includes('aksi.insertBefore(el, keluar)'), 'keduanya di kiri ikon keluar');
 assert.ok(panel.includes('aksi.insertBefore(arkas, aksi.firstChild)'), 'ikon ARKAS tetap paling kiri');

@@ -46,6 +46,23 @@
     document.head.appendChild(el);
   }
 
+  /* Topbar adalah area geser jendela Electron (.shell-drag
+   * -webkit-app-region:drag). Di dalam area itu Chromium MENELAN semua event
+   * mouse: tombol tidak bisa diklik dan title-nya tidak muncul sebagai tooltip.
+   * app.js menandai .shell-no-drag sekali jalan saat start, untuk tombol yang
+   * sudah ada di index.html. Tombol di sini dibuat SESUDAH itu, jadi kalau tidak
+   * ditandai sendiri, ia jadi satu-satunya ikon topbar yang mati tanpa tooltip
+   * (laporan pemilik 2026-12-01). */
+  function tandaiBolehKlik(el) {
+    if (el && !el.classList.contains('shell-no-drag')) el.classList.add('shell-no-drag');
+  }
+
+  function rapikanNoDrag() {
+    var bilah = document.querySelector('.topbar');
+    if (!bilah || !bilah.classList.contains('shell-drag')) return;
+    bilah.querySelectorAll('button, input, a, select, .account-menu').forEach(tandaiBolehKlik);
+  }
+
   /* Tombol masuk ke topbar, di sebelah kiri ikon Notifikasi. Ikonnya memakai
    * berkas "icon folder riwayat.png" yang sudah tersedia di ref-assets. */
   function pasangTombol() {
@@ -55,7 +72,7 @@
     var tombol = document.createElement('button');
     tombol.type = 'button';
     tombol.id = 'btn-arkas-folder';
-    tombol.className = 'icon-btn';
+    tombol.className = 'icon-btn shell-no-drag';
     tombol.title = 'Ambil BKU/BHP dari ARKAS';
     tombol.setAttribute('aria-label', 'Ambil BKU/BHP dari ARKAS');
     tombol.setAttribute('aria-haspopup', 'dialog');
@@ -75,10 +92,14 @@
     if (!aksi || !keluar) return;
     ['notification-toggle', 'theme-toggle'].forEach(function (id) {
       var el = document.getElementById(id);
-      if (el && el.parentNode === aksi) aksi.insertBefore(el, keluar);
+      if (el && el.parentNode === aksi) { tandaiBolehKlik(el); aksi.insertBefore(el, keluar); }
     });
     var arkas = document.getElementById('btn-arkas-folder');
-    if (arkas && aksi.firstChild !== arkas) aksi.insertBefore(arkas, aksi.firstChild);
+    if (arkas) {
+      tandaiBolehKlik(arkas);
+      if (aksi.firstChild !== arkas) aksi.insertBefore(arkas, aksi.firstChild);
+    }
+    rapikanNoDrag();
   }
 
   function pastikanModal() {
@@ -279,6 +300,10 @@
     susunTopbar();
     setTimeout(susunTopbar, 400);
     window.addEventListener('load', susunTopbar);
+    /* Cangkang desktop (app.js) bisa menandai .shell-drag sesudah berkas ini
+     * jalan, misalnya setelah status login selesai dimuat. Karena itu penandaan
+     * no-drag diulang beberapa kali, bukan sekali. */
+    [800, 1500, 3000].forEach(function (jeda) { setTimeout(rapikanNoDrag, jeda); });
     document.addEventListener('click', function (ev) {
       var tombol = ev.target.closest && ev.target.closest('#btn-history-folder');
       if (!tombol) return;

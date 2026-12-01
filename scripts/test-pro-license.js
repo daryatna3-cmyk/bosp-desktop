@@ -126,12 +126,16 @@ async function call(method, url, body, cookie) {
     const sebelum = await call('GET', '/api/auth/me', undefined, cookie);
     check('sebelum aktivasi paket FREE', !sebelum.data.pro || sebelum.data.pro.aktif === false, JSON.stringify(sebelum.data.pro || {}));
     const payloadScope = { npsn: '20233250', meta: { npsn: '20233250' }, bku: [], bhp: [] };
+    /* KEPUTUSAN PEMILIK 2026-12-01: tab PERSEDIAAN dan SPPD dibuka untuk akun FREE.
+     * Ketiga pemeriksaan di bawah dulu mengharapkan 402 PRO_REQUIRED; sekarang yang
+     * diuji adalah kebalikannya — akun FREE memang TIDAK boleh dihalangi. Pembatas PRO
+     * pindah ke unduhan template di tab UNDUH, bukan ke jalur hitung/cetak tab ini. */
     const tabelFree = await call('POST', '/api/persediaan', payloadScope, cookie);
-    equal('PERSEDIAAN diblokir untuk akun FREE', [tabelFree.status, tabelFree.data && tabelFree.data.code], [402, 'PRO_REQUIRED']);
+    equal('PERSEDIAAN terbuka untuk akun FREE', [tabelFree.status, (tabelFree.data || {}).code], [200, undefined]);
     const templateFree = await call('POST', '/api/export-persediaan-template', { ...payloadScope, bhp: [] }, cookie);
-    equal('template PERSEDIAAN diblokir untuk akun FREE', [templateFree.status, templateFree.data && templateFree.data.code], [402, 'PRO_REQUIRED']);
+    check('template PERSEDIAAN tidak lagi dipagari PRO', templateFree.status !== 402, 'status ' + templateFree.status);
     const pdfFree = await call('POST', '/api/export-persediaan-pdf', payloadScope, cookie);
-    equal('PDF PERSEDIAAN diblokir untuk akun FREE', [pdfFree.status, pdfFree.data && pdfFree.data.code], [402, 'PRO_REQUIRED']);
+    check('PDF PERSEDIAAN tidak lagi dipagari PRO', pdfFree.status !== 402, 'status ' + pdfFree.status);
 
     const kodeSalah = await call('POST', '/api/pro/aktivasi', { kode: 'BUKAN-KODE' }, cookie);
     equal('kode salah ditolak 400', kodeSalah.status, 400);

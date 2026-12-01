@@ -3513,19 +3513,10 @@
       loadSettings();
       return;
     }
-    if ((mod === 'rincian-barang' || mod === 'persediaan') && !opsi.proVerified) {
-      pastikanAksesPro(mod).then(aktif => {
-        if (!aktif) return;
-        // Jalankan modul yang diklik. pendingProModule hanya dipakai untuk melanjutkan
-        // tujuan setelah aktivasi PRO, bukan untuk hasil pemeriksaan akun PRO aktif.
-        state.pendingProModule = null;
-        switchModule(mod, { proVerified: true });
-      }).catch(() => {
-        state.pendingProModule = mod;
-        openProPlans();
-      });
-      return;
-    }
+    /* KEPUTUSAN PEMILIK 2026-12-01: tab PERSEDIAAN dan SPPD dibuka untuk SEMUA akun,
+     * termasuk FREE. Sebelumnya keduanya dijaga pastikanAksesPro() dan akun FREE
+     * dilempar ke halaman paket. Pembatas PRO sekarang ada di unduhan (tab UNDUH),
+     * bukan di tab kerjanya. Jangan pasang kembali pagar di sini tanpa keputusan baru. */
     const previousModule = state.current;
     if (!['rincian-barang', 'persediaan'].includes(mod)) state.previousNonProModule = mod;
     state.current = mod;
