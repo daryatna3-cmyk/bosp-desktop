@@ -7,6 +7,27 @@ Dua function di folder ini menggantikan peran VPS untuk pembayaran PRO.
 | `pro-buat-pesanan` | Membuat transaksi Snap (Server Key tidak pernah ke desktop) | **ya** (bawaan) |
 | `midtrans-notifikasi` | Menerima webhook Midtrans, verifikasi tanda tangan, aktivasi PRO | **tidak** (`--no-verify-jwt`) |
 
+## 0. PERANGKAP: kunci Sandbox ≠ kunci Production
+
+Midtrans punya dua lingkungan dengan **kunci berbeda**. Salah pasang tidak membuat
+function gagal saat deploy — ia hanya akan menolak semua notifikasi dengan
+`SIGNATURE_INVALID`, diam-diam.
+
+| | Sandbox | Production |
+|---|---|---|
+| Dasbor | `dashboard.sandbox.midtrans.com` | `dashboard.midtrans.com` |
+| Server Key | dari Sandbox → Access Keys | dari Production → Access Keys |
+| Notification URL | diatur di dasbor Sandbox | diatur di dasbor Production |
+
+`MIDTRANS_MODE` di secret **wajib cocok** dengan asal kunci. Kalau secret memakai kunci
+production tetapi notifikasi datang dari transaksi sandbox, tanda tangan tidak akan
+pernah cocok.
+
+Keadaan 2026-12-01: secret di project memakai kunci dari `D:\tes\.env`
+(`MIDTRANS_MODE=production`), sedangkan dasbor yang biasa dibuka pemilik adalah
+**Sandbox** dan Notification URL-nya masih `https://kertas-kerja.my.id/api/midtrans/notification`
+(VPS lama). Artinya uji sandbox **belum bisa** memakai secret yang terpasang sekarang.
+
 ## 1. Secret
 
 ```bash
@@ -70,7 +91,18 @@ Supabase, jadi jawaban "FREE" tidak boleh memadamkan PRO yang sah diberikan lewa
 Fungsi ini juga tidak membalas nama, email, atau data sekolah lain — hanya plan, tanggal,
 dan status aktif.
 
-## 6. Yang belum dikerjakan
+## 6. Sudah dikerjakan 2026-12-01
+
+- Tiga fungsi ter-deploy ke `srjvzhywfpsqeoczddnx`: `pro-status`, `pro-buat-pesanan`,
+  `midtrans-notifikasi` (yang terakhir dengan `--no-verify-jwt`).
+- Secret `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, `MIDTRANS_MODE` terpasang,
+  diambil dari `D:\tes\.env` (mode production).
+- `pro-status` diuji langsung: `GET /functions/v1/pro-status?npsn=20233250` →
+  `{"ok":true,"plan":"PRO","proUntil":"2027-09-22T11:27:05.818147+00:00","aktif":true}`.
+- `pro-buat-pesanan` diuji validasi: `POST {}` → `400 NPSN_INVALID` (tidak membuat transaksi).
+- Variabel `BOSP_PRO_STATUS_URL` di mesin ini diarahkan ke fungsi `pro-status`.
+
+## 7. Yang belum dikerjakan
 
 - **Status PRO belum turun ke desktop.** Aktivasi terjadi di Supabase, sedangkan desktop membaca `users.subscription_plan` dari basis data lokal. Sampai ada jalur baca (adapter sinkron Tahap 3 atau satu fungsi status ringkas), sekolah yang sudah bayar tetap terlihat FREE saat memakai aplikasi desktop.
 - **Belum ada pembatasan laju.** Siapa pun yang tahu URL bisa membuat banyak pesanan `PENDING`. Belum berbahaya untuk uang (tidak ada yang aktif tanpa pembayaran sah), tetapi mengotori tabel.

@@ -20,9 +20,12 @@ const server = fs.readFileSync(path.join(akar, 'server.js'), 'utf8');
 assert.ok(html.includes('label-pro-unduh.js'), 'skrip label dimuat index.html');
 assert.ok(label.includes("'dl-full'"), 'kotak Template Lengkap ikut diberi label');
 assert.ok(label.includes("'dl-persediaan'"), 'kotak Template Persediaan ikut diberi label');
-assert.ok(label.includes('Hanya untuk akun PRO'), 'teks label sesuai permintaan');
-assert.ok(label.includes("insertBefore(lencana, tombol)"), 'label ditaruh tepat di atas tombol unduh');
-assert.ok(!label.includes('disabled'), 'label tidak mematikan tombol apa pun');
+assert.ok(label.includes("const TEKS = 'PRO'"), 'teks penanda cukup "PRO"');
+assert.ok(/color:#d4a017/i.test(label), 'warna kuning emas');
+assert.ok(label.includes('rotate(-45deg)'), 'dimiringkan 45 derajat berlawanan arah jarum jam');
+assert.ok(label.includes('position:absolute;top:10px;right:10px'), 'menempel di pojok kanan atas kotak');
+assert.ok(label.includes('pointer-events:none'), 'penanda tidak menghalangi klik tombol');
+assert.ok(!label.includes('disabled'), 'penanda tidak mematikan tombol apa pun');
 
 /* ---------- dua kotak yang dimaksud memang ada ---------- */
 assert.ok(html.includes('id="dl-full"'), 'tombol Template Lengkap ada');
