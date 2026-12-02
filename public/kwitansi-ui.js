@@ -434,9 +434,83 @@
           '  #bosp-kwitansi-cetak .kw-sheet:last-child{break-after:auto;page-break-after:auto}',
           /* Batch dan cetak satu lembar harus memakai visual yang sama. Jangan
              mematikan emboss, bevel, gradient, atau bayangan pada dokumen resmi. */
-        '}'
+         '}',
+       /* ── KUNCI PRO pada pemilihan desain cetak ────────────────────────────
+          Permintaan pemilik 2026-12-02: "di fitur kwitansi kunci tombol kartu 1
+          dan 2 maupun 3D dan ringan setelah klik cetak F4".
+          Tombolnya TIDAK dinonaktifkan begitu saja — tombol mati tanpa keterangan
+          membuat sekolah mengira aplikasinya rusak. Yang dipakai: lencana kunci,
+          warna redup, dan sekali diklik langsung membuka halaman paket PRO. */
+       '.kw-terkunci{position:relative;filter:grayscale(.72) brightness(.97);opacity:.94}',
+       '.kw-terkunci::after{content:"PRO";position:absolute;top:7px;right:7px;z-index:3;background:linear-gradient(180deg,#ffe08a,#d99a1b 55%,#9a6206);color:#3d2400;font:800 10px/1 inherit;letter-spacing:.08em;padding:5px 7px;border-radius:999px;box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 2px 5px rgba(80,48,0,.35);pointer-events:none}',
+       '.kw-terkunci .kw-pilih-thumb{opacity:.55}',
+       '.kw-terkunci .kw-pilih-thumb::before{content:none}',
+       '.kw-terkunci:hover{border-color:#c79a2e;box-shadow:0 10px 22px -10px rgba(120,80,6,.45);transform:none}',
+       '.kw-kunci-catatan{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border:1px solid #ecd08a;border-radius:11px;background:linear-gradient(100deg,#fff8e4,#fffdf6);color:#6b4a04;font-size:12px;font-weight:700}',
+       '.kw-kunci-catatan svg{width:16px;height:16px;flex:0 0 auto;color:#b07a10}',
+       'body[data-theme="dark"] .kw-kunci-catatan{border-color:rgba(226,186,96,.5);background:linear-gradient(100deg,rgba(94,70,16,.5),rgba(40,32,14,.5));color:#f2d38a}'
     ].join('\n');
     document.head.appendChild(s);
+  }
+
+  /* ── KUNCI PRO: satu sumber jawaban untuk seluruh fitur kwitansi ─────────── */
+  /**
+   * Apakah cetak kwitansi boleh dipakai sekarang.
+   * Membaca window.bospPro milik app.js — jangan menebak sendiri, karena status PRO
+   * bisa datang dari kode aktivasi luring maupun pembayaran Midtrans.
+   * Kalau app.js belum siap (mis. halaman login), anggap belum PRO.
+   */
+  function proAktif() {
+    try {
+      return Boolean(window.bospPro && window.bospPro.aktif());
+    } catch (_) { return false; }
+  }
+
+  /** Membuka halaman paket PRO. Dipakai setiap kali tombol terkunci ditekan. */
+  function mintaPro() {
+    const pesan = (window.bospPro && typeof window.bospPro.pesan === 'function')
+      ? window.bospPro.pesan() : 'Fitur ini khusus paket PRO.';
+    if (typeof APP !== 'undefined' && APP && typeof APP.toast === 'function') APP.toast(pesan, true);
+    try {
+      if (window.bospPro && typeof window.bospPro.minta === 'function') window.bospPro.minta();
+    } catch (_) { /* popup gagal dibuka bukan alasan melempar galat */ }
+  }
+
+  const PRO_KUNCI_IKON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>';
+
+  /**
+   * Menandai tombol cetak sebagai terkunci (atau melepas tandanya) sesuai status PRO.
+   * Dipanggil setiap kali kartu pilihan dibuka dan setiap status PRO berubah, supaya
+   * akun yang baru membayar tidak perlu menutup aplikasi.
+   */
+  function terapkanKunciPro() {
+    const modal = document.getElementById('kw-pilih-cetak');
+    if (!modal) return;
+    const boleh = proAktif();
+    // 1. Dua kartu desain (Kartu 1 dan Kartu 2).
+    modal.querySelectorAll('[data-desain]').forEach(kartu => {
+      kartu.classList.toggle('kw-terkunci', !boleh);
+      kartu.setAttribute('aria-disabled', boleh ? 'false' : 'true');
+      if (boleh) kartu.removeAttribute('title');
+      else kartu.title = 'Khusus paket PRO';
+    });
+    // 2. Empat tombol batch: Kartu 1/2 × 3D penuh/ringan.
+    modal.querySelectorAll('[data-semua]').forEach(tombol => {
+      tombol.classList.toggle('kw-terkunci', !boleh);
+      tombol.setAttribute('aria-disabled', boleh ? 'false' : 'true');
+    });
+    // 3. Satu catatan di atas kartu, bukan empat tooltip terpisah.
+    const kepala = modal.querySelector('.kw-pilih-head');
+    const catatanLama = modal.querySelector('.kw-kunci-catatan');
+    if (boleh) {
+      if (catatanLama) catatanLama.remove();
+    } else if (kepala && !catatanLama) {
+      const catatan = document.createElement('p');
+      catatan.className = 'kw-kunci-catatan';
+      catatan.innerHTML = PRO_KUNCI_IKON + '<span>Cetak kwitansi (Kartu 1, Kartu 2, 3D penuh, ringan) '
+        + 'khusus paket PRO. Tekan salah satu tombol untuk melihat paketnya.</span>';
+      kepala.insertAdjacentElement('afterend', catatan);
+    }
   }
 
   /* ── menu sidebar ────────────────────────────────────────────────────────── */
@@ -535,12 +609,23 @@
         + '<button type="button" class="kw-pilih-cancel">Batal</button></div></div>';
       document.body.appendChild(pilih);
       pilih.addEventListener('click', e => {
+        /* Tombol yang terkunci TIDAK dibuat mati: sekali ditekan, halaman paket PRO
+         * terbuka. Tombol mati tanpa penjelasan membuat sekolah mengira aplikasinya
+         * rusak — itu keluhan yang justru mau dihindari. */
+        const terkunci = e.target.closest('.kw-terkunci');
+        if (terkunci && !proAktif()) { mintaPro(); return; }
         const batch = e.target.closest('[data-semua]');
         if (batch) { cetakSemua(Number(batch.dataset.semua), batch.dataset.mode === 'ringan', batch); return; }
         const card = e.target.closest('[data-desain]');
         if (card) mulaiCetak(Number(card.dataset.desain));
         if (e.target === pilih || e.target.closest('.kw-pilih-close') || e.target.closest('.kw-pilih-cancel')) tutupPilihanCetak();
       });
+    }
+    /* Begitu status PRO berubah (kode aktivasi atau pembayaran), tanda kunci pada
+     * kartu dilepas tanpa perlu menutup aplikasi. */
+    if (!window.__bospKwProListener) {
+      window.__bospKwProListener = true;
+      document.addEventListener('bosp:pro-berubah', () => terapkanKunciPro());
     }
 
     // Saat panel baru dipasang ukurannya masih 0 (panel belum tampil), jadi skala
@@ -1165,9 +1250,15 @@
       thumb2.replaceChildren();
     }
     modal.classList.add('terbuka');
+    // Tanda kunci dipasang setiap kali kartu dibuka: status PRO bisa berubah kapan
+    // saja (kode aktivasi atau pembayaran), dan kartu ini tidak dibangun ulang.
+    terapkanKunciPro();
   }
 
   function mulaiCetak(desain) {
+    /* Penjaga kedua, bukan hanya tampilan: kalau tombolnya berhasil ditekan lewat
+     * jalur lain (Enter pada tombol, sisa DOM lama), cetak tetap tidak jalan. */
+    if (!proAktif()) { tutupPilihanCetak(); mintaPro(); return; }
     tutupPilihanCetak();
     const wadah = document.getElementById('bosp-kwitansi-cetak');
     if (!wadah) return;
@@ -1182,6 +1273,7 @@
   }
 
   async function cetakSemua(desain, ringan, tombol) {
+    if (!proAktif()) { tutupPilihanCetak(); mintaPro(); return; }
     if (!K.records.length) { APP.toast('Belum ada data kwitansi untuk dicetak.', true); return; }
     if (tombol) { tombol.disabled = true; tombol.textContent = ringan ? 'Menyiapkan mode ringan...' : 'Menyiapkan 3D penuh...'; }
     try {
@@ -1443,17 +1535,9 @@
   }
 
   /* ── mulai ───────────────────────────────────────────────────────────────── */
-  function tampilkanKunci(pesan) {
-    const kunci = $('#kp-kunci');
-    const isi = $('#kp-isi');
-    if (isi) isi.classList.add('hidden');
-    if (!kunci) return;
-    kunci.classList.remove('hidden');
-    kunci.innerHTML = [
-      '<b>Fitur PERSEDIAAN belum aktif</b>',
-      `<p>${esc(pesan)}</p>`
-    ].join('');
-  }
+  /* Catatan: tidak ada lagi layar "Fitur PERSEDIAAN belum aktif" di sini.
+   * Arahan pemilik 2026-12-03 — yang dikunci hanya cetak F4, bukan halamannya.
+   * Penjaganya: mulaiCetak() dan cetakSemua() lewat proAktif(). */
 
   async function mulaiInternal() {
     pasangGaya();
@@ -1476,20 +1560,11 @@
     pasangMenu();
     pasangPanel();
 
-    if (!(K.pro && K.pro.aktif) && role !== 'SUPER_ADMIN') {
-      const sampai = K.pro && K.pro.proUntil
-        ? ` Masa aktif terakhir: ${new Date(K.pro.proUntil).toLocaleDateString('id-ID')}.`
-        : '';
-      tampilkanKunci('Paket PRO sekolah ini belum aktif, jadi kwitansi belum bisa dibuat.' + sampai
-        + ' Buka menu akun di kanan atas untuk mengaktifkan paket PRO.');
-      if (APP.state && APP.state.current === 'persediaan') {
-        window.dispatchEvent(new Event('bosp:open-pro-plans'));
-        return;
-      }
-      window.BospPro?.buka?.();
-      return;
-    }
-
+    /* Halaman kwitansi TIDAK lagi dikunci utuh untuk akun FREE (arahan pemilik
+     * 2026-12-02: "gua cuma minta setelah klik cetak F4 yang dikunci untuk PRO").
+     * Mengunci seluruh halaman membuat sekolah tidak bisa melihat data kwitansinya
+     * sama sekali — yang terkunci hanya tindakan mencetak, dan itu dijaga di
+     * mulaiCetak()/cetakSemua() lewat proAktif(). */
     const isi = $('#kp-isi');
     if (isi) isi.classList.remove('hidden');
 

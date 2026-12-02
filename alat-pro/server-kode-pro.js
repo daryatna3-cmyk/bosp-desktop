@@ -33,6 +33,10 @@ const { exec } = require('child_process');
 const { verifyKode, verifyDeviceReleaseCode, b64urlEncode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
 const recoveryCode = require('../lib/recovery-code');
 const deviceReleaseCode = require('../lib/device-release-code');
+/* Persetujuan pendaftaran akun (keputusan pemilik 2026-12-01). Dulu kode ini hanya bisa
+ * dibuat lewat `scripts/buat-kode-persetujuan.js` di terminal; sejak 2026-12-03 alat ini
+ * memuatnya juga, karena kuncinya memang kunci yang sama dengan kode PRO. */
+const persetujuanAkun = require('../lib/persetujuan-akun');
 
 const HOST = '127.0.0.1';
 const PORT_DIMINTA = Number(argNilai('--port', '0')) || 0;
@@ -387,6 +391,83 @@ async function tanganiBuatPemulihan(req, res) {
     hasil: { kode, target: npsn || username, jenis: npsn ? 'NPSN' : 'USERNAME', issuedAt, expiresAt, menit: Math.round(menit) }
   });
 }
+/* Persetujuan pendaftaran akun sekolah (Admin Kecamatan). Masukannya KODE PENGAJUAN yang
+ * ditampilkan aplikasi sekolah setelah mendaftar — bentuknya AJU-<NPSN>-<8 karakter> —
+ * bukan NPSN kosong: kode persetujuan hanya sah untuk pengajuan yang benar-benar ada di
+ * perangkat sekolah itu, dan nomor pengajuan itulah yang mengikat keduanya.
+ *
+ * Ini jalur yang dulu hanya ada di `scripts/buat-kode-persetujuan.js`. Rumusnya sama,
+ * kuncinya sama, dan hasilnya diverifikasi ulang dengan verifikator yang dipakai aplikasi
+ * sebelum dikeluarkan — kalau gagal, kode tidak boleh keluar sama sekali.
+ * Bawaannya berlaku 14 hari (TTL_DEFAULT_MS); batas keras 90 hari. */
+async function tanganiBuatPersetujuan(req, res) {
+  if (!siapMembuat) {
+    return kirimJson(res, 409, {
+      ok: false,
+      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi, jadi kode yang dibuat tidak akan diterima.',
+      kodeAlasan: 'KUNCI_TIDAK_SIAP'
+    });
+  }
+  let badan;
+  try { badan = await bacaBadan(req); }
+  catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
+
+  const teks = String(badan.pengajuan || badan.kode || '').trim();
+  const ajuan = persetujuanAkun.uraiKodePengajuan(teks);
+  if (!ajuan.ok) {
+    return kirimJson(res, 400, { ok: false, error: ajuan.alasan, kodeAlasan: ajuan.kodeAlasan });
+  }
+
+  const hari = Number(badan.hari || 14);
+  if (!Number.isFinite(hari) || hari < 1 || hari > 90) {
+    return kirimJson(res, 400, { ok: false, error: 'Masa berlaku harus 1–90 hari.', kodeAlasan: 'HARI_TIDAK_VALID' });
+  }
+
+  const issuedAt = Date.now();
+  const expiresAt = issuedAt + Math.round(hari) * 24 * 60 * 60 * 1000;
+  let kode;
+  try {
+    kode = persetujuanAkun.signKodePersetujuan({
+      npsn: ajuan.npsn,
+      nomor: ajuan.nomor,
+      kecamatan: String(badan.kecamatan || '').trim(),
+      issuedAt,
+      expiresAt
+    }, kunciPrivat);
+  } catch (error) {
+    return kirimJson(res, 400, { ok: false, error: error.message, kodeAlasan: 'TANDA_TANGAN_GAGAL' });
+  }
+
+  const cek = persetujuanAkun.verifyKodePersetujuan(kode, {
+    npsn: ajuan.npsn,
+    nomor: ajuan.nomor,
+    sekarang: Date.now()
+  });
+  if (!cek.ok) {
+    return kirimJson(res, 500, {
+      ok: false,
+      error: 'Kode persetujuan gagal diverifikasi ulang: ' + cek.alasan,
+      kodeAlasan: cek.kodeAlasan
+    });
+  }
+
+  /* Kolom "sampai" ditulis tanggal saja (YYYY-MM-DD), sama seperti baris PRO: kolom itu
+   * dibaca kembali oleh tabel riwayat, dan bentuk ISO penuh membuat kolomnya beda-beda. */
+  catatRiwayat([{ npsn: ajuan.npsn, sampai: new Date(expiresAt).toISOString().slice(0, 10), kode }], 'PERSETUJUAN');
+  return kirimJson(res, 200, {
+    ok: true,
+    hasil: {
+      kode,
+      pengajuan: ajuan.kode,
+      npsn: ajuan.npsn,
+      nomor: ajuan.nomor,
+      issuedAt,
+      expiresAt,
+      hari: Math.round(hari)
+    }
+  });
+}
+
 /* -------------------------------------------------------------- peladen */
 
 const server = http.createServer(async (req, res) => {
@@ -486,6 +567,11 @@ const server = http.createServer(async (req, res) => {
 
   if (req.method === 'POST' && url.pathname === '/api/buat-pemulihan') {
     return tanganiBuatPemulihan(req, res);
+  }
+
+  /* Persetujuan pendaftaran akun sekolah (kartu keempat alat ini). */
+  if (req.method === 'POST' && url.pathname === '/api/buat-persetujuan') {
+    return tanganiBuatPersetujuan(req, res);
   }
 
   /* Tombol tutup di halaman benar-benar mematikan alat, supaya tidak ada proses

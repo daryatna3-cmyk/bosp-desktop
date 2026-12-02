@@ -1265,10 +1265,57 @@
       bilah.querySelectorAll('button, input, a, select, .account-menu').forEach(el => el.classList.add('shell-no-drag'));
     }
 
-    // Ctrl+P/menu Electron meminta halaman menjalankan jalur cetak normal.
+    /* Ctrl+P / menu "Pratinjau Cetak…" meminta halaman menjalankan jalur cetak normal.
+     * Permintaan pemilik 2026-12-02: pada akun FREE pintasan ini dimatikan selama tab
+     * KWITANSI yang aktif — cetak kwitansi (Kartu 1, Kartu 2, 3D, ringan) khusus PRO.
+     * Cetak SPPD tidak ikut dikunci, jadi pintasannya hanya ditahan kalau memang
+     * kwitansi yang sedang dibuka. */
     if (window.bospDesktop.onMintaPratinjau) {
-      window.bospDesktop.onMintaPratinjau(() => window.bospCetak());
+      window.bospDesktop.onMintaPratinjau(() => {
+        if (cetakKwitansiTerkunci()) {
+          const pesan = (window.bospPro && typeof window.bospPro.pesan === 'function')
+            ? window.bospPro.pesan() : 'Cetak kwitansi khusus paket PRO.';
+          toast(pesan, true);
+          try { if (window.bospPro) window.bospPro.minta(); } catch (_) { /* abaikan */ }
+          return;
+        }
+        window.bospCetak();
+      });
     }
+  }
+
+  /**
+   * Apakah pintasan cetak sedang menunjuk ke KWITANSI pada akun yang belum PRO.
+   * Hanya tab KWITANSI di dalam modul PERSEDIAAN yang dikunci; SPPD tetap boleh
+   * dicetak akun FREE (pemilik hanya meminta tombol tambah baris yang dikunci).
+   */
+  function cetakKwitansiTerkunci() {
+    try {
+      if (!window.bospPro || window.bospPro.aktif()) return false;
+      const aktif = document.querySelector('#sppd-tabs .sp-tab.aktif');
+      const tabKwitansi = !aktif || aktif.dataset.tab === 'kwitansi';
+      if (!tabKwitansi) return false;
+      if (state.current !== 'persediaan') return false;
+      // Belum ada kwitansi tersusun: tidak ada yang dicetak, jadi jangan dikunci.
+      return Boolean(document.getElementById('kp-cetak'));
+    } catch (_) { return false; }
+  }
+
+  /**
+   * Menaikkan notifikasi (toast) di atas SELURUH modal.
+   *
+   * Kenapa perlu: bawaan `.toast` di style.css ber-`z-index:50`, sedangkan modal
+   * SPPD 9000 dan modal paket PRO 100. Akibatnya setiap pesan galat yang muncul
+   * saat modal terbuka — mis. "Simpan daftar pegawai" gagal — tertimbun di bawah
+   * modal dan tidak pernah terlihat. Bagi sekolah, tombolnya tampak mati.
+   * public/style.css tidak diubah (zona beku); aturan ini disuntik dari sini.
+   */
+  function pastikanToastDiAtasModal() {
+    if (document.getElementById('bosp-toast-atas-modal')) return;
+    const gaya = document.createElement('style');
+    gaya.id = 'bosp-toast-atas-modal';
+    gaya.textContent = '.toast{z-index:12000 !important}';
+    document.head.appendChild(gaya);
   }
 
   function pastikanGayaCetak() {
@@ -1549,6 +1596,7 @@
     updateSidebarYear();
     tampilkanVersiAplikasi();
     installResponsiveRuntimeStyles();
+    pastikanToastDiAtasModal();
     applySidebarTooltips();
     state.currentUser = user || null;
     state.proStatus = null;
@@ -2818,58 +2866,100 @@
     // Bentuk kartu mengikuti kartu sesi verifikasi (public/style.css) supaya kesan 3D-nya
     // sama; public/style.css TIDAK disentuh. Tinggi kartu disamakan dengan panel PENGATURAN
     // AKUN (679px, terukur di docs/tests/evidence/shots/step7/eyes-chain.json).
-    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1050px,calc(100vw - 32px))}'
+    /* Permintaan pemilik 2026-12-02 (revisi): satu popup, DUA kartu —
+     * kiri "Keterangan paket", kanan "Pilih metode pembayaran" dengan kotak
+     * "Aktivasi dengan kode dari admin" DIBAWAHNYA. Karena kolomnya tinggal dua,
+     * kartunya dipersempit dari 1240px ke 1040px; tinggi tetap. */
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1060px,calc(100vw - 32px))}'
+      /* Tinggi TIDAK lagi dipaku 679px seperti panel Pengaturan Akun. Dengan dua kartu,
+       * kolom kanan memuat kotak pembayaran + kotak aktivasi bertumpuk, jadi tingginya
+       * ditentukan isi — kalau dipaku, tombol "Aktifkan PRO" jatuh di bawah lipatan
+       * (terukur 2026-12-02: isi 738px vs ruang 604px). Batas atas tetap layar. */
+      + '#pro-plans-modal .history-modal-card{height:auto;max-height:calc(100vh - 24px)}'
       /* Tanpa kolom harga: satu kolom saja, jadi kartu tidak perlu lebar/tinggi penuh. */
       + '#pro-plans-modal.pro-satu-kolom .history-modal-card{width:min(560px,calc(100vw - 32px));height:auto;max-height:calc(100vh - 44px)}'
       + '#pro-plans-modal.pro-satu-kolom .history-modal-body{max-height:calc(100vh - 150px)}'
-      + '.modal-tengah{align-items:center;justify-content:center;padding:22px}'
+      + '.modal-tengah{align-items:center;justify-content:center;padding:12px}'
       + '.modal-tengah .history-modal-card{height:679px;max-height:calc(100vh - 44px);display:flex;flex-direction:column}'
       + '.modal-tengah .history-modal-head{flex:0 0 auto}'
       + '.modal-tengah .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;display:flex;flex-direction:column}'
-      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:18px;align-items:start}'
-      + '.pro-kartu{border:1px solid #d7e4f7;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(158deg,#f8fbff 0%,#e9f1ff 100%);box-shadow:0 10px 20px -12px rgba(29,52,89,.28)}'
-      + '.pro-tanda{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font-size:11.5px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:4px 11px}'
-      + '.pro-tanda .bulat{width:15px;height:15px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center}'
-      + '.pro-tanda svg{width:10px;height:10px}'
-      + '.pro-nama-paket{font-size:16px;font-weight:800;color:#16264c;letter-spacing:-.01em}'
-      + '.pro-harga{display:block;font-size:38px;font-weight:800;color:#125bd3;line-height:1.02;letter-spacing:-.025em}'
-      + '.pro-satuan{display:block;color:#5b6b86;font-size:12.5px;font-weight:600;margin-top:3px}'
-      + '.pro-setara{display:inline-block;margin-top:7px;background:#dfeaff;color:#125bd3;border-radius:8px;padding:5px 11px;font-size:12px;font-weight:800}'
-      + '.pro-punya{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:9px;font-size:12px;color:#4a5875;line-height:1.45}'
-      + '.pro-punya li{display:flex;gap:9px;align-items:flex-start}'
-      + '.pro-punya .bulat{flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:#125bd3;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}'
-      + '.pro-punya svg{width:11px;height:11px}'
-      + '.pro-rinci{border-top:1px solid #cfdbec;margin-top:12px;padding-top:12px;font-size:13px;color:#3d4a63}'
-      + '.pro-rinci>div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}'
-      + '.pro-rinci .total{margin-top:7px;background:#dfeaff;border-radius:10px;padding:10px 12px;font-weight:800;color:#125bd3;font-size:16px}'
-      + '.pro-kanan{display:flex;flex-direction:column;gap:12px}'
+      /* Dua kartu: kiri keterangan paket, kanan tumpukan bayar + aktivasi.
+       * Lebar kolom kiri sedikit lebih besar karena berisi rincian harga dan daftar isi paket.
+       * align-items:stretch (bukan start) supaya KEDUA kolom berakhir di garis bawah yang sama —
+       * dengan start, kartu kiri berhenti lebih pendek dan tepi bawahnya jadi bergerigi. */
+      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:16px;align-items:stretch}'
+      /* Isi kartu kiri yang lebih pendek mengisi sisa tinggi. space-between (bukan center):
+       * rincian harga menempel di DASAR kartu — seperti gambar acuan pemilik — sehingga sisa
+       * tinggi tersebar jadi jarak antar bagian, bukan pita kosong di bawah "Total dibayar". */
+      /* flex-start (bukan space-between): setelah catatan pindah ke kartu kanan, kolom KANAN
+       * yang jadi penentu tinggi baris, sehingga space-between menyebar sisa ruang ke SETIAP
+       * celah dan terbaca sebagai pita kosong. Dengan flex-start isi menempel atas, dan sisa
+       * ruang dikumpulkan di SATU tempat: di atas garis "Harga paket" (margin-top:auto). */
+      + '#pro-kolom-keterangan .pro-kartu{flex:1 1 auto;justify-content:flex-start}'
+      + '#pro-kolom-keterangan .pro-rinci{margin-top:auto}'
+      /* Keterangan pesanan (banner status + catatan) tidak lagi menumpuk di dalam kartu kanan,
+       * karena tinggi banner bergantung panjang nomor pesanan dan membuat kolom kanan melar
+       * sendirian. Letaknya di bawah kedua kartu, selebar modal. */
+      + '.pro-bawah{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px;min-width:0}'
+      + '.pro-kolom{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid #d9e6f6;border-radius:16px;padding:12px 14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}'
+    /* Pesan hasil "Cek status" harus terbaca, bukan catatan abu-abu kecil di dasar kolom. */
+    + '.pro-catatan.tampil{background:#eef4ff;border:1px solid #cfe0f7;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;color:#16264c}'
+    + 'body[data-theme="dark"] .pro-catatan.tampil{background:#152340;border-color:#2a3d5e;color:#dbe7fb}'
+      + '.pro-kolom-judul{display:flex;align-items:center;gap:9px;margin:0;font-size:17px;font-weight:800;color:#16264c;letter-spacing:-.01em}'
+      + '.pro-kolom-judul .nomor{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:linear-gradient(150deg,#4aa8ff,#125bd3);color:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}'
+      + '.pro-kolom-judul svg{width:19px;height:19px;color:#125bd3}'
+      + 'body[data-theme="dark"] .pro-kolom{border-color:#2a3d5e;background:linear-gradient(180deg,#152340,#111c33)}'
+      + 'body[data-theme="dark"] .pro-kolom-judul{color:#eef4ff}'
+      /* Di layar sempit dua kolom tidak terbaca: menumpuk jadi satu kolom. */
+      + '@media (max-width:920px){.pro-produk{grid-template-columns:minmax(0,1fr)}}'
+      + '.pro-kartu{border:1px solid #d7e4f7;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:9px;background:linear-gradient(158deg,#f8fbff 0%,#e9f1ff 100%);box-shadow:0 10px 20px -12px rgba(29,52,89,.28)}'
+      + '.pro-tanda{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;font-size:15px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:7px 15px}'
+      + '.pro-tanda .bulat{width:19px;height:19px;border-radius:50%;background:#16a34a;color:#fff;display:inline-flex;align-items:center;justify-content:center}'
+      + '.pro-tanda svg{width:12px;height:12px}'
+      + '.pro-nama-paket{font-size:24px;font-weight:800;color:#16264c;letter-spacing:-.01em}'
+      + '.pro-harga{display:block;font-size:68px;font-weight:800;color:#125bd3;line-height:1.02;letter-spacing:-.025em}'
+      + '.pro-satuan{display:block;color:#5b6b86;font-size:16.5px;font-weight:600;margin-top:4px}'
+      + '.pro-setara{display:inline-block;margin-top:8px;background:#dfeaff;color:#125bd3;border-radius:8px;padding:7px 14px;font-size:15.5px;font-weight:800}'
+      + '.pro-punya{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:13px;font-size:15.5px;color:#4a5875;line-height:1.4}'
+      + '.pro-punya li{display:flex;gap:10px;align-items:flex-start}'
+      + '.pro-punya .bulat{flex:0 0 auto;width:23px;height:23px;border-radius:50%;background:#125bd3;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-top:0}'
+      + '.pro-punya svg{width:13px;height:13px}'
+      + '.pro-rinci{border-top:1px solid #cfdbec;margin-top:10px;padding-top:10px;font-size:17px;color:#3d4a63}'
+      + '.pro-rinci>div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}'
+      + '.pro-rinci .total{margin-top:8px;background:#dfeaff;border-radius:10px;padding:13px 16px;font-weight:800;color:#125bd3;font-size:22px}'
+      /* Kolom kanan ikut setinggi baris; kotak pembayaran menempel atas, kotak aktivasi menempel
+       * bawah, jadi tepi bawahnya rata dengan kartu kiri. */
+      + '.pro-kanan{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-width:0}'
       + '.pro-judul{font-size:16px;font-weight:800;color:#16264c;margin:0}'
-      + '.pro-kotak{width:100%;padding:12px 13px;border:1px solid #dbe4f0;border-radius:12px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:#16264c;cursor:pointer}'
+      + '.pro-kotak{width:100%;padding:12px 14px;border:1px solid #dbe4f0;border-radius:11px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:#16264c;cursor:pointer}'
       + '.pro-kotak:focus{outline:2px solid #9cc2ff;outline-offset:1px}'
-      + '.pro-metode-satu{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid #125bd3;border-radius:14px;background:#eef4ff}'
-      + '.pro-metode-satu .radio{flex:0 0 auto;width:17px;height:17px;border-radius:50%;background:#125bd3;box-shadow:inset 0 0 0 4px #fff}'
-      + '.pro-metode-satu .merek{flex:0 0 auto;width:52px;height:34px;border-radius:8px;background:#fff;border:1px solid #e2eaf6;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;letter-spacing:-.02em}'
-      + '.pro-metode-satu .label{font-size:13.5px;font-weight:800;color:#16264c;display:block}'
-      + '.pro-metode-satu .ket{font-size:11.5px;color:#647087;display:block;line-height:1.45;margin-top:1px}'
+      + '.pro-metode-satu{display:flex;gap:12px;align-items:center;padding:11px 13px;border:1.5px solid #125bd3;border-radius:12px;background:#eef4ff}'
+      + '.pro-metode-satu .radio{flex:0 0 auto;width:19px;height:19px;border-radius:50%;background:#125bd3;box-shadow:inset 0 0 0 4px #fff}'
+      + '.pro-metode-satu .merek{flex:0 0 auto;width:60px;height:40px;border-radius:8px;background:#fff;border:1px solid #e2eaf6;display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:900;letter-spacing:-.02em}'
+      + '.pro-metode-satu .label{font-size:16px;font-weight:800;color:#16264c;display:block}'
+      + '.pro-metode-satu .ket{font-size:13.5px;color:#647087;display:block;line-height:1.4;margin-top:2px}'
       + '.pro-cara{border:1px solid #dbe4f0;border-radius:14px;background:#f7fafe;padding:14px}'
       + '.pro-cara-judul{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#16264c;margin:0 0 11px}'
       + '.pro-cara-judul svg{width:17px;height:17px;color:#125bd3}'
       + '.pro-cara ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:11px}'
       + '.pro-cara li{display:flex;gap:11px;font-size:12px;color:#3d4a63;line-height:1.5}'
       + '.pro-nomor{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#dbe7fb;color:#125bd3;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}'
-      + '.pro-bayar-tombol{width:100%;height:auto;min-height:50px;padding:13px 16px;font-size:14.5px;font-weight:800;white-space:normal;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px}'
-      + '.pro-bayar-tombol svg{width:20px;height:20px}'
+      + '.pro-bayar-tombol{width:100%;height:auto;min-height:52px;padding:12px 16px;font-size:16.5px;font-weight:800;white-space:normal;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px}'
+      + '.pro-bayar-tombol svg{width:22px;height:22px}'
       + '.pro-bayar-tombol[disabled]{background:#f4f7fb;border-color:#dbe4f0;color:#8a97ab;box-shadow:none;cursor:default;transform:none}'
-      + '.pro-catatan{margin:0;font-size:11.5px;line-height:1.6;color:#647087;display:block}'
+      + '.pro-catatan{margin:0;font-size:13px;line-height:1.5;color:#647087;display:block}'
       + '.pro-catatan.dgn-ikon{display:flex;gap:8px;align-items:flex-start}'
       + '.pro-catatan .ikon-kecil{flex:0 0 auto;margin-top:2px;color:#8a97ab}'
       + '.pro-catatan .ikon-kecil svg{width:14px;height:14px}'
       + '.pro-status{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;color:#0b5c2e;background:#e7f6ec;border:1px solid #bfe6cd;border-radius:999px;padding:6px 12px;margin:0}'
-      + '.pro-kepala{display:flex;align-items:center;gap:11px}'
-      + '.pro-kepala .kotak-ikon{width:38px;height:38px;border-radius:10px;background:#125bd3;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'
-      + '.pro-kepala .kotak-ikon svg{width:21px;height:21px}'
-      + '@media (max-width:820px){.pro-produk{grid-template-columns:minmax(0,1fr)}}'
-      + 'body[data-theme="dark"] .pro-kartu{background:linear-gradient(158deg,#152340,#111c33);border-color:#2a3d5e;box-shadow:0 10px 20px -12px rgba(0,0,0,.5)}'
+      + '.pro-kepala{display:flex;align-items:center;gap:12px}'
+      + '.pro-kepala .kotak-ikon{width:46px;height:46px;border-radius:12px;background:#125bd3;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}'
+      + '.pro-kepala .kotak-ikon svg{width:25px;height:25px}'
+      /* Judul popup ikut dibesarkan supaya sebanding dengan isi kartu yang kini lebih tebal. */
+      + '#pro-plans-modal .history-modal-head{padding:13px 18px 11px}'
+      + '#pro-plans-modal .history-modal-head h3{font-size:21px;letter-spacing:-.01em}'
+      + '#pro-plans-modal .history-modal-head p{font-size:13.5px}'
+       + 'body[data-theme="dark"] .pro-kartu{background:linear-gradient(158deg,#152340,#111c33);border-color:#2a3d5e;box-shadow:0 10px 20px -12px rgba(0,0,0,.5)}'
       + 'body[data-theme="dark"] .pro-nama-paket,body[data-theme="dark"] .pro-judul,body[data-theme="dark"] .pro-metode-satu .label{color:#eef4ff}'
       + 'body[data-theme="dark"] .pro-harga{color:#7fb0ff}'
       + 'body[data-theme="dark"] .pro-satuan,body[data-theme="dark"] .pro-punya,body[data-theme="dark"] .pro-catatan{color:#91a2bd}'
@@ -2884,8 +2974,8 @@
       + 'body[data-theme="dark"] .pro-cara li{color:#c2cfe4}'
       + 'body[data-theme="dark"] .pro-nomor{background:#22345a;color:#9cc2ff}'
       + 'body[data-theme="dark"] .pro-bayar-tombol[disabled]{background:#141f36;border-color:#2a3d5e;color:#8fa1bb}'
-      + '.pro-banner{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.5}'
-      + '.pro-banner .bulat{flex:0 0 auto;width:18px;height:18px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}'
+      + '.pro-banner{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:8px 13px;font-size:13.5px;line-height:1.45}'
+      + '.pro-banner .bulat{flex:0 0 auto;width:20px;height:20px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}'
       + '.pro-banner svg{width:11px;height:11px}'
       + '.pro-banner-ok{background:#e7f6ec;border:1px solid #bfe6cd;color:#0b5c2e}'
       + '.pro-banner-ok .bulat{background:#16a34a}'
@@ -2899,15 +2989,15 @@
       + 'body[data-theme="dark"] .pro-tombol-baru{background:#141f36;color:#8fa1bb}'
       /* Aksen PRO lebih variatif, tetap mempertahankan ukuran dan struktur komponen. */
       + '.pro-kartu{border-color:#75cde8;background:radial-gradient(ellipse at 0% 0%,rgba(43,211,226,.15),transparent 38%),linear-gradient(150deg,#effcff 0%,#fff 54%,#f6efff 100%);box-shadow:0 0 0 1px rgba(55,181,222,.12),0 14px 25px -15px rgba(54,87,158,.38),inset 0 2px 0 #fff}'
-      + '.pro-harga{color:#0f83bd}.pro-setara{background:linear-gradient(100deg,#dff8ff,#ebe4ff);color:#5639b4}'
+      + '.pro-harga{color:#1746b0}.pro-setara{background:linear-gradient(100deg,#dff8ff,#ebe4ff);color:#5639b4}'
       + '.pro-punya .bulat{background:linear-gradient(145deg,#54dcbc,#12a677 55%,#096450);box-shadow:0 0 10px rgba(36,190,144,.25),inset 0 1px 0 rgba(255,255,255,.6)}'
-      + '.pro-rinci .total{background:linear-gradient(100deg,#e1faff,#ece5ff 65%,#fff0da);color:#3949b5}'
+      + '.pro-rinci .total{background:linear-gradient(100deg,#dceaff,#eaf4ff 46%,#ffeccc);color:#3949b5}'
       + '.pro-cara{border-color:#b99be9;background:linear-gradient(145deg,#f4efff,#fff 68%,#eefaff);box-shadow:0 0 0 1px rgba(136,91,211,.08),0 10px 18px -13px rgba(102,70,154,.32),inset 0 1px 0 #fff}'
       + '.pro-cara-judul svg{color:#7950d0}.pro-nomor{background:linear-gradient(145deg,#d6c4ff,#a77be8);color:#38227f;box-shadow:0 2px 0 rgba(255,255,255,.8) inset,0 3px 6px rgba(91,57,151,.18)}'
       + '.pro-metode-satu{border-color:#58cfe2;background:linear-gradient(110deg,#e9fcff,#f3efff 70%,#fff8eb);box-shadow:0 0 0 1px rgba(46,184,209,.12),0 8px 16px -12px rgba(35,103,168,.3)}'
       + '.pro-metode-satu .radio{background:linear-gradient(145deg,#22c5dc,#226be0 60%,#7544d1);box-shadow:inset 0 0 0 4px #fff,0 0 9px rgba(52,158,237,.3)}'
       + '.pro-bayar-tombol:not([disabled]){border:1px solid #b3e5ff;background:linear-gradient(100deg,#15c5da 0%,#1679e8 52%,#8546d7 100%);box-shadow:0 2px 0 rgba(255,255,255,.68) inset,0 -4px 0 rgba(28,31,105,.3) inset,0 0 15px rgba(62,160,236,.3),0 10px 18px rgba(70,67,160,.24);color:#fff}'
-      + '.pro-aktivasi-tombol{width:100%;min-height:50px;border:1px solid #b6f5df;border-radius:12px;background:linear-gradient(100deg,#16c5ad 0%,#168be0 52%,#7647d8 100%);color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;box-shadow:0 2px 0 rgba(255,255,255,.66) inset,0 -4px 0 rgba(19,40,100,.28) inset,0 0 16px rgba(38,187,194,.3),0 10px 18px rgba(69,78,157,.25);text-shadow:0 1px 2px rgba(16,37,93,.4);cursor:pointer;transition:transform .13s ease,filter .13s ease,box-shadow .13s ease}'
+      + '.pro-aktivasi-tombol{width:100%;min-height:50px;border:1px solid #b6f5df;border-radius:12px;background:linear-gradient(180deg,#48dd8a 0%,#1fb463 52%,#0f8f4d 100%);color:#fff;font-family:inherit;font-size:14.5px;font-weight:800;box-shadow:0 2px 0 rgba(255,255,255,.66) inset,0 -4px 0 rgba(19,40,100,.28) inset,0 0 16px rgba(38,187,194,.3),0 10px 18px rgba(69,78,157,.25);text-shadow:0 1px 2px rgba(16,37,93,.4);cursor:pointer;transition:transform .13s ease,filter .13s ease,box-shadow .13s ease}'
       + '.pro-aktivasi-tombol:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 0 17px rgba(48,201,211,.42),0 12px 20px rgba(69,78,157,.3)}'
       + '.pro-aktivasi-tombol:active{transform:translateY(1px)}'
       + '.pro-banner-ok{box-shadow:0 0 12px rgba(39,190,111,.12)}.pro-banner-tunggu{box-shadow:0 0 12px rgba(230,161,21,.13)}'
@@ -2916,7 +3006,28 @@
       + 'body[data-theme="dark"] .pro-metode-satu{border-color:rgba(63,205,225,.48);background:linear-gradient(110deg,rgba(14,75,91,.58),rgba(51,41,91,.58) 70%,rgba(89,62,24,.35))}'
       + 'body[data-theme="dark"] .pro-rinci .total{background:linear-gradient(100deg,rgba(18,91,112,.55),rgba(67,48,113,.55) 68%,rgba(103,70,25,.42));color:#c4d5ff}'
       + 'body[data-theme="dark"] .pro-bayar-tombol:not([disabled]),body[data-theme="dark"] .pro-aktivasi-tombol{border-color:#73e3f4;background:linear-gradient(100deg,#0e9eb3 0%,#1766c9 52%,#7040c2 100%);color:#fff}'
-      + 'body[data-theme="dark"] .pro-kotak:focus{outline-color:#b28bff}';
+      + 'body[data-theme="dark"] .pro-kotak:focus{outline-color:#b28bff}'
+
+      /* ── TOMBOL "Aktifkan PRO": bug putih kosong saat kursor diarahkan (2026-12-02) ──
+       * public/style.css:5980-5985 masih menyimpan desain tombol LAMA (putih 3D, tulisan biru).
+       * Aturan `.pro-aktivasi-tombol:hover` di sana memasang gradien putih, dan karena
+       * kekhususannya (.kelas:pseudo) lebih tinggi daripada aturan dasar di berkas ini
+       * (.kelas), gradien hijau-biru tertimpa → tinggal papan putih dengan tulisan putih
+       * yang tak terbaca. style.css adalah zona beku, jadi tidak disentuh: di sini gradien
+       * dipasang ulang lewat penyebut ber-ID (#pro-plans-modal) yang mengalahkan aturan itu,
+       * dan efek hovers dihapus — tinggal berkedip (brightness) seperti tombol Cek status. */
+      + '#pro-plans-modal .pro-aktivasi-tombol{margin:0;border:1px solid #0e8749;border-bottom:4px solid #0a6b3a;background:linear-gradient(180deg,#4ade8c 0%,#20b565 52%,#0f8f4d 100%);color:#fff;min-height:52px;font-size:17px;border-radius:13px;text-shadow:0 1px 2px rgba(6,64,35,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 6px 14px rgba(16,120,70,.28)}'
+      + '#pro-plans-modal .pro-aktivasi-tombol:hover{background:linear-gradient(180deg,#4ade8c 0%,#20b565 52%,#0f8f4d 100%);color:#fff;transform:translateY(-1px);filter:brightness(1.08);box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 10px 18px rgba(16,120,70,.32)}'
+      + '#pro-plans-modal .pro-aktivasi-tombol:active{transform:translateY(1px);border-bottom-width:1px}'
+      + 'body[data-theme="dark"] #pro-plans-modal .pro-aktivasi-tombol,body[data-theme="dark"] #pro-plans-modal .pro-aktivasi-tombol:hover{background:linear-gradient(180deg,#38c47a 0%,#189a55 52%,#0b6f3d 100%);color:#fff;border-color:#0b6f3d}'
+      /* Tombol "Cek status pembayaran" punya aturan hover sendiri di style.css
+       * (.btn-blue-action:hover) yang menimpanya dengan gradien biru polos. Samakan:
+       * gradien tetap, cuma berkedip. */
+      + '#pro-plans-modal .pro-bayar-tombol:not([disabled]):not(.pro-perpanjang){border:1px solid #1f63c9;border-bottom:4px solid #143f8c;border-radius:13px;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 7px 16px rgba(30,70,160,.26)}'
+      + '#pro-plans-modal .pro-bayar-tombol:not([disabled]):not(.pro-perpanjang):hover{background:linear-gradient(100deg,#15c5da 0%,#1679e8 52%,#8546d7 100%);transform:translateY(-1px);filter:brightness(1.07)}'
+      /* Tombol Batal putih bertepi bawah tebal, seperti acuan pemilik. */
+      + '#pro-plans-modal #pro-batal-tombol{background:linear-gradient(180deg,#ffffff,#e9f1ff);border:1px solid #b9d3f2;border-bottom:3px solid #a8c6e8;color:#125bd3;font-weight:800;border-radius:12px;min-height:46px;box-shadow:0 3px 8px rgba(30,70,160,.10)}'
+      + '#pro-plans-modal #pro-batal-tombol:hover{filter:brightness(1.03)}';
     document.head.appendChild(style);
   }
 
@@ -2991,8 +3102,48 @@
     document.head.appendChild(s);
   }
 
+  /* ── SATU PINTU STATUS PRO UNTUK SELURUH HALAMAN ────────────────────────────
+   * Permintaan pemilik 2026-12-02: kunci fitur FREE (kwitansi, tambah baris SPPD,
+   * dua kartu unduh) dan buka lagi begitu akun jadi PRO. Fitur-fitur itu hidup di
+   * berkas berbeda (kwitansi-ui.js, sppd-ui.js, label-pro-unduh.js), jadi statusnya
+   * TIDAK boleh ditebak sendiri-sendiri — kalau begitu, satu tempat akan tertinggal
+   * dan fitur PRO tetap terkunci sesudah pembayaran. Semua membaca dari sini.
+   *
+   * Statusnya berasal dari /api/auth/me, yang sekarang menggabungkan kode aktivasi
+   * luring (lokal) dan pembayaran Midtrans (server) — lihat lib/pro-status-lokal.js.
+   */
+  window.bospPro = {
+    /** Apakah fitur PRO boleh dipakai sekarang. */
+    aktif() {
+      const peran = String(state.currentUser?.role || '');
+      if (peran === 'SUPER_ADMIN') return true;
+      return Boolean(state.proStatus && state.proStatus.aktif);
+    },
+    status() { return state.proStatus || null; },
+    /** Membuka popup paket PRO — dipanggil saat tombol terkunci ditekan. */
+    minta() { openProPlans(); },
+    /** Membaca ulang status dari server (dipakai sesudah aktivasi/pembayaran). */
+    async segarkan() { return proSegarkanLencana(); },
+    /** Keterangan singkat untuk pesan "terkunci". */
+    pesan() {
+      const sampai = state.proStatus && state.proStatus.proUntil
+        ? new Date(state.proStatus.proUntil).toLocaleDateString('id-ID') : '';
+      return sampai ? 'Fitur ini khusus paket PRO. Paket aktif sampai ' + sampai + '.' : 'Fitur ini khusus paket PRO.';
+    }
+  };
+
   function proTerapkanMenuAkun(pro) {
     installProBadgeStyles();
+    /* Status terbaru dari /api/auth/me disimpan di state — inilah yang dibaca
+     * window.bospPro.aktif(). Tanpa ini, halaman yang baru dimuat ulang tidak pernah
+     * tahu akun sudah PRO, sehingga kunci fitur FREE tetap menutup fitur PRO. */
+    if (pro) state.proStatus = pro;
+    // Memberi tahu bagian lain (kunci unduh, kwitansi, SPPD) supaya menggambar ulang.
+    try {
+      document.dispatchEvent(new CustomEvent('bosp:pro-berubah', {
+        detail: { aktif: Boolean(pro && pro.aktif), status: pro || null }
+      }));
+    } catch (_) { /* CustomEvent tidak tersedia bukan alasan menghentikan halaman */ }
     // Status belum diketahui (server tidak menjawab / gagal membaca) → JANGAN mengubah tulisan.
     // Menurunkan tulisan ke "Upgrade to Pro" saat data tidak ada adalah bug 2026-09-22:
     // akun yang sudah PRO terlihat seperti belum PRO hanya karena satu permintaan gagal.
@@ -3124,7 +3275,6 @@
   // Menyala hanya setelah pembayaran berhasil di peramban ini, supaya halaman bisa berkata
   // "Pembayaran berhasil" — bukan sekadar "sudah PRO" yang membingungkan.
   let proSuksesBaru = false;
-  const PRO_BANK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 10l9-6 9 6"/><path d="M5 10v9M19 10v9M9.5 19v-5h5v5"/><path d="M3 21h18"/></svg>';
 
   function proIsiKanan(info, status) {
     const t = info || {};
@@ -3175,12 +3325,13 @@
         + '<span><span class="label">' + terpilih.label + '</span>'
         + '<span class="ket">' + (terpilih.catatan || '') + '</span></span></div>'
       : '';
-    const kotakCara = terpilih
-      ? '<div class="pro-cara"><div class="pro-cara-judul">' + PRO_BANK + 'Cara pembayaran</div><ol>'
-        + (terpilih.langkah || []).map((l, i) => '<li><span class="pro-nomor">' + (i + 1) + '</span><span>' + l + '</span></li>').join('')
-        + '</ol></div>'
-      : '<div class="pro-cara"><div class="pro-cara-judul">' + PRO_BANK + 'Cara pembayaran</div>'
-        + '<ol><li><span class="pro-nomor">1</span><span>Pilih metode pembayaran pada kotak di atas untuk melihat langkahnya.</span></li></ol></div>';
+    /* Kotak "Cara pembayaran" DIHAPUS (permintaan pemilik 2026-12-02). Tata cara bayar
+     * bukan urusan modal ini: halaman pembayaran yang dibuat Edge Function pro-buat-pesanan
+     * sudah menuliskan langkahnya sendiri untuk metode yang dipilih ("Pindai kode QR dari
+     * aplikasi bank atau e-wallet…", nomor VA, dan seterusnya). Dua salinan langkah di dua
+     * tempat cepat berbeda, dan yang di modal tidak pernah bisa ikut berubah saat Midtrans
+     * mengubah halamannya. Data `langkah` per metode tetap ada di lib/midtrans.js untuk
+     * dipakai jalur lain. */
 
     // ── PENGUMUMAN STATUS: inilah yang menjawab "akun anda sudah PRO / pembayaran sukses".
     let banner = '';
@@ -3191,8 +3342,8 @@
         + '</span></div>';
     } else if (menunggu) {
       banner = '<div class="pro-banner pro-banner-tunggu"><span class="bulat">' + PRO_JAM + '</span><span>'
-        + 'Ada pembayaran yang belum selesai: <b>' + terakhir.order_id + '</b>. Kalau sudah dibayar, tekan '
-        + '<b>Cek status pembayaran</b> — paket aktif sendiri begitu Midtrans menyatakan lunas.'
+        + 'Pesanan <b>' + terakhir.order_id + '</b> belum dibayar. Kalau sudah, tekan '
+        + '<b>Cek status pembayaran</b>.'
         + '</span></div>';
     }
 
@@ -3215,8 +3366,7 @@
       // Ada pesanan yang belum dibayar. Sekolah boleh MEMBATALKANNYA untuk memilih metode
       // lain (permintaan pemilik 2026-11-06) — kalau tidak, tombol bayar terkunci 24 jam.
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-cek-tombol">' + PRO_KARTU + 'Cek status pembayaran</button>'
-        + '<button type="button" class="pro-kotak" id="pro-batal-tombol">Batalkan pesanan &amp; pilih metode lain</button>'
-        + '<p class="pro-catatan">Nomor pembayaran yang lama tidak bisa dipakai lagi setelah dibatalkan, jadi batalkan hanya kalau memang mau ganti metode.</p>';
+        + '<button type="button" class="pro-kotak" id="pro-batal-tombol">Batalkan pesanan &amp; pilih metode lain</button>';
     } else {
       aksi = '<button type="button" class="btn-blue-action pro-bayar-tombol" id="pro-bayar-tombol">' + PRO_KARTU + 'Bayar sekarang</button>';
       // Akun yang MASIH FREE tetapi pernah membuat pesanan (mis. notifikasi webhook tidak sampai,
@@ -3227,7 +3377,16 @@
     const belumTerhubung = pro && pro.terhubung === false;
     /* Kartu harga selalu digambar: sekarang desktop pun bisa membayar (lewat Edge Function),
      * jadi angka paket bukan lagi informasi yang mustahil dipakai. */
-    return ('<div class="pro-kartu">'
+    /* DUA KARTU (permintaan pemilik 2026-12-02, revisi):
+     *   kiri   1. Keterangan paket        — apa yang didapat, berapa harganya
+     *   kanan  2. Pilih metode pembayaran — bayar daring lewat Midtrans
+     *   di bawah no. 2:
+     *          3. Aktivasi dengan kode dari admin — jalan luring, tanpa internet
+     * Satu popup, satu paket: sekolah tidak perlu tahu jalur mana yang "resmi",
+     * karena hasilnya sama. */
+    return ('<div class="pro-kolom" id="pro-kolom-keterangan">'
+      + '<p class="pro-kolom-judul"><span class="nomor">1</span>Keterangan paket</p>'
+      + '<div class="pro-kartu">'
       + '<span class="pro-tanda"><span class="bulat">' + PRO_CEK + '</span>Satu-satunya paket</span>'
       + '<div class="pro-nama-paket">PRO 12 BULAN</div>'
       + '<div><span class="pro-harga">' + (t.dpp ? rpAja(t.dpp) : '—') + '</span>'
@@ -3236,18 +3395,54 @@
       + '</div>'
       + '<ul class="pro-punya">' + punya + '</ul>'
       + rinci
+      + '</div>'
+      /* Catatan "masa berlaku" di bawah kartu DIHAPUS (permintaan pemilik 2026-12-02:
+       * "biar kelihatan padat"). Isinya sudah tertulis di daftar isi paket di atasnya —
+       * poin 2 "Berlaku 12 bulan sejak diaktifkan" dan poin 4 "Masa PRO habis → akun
+       * turun ke FREE, data tidak pernah dihapus" — jadi barisnya hanya menambah tinggi
+       * kartu kiri dan menyisakan pita kosong di kolom kanan. */
       + '</div>')
-      + '<div class="pro-kanan">'
-      /* Satu kolom, dua jalan aktivasi: bayar daring (pemilih metode Midtrans), dan kode
-       * aktivasi luring dari admin. Keduanya digambar bersamaan supaya sekolah tidak perlu
-       * tahu jalur mana yang "resmi" — keduanya menghasilkan paket yang sama. */
+
+      /* Kolom kanan: dua kotak bertumpuk — pembayaran di atas, aktivasi kode di bawahnya.
+       * Pembungkusnya .pro-kanan (flex kolom) supaya keduanya tetap satu kolom grid. */
+      + '<div class="pro-kanan" id="pro-kolom-bayar">'
+
+      + '<div class="pro-kolom" id="pro-kartu-bayar">'
+      + '<p class="pro-kolom-judul"><span class="nomor">2</span>' + PRO_KARTU + 'Pilih metode pembayaran</p>'
       + (bisaBayar
-        ? ('<p class="pro-judul">Pilih metode pembayaran</p>' + banner + kotakPilih + kartuMetode + kotakCara + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>')
-        : (banner + aksi + '<p class="pro-catatan" id="pro-bayar-status"></p>'))
-      + proIsiAktivasi(status, t, !bisaBayar)
+        ? (kotakPilih + kartuMetode + aksi)
+        : aksi)
+      /* Catatan pembatalan pindah KE DALAM kartu no. 2 (2026-12-02, "biar kelihatan padat").
+       * Sebelumnya ia di blok bawah, sehingga di antara tombol Batal dan kartu no. 3
+       * tersisa pita kosong terukur 57px. Di sini ia mengisi ruang itu — sama seperti
+       * acuan pemilik — dan TIDAK menambah tinggi baris, karena kolom kanan masih lebih
+       * pendek daripada kartu kiri. */
+      + (menunggu ? '<p class="pro-catatan" id="pro-catatan-batal">Nomor lama tidak bisa dipakai lagi setelah dibatalkan.</p>' : '')
+      /* Status pembayaran ("Pembayaran lewat halaman Midtrans…", "Menunggu pembayaran
+       * terverifikasi…") ikut ke dalam kartu ini. Dulu ia blok tersendiri di bawah kedua
+       * kartu: selain menambah tinggi total, pesannya jauh dari tombol yang menyebabkannya.
+       * Elemennya tetap ber-id sama, jadi seluruh kode yang menulis status tidak berubah. */
+      + '<p class="pro-catatan" id="pro-bayar-status"></p>'
+      + '</div>'
+
+      + '<div class="pro-kolom" id="pro-kolom-kode">'
+      + '<p class="pro-kolom-judul"><span class="nomor">3</span>' + PRO_KUNCI + 'Aktivasi dengan kode dari admin</p>'
+      + proIsiAktivasi(status, t, !bisaBayar, true)
+      + '</div>'
+
+      + '</div>'
+
+      /* KETERANGAN PESANAN — di bawah kedua kartu, selebar modal (permintaan pemilik
+       * 2026-12-02: "keterangan order simpan di bawah antara kedua kartu, agar tidak
+       * mengganggu kartu yang sudah rata"). Dulu banner ini duduk di dalam kartu kanan,
+       * sehingga tinggi kolom kanan bergantung panjang nomor pesanan dan tepi bawah kedua
+       * kartu tidak pernah rata. */
+      + '<div class="pro-bawah" id="pro-keterangan-order">'
+      + banner
+      /* Catatan pembatalan sudah pindah ke dalam kartu no. 2 (lihat proIsiKanan). Di sini
+       * hanya tinggal pengumuman status + catatan yang memang selebar modal. */
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
-      + '<p class="pro-catatan">Kode baru akan memperpanjang masa aktif.<br />Masa berlaku PRO 12 bulan sejak diaktifkan. Kalau masa PRO habis, akun turun ke FREE dan data tidak pernah dihapus.</p>'
       + '</div>';
   }
 
@@ -3259,8 +3454,10 @@
    * @param {boolean} tampilkanCek gambar tombol "Cek status pembayaran" di sini. Diset false
    *        kalau kolom pembayaran di atas sudah punya tombol yang sama — dua tombol dengan
    *        id yang sama akan saling menimpa.
+   * @param {boolean} judulLuar true bila judul kotak sudah digambar oleh pemanggil
+   *        (kolom ketiga popup), supaya tidak muncul dua judul bertumpuk.
    */
-  function proIsiAktivasi(status, info, tampilkanCek) {
+  function proIsiAktivasi(status, info, tampilkanCek, judulLuar) {
     const aktif = status && status.aktif;
     const sampai = status && status.proUntil ? String(status.proUntil).slice(0, 10) : '';
     const tombolCek = (tampilkanCek && info && info.statusUrl)
@@ -3268,13 +3465,12 @@
         + '<button class="pro-kotak" id="pro-cek-tombol" type="button">Cek status pembayaran</button>'
         + '<p class="pro-catatan">Tekan tombol ini setelah pembayaran terkonfirmasi. Paket aktif tanpa menutup aplikasi.</p>'
       : '';
-    return '<p class="pro-judul pro-judul-kedua">Atau aktivasi dengan kode dari admin</p>'
-      + '<div class="pro-cara">'
-      + '<p class="pro-cara-judul">' + PRO_KUNCI + '<span>Masukkan kode dari admin</span></p>'
-      + '<ol><li><span class="pro-nomor">1</span><span>Siapkan kode aktivasi yang dikasihkan oleh admin.</span></li>'
-      + '<li><span class="pro-nomor">2</span><span>Tempel kodenya di kotak di bawah, lalu tekan <b>Aktifkan</b>. Tidak perlu internet.</span></li>'
-      + '<li><span class="pro-nomor">3</span><span>Setelah aktif, seluruh fitur PRO terbuka dan berlaku sampai tanggal pada kode.</span></li></ol>'
-      + '</div>'
+    /* Dulu di sini ada kotak "Masukkan kode dari admin" berisi tiga langkah bernomor —
+     * judulnya mengulang judul kartu, dan langkahnya memakan ~200px tinggi. Sejak kartu
+     * aktivasi turun ke bawah kartu pembayaran (2026-12-02), ruangnya sempit: tiga langkah
+     * itu diganti satu kalimat yang membawa isi yang sama. */
+    return (judulLuar ? '' : '<p class="pro-judul pro-judul-kedua">Atau aktivasi dengan kode dari admin</p>')
+      + '<p class="pro-catatan">Tempel kode dari admin, lalu tekan <b>Aktifkan PRO</b> — tanpa internet, berlaku sampai tanggal pada kode.</p>'
       + '<input class="pro-kotak" id="pro-kode" type="text" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
       + '<button class="pro-aktivasi-tombol" id="pro-aktivasi-tombol" type="button">Aktifkan PRO</button>'
       + '<p class="pro-catatan" id="pro-aktivasi-status">' + (aktif ? 'Paket PRO aktif sampai ' + sampai + '.' : 'Belum aktif.') + '</p>'
@@ -3321,10 +3517,13 @@
   // Menggambar ulang isi + memasang ulang pengendali. Dipakai saat dibuka, saat pilihan metode
   // berubah, dan setelah status pembayaran terselaraskan.
   function proPasang(info, status) {
+    /* Dulu, kalau server tidak punya kunci Midtrans (keadaan desktop), kartu dikecilkan
+     * menjadi satu kolom 560px. Sekarang popup SELALU tiga kotak menyamping, dan kotak
+     * pembayaran diganti keterangan yang jujur — jadi pengecilan itu dibuang. */
     const modalPro = document.getElementById('pro-plans-modal');
-    if (modalPro) modalPro.classList.toggle('pro-satu-kolom', !(info && info.tarif && info.tarif.configured));
+    if (modalPro) modalPro.classList.remove('pro-satu-kolom');
     const isi = document.getElementById('pro-produk');
-    if (isi) isi.classList.toggle('satu-kolom', !(info && info.tarif && info.tarif.configured));
+    if (isi) isi.classList.remove('satu-kolom');
     if (!isi) return;
     const t = info || {};
     const metode = Array.isArray(t.metode) ? t.metode : [];
@@ -3357,7 +3556,9 @@
     const batal = document.getElementById('pro-batal-tombol');
     if (batal) batal.addEventListener('click', () => proBatalkan(t.terakhir && t.terakhir.order_id));
     const ket = document.getElementById('pro-bayar-status');
-    if (ket && info && !info.configured && info.statusUrl) ket.textContent = 'Pembayaran dilakukan lewat halaman paket PRO di web. Tombol di atas memeriksa ke server dan langsung mengaktifkan paket begitu pembayarannya terkonfirmasi.';
+    /* Satu baris saja: kalimat lama (tiga baris) sekarang duduk di bawah kedua kartu, dan
+     * setiap baris tambahan di sana menambah tinggi seluruh modal. */
+    if (ket && info && !info.configured && info.statusUrl) ket.textContent = 'Pembayaran lewat halaman Midtrans di peramban. Setelah membayar, tekan Cek status pembayaran.';
     else if (ket && info && !info.configured) ket.textContent = 'Pembayaran belum aktif di server ini (kunci Midtrans belum terpasang) — hubungi admin kecamatan.';
     else if (ket && !info) ket.textContent = 'Rincian paket gagal dimuat. Coba tutup lalu buka lagi halaman ini.';
   }
@@ -3432,8 +3633,19 @@
   // Tombol "Cek status pembayaran".
   async function proCekStatus(orderId) {
     const ket = document.getElementById('pro-bayar-status');
-    if (ket) ket.textContent = 'Memeriksa status pembayaran ke Midtrans ...';
-    const j = await proSinkron(orderId);
+    const tombolAwal = document.getElementById('pro-cek-tombol');
+    const labelAwal = tombolAwal ? tombolAwal.innerHTML : '';
+    /* Umpan balik harus terlihat DI TOMBOL. Dulu satu-satunya tanda adalah paragraf
+     * abu-abu di bawah kolom, sehingga tombol terasa mati saat diklik (2026-12-02). */
+    if (tombolAwal) { tombolAwal.disabled = true; tombolAwal.textContent = 'Memeriksa status…'; }
+    if (ket) { ket.classList.add('tampil'); ket.style.color = ''; ket.textContent = 'Memeriksa pesanan ke server…'; }
+    let j;
+    try {
+      j = await proSinkron(orderId);
+    } finally {
+      const lagi = document.getElementById('pro-cek-tombol');
+      if (lagi) { lagi.disabled = false; lagi.innerHTML = labelAwal; }
+    }
     if (j.ok && j.aktif) {
       proSuksesBaru = true;
       toast('Pembayaran berhasil. Paket PRO aktif sampai ' + new Date(j.proUntil).toLocaleDateString('id-ID') + '.');
@@ -7702,7 +7914,7 @@ const viewLoading = new Set();
     if (document.getElementById('bosp-kwitansi-js')) return;
     const s = document.createElement('script');
     s.id = 'bosp-kwitansi-js';
-    s.src = 'kwitansi-ui.js?v=1';
+    s.src = 'kwitansi-ui.js?v=2';
     s.defer = true;
     document.head.appendChild(s);
   })();
@@ -7712,8 +7924,9 @@ const viewLoading = new Set();
     if (document.getElementById('bosp-sppd-js')) return;
     const s = document.createElement("script");
     s.id = 'bosp-sppd-js';
-    s.src = 'sppd-ui.js?v=1';
+    s.src = 'sppd-ui.js?v=2';
     s.defer = true;
     document.head.appendChild(s);
   })();
 })();
+

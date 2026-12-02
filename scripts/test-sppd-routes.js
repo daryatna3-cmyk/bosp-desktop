@@ -96,10 +96,16 @@ const SURAT = (ubah = {}) => Object.assign({
   pengguna = { role: 'SEKOLAH', npsn: '' };
   cek('sekolah tanpa NPSN → 403 SCHOOL_SCOPE_REQUIRED', (await panggil('GET', '/api/sppd')).j.code, 'SCHOOL_SCOPE_REQUIRED');
 
+  /* Arahan pemilik 2026-12-03: SPPD tidak dikunci utuh untuk akun FREE — yang
+   * dikunci hanya penambahan pegawai baru. Membaca daftar surat & daftar pegawai
+   * harus tetap jalan supaya Kepala Sekolah & Bendahara tetap muncul. */
   pengguna = { role: 'SEKOLAH', npsn: '20233250' };
   proAktif = false;
   const tanpaPro = await panggil('GET', '/api/sppd');
-  cek('PRO tidak aktif → 402 PRO_REQUIRED', [tanpaPro.status, tanpaPro.j.code], [402, 'PRO_REQUIRED']);
+  cek('akun FREE tetap bisa membaca daftar SPPD', [tanpaPro.status, tanpaPro.j.ok], [200, true]);
+  const pegFree = await panggil('POST', '/api/sppd/pegawai', { profil: PROFIL });
+  cek('akun FREE tetap melihat Kepala & Bendahara dari profil',
+    [pegFree.status, pegFree.j.jumlah], [200, 2]);
   proAktif = true;
 
   /* ── 2. rute benar-benar terdaftar (200, bukan 404) ───────────────────────── */
@@ -135,6 +141,33 @@ const SURAT = (ubah = {}) => Object.assign({
 
   const pegGalat = await panggil('POST', '/api/sppd/pegawai/simpan', { pegawai: [{ nama: '', nip: '999' }] });
   cek('baris berisi tanpa nama ditolak', pegGalat.j.code, 'PEGAWAI_NAMA_REQUIRED');
+
+  /* ── 3b. akun FREE: menyunting boleh, menambah pegawai baru ditolak ───────── */
+  proAktif = false;
+  const freeSunting = await panggil('POST', '/api/sppd/pegawai/simpan', {
+    profil: PROFIL,
+    pegawai: [
+      { nama: PROFIL.namaKepala, nip: PROFIL.nipKepala, jabatan: 'Kepala Sekolah', pangkatGolongan: 'Penata Muda Tk. I, III/b' },
+      { nama: PROFIL.namaBendahara, nip: PROFIL.nipBendahara, jabatan: 'Bendahara' },
+      { nama: 'HERYANTI, S.Pd', nip: '198504052021212003', jabatan: 'Guru' },
+      { nama: 'SUPRIYADI', jabatan: 'Penjaga Sekolah' }
+    ]
+  });
+  cek('akun FREE boleh menyunting pegawai yang sudah ada', freeSunting.status, 200);
+
+  const freeTambah = await panggil('POST', '/api/sppd/pegawai/simpan', {
+    profil: PROFIL,
+    pegawai: [{ nama: 'ORANG BARU, S.Pd', nip: '199001012020121001', jabatan: 'Guru' }]
+  });
+  cek('akun FREE ditolak saat menambah pegawai baru', [freeTambah.status, freeTambah.j.code], [402, 'PRO_REQUIRED']);
+  cekBenar('pesan menyebut nama pegawai baru', /ORANG BARU/.test(String(freeTambah.j.error)), String(freeTambah.j.error));
+  proAktif = true;
+
+  const proTambah = await panggil('POST', '/api/sppd/pegawai/simpan', {
+    profil: PROFIL,
+    pegawai: [{ nama: 'ORANG BARU, S.Pd', nip: '199001012020121001', jabatan: 'Guru' }]
+  });
+  cek('akun PRO boleh menambah pegawai baru', proTambah.status, 200);
 
   /* ── 4. simpan surat + nomor otomatis ────────────────────────────────────── */
   console.log('-- nomor surat (jawaban pemilik butir 6) --');

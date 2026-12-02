@@ -93,7 +93,7 @@ const VERSI_LEMBAR = 'sp-62';
 
   function pesanGalat(e) {
     const kode = e && e.code;
-    if (kode === 'PRO_REQUIRED') return 'Paket PRO sekolah belum aktif.';
+    if (kode === 'PRO_REQUIRED') return 'Menambah pegawai baru khusus paket PRO. Mengubah pegawai yang sudah ada tetap bisa.';
     if (kode === 'ROLE_FORBIDDEN') return 'Fitur ini hanya untuk akun sekolah.';
     if (kode === 'SCHOOL_SCOPE_REQUIRED') return 'Akun sekolah ini belum punya NPSN.';
     if (kode === 'AUTH_REQUIRED') return 'Sesi login sudah berakhir. Muat ulang halaman.';
@@ -230,6 +230,11 @@ const VERSI_LEMBAR = 'sp-62';
  body[data-theme="dark"] .sp-modal-body { background: linear-gradient(180deg,#132747,#101d36); color: #e7f1ff; }
 
 .sp-modal-head .sp-flex { margin-left: auto; display: flex; gap: 8px; }
+/* Tombol terkunci (khusus PRO): tetap bisa diklik supaya halaman paket terbuka. */
+.sp-terkunci { position: relative; opacity: .92; filter: grayscale(.55); }
+.sp-lencana-pro { display: inline-block; margin-left: 7px; padding: 3px 7px; border-radius: 999px;
+  background: linear-gradient(180deg,#ffe08a,#d99a1b 55%,#9a6206); color: #3d2400;
+  font-size: 9.5px; font-weight: 800; letter-spacing: .08em; vertical-align: 1px; }
 .sp-modal-body { padding: 14px; max-height: calc(100vh - 170px); overflow: auto; }
 .sp-catatan { margin: 0 0 10px; font-size: 11.5px; color: var(--muted); }
 
@@ -772,12 +777,55 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       ].join('\n');
       document.body.appendChild(m);
       m.addEventListener('click', (ev) => { if (ev.target === m) tutupModal(); });
+      /* PENGENDALI MODAL DIPASANG DI SINI, bukan di pasangKejadianHalaman().
+       *
+       * Sebabnya: pasangKejadianHalaman() mencari tombolnya sekali dengan
+       * getElementById(). Kalau urutan pemasangan berubah — atau panel PERSEDIAAN
+       * digambar ulang sehingga modal ini sempat terlewat — tombol "Simpan daftar
+       * pegawai" dan "Tutup" berhenti bekerja tanpa pesan apa pun, dan sekolah
+       * melihatnya sebagai tombol mati. Dipasang di sini, tombolnya hidup segera
+       * setelah modalnya ada, dan tidak bisa ketinggalan urutan. */
+      pasangKendaliModal();
     }
     ['sp-review-btn', 'sp-penerima-btn'].forEach((id) => {
       const tombol = document.getElementById(id);
       if (tombol) tombol.disabled = !S.siap;
     });
     return true;
+  }
+
+  /**
+   * Satu pendengar klik untuk SELURUH tombol modal (Tutup · Simpan · Cetak ·
+   * Tambah baris · hapus baris), dipasang di document dan hanya sekali.
+   *
+   * MENGAPA TIDAK per elemen: tombol "Tutup" dan "Simpan daftar pegawai" pernah
+   * mati karena pendengarnya diikat ke elemen yang sudah diganti saat panel
+   * PERSEDIAAN digambar ulang. Dengan delegasi di document, tombol hidup walau
+   * modalnya dibuat ulang berapa kali pun, dan tidak ada risiko penyimpanan ganda
+   * karena pendengar ini dijamin hanya terpasang satu kali.
+   */
+  function pasangKendaliModal() {
+    if (S.kendaliModal) return;
+    S.kendaliModal = true;
+    document.addEventListener('click', (ev) => {
+      const t = ev.target;
+      if (!t || typeof t.closest !== 'function') return;
+
+      if (t.closest('#sp-modal-tutup')) { ev.preventDefault(); tutupModal(); return; }
+      if (t.closest('#sp-modal-aksi')) {
+        ev.preventDefault();
+        if (typeof S.modalAksi === 'function') S.modalAksi();
+        return;
+      }
+      if (t.closest('#sp-modal-cetak')) {
+        ev.preventDefault();
+        if (S.modalCetak) cetakLembar(S.modalCetak);
+        return;
+      }
+      if (t.closest('#sp-peg-tambah')) { ev.preventDefault(); tambahBarisPegawai(); return; }
+      const hapus = t.closest('.sp-peg-hapus');
+      if (hapus) { const tr = hapus.closest('tr'); if (tr) tr.remove(); }
+    });
   }
 
   function pilihTab(nama) {
@@ -823,6 +871,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
   }
 
   function bukaModal(judul, html, opsi = {}) {
+    /* Kalau kerangka belum ada (mis. panel PERSEDIAAN baru digambar ulang), buat
+     * dulu — bukan menyerah diam-diam. Dulu `return` di sini membuat tombol Tutup
+     * dan Simpan tidak pernah ada, sehingga popup tampak "tidak aktif". */
+    if (!document.getElementById('sp-modal')) pasangKerangka();
     const m = document.getElementById('sp-modal');
     if (!m) return;
     document.getElementById('sp-modal-judul').textContent = judul;
@@ -832,8 +884,14 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     S.modalCetak = opsi.cetak || null;
     const aksi = document.getElementById('sp-modal-aksi');
     aksi.hidden = !opsi.aksi;
+    /* Jangan pernah mewarisi keadaan mati dari pemakaian sebelumnya — tombol
+     * yang tertinggal `disabled` terbaca sekolah sebagai aplikasi rusak. */
+    aksi.disabled = false;
+    const tutup = document.getElementById('sp-modal-tutup');
+    if (tutup) tutup.disabled = false;
     if (opsi.aksi) aksi.textContent = opsi.aksi;
     S.modalAksi = opsi.onAksi || null;
+    pasangKendaliModal();
     m.hidden = false;
     /* Review harus mulai dari ujung atas lembar, sama seperti preview cetak. */
     const isi = document.getElementById('sp-modal-isi');
@@ -1580,21 +1638,49 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       '<thead><tr><th>Nama</th><th>NIP</th><th>Pangkat/Golongan</th><th>Jabatan</th><th></th></tr></thead>',
       '<tbody>' + S.pegawai.map(barisPegawai).join('') + '</tbody>',
       '</table>',
-      '<div class="sp-aksi" style="margin-top:10px"><button type="button" class="kp-mini-btn" id="sp-peg-tambah">+ Tambah baris</button></div>'
+      /* Permintaan pemilik 2026-12-02: HANYA tombol ini yang dikunci untuk akun FREE.
+       * Tombolnya tetap bisa ditekan — sekali tekan, halaman paket PRO terbuka, karena
+       * tombol mati tanpa penjelasan terbaca sebagai aplikasi rusak. */
+      '<div class="sp-aksi" style="margin-top:10px;align-items:center;gap:10px">'
+        + (bolehTambahPegawai()
+          ? '<button type="button" class="kp-mini-btn" id="sp-peg-tambah">+ Tambah baris</button>'
+          : '<button type="button" class="kp-mini-btn sp-terkunci" id="sp-peg-tambah" aria-disabled="true">'
+            + '+ Tambah baris <span class="sp-lencana-pro">PRO</span></button>'
+            + '<span class="sp-catatan" style="margin:0">Menambah pegawai baru khusus paket PRO. '
+            + 'Pegawai dari profil sekolah tetap tampil dan bisa disunting.</span>')
+        + '</div>'
     ].join(''), { aksi: 'Simpan daftar pegawai', onAksi: simpanPegawai });
 
+    /* Baris baru dan tombol hapus TIDAK diikat satu per satu di sini. Satu pendengar
+     * delegasi di dalam modal (dipasang sekali saat modal dibuat) yang mengurus
+     * keduanya — dulu tiap baris mengikat pendengarnya sendiri, dan itu yang membuat
+     * tombol berhenti bekerja begitu isi modal digambar ulang. */
+  }
+
+  /** Apakah akun ini boleh menambah baris pegawai (khusus PRO). */
+  function bolehTambahPegawai() {
+    try {
+      return Boolean(window.bospPro && window.bospPro.aktif());
+    } catch (_) { return false; }
+  }
+
+  /** Satu baris pegawai kosong. Dipakai tombol "+ Tambah baris". */
+  function tambahBarisPegawai() {
     const tbody = document.querySelector('#sp-tabel-pegawai tbody');
-    const pasangHapus = () => tbody.querySelectorAll('.sp-peg-hapus').forEach(b => b.addEventListener('click', () => b.closest('tr').remove()));
-    pasangHapus();
-    const tambah = document.getElementById('sp-peg-tambah');
-    if (tambah) tambah.addEventListener('click', () => {
-      const tr = document.createElement('tr');
-      tr.innerHTML = '<td><input class="sp-peg-nama"></td><td><input class="sp-peg-nip"></td><td><input class="sp-peg-gol"></td><td><input class="sp-peg-jab"></td>'
-        + '<td style="text-align:center"><button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button></td>';
-      tbody.appendChild(tr);
-      pasangHapus();
-      tr.querySelector('input').focus();
-    });
+    if (!tbody) return;
+    if (!bolehTambahPegawai()) {
+      APP.toast((window.bospPro && typeof window.bospPro.pesan === 'function')
+        ? window.bospPro.pesan() : 'Menambah pegawai khusus paket PRO.', true);
+      try { if (window.bospPro) window.bospPro.minta(); } catch (_) { /* abaikan */ }
+      return;
+    }
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td><input class="sp-peg-nama"></td><td><input class="sp-peg-nip"></td>'
+      + '<td><input class="sp-peg-gol"></td><td><input class="sp-peg-jab"></td>'
+      + '<td style="text-align:center"><button type="button" class="sp-baris-hapus sp-peg-hapus">&times;</button></td>';
+    tbody.appendChild(tr);
+    const input = tr.querySelector('input');
+    if (input) input.focus();
   }
 
   async function simpanPegawai() {
@@ -1607,8 +1693,13 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
       jabatan: tr.querySelector('.sp-peg-jab').value
     }));
     try {
+      /* `profil` ikut dikirim supaya server tahu baris mana yang berasal dari profil
+       * sekolah (Kepala & Bendahara). Tanpa itu, server tidak bisa membedakan
+       * "menyunting pegawai yang sudah ada" dari "menambah pegawai baru". */
       const j = await api('/api/sppd/pegawai/simpan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pegawai: daftar })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pegawai: daftar, profil: identitasKirim() })
       });
       APP.toast(j.jumlah + ' pegawai tersimpan' + (j.dilewati ? ', ' + j.dilewati + ' baris kosong dilewati.' : '.'));
       await muatPegawai();
@@ -2159,9 +2250,9 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     bind('sp-pegawai-btn', bukaModalPegawai);
     bind('sp-review-btn', bukaReviewSppd);
     bind('sp-penerima-btn', bukaReviewPenerima);
-    bind('sp-modal-tutup', tutupModal);
-    bind('sp-modal-aksi', () => { if (typeof S.modalAksi === 'function') S.modalAksi(); });
-    bind('sp-modal-cetak', () => { if (S.modalCetak) cetakLembar(S.modalCetak); });
+    /* Tombol modal (Tutup / Simpan / Cetak) TIDAK diikat di sini lagi: pengendalinya
+     * dipasang di pasangKerangka() begitu modalnya dibuat. Mengikatnya di dua tempat
+     * membuat "Simpan daftar pegawai" menyimpan dua kali. */
 
     const tabel = $('#sp-tabel-sppd');
     if (tabel) tabel.addEventListener('focusin', (ev) => {
@@ -2237,11 +2328,10 @@ body.sp-cetak #bosp-sppd-cetak { display: block !important; }
     pasangKerangka();
     pasangKejadianHalaman();
 
-    if (!(S.pro && S.pro.aktif) && role !== 'SUPER_ADMIN') {
-      tampilkanKunci('Paket PRO sekolah ini belum aktif, jadi SPPD belum bisa dibuat.');
-      if (APP.state && APP.state.current === 'persediaan') window.dispatchEvent(new Event('bosp:open-pro-plans'));
-      return;
-    }
+    /* Permintaan pemilik 2026-12-02: SPPD TIDAK lagi dikunci utuh untuk akun FREE.
+     * Yang dikunci hanya tombol "+ Tambah baris" di menu Daftar Pegawai. Karena itu
+     * gerbang PRO selebar panel ini dibuang; satu-satunya gerbang tersisa ada di
+     * samping tombol itu sendiri (lihat tombolTambahPegawai()). */
     const isi = $('#sp-isi');
     if (isi) isi.classList.remove('hidden');
 

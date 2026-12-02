@@ -256,7 +256,11 @@ uji('metode tak dikenal → null (pemanggil menolak, bukan diam-diam memakai met
   assert.equal(midtrans.metodeEnabled('tidak_ada'), null);
   assert.equal(midtrans.metodeEnabled(''), null);
   assert.equal(midtrans.metodeEnabled(null), null);
-  assert.deepEqual(midtrans.metodeEnabled('qris'), ['qris']);
+  /* 2026-12-02: nama SNAP untuk QRIS adalah `other_qris`, BUKAN `qris`. `qris` adalah nama
+   * payment_type di Core API; Snap menolak nama itu dan menampilkan "Metode pembayaran tidak
+   * tersedia". Kode publik yang dilihat sekolah tetap `qris` (kolom kode di METODE_BAYAR);
+   * yang berubah hanya nilai yang dikirim ke Snap. */
+  assert.deepEqual(midtrans.metodeEnabled('qris'), ['other_qris']);
 });
 
 uji('daftarMetode() TIDAK membocorkan enabled_payments ke peramban', () => {
@@ -303,7 +307,10 @@ uji('kunci server TIDAK pernah dibocorkan ke pemanggil status', () => {
 uji('rute /api/pro/sinkron ada, khusus sekolah, dan memakai jalur aktivasi yang sama', () => {
   const i = SUMBER_SERVER.indexOf("app.post('/api/pro/sinkron'");
   assert.ok(i > 0, 'rute sinkron tidak ada');
-  const blok = SUMBER_SERVER.slice(i, i + 4000);
+  /* Jendela diperlebar 2026-12-02: rute ini kini punya DUA cabang — tanpa kunci Midtrans
+   * (menyelaraskan lewat Edge Function pro-pesanan) dan dengan kunci (ambilStatus langsung).
+   * Cabang pertama membuat pemeriksaan status jatuh di luar 4000 karakter. */
+  const blok = SUMBER_SERVER.slice(i, i + 9000);
   assert.ok(blok.indexOf("requireRole('USER', 'SEKOLAH')") > 0, 'rute sinkron tidak dibatasi role sekolah');
   assert.ok(blok.indexOf('midtrans.ambilStatus(') > 0, 'rute sinkron tidak menanyakan status ke Midtrans');
   assert.ok(blok.indexOf('proOrders.aktifkanPro(') > 0, 'rute sinkron tidak memakai activate_pro (jalur kedua!)');
@@ -319,7 +326,9 @@ uji('aktivasi HANYA lewat proOrders.aktifkanPro (tidak ada jalur kedua)', () => 
 
 uji('/api/pro/info mengirim pesanan terakhir supaya halaman bisa berkata jujur', () => {
   const i = SUMBER_SERVER.indexOf("app.get('/api/pro/info'");
-  const blok = SUMBER_SERVER.slice(i, i + 2600);
+  /* 3050 = panjang rute sampai rute berikutnya; 2600 tidak lagi mencapainya sejak komentar
+   * penjelas di rute ini bertambah panjang. */
+  const blok = SUMBER_SERVER.slice(i, i + 3050);
   assert.ok(blok.indexOf('daftarPesananSekolah(') > 0, 'pesanan terakhir tidak dibaca');
   assert.ok(/\n\s+terakhir\b/.test(blok), 'pesanan terakhir tidak ikut dikirim ke peramban');
 });
@@ -391,7 +400,9 @@ uji('status PRO dipasang di blok PEMUATAN HALAMAN, bukan di handler login', () =
   assert.ok(iPanggil > iBoot, 'panggilan TIDAK di blok pemuatan halaman — inilah bug 2026-09-22');
   const iLogin = SUMBER_APP.indexOf("if (!res.ok) throw new Error(data.error || 'Login gagal');");
   assert.ok(iLogin > 0, 'handler form login tidak ketemu');
-  const blokLogin = SUMBER_APP.slice(iLogin, iLogin + 400);
+  /* 1400 = panjang handler login sekarang (pemanggilan segar jatuh di +1127 karena penyimpanan
+   * akun terakhir dan pemulihan sesi ikut di dalam handler). 400 tidak mencapainya lagi. */
+  const blokLogin = SUMBER_APP.slice(iLogin, iLogin + 1400);
   assert.ok(blokLogin.indexOf('proSegarkanLencana()') > 0, 'handler login tidak membaca status segar');
   assert.ok(blokLogin.indexOf('data.pro') < 0, 'handler login masih memakai data.pro yang kosong');
 });
@@ -414,7 +425,10 @@ uji('tulisan status disegarkan setiap menu akun DIBUKA (pendengar terpisah)', ()
 uji('status belum diketahui TIDAK menurunkan tulisan (bug "balik ke Upgrade to Pro")', () => {
   const i = SUMBER_APP.indexOf('function proTerapkanMenuAkun(pro) {');
   assert.ok(i > 0, 'proTerapkanMenuAkun tidak ada');
-  const blok = SUMBER_APP.slice(i, i + 700);
+  /* Jendela disesuaikan 2026-12-02: komentar penjelas di dalam fungsi ini bertambah panjang,
+   * sehingga penjaga `if (!pro) return;` jatuh di luar 700 karakter. Yang diperiksa tetap
+   * isi fungsi itu sendiri. */
+  const blok = SUMBER_APP.slice(i, i + 2600);
   assert.ok(blok.indexOf('if (!pro) return;') > 0, 'tidak ada penjaga "status belum diketahui"');
   assert.ok(blok.indexOf('const aktif = Boolean(pro.aktif)') > 0, 'pembacaan status aktif tidak sederhana');
 });
@@ -425,7 +439,7 @@ uji('kotak "PRO" dibuang dan TIDAK ada teks yang hanya muncul saat kursor diarah
   assert.equal(sebutan, 1, 'penyebutan pro-chip = ' + sebutan + ' (harus 1: hanya pembersih sisa HTML lama)');
   const i = SUMBER_APP.indexOf('function proTerapkanMenuAkun');
   assert.ok(i > 0, 'proTerapkanMenuAkun tidak ada');
-  const blok = SUMBER_APP.slice(i, i + 1200);
+  const blok = SUMBER_APP.slice(i, i + 3000);
   assert.ok(blok.indexOf("removeAttribute('title')") > 0, 'atribut title (tooltip) tidak dibuang');
   assert.ok(blok.indexOf('.title =') < 0, 'masih ada penulisan tooltip di menu akun');
 });

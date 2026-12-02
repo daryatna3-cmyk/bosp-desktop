@@ -51,6 +51,23 @@ function hitungTagihan(tahun: number) {
   };
 }
 
+/**
+ * Nama metode dari aplikasi -> nilai `enabled_payments` Snap.
+ *
+ * `qris` adalah nama payment_type di Core API, BUKAN nilai Snap. Snap memakai
+ * `other_qris` untuk QRIS dari bank/e-wallet mana pun. Kalau nilai yang tidak dikenal
+ * dikirim, Snap tetap membuat transaksi tetapi daftar metodenya kosong dan halaman
+ * pembayaran berkata "Metode pembayaran tidak tersedia" (bug 2026-12-02).
+ */
+const METODE_SNAP: Record<string, string> = {
+  qris: 'other_qris',
+};
+
+function nilaiSnap(metode: string): string {
+  const k = String(metode || '').trim().toLowerCase();
+  return METODE_SNAP[k] || k;
+}
+
 /** Sama persis dengan buatOrderId() di lib/midtrans.js. */
 function buatOrderId(npsn: string): string {
   const bersih = String(npsn || '').replace(/[^0-9]/g, '').slice(0, 12) || '00000000';
@@ -61,6 +78,60 @@ function buatOrderId(npsn: string): string {
   const acak = crypto.getRandomValues(new Uint8Array(3))
     .reduce((s, b) => s + b.toString(16).padStart(2, '0'), '');
   return ('BOSP-PRO-' + bersih + '-' + cap + '-' + acak).slice(0, 50);
+}
+
+/** Nama akun yang layak dipakai: email/nama akun biasa, atau kosong kalau aneh. */
+function bersihkanUsername(nilai: unknown): string {
+  const t = String(nilai || '').trim().toLowerCase();
+  if (!/^[a-z0-9._@+-]{3,80}$/.test(t)) return '';
+  return t;
+}
+
+/**
+ * Mengembalikan akun SEKOLAH milik sekolah ini, dan membuatnya kalau belum ada.
+ * Lihat catatan panjang di pemanggilnya (TAHAP 3) soal batas amannya.
+ */
+async function pastikanAkunSekolah(
+  school: { id: string; npsn?: string; nama_sekolah?: string },
+  body: Record<string, unknown>,
+) {
+  const kolom = 'select=id,username,google_email&limit=1';
+  const jalur = 'users?school_id=eq.' + encodeURIComponent(school.id) + '&role=eq.SEKOLAH&' + kolom;
+  const ada = await rest(jalur);
+  const akunAda = Array.isArray(ada) ? ada[0] : null;
+  if (akunAda) return akunAda;
+
+  const npsn = String(school.npsn || '').replace(/[^0-9]/g, '');
+  const dasar = bersihkanUsername(body.username) || ('sekolah.' + npsn + '@bosp.local');
+  // Kalau username itu sudah dipakai akun lain, coba sekali lagi dengan akhiran unik.
+  const calon = [dasar, dasar.replace('@', '+' + Date.now().toString(36) + '@')];
+  let galatTerakhir: unknown = null;
+
+  for (const username of calon) {
+    try {
+      const rows = await rest('users', {
+        method: 'POST',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify({
+          username,
+          role: 'SEKOLAH',
+          school_id: school.id,
+          active: true,
+          subscription_plan: 'FREE',
+          must_change_password: false,
+        }),
+      });
+      const baris = Array.isArray(rows) ? rows[0] : rows;
+      if (baris && (baris as { id?: string }).id) return baris;
+    } catch (error) {
+      galatTerakhir = error;
+      const pesan = String((error && (error as Error).message) || '');
+      // 23505 = kendala unik (username sudah dipakai). Selain itu tidak ada gunanya
+      // diulang: teruskan apa adanya supaya sebabnya kelihatan di log.
+      if (!pesan.includes('23505')) throw error;
+    }
+  }
+  throw galatTerakhir || new Error('PRO_ACCOUNT_ENROLL_FAILED');
 }
 
 function json(body: unknown, status = 200): Response {
@@ -126,15 +197,22 @@ Deno.serve(async (req) => {
       return json({ ok: false, code: 'PRO_SEKOLAH_TIDAK_DITEMUKAN', error: 'Sekolah dengan NPSN itu tidak ada di master.' }, 404);
     }
 
-    // Akun sekolah dipakai sebagai user_id pemilik pesanan.
-    const akun = await rest(
-      'users?school_id=eq.' + encodeURIComponent(school.id) +
-      '&role=eq.SEKOLAH&select=id,username,google_email&limit=1',
-    );
-    const user = Array.isArray(akun) ? akun[0] : null;
-    if (!user) {
-      return json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data.' }, 409);
-    }
+    /* Akun sekolah dipakai sebagai user_id pemilik pesanan.
+     *
+     * TAHAP 3 (permintaan pemilik 2026-12-02): "supaya pembayaran berhasil untuk semua
+     * sekolah". Dulu, sekolah yang ada di master tetapi belum punya baris `users`
+     * ditolak PRO_ACCOUNT_NOT_LINKED — di produksi itu 1.023 dari 1.058 sekolah, jadi
+     * hampir semua sekolah tidak bisa membayar. Sekarang akunnya dibuatkan di sini.
+     *
+     * Batas aman yang dipegang:
+     *   - Sekolah TIDAK pernah dibuat dari function ini; hanya akun untuk sekolah yang
+     *     memang sudah ada di master (baris di atas). Jadi tidak ada sekolah palsu.
+     *   - Akun baru selalu FREE. PRO hanya menyala lewat notifikasi pembayaran yang
+     *     tanda tangannya sah, bukan lewat function ini.
+     *   - Tanpa kata sandi (password_hash NULL): akun ini tidak bisa dipakai login,
+     *     hanya menjadi pemilik pesanan dan sasaran `pro_until`.
+     */
+    const user = await pastikanAkunSekolah(school, body);
 
     const tagihan = hitungTagihan(body.tahun);
     const orderId = buatOrderId(npsn);
@@ -175,7 +253,7 @@ Deno.serve(async (req) => {
       muatan.customer_details = { first_name: String(school.nama_sekolah || 'Sekolah').slice(0, 20), email: String(user.google_email) };
     }
     // Satu metode saja -> Snap langsung masuk ke alur metode itu (perilaku web).
-    if (metode) muatan.enabled_payments = [metode];
+    if (metode) muatan.enabled_payments = [nilaiSnap(metode)];
 
     const snapRes = await fetch(SNAP_API[modeMidtrans()], {
       method: 'POST',

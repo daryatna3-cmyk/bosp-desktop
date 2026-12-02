@@ -135,6 +135,9 @@ const proPricing = require('./lib/pro-pricing');
 const midtrans = require('./lib/midtrans');
 const proOrders = require('./lib/pro-orders');
 const proStatusSync = require('./lib/pro-status-sync');
+/* Status PRO yang BERLAKU di perangkat ini: lokal (kode aktivasi) + server
+ * (pembayaran Midtrans), hanya menaikkan. Lihat catatan di berkasnya. */
+const proStatusLokal = require('./lib/pro-status-lokal');
 const proLicense = require('./lib/pro-license');
 const kredensialLokal = require('./lib/kredensial-lokal');
 const ikatanAkun = require('./lib/ikatan-akun');
@@ -969,7 +972,7 @@ app.get('/api/auth/me', async (req, res) => {
   // kapan saja, dan sesi berumur 7 hari. Kegagalan membaca status tidak boleh
   // menggagalkan login — nilainya cukup null.
   let pro = null;
-  try { pro = await proOrders.statusUntukSesi(session.user); } catch (_) { pro = null; }
+  try { pro = await proStatusLokal.statusBerlaku(session.user); } catch (_) { pro = null; }
   res.json({ authenticated: true, user: session.user, pro });
 });
 app.post('/api/auth/google-session', (req, res) => {
@@ -2796,7 +2799,10 @@ app.get('/api/pro/info', (req, res, next) => {
   // membacanya dari lib/pro-pricing.js — tetap satu sumber angka.
   try {
     const tagihan = proPricing.hitungTagihan({ tahun: 1 });
-    const status = await proOrders.statusUntukSesi(req.currentUser);
+    /* Status yang BERLAKU: kode aktivasi luring (lokal) maupun pembayaran (server).
+     * Sebelumnya hanya server, sehingga sekolah yang mengaktifkan kode tetap melihat
+     * halaman paket sebagai FREE. */
+    const status = await proStatusLokal.statusBerlaku(req.currentUser);
     // Pesanan terakhir ikut dikirim supaya halaman bisa berkata jujur: "ada pembayaran yang
     // masih menunggu" atau "akun ini sudah PRO" — bukan menawarkan tombol bayar lagi.
     let terakhir = null;
@@ -3011,12 +3017,25 @@ app.post('/api/pro/pesanan-online', requireRole('USER', 'SEKOLAH'), async (req, 
     return res.status(503).json({ ok: false, code: 'PRO_ONLINE_NOT_CONFIGURED', error: 'Pembayaran daring belum diatur di perangkat ini.' });
   }
   try {
-    const konteks = await proOrders.konteksSekolah(user.npsn);
-    if (!konteks.akun || !konteks.school) {
-      return res.status(409).json({ ok: false, code: 'PRO_ACCOUNT_NOT_LINKED', error: 'Akun sekolah ini belum terhubung ke basis data.' });
-    }
+    /* TAHAP 3 (permintaan pemilik 2026-12-02): "supaya pembayaran berhasil untuk semua
+     * sekolah". Dulu di sini ada penolakan 409 PRO_ACCOUNT_NOT_LINKED bila sekolah belum
+     * punya akun di Supabase. Dua akibatnya:
+     *   - 1.023 dari 1.058 sekolah di master tidak punya akun, jadi hampir semua sekolah
+     *     tidak bisa membayar;
+     *   - di laptop sekolah yang tidak memegang kunci Supabase, konteksSekolah() selalu
+     *     kosong, sehingga SEMUA pembayaran ditolak lebih dulu di sini.
+     * Sekarang keputusannya diserahkan ke Edge Function, yang memegang kunci dan
+     * membuatkan akun sekolah bila perlu (lihat pastikanAkunSekolah di fungsi itu).
+     * Konteks lokal tetap dipakai kalau ada — hanya untuk mencatat pesanan PENDING. */
+    const konteks = await proOrders.konteksSekolah(user.npsn).catch(() => ({ akun: null, school: null }));
     const metode = String((req.body || {}).metode || '').trim();
-    const hasil = await proOnline.buatPesanan({ npsn: user.npsn, metode, tahun: (req.body || {}).tahun });
+    const hasil = await proOnline.buatPesanan({
+      npsn: user.npsn,
+      metode,
+      tahun: (req.body || {}).tahun,
+      username: user.username,
+      namaSekolah: (konteks.school && konteks.school.nama_sekolah) || user.namaSekolah || ''
+    });
     if (!hasil.ok) {
       return res.status(502).json({ ok: false, code: hasil.code || 'PRO_ONLINE_GAGAL', error: hasil.pesan || 'Pembayaran gagal dibuat.' });
     }
@@ -3024,22 +3043,27 @@ app.post('/api/pro/pesanan-online', requireRole('USER', 'SEKOLAH'), async (req, 
      * statusnya tetap bisa ditarik lewat "Cek status pembayaran". */
     try {
       const now = new Date().toISOString();
-      await proOrders.buatPesanan({
-        order_id: hasil.orderId,
-        user_id: konteks.akun.id,
-        school_id: konteks.school.id,
-        npsn: String(user.npsn || ''),
-        nama_sekolah: String(konteks.school.nama_sekolah || ''),
-        plan: 'PRO',
-        period_months: hasil.bulan || 12,
-        amount_dpp: hasil.dpp || null,
-        tax_rate: 0.11,
-        amount_tax: hasil.pajak || null,
-        amount_gross: hasil.gross || null,
-        status: 'PENDING',
-        created_at: now,
-        updated_at: now
-      });
+      // Hanya dicatat kalau konteks Supabase-nya memang terbaca. Di laptop sekolah yang
+      // tidak memegang kunci Supabase, konteks ini kosong — dan itu bukan alasan
+      // pembayaran dianggap gagal: pesanannya sudah sah di server.
+      if (konteks.akun && konteks.school) {
+        await proOrders.buatPesanan({
+          order_id: hasil.orderId,
+          user_id: konteks.akun.id,
+          school_id: konteks.school.id,
+          npsn: String(user.npsn || ''),
+          nama_sekolah: String(konteks.school.nama_sekolah || ''),
+          plan: 'PRO',
+          period_months: hasil.bulan || 12,
+          amount_dpp: hasil.dpp || null,
+          tax_rate: 0.11,
+          amount_tax: hasil.pajak || null,
+          amount_gross: hasil.gross || null,
+          status: 'PENDING',
+          created_at: now,
+          updated_at: now
+        });
+      }
     } catch (catatError) {
       console.error('[pro/pesanan-online][catat]', catatError.message);
     }
@@ -3089,22 +3113,72 @@ app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) =>
     });
   }
   if (!midtrans.configured()) {
-    /* Bukan galat: kunci Midtrans memang tidak ada di desktop. Yang dilaporkan adalah
-     * keadaan sebenarnya. Status lokal tetap dihormati — kalau server sedang tidak bisa
-     * dihubungi, akun yang sudah PRO tidak boleh tiba-tiba tampil FREE. */
+    /* Desktop tidak memegang kunci Midtrans. Dulu cabang ini langsung menjawab "status
+     * lokal" tanpa pernah memeriksa pesanannya, sehingga tombol "Cek status pembayaran"
+     * tidak bisa mengonfirmasi apa pun kalau notifikasi tidak sampai (bug 2026-12-02).
+     * Sekarang pesanannya ditanyakan ke Edge Function `pro-pesanan`, yang memegang kunci
+     * dan menulis hasilnya ke database. Status lokal tetap dihormati: akun yang sudah PRO
+     * tidak boleh tiba-tiba tampil FREE hanya karena jaringan sedang putus. */
     const lokal = user.id ? await proOrders.statusAkun(user.id).catch(() => null) : null;
     const aktifLokal = Boolean(lokal && lokal.aktif);
+
+    let diperiksa = null;
+    if (proOnline.aktif()) {
+      // Tanpa nomor pesanan dari klien, pakai pesanan terakhir milik sekolah ini.
+      let orderId = String((req.body || {}).orderId || '').trim();
+      if (!orderId) {
+        try {
+          const konteks = await proOrders.konteksSekolah(user.npsn);
+          if (konteks && konteks.school) {
+            const terakhir = (await proOrders.daftarPesananSekolah(konteks.school.id, 1))[0] || null;
+            orderId = terakhir && terakhir.order_id ? String(terakhir.order_id) : '';
+          }
+        } catch (_) { orderId = ''; }
+      }
+      if (orderId) diperiksa = await proOnline.periksaPesanan(orderId).catch(() => null);
+    }
+
+    if (diperiksa && diperiksa.ok && diperiksa.aktif) {
+      // Fungsi sudah menulis pro_until di server; tarik sekali lagi supaya basis data
+      // lokal ikut naik tanpa menutup aplikasi.
+      const segar = await proStatusSync.selaraskan(user.npsn).catch(() => null);
+      const sampai = (segar && segar.proUntil) || diperiksa.proUntil || null;
+      return res.json({
+        ok: true,
+        aktif: true,
+        status: 'PAID',
+        sumber: 'pesanan',
+        sudahDiaktifkan: Boolean(diperiksa.sudahDiaktifkan),
+        proUntil: sampai,
+        orderId: diperiksa.orderId || null,
+        message: 'Pembayaran terkonfirmasi Midtrans. Paket PRO aktif.'
+      });
+    }
+
+    const pesanDiperiksa = () => {
+      if (!diperiksa) return null;
+      if (!diperiksa.ok) return diperiksa.pesan || 'Pemeriksaan pesanan gagal.';
+      if (diperiksa.status === 'PAID') return 'Pembayaran lunas, tetapi paket belum tercatat aktif. Coba lagi sebentar lagi.';
+      if (diperiksa.midtrans === 'NOT_FOUND') return 'Midtrans belum mengenal pesanan ini — metode pembayaran belum dipilih. Buka halaman pembayaran, pilih metode, lalu periksa lagi.';
+      if (diperiksa.status === 'EXPIRED') return 'Pesanan ini sudah kedaluwarsa. Buat pesanan baru untuk membayar.';
+      if (diperiksa.status === 'FAILED') return 'Pembayaran pesanan ini gagal atau dibatalkan di Midtrans.';
+      if (diperiksa.status === 'CANCELED') return 'Pesanan ini sudah dibatalkan. Buat pesanan baru untuk membayar.';
+      if (diperiksa.status === 'PENDING') return 'Pembayaran belum masuk untuk pesanan ' + (diperiksa.orderId || '') + '. Kalau sudah membayar, tunggu sebentar lalu periksa lagi.';
+      return null;
+    };
+
     return res.json({
       ok: true,
       aktif: aktifLokal,
-      status: aktifLokal ? 'PAID' : (dariServer ? 'PENDING' : 'NONE'),
+      status: aktifLokal ? 'PAID' : (diperiksa && diperiksa.status ? diperiksa.status : (dariServer ? 'PENDING' : 'NONE')),
       sumber: 'lokal',
+      orderId: (diperiksa && diperiksa.orderId) || null,
       proUntil: aktifLokal ? lokal.proUntil : null,
       message: aktifLokal
         ? 'Paket PRO aktif menurut data yang tersimpan di perangkat ini.'
-        : dariServer
+        : (pesanDiperiksa() || (dariServer
           ? 'Server belum mencatat pembayaran yang lunas untuk akun ini.'
-          : 'Status ke server tidak bisa diperiksa sekarang. Periksa koneksi internet, lalu coba lagi.'
+          : 'Status ke server tidak bisa diperiksa sekarang. Periksa koneksi internet, lalu coba lagi.'))
     });
   }
   try {
@@ -3205,7 +3279,37 @@ app.post('/api/pro/sinkron', requireRole('USER', 'SEKOLAH'), async (req, res) =>
  */
 app.post('/api/pro/batal', requireRole('USER', 'SEKOLAH'), async (req, res) => {
   if (!midtrans.configured()) {
-    return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
+    /* Desktop tidak memegang kunci Midtrans. Dulu cabang ini 503, sehingga sekolah yang
+     * terlanjur membuat pesanan (mis. metodenya tidak tersedia) terkunci 24 jam tanpa
+     * jalan keluar. Sekarang pembatalan dikerjakan Edge Function `pro-pesanan`. */
+    if (!proOnline.aktif()) {
+      return res.status(503).json({ ok: false, code: 'PRO_PAYMENT_NOT_CONFIGURED', error: 'Pembayaran belum siap di server ini: kunci Midtrans belum terpasang.' });
+    }
+    const userBatal = req.currentUser;
+    try {
+      let orderId = String((req.body || {}).orderId || '').trim();
+      if (!orderId) {
+        const konteks = await proOrders.konteksSekolah(userBatal.npsn);
+        if (konteks && konteks.school) {
+          const terakhir = (await proOrders.daftarPesananSekolah(konteks.school.id, 1))[0] || null;
+          orderId = terakhir && terakhir.order_id ? String(terakhir.order_id) : '';
+        }
+      }
+      if (!orderId) {
+        return res.status(404).json({ ok: false, code: 'PRO_ORDER_NOT_FOUND', error: 'Tidak ada pesanan yang bisa dibatalkan.' });
+      }
+      const hasil = await proOnline.batalkanPesanan(orderId);
+      if (hasil.ok) {
+        console.log('[pro] batal (fungsi) order=' + orderId);
+        return res.json({ ok: true, status: 'CANCELED', orderId });
+      }
+      const kode = hasil.code || 'PRO_BATAL_GAGAL';
+      const status = kode === 'PRO_SUDAH_DIBAYAR' || kode === 'PRO_ORDER_SUDAH_AKTIF' ? 409 : 502;
+      return res.status(status).json({ ok: false, code: kode, error: hasil.pesan || 'Gagal membatalkan pesanan.' });
+    } catch (error) {
+      console.error('[pro/batal][fungsi]', (error && error.message) || error);
+      return res.status(500).json({ ok: false, error: 'Gagal membatalkan pesanan.' });
+    }
   }
   const user = req.currentUser;
   try {

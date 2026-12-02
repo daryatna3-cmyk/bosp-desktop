@@ -129,6 +129,7 @@
   @media (prefers-color-scheme: dark){ .card::before{ background:linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent); } }
   .card-head{ display:flex; align-items:center; gap:11px; margin-bottom:6px; flex-wrap:wrap; }
   .card-head > img{ width:42px; height:42px; flex:0 0 42px; object-fit:contain; filter:drop-shadow(0 9px 11px rgba(12,36,58,.28)); }
+
   .card-head h2{ font-size:1.09rem; margin:0; }
   .card-head .judul{ flex:1 1 auto; min-width:0; }
   .card-head .sub{ display:block; font-size:.82rem; color:var(--muted); font-weight:400; }
@@ -542,6 +543,26 @@
   <section>
     <div class="card card-orange">
       <div class="card-head">
+        <img src="/ikon/pelepasan.png" alt="" />
+        <div class="judul">
+          <h2>Persetujuan Pendaftaran Akun</h2>
+          <span class="sub" id="teks-persetujuan">Tempel kode pengajuan AJU-… yang dikirim sekolah, lalu buat kode persetujuannya.</span>
+        </div>
+      </div>
+      <label for="pengajuan-persetujuan">Kode pengajuan dari sekolah</label>
+      <div class="release-input-row">
+        <input id="pengajuan-persetujuan" maxlength="32" autocomplete="off" spellcheck="false"
+               placeholder="Contoh: AJU-20233250-8KQ4M7XT" />
+        <button class="btn btn-buat" type="button" id="tombol-buat-persetujuan">Buat Kode Persetujuan</button>
+      </div>
+      <div id="pesan-persetujuan" class="pesan" role="status"></div>
+      <div id="hasil-persetujuan" class="release-result sembunyi"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card card-orange">
+      <div class="card-head">
         <img src="/ikon/review-data.png" alt="" />
         <div class="judul">
           <h2>Riwayat terakhir</h2>
@@ -741,6 +762,67 @@
       pesanPemulihan(e.message, 'galat');
     }).then(function () { tombol.disabled = false; });
   });
+  /* ------------------------------------- persetujuan pendaftaran akun sekolah */
+  /* Kode ini yang membuat akun sekolah LAHIR. Sebelumnya hanya bisa dibuat lewat
+   * `scripts/buat-kode-persetujuan.js` di terminal; sejak 2026-12-03 ada di kartu ini.
+   * Masukannya kode pengajuan (AJU-<NPSN>-<8 karakter>) yang tampil di aplikasi sekolah
+   * setelah mendaftar — bukan NPSN kosong, karena kode hanya sah untuk pengajuan itu. */
+  function pesanPersetujuan(teks, jenis) {
+    var p = el('pesan-persetujuan');
+    p.textContent = teks || '';
+    p.className = 'pesan' + (jenis ? ' ' + jenis : '');
+  }
+
+  function pesanWhatsappPersetujuan(hasil) {
+    return 'Persetujuan akun Kertas Kerja BOSP\n'
+      + 'NPSN sekolah: ' + hasil.npsn + '\n'
+      + 'Kode pengajuan: ' + hasil.pengajuan + '\n'
+      + 'Berlaku sampai: ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '\n\n'
+      + hasil.kode + '\n\n'
+      + 'Cara pakai: buka aplikasi, tempel kode ini di kotak "Kode persetujuan dari Admin Kecamatan", lalu tekan Setujui. Akun sekolah langsung dibuat dan perangkat ini terikat.';
+  }
+
+  el('tombol-buat-persetujuan').addEventListener('click', function () {
+    var tombol = this;
+    var pengajuan = (el('pengajuan-persetujuan').value || '').trim();
+    if (!pengajuan) { pesanPersetujuan('Isi kode pengajuan dari sekolah dulu.', 'galat'); return; }
+    pesanPersetujuan('Menandatangani kode persetujuan…');
+    tombol.disabled = true;
+    minta('/api/buat-persetujuan', { method: 'POST', badan: { pengajuan: pengajuan } }).then(function (data) {
+      var hasil = data.hasil;
+      var kotak = el('hasil-persetujuan');
+      kotak.textContent = '';
+      var ket = document.createElement('p');
+      ket.textContent = 'Persetujuan untuk NPSN ' + hasil.npsn + ' (pengajuan ' + hasil.pengajuan + '), berlaku sampai '
+        + new Date(hasil.expiresAt).toLocaleString('id-ID') + ' — ' + hasil.hari + ' hari.';
+      var kode = document.createElement('code');
+      kode.className = 'kode';
+      kode.textContent = hasil.kode;
+      var baris = document.createElement('div');
+      baris.className = 'kode-aksi';
+      var bKode = document.createElement('button');
+      bKode.type = 'button';
+      bKode.className = 'btn-kecil';
+      bKode.textContent = 'Salin kode';
+      bKode.addEventListener('click', function () { salin(hasil.kode, bKode); });
+      var bPesan = document.createElement('button');
+      bPesan.type = 'button';
+      bPesan.className = 'btn-kecil';
+      bPesan.textContent = 'Salin pesan WhatsApp';
+      bPesan.addEventListener('click', function () { salin(pesanWhatsappPersetujuan(hasil), bPesan); });
+      baris.appendChild(bKode);
+      baris.appendChild(bPesan);
+      kotak.appendChild(ket);
+      kotak.appendChild(kode);
+      kotak.appendChild(baris);
+      kotak.classList.remove('sembunyi');
+      pesanPersetujuan('Kode persetujuan dibuat. Kirim ke sekolah — akun baru lahir setelah kode ini ditempel di aplikasinya.', 'ok');
+      muatRiwayat();
+    }).catch(function (e) {
+      pesanPersetujuan(e.message, 'galat');
+    }).then(function () { tombol.disabled = false; });
+  });
+
   el('durasi').addEventListener('change', function () {
     el('bungkus-tanggal').classList.toggle('sembunyi', this.value !== 'manual');
   });
@@ -910,7 +992,7 @@
           : '-';
         var jenis = document.createElement('td');
         /* Tiap jenis kode punya label sendiri; selain dua ini adalah kode PRO. */
-        var labelJenis = { DEVICE_RELEASE: 'Pelepasan ikatan', ACCOUNT_RECOVERY: 'Pemulihan akun' };
+        var labelJenis = { DEVICE_RELEASE: 'Pelepasan ikatan', ACCOUNT_RECOVERY: 'Pemulihan akun', PERSETUJUAN: 'Persetujuan akun' };
         jenis.textContent = labelJenis[b.jenis] || 'Aktivasi PRO';
         var npsn = document.createElement('td');
         npsn.className = 'angka';

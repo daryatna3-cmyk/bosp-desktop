@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const assert = require('assert');
 
 const { verifyKode, verifyDeviceReleaseCode, uraiKode, PUBLIC_KEY_B64 } = require('../lib/pro-license');
+const persetujuan = require('../lib/persetujuan-akun');
 
 const AKAR = path.resolve(__dirname, '..');
 const ALAT = path.join(AKAR, 'alat-pro', 'server-kode-pro.js');
@@ -219,9 +220,45 @@ async function ujiAlatDenganKunciAsli() {
     });
     cek('format permintaan lama ditolak secara eksplisit', formatLama.status === 400 && formatLama.json && formatLama.json.kodeAlasan === 'FORMAT_PERMINTAAN_LAMA');
 
+    /* Persetujuan pendaftaran akun (2026-12-03). Dulu hanya lewat skrip terminal; kini
+     * kartu keempat alat. Masukannya KODE PENGAJUAN dari sekolah, bukan NPSN kosong. */
+    const ajuanKosong = await minta(s.port, '/api/buat-persetujuan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: {}
+    });
+    cek('kode pengajuan kosong ditolak',
+      ajuanKosong.status === 400 && ajuanKosong.json && ajuanKosong.json.kodeAlasan === 'PENGAJUAN_KOSONG',
+      JSON.stringify(ajuanKosong.json));
+
+    const ajuanSalah = await minta(s.port, '/api/buat-persetujuan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { pengajuan: 'AJU-2023-ABC' }
+    });
+    cek('kode pengajuan asal-asalan ditolak',
+      ajuanSalah.status === 400 && ajuanSalah.json && ajuanSalah.json.kodeAlasan === 'PENGAJUAN_TIDAK_VALID',
+      JSON.stringify(ajuanSalah.json));
+
+    const setuju = await minta(s.port, '/api/buat-persetujuan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { pengajuan: 'AJU-999999999-8KQ4M7XT' }
+    });
+    cek('alat membuat kode persetujuan',
+      setuju.status === 200 && setuju.json && setuju.json.hasil && setuju.json.hasil.npsn === '999999999',
+      JSON.stringify(setuju.json && setuju.json.error));
+    const hasilSetuju = (setuju.json && setuju.json.hasil) || {};
+    cek('kode persetujuan berlaku 14 hari secara bawaan', hasilSetuju.hari === 14, String(hasilSetuju.hari));
+    const cekSetuju = persetujuan.verifyKodePersetujuan(hasilSetuju.kode, { npsn: '999999999', nomor: '8KQ4M7XT' });
+    cek('kode persetujuan lolos verifikasi aplikasi', cekSetuju.ok === true, cekSetuju.alasan);
+    cek('kode persetujuan ditolak untuk pengajuan lain',
+      persetujuan.verifyKodePersetujuan(hasilSetuju.kode, { npsn: '999999999', nomor: 'ZZZZZZZZ' }).kodeAlasan === 'KODE_PENGAJUAN_LAIN');
+    cek('kode persetujuan tidak bisa dipakai sebagai kode PRO',
+      verifyKode(hasilSetuju.kode, { npsn: '999999999' }).ok === false);
+    const setujuTanpaToken = await minta(s.port, '/api/buat-persetujuan', {
+      method: 'POST', badan: { pengajuan: 'AJU-999999999-8KQ4M7XT' }
+    });
+    cek('kode persetujuan butuh token alat', setujuTanpaToken.status !== 200, String(setujuTanpaToken.status));
+
     const riwayat = fs.existsSync(riwayatUji) ? fs.readFileSync(riwayatUji, 'utf8') : '';
     cek('riwayat mencatat NPSN yang dibuat', /999999999/.test(riwayat) && /888888888/.test(riwayat));
     cek('riwayat mencatat jenis PRO dan pelepasan', /PRO/.test(riwayat) && /DEVICE_RELEASE/.test(riwayat));
+    cek('riwayat mencatat jenis persetujuan', /PERSETUJUAN/.test(riwayat));
 
     const daftarRiwayat = await minta(s.port, '/api/riwayat?t=' + s.token);
     cek('riwayat bisa dibaca alat', daftarRiwayat.status === 200 && Array.isArray(daftarRiwayat.json.riwayat) && daftarRiwayat.json.riwayat.length >= 2);
@@ -247,7 +284,7 @@ async function ujiAlatDenganKunciAsli() {
       ikon.awal.equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
       ikon.panjang + ' byte');
 
-    const semuaIkon = ['sekolah', 'periode', 'catatan', 'verifide', 'locked', 'sinkron'];
+    const semuaIkon = ['sekolah', 'periode', 'catatan', 'verifide', 'locked', 'sinkron', 'pelepasan', 'tema', 'review-data'];
     const hilang = [];
     for (const nama of semuaIkon) {
       const r = await minta(s.port, '/ikon/' + nama + '.png');

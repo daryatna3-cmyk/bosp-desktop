@@ -176,10 +176,16 @@ const barisBku = [
 
     console.log('\n6. Penjaga akses');
     {
+      /* Arahan pemilik 2026-12-03: hanya tindakan CETAK yang dikunci PRO. Rute
+       * kwitansi harus tetap melayani akun FREE supaya halamannya tidak kosong. */
       proAktif = false;
       const free = await panggil('GET', '/api/kwitansi');
-      cek('akun sekolah belum PRO → 402', free.status, 402);
-      cek('kodenya jelas', free.json.code, 'PRO_REQUIRED');
+      cek('akun sekolah belum PRO tetap boleh membaca kwitansi', free.status, 200);
+      cek('daftar kwitansi tetap terkirim', free.json.ok, true);
+      const freeSusun = await panggil('POST', '/api/kwitansi/susun', {
+        mode: 'manual', manual: [{ uraian: 'Uji free', jumlah: 1000 }]
+      });
+      cek('akun FREE tetap bisa menyusun kwitansi', freeSusun.status, 200);
       proAktif = true;
 
       const asli = pengguna;
