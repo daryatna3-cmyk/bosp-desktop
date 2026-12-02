@@ -1,8 +1,0 @@
-(() => {
-  const cssPath = (el) => { if (!el) return null; if (el.id) return '#' + el.id; let s = el.tagName.toLowerCase(); if (el.className && typeof el.className === 'string') s += '.' + el.className.trim().split(/\s+/).join('.'); return s; };
-  const modals = Array.from(document.querySelectorAll('[class*="modal"],[class*="overlay"],[class*="drawer"],[class*="folder"]')).filter(e => { const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 100 && getComputedStyle(e).display !== 'none'; }).map(e => ({ sel: cssPath(e), w: Math.round(e.getBoundingClientRect().width), h: Math.round(e.getBoundingClientRect().height), text: (e.innerText || '').replace(/\s+/g, ' ').slice(0, 120) }));
-  const visTables = Array.from(document.querySelectorAll('table')).filter(t => t.getBoundingClientRect().width > 0 && t.getBoundingClientRect().height > 0).map(t => ({ sel: cssPath(t), rows: t.querySelectorAll('tbody tr').length, tr: t.querySelectorAll('tr').length, w: Math.round(t.getBoundingClientRect().width), firstRow: Array.from((t.querySelector('tr') || { children: [] }).children).map(c => (c.innerText || '').trim().slice(0, 30)).slice(0, 30) }));
-  const rc = document.querySelector('#row-count');
-  const visPanels = Array.from(document.querySelectorAll('[id^="panel-"]')).filter(p => p.getBoundingClientRect().width > 0).map(p => p.id);
-  return { modals, visTables, visPanels, active: Array.from(document.querySelectorAll('.nav-item.active')).map(b => b.getAttribute('data-module')), rowCountText: rc ? (rc.innerText || '').trim() : null, ih: window.innerHeight, iw: window.innerWidth };
-})()

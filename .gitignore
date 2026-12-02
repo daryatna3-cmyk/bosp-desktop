@@ -127,6 +127,10 @@ bosp-serve.*
 /sample/*.pdf
 /1. REKAPAN*.xlsx
 /docs/tests/evidence/**/*.xlsx
+# Seluruh folder bukti uji: berisi tangkapan layar BKU/BHP sekolah NYATA (nama
+# sekolah dan angka anggaran ikut terbaca). Berkasnya tetap disimpan di laptop,
+# tetapi tidak boleh terlacak git supaya tidak ikut terunggah kalau repo di-push.
+/docs/tests/evidence/
 /_backup-dokumen-sekolah/
 /_hapus-daftar*.txt
 /_ss/
