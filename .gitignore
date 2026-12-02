@@ -134,3 +134,9 @@ bosp-serve.*
 /_backup-dokumen-sekolah/
 /_hapus-daftar*.txt
 /_ss/
+
+# ---------------------------------------------------------------- sampah build
+# Cache kompilasi plugin NSIS (542 berkas, dibuat ulang tiap kali build) dan
+# cadangan template lama. Bukan sumber, jadi tidak perlu ikut repo.
+/build/nsis/node-compile-cache/
+/build/*.bak-*
