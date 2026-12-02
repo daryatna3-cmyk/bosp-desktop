@@ -38,7 +38,13 @@ function jalankanSmoke(exe, cwd) {
       clearTimeout(batas);
       let potongan = '';
       try {
-        if (fs.existsSync(logPath)) potongan = fs.readFileSync(logPath, 'utf8').slice(sebelum);
+        /* `sebelum` adalah UKURAN BERKAS dalam BYTE, jadi pemotongannya juga harus
+         * di byte. Dulu di sini `readFileSync(..., 'utf8').slice(sebelum)`: panjang
+         * string != panjang byte karena log memuat karakter multi-byte (◇ ‹—›), dan
+         * setelah log tumbuh besar offset byte melewati panjang string sehingga
+         * hasilnya SELALU kosong. Akibatnya dua pemeriksaan smoke gagal walau
+         * aplikasi sebenarnya jalan (terbukti di log: "server siap" + SMOKE_OK). */
+        if (fs.existsSync(logPath)) potongan = fs.readFileSync(logPath).subarray(sebelum).toString('utf8');
       } catch (_) {}
       resolve({ status: 'exit:' + kode, log: potongan });
     });
