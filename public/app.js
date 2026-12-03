@@ -1763,7 +1763,40 @@
     });
   }
 
+  /* ===== Bilah Kode Aktivasi (arahan pemilik 2026-12-03) =====
+   * public/index.html termasuk zona beku (docs/tests/tools/frozen-zone.js), jadi
+   * bilah ini disisipkan dari sini — pola yang sama dengan panel ARKAS: berkas
+   * beku tidak disentuh, DOM ditambah saat berjalan.
+   *
+   * Alurnya berubah: Admin Kecamatan cukup mengetik NPSN di alat admin untuk
+   * membuat kode bertanda tangan, lalu sekolah menempelkannya di bilah ini. Kode
+   * yang sah membuat akun LANGSUNG — tanpa kode pengajuan AJU lebih dulu dan
+   * tanpa menunggu persetujuan. Tanpa kode, pendaftaran tetap menjadi pengajuan
+   * seperti sebelumnya (BOSP_WAJIB_PERSETUJUAN). */
+  function pastikanBilahKodeAktivasi() {
+    if (document.getElementById('register-kode-aktivasi')) return;
+    const barisNpsn = document.querySelector('.verif-identity-card .input-action-row');
+    if (!barisNpsn || !barisNpsn.parentNode) return;
+    const baris = document.createElement('div');
+    baris.className = 'input-action-row';
+    baris.id = 'baris-kode-aktivasi';
+    baris.style.marginTop = '10px';
+    baris.innerHTML =
+      '<div class="form-group flex-1">'
+      + '<label for="register-kode-aktivasi">Kode Aktivasi dari Admin Kecamatan</label>'
+      + '<div class="input-action-group">'
+      + '<input id="register-kode-aktivasi" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
+      + '</div>'
+      + '<p class="verif-section-sub" style="margin:6px 0 0">Minta kode ini ke Admin Kecamatan dengan menyebutkan NPSN sekolah. Tanpa kode, pendaftaran hanya menjadi pengajuan yang menunggu persetujuan.</p>'
+      + '</div>';
+    barisNpsn.parentNode.insertBefore(baris, barisNpsn.nextSibling);
+  }
+
   function openRegisterMode(emailReset = false) {
+    pastikanBilahKodeAktivasi();
+    const barisAktivasi = $('#baris-kode-aktivasi');
+    /* Mode "lupa email" memakai formulir yang sama; bilah aktivasi tidak relevan di sana. */
+    if (barisAktivasi) barisAktivasi.classList.toggle('hidden', emailReset);
     state.emailResetMode = emailReset;
     $('#login-screen').classList.add('register-mode');
     $('#login-screen').classList.remove('pemulihan-mode');
@@ -2275,11 +2308,17 @@
     }
     message.textContent = 'Mendaftarkan akun...';
     message.className = 'login-message';
+    /* Kode aktivasi dari Admin Kecamatan (bilah di bawah NPSN). Kalau sah, server
+     * langsung membuat akun; kalau kosong, server menjawab 202 (pengajuan). */
+    pastikanBilahKodeAktivasi();
+    const kodeAktivasiEl = $('#register-kode-aktivasi');
+    const kodeAktivasi = kodeAktivasiEl ? String(kodeAktivasiEl.value || '').trim() : '';
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           npsn: verifiedSchool.npsn, namaSekolah: verifiedSchool.namaSekolah, username, password,
+          kodeAktivasi,
           kepalaSekolah: $('#v-kepala').value, nipKepala: $('#v-nip-kepala').value,
           bendahara: $('#v-bendahara').value, nipBendahara: $('#v-nip-bendahara').value
         })

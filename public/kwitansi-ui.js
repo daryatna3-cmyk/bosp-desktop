@@ -56,14 +56,38 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  function rupiah(n) {
-    const angka = Math.round(Math.abs(Number(n) || 0));
-    return String(angka).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  /* Membaca angka dari baris BKU/BHP.
+   *
+   * Baris itu disimpan apa adanya dari PDF ARKAS, jadi angkanya masih berformat
+   * Indonesia: titik = pemisah ribuan, koma = desimal. Rumus lama di sini
+   *   Number(String(n).replace(/[^\d.-]/g, ''))
+   * membiarkan titik, sehingga "800.000" dibaca 800 (titik dianggap tanda
+   * desimal). Akibatnya kwitansi mencetak "Delapan Ratus Rupiah" dan SPPD
+   * menghitung tarif 800 untuk belanja delapan ratus ribu rupiah — laporan
+   * pemilik 2026-12-03. Aturan sekarang:
+   *   - ada koma            -> titik dibuang, koma jadi titik  ("1.250.000,50")
+   *   - hanya titik, pola ribuan 1.234 / 1.234.567 -> titik dibuang
+   *   - selain itu titik dibiarkan sebagai desimal          ("800.50") */
+  function angka(n) {
+    if (typeof n === 'number') return Number.isFinite(n) ? n : 0;
+    let teks = String(n == null ? '' : n).trim();
+    if (!teks) return 0;
+    const negatif = teks.charAt(0) === '-';
+    teks = teks.replace(/[^\d.,]/g, '');
+    if (!teks) return 0;
+    if (teks.indexOf(',') >= 0) {
+      teks = teks.replace(/\./g, '').replace(',', '.');
+    } else if (/^\d{1,3}(\.\d{3})+$/.test(teks)) {
+      teks = teks.replace(/\./g, '');
+    }
+    const v = Number(teks);
+    if (!Number.isFinite(v)) return 0;
+    return negatif ? -v : v;
   }
 
-  function angka(n) {
-    const v = Number(String(n == null ? '' : n).replace(/[^\d.-]/g, ''));
-    return Number.isFinite(v) ? v : 0;
+  function rupiah(n) {
+    const nilai = typeof n === 'string' ? angka(n) : Number(n) || 0;
+    return String(Math.round(Math.abs(nilai))).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
   async function api(url, opsi) {

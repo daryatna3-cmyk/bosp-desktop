@@ -178,7 +178,14 @@
 
     (data.semester || []).forEach(function (s) {
       var punya = bulanPunya(s);
-      var awal = Number(s.angka) === 1 ? 1 : 7;
+      /* `s.angka` dari server berupa angka Romawi ('I'/'II'), bukan 1/2. Dulu di
+       * sini `Number(s.angka) === 1 ? 1 : 7`: Number('II') = NaN, NaN === 1
+       * selalu salah, jadi SEMUA semester menampilkan chip Juli-Desember —
+       * Semester I ikut tampil juli-desember walau isinya Januari-Juni, dan
+       * tombol draf mengirim NaN sehingga server menolak "Semester harus 1 atau
+       * 2" (laporan pemilik 2026-12-03). */
+      var nomorSemester = String(s.angka).toUpperCase() === 'II' ? 2 : 1;
+      var awal = nomorSemester === 1 ? 1 : 7;
       var chips = '';
       for (var i = 0; i < 6; i += 1) {
         var nomor = awal + i;
@@ -186,8 +193,13 @@
         chips += chipBulan(nama, punya.bku.indexOf(nama) >= 0, punya.bhp.indexOf(nama) >= 0);
       }
       var adaBerkas = punya.bku.length > 0 || punya.bhp.length > 0;
-      var tombol = '<button class="btn-blue" type="button" data-arkas-draf="' + esc(s.angka) + '"'
-        + (adaBerkas ? '' : ' disabled') + '>Simpan Draf</button>';
+      /* Tombol draf SELALU bisa diklik. Arahan pemilik 2026-12-03: draf boleh
+       * disimpan walaupun bulannya belum lengkap — yang menolak karena kurang
+       * bulan hanya tombol Sinkron. Kalau semester itu belum punya berkas sama
+       * sekali, server yang menjawab "Belum ada berkas untuk Semester ...",
+       * jadi sekolah tetap dapat penjelasan, bukan tombol mati tanpa sebab. */
+      var tombol = '<button class="btn-blue" type="button" data-arkas-draf="' + nomorSemester + '">Simpan Draf</button>'
+        + (adaBerkas ? '' : '<span class="arkas-berkas" style="margin-left:8px">belum ada berkas semester ini</span>');
       bagian.push('<div class="arkas-sem">'
         + '<h4>' + esc(s.nama) + (s.lengkap ? ' · lengkap' : ' · belum lengkap') + '</h4>'
         + '<div class="arkas-bulan">' + chips + '</div>'

@@ -1358,7 +1358,7 @@ app.post('/api/auth/email-reset-request', async (req, res) => {
 });
 app.post('/api/auth/register', async (req, res) => {
   try {
-    const { npsn, namaSekolah, username, password, kepalaSekolah, nipKepala, bendahara, nipBendahara } = req.body || {};
+    const { npsn, namaSekolah, username, password, kepalaSekolah, nipKepala, bendahara, nipBendahara, kodeAktivasi } = req.body || {};
     if (!npsn || !namaSekolah || !username || !password) return res.status(400).json({ error: 'NPSN, Nama Sekolah, Username, dan Password wajib diisi.' });
     if (String(password).trim().length < 6) return res.status(400).json({ error: 'Password minimal 6 karakter.' });
     /* Satu instalasi satu akun: setelah ada akun terikat, pendaftaran ditutup. */
@@ -1377,10 +1377,28 @@ app.post('/api/auth/register', async (req, res) => {
     }
     if (localIdentity.registered) return res.status(409).json({ error: 'Akun sekolah ini sudah terdaftar. Silakan login.' });
     const userPassword = await hashPassword(String(password).trim());
-    /* Persetujuan Admin Kecamatan (keputusan pemilik 2026-12-01). Selama wajib persetujuan,
-     * pendaftaran TIDAK membuat akun. Yang dibuat hanya pengajuan lokal + kode pengajuan
-     * untuk dikirim ke Admin Kecamatan. Akun lahir di /api/auth/persetujuan. */
-    if (wajibPersetujuanAkun()) {
+    /* Kode aktivasi (arahan pemilik 2026-12-03): Admin Kecamatan mengetik NPSN di alat
+     * admin dan menerima kode bertanda tangan. Sekolah menempelkannya di formulir, dan
+     * akun langsung dibuat — tanpa menunggu persetujuan dan tanpa kode pengajuan AJU.
+     * Kode mengikat NPSN, jadi kode sekolah lain ditolak di sini. */
+    const kodeAktivasiTeks = String(kodeAktivasi || '').trim();
+    let aktivasi = null;
+    if (kodeAktivasiTeks) {
+      aktivasi = persetujuanAkun.verifyKodePersetujuan(kodeAktivasiTeks, { npsn: String(npsn).trim() });
+      if (!aktivasi.ok) {
+        return res.status(403).json({
+          error: aktivasi.alasan,
+          code: aktivasi.kodeAlasan,
+          kodeAlasan: aktivasi.kodeAlasan,
+          aktivasiGagal: true
+        });
+      }
+    }
+    /* Persetujuan Admin Kecamatan (keputusan pemilik 2026-12-01). Selama wajib persetujuan
+     * DAN tidak ada kode aktivasi yang sah, pendaftaran TIDAK membuat akun. Yang dibuat
+     * hanya pengajuan lokal + kode pengajuan untuk dikirim ke Admin Kecamatan. Akun lahir
+     * di /api/auth/persetujuan atau langsung di sini bila kode aktivasi sah. */
+    if (!aktivasi && wajibPersetujuanAkun()) {
       const pengajuan = await buatPengajuanAkun({
         school: localIdentity.school,
         username: String(username).trim(),

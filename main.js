@@ -508,6 +508,52 @@ function estimasiDetikPasang(ukuranByte) {
   return Math.min(180, Math.max(40, Math.round(45 + mb * 0.12)));
 }
 
+/* Mencari cmd.exe secara pasti.
+ *
+ * Dulu di sini `spawn('cmd.exe', ...)`. Di sebagian laptop, PATH milik proses
+ * induk tidak memuat System32 (PATH diubah perangkat lunak lain, atau aplikasi
+ * dijalankan dari shell yang PATH-nya dipangkas), sehingga spawn gagal ENOENT.
+ * Karena kegagalan spawn datang sebagai event 'error' ASINKRON, try/catch di
+ * sekitarnya tidak menangkapnya dan Electron menampilkan "A JavaScript error
+ * occurred in the main process: Uncaught Exception: spawn cmd.exe ENOENT"
+ * (laporan pemilik 2026-12-03). Sekarang path-nya dicari sendiri.
+ */
+function cariCmdExe() {
+  const kandidat = [];
+  const comspec = String(process.env.ComSpec || '').trim();
+  if (comspec) kandidat.push(comspec.replace(/^"|"$/g, ''));
+  const akar = String(process.env.SystemRoot || process.env.windir || 'C:\\Windows').trim();
+  kandidat.push(path.join(akar, 'System32', 'cmd.exe'));
+  kandidat.push(path.join(akar, 'Sysnative', 'cmd.exe'));
+  for (const dir of String(process.env.PATH || '').split(';')) {
+    const bersih = dir.trim().replace(/^"|"$/g, '');
+    if (bersih) kandidat.push(path.join(bersih, 'cmd.exe'));
+  }
+  for (const calon of kandidat) {
+    try {
+      if (fs.existsSync(calon)) return calon;
+    } catch (_) {}
+  }
+  return '';
+}
+
+/* Menjalankan installer tanpa pembungkus .cmd. Dipakai saat cmd.exe tidak ada
+ * atau saat pembungkus gagal dijalankan, supaya pembaruan tetap terpasang. */
+function jalankanInstallerLangsung(installer, alasan) {
+  log('installer dijalankan langsung' + (alasan ? ' (' + alasan + ')' : ''));
+  try {
+    const anak = spawn(installer, updater.ARGUMEN_PASANG, { detached: true, stdio: 'ignore' });
+    /* 'error' bersifat asinkron: tanpa pendengar ini kegagalannya menjadi
+     * uncaught exception dan memunculkan dialog galat Electron. */
+    anak.on('error', (e) => log('installer gagal dijalankan: ' + e.message));
+    anak.unref();
+    return true;
+  } catch (gagal) {
+    log('installer gagal dijalankan: ' + gagal.message);
+    return false;
+  }
+}
+
 function jalankanPemasangan({ installer, versi, tema, ukuranByte }) {
   if (!installer || !fs.existsSync(installer)) {
     log('pemasangan dibatalkan: berkas installer tidak ditemukan');
@@ -540,20 +586,33 @@ function jalankanPemasangan({ installer, versi, tema, ukuranByte }) {
     });
     fs.writeFileSync(pembungkus, isi, 'utf8');
     log('memasang pembaruan ' + versi + ': ' + pembungkus);
-    spawn('cmd.exe', ['/c', pembungkus], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    return true;
+
+    const cmd = cariCmdExe();
+    if (!cmd) {
+      /* Tanpa cmd.exe kartu "Proses Instalasi" tidak bisa dimunculkan, tetapi
+       * pemasangan tidak boleh ikut gagal. */
+      return jalankanInstallerLangsung(installer, 'cmd.exe tidak ditemukan');
+    }
+    try {
+      const anak = spawn(cmd, ['/c', pembungkus], { detached: true, stdio: 'ignore', windowsHide: true });
+      anak.on('error', (e) => {
+        /* Contoh nyata: berkas .cmd terhapus antivirus tepat setelah ditulis,
+         * atau cmd.exe diblokir kebijakan. Jangan sampai jadi uncaught exception. */
+        log('pembungkus gagal dijalankan (' + e.message + '); installer dijalankan langsung');
+        jalankanInstallerLangsung(installer, 'pembungkus gagal: ' + e.message);
+      });
+      anak.unref();
+      return true;
+    } catch (gagal) {
+      log('pembungkus gagal dijalankan (' + gagal.message + '); installer dijalankan langsung');
+      return jalankanInstallerLangsung(installer, 'pembungkus gagal');
+    }
   } catch (error) {
     /* Kartu gagal disiapkan (mis. folder sementara terkunci). Pemasangan tetap
      * harus jalan — installer sendiri sudah membuka aplikasi lagi berkat
      * --force-run, hanya kartunya yang tidak muncul. */
     log('kartu instalasi gagal disiapkan (' + error.message + '); installer dijalankan langsung');
-    try {
-      spawn(installer, updater.ARGUMEN_PASANG, { detached: true, stdio: 'ignore' }).unref();
-      return true;
-    } catch (gagal) {
-      log('installer gagal dijalankan: ' + gagal.message);
-      return false;
-    }
+    return jalankanInstallerLangsung(installer, 'kartu gagal disiapkan');
   }
 }
 

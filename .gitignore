@@ -140,3 +140,4 @@ bosp-serve.*
 # cadangan template lama. Bukan sumber, jadi tidak perlu ikut repo.
 /build/nsis/node-compile-cache/
 /build/*.bak-*
+/outputs/

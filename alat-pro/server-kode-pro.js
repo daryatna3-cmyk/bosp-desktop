@@ -413,7 +413,14 @@ async function tanganiBuatPersetujuan(req, res) {
   catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
 
   const teks = String(badan.pengajuan || badan.kode || '').trim();
-  const ajuan = persetujuanAkun.uraiKodePengajuan(teks);
+  /* Arahan pemilik 2026-12-03: Admin Kecamatan cukup mengetik NPSN — tidak perlu
+   * sekolah lebih dulu mengirim kode pengajuan AJU. Kalau yang diketik hanya
+   * angka 6–12 digit, itu NPSN dan kodenya menjadi kode aktivasi per-NPSN
+   * (nomor pengajuan tidak disertakan). Kode AJU lama tetap diterima. */
+  const hanyaAngka = teks.replace(/[\s.]/g, '');
+  const ajuan = /^\d{6,12}$/.test(hanyaAngka)
+    ? { ok: true, npsn: hanyaAngka, nomor: '', kode: 'NPSN ' + hanyaAngka }
+    : persetujuanAkun.uraiKodePengajuan(teks);
   if (!ajuan.ok) {
     return kirimJson(res, 400, { ok: false, error: ajuan.alasan, kodeAlasan: ajuan.kodeAlasan });
   }

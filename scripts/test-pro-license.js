@@ -83,7 +83,11 @@ async function call(method, url, body, cookie) {
     const kodeLepas = signReleaseCode({ npsn: '20233250', expiresAt: Date.now() + 15 * 60 * 1000, nonce: crypto.randomBytes(24).toString('base64url') }, kunci);
     equal('kode pelepasan diterima untuk NPSN yang cocok', verifyDeviceReleaseCode(kodeLepas, { npsn: '20233250' }).ok, true);
     equal('kode pelepasan ditolak untuk NPSN berbeda', verifyDeviceReleaseCode(kodeLepas, { npsn: '20232589' }).kodeAlasan, 'KODE_NPSN_LAIN');
-    const payloadNoncePalsu = JSON.stringify({ v: 1, purpose: 'DEVICE_RELEASE', npsn: '20233250', expiresAt: Date.now() + 60000, nonce: 'short' });
+    /* `issuedAt` WAJIB ada di payload uji ini. Verifikator memeriksa waktu terbit
+     * (pro-license.js:115) SEBELUM nonce (baris 116), jadi payload tanpa issuedAt
+     * ditolak dengan KODE_WAKTU_TERBIT — bukan karena nonce-nya salah. Dulu baris ini
+     * tidak memuat issuedAt sehingga pemeriksaan nonce tidak pernah benar-benar diuji. */
+    const payloadNoncePalsu = JSON.stringify({ v: 1, purpose: 'DEVICE_RELEASE', npsn: '20233250', issuedAt: Date.now(), expiresAt: Date.now() + 60000, nonce: 'short' });
     const kodeNoncePalsu = b64urlEncode(Buffer.from(payloadNoncePalsu)) + '.' + b64urlEncode(crypto.sign(null, Buffer.from(payloadNoncePalsu), kunci));
     equal('kode pelepasan tanpa nonce valid ditolak', verifyDeviceReleaseCode(kodeNoncePalsu, { npsn: '20233250' }).kodeAlasan, 'KODE_NONCE');
     check('kode sah diterima', hasilSah.ok === true, JSON.stringify(hasilSah));

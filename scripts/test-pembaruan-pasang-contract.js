@@ -48,10 +48,17 @@ const main = baca('main.js');
 const server = baca('server.js');
 const pkg = JSON.parse(baca('package.json'));
 
+/* Sejak laporan pemilik 2026-12-03 ("spawn cmd.exe ENOENT"), `spawn('cmd.exe', ...)`
+ * tidak lagi dipakai apa adanya: jalur cmd.exe dicari lebih dulu lewat cariCmdExe(),
+ * kegagalan spawn ditangkap pendengar 'error', dan kalau pembungkus tidak bisa
+ * dijalankan installer dipasang langsung. Tiga hal itu yang wajib dikunci. */
 cek(
   'WIRING installer dijalankan lewat pembungkus .cmd, bukan langsung',
-  /bosp-pasang-pembaruan\.cmd/.test(main) && /spawn\('cmd\.exe', \['\/c', pembungkus\]/.test(main),
-  'main.js tidak lagi menjalankan installer lewat cmd /c pembungkus'
+  /bosp-pasang-pembaruan\.cmd/.test(main)
+    && /const cmd = cariCmdExe\(\)/.test(main)
+    && /spawn\(cmd, \['\/c', pembungkus\]/.test(main)
+    && /jalankanInstallerLangsung\(installer/.test(main),
+  'main.js tidak lagi menjalankan installer lewat cmd /c pembungkus, atau jalur cadangannya hilang'
 );
 
 cek(
@@ -88,7 +95,9 @@ cek(
 
 cek(
   'WIRING aset ikon instalasi 3D disalin dari ikon perangkat proyek',
-  /sample', 'ref', 'Icon Mode User', 'PERANGKAT\.png'/.test(main)
+  /* Sumbernya sudah berpindah ke "icon untuk pembaharuan/Ikon Instal Pembaharuan.png";
+   * "Icon Mode User/PERANGKAT.png" adalah jalur lama yang tidak dipakai lagi. */
+  /sample', 'ref', 'icon untuk pembaharuan', 'Ikon Instal Pembaharuan\.png'/.test(main)
     && /fs\.copyFileSync\(sumberIkonPasang, ikonPasang\)/.test(main)
     && /ikonPasang,/.test(main),
   'ikon perangkat tidak disiapkan untuk kartu instalasi terpisah'
@@ -102,8 +111,11 @@ cek(
 
 cek(
   'WIRING jendela dibuat sebelum menunggu server lokal',
-  main.indexOf('buatJendela({ splash: pakaiHalamanTunggu })') > 0
-    && main.indexOf('buatJendela({ splash: pakaiHalamanTunggu })') < main.indexOf('await startServer()'),
+  /* Halaman tunggu tidak lagi dititipkan lewat argumen buatJendela({ splash }). Sekarang
+   * splash adalah jendela TERPISAH (buatSplash) dan jendela utama dibuat tanpa isi,
+   * lalu diisi setelah server siap. Yang tetap wajib: jendela dibuat SEBELUM startServer. */
+  main.indexOf('const jendela = buatJendela();') > 0
+    && main.indexOf('const jendela = buatJendela();') < main.indexOf('await startServer()'),
   'jendela masih dibuat setelah await startServer(), jadi layar kosong selama server disiapkan'
 );
 
@@ -128,7 +140,7 @@ cek(
 
 cek(
   'WIRING uji otomatis tidak memakai halaman tunggu',
-  /const pakaiHalamanTunggu = !SMOKE/.test(main),
+  /const pakaiSplash = !SMOKE/.test(main),
   'mode --smoke bisa membaca halaman tunggu sehingga uji paket lolos palsu'
 );
 
