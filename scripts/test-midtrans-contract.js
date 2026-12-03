@@ -407,19 +407,21 @@ uji('status PRO dipasang di blok PEMUATAN HALAMAN, bukan di handler login', () =
   assert.ok(blokLogin.indexOf('data.pro') < 0, 'handler login masih memakai data.pro yang kosong');
 });
 
-uji('tulisan status disegarkan setiap menu akun DIBUKA (pendengar terpisah)', () => {
-  // Dipasang sebagai pendengar TERPISAH, bukan menambal handler menu akun: handler itu
-  // berdempetan dengan kode pencarian sekolah regional, dan menyentuhnya membuat audit role
-  // menandai perubahan UI/FILTER tanpa gate admin (kejadian nyata 2026-09-22).
-  const i = SUMBER_APP.indexOf("getElementById('account-menu-toggle')?.addEventListener");
-  assert.ok(i > 0, 'pendengar menu akun untuk status PRO tidak ada');
-  const blok = SUMBER_APP.slice(i, i + 400);
-  assert.ok(blok.indexOf('proSegarkanLencana()') > 0, 'menu akun tidak menyegarkan status saat dibuka');
-  assert.ok(blok.indexOf("classList.contains('hidden')") > 0, 'penyegaran tidak memeriksa menu benar-benar terbuka');
-  const iHandlerLama = SUMBER_APP.indexOf("const open = accountMenu.classList.toggle('hidden');");
-  assert.ok(iHandlerLama > 0, 'handler menu akun asli tidak ketemu');
-  assert.ok(SUMBER_APP.slice(iHandlerLama, iHandlerLama + 300).indexOf('proSegarkanLencana') < 0,
-    'handler menu akun asli ikut ditambal — akan menarik audit role UI/FILTER');
+uji('tulisan status disegarkan saat panel paket PRO dibuka', () => {
+  /* Pemeriksaan ini dulu mencari pendengar `#account-menu-toggle`. Penanda itu milik
+   * versi WEB: `git grep account-menu-toggle` hanya menemukan dokumen rencana dan
+   * berkas tes, tidak ada di `public/index.html` maupun `public/app.js`. Menu akun +
+   * avatar di topbar cabang desktop sudah dihapus, jadi pemeriksaannya selalu gagal
+   * (gagal palsu). Padanan yang benar di sini: status PRO dibaca ulang setiap kali
+   * panel paket PRO dibuka — dari sidebar (nama === 'pro') dan dari tab di dalam
+   * panel (dataset.stab === 'pro'). Keduanya wajib tetap ada supaya tulisan tidak
+   * pernah basi, dan keduanya hanya untuk akun sekolah. */
+  assert.ok(/if \(nama === 'pro' && isSchoolRole\(state\.currentUser\)\) proSegarkanLencana\(\);/.test(SUMBER_APP),
+    'membuka panel PRO dari sidebar tidak menyegarkan status');
+  assert.ok(/if \(btn\.dataset\.stab === 'pro' && isSchoolRole\(state\.currentUser\)\) proSegarkanLencana\(\);/.test(SUMBER_APP),
+    'membuka tab PRO di dalam panel tidak menyegarkan status');
+  assert.ok(SUMBER_APP.indexOf('account-menu-toggle') < 0,
+    'penanda menu akun versi web muncul lagi di app.js desktop');
 });
 
 uji('status belum diketahui TIDAK menurunkan tulisan (bug "balik ke Upgrade to Pro")', () => {

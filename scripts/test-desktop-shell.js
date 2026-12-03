@@ -126,8 +126,15 @@ async function main() {
   const fallbackStopped = helpers.stopChildProcessAfterTaskkill(fakeChildEvents, Object.assign(new Error('taskkill missing'), { code: 'ENOENT' }), () => { stopErrorHandled = true; });
   check('fallback stop aman saat taskkill tidak tersedia', fallbackStopped === false && stopErrorHandled);
   check('tombol keluar topbar memakai icon keluar dan menutup aplikasi', indexHtml.includes('id="topbar-exit"') && indexHtml.includes('src="/ref-assets/Icon%20Mode%20User/Keluar.png"') && appJs.includes("$('#topbar-exit')?.addEventListener('click', () => window.bospDesktop?.tutup());"));
-  check('keluar topbar ditempatkan sebelum avatar', /id="topbar-exit"[\s\S]{0,350}id="account-menu-toggle"/.test(indexHtml));
-  check('tombol Keluar Akun lama tetap memakai aksi logout', /id="account-logout"/.test(indexHtml) && /\$\('#account-logout'\)\?\.addEventListener\('click', performLogout\)/.test(appJs));
+  /* Menu akun + avatar di topbar SUDAH DIHAPUS: topbar kini hanya berisi ikon aksi,
+   * jadi pemeriksaan lama ("sebelum #account-menu-toggle") tidak akan pernah lulus
+   * lagi — `git grep account-menu-toggle` hanya menemukan dokumen rencana dan berkas
+   * tes. Yang masih perlu dikunci: tombol keluar tetap berada di dalam topbar dan
+   * menjadi ikon terakhir sesudah Sinkron, serta penanda lama tidak muncul kembali. */
+  check('keluar topbar menjadi ikon terakhir sesudah Sinkron',
+    /id="btn-sync"[\s\S]{0,400}id="topbar-exit"/.test(indexHtml) && !/id="account-menu-toggle"/.test(indexHtml));
+  check('tombol Keluar Akun memakai aksi logout',
+    /id="settings-logout"/.test(indexHtml) && /\$\('#settings-logout'\)\?\.addEventListener\('click', event => \{[\s\S]{0,140}performLogout\(\)/.test(appJs));
   check('server dimatikan saat aplikasi keluar', /stopServer\(\)/.test(main));
   check('unduhan diarahkan ke folder Downloads', /will-download/.test(main) && /getPath\('downloads'\)/.test(main));
   check('menu punya Backup Sekarang', /label:\s*'Backup Sekarang'/.test(main));
@@ -145,7 +152,12 @@ async function main() {
   const renderer = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
   check('jalur cetak lama tetap tersedia untuk diagnostik',
     /cetakPdf:\s*\(opsi\)\s*=>\s*ipcRenderer\.invoke\('cetak:pdf',\s*opsi/.test(preload) && /webContents\.printToPDF\(/.test(main));
-  check('menu Ctrl+P memicu cetak bawaan aplikasi', /onMintaPratinjau:\s*\(cb\)\s*=>\s*ipcRenderer\.on\('cetak:minta-pratinjau'/.test(preload) && /onMintaPratinjau\(\(\) => window\.bospCetak\(\)\)/.test(renderer));
+  /* Sejak 2026-12-02 pintasan cetak punya gerbang: pada akun FREE yang sedang membuka
+   * tab KWITANSI, Ctrl+P menahan cetak dan menawarkan paket PRO; SPPD tetap boleh.
+   * Jadi pemeriksaannya bukan lagi "langsung bospCetak()" tanpa syarat. */
+  check('menu Ctrl+P memicu cetak bawaan aplikasi (dengan gerbang kwitansi PRO)',
+    /onMintaPratinjau:\s*\(cb\)\s*=>\s*ipcRenderer\.on\('cetak:minta-pratinjau'/.test(preload)
+      && /onMintaPratinjau\(\(\) => \{[\s\S]{0,700}cetakKwitansiTerkunci\(\)[\s\S]{0,500}window\.bospCetak\(\)/.test(renderer));
   check('kwitansi/SPPD memanggil IPC PDF ke aplikasi default', /window\.bospDesktop\.cetakPdf\(\{ preferCSSPageSize: kwitansi \|\| sppd, label \}\)/.test(renderer) && /shell\.openPath\(berkas\)/.test(main));
   const printer = fs.readFileSync(path.join(ROOT, 'public', 'kwitansi-ui.js'), 'utf8') + fs.readFileSync(path.join(ROOT, 'public', 'sppd-ui.js'), 'utf8');
   check('modul kwitansi dan SPPD memanggil bospCetak', /window\.bospCetak\(bersih\)/.test(printer));
@@ -179,7 +191,11 @@ async function main() {
   })());
   check('pintasan profil memakai fungsi profil sekolah yang ada tanpa berpindah panel', /settings-school-profile-open/.test(renderer) && /openSchoolProfileFromSettings\(\)/.test(renderer));
   check('pintasan upload membuka modal dari halaman aktif tanpa switchModule', /\$\('#settings-template-open'\)\?\.addEventListener\('click',[\s\S]{0,900}?openTemplateUploadModal\(\)/.test(renderer));
-  check('Profil Sekolah di sidebar dibatasi ke akun sekolah', /settingsProfileOpen\?\.classList\.toggle\('hidden', !isSchoolRole\(user\)\)/.test(renderer));
+  /* Nama variabel lama `settingsProfileOpen` sudah tidak ada; pembatasnya kini
+   * memakai id tombol sidebar secara langsung (dua tempat: saat boot dan saat
+   * pengguna berganti role). */
+  check('Profil Sekolah di sidebar dibatasi ke akun sekolah',
+    /\$\('#settings-school-profile-open'\)\?\.classList\.toggle\('hidden', !isSchoolRole\(user\)\)/.test(renderer));
   /* Kwitansi/SPPD memakai IPC PDF dan aplikasi default Windows, sesuai alur sebelumnya. */
   check('kwitansi/SPPD memakai IPC untuk membuka PDF aplikasi default', /window\.bospDesktop\.cetakPdf\(\{ preferCSSPageSize: kwitansi \|\| sppd, label \}\)/.test(renderer) && /shell\.openPath\(berkas\)/.test(main));
   check('modal unggah template dipusatkan pada overlay', /id="template-upload-modal" class="history-modal centered-modal hidden"/.test(indexHtml) && /\.history-modal\.centered-modal \{[^}]*align-items: center; justify-content: center/.test(css));
@@ -187,7 +203,15 @@ async function main() {
     !/cetak-preview/.test(renderer) && !/data-set="printer"/.test(renderer));
   check('pintasan perkecil jendela', /Ctrl\+Shift\+M/.test(main));
   check('pintasan perbesar/kembalikan jendela', /Ctrl\+Shift\+F/.test(main));
-  check('tombol jendela aplikasi dibuat untuk jendela tanpa bingkai', /kendali\.id = 'shell-window-controls'/.test(renderer) && /tombol\.dataset\.win === 'close'/.test(renderer));
+  /* Dulu renderer MENGGAMBAR tombol perkecil/perbesar/tutup sendiri. Sekarang tidak:
+   * `pasangCangkangDesktop()` justru MENGHAPUS `#shell-window-controls` kalau ada, dan
+   * jendela tetap tanpa bingkai tetapi digeser lewat pita `#shell-drag-strip` serta
+   * ditutup lewat tombol "Keluar dari aplikasi" (#topbar-exit). Pemeriksaan dibalik
+   * supaya kode pembuat tombol itu tidak diam-diam kembali. */
+  check('kontrol jendela buatan renderer tidak dipasang lagi',
+    /getElementById\('shell-window-controls'\)\?\.remove\(\)/.test(renderer)
+      && /strip\.id = 'shell-drag-strip'/.test(renderer) && /frame: false/.test(main)
+      && !/kendali\.id = 'shell-window-controls'/.test(renderer));
   check('preload ikut dipaketkan', (function () {
     const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     return Boolean(p.build && Array.isArray(p.build.files) && p.build.files.includes('preload.js'));
