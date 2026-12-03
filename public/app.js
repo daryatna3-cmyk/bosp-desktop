@@ -1773,7 +1773,23 @@
    * yang sah membuat akun LANGSUNG — tanpa kode pengajuan AJU lebih dulu dan
    * tanpa menunggu persetujuan. Tanpa kode, pendaftaran tetap menjadi pengajuan
    * seperti sebelumnya (BOSP_WAJIB_PERSETUJUAN). */
+  /* Arahan pemilik 2026-12-03: kalimat peringatan di bawah kolom NPSN kini menunjuk
+   * Kode Aktivasi, bukan NPSN. public/index.html termasuk zona beku, jadi teksnya
+   * diganti saat berjalan — berkas HTML tidak disentuh. Yang diganti hanya simpul
+   * teks; ikon peringatan di sebelah kirinya tetap. */
+  function perbaikiTeksPeringatanNpsn() {
+    const catatan = Array.from(document.querySelectorAll('.info-alert-inline'))
+      .find(el => /Pastikan NPSN yang dimasukkan/.test(el.textContent));
+    if (!catatan) return;
+    Array.from(catatan.childNodes).forEach(simpul => {
+      if (simpul.nodeType === 3 && simpul.textContent.trim()) {
+        simpul.textContent = ' Pastikan Kode Aktivasi yang dimasukkan sesuai';
+      }
+    });
+  }
+
   function pastikanBilahKodeAktivasi() {
+    perbaikiTeksPeringatanNpsn();
     if (document.getElementById('register-kode-aktivasi')) return;
     const barisNpsn = document.querySelector('.verif-identity-card .input-action-row');
     if (!barisNpsn || !barisNpsn.parentNode) return;
@@ -1787,7 +1803,6 @@
       + '<div class="input-action-group">'
       + '<input id="register-kode-aktivasi" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
       + '</div>'
-      + '<p class="verif-section-sub" style="margin:6px 0 0">Minta kode ini ke Admin Kecamatan dengan menyebutkan NPSN sekolah. Tanpa kode, pendaftaran hanya menjadi pengajuan yang menunggu persetujuan.</p>'
       + '</div>';
     barisNpsn.parentNode.insertBefore(baris, barisNpsn.nextSibling);
   }
