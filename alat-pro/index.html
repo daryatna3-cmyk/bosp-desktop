@@ -766,8 +766,10 @@
   /* ------------------------------------- persetujuan pendaftaran akun sekolah */
   /* Kode ini yang membuat akun sekolah LAHIR. Sebelumnya hanya bisa dibuat lewat
    * `scripts/buat-kode-persetujuan.js` di terminal; sejak 2026-12-03 ada di kartu ini.
-   * Masukannya kode pengajuan (AJU-<NPSN>-<8 karakter>) yang tampil di aplikasi sekolah
-   * setelah mendaftar — bukan NPSN kosong, karena kode hanya sah untuk pengajuan itu. */
+   * Arahan pemilik 2026-12-03 (gambar 1 no. 4): "di alat tinggal masukan NPSN untuk
+   * membuat kode aktivasi seperti membuat kode aktifkan pro". Jadi masukannya NPSN
+   * saja — tidak perlu sekolah mengirim kode pengajuan AJU lebih dulu. Kode AJU lama
+   * tetap diterima supaya alat ini tidak memutus cara kerja yang sudah berjalan. */
   function pesanPersetujuan(teks, jenis) {
     var p = el('pesan-persetujuan');
     p.textContent = teks || '';
@@ -775,26 +777,25 @@
   }
 
   function pesanWhatsappPersetujuan(hasil) {
-    return 'Persetujuan akun Kertas Kerja BOSP\n'
+    return 'Kode aktivasi akun Kertas Kerja BOSP\n'
       + 'NPSN sekolah: ' + hasil.npsn + '\n'
-      + 'Kode pengajuan: ' + hasil.pengajuan + '\n'
       + 'Berlaku sampai: ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '\n\n'
       + hasil.kode + '\n\n'
-      + 'Cara pakai: buka aplikasi, tempel kode ini di kotak "Kode persetujuan dari Admin Kecamatan", lalu tekan Setujui. Akun sekolah langsung dibuat dan perangkat ini terikat.';
+      + 'Cara pakai: buka aplikasi, buka formulir pendaftaran, tempel kode ini di bilah "Kode Aktivasi dari Admin Kecamatan" yang ada di bawah kolom NPSN, lalu tekan Simpan. Akun sekolah langsung dibuat dan perangkat ini terikat.';
   }
 
   el('tombol-buat-persetujuan').addEventListener('click', function () {
     var tombol = this;
     var pengajuan = (el('pengajuan-persetujuan').value || '').trim();
-    if (!pengajuan) { pesanPersetujuan('Isi kode pengajuan dari sekolah dulu.', 'galat'); return; }
-    pesanPersetujuan('Menandatangani kode persetujuan…');
+    if (!pengajuan) { pesanPersetujuan('Isi NPSN sekolah dulu.', 'galat'); return; }
+    pesanPersetujuan('Menandatangani kode aktivasi…');
     tombol.disabled = true;
     minta('/api/buat-persetujuan', { method: 'POST', badan: { pengajuan: pengajuan } }).then(function (data) {
       var hasil = data.hasil;
       var kotak = el('hasil-persetujuan');
       kotak.textContent = '';
       var ket = document.createElement('p');
-      ket.textContent = 'Persetujuan untuk NPSN ' + hasil.npsn + ' (pengajuan ' + hasil.pengajuan + '), berlaku sampai '
+      ket.textContent = 'Kode aktivasi untuk NPSN ' + hasil.npsn + ', berlaku sampai '
         + new Date(hasil.expiresAt).toLocaleString('id-ID') + ' — ' + hasil.hari + ' hari.';
       var kode = document.createElement('code');
       kode.className = 'kode';
@@ -817,7 +818,7 @@
       kotak.appendChild(kode);
       kotak.appendChild(baris);
       kotak.classList.remove('sembunyi');
-      pesanPersetujuan('Kode persetujuan dibuat. Kirim ke sekolah — akun baru lahir setelah kode ini ditempel di aplikasinya.', 'ok');
+      pesanPersetujuan('Kode aktivasi dibuat. Kirim ke sekolah — akun baru lahir setelah kode ini ditempel di bilah Kode Aktivasi pada formulir pendaftaran.', 'ok');
       muatRiwayat();
     }).catch(function (e) {
       pesanPersetujuan(e.message, 'galat');

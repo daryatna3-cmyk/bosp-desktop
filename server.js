@@ -4638,6 +4638,23 @@ app.get('/api/arkas/draf', requireSchoolSession, async (req, res) => {
   }
 });
 
+/* Isi lengkap satu draf. Dipakai saat kartu DRAFT di Folder Riwayat Data diklik:
+ * barisnya lalu ditampilkan ke tab BKU, BHP, PAJAK, dan seterusnya. Hanya draf
+ * milik NPSN yang sedang masuk yang bisa dibaca. */
+app.get('/api/arkas/draf/:periode', requireSchoolSession, async (req, res) => {
+  try {
+    const npsn = String(req.currentUser.npsn || '').trim();
+    if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib.', code: 'SCHOOL_SCOPE_REQUIRED' });
+    const periode = String(req.params.periode || '').trim();
+    const draf = drafLokal.ambil({ npsn, periode });
+    if (!draf) return res.status(404).json({ error: 'Draf ' + periode + ' tidak ditemukan.', code: 'DRAF_TIDAK_ADA' });
+    res.json({ ok: true, draf });
+  } catch (e) {
+    console.error('[arkas/draf/isi]', e);
+    res.status(500).json({ error: e.message || 'Draf gagal dibaca.', code: 'ARKAS_DRAF_GAGAL' });
+  }
+});
+
 /* Membuang satu draf. Berkas PDF di folder user tidak ikut disentuh. */
 app.delete('/api/arkas/draf/:periode', requireSchoolSession, async (req, res) => {
   try {

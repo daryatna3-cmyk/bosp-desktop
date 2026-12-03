@@ -37,4 +37,22 @@ assert.ok(html.includes('id="history-modal"'), 'modal history harus tersedia');
 assert.ok(sql.includes("'FORWARDED', 'VERIFIED', 'LOCKED'"), 'ARKAS harus mengikuti status workflow');
 assert.ok(validation.includes('select table_name'), 'validasi Supabase harus read-only');
 assert.ok(!/\b(insert|update|delete)\b/i.test(validation.replace(/--.*$/gm, '')), 'file validasi tidak boleh mengubah data');
+
+/* --- Kartu DRAFT di Folder Riwayat Data (laporan pemilik 2026-12-03) ---------
+ * Dulu kartu DRAFT tidak punya penanda apa pun sehingga tidak bisa diklik, dan
+ * tidak ada rute untuk membaca isi satu draf. Sekarang tiga bagian ini wajib ada:
+ * rute baca per periode, pemanggil di app.js, dan penanda klik di arkas-folder.js. */
+const folder = fs.readFileSync(path.join(__dirname, '..', 'public', 'arkas-folder.js'), 'utf8');
+assert.ok(server.includes("app.get('/api/arkas/draf/:periode'"), 'rute baca isi satu draf harus tersedia');
+assert.ok(server.includes('drafLokal.ambil({ npsn, periode })'), 'rute draf harus memakai pembaca draf lokal');
+assert.ok(app.includes('function bukaDrafArkas'), 'app.js harus bisa menampilkan draf ke layar');
+assert.ok(app.includes("bosp:buka-draf"), 'jembatan event dari arkas-folder.js ke app.js harus ada');
+assert.ok(app.includes("'draf:' + periode"), 'draf harus ditandai sebagai sumber riwayat, bukan riwayat tersinkron');
+assert.ok(folder.includes('data-arkas-buka'), 'kartu DRAFT harus punya penanda klik');
+assert.ok(/bosp:buka-draf/.test(folder), 'kartu DRAFT harus mengirim event saat diklik');
+/* Daftar "Berkas terpakai" (juli.pdf — BKU · juli, dst.) dihapus atas permintaan
+ * pemilik. Yang tidak boleh muncul lagi adalah baris per-berkas itu, bukan chip
+ * jumlah berkas di kepala modal. */
+assert.ok(!/— BKU ·/.test(folder), 'daftar "Berkas terpakai" per berkas tidak boleh muncul lagi');
+assert.ok(!/Berkas terpakai<\/div>/.test(folder), 'judul daftar "Berkas terpakai" harus sudah dihapus');
 console.log('History folder contract tests: PASS');

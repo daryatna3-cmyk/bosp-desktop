@@ -391,10 +391,11 @@ async function tanganiBuatPemulihan(req, res) {
     hasil: { kode, target: npsn || username, jenis: npsn ? 'NPSN' : 'USERNAME', issuedAt, expiresAt, menit: Math.round(menit) }
   });
 }
-/* Persetujuan pendaftaran akun sekolah (Admin Kecamatan). Masukannya KODE PENGAJUAN yang
- * ditampilkan aplikasi sekolah setelah mendaftar — bentuknya AJU-<NPSN>-<8 karakter> —
- * bukan NPSN kosong: kode persetujuan hanya sah untuk pengajuan yang benar-benar ada di
- * perangkat sekolah itu, dan nomor pengajuan itulah yang mengikat keduanya.
+/* Persetujuan pendaftaran akun sekolah (Admin Kecamatan). Sejak arahan pemilik
+ * 2026-12-03 (gambar 1 no. 4) masukannya cukup NPSN — "di alat tinggal masukan NPSN
+ * untuk membuat kode aktivasi seperti membuat kode aktifkan pro". Bentuk lama
+ * AJU-<NPSN>-<8 karakter> tetap diterima supaya pengajuan yang sudah telanjur dibuat
+ * di perangkat sekolah tidak menjadi buntu.
  *
  * Ini jalur yang dulu hanya ada di `scripts/buat-kode-persetujuan.js`. Rumusnya sama,
  * kuncinya sama, dan hasilnya diverifikasi ulang dengan verifikator yang dipakai aplikasi

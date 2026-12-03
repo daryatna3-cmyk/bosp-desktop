@@ -511,11 +511,10 @@
       }).join('');
     } catch (error) { historyBody.innerHTML = `<div class="history-empty">${esc(error.message)}</div>`; }
   }
-  async function selectHistoryGroup(groupId) {
-    try {
-      const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(groupId));
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
+  /* Memasang satu payload ke state + engine. Dipakai DUA jalur: riwayat yang sudah
+   * tersinkron (selectHistoryGroup) dan kartu DRAFT di Folder Riwayat Data
+   * (bukaDrafArkas). Isinya sengaja tidak diubah supaya keduanya berperilaku sama. */
+   async function terapkanPayloadRiwayat(data, groupId, pesanToast) {
       if (Array.isArray(data.bku)) { state.bku = data.bku.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
       if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns ?? row.KDJNS ?? '', kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', idBarang: row.id_barang ?? row.idBarang ?? '', uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan ?? row.hargaSatuan, realisasi: row.realisasi, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
       if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
@@ -559,9 +558,50 @@
       persistWorkbook();
       historyModal?.classList.add('hidden');
       switchModule(data.bhp?.length ? 'bhp' : data.bku?.length ? 'bku' : data.arkas?.length ? 'arkas' : state.currentModule);
-      toast('Semua data pada riwayat berhasil ditampilkan');
+      toast(pesanToast || 'Semua data pada riwayat berhasil ditampilkan');
+  }
+
+  async function selectHistoryGroup(groupId) {
+    try {
+      const res = await fetch('/api/dataset-history/group/' + encodeURIComponent(groupId));
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Riwayat gagal dimuat');
+      await terapkanPayloadRiwayat(data, groupId);
     } catch (error) { toast(error.message, true); }
   }
+
+  /* Kartu DRAFT di Folder Riwayat Data bisa diklik (laporan pemilik 2026-12-03).
+   * Barisnya dibaca dari draf lokal lalu dipasang lewat jalur yang sama dengan
+   * riwayat tersinkron, sehingga BKU, BHP, PAJAK, REKAP, dan tab lain ikut terisi.
+   * RKAS sengaja tidak dipakai: draf hanya berisi baris BKU/BHP. */
+  async function bukaDrafArkas(periode) {
+    try {
+      const res = await fetch('/api/arkas/draf/' + encodeURIComponent(periode));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Draf gagal dibuka');
+      const draf = data.draf || {};
+      await terapkanPayloadRiwayat({
+        bku: Array.isArray(draf.bku) ? draf.bku : [],
+        bhp: Array.isArray(draf.bhp) ? draf.bhp : [],
+        npsn: draf.npsn,
+        schoolNpsn: draf.npsn,
+        /* periodId WAJIB ikut: terapkanPayloadRiwayat menentukan state.meta.periode dari
+         * data.periodId || data.period.id || state.meta.periode — dan nilai terakhir itu
+         * dibaca SEBELUM objek meta yang baru dipasang. Tanpa periodId, draf akan tampil
+         * dengan nama periode lama yang sedang terbuka. */
+        periodId: draf.periode,
+        period: { id: draf.periode, nama_periode: draf.periode },
+        meta: { periode: draf.periode, npsn: draf.npsn }
+      }, 'draf:' + periode, 'Draf ' + periode + ' ditampilkan');
+    } catch (error) { toast(error.message, true); }
+  }
+
+  /* arkas-folder.js tidak bisa menyentuh state aplikasi, jadi ia mengirim event ini
+   * saat kartu DRAFT diklik. */
+  document.addEventListener('bosp:buka-draf', event => {
+    const periode = event && event.detail && event.detail.periode;
+    if (periode) bukaDrafArkas(periode);
+  });
   $('#btn-history-folder')?.addEventListener('click', async () => { historyModal?.classList.remove('hidden'); await loadDatasetHistory(); });
   $('#history-modal-close')?.addEventListener('click', () => historyModal?.classList.add('hidden'));
   historyModal?.addEventListener('click', event => { if (event.target === historyModal) historyModal.classList.add('hidden'); });

@@ -215,13 +215,10 @@
         + '</div>');
     });
 
-    if (berkas.length) {
-      bagian.push('<div class="arkas-berkas"><strong>Berkas terpakai</strong><br>'
-        + berkas.map(function (b) {
-          return esc(b.namaBerkas) + ' — ' + esc(b.jenis) + ' · ' + esc(b.namaBulan)
-            + (b.sumberBulan === 'isi' ? ' (bulan ditebak dari isi PDF)' : '');
-        }).join('<br>') + '</div>');
-    }
+    /* Daftar "Berkas terpakai" yang menyebut nama berkas satu per satu (nama berkas,
+     * jenis data, dan bulannya) DIHAPUS atas arahan pemilik 2026-12-03: daftar bulan
+     * per semester di atasnya sudah menunjukkan berkas mana yang terbaca, jadi daftar
+     * itu hanya mengulang keterangan yang sama. */
 
     body.innerHTML = bagian.join('');
     var ulang = document.getElementById('arkas-pindai-ulang');
@@ -291,7 +288,9 @@
       bagian.innerHTML = '<div class="arkas-sec-title">Draf — belum disinkron</div>'
         + data.items.map(function (d) {
           var jumlah = d.jumlah || {};
-          return '<div class="history-item"><div class="history-item-main">'
+          /* Kartu draf dibuat bisa diklik (laporan pemilik 2026-12-03): dulu tidak
+           * ada penanda apa pun, jadi klik tidak melakukan apa-apa. */
+          return '<div class="history-item"><div class="history-item-main" data-arkas-buka="' + esc(d.periode) + '" style="cursor:pointer" title="Tampilkan data draf ini">'
             + '<div class="history-item-title">' + esc(d.periode) + '</div>'
             + '<div class="history-item-meta">'
             + '<span>BHP + BKU</span>'
@@ -302,6 +301,14 @@
             + '</div></div></div>';
         }).join('');
       body.insertBefore(bagian, body.firstChild);
+      bagian.querySelectorAll('[data-arkas-buka]').forEach(function (kartu) {
+        kartu.addEventListener('click', function () {
+          var periode = kartu.getAttribute('data-arkas-buka');
+          var modal = document.getElementById('history-modal');
+          if (modal) modal.classList.add('hidden');
+          document.dispatchEvent(new CustomEvent('bosp:buka-draf', { detail: { periode: periode } }));
+        });
+      });
     } catch (_) {}
   }
 
