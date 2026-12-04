@@ -1,0 +1,5 @@
+{
+  "url": "https://srjvzhywfpsqeoczddnx.supabase.co",
+  "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNyanZ6aHl3ZnBzcWVvY3pkZG54Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMzEzNjQsImV4cCI6MjEwMjgwNzM2NH0.mQuxy9ZoRAo_j-mark3hetFuv28-7891vvfsNU_8rI0",
+  "catatan": "Kunci anon memang publik. Jangan pernah menaruh service_role di berkas ini: dengan asar:false berkas ini ikut terbaca di folder pemasangan."
+}

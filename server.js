@@ -47,6 +47,9 @@ const arkasFolder = require('./lib/berkas-arkas');
 /* Draf disimpan terpisah dari tabel dataset: replaceTransactionDataset() selalu
  * menulis SYNCED, dan draf belum boleh terlihat admin. Isinya baris saja. */
 const drafLokal = require('./lib/draf-lokal');
+/* Wasit "satu sekolah satu akun" lintas perangkat lewat Supabase (migrasi 2026-12-04).
+ * Hanya memakai kunci anon dari config/supabase-publik.json — tidak perlu .env. */
+const akunCloud = require('./lib/akun-cloud');
 const { exportExcel, exportPdf } = require('./lib/exporter');
 
 const { viewSheet, applyEdits, fullExport, exportArkas, sheets: listSheets } = require('./lib/xlsx-ops');
@@ -1307,6 +1310,19 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(500).json({ error: 'Login gagal: ' + e.message });
   }
 });
+/* Jawaban seragam saat pemeriksaan akun ke cloud tidak bisa dilakukan. Keputusan
+ * pemilik 2026-12-04: tanpa internet, pendaftaran/verifikasi DITOLAK dengan perintah
+ * jelas — bukan diloloskan lalu dibenturkan nanti. */
+function tolakKarenaCloud(res, hasil) {
+  const tanpaInternet = hasil && hasil.alasan === 'TANPA_INTERNET';
+  return res.status(503).json({
+    error: tanpaInternet
+      ? 'Hidupkan internet dulu. Pendaftaran akun sekolah perlu koneksi supaya satu NPSN tidak punya dua akun di perangkat berbeda.'
+      : 'Pemeriksaan akun ke server belum bisa dilakukan (' + ((hasil && (hasil.pesan || hasil.alasan)) || 'tidak diketahui') + '). Coba lagi sebentar.',
+    code: tanpaInternet ? 'BUTUH_INTERNET' : 'AKUN_CLOUD_GAGAL'
+  });
+}
+
 app.post('/api/auth/verify-school', async (req, res) => {
   try {
     const { npsn, namaSekolah, mode } = req.body || {};
@@ -1327,20 +1343,40 @@ app.post('/api/auth/verify-school', async (req, res) => {
       return res.status(404).json({ error: 'NPSN Tidak Terdaftar Mohon Periksa Kembali', code: 'NPSN_NOT_REGISTERED' });
     }
     const school = identity.school;
+    const bentukSekolah = {
+      npsn: school.npsn,
+      namaSekolah: school.nama_sekolah,
+      status: school.status || '',
+      alamat: school.alamat || '',
+      kecamatan: (school.kecamatan && school.kecamatan.nama) || '',
+      kepalaSekolah: school.nama_kepala || '',
+      nipKepala: school.nip_kepala || '',
+      bendahara: school.nama_bendahara || '',
+      nipBendahara: school.nip_bendahara || ''
+    };
+    /* Wasit lintas perangkat (migrasi 2026-12-04): sekolah ini bisa saja sudah punya
+     * akun di laptop lain. Kalau master lokal belum mencatat akun, tanyakan ke cloud;
+     * kalau internet mati, verifikasi DITOLAK supaya tidak lahir akun kedua. */
+    if (!identity.registered && akunCloud.aktif()) {
+      const cek = await akunCloud.cekAkun(school.npsn);
+      if (!cek.ok) return tolakKarenaCloud(res, cek);
+      if (cek.status === 'SUDAH_ADA') {
+        return res.json({
+          verified: true,
+          registered: true,
+          code: 'SCHOOL_ACCOUNT_REGISTERED',
+          sumber: cek.sumber || '',
+          terdaftarSejak: cek.sejak || null,
+          pesan: 'Akun sekolah ini sudah terdaftar' + (cek.sumber === 'web' ? ' lewat web' : ' di perangkat lain') + '. Silakan login.',
+          school: bentukSekolah,
+          resetMode: false
+        });
+      }
+    }
     res.json({
       verified: true,
       registered: identity.registered,
-      school: {
-        npsn: school.npsn,
-        namaSekolah: school.nama_sekolah,
-        status: school.status || '',
-        alamat: school.alamat || '',
-        kecamatan: (school.kecamatan && school.kecamatan.nama) || '',
-        kepalaSekolah: school.nama_kepala || '',
-        nipKepala: school.nip_kepala || '',
-        bendahara: school.nama_bendahara || '',
-        nipBendahara: school.nip_bendahara || ''
-      },
+      school: bentukSekolah,
       resetMode: false
     });
   } catch (e) {
@@ -1415,7 +1451,48 @@ app.post('/api/auth/register', async (req, res) => {
         pesan: 'Pendaftaran diterima dan menunggu persetujuan Admin Kecamatan.'
       });
     }
-    const saved = await registerSchoolAccount({ schoolId: localIdentity.school.id, username: String(username).trim(), passwordHash: userPassword, namaKepala: kepalaSekolah, nipKepala, namaBendahara: bendahara, nipBendahara });
+    /* ── Satu NPSN satu akun, lintas perangkat (migrasi 2026-12-04) ─────────────
+     * Penjagaan lokal di bawah hanya melihat basis data perangkat ini. Supaya sekolah
+     * tidak bisa punya akun di dua laptop, klaim dikunci di cloud LEBIH DULU; primary
+     * key school_id di tabel klaim yang menolak pendaftaran kedua.
+     * Keputusan pemilik: tanpa internet, pendaftaran DITOLAK — bukan dicatat lalu
+     * dibenturkan nanti, supaya tidak ada akun ganda yang menunggu dibereskan. */
+    let terklaim = false;
+    if (akunCloud.aktif()) {
+      const cek = await akunCloud.cekAkun(npsn);
+      if (!cek.ok) return tolakKarenaCloud(res, cek);
+      if (cek.status === 'SUDAH_ADA') {
+        return res.status(409).json({
+          error: 'Akun sekolah ini sudah terdaftar' + (cek.sumber === 'web' ? ' lewat web' : ' di perangkat lain') + '. Silakan login, atau hubungi admin kalau perangkatnya berganti.',
+          code: 'SCHOOL_ACCOUNT_REGISTERED',
+          terdaftarSejak: cek.sejak || null
+        });
+      }
+      const klaim = await akunCloud.klaimAkun(npsn, username);
+      if (!klaim.ok) return tolakKarenaCloud(res, klaim);
+      if (klaim.status === 'DIKLAIM') {
+        terklaim = true;
+      } else if (klaim.status === 'SUDAH_ADA') {
+        return res.status(409).json({
+          error: 'Akun sekolah ini baru saja terdaftar di perangkat lain. Silakan login, atau hubungi admin.',
+          code: 'SCHOOL_ACCOUNT_REGISTERED',
+          terdaftarSejak: klaim.sejak || null
+        });
+      } else {
+        /* NPSN ini belum ada di master pusat, jadi cloud tidak bisa jadi wasit.
+         * Pendaftaran tetap jalan dengan penjagaan lokal, tapi dicatat supaya
+         * ketidakcocokan master bisa dibereskan admin. */
+        console.warn('[auth/register] klaim cloud dilewati, status=' + klaim.status + ' npsn=' + npsn);
+      }
+    }
+    let saved;
+    try {
+      saved = await registerSchoolAccount({ schoolId: localIdentity.school.id, username: String(username).trim(), passwordHash: userPassword, namaKepala: kepalaSekolah, nipKepala, namaBendahara: bendahara, nipBendahara });
+    } catch (gagalBuat) {
+      /* Akun lokal gagal dibuat → jangan tinggalkan klaim yang mengunci sekolah ini. */
+      if (terklaim) { try { await akunCloud.lepasKlaim(npsn); } catch (_) { /* diabaikan */ } }
+      throw gagalBuat;
+    }
     const school = saved.school;
     const user = { id: saved.user.id, schoolId: school.id, npsn: school.npsn, namaSekolah: school.nama_sekolah, kecamatan: school.kecamatan && school.kecamatan.nama, kabupaten: school.kabupaten && school.kabupaten.nama, provinsi: school.provinsi || 'Jawa Barat', username: saved.user.username, role: 'SEKOLAH', kepalaSekolah: school.nama_kepala || '', nipKepala: school.nip_kepala || '', bendahara: school.nama_bendahara || '', nipBendahara: school.nip_bendahara || '' };
     // Jejak lokal: pembuatan akun + pembaruan master dalam satu transaksi adapter.

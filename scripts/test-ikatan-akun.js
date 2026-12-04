@@ -1,4 +1,6 @@
 'use strict';
+/* Uji tidak boleh menyentuh Supabase: kode ini mematikan wasit akun lintas perangkat. */
+process.env.BOSP_AKUN_CLOUD = 'mati';
 
 /*
  * test-ikatan-akun.js — uji ikatan akun, kode rilis sekolah, kode admin permanen,

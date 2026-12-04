@@ -91,6 +91,7 @@
     "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
     "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
     "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js",
+    "test-akun-cloud": "node scripts/test-akun-cloud-kontrak.js",
     "zona-beku": "node docs/tests/tools/frozen-zone.js --check",
     "zona-beku:init": "node docs/tests/tools/frozen-zone.js --init"
   },
@@ -129,6 +130,7 @@
       "public/**/*",
       "template/**/*",
       "seed/**/*",
+      "config/**/*",
       "supabase/**/*",
       "sample/ref/**/*",
       "package.json",
