@@ -227,6 +227,19 @@ function sliceLines(text, from, to) {
   return text.split('\n').slice(from - 1, to).join('\n');
 }
 
+/* Rentang baris tempat sebuah potongan berada sekarang. Dipakai supaya laporan
+ * menunjuk lokasi yang benar walau baris di atasnya bertambah/berkurang. */
+function rentangBaris(text, snippet) {
+  const idx = text.indexOf(snippet);
+  if (idx < 0) return null;
+  const dari = text.slice(0, idx).split(LF).length;
+  return { dari, sampai: dari + snippet.split(LF).length - 1 };
+}
+
+function jumlahKemunculan(text, snippet) {
+  return text.split(snippet).length - 1;
+}
+
 function init() {
   const files = FROZEN_FILES.map(rel => {
     const abs = path.join(ROOT, rel);
@@ -234,18 +247,50 @@ function init() {
     return { path: rel, sha256: sha256(readNorm(abs)) };
   });
 
+  /* Nomor baris di FROZEN_REGIONS hanya PETUNJUK, bukan kontrak. Kalau baseline lama
+   * masih ada dan potongannya masih utuh, lokasinya dicari ulang sendiri supaya
+   * --init tidak perlu diperbaiki manual setiap kali ada penambahan baris di atasnya
+   * (sebelum ini, 12 region pernah menolak direkam hanya karena bergeser 88–966 baris). */
+  let lama = null;
+  if (fs.existsSync(BASELINE_PATH)) {
+    try { lama = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')); } catch (_) { lama = null; }
+  }
+  const potonganLama = new Map();
+  for (const r of (lama && lama.regions) || []) {
+    if (r && r.snippet) potonganLama.set(r.path + '\u0000' + r.label, r.snippet);
+  }
+
   const regions = FROZEN_REGIONS.map(r => {
     const text = readNorm(path.join(ROOT, r.path));
+    const snippetLama = potonganLama.get(r.path + '\u0000' + r.label);
+
+    /* Jalur 1 (utama): potongan lama masih ada di berkas → rekam ulang di lokasi barunya. */
+    if (snippetLama) {
+      const n = jumlahKemunculan(text, snippetLama);
+      if (n === 1) {
+        const k = rentangBaris(text, snippetLama);
+        return { path: r.path, from: k.dari, to: k.sampai, label: r.label, mustInclude: r.mustInclude || null, sha256: sha256(snippetLama), snippet: snippetLama };
+      }
+      if (n > 1) {
+        throw new Error(
+          'Region ambigu: ' + r.path + ' (' + r.label + ')\n' +
+          '  potongan lama muncul ' + n + ' kali. Persempit regionnya lebih dulu.'
+        );
+      }
+      /* n === 0 → kode di region ini memang berubah; jatuh ke jalur 2 di bawah. */
+    }
+
+    /* Jalur 2: rekam dari nomor baris, dan WAJIB memuat penanda — kalau tidak, yang
+     * terkunci bisa kode yang salah sasaran. */
     const snippet = sliceLines(text, r.from, r.to);
     if (!snippet.trim()) throw new Error('Region kosong: ' + r.path + ' ' + r.from + '-' + r.to);
-    // Pengaman salah sasaran: kalau nomor baris bergeser, region bisa menunjuk kode yang BUKAN
-    // tujuannya — dan penjaga akan mengunci kode yang salah tanpa ada yang sadar. Penanda ini
-    // memaksa --init berhenti dan minta nomor barisnya diperbaiki lebih dulu.
     if (r.mustInclude && !snippet.includes(r.mustInclude)) {
+      const k = r.mustInclude && text.indexOf(r.mustInclude) >= 0 ? rentangBaris(text, r.mustInclude) : null;
       throw new Error(
         'Region SALAH SASARAN: ' + r.path + ' ' + r.from + '-' + r.to + ' (' + r.label + ')\n' +
         '  tidak memuat penanda wajib: ' + r.mustInclude + '\n' +
-        '  Artinya nomor barisnya sudah bergeser. Perbaiki from/to lebih dulu.'
+        (k ? '  penanda itu sekarang ada di baris ' + k.dari + '.\n' : '') +
+        '  Perbaiki from/to lebih dulu, atau kembalikan kode region ini seperti baseline.'
       );
     }
     return { path: r.path, from: r.from, to: r.to, label: r.label, mustInclude: r.mustInclude || null, sha256: sha256(snippet), snippet };
@@ -283,29 +328,37 @@ function check() {
 
   console.log('');
   console.log('== ZONA BEKU: REGION (potongan harus masih utuh) ==');
+  /* KONTRAK REGION = ISI, BUKAN NOMOR BARIS (dirapikan 2026-12-04).
+   *
+   * Sebelum ini --check juga menuntut `mustInclude` berada di dalam rentang from/to yang
+   * tersimpan. Akibatnya setiap penambahan baris di atas region — hal yang wajar dan sering
+   * terjadi — dilaporkan sebagai "SALAH SASARAN", padahal kode yang dijaga tidak berubah
+   * sama sekali. Kejadian nyata: 12 dari 12 region merah selama berhari-hari karena bergeser
+   * 88–966 baris, sehingga penjaga ini berhenti bermakna (merah terus = tidak dibaca).
+   *
+   * Sekarang yang diperiksa hanya SATU hal: potongan yang direkam baseline masih ada utuh
+   * (byte-identik, sepanjang region) di dalam berkas. Nomor barisnya dicari ulang dan
+   * ditampilkan, jadi laporan tetap menunjuk lokasi yang benar. Perlindungan atas kode
+   * TIDAK berkurang: perubahan isi sekecil apa pun tetap menggagalkan pemeriksaan. */
   for (const r of baseline.regions) {
     const current = readNorm(path.join(ROOT, r.path));
-    const occurrences = current.split(r.snippet).length - 1;
-    const ok = occurrences >= 1;
-    console.log((ok ? 'OK     ' : 'GAGAL  ') + 'region     ' + r.path + ':' + r.from + '-' + r.to + '  (' + r.label + ')');
-    if (!ok) failed++;
-
-    // PEMERIKSAAN SALAH SASARAN (ditambahkan 2026-09-25 atas permintaan pemilik).
-    // Sebelum ini HANYA --init yang memeriksa nomor baris, sehingga nomor yang sudah bergeser
-    // bisa lolos berpuluh sesi tanpa ketahuan: potongannya masih ada di berkas, jadi baris di
-    // atas tetap OK. Sekarang --check ikut memeriksa, dan sekaligus MENUNJUKKAN letak barunya.
-    if (r.mustInclude) {
-      const sliceNow = current.split(LF).slice(r.from - 1, r.to).join(LF);
-      if (!sliceNow.includes(r.mustInclude)) {
-        failed++;
-        const idx = current.indexOf(r.snippet);
-        console.log('GAGAL  SALAH SASARAN  ' + r.path + '  (' + r.label + ')');
-        console.log('       penanda wajib tidak ada di rentang ' + r.from + '-' + r.to + ': ' + r.mustInclude);
+    const kemunculan = jumlahKemunculan(current, r.snippet);
+    const ok = kemunculan >= 1;
+    const k = ok ? rentangBaris(current, r.snippet) : null;
+    console.log((ok ? 'OK     ' : 'GAGAL  ') + 'region     ' + r.path
+      + (k ? ':' + k.dari + '-' + k.sampai : '  (potongan hilang)')
+      + '  (' + r.label + ')' + (ok && kemunculan > 1 ? '  [muncul ' + kemunculan + 'x]' : ''));
+    if (!ok) {
+      failed++;
+      if (r.mustInclude) {
+        const idx = current.indexOf(r.mustInclude);
         if (idx >= 0) {
-          const dari = current.slice(0, idx).split(LF).length;
-          const sampai = dari + r.snippet.split(LF).length - 1;
-          console.log('       potongannya sekarang ada di baris ' + dari + '-' + sampai
-            + ' -> perbaiki from/to di FROZEN_REGIONS, lalu jalankan --init');
+          const kb = rentangBaris(current, r.mustInclude);
+          console.log('       penanda masih ada di baris ' + kb.dari + ': ' + r.mustInclude);
+          console.log('       artinya ISI region ini berubah (bukan sekadar bergeser) — periksa git diff-nya.');
+          console.log('       kalau perubahannya disengaja: perbaiki from/to lalu jalankan --init.');
+        } else {
+          console.log('       penanda ikut hilang: ' + r.mustInclude);
         }
       }
     }

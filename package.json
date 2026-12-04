@@ -90,7 +90,9 @@
     "uji:paket": "node scripts/uji-paket.js",
     "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
     "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
-    "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js"
+    "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js",
+    "zona-beku": "node docs/tests/tools/frozen-zone.js --check",
+    "zona-beku:init": "node docs/tests/tools/frozen-zone.js --init"
   },
   "engines": {
     "node": ">=22"
