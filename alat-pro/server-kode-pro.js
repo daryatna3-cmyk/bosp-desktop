@@ -402,13 +402,6 @@ async function tanganiBuatPemulihan(req, res) {
  * sebelum dikeluarkan — kalau gagal, kode tidak boleh keluar sama sekali.
  * Bawaannya berlaku 14 hari (TTL_DEFAULT_MS); batas keras 90 hari. */
 async function tanganiBuatPersetujuan(req, res) {
-  if (!siapMembuat) {
-    return kirimJson(res, 409, {
-      ok: false,
-      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi, jadi kode yang dibuat tidak akan diterima.',
-      kodeAlasan: 'KUNCI_TIDAK_SIAP'
-    });
-  }
   let badan;
   try { badan = await bacaBadan(req); }
   catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
@@ -424,6 +417,51 @@ async function tanganiBuatPersetujuan(req, res) {
     : persetujuanAkun.uraiKodePengajuan(teks);
   if (!ajuan.ok) {
     return kirimJson(res, 400, { ok: false, error: ajuan.alasan, kodeAlasan: ajuan.kodeAlasan });
+  }
+
+  /* Kode aktivasi 8 karakter (arahan pemilik 2026-12-04): kode bertanda tangan
+   * 273 karakter terlalu panjang untuk dikirim lewat WhatsApp. Kode pendek
+   * diturunkan dari NPSN, jadi tidak perlu kunci privat PRO dan tidak ada daftar
+   * yang harus disebar. Yang dibuat dari NPSN selalu permanen; kode bertanda
+   * tangan (bermassa berlaku) tetap dipakai untuk pengajuan AJU di bawah. */
+  if (!ajuan.nomor) {
+    let kode;
+    try {
+      kode = persetujuanAkun.buatKodeAktivasi(ajuan.npsn);
+    } catch (error) {
+      return kirimJson(res, 400, { ok: false, error: error.message, kodeAlasan: 'KODE_GAGAL' });
+    }
+    const cekPendek = persetujuanAkun.verifyKodePersetujuan(kode, { npsn: ajuan.npsn, sekarang: Date.now() });
+    if (!cekPendek.ok) {
+      return kirimJson(res, 500, {
+        ok: false,
+        error: 'Kode aktivasi 8 karakter gagal diverifikasi ulang: ' + cekPendek.alasan,
+        kodeAlasan: cekPendek.kodeAlasan
+      });
+    }
+    catatRiwayat([{ npsn: ajuan.npsn, sampai: 'Selamanya', kode }], 'PERSETUJUAN');
+    return kirimJson(res, 200, {
+      ok: true,
+      hasil: {
+        kode,
+        pengajuan: ajuan.kode,
+        npsn: ajuan.npsn,
+        nomor: '',
+        singkat: true,
+        permanen: true,
+        issuedAt: Date.now(),
+        expiresAt: null,
+        hari: null
+      }
+    });
+  }
+
+  if (!siapMembuat) {
+    return kirimJson(res, 409, {
+      ok: false,
+      error: galatKunci || 'Kunci privat tidak cocok dengan kunci publik yang tertanam di aplikasi, jadi kode yang dibuat tidak akan diterima.',
+      kodeAlasan: 'KUNCI_TIDAK_SIAP'
+    });
   }
 
   const hari = Number(badan.hari || 14);

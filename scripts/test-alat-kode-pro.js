@@ -255,6 +255,22 @@ async function ujiAlatDenganKunciAsli() {
     });
     cek('kode persetujuan butuh token alat', setujuTanpaToken.status !== 200, String(setujuTanpaToken.status));
 
+    /* Kode aktivasi 8 karakter (arahan pemilik 2026-12-04). Yang diketik Admin
+     * Kecamatan hanya NPSN, dan yang keluar harus 8 karakter — bukan kode bertanda
+     * tangan 273 karakter. Kode bertanda tangan (AJU) di atas tetap berlaku. */
+    const aktivasi = await minta(s.port, '/api/buat-persetujuan', {
+      method: 'POST', kepala: { 'x-alat-token': s.token }, badan: { pengajuan: '999999999' }
+    });
+    const hasilAktivasi = (aktivasi.json && aktivasi.json.hasil) || {};
+    cek('NPSN saja menghasilkan kode aktivasi 8 karakter',
+      aktivasi.status === 200 && typeof hasilAktivasi.kode === 'string' && hasilAktivasi.kode.length === 8,
+      JSON.stringify(aktivasi.json && aktivasi.json.error));
+    const cekAktivasi = persetujuan.verifyKodePersetujuan(hasilAktivasi.kode, { npsn: '999999999' });
+    cek('kode aktivasi 8 karakter lolos verifikasi aplikasi', cekAktivasi.ok === true, cekAktivasi.alasan);
+    cek('kode aktivasi 8 karakter ditandai permanen', hasilAktivasi.permanen === true && cekAktivasi.permanen === true);
+    cek('kode aktivasi 8 karakter ditolak untuk NPSN lain',
+      persetujuan.verifyKodePersetujuan(hasilAktivasi.kode, { npsn: '888888888' }).kodeAlasan === 'KODE_AKTIVASI_SALAH');
+
     const riwayat = fs.existsSync(riwayatUji) ? fs.readFileSync(riwayatUji, 'utf8') : '';
     cek('riwayat mencatat NPSN yang dibuat', /999999999/.test(riwayat) && /888888888/.test(riwayat));
     cek('riwayat mencatat jenis PRO dan pelepasan', /PRO/.test(riwayat) && /DEVICE_RELEASE/.test(riwayat));
@@ -267,10 +283,19 @@ async function ujiAlatDenganKunciAsli() {
      * yang bisa cocok dengan string kosong. Setiap kolom harus berisi jenis data
      * yang benar. */
     const barisRiwayat = (daftarRiwayat.json && daftarRiwayat.json.riwayat) || [];
+    /* Kolom `sampai` dan `kode` punya dua bentuk yang SAH sejak 2026-12-04:
+     *   - kode bertanda tangan (AJU/PRO/pelepasan): sampai = YYYY-MM-DD, kode = "eyJ…";
+     *   - kode aktivasi 8 karakter: sampai = "Selamanya" (permanen), kode = 8 karakter.
+     * Selain dua bentuk itu kolomnya dianggap bergeser. */
+    const sampaiSah = (b) => {
+      if (b.jenis === 'DEVICE_RELEASE') return !Number.isNaN(new Date(b.sampai).getTime());
+      return /^\d{4}-\d{2}-\d{2}$/.test(String(b.sampai || '')) || b.sampai === 'Selamanya';
+    };
+    const kodeSahRiwayat = (kode) => /^eyJ/.test(String(kode || '')) || /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(String(kode || ''));
     const kolomBenar = barisRiwayat.length > 0 && barisRiwayat.every((b) =>
       /^\d{6,12}$/.test(String(b.npsn || ''))
-      && (b.jenis === 'DEVICE_RELEASE' ? !Number.isNaN(new Date(b.sampai).getTime()) : /^\d{4}-\d{2}-\d{2}$/.test(String(b.sampai || '')))
-      && /^eyJ/.test(String(b.kode || ''))
+      && sampaiSah(b)
+      && kodeSahRiwayat(b.kode)
       && !Number.isNaN(new Date(b.waktu).getTime()));
     cek('kolom riwayat tidak bergeser', kolomBenar, JSON.stringify(barisRiwayat[0] || {}));
 

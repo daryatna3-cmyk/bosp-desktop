@@ -546,7 +546,7 @@
         <img src="/ikon/pelepasan.png" alt="" />
         <div class="judul">
           <h2>Kode Aktivasi Pendaftaran Akun</h2>
-          <span class="sub" id="teks-persetujuan">Ketik NPSN sekolah, lalu buat kode aktivasinya. Sekolah menempelkan kode itu di bilah "Kode Aktivasi" pada formulir pendaftaran.</span>
+          <span class="sub" id="teks-persetujuan">Ketik NPSN sekolah, lalu buat kode aktivasinya (8 karakter, berlaku selamanya). Sekolah mengetik kode itu di bilah "Kode Aktivasi" pada formulir pendaftaran.</span>
         </div>
       </div>
       <label for="pengajuan-persetujuan">NPSN sekolah</label>
@@ -776,12 +776,20 @@
     p.className = 'pesan' + (jenis ? ' ' + jenis : '');
   }
 
+  /* Kode aktivasi 8 karakter (arahan pemilik 2026-12-04) tidak punya masa berlaku,
+   * jadi kalimatnya menyebut "selamanya" dan kodenya ditulis pendek. Kode AJU lama
+   * (bertanda tangan) tetap memakai kalimat lama. */
+  function masaBerlakuPersetujuan(hasil) {
+    if (hasil && hasil.permanen) return 'berlaku selamanya';
+    return 'berlaku sampai ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + ' — ' + hasil.hari + ' hari';
+  }
+
   function pesanWhatsappPersetujuan(hasil) {
     return 'Kode aktivasi akun Kertas Kerja BOSP\n'
       + 'NPSN sekolah: ' + hasil.npsn + '\n'
-      + 'Berlaku sampai: ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '\n\n'
+      + (hasil.permanen ? 'Berlaku: selamanya\n\n' : 'Berlaku sampai: ' + new Date(hasil.expiresAt).toLocaleString('id-ID') + '\n\n')
       + hasil.kode + '\n\n'
-      + 'Cara pakai: buka aplikasi, buka formulir pendaftaran, tempel kode ini di bilah "Kode Aktivasi dari Admin Kecamatan" yang ada di bawah kolom NPSN, lalu tekan Simpan. Akun sekolah langsung dibuat dan perangkat ini terikat.';
+      + 'Cara pakai: buka aplikasi, buka formulir pendaftaran, ketik kode ini di bilah "Kode Aktivasi dari Admin Kecamatan" yang ada di bawah kolom NPSN, lalu tekan Simpan. Akun sekolah langsung dibuat dan perangkat ini terikat.';
   }
 
   el('tombol-buat-persetujuan').addEventListener('click', function () {
@@ -795,8 +803,7 @@
       var kotak = el('hasil-persetujuan');
       kotak.textContent = '';
       var ket = document.createElement('p');
-      ket.textContent = 'Kode aktivasi untuk NPSN ' + hasil.npsn + ', berlaku sampai '
-        + new Date(hasil.expiresAt).toLocaleString('id-ID') + ' — ' + hasil.hari + ' hari.';
+      ket.textContent = 'Kode aktivasi untuk NPSN ' + hasil.npsn + ', ' + masaBerlakuPersetujuan(hasil) + '.';
       var kode = document.createElement('code');
       kode.className = 'kode';
       kode.textContent = hasil.kode;

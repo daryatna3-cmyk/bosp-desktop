@@ -46,5 +46,28 @@ cek('kode aktivasi ditolak untuk NPSN lain',
 cek('teks kosong ditolak, bukan diloloskan',
   persetujuanAkun.verifyKodePersetujuan('', { npsn }).ok === false);
 
+/* Kode aktivasi 8 karakter (arahan pemilik 2026-12-04). Bentuk inilah yang sekarang
+ * dipakai alat admin dan berkas Excel; kode bertanda tangan di atas tetap diterima. */
+const kodeSingkat = persetujuanAkun.buatKodeAktivasi(npsn);
+cek('kode aktivasi pendek tepat 8 karakter',
+  typeof kodeSingkat === 'string' && kodeSingkat.length === 8, String(kodeSingkat));
+cek('kode pendek memakai huruf yang tidak mudah tertukar',
+  persetujuanAkun.KODE_SINGKAT_RE.test(kodeSingkat));
+cek('kode pendek selalu sama bila dibuat ulang (tidak berubah-ubah)',
+  persetujuanAkun.buatKodeAktivasi(npsn) === kodeSingkat);
+const cekSingkat = persetujuanAkun.verifyKodePersetujuan(kodeSingkat, { npsn });
+cek('kode pendek diterima untuk NPSN yang sama', cekSingkat.ok === true, cekSingkat.alasan);
+cek('kode pendek ditandai permanen', cekSingkat.permanen === true && cekSingkat.sisaHari === null);
+cek('kode pendek tetap sah 5 tahun lagi',
+  persetujuanAkun.verifyKodePersetujuan(kodeSingkat, { npsn, sekarang: Date.now() + 5 * 365 * 24 * 60 * 60 * 1000 }).ok === true);
+cek('kode pendek ditolak untuk NPSN lain',
+  persetujuanAkun.verifyKodePersetujuan(kodeSingkat, { npsn: '20232589' }).kodeAlasan === 'KODE_AKTIVASI_SALAH');
+cek('kode pendek yang salah ketik ditolak',
+  persetujuanAkun.verifyKodePersetujuan(kodeSingkat.slice(0, 7) + (kodeSingkat[7] === 'A' ? 'B' : 'A'), { npsn }).ok === false);
+cek('kode pendek diterima dengan spasi dan huruf kecil',
+  persetujuanAkun.verifyKodePersetujuan(' ' + kodeSingkat.toLowerCase().slice(0, 4) + ' ' + kodeSingkat.toLowerCase().slice(4) + ' ', { npsn }).ok === true);
+cek('kode pendek tanpa NPSN ditolak dengan pesan jelas',
+  persetujuanAkun.verifyKodePersetujuan(kodeSingkat, {}).kodeAlasan === 'KODE_NPSN_KOSONG');
+
 console.log('\nLULUS: ' + lulus + '  GAGAL: ' + gagal);
 process.exit(gagal ? 1 : 0);

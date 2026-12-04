@@ -1837,11 +1837,20 @@
     baris.className = 'input-action-row';
     baris.id = 'baris-kode-aktivasi';
     baris.style.marginTop = '10px';
+    /* Kode aktivasi kini 8 karakter (arahan pemilik 2026-12-04) — bilahnya dibuat
+     * lapang dan diberi contoh supaya sekolah tidak mengetik kode panjang. Nilai
+     * isian TIDAK diubah paksa jadi huruf besar: kode bertanda tangan lama peka
+     * huruf besar-kecil, dan pemeriksa di server sudah menormalkan sendiri. */
     baris.innerHTML =
       '<div class="form-group flex-1">'
       + '<label for="register-kode-aktivasi">Kode Aktivasi dari Admin Kecamatan</label>'
       + '<div class="input-action-group">'
-      + '<input id="register-kode-aktivasi" autocomplete="off" spellcheck="false" placeholder="Tempel kode aktivasi di sini" />'
+      + '<input id="register-kode-aktivasi" autocomplete="off" spellcheck="false"'
+      + ' placeholder="8 karakter, mis. K7QM3XZP"'
+      + ' style="letter-spacing:2px;font-weight:600" />'
+      + '</div>'
+      + '<div style="margin-top:6px;font-size:11px;line-height:1.4;color:#6b7a90">'
+      + 'Kode aktivasi 8 karakter (tanpa huruf I, O, angka 0 dan 1), berlaku selamanya untuk NPSN sekolah ini.'
       + '</div>'
       + '</div>';
     barisNpsn.parentNode.insertBefore(baris, barisNpsn.nextSibling);
