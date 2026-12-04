@@ -1571,7 +1571,8 @@ app.post('/api/auth/persetujuan', async (req, res) => {
           username: user.username,
           kode_pengajuan: pengajuan.kode_pengajuan,
           kecamatan_kode: hasil.kecamatan || null,
-          berlaku_sampai: new Date(hasil.expiresAt).toISOString(),
+          /* Kode aktivasi 8 karakter berlaku selamanya ⇒ expiresAt null. */
+          berlaku_sampai: hasil.expiresAt ? new Date(hasil.expiresAt).toISOString() : null,
           source: 'desktop-offline'
         }
       });
@@ -4596,6 +4597,11 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
     const bulanAda = [...new Set([...kumpulan.bku, ...kumpulan.bhp])]
       .sort((a, b) => a - b)
       .map(b => arkasFolder.NAMA_BULAN[b - 1]);
+    /* Draf periode yang sama DITIMPA (arahan pemilik 2026-12-04: "mau simpan draf
+     * bisa menimpa draf lama yang periodenya sama"). Yang disimpan hanya satu berkas
+     * per sekolah+periode, jadi menyimpan ulang otomatis mengganti isinya; waktu
+     * `dibuat` tetap dipertahankan oleh drafLokal.simpan. */
+    const drafSebelumnya = drafLokal.ambil({ npsn, periode: namaPeriode });
     const draf = drafLokal.simpan({
       npsn,
       periode: namaPeriode,
@@ -4612,6 +4618,8 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
     res.json({
       ok: true,
       periode: { nama: namaPeriode, tahun, semester },
+      ditimpa: Boolean(drafSebelumnya),
+      diperbaruiSebelumnya: drafSebelumnya ? drafSebelumnya.diperbarui || null : null,
       draf,
       berkas: dibaca.terbaca,
       gagal: dibaca.gagal,
