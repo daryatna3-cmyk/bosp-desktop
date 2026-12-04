@@ -1837,20 +1837,17 @@
     baris.className = 'input-action-row';
     baris.id = 'baris-kode-aktivasi';
     baris.style.marginTop = '10px';
-    /* Kode aktivasi kini 8 karakter (arahan pemilik 2026-12-04) — bilahnya dibuat
-     * lapang dan diberi contoh supaya sekolah tidak mengetik kode panjang. Nilai
-     * isian TIDAK diubah paksa jadi huruf besar: kode bertanda tangan lama peka
-     * huruf besar-kecil, dan pemeriksa di server sudah menormalkan sendiri. */
+    /* Teks bilah kode aktivasi (arahan pemilik 2026-12-04): label cukup "Kode
+     * Aktivasi", contoh angka dihapus, dan keterangan panjang di bawah bilah juga
+     * dihapus — cukup satu baris isian yang jelas. Nilai isian TIDAK diubah paksa
+     * jadi huruf besar: kode bertanda tangan lama peka huruf besar-kecil. */
     baris.innerHTML =
       '<div class="form-group flex-1">'
-      + '<label for="register-kode-aktivasi">Kode Aktivasi dari Admin Kecamatan</label>'
+      + '<label for="register-kode-aktivasi">Kode Aktivasi</label>'
       + '<div class="input-action-group">'
       + '<input id="register-kode-aktivasi" autocomplete="off" spellcheck="false"'
-      + ' placeholder="8 karakter, mis. K7QM3XZP"'
+      + ' placeholder="Masukan Kode Aktivasi disini"'
       + ' style="letter-spacing:2px;font-weight:600" />'
-      + '</div>'
-      + '<div style="margin-top:6px;font-size:11px;line-height:1.4;color:#6b7a90">'
-      + 'Kode aktivasi 8 karakter (tanpa huruf I, O, angka 0 dan 1), berlaku selamanya untuk NPSN sekolah ini.'
       + '</div>'
       + '</div>';
     barisNpsn.parentNode.insertBefore(baris, barisNpsn.nextSibling);
@@ -2969,11 +2966,11 @@
     // Bentuk kartu mengikuti kartu sesi verifikasi (public/style.css) supaya kesan 3D-nya
     // sama; public/style.css TIDAK disentuh. Tinggi kartu disamakan dengan panel PENGATURAN
     // AKUN (679px, terukur di docs/tests/evidence/shots/step7/eyes-chain.json).
-    /* Permintaan pemilik 2026-12-02 (revisi): satu popup, DUA kartu —
-     * kiri "Keterangan paket", kanan "Pilih metode pembayaran" dengan kotak
-     * "Aktivasi dengan kode dari admin" DIBAWAHNYA. Karena kolomnya tinggal dua,
-     * kartunya dipersempit dari 1240px ke 1040px; tinggi tetap. */
-    style.textContent = '#pro-plans-modal .history-modal-card{width:min(1060px,calc(100vw - 32px))}'
+    /* Riwayat: 2026-12-02 popup dibuat DUA kolom (kiri "Keterangan paket", kanan
+     * "Pilih metode pembayaran" + "Aktivasi dengan kode dari admin"), lalu kartu no. 1
+     * dihapus pada 2026-12-04 atas arahan pemilik. Yang tersisa kartu no. 2 dan no. 3
+     * bertumpuk, jadi modal dipersempit — 1060px menyisakan ruang kosong di kanan-kiri. */
+    style.textContent = '#pro-plans-modal .history-modal-card{width:min(780px,calc(100vw - 32px))}'
       /* Tinggi TIDAK lagi dipaku 679px seperti panel Pengaturan Akun. Dengan dua kartu,
        * kolom kanan memuat kotak pembayaran + kotak aktivasi bertumpuk, jadi tingginya
        * ditentukan isi — kalau dipaku, tombol "Aktifkan PRO" jatuh di bawah lipatan
@@ -2990,7 +2987,8 @@
        * Lebar kolom kiri sedikit lebih besar karena berisi rincian harga dan daftar isi paket.
        * align-items:stretch (bukan start) supaya KEDUA kolom berakhir di garis bawah yang sama —
        * dengan start, kartu kiri berhenti lebih pendek dan tepi bawahnya jadi bergerigi. */
-      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:16px;align-items:stretch}'
+      /* Satu kolom: kartu no. 2 (pembayaran) dan no. 3 (aktivasi kode) bertumpuk. */
+      + '.pro-produk{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}'
       /* Isi kartu kiri yang lebih pendek mengisi sisa tinggi. space-between (bukan center):
        * rincian harga menempel di DASAR kartu — seperti gambar acuan pemilik — sehingga sisa
        * tinggi tersebar jadi jarak antar bagian, bukan pita kosong di bawah "Total dibayar". */
@@ -3396,22 +3394,8 @@
     // setelah itu pesanan lama tidak boleh lagi menghalangi sekolah membuat pesanan baru.
     const umurJam = terakhir && terakhir.created_at ? (Date.now() - new Date(terakhir.created_at).getTime()) / 3600000 : 0;
     const menunggu = !aktif && terakhir && terakhir.status === 'PENDING' && umurJam < 24;
-    /* Keterangan paket ditulis menurut keadaan yang BENAR-BENAR berlaku di perangkat ini.
-     * Batas FREE (unggah 3x, Excel 3x, template 1x) hanya dipromosikan kalau memang sedang
-     * ditegakkan; kalau tidak, menyebutnya sebagai pembeda akan menyesatkan pembeli. */
-    const syaratPro = [
-      'Semua tab terbuka: <b>BKU, BHP, ARKAS, PERSEDIAAN, SPPD</b>',
-      'Berlaku <b>12 bulan</b> sejak diaktifkan',
-      'Perpanjangan menambah dari <b>tanggal berakhir</b> yang masih berlaku',
-      'Masa PRO habis → akun turun ke FREE, data tidak pernah dihapus'
-    ];
-    if (t.quotaEnforced) {
-      syaratPro.push('Unggah PDF tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>');
-      syaratPro.push('Unduh Excel BKU / PAJAK / BHP tanpa batas <span style="color:#8a97ab">(FREE 3x)</span>');
-      syaratPro.push('Unduh template lengkap &amp; Persediaan tanpa batas <span style="color:#8a97ab">(FREE 1x)</span>');
-    }
-    const punya = syaratPro
-      .map(x => '<li><span class="bulat">' + PRO_CEK + '</span><span>' + x + '</span></li>').join('');
+    /* Daftar isi paket (syaratPro/punya) dihapus bersama kartu no. 1 pada 2026-12-04;
+     * teksnya masih bisa diambil dari riwayat git kalau nanti diperlukan lagi. */
     const rinci = t.gross
       ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
         + (proPajakTerlihat ? '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>' : '')
@@ -3480,40 +3464,18 @@
     const belumTerhubung = pro && pro.terhubung === false;
     /* Kartu harga selalu digambar: sekarang desktop pun bisa membayar (lewat Edge Function),
      * jadi angka paket bukan lagi informasi yang mustahil dipakai. */
-    /* DUA KARTU (permintaan pemilik 2026-12-02, revisi):
-     *   kiri   1. Keterangan paket        — apa yang didapat, berapa harganya
-     *   kanan  2. Pilih metode pembayaran — bayar daring lewat Midtrans
-     *   di bawah no. 2:
-     *          3. Aktivasi dengan kode dari admin — jalan luring, tanpa internet
-     * Satu popup, satu paket: sekolah tidak perlu tahu jalur mana yang "resmi",
-     * karena hasilnya sama. */
-    return ('<div class="pro-kolom" id="pro-kolom-keterangan">'
-      + '<p class="pro-kolom-judul"><span class="nomor">1</span>Keterangan paket</p>'
-      + '<div class="pro-kartu">'
-      + '<span class="pro-tanda"><span class="bulat">' + PRO_CEK + '</span>Satu-satunya paket</span>'
-      + '<div class="pro-nama-paket">PRO 12 BULAN</div>'
-      + '<div><span class="pro-harga">' + (t.dpp ? rpAja(t.dpp) : '—') + '</span>'
-      + '<span class="pro-satuan">per tahun, sebelum pajak</span>'
-      + (t.dpp ? '<span class="pro-setara">Setara ' + rpAja(Math.round(t.dpp / 12)) + ' per bulan</span>' : '')
-      + '</div>'
-      + '<ul class="pro-punya">' + punya + '</ul>'
-      + rinci
-      + '</div>'
-      /* Catatan "masa berlaku" di bawah kartu DIHAPUS (permintaan pemilik 2026-12-02:
-       * "biar kelihatan padat"). Isinya sudah tertulis di daftar isi paket di atasnya —
-       * poin 2 "Berlaku 12 bulan sejak diaktifkan" dan poin 4 "Masa PRO habis → akun
-       * turun ke FREE, data tidak pernah dihapus" — jadi barisnya hanya menambah tinggi
-       * kartu kiri dan menyisakan pita kosong di kolom kanan. */
-      + '</div>')
-
-      /* Kolom kanan: dua kotak bertumpuk — pembayaran di atas, aktivasi kode di bawahnya.
-       * Pembungkusnya .pro-kanan (flex kolom) supaya keduanya tetap satu kolom grid. */
-      + '<div class="pro-kanan" id="pro-kolom-bayar">'
+    /* KARTU KETERANGAN PAKET DIHAPUS (arahan pemilik 2026-12-04: "hapus kartu no 1
+     * keterangan paket pro, biarkan kedua kartu no 2 dan 3"). Nomor 2 dan 3 sengaja
+     * TIDAK diubah supaya sama dengan sebutan pemilik; tinggi, susunan, dan isi kedua
+     * kartu itu juga tidak disentuh. Satu hal yang tetap dibawa pindah: rincian harga
+     * (harga paket, pajak, total) sekarang menempel di kartu pembayaran — tanpa itu
+     * modal meminta uang tanpa menyebut jumlahnya. */
+    return ('<div class="pro-kanan" id="pro-kolom-bayar">'
 
       + '<div class="pro-kolom" id="pro-kartu-bayar">'
       + '<p class="pro-kolom-judul"><span class="nomor">2</span>' + PRO_KARTU + 'Pilih metode pembayaran</p>'
       + (bisaBayar
-        ? (kotakPilih + kartuMetode + aksi)
+        ? (rinci + kotakPilih + kartuMetode + aksi)
         : aksi)
       /* Catatan pembatalan pindah KE DALAM kartu no. 2 (2026-12-02, "biar kelihatan padat").
        * Sebelumnya ia di blok bawah, sehingga di antara tombol Batal dan kartu no. 3
@@ -3546,7 +3508,7 @@
        * hanya tinggal pengumuman status + catatan yang memang selebar modal. */
       + (belumTerhubung ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Akun sekolah ini belum terhubung ke basis data, jadi paket PRO belum bisa dibeli. Hubungi admin Kecamatan.</span></p>' : '')
       + (!bolehBeli ? '<p class="pro-catatan dgn-ikon"><span class="ikon-kecil">' + PRO_KUNCI + '</span><span>Paket PRO dibeli oleh akun sekolah. Akun ini bukan akun sekolah, jadi tombol bayar tidak ditampilkan.</span></p>' : '')
-      + '</div>';
+      + '</div>');
   }
 
   /* Kolom kanan modal PRO saat server tidak punya kunci Midtrans (desktop luring):

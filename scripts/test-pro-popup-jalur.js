@@ -29,8 +29,9 @@ const preload = fs.readFileSync(path.join(akar, 'preload.js'), 'utf8');
 const awalKanan = app.indexOf('function proIsiKanan(');
 const blokKanan = app.slice(awalKanan, app.indexOf('function proIsiAktivasi('));
 assert.ok(blokKanan.includes('bisaBayar'), 'ada penanda bisa bayar (Midtrans lokal atau lewat function)');
-assert.ok(blokKanan.includes('proIsiAktivasi(status, t, !bisaBayar)'), 'blok kode aktivasi selalu ikut digambar');
-assert.ok(blokKanan.includes("'<p class=\"pro-judul\">Pilih metode pembayaran</p>'"), 'pemilih metode ada saat bisa membayar');
+assert.ok(blokKanan.includes('proIsiAktivasi(status, t, !bisaBayar, true)'), 'blok kode aktivasi selalu ikut digambar');
+assert.ok(blokKanan.includes('<span class="nomor">2</span>'), 'kartu no. 2 (pembayaran) digambar');
+assert.ok(blokKanan.includes('<span class="nomor">3</span>'), 'kartu no. 3 (aktivasi kode) digambar');
 assert.ok(blokKanan.includes('const bisaBayar = Boolean(t.configured || t.online)'), 'bisa bayar = kunci lokal ATAU function');
 
 const awalAktivasi = app.indexOf('function proIsiAktivasi(');
@@ -39,10 +40,14 @@ assert.ok(blokAktivasi.includes('id="pro-kode"'), 'kotak kode aktivasi luring te
 assert.ok(blokAktivasi.includes('id="pro-aktivasi-tombol"'), 'tombol Aktifkan PRO tetap ada');
 assert.ok(blokAktivasi.includes('tampilkanCek && info && info.statusUrl'), 'tombol cek di blok aktivasi tidak dobel dengan kolom pembayaran');
 
-/* ---------- keterangan paket sesuai kenyataan ---------- */
-assert.ok(blokKanan.includes('t.quotaEnforced'), 'batas FREE hanya disebut kalau sedang ditegakkan');
-assert.ok(!blokKanan.includes('Tab <b>PERSEDIAAN</b>'), 'popup tidak mengklaim PERSEDIAAN terkunci');
-assert.ok(app.includes('Semua tab terbuka'), 'keterangan menyebut semua tab terbuka');
+/* ---------- kartu no. 1 "Keterangan paket" DIHAPUS (arahan pemilik 2026-12-04) ----------
+ * "hapus kartu no 1 keterangan paket pro. biarkan kedua kartu no 2 dan 3". Yang diuji:
+ * kartunya benar-benar hilang, sementara rincian harganya tetap terbawa ke kartu no. 2 —
+ * tanpa itu popup meminta uang tanpa menyebut jumlahnya. */
+assert.ok(!blokKanan.includes('Keterangan paket'), 'kartu no. 1 keterangan paket sudah dihapus');
+assert.ok(!blokKanan.includes('pro-kolom-keterangan'), 'kolom keterangan tidak digambar lagi');
+assert.ok(!blokKanan.includes('pro-punya'), 'daftar isi paket ikut terhapus bersama kartu no. 1');
+assert.ok(blokKanan.includes('rinci + kotakPilih'), 'rincian harga menempel di kartu pembayaran');
 
 /* ---------- jalur pembayaran dari desktop ---------- */
 assert.ok(server.includes("app.post('/api/pro/pesanan-online'"), 'rute pembayaran daring ada');
