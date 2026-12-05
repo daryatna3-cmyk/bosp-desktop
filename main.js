@@ -168,6 +168,14 @@ function spawnServer(port, token) {
     baseEnv: process.env
   });
   env.BOSP_INSTANCE_ID = token;
+  /* Folder Dokumen yang SEBENARNYA menurut Electron. Server berjalan sebagai
+   * proses Node terpisah sehingga app.getPath('documents') tidak tersedia di
+   * sana; tanpa jalur ini server menebak sendiri dan bisa menunjuk folder lain
+   * daripada folder yang disiapkan aplikasi (Documents yang dialihkan ke
+   * OneDrive / bernama "Dokumen"). Akibatnya PDF yang sudah ditaruh user tidak
+   * terdeteksi saat menekan Ambil dari ARKAS (laporan pemilik 2026-12-05). */
+  try { env.BOSP_DOKUMEN_DIR = app.getPath('documents'); }
+  catch (_) { /* biarkan server memakai tebakan cadangannya */ }
   const child = spawn(process.execPath, [path.join(APP_ROOT, 'server.js')], {
     cwd: APP_ROOT,
     env,
@@ -976,6 +984,17 @@ function pasangIpc() {
     }
     await shell.openExternal(alamat.toString());
     return { ok: true };
+  });
+
+  /* Membuka folder cetakan ARKAS yang SEDANG dipakai aplikasi. Tanpa ini user
+   * hanya melihat tulisan jalur di layar dan harus mencari sendiri; kalau folder
+   * Documents-nya dialihkan, dia bisa meletakkan PDF di tempat yang salah. */
+  ipcMain.handle('app:buka-folder-arkas', async () => {
+    const hasil = siapkanFolderArkas();
+    if (!hasil || !hasil.tahunDir) return { ok: false, error: 'Folder berkas ARKAS tidak tersedia.' };
+    const galat = await shell.openPath(hasil.tahunDir);
+    if (galat) { log('buka-folder-arkas gagal: ' + galat); return { ok: false, error: galat }; }
+    return { ok: true, folder: hasil.tahunDir };
   });
 
   /* Tombol Batal di jendela progres unduhan. */

@@ -162,7 +162,14 @@
     bagian.push('<div class="arkas-bar"><strong>Tahun ' + esc(data.tahun) + '</strong>'
       + '<span style="font-size:11px;color:#64748b">' + berkas.length + ' berkas terpakai</span>'
       + '<button class="btn-ghost" type="button" id="arkas-pindai-ulang">Pindai ulang</button></div>');
-    bagian.push('<div class="arkas-folder">' + esc(data.folder.tahunDir) + '</div>');
+    /* Jalur folder DITAMPILKAN dan bisa dibuka langsung. Kalau folder Dokumen
+     * dialihkan (OneDrive / "Dokumen"), user tidak perlu menebak di mana PDF-nya
+     * harus ditaruh — dia membuka folder yang benar-benar dipindai. */
+    bagian.push('<div class="arkas-folder">' + esc(data.folder.tahunDir)
+      + (window.bospDesktop && window.bospDesktop.bukaFolderArkas
+        ? ' <button class="btn-ghost" type="button" id="arkas-buka-folder" style="margin-left:8px">Buka folder</button>'
+        : '')
+      + '</div>');
 
     if (warn.length) {
       bagian.push('<div class="arkas-warn"><strong>Peringatan</strong><br>' + warn.map(esc).join('<br>') + '</div>');
@@ -223,6 +230,14 @@
     body.innerHTML = bagian.join('');
     var ulang = document.getElementById('arkas-pindai-ulang');
     if (ulang) ulang.addEventListener('click', function () { pindai(); });
+    var buka = document.getElementById('arkas-buka-folder');
+    if (buka) buka.addEventListener('click', function () {
+      window.bospDesktop.bukaFolderArkas().then(function (hasil) {
+        if (hasil && hasil.ok === false && body) {
+          body.insertAdjacentHTML('afterbegin', '<div class="arkas-warn">' + esc(hasil.error || 'Folder tidak dapat dibuka') + '</div>');
+        }
+      }).catch(function () { });
+    });
     body.querySelectorAll('[data-arkas-draf]').forEach(function (tombol) {
       tombol.addEventListener('click', function () { simpanDraf(Number(tombol.getAttribute('data-arkas-draf')), tombol); });
     });

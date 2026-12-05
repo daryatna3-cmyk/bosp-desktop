@@ -4663,7 +4663,23 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
       return res.status(422).json({ error: 'Belum ada berkas untuk ' + namaPeriode + '.', code: 'BERKAS_KOSONG' });
     }
 
-    const dibaca = await arkasFolder.bacaBerkas(terpilih, parsePdf);
+    /* Aturan pemilik berkas: SAMA persis dengan tombol Upload PDF. NPSN dan Nama
+     * Sekolah di dalam PDF wajib sama dengan sekolah yang sedang login. Dulu jalur
+     * folder tidak memeriksanya, sehingga sekolah A bisa memetakan PDF sekolah B
+     * hanya dengan menaruh berkasnya di folder bersama (laporan pemilik 2026-12-05:
+     * "harusnya itu ditolak kaya alur upload file pdf"). */
+    const dibaca = await arkasFolder.bacaBerkas(terpilih, parsePdf, {
+      validasi: isi => validatePdfSchool(req, isi && isi.meta)
+    });
+    if (dibaca.ditolak.length) {
+      const nama = dibaca.ditolak.map(d => d.nama);
+      return res.status(403).json({
+        error: 'Draf tidak disimpan: ' + nama.join(', ') + ' bukan milik sekolah ini. '
+          + 'Pindahkan berkas itu dari folder Kertas Kerja BOSP, lalu pindai ulang.',
+        code: 'PDF_SCHOOL_MISMATCH',
+        berkas: dibaca.ditolak
+      });
+    }
     if (!dibaca.bku.length && !dibaca.bhp.length) {
       return res.status(422).json({
         error: 'Berkas ' + namaPeriode + ' tidak menghasilkan baris BKU/BHP.',
@@ -4690,6 +4706,9 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
       semester,
       bku: dibaca.bku,
       bhp: dibaca.bhp,
+      /* Pemilik berkas yang barusan diperiksa. Draf lama tidak punya medan ini;
+       * saat draf seperti itu dibuka, berkas sumbernya diperiksa ulang. */
+      pemilik: dibaca.identitas,
       sumber: dibaca.terbaca,
       bulan: bulanAda,
       kurang: kumpulan.kurang.map(b => arkasFolder.NAMA_BULAN[b - 1]),
@@ -4737,6 +4756,32 @@ app.get('/api/arkas/draf/:periode', requireSchoolSession, async (req, res) => {
     const periode = String(req.params.periode || '').trim();
     const draf = drafLokal.ambil({ npsn, periode });
     if (!draf) return res.status(404).json({ error: 'Draf ' + periode + ' tidak ditemukan.', code: 'DRAF_TIDAK_ADA' });
+
+    /* Draf yang dibuat sebelum aturan "berkas harus milik sekolah sendiri" tidak
+     * menyimpan `pemilik`. Berkas sumbernya masih ada di folder? Baca ulang
+     * identitasnya — draf berisi data sekolah lain tidak boleh dibuka sama sekali,
+     * karena begitu terbuka datanya langsung masuk ke tab BKU/BHP/PAJAK. */
+    let pemilik = draf.pemilik && draf.pemilik.npsn ? draf.pemilik : null;
+    if (!pemilik && Array.isArray(draf.sumber) && draf.sumber.length) {
+      const dokumen = arkasFolder.folderDokumen();
+      for (const nama of draf.sumber) {
+        const jalur = arkasFolder.cariBerkas({ dokumen, tahun: draf.tahun, nama });
+        if (!jalur) continue;
+        let isi = null;
+        try { isi = await parsePdf(fs.readFileSync(jalur)); } catch (_) { continue; }
+        if (!isi || !isi.meta || !isi.meta.npsn) continue;
+        pemilik = { npsn: String(isi.meta.npsn || '').trim(), namaSekolah: String(isi.meta.namaSekolah || '').trim() };
+        break;
+      }
+    }
+    if (pemilik && pemilik.npsn && pemilik.npsn !== npsn) {
+      return res.status(409).json({
+        error: 'Draf ' + periode + ' dibuat dari berkas ' + (pemilik.namaSekolah || 'sekolah lain')
+          + ' (NPSN ' + pemilik.npsn + '), bukan sekolah ini. Hapus draf itu lalu pindai ulang folder.',
+        code: 'DRAF_SEKOLAH_LAIN',
+        pemilik
+      });
+    }
     res.json({ ok: true, draf });
   } catch (e) {
     console.error('[arkas/draf/isi]', e);

@@ -22,6 +22,9 @@ contextBridge.exposeInMainWorld('bospDesktop', {
   /* Membuka halaman pembayaran Midtrans di peramban bawaan Windows. Halaman paket TIDAK
    * membuka URL sembarangan: main.js hanya menerima https ke domain Midtrans. */
   bukaTautan: (url) => ipcRenderer.invoke('app:buka-tautan', url),
+  /* Membuka folder cetakan ARKAS yang sedang dipakai, supaya user meletakkan PDF
+   * di folder yang benar-benar dipindai aplikasi. */
+  bukaFolderArkas: () => ipcRenderer.invoke('app:buka-folder-arkas'),
   /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena
    * Electron tidak punya pratinjau cetak bawaan. OPSI WAJIB diteruskan — tanpanya
    * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */
