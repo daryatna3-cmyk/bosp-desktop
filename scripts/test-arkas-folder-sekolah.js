@@ -143,14 +143,56 @@ function tolakBilaBeda(isi) {
   cek('cariBerkas mengembalikan null bila berkas sudah tidak ada',
     arkas.cariBerkas({ dokumen, tahun: 2026, nama: 'Desember 2026.pdf' }) === null);
 
+  /* ------------------------------- 2b. pindai menolak sejak awal, bukan saat simpan */
+
+  console.log('\n2b. Pindai menolak berkas asing sejak awal (seperti Upload PDF)');
+
+  arkas.kosongkanCacheIsi();
+  let jumlahBaca = 0;
+  const pembacaHitung = buffer => { jumlahBaca += 1; return pembaca(buffer); };
+
+  const pindaiPertama = await arkas.pindai({
+    dokumen, tahun: 2026, bacaPdf: pembacaHitung, validasi: tolakBilaBeda
+  });
+  cek('berkas sekolah lain muncul sebagai ditolak saat pindai',
+    pindaiPertama.ditolak.length === 1 && pindaiPertama.ditolak[0].nama === 'Agustus 2026.pdf',
+    JSON.stringify(pindaiPertama.ditolak));
+  cek('berkas sekolah lain tidak dihitung "tersedia"',
+    pindaiPertama.berkas.length === 1 && pindaiPertama.berkas[0].nama === 'Juli 2026.pdf',
+    JSON.stringify(pindaiPertama.berkas.map(b => b.nama)));
+  cek('bulan milik berkas asing tampil kosong di semester',
+    pindaiPertama.semester['Semester II 2026'].bku.length === 1 &&
+    pindaiPertama.semester['Semester II 2026'].bku[0] === 7,
+    JSON.stringify(pindaiPertama.semester['Semester II 2026'].bku));
+  cek('setiap berkas dibaca SEKALI saat pindai', jumlahBaca === 2, 'terbaca ' + jumlahBaca + ' kali');
+
+  const pindaiKedua = await arkas.pindai({
+    dokumen, tahun: 2026, bacaPdf: pembacaHitung, validasi: tolakBilaBeda
+  });
+  cek('pindai ulang memakai hasil yang tersimpan (tidak membaca ulang berkas)',
+    jumlahBaca === 2 && pindaiKedua.berkas.length === 1, 'terbaca ' + jumlahBaca + ' kali');
+
+  const dariPindai = await arkas.bacaBerkas(pindaiKedua.berkas, pembacaHitung, { validasi: tolakBilaBeda });
+  cek('Simpan Draf memakai hasil pindai, tanpa membaca PDF lagi',
+    jumlahBaca === 2 && dariPindai.bku.length === 1, 'terbaca ' + jumlahBaca + ' kali');
+
   fs.rmSync(folderUji, { recursive: true, force: true });
+  arkas.kosongkanCacheIsi();
 
   /* ---------------------------------------------------- 3. sambungan ke rute */
 
   console.log('\n3. Rute memakai aturan yang sama dengan tombol Upload PDF');
 
+  const rutePindai = /app\.get\('\/api\/arkas\/pindai'[\s\S]*?\n\}\);/.exec(server);
+  cek('rute pindai memeriksa pemilik berkas', Boolean(rutePindai) &&
+    /validasi: isi => validatePdfSchool\(req, isi && isi\.meta\)/.test(rutePindai[0]));
+  cek('rute pindai mengirim daftar berkas yang ditolak', Boolean(rutePindai) &&
+    /ditolak: \(hasil\.ditolak \|\| \[\]\)\.map/.test(rutePindai[0]));
+
   const ruteDraf = /app\.post\('\/api\/arkas\/simpan-draf'[\s\S]*?\n\}\);/.exec(server);
   cek('rute simpan-draf ditemukan', Boolean(ruteDraf));
+  cek('simpan-draf juga memakai daftar ditolak dari pindai',
+    Boolean(ruteDraf) && /const asing = \(hasil\.ditolak \|\| \[\]\)\.filter/.test(ruteDraf[0]));
   cek('simpan-draf memeriksa pemilik berkas lewat validatePdfSchool',
     Boolean(ruteDraf) && /validasi: isi => validatePdfSchool\(req, isi && isi\.meta\)/.test(ruteDraf[0]));
   cek('berkas sekolah lain ditolak 403 dengan kode PDF_SCHOOL_MISMATCH',

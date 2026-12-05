@@ -4595,7 +4595,14 @@ app.get('/api/arkas/pindai', requireSchoolSession, async (req, res) => {
   try {
     const tahun = Number(req.query.tahun) || arkasFolder.tahunPerangkat();
     const dokumen = arkasFolder.folderDokumen();
-    const hasil = await arkasFolder.pindai({ dokumen, tahun, bacaPdf: parsePdf });
+    /* Pemilik berkas diperiksa SAAT PINDAI, bukan menunggu Simpan Draf. Aturannya
+     * sama dengan tombol Upload PDF (validatePdfSchool): NPSN + nama sekolah di
+     * dalam PDF wajib sama dengan sekolah yang sedang login. Berkas asing
+     * langsung tampil sebagai DITOLAK dan tidak pernah dihitung "tersedia". */
+    const hasil = await arkasFolder.pindai({
+      dokumen, tahun, bacaPdf: parsePdf,
+      validasi: isi => validatePdfSchool(req, isi && isi.meta)
+    });
     res.json({
       ok: true,
       tahun,
@@ -4616,6 +4623,13 @@ app.get('/api/arkas/pindai', requireSchoolSession, async (req, res) => {
       })),
       peringatan: hasil.peringatan,
       diabaikan: hasil.diabaikan.map(d => ({ nama: path.basename(d.jalur), alasan: d.alasan })),
+      ditolak: (hasil.ditolak || []).map(d => ({
+        nama: d.nama,
+        jenis: d.jenis,
+        kode: d.kode,
+        alasan: d.alasan,
+        namaBulan: d.bulan ? arkasFolder.NAMA_BULAN[d.bulan - 1] : null
+      })),
       semester: Object.values(hasil.semester).map(s => {
         const cek = arkasFolder.periksaSinkron(s);
         return {
@@ -4649,7 +4663,10 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
     if (!npsn) return res.status(403).json({ error: 'NPSN scope wajib.', code: 'SCHOOL_SCOPE_REQUIRED' });
 
     const dokumen = arkasFolder.folderDokumen();
-    const hasil = await arkasFolder.pindai({ dokumen, tahun, bacaPdf: parsePdf });
+    const hasil = await arkasFolder.pindai({
+      dokumen, tahun, bacaPdf: parsePdf,
+      validasi: isi => validatePdfSchool(req, isi && isi.meta)
+    });
     const namaPeriode = 'Semester ' + (semester === 1 ? 'I' : 'II') + ' ' + tahun;
     const kumpulan = hasil.semester[namaPeriode];
     if (!kumpulan) {
@@ -4658,6 +4675,19 @@ app.post('/api/arkas/simpan-draf', requireSchoolSession, async (req, res) => {
 
     const awal = semester === 1 ? 1 : 7;
     const akhir = semester === 1 ? 6 : 12;
+    /* Ada berkas milik sekolah lain di periode ini? Batalkan seluruh draf, sama
+     * seperti tombol Upload PDF yang menolak berkas asing — bukan menyaringnya
+     * diam-diam, supaya sekolah tidak menyangka datanya lengkap. Berkas yang
+     * bulannya tidak diketahui ikut dihitung: bisa jadi justru berkas asing. */
+    const asing = (hasil.ditolak || []).filter(d => d.bulan === null || (d.bulan >= awal && d.bulan <= akhir));
+    if (asing.length) {
+      return res.status(403).json({
+        error: 'Draf tidak disimpan: ' + asing.map(d => d.nama).join(', ') + ' bukan milik sekolah ini. '
+          + 'Pindahkan berkas itu dari folder Kertas Kerja BOSP, lalu pindai ulang.',
+        code: 'PDF_SCHOOL_MISMATCH',
+        berkas: asing.map(d => ({ nama: d.nama, alasan: d.alasan }))
+      });
+    }
     const terpilih = hasil.berkas.filter(b => b.bulan >= awal && b.bulan <= akhir);
     if (!terpilih.length) {
       return res.status(422).json({ error: 'Belum ada berkas untuk ' + namaPeriode + '.', code: 'BERKAS_KOSONG' });

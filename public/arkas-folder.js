@@ -174,13 +174,26 @@
     if (warn.length) {
       bagian.push('<div class="arkas-warn"><strong>Peringatan</strong><br>' + warn.map(esc).join('<br>') + '</div>');
     }
+    /* Berkas milik sekolah lain: DITOLAK sejak pemindaian, seperti tombol Upload
+     * PDF. Ditampilkan paling atas supaya jelas kenapa bulannya kosong. */
+    var tolak = Array.isArray(data.ditolak) ? data.ditolak : [];
+    if (tolak.length) {
+      bagian.push('<div class="arkas-warn" style="border-color:#dc2626;background:#fef2f2">'
+        + '<strong style="color:#b91c1c">Berkas ditolak — bukan milik sekolah ini</strong><br>'
+        + tolak.map(function (d) { return esc(d.nama) + ' — ' + esc(d.alasan); }).join('<br>')
+        + '<br><span style="color:#b91c1c">Pindahkan berkas itu dari folder Kertas Kerja BOSP, lalu tekan Pindai ulang.</span></div>');
+    }
     var diabaikan = Array.isArray(data.diabaikan) ? data.diabaikan : [];
     if (diabaikan.length) {
       bagian.push('<div class="arkas-warn"><strong>Berkas dilewati</strong><br>'
         + diabaikan.map(function (d) { return esc(d.nama) + ' — ' + esc(d.alasan); }).join('<br>') + '</div>');
     }
     if (!berkas.length) {
-      bagian.push('<div class="arkas-warn">Belum ada berkas PDF di folder itu. Simpan hasil cetak BKU dan BHP dari ARKAS ke folder tersebut, satu berkas per bulan, lalu tekan Pindai ulang.</div>');
+      bagian.push('<div class="arkas-warn">'
+        + (tolak.length
+          ? 'Tidak ada berkas milik sekolah ini di folder itu. Yang ada hanya berkas sekolah lain, dan semuanya ditolak.'
+          : 'Belum ada berkas PDF di folder itu. Simpan hasil cetak BKU dan BHP dari ARKAS ke folder tersebut, satu berkas per bulan, lalu tekan Pindai ulang.')
+        + '</div>');
     }
 
     (data.semester || []).forEach(function (s) {
