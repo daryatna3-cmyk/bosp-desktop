@@ -321,7 +321,18 @@
            dengan highlight atas, sisi biru, bevel dalam, dan bayangan bawah. */
         '.kw-label{display:inline-flex;align-items:center;min-height:5.6mm;padding:.45mm 3.2mm;border:1pt solid #63a9ed;border-top-color:#f1fbff;border-left-color:#c7e8ff;border-right-color:#3c89d4;border-bottom-color:#2d71b5;border-radius:2.8mm;background-image:linear-gradient(180deg,#eaf8ff 0,#ffffff 28%,#d9edff 66%,#b8d7f2 100%);box-shadow:0 .55mm 1mm rgba(10,58,155,.35) inset,0 .7mm 1.1mm rgba(10,58,155,.22),0 0 .5mm rgba(255,255,255,.75) inset;color:#0a2a63;text-shadow:0 .18mm .3mm rgba(10,58,155,.3);white-space:nowrap}',
         '.kw-tebal,.kw-titik{font-weight:700}',
-        '.kw-terbilang{font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;padding:0 2mm}',
+         /* Teks terbilang boleh dua baris (permintaan pemilik 2026-12-05: "teks
+            terbilang yang memuat 2 baris jangan sampai keluar dari area kotaknya").
+            Kotaknya dinaikkan setinggi dua baris (baris grid 6–7) lewat kelas
+            kw-kotak-terbilang, teks ditengahkan, dan `overflow:hidden` menjadi
+            jaring pengaman terakhir: seburuk apa pun, teks tidak lagi tumpah ke
+            bawah kotak. Besar huruf tetap 16pt dan hanya dikecilkan oleh
+            pasKanTerbilang() kalau teksnya benar-benar tidak masuk. */
+         '.kw-terbilang{display:block;width:100%;font-family:"Brush Script MT","Segoe Script",cursive;font-size:16pt;line-height:1.06;padding:0 2mm;box-sizing:border-box}',
+         '.kw-kotak-isi.kw-kotak-terbilang{display:flex;align-items:center;overflow:hidden}',
+         /* Wadah cetak tersembunyi di layar; kelas ini membuatnya bisa diukur
+            (lihat pasKanTerbilang) tanpa terlihat dan tanpa menggeser halaman. */
+         '#bosp-kwitansi-cetak.kw-ukur{display:block!important;position:fixed;left:-1000mm;top:0;visibility:hidden;pointer-events:none}',
         /* "Keg." dan teksnya HARUS satu aliran inline dalam satu kotak — kalau tidak,
            flex container memisahkan keduanya dan label "Keg." ikut turun ke baris
            kedua saat teksnya panjang. Ditambah rata ATAS supaya baris pertama
@@ -911,7 +922,10 @@
       // baris 6 — Uang Sebesar (kotak abu-abu F6:L6, Brush Script MT 16pt)
        kotak('6/2/7/5', '<span class="kw-label">Uang Sebesar</span>', 'kw-red-naik'),
        kotak('6/5/7/6', ':', 'kw-red-naik'),
-       kotak('6/6/7/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-kotak-isi kw-red-naik'),
+        /* Baris 6–7 (bukan 6 saja): kotak terbilang dibuat setinggi dua baris supaya
+           baris kedua seperti "Rupiah" tetap di dalam kotak. Baris 7 tidak dipakai
+           elemen lain, dan isi baris 8 ("Untuk Pembayaran") tidak ikut bergeser. */
+        kotak('6/6/8/13', '<span class="kw-terbilang" id="kw-terbilang">' + esc(kw.terbilang || '') + '</span>', 'kw-kotak-isi kw-kotak-terbilang kw-red-naik'),
        // baris 8 — Untuk Pembayaran
        kotak('8/2/9/5', '<span class="kw-label">Untuk Pembayaran</span>', 'kw-red-naik'),
        kotak('8/5/9/6', ':', 'kw-red-naik'),
@@ -1005,10 +1019,51 @@
     inner.style.width = `${Math.round(lembar.offsetWidth * (skala < 1 ? skala : 1))}px`;
   }
 
+  /* ---------- terbilang panjang tetap di dalam kotaknya (2026-12-05) ----------
+   * Kotak "Uang Sebesar" hanya setinggi 9,8mm (dua baris). Huruf Brush Script 16pt
+   * memakan ±2,2mm per huruf, jadi nominal ratusan ribu saja sudah menjadi dua
+   * baris dan baris kedua ("Rupiah") tumpah ke bawah kotak — persis keluhan pemilik.
+   * Dua lapis penjagaan:
+   *   1. CSS: kotak dinaikkan ke baris grid 6–7 + overflow:hidden (lihat
+   *      .kw-kotak-terbilang).
+   *   2. Fungsi ini: huruf dikecilkan bertahap HANYA bila teksnya masih tidak muat,
+   *      sehingga teks pendek tetap 16pt seperti rancangan.
+   * Elemen yang sedang tidak tampil (mis. wadah cetak saat layar) tidak punya
+   * tinggi terukur — pemanggil wajib memberi kelas kw-ukur lebih dulu. */
+  const TERBILANG_PT_AWAL = 16;
+  const TERBILANG_PT_MIN = 8;
+  function pasKanTerbilang(akar) {
+    const daftar = (akar || document).querySelectorAll('.kw-terbilang');
+    for (const el of daftar) {
+      const kotak = el.closest('.kw-kotak-isi');
+      if (!kotak) continue;
+      el.style.fontSize = TERBILANG_PT_AWAL + 'pt';
+      const tinggi = kotak.clientHeight;
+      if (!tinggi) continue;   // tidak terlihat → biarkan ukuran rancangan
+      let ukuran = TERBILANG_PT_AWAL;
+      for (let putaran = 0; putaran < 32; putaran += 1) {
+        const muat = el.getBoundingClientRect().height <= tinggi + 0.5;
+        if (muat || ukuran <= TERBILANG_PT_MIN) break;
+        ukuran -= 0.5;
+        el.style.fontSize = ukuran + 'pt';
+      }
+    }
+  }
+
+  /* Wadah cetak disembunyikan di layar (display:none) sehingga tidak bisa diukur.
+   * Kelas kw-ukur membuatnya tampil di luar layar sesaat: tinggi asli terbaca,
+   * hasil ukur dipakai, lalu kelasnya dilepas lagi. */
+  function pasKanWadahCetak(wadah) {
+    if (!wadah) return;
+    wadah.classList.add('kw-ukur');
+    try { pasKanTerbilang(wadah); } finally { wadah.classList.remove('kw-ukur'); }
+  }
+
   function renderPratinjau() {
     const host = $('#kp-prev');
     if (!host) return;
     host.innerHTML = lembarKwitansi(K.kwitansi);
+    pasKanTerbilang(host);
     const info = $('#kp-terbilang');
     if (info) {
       info.textContent = K.kwitansi ? `Terbilang: ${K.kwitansi.terbilang}` : '';
@@ -1140,7 +1195,12 @@
       if (saya !== urutHitung) return;
       K.kwitansi = j.kwitansi;
       const diLembar = $('#kw-terbilang');
-      if (diLembar) diLembar.textContent = j.kwitansi.terbilang || '';
+      if (diLembar) {
+        diLembar.textContent = j.kwitansi.terbilang || '';
+        /* Nominal berubah → panjang terbilang berubah, jadi ukuran hurufnya
+           dihitung ulang supaya tetap di dalam kotak. */
+        pasKanTerbilang(diLembar.parentElement || document);
+      }
       const catatan = $('#kp-terbilang');
       if (catatan) catatan.textContent = `Terbilang: ${j.kwitansi.terbilang || ''}`;
       perbaruiTombolOtomatis();
@@ -1266,6 +1326,11 @@
     const thumb2 = $('#kw-pilih-thumb-2');
     const html = lembarKwitansi(K.kwitansi);
     thumb1.innerHTML = html;
+    /* Modal harus TERBUKA dulu sebelum diukur: elemen di dalam modal tertutup
+       tidak punya tinggi (clientHeight = 0), jadi ukuran terbilang tidak bisa
+       dihitung. Urutannya: tampilkan → ukur → klon untuk Kartu 2. */
+    modal.classList.add('terbuka');
+    pasKanTerbilang(thumb1);
     const sheet2 = thumb1.firstElementChild ? thumb1.firstElementChild.cloneNode(true) : null;
     if (sheet2) {
       sheet2.classList.add('kartu-2');
@@ -1273,7 +1338,6 @@
     } else {
       thumb2.replaceChildren();
     }
-    modal.classList.add('terbuka');
     // Tanda kunci dipasang setiap kali kartu dibuka: status PRO bisa berubah kapan
     // saja (kode aktivasi atau pembayaran), dan kartu ini tidak dibangun ulang.
     terapkanKunciPro();
@@ -1287,6 +1351,9 @@
     const wadah = document.getElementById('bosp-kwitansi-cetak');
     if (!wadah) return;
     wadah.innerHTML = desain === 2 ? kartuKedua(K.kwitansi) : lembarKwitansi(K.kwitansi);
+    /* Ukuran huruf terbilang dihitung dari tinggi kotak yang sebenarnya, bukan
+       dari tebakan panjang teks — hasil cetak dan pratinjau jadi sama. */
+    pasKanWadahCetak(wadah);
     document.body.classList.add('cetak-kwitansi');
     const bersih = () => document.body.classList.remove('cetak-kwitansi');
     window.addEventListener('afterprint', bersih, { once: true });
@@ -1320,6 +1387,7 @@
       if (!wadah || !semua.length) throw new Error('Tidak ada kwitansi yang berhasil disusun.');
       tutupPilihanCetak();
       wadah.innerHTML = semua.join('');
+      pasKanWadahCetak(wadah);
       document.body.classList.add('cetak-kwitansi', 'cetak-batch');
       if (ringan) document.body.classList.add('cetak-ringan');
       const bersih = () => document.body.classList.remove('cetak-kwitansi', 'cetak-batch', 'cetak-ringan');

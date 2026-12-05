@@ -514,10 +514,19 @@
   /* Memasang satu payload ke state + engine. Dipakai DUA jalur: riwayat yang sudah
    * tersinkron (selectHistoryGroup) dan kartu DRAFT di Folder Riwayat Data
    * (bukaDrafArkas). Isinya sengaja tidak diubah supaya keduanya berperilaku sama. */
-   async function terapkanPayloadRiwayat(data, groupId, pesanToast) {
+   async function terapkanPayloadRiwayat(data, groupId, pesanToast, opsi) {
       if (Array.isArray(data.bku)) { state.bku = data.bku.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', uraian: row.uraian, penerimaan: row.penerimaan, pengeluaran: row.pengeluaran, saldo: row.saldo, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bku = state.bku.length ? 'success' : 'idle'; }
       if (Array.isArray(data.bhp)) { state.bhp = data.bhp.map((row, index) => ({ npsn: row.npsn || row.NPSN || state.meta.npsn, tanggal: row.tanggal, kdjns: row.kdjns ?? row.KDJNS ?? '', kodeKegiatan: row.kode_kegiatan ?? row.kodeKegiatan ?? '', kodeRekening: row.kode_rekening ?? row.kodeRekening ?? '', nomorBukti: row.nomor_bukti ?? row.nomorBukti ?? '', idBarang: row.id_barang ?? row.idBarang ?? '', uraian: row.uraian, jumlah: row.jumlah, hargaSatuan: row.harga_satuan ?? row.hargaSatuan, realisasi: row.realisasi, sourceRow: Number(row.source_row ?? row.sourceRow) || index + 1 })); state.uploadStatus.bhp = state.bhp.length ? 'success' : 'idle'; }
-      if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
+       /* Arahan pemilik 2026-12-04: hasil "Ambil dari ARKAS" harus SAMA dengan
+        * tombol Upload PDF. Jalur unggah menjalankan autoFillBKU() sebelum baris
+        * dipasang ke engine; itulah yang mengisi KODE REKENING saldo/penerimaan
+        * dan NOMOR BUKTI (BBU/BNU). Komentar di jalur unggah bahkan menyebut nomor
+        * bukti harus ikut masuk staging "agar engine PAJAK membacanya". Jalur draf
+        * tidak pernah menjalankannya, sehingga kolom KODE REKENING dan NOMOR BUKTI
+        * kosong dan nominal PAJAK terbaca 0. Sekarang draf memakai auto-fill yang
+        * sama supaya hasil keduanya identik. */
+       if (opsi && opsi.autoFillBku) { autoFillBKU(state.bku); state.viewEdits.PAJAK = {}; }
+       if (Array.isArray(data.arkas) && data.arkas.length) { state.arkas = normalizeArkasRows(data.arkas); state.uploadStatus.arkas = 'success'; }
       if (data.datasets?.find(item => item.datasetType === 'ARKAS')?.sourceFilename) state.arkasFile = data.datasets.find(item => item.datasetType === 'ARKAS').sourceFilename;
       state.historyGroupId = groupId;
       state.historyGroupPayload = data;
@@ -592,7 +601,7 @@
         periodId: draf.periode,
         period: { id: draf.periode, nama_periode: draf.periode },
         meta: { periode: draf.periode, npsn: draf.npsn }
-      }, 'draf:' + periode, 'Draf ' + periode + ' ditampilkan');
+      }, 'draf:' + periode, 'Draf ' + periode + ' ditampilkan', { autoFillBku: true });
     } catch (error) { toast(error.message, true); }
   }
 
@@ -3396,8 +3405,14 @@
     const menunggu = !aktif && terakhir && terakhir.status === 'PENDING' && umurJam < 24;
     /* Daftar isi paket (syaratPro/punya) dihapus bersama kartu no. 1 pada 2026-12-04;
      * teksnya masih bisa diambil dari riwayat git kalau nanti diperlukan lagi. */
+    /* Nominal di baris "Harga paket" HANYA perlu saat pajak ikut ditampilkan
+     * (Harga paket + PPN = Total dibayar). Sebelum pembayaran dimulai rincian pajak
+     * belum dibuka, sehingga baris itu dan "Total dibayar" menampilkan angka yang
+     * sama persis — Rp149.900 dua kali (keluhan pemilik 2026-12-05). Karena itu
+     * ketika pajak tidak terlihat, baris pertama menjelaskan MASA PAKET, bukan
+     * mengulang nominal yang sudah ada di Total dibayar. */
     const rinci = t.gross
-      ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + rpAja(t.dpp) + '</span></div>'
+      ? '<div class="pro-rinci"><div><span>Harga paket</span><span>' + (proPajakTerlihat ? rpAja(t.dpp) : 'Untuk ' + (Number(t.bulan) || 12) + ' bulan') + '</span></div>'
         + (proPajakTerlihat ? '<div><span>' + (t.keteranganPajak || 'PPN') + '</span><span>' + rpAja(t.pajak) + '</span></div>' : '')
         + '<div class="total"><span>Total dibayar</span><span>' + (proPajakTerlihat ? rpAja(t.gross) : rpAja(t.dpp)) + '</span></div></div>'
       : '';
@@ -3473,7 +3488,10 @@
     return ('<div class="pro-kanan" id="pro-kolom-bayar">'
 
       + '<div class="pro-kolom" id="pro-kartu-bayar">'
-      + '<p class="pro-kolom-judul"><span class="nomor">2</span>' + PRO_KARTU + 'Pilih metode pembayaran</p>'
+       /* Nomor kartu 1 dan 2 (permintaan pemilik 2026-12-05). Kartu no. 1 lama — daftar
+        * isi paket — sudah dihapus 2026-12-04, tetapi nomornya tidak ikut dirapikan
+        * sehingga modal masih memulai dari "2" dan "3". */
+       + '<p class="pro-kolom-judul"><span class="nomor">1</span>' + PRO_KARTU + 'Pilih metode pembayaran</p>'
       + (bisaBayar
         ? (rinci + kotakPilih + kartuMetode + aksi)
         : aksi)
@@ -3491,7 +3509,7 @@
       + '</div>'
 
       + '<div class="pro-kolom" id="pro-kolom-kode">'
-      + '<p class="pro-kolom-judul"><span class="nomor">3</span>' + PRO_KUNCI + 'Aktivasi dengan kode dari admin</p>'
+       + '<p class="pro-kolom-judul"><span class="nomor">2</span>' + PRO_KUNCI + 'Aktivasi dengan kode dari admin</p>'
       + proIsiAktivasi(status, t, !bisaBayar, true)
       + '</div>'
 
@@ -6419,6 +6437,26 @@ const viewLoading = new Set();
       const lebarMinimumSaldo = panjangTeks('J') * 7 + 14;
       colWidths[kolomSaldoTengah] = Math.max(lebarMinimumSaldo, lebarSaldoTengah - 12);
     }
+    /* REKAP SEMESTER (akun sekolah): kolom angka tidak boleh terpotong.
+     * Lebar template kolom G (Saldo Awal) hanya 81px, sedangkan nominal
+     * "6.903.636" butuh ±89px. Aturan #view-wrap.rekap-tpl td:nth-child(-n+6)
+     * di public/style.css (berkas zona beku) memberi text-overflow:ellipsis pada
+     * enam sel pertama; karena kolom D (Status) dan E (Alamat) disembunyikan untuk
+     * akun sekolah, urutan itu jatuh tepat pada kolom Saldo Awal → nominalnya
+     * tampil "6.903.6…" (keluhan pemilik 2026-12-05). Di sini lebar kolom angka
+     * dinaikkan mengikuti isi terpanjang, sebatas kebutuhan angkanya saja. */
+    if (schoolCompactRekap) {
+      const kolomAngkaRekap = ['G', 'H', 'I', 'J', 'K', 'L', 'M', 'O', 'P', 'Q', 'R'];
+      const panjangAngka = kol => Math.max(0, ...viewRows.filter(row => row.r >= dataStart).map(row => {
+        const cell = (row.cells || []).find(c => c.c === kol);
+        const edited = cell && rekapSchoolEdits[row.r + ':' + kol];
+        return String(edited !== undefined ? edited : (cell && cell.v || '')).trim().length;
+      }));
+      for (const kol of kolomAngkaRekap) {
+        const i = colNum(kol);
+        colWidths[i] = Math.max(colWidths[i] || 100, Math.min(150, panjangAngka(kol) * 7 + 26));
+      }
+    }
 
     // PAJAK: kolom aktual Siplah adalah kolom Excel O (td ke-15).
     // Hanya O yang dipadatkan; kolom NTPN lain tetap otomatis/template.
@@ -6496,7 +6534,15 @@ const viewLoading = new Set();
         }
         if (rekapSchoolEdit && !isHdrRow && status) td.dataset.status = status.valid ? 'valid' : 'invalid';
         if (rekapSchoolEdit && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('rekap-editable');
-        if (schoolCompactRekap && !isHdrRow && ['G','H','I','J','K','L','M','O','P','Q','R'].includes(colKey)) td.classList.add('school-rekap-num');
+        if (schoolCompactRekap && !isHdrRow && ['G','H','I','J','K','L','M','O','P','Q','R'].includes(colKey)) {
+          td.classList.add('school-rekap-num');
+          /* Nominal tidak boleh dipangkas elipsis. Aturan ellipsis ada di
+           * public/style.css (zona beku) untuk enam sel pertama; inline ini
+           * menimpanya hanya untuk kolom angka, dan kolomnya sudah dilebarkan
+           * mengikuti isi di atas sehingga tidak menimpa sel sebelah. */
+          td.style.overflow = 'visible';
+          td.style.textOverflow = 'clip';
+        }
         if (schoolCompactRekap && !isHdrRow && (colKey === 'O' || colKey === 'P')) td.classList.add('school-rekap-bank-safe');
         if (schoolCompactRekap && !isHdrRow && colKey === 'S') td.classList.add('school-rekap-keterangan');
         if (sheetName === 'PAJAK') {

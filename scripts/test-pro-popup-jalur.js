@@ -30,8 +30,12 @@ const awalKanan = app.indexOf('function proIsiKanan(');
 const blokKanan = app.slice(awalKanan, app.indexOf('function proIsiAktivasi('));
 assert.ok(blokKanan.includes('bisaBayar'), 'ada penanda bisa bayar (Midtrans lokal atau lewat function)');
 assert.ok(blokKanan.includes('proIsiAktivasi(status, t, !bisaBayar, true)'), 'blok kode aktivasi selalu ikut digambar');
-assert.ok(blokKanan.includes('<span class="nomor">2</span>'), 'kartu no. 2 (pembayaran) digambar');
-assert.ok(blokKanan.includes('<span class="nomor">3</span>'), 'kartu no. 3 (aktivasi kode) digambar');
+/* Nomor kartu dirapikan 2026-12-05 (permintaan pemilik: "nomornya ganti menjadi 1 dan 2").
+ * Setelah kartu no. 1 lama dihapus, penomoran tidak boleh menyisakan lubang: kartu
+ * pembayaran = 1 dan kartu aktivasi = 2. */
+assert.ok(blokKanan.includes('<span class="nomor">1</span>'), 'kartu no. 1 (pembayaran) digambar');
+assert.ok(blokKanan.includes('<span class="nomor">2</span>'), 'kartu no. 2 (aktivasi kode) digambar');
+assert.ok(!blokKanan.includes('<span class="nomor">3</span>'), 'tidak boleh ada nomor kartu 3 lagi di popup');
 assert.ok(blokKanan.includes('const bisaBayar = Boolean(t.configured || t.online)'), 'bisa bayar = kunci lokal ATAU function');
 
 const awalAktivasi = app.indexOf('function proIsiAktivasi(');

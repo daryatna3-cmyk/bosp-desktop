@@ -36,9 +36,23 @@ assert.ok(
   'loadSchoolDbPayload harus punya opsi forRkasExport dengan bawaan FALSE'
 );
 
+/* 2026-11-24: pemilik meminta unduhan memakai hasil upload terakhir walau belum
+ * Sinkron, jadi resolveSchoolExportPayload mendapat opsi KEDUA `preferStaged`.
+ * Kontrak yang diuji di sini tetap sama: forRkasExport mati secara bawaan. Karena
+ * itu tanda tangan fungsi tidak lagi dikunci pada satu opsi saja — yang dikunci
+ * adalah bawaan setiap opsinya FALSE, dan tidak ada opsi lain yang menyalakan
+ * pemuatan RKAS. */
 assert.ok(
-  /async function resolveSchoolExportPayload\(req, body = \{\}, \{ forRkasExport = false \} = \{\}\) \{/.test(server),
+  /async function resolveSchoolExportPayload\(req, body = \{\}, \{[^}]*forRkasExport = false[^}]*\} = \{\}\) \{/.test(server),
   'resolveSchoolExportPayload harus meneruskan opsi forRkasExport dengan bawaan FALSE'
+);
+assert.ok(
+  /async function resolveSchoolExportPayload\(req, body = \{\}, \{[^}]*preferStaged = false[^}]*\} = \{\}\) \{/.test(server),
+  'opsi preferStaged pun harus mati secara bawaan supaya pemanggil lama tidak berubah diam-diam'
+);
+assert.ok(
+  !/forRkasExport = true/.test(server),
+  'forRkasExport tidak boleh punya nilai bawaan TRUE di mana pun'
 );
 
 /* ---------- 2. Blok RKAS memakai pungsi yang sudah ada, bukan pungsi baru ---------- */
@@ -95,8 +109,8 @@ for (const [nama, isi] of Object.entries(ruteUnduh)) {
     nama + ' TIDAK boleh menyentuh payload.arkas — jalur ini sudah 100% jadi'
   );
   assert.ok(
-    /resolveSchoolExportPayload\(req, (req\.body \|\| \{\}|body)\)/.test(isi[0]),
-    nama + ' harus tetap memanggil resolveSchoolExportPayload seperti semula (tanpa opsi tambahan)'
+    /resolveSchoolExportPayload\(req, (req\.body \|\| \{\}|body)(?:\s*,\s*\{[^}]*\})?\)/.test(isi[0]),
+    nama + ' harus tetap memanggil resolveSchoolExportPayload seperti semula (boleh dengan opsi preferStaged, TANPA forRkasExport)'
   );
 }
 

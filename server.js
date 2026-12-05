@@ -73,6 +73,7 @@ const { writePajakWorkbook, PAJAK_TEMPLATE_XLSX, PAJAK_ADMIN_TEMPLATE_XLSX } = r
 // Cache TTL untuk jalur viewer admin regional (kategori R1 — performa).
 const regionalCache = require('./lib/regional-cache');
 const { compute: computeEngine, computePajakOnly, periodeInfo, periodeResolver } = require('./lib/engine');
+const { perbaikiSaldoAwalBelanja } = require('./lib/rekap-belanja-saldo-awal');
 const {
   configured: supabaseConfigured,
   host: supabaseHost,
@@ -313,23 +314,26 @@ async function computeDerivedSnapshot(payload, existingEntry = null) {
   if (supplied && supplied.fingerprint === fingerprint && supplied.computed) return { snapshot: supplied, payload: attachDerivedSnapshot(payload, supplied) };
   const persisted = payload.metadata && payload.metadata.derived_snapshot;
   if (persisted && persisted.fingerprint === fingerprint && persisted.computed) return { snapshot: persisted, payload: attachDerivedSnapshot(payload, persisted) };
-  const computed = await computeEngine(payload, await getSchoolRows());
+  const computed = perbaikiSaldoAwalBelanja(await computeEngine(payload, await getSchoolRows()));
   const snapshot = { version: 'derived-v1', fingerprint, computed };
   return { snapshot, payload: attachDerivedSnapshot(payload, snapshot) };
 }
 async function computedForEntry(entry, daftarSekolahRows = null) {
-  if (entry && entry.engineCache) return entry.engineCache;
+  /* Koreksi saldo awal REKAP BELANJA juga dijalankan pada snapshot lama: snapshot
+   * yang direkam sebelum perbaikan ini masih menyimpan F = 0, sedangkan fungsi
+   * koreksinya idempoten sehingga aman diulang di sini. */
+  if (entry && entry.engineCache) return perbaikiSaldoAwalBelanja(entry.engineCache);
   if (entry && entry.enginePromise) return entry.enginePromise;
   const snapshot = entry && (entry.derivedSnapshot || entry.payload && entry.payload.derivedSnapshot || entry.payload && entry.payload.metadata && entry.payload.metadata.derived_snapshot);
   if (snapshot && snapshot.computed) {
-    if (entry) entry.engineCache = snapshot.computed;
-    return snapshot.computed;
+    if (entry) entry.engineCache = perbaikiSaldoAwalBelanja(snapshot.computed);
+    return entry ? entry.engineCache : perbaikiSaldoAwalBelanja(snapshot.computed);
   }
   // Dataset lama yang belum menyimpan snapshot dihitung sekali dan dipakai ulang
   // selama entry hidup; promise lock mencegah dua tab yang dibuka bersamaan
   // menjalankan computeEngine dua kali.
   const work = (async () => {
-    const computed = await computeEngine(entry.payload, daftarSekolahRows || await getSchoolRows());
+    const computed = perbaikiSaldoAwalBelanja(await computeEngine(entry.payload, daftarSekolahRows || await getSchoolRows()));
     entry.engineCache = computed;
     entry.derivedSnapshot = { version: 'derived-v1', fingerprint: payloadFingerprint(entry.payload), computed };
     return computed;

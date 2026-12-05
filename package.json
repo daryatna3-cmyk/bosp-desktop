@@ -1,6 +1,6 @@
 {
   "name": "bosp-pdf-mapper",
-  "version": "3.0.15",
+  "version": "3.0.16",
   "description": "Aplikasi web render/mapping PDF Kertas Kerja BOSP (BKU & BHP) berdasarkan template",
   "author": "Next's Studio",
   "main": "main.js",
@@ -92,6 +92,7 @@
     "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
     "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js",
     "test-akun-cloud": "node scripts/test-akun-cloud-kontrak.js",
+    "test-arkas-sama": "node scripts/test-arkas-sama-dengan-upload.js",
     "zona-beku": "node docs/tests/tools/frozen-zone.js --check",
     "zona-beku:init": "node docs/tests/tools/frozen-zone.js --init"
   },
