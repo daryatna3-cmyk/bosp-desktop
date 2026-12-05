@@ -22,7 +22,7 @@
  * menulis SMOKE_OK/SMOKE_GAGAL ke log, lalu menutup diri.
  */
 
-const { app, BrowserWindow, Menu, dialog, shell, session, ipcMain } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell, session, ipcMain, net } = require('electron');
 const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
@@ -666,10 +666,75 @@ function alamatManifest() {
   return hasil.url || null;
 }
 
+/* ---------- pembaruan otomatis saat aplikasi dibuka ---------- */
+
+/* Satu versi yang sudah ditolak pengguna ("Nanti") disimpan, supaya aplikasi
+ * tidak menanyakan hal yang sama pada setiap kali dibuka. Menu "Cek Pembaruan"
+ * tetap bisa dipakai kapan saja. */
+function berkasDilewati() {
+  return path.join(folderAppPath(), 'update-dilewati.json');
+}
+function versiDilewati() {
+  try {
+    const isi = JSON.parse(fs.readFileSync(berkasDilewati(), 'utf8'));
+    return String(isi && isi.versi || '');
+  } catch (_) { return ''; }
+}
+function tandaiDilewati(versi) {
+  try {
+    fs.writeFileSync(berkasDilewati(), JSON.stringify({ versi: String(versi || ''), pada: new Date().toISOString() }, null, 2), 'utf8');
+  } catch (error) {
+    log('gagal menyimpan versi yang dilewati: ' + error.message);
+  }
+}
+
+/* Apakah Windows melaporkan ada sambungan internet. Kalau Electron tidak
+ * menyediakan net.isOnline (versi lama), pemeriksaan tetap dicoba — kegagalan
+ * jaringan pada mode otomatis hanya dicatat, tidak pernah jadi kotak galat. */
+function jaringanTersedia() {
+  try { return typeof net.isOnline === 'function' ? net.isOnline() : true; }
+  catch (_) { return true; }
+}
+
+/* Cek pembaruan sekali setiap aplikasi dibuka (arahan pemilik 2026-12-05).
+ * Ditunda 12 detik supaya tidak berebut dengan start server dan pemuatan
+ * halaman. Kalau internet belum tersambung, dicoba sekali lagi 60 detik
+ * kemudian — bukan berulang tanpa batas. */
+const CEK_OTOMATIS_TUNDA_MS = 12 * 1000;
+const CEK_OTOMATIS_ULANG_MS = 60 * 1000;
+let cekOtomatisDijadwalkan = false;
+
+function jadwalkanCekPembaruanOtomatis() {
+  if (cekOtomatisDijadwalkan) return;
+  cekOtomatisDijadwalkan = true;
+  /* Hanya untuk aplikasi terpasang: saat `npm start` versinya bukan rilis, dan
+   * mode uji tidak boleh memunculkan kotak dialog di tengah pemeriksaan. */
+  if (!app.isPackaged) { log('cek pembaruan otomatis dilewati: bukan aplikasi terpasang'); return; }
+  if (SMOKE || process.argv.includes('--shot') || process.argv.includes('--uji-pembaruan')) return;
+  if (process.env.BOSP_TANPA_CEK_OTOMATIS === '1') { log('cek pembaruan otomatis dimatikan lewat BOSP_TANPA_CEK_OTOMATIS'); return; }
+
+  const coba = ulang => {
+    if (!jaringanTersedia()) {
+      log('cek pembaruan otomatis: belum ada sambungan internet');
+      if (ulang > 0) setTimeout(() => coba(ulang - 1), CEK_OTOMATIS_ULANG_MS);
+      return;
+    }
+    cekPembaruan({ otomatis: true }).catch(error => log('cek pembaruan otomatis gagal: ' + error.message));
+  };
+  setTimeout(() => coba(1), CEK_OTOMATIS_TUNDA_MS);
+}
+
 /* Cek pembaruan → unduh installer → tawarkan pemasangan otomatis.
- * Sumber: %APPDATA%\BOSP\update.json  { "url": "https://.../latest.json" } */
-async function cekPembaruan() {
+ * Sumber: %APPDATA%\BOSP\update.json  { "url": "https://.../latest.json" }
+ *
+ * `otomatis: true` dipakai pemeriksaan yang berjalan sendiri saat aplikasi
+ * dibuka. Dalam mode itu aplikasi TIDAK pernah menampilkan pesan gagal jaringan
+ * (internet mati bukan kesalahan pengguna) dan tidak mengulang tawaran untuk
+ * versi yang sudah dijawab "Nanti". */
+async function cekPembaruan(opsi = {}) {
+  const otomatis = Boolean(opsi && opsi.otomatis);
   if (unduhBerjalan) {
+    if (otomatis) return;
     dialog.showMessageBox(mainWindow, {
       type: 'info',
       title: 'Unduhan masih berjalan',
@@ -681,6 +746,7 @@ async function cekPembaruan() {
 
   const url = alamatManifest();
   if (!url) {
+    if (otomatis) { log('cek pembaruan otomatis dilewati: alamat manifest kosong'); return; }
     dialog.showMessageBox(mainWindow, {
       type: 'info',
       title: 'Sumber pembaruan belum diatur',
@@ -691,30 +757,53 @@ async function cekPembaruan() {
     return;
   }
 
+  let info;
   try {
-    log('cek pembaruan: ' + url);
-    const info = await updater.periksa({ url, versiSekarang: app.getVersion() });
-    if (!info.adaPembaruan) {
-      dialog.showMessageBox(mainWindow, {
-        type: 'info',
-        title: 'Pembaruan',
-        message: 'Aplikasi sudah memakai versi terbaru.',
-        detail: 'Versi terpasang: ' + app.getVersion()
-      });
-      return;
-    }
+    log('cek pembaruan' + (otomatis ? ' otomatis' : '') + ': ' + url);
+    info = await updater.periksa({ url, versiSekarang: app.getVersion() });
+  } catch (error) {
+    /* Luring atau server tidak terjangkau: diam saja pada mode otomatis. */
+    if (otomatis) { log('cek pembaruan otomatis dilewati: ' + error.message); return; }
+    log('pembaruan gagal: ' + error.message);
+    dialog.showMessageBox(mainWindow, {
+      type: 'error', title: 'Pembaruan gagal',
+      message: 'Pembaruan tidak bisa dilanjutkan.', detail: error.message
+    });
+    return;
+  }
 
+  if (!info.adaPembaruan) {
+    if (otomatis) { log('cek pembaruan otomatis: sudah versi terbaru (' + app.getVersion() + ')'); return; }
+    dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Pembaruan',
+      message: 'Aplikasi sudah memakai versi terbaru.',
+      detail: 'Versi terpasang: ' + app.getVersion()
+    });
+    return;
+  }
+
+  if (otomatis && versiDilewati() === String(info.versiBaru)) {
+    log('pembaruan ' + info.versiBaru + ' sudah dijawab "Nanti" sebelumnya; tidak ditawarkan lagi');
+    return;
+  }
+
+  try {
     const konfirmasi = await dialog.showMessageBox(mainWindow, {
       type: 'question',
-      buttons: ['Unduh pembaruan', 'Nanti'],
+      buttons: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti'],
       defaultId: 0,
       cancelId: 1,
       title: 'Pembaruan tersedia',
       message: 'Versi ' + info.versiBaru + ' tersedia (terpasang ' + app.getVersion() + ').',
       detail: (info.manifest.notes ? info.manifest.notes + '\n\n' : '')
         + 'Setelah selesai diunduh, aplikasi menawarkan pemasangan otomatis.'
+        + (otomatis ? '\n\nTekan "Nanti" bila belum ingin diperbarui — tawaran ini tidak muncul lagi untuk versi tersebut.' : '')
     });
-    if (konfirmasi.response !== 0) return;
+    if (konfirmasi.response !== 0) {
+      if (otomatis) tandaiDilewati(info.versiBaru);
+      return;
+    }
 
     const tujuan = path.join(folderAppPath(), 'update', 'BOSP-Setup-' + info.versiBaru + '.exe');
     /* Jendela progres: pengguna melihat persentase, ukuran, dan kecepatan unduh,
@@ -1131,6 +1220,9 @@ if (!kunciInstance) {
     /* Selalu dimuat, termasuk mode uji: jendela dibuat sebelum port diketahui,
      * jadi halaman asli hanya bisa dibuka di titik ini. */
     muatHalamanAplikasi(jendela);
+    /* Pembaruan otomatis saat dibuka: berjalan diam-diam kalau memang sudah
+     * versi terbaru atau internet belum ada. */
+    jadwalkanCekPembaruanOtomatis();
     /* Menu bar sudah dihapus: fungsi penting tetap bisa dipanggil lewat pintasan. */
     jendela.webContents.on('before-input-event', (event, input) => {
       try {

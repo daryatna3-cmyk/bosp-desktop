@@ -95,7 +95,8 @@
     "test-arkas-sama": "node scripts/test-arkas-sama-dengan-upload.js",
     "zona-beku": "node docs/tests/tools/frozen-zone.js --check",
     "zona-beku:init": "node docs/tests/tools/frozen-zone.js --init",
-    "test-arkas-folder": "node scripts/test-arkas-folder-sekolah.js"
+    "test-arkas-folder": "node scripts/test-arkas-folder-sekolah.js",
+    "test-pembaruan-otomatis": "node scripts/test-pembaruan-otomatis.js"
   },
   "engines": {
     "node": ">=22"
