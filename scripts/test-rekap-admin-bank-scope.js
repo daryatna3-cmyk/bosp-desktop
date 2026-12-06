@@ -89,6 +89,24 @@ async function ujiDenganBasisDataNyata() {
     cek('FUNGSI daftar sekolah dalam scope tidak kosong', sekolah.length > 0,
       'listSchoolsInScope mengembalikan 0 sekolah');
 
+    /* Basis data yang ditemukan belum tentu DATA ASLI laptop. Di GitHub Actions, berkas
+     * %APPDATA%\BOSP\data\bosp.db bisa saja baru dibuat oleh uji lain, sehingga berisi
+     * sekolah tanpa master kecamatan. Dulu keadaan itu dihitung GAGAL — padahal yang
+     * salah bukan kodenya: bahan ujinya yang tidak lengkap. Sekarang diperiksa dulu:
+     * tanpa baris kecamatan, dua pemeriksaan di bawah dilewati dengan alasan jelas. */
+    const { DatabaseSync: DbCek } = require('node:sqlite');
+    const dbCek = new DbCek(salinan, { readOnly: true });
+    let jumlahKecamatan = 0;
+    try { jumlahKecamatan = dbCek.prepare('select count(*) c from kecamatan').get().c; } catch (_) { jumlahKecamatan = 0; }
+    dbCek.close();
+    if (!jumlahKecamatan) {
+      lewati('FUNGSI setiap sekolah membawa kecamatan {id,nama}',
+        'basis data ini tidak punya master kecamatan (bukan data asli laptop)');
+      lewati('FUNGSI katalog kecamatan unduhan admin terisi',
+        'basis data ini tidak punya master kecamatan (bukan data asli laptop)');
+      return;
+    }
+
     const adaKecamatan = sekolah.filter(s => s.kecamatan && s.kecamatan.id && s.kecamatan.nama);
     cek('FUNGSI setiap sekolah membawa kecamatan {id,nama}', adaKecamatan.length === sekolah.length,
       adaKecamatan.length + '/' + sekolah.length + ' sekolah punya objek kecamatan');
