@@ -1,0 +1,37 @@
+name: Uji
+
+on:
+  push:
+    branches: [desktop-offline]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: 'Versi untuk verifikasi rilis (mis. 3.0.21)'
+        required: false
+
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uji:
+    name: Zona beku + seluruh uji
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      BOSP_AKUN_CLOUD: mati
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Zona beku utuh
+        run: node docs/tests/tools/frozen-zone.js --check
+      - name: Sintaks berkas utama
+        run: node --check main.js && node --check preload.js && node --check server.js && node --check public/app.js
+      - name: Seluruh uji kontrak
+        run: node scripts/uji-semua.js
