@@ -4,9 +4,12 @@ Daftar ini berasal dari 9 saran pemeliharaan yang disetujui pemilik pada 2026-12
 Tujuannya satu: tidak ada catatan yang tertinggal. Setiap butir punya status, alasan,
 dan cara memakainya — bukan sekadar daftar keinginan.
 
-Aturan main: **rilis baru (build + unggah) baru dilakukan kalau butir 1–9 sudah beres
-dan tidak ada catatan tertinggal.** Jadi menambah butir di sini berarti menunda rilis
-berikutnya; jangan mencatat hal yang tidak akan dikerjakan.
+Aturan main: **rilis baru (build + unggah) baru dilakukan kalau semua butir yang masih
+terbuka sudah beres dan tidak ada catatan tertinggal.** Jadi menambah butir di sini
+berarti menunda rilis berikutnya; jangan mencatat hal yang tidak akan dikerjakan.
+
+Butir 4 (code signing) dibatalkan atas keputusan pemilik 2026-12-06 — tidak dihitung
+sebagai penghalang rilis.
 
 ## 1. Skrip verifikasi rilis — SELESAI
 
@@ -63,12 +66,14 @@ menghasilkan `BOSP-Setup-<versi>.exe.blockmap`, tetapi belum dipakai karena peng
 sendiri (`lib/updater.js`). Kalau pindah ke `electron-updater`, unduhan biasanya turun ke
 5–20 MB. Perlu uji di satu perangkat lebih dulu; jangan digabung dengan rilis darurat.
 
-## 4. Code signing — BELUM
+## 4. Code signing — DIBATALKAN (keputusan pemilik 2026-12-06)
 
-Log build selalu menulis "no code signing certificate configured". Akibatnya setiap guru
-melihat "Windows melindungi PC Anda" dan harus memilih More info → Run anyway. Butuh
-sertifikat OV berbayar tahunan. Selama belum ada, minimal sediakan panduan bergambar di
-halaman unduhan supaya tidak dianggap virus.
+Alasan asalnya tetap berlaku: tanpa sertifikat, setiap guru melihat "Windows melindungi
+PC Anda" dan harus memilih More info → Run anyway. Tetapi sertifikat OV berbayar tahunan
+dan pemilik memutuskan melewatinya. **Jangan dikerjakan lagi** kecuali diminta ulang.
+
+Yang bisa dilakukan tanpa sertifikat: menyebutkan di halaman unduhan bahwa peringatan itu
+muncul karena penerbit belum membeli sertifikat, bukan karena berkasnya berbahaya.
 
 ## 5. Kanal rilis + kembali ke versi sebelumnya — BELUM
 
@@ -89,10 +94,43 @@ harus tetap di luar (templat, pdfjs).
 Untuk kecamatan dengan 30+ sekolah, menyetujui satu per satu melelahkan. Rencana: tombol
 "setujui semua yang menunggu" / "aktifkan semua", dan tampilan `audit_log` per wilayah.
 
-## 8. Backup yang diuji, bukan cuma dibuat — BELUM
+## 8. Backup yang diuji, bukan cuma dibuat — SELESAI
 
-Backup dibuat rutin tetapi tidak pernah diperiksa. Rencana: `PRAGMA integrity_check`
-setelah backup, dan uji-restore berkala ke folder sementara.
+`lib/cek-backup.js` memeriksa cadangan yang sudah ada dengan tiga tingkat:
+
+- `periksaCadangan(dir)` — `manifest.json` cocok dengan berkas (ukuran `bosp.db`, daftar
+  berkas data tidak ada yang hilang), `PRAGMA integrity_check`, `PRAGMA foreign_key_check`,
+  jumlah tabel/baris masuk akal, dan tabel yang dicatat manifest benar-benar ada.
+- `periksaSemua()` — semua cadangan yang tersimpan.
+- `ujiPulihkan()` — memulihkan sungguhan ke folder sementara lalu memeriksanya, lalu
+  folder itu dibuang. Ini yang membuktikan cadangan bisa dipakai, bukan cuma tidak rusak.
+
+`runBackup` sekarang memeriksa hasil tulisannya SENDIRI: kalau cacat, hasilnya
+`ok: false` dengan alasan `CADANGAN_RUSAK: …` dan dicatat di log, bukan dilaporkan
+"cadangan dibuat" seolah aman.
+
+Perintah:
+
+```
+npm run backup:cek                        # cadangan terbaru
+npm run backup:cek -- --semua             # semua cadangan (cepat, hanya membaca)
+npm run backup:cek -- --semua --uji-pulihkan   # semua + pemulihan sungguhan
+npm run backup:sekarang                   # buat cadangan baru di luar jadwal
+```
+
+Diuji `scripts/test-cek-backup.js` (24 pemeriksaan): cadangan sehat lolos, berkas rusak
+terdeteksi, ukuran manifest tidak cocok terdeteksi, berkas data hilang terdeteksi,
+pemulihan mengembalikan tabel+baris, folder sementara dibuang, dan `runBackup` menolak
+mengaku sukses bila pemeriksaan gagal.
+
+Hasil pada mesin ini (2026-12-06): 7 cadangan diperiksa, semuanya utuh; 7 uji pemulihan
+lulus (16 tabel · 27.501 baris pada cadangan terbaru).
+
+Catatan perbaikan kecil yang ikut: `manifest.json` dulu mencatat berkas di subfolder
+tanpa nama foldernya (`contoh.txt`, bukan `kwitansi/contoh.txt`), sehingga daftar itu
+tidak bisa dipakai memeriksa kelengkapan. Sekarang jalurnya relatif terhadap folder
+`data` cadangan. Cadangan LAMA tetap terbaca karena pemeriksa mencocokkan nama berkas
+sebagai cadangan terakhir.
 
 ## 9. Kirim laporan masalah dari dalam aplikasi — BELUM
 
