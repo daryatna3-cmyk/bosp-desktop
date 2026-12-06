@@ -31,7 +31,19 @@ Diuji oleh `scripts/test-verifikasi-rilis.js` (16 pemeriksaan, server lokal, tan
 sehat, installer 404, sha256 salah, catatan kosong, versi berbeda, `--tanpa-exe`, dan
 server mati.
 
-## 2. CI di GitHub Actions — SELESAI
+## 2. CI di GitHub Actions — SIAP, MENUNGGU IZIN TOKEN
+
+Berkasnya sudah ada di pohon kerja dan sudah diuji lokal, tetapi **belum bisa didorong**:
+GitHub menolak commit yang membuat `.github/workflows/*` bila token tidak punya cakupan
+`workflow` (token sekarang: `gist`, `read:org`, `repo`). Untuk mengaktifkannya, jalankan
+sekali di laptop:
+
+```
+gh auth refresh -s workflow
+```
+
+lalu dorong berkas `.github/workflows/uji.yml` dan `.github/workflows/verifikasi-rilis.yml`
+(tidak perlu diubah isinya).
 
 - `.github/workflows/uji.yml` — setiap dorongan ke `desktop-offline` dan setiap pull request:
   zona beku, `node --check` berkas utama, lalu seluruh uji kontrak.
