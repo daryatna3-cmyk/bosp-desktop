@@ -692,6 +692,140 @@ function pasangPenangananUnduhan() {
   });
 }
 
+/* ---------- kembali ke versi sebelumnya (item 5) ----------
+ * Kalau versi terbaru ternyata bermasalah, pengguna butuh jalan pulang. Installer versi
+ * sebelumnya sudah ada di GitHub Releases (kebijakan retensi menyimpan dua versi) dan
+ * alamatnya dicatat manifest sebagai "sebelumnya". Yang dilakukan di sini: unduh,
+ * verifikasi sha256, lalu jalankan pemasangan yang sama seperti pembaruan biasa. */
+async function pasangVersiSebelumnya() {
+  if (unduhBerjalan) {
+    await tanyaPengguna({
+      judul: 'Unduhan masih berjalan',
+      pesan: 'Pembaruan sedang diunduh.',
+      rincian: 'Tunggu sampai selesai atau tekan Batal di jendela progres.'
+    });
+    return;
+  }
+
+  const url = alamatManifest();
+  if (!url) {
+    await tanyaPengguna({
+      judul: 'Sumber pembaruan belum diatur',
+      pesan: 'Aplikasi belum tahu harus mencari keterangan versi ke mana.',
+      rincian: 'Buat berkas ' + path.join(folderAppPath(), 'update.json') + ' berisi { "url": "..." }'
+    });
+    return;
+  }
+
+  let info;
+  try {
+    info = await updater.periksa({ url, versiSekarang: app.getVersion(), channel: kanalAplikasi() });
+  } catch (error) {
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Tidak bisa memeriksa versi sebelumnya',
+      pesan: 'Keterangan pembaruan tidak bisa dibaca.',
+      rincian: pesanGalatPembaruan(error)
+    });
+    return;
+  }
+
+  const lama = info.sebelumnya;
+  if (!lama) {
+    await tanyaPengguna({
+      judul: 'Versi sebelumnya tidak tersedia',
+      pesan: 'Manifest pembaruan tidak memuat keterangan versi sebelumnya.',
+      rincian: 'Versi terpasang: ' + app.getVersion()
+        + '\n\nKeterangan itu diisi saat rilis disiapkan (scripts/siapkan-rilis.js --sebelumnya <versi>).'
+    });
+    return;
+  }
+  if (updater.bandingkanVersi(lama.versi, app.getVersion()) >= 0) {
+    await tanyaPengguna({
+      judul: 'Tidak bisa kembali',
+      pesan: 'Versi sebelumnya (' + lama.versi + ') bukan versi yang lebih lama dari yang terpasang.',
+      rincian: 'Versi terpasang: ' + app.getVersion()
+    });
+    return;
+  }
+
+  const pilihan = await tanyaPengguna({
+    jenis: 'tanya',
+    judul: 'Pasang versi sebelumnya',
+    pesan: 'Turun ke versi ' + lama.versi + ' (terpasang ' + app.getVersion() + ')?',
+    rincian: 'Data, template, dan hasil unduhan TIDAK berubah — hanya programnya yang diganti.\n\n'
+      + 'Setelah pemasangan selesai, aplikasi akan mencoba memperbarui lagi ke versi terbaru '
+      + 'pada saat dibuka berikutnya. Untuk menahannya, tekan "Nanti" pada tawaran itu.',
+    tombol: ['Pasang sekarang', 'Batal'],
+    bawaan: 1,
+    batal: 1
+  });
+  if (pilihan !== 0) return;
+
+  const tujuan = path.join(folderAppPath(), 'update', 'BOSP-Setup-' + lama.versi + '.exe');
+  const pengendali = new AbortController();
+  const tema = await temaAplikasi();
+  let terakhirKirim = 0;
+  const mulaiUnduh = Date.now();
+  pembatalUnduh = pengendali;
+  unduhBerjalan = true;
+  bukaJendelaUnduh(lama.versi, tema);
+  let hasil;
+  try {
+    hasil = await updater.unduhDanVerifikasi({ url: lama.url, sha256: lama.sha256 }, tujuan, {
+      signal: pengendali.signal,
+      onTahap: tahap => { if (tahap === 'verifikasi') kirimUnduh('unduh:progres', { tahap: 'verifikasi' }); },
+      onProgress: ({ persen, diterima, total }) => {
+        const sekarang = Date.now();
+        if (sekarang - terakhirKirim < 120) return;
+        terakhirKirim = sekarang;
+        kirimUnduh('unduh:progres', {
+          tahap: 'unduh',
+          persen,
+          diterima,
+          total,
+          kecepatan: diterima / Math.max(0.2, (sekarang - mulaiUnduh) / 1000)
+        });
+      }
+    });
+  } catch (error) {
+    pembatalUnduh = null;
+    unduhBerjalan = false;
+    if (mainWindow) mainWindow.setProgressBar(-1);
+    tutupJendelaUnduh();
+    if (error && error.dibatalkan) { log('unduh versi sebelumnya dibatalkan'); return; }
+    log('unduh versi sebelumnya gagal: ' + error.message);
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Pemasangan versi sebelumnya gagal',
+      pesan: 'Berkas versi ' + lama.versi + ' tidak bisa diunduh.',
+      rincian: pesanGalatPembaruan(error)
+    });
+    return;
+  } finally {
+    pembatalUnduh = null;
+    unduhBerjalan = false;
+    if (mainWindow) mainWindow.setProgressBar(-1);
+  }
+
+  kirimUnduh('unduh:selesai', { bytes: hasil.bytes, total: hasil.total });
+  await new Promise(selesai => setTimeout(selesai, 700));
+  tutupJendelaUnduh();
+  await new Promise(selesai => setTimeout(selesai, 120));
+
+  const siapPasang = jalankanPemasangan({ installer: tujuan, versi: lama.versi, tema, ukuranByte: hasil.bytes });
+  if (!siapPasang) {
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Pemasangan tidak bisa dijalankan otomatis',
+      pesan: 'Berkas versi sebelumnya sudah diunduh, tetapi pemasangnya tidak bisa dijalankan dari aplikasi.',
+      rincian: 'Jalankan berkas ini untuk memasang versi ' + lama.versi + ':\n' + tujuan
+    });
+    return;
+  }
+  setTimeout(() => app.quit(), 500);
+}
+
 /* ---------- laporan masalah (item 9) ----------
  * Satu langkah untuk pengguna: menu Aplikasi → "Kirim Laporan Masalah…". Paket
  * diagnostik disusun lib/diagnostik.js (modul yang sama dengan skrip CLI), disimpan di
@@ -758,6 +892,18 @@ function alamatManifest() {
   if (hasil.dibuat) log('update.json bawaan dibuat: ' + hasil.url);
   if (hasil.error) log('update.json gagal dibuat (' + hasil.error + '), memakai alamat bawaan');
   return hasil.url || null;
+}
+
+/* Kanal rilis perangkat ini (item 5). Urutan: env BOSP_KANAL (untuk diagnosa) →
+ * "channel" di update.json → "stable". Nilai tak dikenal dianggap "stable" supaya
+ * salah tulis tidak membuat aplikasi berhenti menerima pembaruan. */
+function kanalAplikasi() {
+  const dariEnv = String(process.env.BOSP_KANAL || '').trim();
+  if (dariEnv) return updater.kanalSah(dariEnv);
+  try {
+    const isi = JSON.parse(fs.readFileSync(path.join(folderAppPath(), 'update.json'), 'utf8'));
+    return updater.kanalSah(isi && isi.channel);
+  } catch (_) { return 'stable'; }
 }
 
 /* ---------- pembaruan otomatis saat aplikasi dibuka ---------- */
@@ -947,7 +1093,7 @@ async function cekPembaruan(opsi = {}) {
   let info;
   try {
     log('cek pembaruan' + (otomatis ? ' otomatis' : '') + ': ' + url);
-    info = await updater.periksa({ url, versiSekarang: app.getVersion() });
+    info = await updater.periksa({ url, versiSekarang: app.getVersion(), channel: kanalAplikasi() });
   } catch (error) {
     /* Luring atau server tidak terjangkau: diam saja pada mode otomatis. */
     if (otomatis) { log('cek pembaruan otomatis dilewati: ' + error.message); return; }
@@ -963,6 +1109,22 @@ async function cekPembaruan(opsi = {}) {
     return;
   }
 
+  /* Kanal berbeda (mis. rilis beta di kanal beta, perangkat ini stable): jangan
+   * ditawarkan dan jangan dianggap "sudah terbaru" — keduanya menyesatkan. */
+  if (!info.kanalCocok) {
+    if (otomatis) {
+      log('cek pembaruan otomatis dilewati: kanal manifest ' + info.kanal + ' bukan kanal perangkat ' + info.kanalAplikasi);
+      return;
+    }
+    await tanyaPengguna({
+      judul: 'Pembaruan',
+      pesan: 'Versi terbaru yang tersedia ada di kanal lain.',
+      rincian: 'Kanal perangkat ini: ' + info.kanalAplikasi + '\nKanal manifest: ' + info.kanal
+        + '\n\nUbah "channel" di ' + path.join(folderAppPath(), 'update.json') + ' bila ingin ikut kanal itu.'
+    });
+    return;
+  }
+
   if (!info.adaPembaruan) {
     if (otomatis) { log('cek pembaruan otomatis: sudah versi terbaru (' + app.getVersion() + ')'); return; }
     await tanyaPengguna({
@@ -973,7 +1135,9 @@ async function cekPembaruan(opsi = {}) {
     return;
   }
 
-  if (otomatis && versiDilewati() === String(info.versiBaru)) {
+  /* "Nanti" dihormati per versi, TETAPI tidak berlaku bila versi terpasang sudah di
+   * bawah batas minimum: pembaruan seperti itu wajib, bukan pilihan. */
+  if (!info.wajibPerbarui && otomatis && versiDilewati() === String(info.versiBaru)) {
     log('pembaruan ' + info.versiBaru + ' sudah dijawab "Nanti" sebelumnya; tidak ditawarkan lagi');
     return;
   }
@@ -987,12 +1151,27 @@ async function cekPembaruan(opsi = {}) {
        * butir dan paragraf di dialog. */
       rincian: (info.manifest.notes ? info.manifest.notes + '\n\n' : '')
         + 'Setelah selesai diunduh, aplikasi menawarkan pemasangan otomatis.'
-        + (otomatis ? '\n\nTekan "Nanti" bila belum ingin diperbarui — tawaran ini tidak muncul lagi untuk versi tersebut.' : ''),
-      tombol: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti'],
+        + (info.wajibPerbarui
+          ? '\n\nVersi ini WAJIB dipasang: versi terpasang (' + app.getVersion() + ') sudah di bawah batas '
+            + info.minimum + ', jadi tidak bisa ditunda.'
+          : (otomatis ? '\n\nTekan "Nanti" bila belum ingin diperbarui — tawaran ini tidak muncul lagi untuk versi tersebut.' : '')),
+      /* Wajib = satu tombol saja. Pilihan "Nanti" yang tidak menghasilkan apa-apa hanya
+       * membuat pengguna bingung. */
+      tombol: info.wajibPerbarui ? ['Unduh sekarang'] : (otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti']),
       bawaan: 0,
-      batal: 1
+      batal: info.wajibPerbarui ? 0 : 1
     });
     if (pilihan !== 0) {
+      if (info.wajibPerbarui) {
+        await tanyaPengguna({
+          jenis: 'galat',
+          judul: 'Pembaruan wajib',
+          pesan: 'Aplikasi perlu diperbarui untuk bisa dipakai dengan aman.',
+          rincian: 'Versi terpasang ' + app.getVersion() + ' sudah di bawah batas minimum ' + info.minimum
+            + '. Buka lagi Aplikasi → Cek Pembaruan untuk memulai unduhan.'
+        });
+        return;
+      }
       if (otomatis) tandaiDilewati(info.versiBaru);
       return;
     }
@@ -1111,6 +1290,7 @@ function susunMenu() {
           }
         },
         { label: 'Cek Pembaruan…', click: () => { cekPembaruan(); } },
+        { label: 'Pasang Versi Sebelumnya…', click: () => { pasangVersiSebelumnya(); } },
         { type: 'separator' },
         { label: 'Kirim Laporan Masalah…', click: () => { kirimLaporanMasalah(); } },
         { type: 'separator' },

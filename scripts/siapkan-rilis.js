@@ -111,12 +111,76 @@ const tujuanExe = path.join(tujuanFolder, namaBerkas);
 if (!tanpaSalin) fs.copyFileSync(exe, tujuanExe);
 
 const hash = sha256(tanpaSalin ? exe : tujuanExe);
+/* ---------- kanal, versi minimum, dan versi sebelumnya (item 5) ----------
+ *
+ * Aplikasi sekarang membaca tiga kunci tambahan dari manifest. Semuanya OPSIONAL:
+ * manifest lama tanpa kunci ini tetap terbaca, jadi rilis yang sudah terbit tidak
+ * perlu diubah.
+ *
+ *   --kanal beta                 kanal rilis (bawaan: stable)
+ *   --minimum 3.0.20             versi terendah yang masih didukung; di bawah itu
+ *                                pembaruan menjadi wajib dan "Nanti" tidak berlaku
+ *   --sebelumnya 3.0.20          versi sebelumnya (untuk tombol "Pasang Versi Sebelumnya…")
+ *   --sebelumnya-sha256 <hash>   sha256 installer versi sebelumnya
+ *
+ * `sebelumnya` hanya ditulis bila kedua nilai diberikan. Tanpa sha256, tombol kembali
+ * tidak akan dipakai — dan lebih baik tidak menawarkannya sama sekali daripada
+ * mengunduh berkas yang tidak bisa diperiksa keutuhannya.
+ */
+const kanal = (arg('kanal', 'stable') || 'stable').trim().toLowerCase();
+if (!['stable', 'beta'].includes(kanal)) {
+  console.error('--kanal harus "stable" atau "beta" (diberikan: ' + kanal + ').');
+  process.exit(1);
+}
+const minimum = arg('minimum', '').trim();
+if (minimum && !/^\d+\.\d+\.\d+$/.test(minimum)) {
+  console.error('--minimum harus berbentuk tiga angka, mis. 3.0.20 (diberikan: ' + minimum + ').');
+  process.exit(1);
+}
+if (minimum && /^\d+\.\d+\.\d+$/.test(minimum)) {
+  const angka = v => String(v).split('.').map(Number);
+  const [ax, ay, az] = angka(minimum);
+  const [bx, by, bz] = angka(versi);
+  const lebihBesar = ax > bx || (ax === bx && (ay > by || (ay === by && az > bz)));
+  if (lebihBesar) {
+    console.error('--minimum (' + minimum + ') lebih besar dari versi yang dirilis (' + versi + ').');
+    process.exit(1);
+  }
+}
+
+const versiSebelumnya = arg('sebelumnya', '').trim();
+const shaSebelumnya = arg('sebelumnya-sha256', '').trim();
+let sebelumnya = null;
+if (versiSebelumnya) {
+  if (!/^\d+\.\d+\.\d+$/.test(versiSebelumnya)) {
+    console.error('--sebelumnya harus berbentuk tiga angka (diberikan: ' + versiSebelumnya + ').');
+    process.exit(1);
+  }
+  if (versiSebelumnya === versi) {
+    console.error('--sebelumnya tidak boleh sama dengan versi yang dirilis.');
+    process.exit(1);
+  }
+  if (!/^[0-9a-f]{64}$/i.test(shaSebelumnya)) {
+    console.error('--sebelumnya butuh --sebelumnya-sha256 berisi 64 huruf/angka hex.');
+    console.error('Ambil dengan: node scripts/siapkan-rilis.js --exe <installer-lama> --versi x --kering');
+    process.exit(1);
+  }
+  sebelumnya = {
+    version: versiSebelumnya,
+    url: dasar + '/' + encodeURIComponent('BOSP-Setup-' + versiSebelumnya + '.exe'),
+    sha256: shaSebelumnya.toLowerCase()
+  };
+}
+
 const manifest = {
   version: versi,
   url: dasar + '/' + encodeURIComponent(namaBerkas),
   sha256: hash,
+  channel: kanal,
   notes: catatan || ('Versi ' + versi)
 };
+if (minimum) manifest.minimum = minimum;
+if (sebelumnya) manifest.sebelumnya = sebelumnya;
 fs.writeFileSync(path.join(tujuanFolder, 'latest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
 const mb = (fs.statSync(tanpaSalin ? exe : tujuanExe).size / 1048576).toFixed(1);
@@ -126,6 +190,7 @@ console.log('  latest.json');
 console.log('');
 console.log('sha256 : ' + hash);
 console.log('url    : ' + manifest.url);
+console.log('kanal  : ' + kanal + (minimum ? '   minimum: ' + minimum : '') + (sebelumnya ? '   sebelumnya: ' + sebelumnya.version : ''));
 console.log('');
 console.log('Unggah KEDUA berkas ke hosting, folder yang sama dengan alamat di atas.');
 if (Number(mb) > 100) {

@@ -210,6 +210,36 @@ async function utama() {
     return rapi.butir.length + ' butir · ' + notes.length + ' karakter';
   });
 
+  /* Kunci kanal/versi-minimum/versi-sebelumnya OPSIONAL: rilis lama tidak memilikinya.
+   * Yang diperiksa hanya bila ada — nilainya harus bisa dipakai aplikasi, bukan sekadar
+   * ada. Salah tulis di sini membuat tombol "Pasang Versi Sebelumnya…" mengunduh berkas
+   * yang tidak bisa diverifikasi. */
+  await periksa('kunci opsional (channel / minimum / sebelumnya) sah bila ada', async () => {
+    wajib(manifest, 'manifest tidak terbaca');
+    const catatan = [];
+    if (manifest.channel !== undefined) {
+      wajib(['stable', 'beta'].includes(String(manifest.channel)),
+        'channel harus "stable" atau "beta" (ada: ' + manifest.channel + ')');
+      catatan.push('channel=' + manifest.channel);
+    }
+    if (manifest.minimum !== undefined) {
+      wajib(/^\d+\.\d+\.\d+$/.test(String(manifest.minimum)),
+        'minimum bukan versi tiga angka (' + manifest.minimum + ')');
+      catatan.push('minimum=' + manifest.minimum);
+    }
+    if (manifest.sebelumnya !== undefined) {
+      const s = manifest.sebelumnya || {};
+      wajib(/^\d+\.\d+\.\d+$/.test(String(s.version)), 'sebelumnya.version tidak sah');
+      wajib(/^https:\/\//.test(String(s.url)), 'sebelumnya.url harus https');
+      wajib(String(s.url).includes('BOSP-Setup-' + s.version + '.exe'),
+        'sebelumnya.url tidak menunjuk installer versi ' + s.version);
+      wajib(/^[0-9a-f]{64}$/.test(String(s.sha256)), 'sebelumnya.sha256 bukan 64 heksadesimal');
+      wajib(String(s.version) !== String(manifest.version), 'sebelumnya.version sama dengan versi rilis');
+      catatan.push('sebelumnya=' + s.version);
+    }
+    return catatan.length ? catatan.join(' · ') : 'tidak ada kunci opsional (wajar untuk rilis lama)';
+  });
+
   /* ---------- laporan ---------- */
   console.log('Pemeriksaan:');
   let gagal = 0;

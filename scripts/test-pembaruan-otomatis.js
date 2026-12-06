@@ -79,8 +79,10 @@ console.log('\n4. "Nanti" diingat per versi');
 
 cek('versi yang dilewati disimpan ke berkas',
   /function berkasDilewati\(\)/.test(main) && /update-dilewati\.json/.test(main));
-cek('tidak menawarkan ulang versi yang sama',
-  /if \(otomatis && versiDilewati\(\) === String\(info\.versiBaru\)\)/.test(main));
+/* Sejak item 5, "Nanti" tidak berlaku bila versi terpasang sudah di bawah batas
+ * minimum — pembaruan seperti itu wajib. */
+cek('tidak menawarkan ulang versi yang sama (kecuali pembaruan wajib)',
+  /if \(!info\.wajibPerbarui && otomatis && versiDilewati\(\) === String\(info\.versiBaru\)\)/.test(main));
 cek('jawaban "Nanti" dicatat saat mode otomatis',
   main.includes('if (pilihan !== 0) {') && main.includes('if (otomatis) tandaiDilewati(info.versiBaru);'));
 cek('menu manual tidak terhalang riwayat "Nanti"',
@@ -88,8 +90,10 @@ cek('menu manual tidak terhalang riwayat "Nanti"',
 
 console.log('\n5. Unduhan tetap sama seperti sebelumnya');
 
+/* Pembaruan wajib hanya menawarkan satu tombol: pilihan "Nanti" yang tidak
+ * menghasilkan apa-apa hanya membingungkan. Selain itu tetap dua tombol. */
 cek('tombol unduh tersedia di kotak tawaran',
-  main.includes("tombol: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti']"));
+  main.includes("tombol: info.wajibPerbarui ? ['Unduh sekarang'] : (otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti'])"));
 cek('setelah unduh, pemasangan otomatis tetap ditawarkan',
   /jalankanPemasangan\(\{ installer: tujuan, versi: info\.versiBaru, tema, ukuranByte: hasil\.bytes \}\)/.test(main));
 

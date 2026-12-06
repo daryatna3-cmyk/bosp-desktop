@@ -90,6 +90,7 @@
     "uji:paket": "node scripts/uji-paket.js",
     "test-asar-paket": "node scripts/test-asar-paket.js",
     "test-diagnostik": "node scripts/test-diagnostik.js",
+    "test-kanal-rilis": "node scripts/test-kanal-rilis.js",
     "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
     "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
     "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js",
