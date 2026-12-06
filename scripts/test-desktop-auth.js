@@ -71,6 +71,14 @@ async function main() {
 
   const db = require('../lib/db-local');
   const reset = require('../lib/local-admin-reset');
+  /* Uji ini memerankan BEBERAPA akun bergantian pada satu instalasi, sedangkan
+   * aplikasi desktop sejak lama mengikat instalasi ke akun pertama yang login
+   * (lib/ikatan-akun.js). Tanpa melepas ikatan di antara bagian, akun berikutnya
+   * ditolak 403 dan uji ini selalu merah — uji ini ditulis sebelum aturan itu ada.
+   * Melepas ikatan di sini sah karena setiap bagian memang menguji skenario
+   * perangkat berbeda. Dibetulkan 2026-12-06. */
+  const ikatan = require('../lib/ikatan-akun');
+  const lepasIkatan = () => ikatan.lepas();
 
   /* ---------- Siapkan master uji ---------- */
   await db.request('kabupaten', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kab-uji', nama: 'Subang' } });
@@ -172,6 +180,7 @@ async function main() {
   check('password disimpan sebagai hash scrypt', /^scrypt\$/.test(String(storedUser.password_hash)));
   check('password hash cocok dengan password asli', await verifyScrypt('rahasia123', storedUser.password_hash));
 
+  await lepasIkatan();
   const duplicateSchool = await call('POST', '/api/auth/register', { npsn: '99990001', namaSekolah: 'SD UJI SATU', username: 'sekolah1b', password: 'rahasia123' });
   equal('sekolah sudah punya akun → 409', duplicateSchool.status, 409);
 
@@ -179,6 +188,7 @@ async function main() {
   equal('username duplikat → 409', duplicateUsername.status, 409);
   equal('kode USERNAME_ALREADY_USED', duplicateUsername.data.code, 'USERNAME_ALREADY_USED');
 
+  await lepasIkatan();
   /* Pendaftaran tanpa mengisi nama/NIP tidak boleh mengosongkan master. */
   const registered2 = await call('POST', '/api/auth/register', { npsn: '99990003', namaSekolah: 'SD UJI TIGA', username: 'sekolah3', password: 'rahasia123' });
   equal('registrasi tanpa data kepala → 200', registered2.status, 200);
@@ -197,6 +207,7 @@ async function main() {
   const unknownUser = await call('POST', '/api/auth/login', { username: 'tidak-ada', password: 'apa-saja' });
   equal('user tidak dikenal → 401', unknownUser.status, 401);
 
+  await lepasIkatan(); // perangkat terakhir terikat ke sekolah3 dari bagian [4]
   const loginOk = await call('POST', '/api/auth/login', { username: 'sekolah1', password: 'rahasia123' });
   equal('login ulang tanpa logout → 200 (ambil alih sesi desktop)', loginOk.status, 200);
   equal('role saat login', loginOk.data.user.role, 'SEKOLAH');
@@ -223,16 +234,19 @@ async function main() {
   check('berkas reset diganti nama', Boolean(applied.appliedFile) && fs.existsSync(applied.appliedFile));
   if (applied.appliedFile && fs.existsSync(applied.appliedFile)) fs.unlinkSync(applied.appliedFile);
 
+  await lepasIkatan();
   const adminLogin = await call('POST', '/api/auth/login', { username: 'adminuji', password: 'adminkuat123' });
   equal('login admin lokal → 200', adminLogin.status, 200);
   equal('role admin lokal', adminLogin.data.user.role, 'SUPER_ADMIN');
   const adminRoute = await call('GET', '/api/admin/email-reset-requests', undefined, adminLogin.cookie);
   equal('rute admin terbuka untuk SUPER_ADMIN', adminRoute.status, 200);
 
+  await lepasIkatan();
   const resetAgain = await call('POST', '/api/auth/register', { npsn: '99990002', namaSekolah: 'SD UJI DUA', username: 'sekolah2', password: 'rahasia123' });
   equal('sekolah kedua tetap bisa mendaftar', resetAgain.status, 200);
 
   console.log('\n[9] Login lewat email tertaut (akun hasil tautan Google)');
+  await lepasIkatan();
   const { scrypt } = require('crypto');
   const { promisify } = require('util');
   const scryptAsync = promisify(scrypt);

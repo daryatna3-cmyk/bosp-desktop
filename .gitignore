@@ -56,6 +56,8 @@ supabase/seed-*.sql
 /*.ps1
 /$null
 /temp/
+# Keluaran uji scripts/test-env-rewrite.js (menyiapkan .env tiruan + program awk).
+/tmp/
 /shots/
 /pip-*/
 /node-compile-cache/

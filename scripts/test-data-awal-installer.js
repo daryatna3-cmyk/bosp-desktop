@@ -34,9 +34,13 @@ function cek(nama, syarat, catatan) {
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 const berkas = (pkg.build && pkg.build.files) || [];
 
-cek('WIRING package dan lockfile sama-sama versi 1.0.14',
-  pkg.version === '1.0.14' && JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8')).version === '1.0.14',
-  'versi package/lockfile tidak sinkron');
+/* Nomor versi dulu dipatok ke '1.0.14' sehingga uji ini merah di SEMUA rilis
+ * sesudahnya. Yang sebenarnya dijaga: package.json dan package-lock.json harus
+ * menyebut versi yang SAMA dan berbentuk semver. Dibetulkan 2026-12-06. */
+const lock = JSON.parse(fs.readFileSync(path.join(ROOT, 'package-lock.json'), 'utf8'));
+cek('WIRING package dan lockfile versinya sama',
+  /^\d+\.\d+\.\d+$/.test(String(pkg.version || '')) && pkg.version === String(lock.version || ''),
+  'versi package/lockfile tidak sinkron (package ' + pkg.version + ', lockfile ' + lock.version + ')');
 cek('WIRING seed/**/* ikut dipaket installer',
   berkas.includes('seed/**/*'),
   'build.files tidak memuat seed/**/*: ' + JSON.stringify(berkas));

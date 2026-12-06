@@ -28,10 +28,23 @@ assert.ok(!app.includes('onCellEdit(row, f[0], td)'), 'pemanggil penyunting sel 
 
 // Handler itu satu-satunya di dalam blok sel. Pastikan tidak ada listener 'input'
 // yang tersisa di antara pembuatan sel dan penambahannya ke baris.
-const blokSel = /mod\.fields\.forEach\(f => \{[\s\S]*?trB\.appendChild\(td\);\s*\}\);/.exec(app);
-assert.ok(blokSel, 'blok pembuatan sel harus ditemukan');
-assert.ok(!blokSel[0].includes("addEventListener('input'"), 'tidak boleh ada listener input pada sel tabel editor');
-assert.ok(!blokSel[0].includes('persistWorkbook'), 'sel tidak boleh memicu penyimpanan');
+/* Dulu blok diambil dengan regex dari `mod.fields.forEach(f => {` PERTAMA (itu loop
+ * HEADER tabel) sampai `trB.appendChild(td);` pertama, sehingga potongannya menelan
+ * ratusan baris kode lain — termasuk pemanggilan persistWorkbook milik tab
+ * rincian-barang/persediaan — dan uji selalu merah walau sel tabel editor tetap
+ * read-only. Sekarang potongannya diambil dari loop sel terdekat SEBELUM
+ * `trB.appendChild(td)`. Dibetulkan 2026-12-06. */
+const penanda = "td.contentEditable = 'false';";
+const posTanda = app.indexOf(penanda);
+assert.ok(posTanda > 0, 'penanda sel read-only harus ditemukan');
+const posLoop = app.lastIndexOf('mod.fields.forEach(f => {', posTanda);
+const penandaAppend = 'trB.appendChild(td);';
+const posAppend = app.indexOf(penandaAppend, posTanda);
+assert.ok(posLoop > 0, 'blok pembuatan sel harus ditemukan');
+assert.ok(posAppend > posTanda, 'penambahan sel ke baris harus ditemukan');
+const blokSel = app.slice(posLoop, posAppend + penandaAppend.length);
+assert.ok(!blokSel.includes("addEventListener('input'"), 'tidak boleh ada listener input pada sel tabel editor');
+assert.ok(!blokSel.includes('persistWorkbook'), 'sel tidak boleh memicu penyimpanan');
 
 // Jalur impor PDF harus tetap ada (sumber data satu-satunya).
 assert.ok(app.includes("'/api/upload-arkas'"), 'impor PDF RKAS harus tetap berfungsi');

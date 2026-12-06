@@ -202,13 +202,28 @@ async function ujiWiring() {
   });
 
   await uji('UI punya tombol dan jendela ekspor paket', () => {
-    assert.ok(html.includes('id="btn-ekspor-paket"'), 'tombol #btn-ekspor-paket tidak ada');
+    /* Id tombol berubah dari `btn-ekspor-paket` menjadi `nav-ekspor-paket` ketika
+     * pintasan ini dipindah ke deretan menu samping. Uji lama masih menuntut id
+     * lama sehingga selalu merah walau fiturnya sehat (dibetulkan 2026-12-06).
+     * Yang dijaga sekarang: tombolnya benar-benar ada, dan memang sebuah menu. */
+    assert.ok(html.includes('id="nav-ekspor-paket"'), 'tombol #nav-ekspor-paket tidak ada');
+    assert.ok(/<button[^>]*class="[^"]*nav-item[^"]*"[^>]*id="nav-ekspor-paket"|<button[^>]*id="nav-ekspor-paket"[^>]*class="[^"]*nav-item/.test(html),
+      'tombol ekspor paket bukan menu navigasi (class nav-item hilang)');
     assert.ok(html.includes('id="paket-ekspor-modal"'), 'jendela #paket-ekspor-modal tidak ada');
     assert.ok(html.includes('id="paket-ekspor-periode"'), 'pemilih periode tidak ada');
   });
 
   await uji('tombol benar-benar tersambung ke handler dan endpoint', () => {
-    assert.ok(klien.includes("$('#btn-ekspor-paket')?.addEventListener"), 'tidak ada listener pada tombol ekspor');
+    /* Satu id dipakai di DUA tempat: pegangan `eksporPaketControl` (untuk
+     * menyembunyikan tombol per peran) dan pemasangan listener. Kalau keduanya
+     * berbeda, tombol bisa terlihat tetapi tidak berfungsi — persis jenis bug
+     * yang uji ini dijaga. */
+    assert.ok(klien.includes("const eksporPaketControl = $('#nav-ekspor-paket')"),
+      'pegangan tombol tidak menunjuk #nav-ekspor-paket');
+    assert.ok(klien.includes("$('#nav-ekspor-paket')?.addEventListener"),
+      'tidak ada listener pada tombol ekspor');
+    assert.ok(!klien.includes('#btn-ekspor-paket'),
+      'masih ada rujukan ke id lama #btn-ekspor-paket');
     assert.ok(klien.includes("fetch('/api/sekolah/paket-periode')"), 'daftar periode tidak pernah diminta');
     assert.ok(klien.includes("download('/api/sekolah/ekspor-paket'"), 'unduhan paket tidak pernah dipanggil');
   });

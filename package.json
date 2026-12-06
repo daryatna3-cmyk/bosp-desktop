@@ -97,7 +97,8 @@
     "zona-beku:init": "node docs/tests/tools/frozen-zone.js --init",
     "test-arkas-folder": "node scripts/test-arkas-folder-sekolah.js",
     "test-pembaruan-otomatis": "node scripts/test-pembaruan-otomatis.js",
-    "test-xlsx-ringan": "node scripts/test-xlsx-ringan.js"
+    "test-xlsx-ringan": "node scripts/test-xlsx-ringan.js",
+    "test-template-bersih": "node scripts/test-template-bersih.js"
   },
   "engines": {
     "node": ">=22"

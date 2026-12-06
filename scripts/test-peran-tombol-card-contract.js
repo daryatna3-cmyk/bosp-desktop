@@ -34,9 +34,17 @@ const css = fs.readFileSync(path.join(root, 'public', 'style.css'), 'utf8');
 assert.ok(!/openDataReview/.test(app), 'openDataReview harus sudah dibuang (tidak ada kode mati)');
 assert.ok(!/review-data/.test(app), "aksi 'review-data' harus sudah dibuang");
 assert.ok(!/Review%20Data\.png/.test(app), 'ikon Review Data tidak boleh dipakai lagi');
+/* Sejak ada mode editor khusus ekspor (`exportOnlyEditor`), aturannya ditulis
+ * dengan awalan itu. Uji lama menuntut baris persis tanpa awalan sehingga merah.
+ * Yang dijaga tetap: kedua peran itu WAJIB tetap ada di daftar tanpa tombol.
+ * Dibetulkan 2026-12-06. */
 assert.ok(
-  /const tombolDitiadakan = peranSekarang === 'SUPER_ADMIN' \|\| peranSekarang === 'ADMIN_KABUPATEN';/.test(app),
+  /const tombolDitiadakan = (exportOnlyEditor \|\| )?peranSekarang === 'SUPER_ADMIN' \|\| peranSekarang === 'ADMIN_KABUPATEN';/.test(app),
   'Super Admin & Admin Kabupaten harus tanpa tombol'
+);
+assert.ok(
+  /exportOnlyEditor/.test(app),
+  'penanda exportOnlyEditor harus dikenali (dipakai aturan tombol)'
 );
 assert.ok(
   /if \(tombolDitiadakan\) \{[\s\S]{0,160}addButton\.dataset\.action = '';/.test(app),
@@ -99,7 +107,13 @@ assert.ok(
   /const regionalEditor = admin && \(state\.current === 'bku' \|\| state\.current === 'bhp'\);/.test(app),
   'batasnya HANYA tab BKU & BHP — di RKAS card unggah tetap tampil'
 );
-assert.ok(/importBoxEl\.classList\.toggle\('hidden', regionalEditor\);/.test(app), 'card unggah disembunyikan dengan syarat itu');
+/* Syaratnya kini `regionalEditor || exportOnlyEditor` (mode editor khusus ekspor).
+ * Uji lama menuntut syarat persis `regionalEditor` saja sehingga merah, padahal
+ * kartu unggah tetap disembunyikan untuk editor regional. Dibetulkan 2026-12-06. */
+assert.ok(
+  /importBoxEl\.classList\.toggle\('hidden', regionalEditor( \|\| exportOnlyEditor)?\);/.test(app),
+  'card unggah disembunyikan dengan syarat itu'
+);
 assert.ok(!/importBoxEl\.classList\.toggle\('hidden', admin\);/.test(app), 'jangan menyembunyikan hanya karena peran admin (card-nya hilang di RKAS)');
 assert.ok(/else if \(schoolImportSlot\) schoolImportSlot\.appendChild\(importBoxEl\);/.test(app), 'akun sekolah tetap memakai kartu unggahnya');
 

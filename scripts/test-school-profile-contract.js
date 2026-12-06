@@ -76,8 +76,12 @@ assert.ok(
 
 /* ---------- 3b. Kolom kepala/bendahara memang berisi data itu (patokan DAFTAR SEKOLAH) ---------- */
 
+/* Nilai sel kini dirapikan lewat String(...).trim() dan ditulis satu per baris,
+ * bukan lagi `c.L || ''` sebaris. Uji lama menuntut bentuk lama sehingga merah.
+ * Yang dijaga tetap sama dan lebih ketat: URUTAN kolom tidak boleh tertukar
+ * (L kepala, M NIP kepala, N bendahara, O NIP bendahara). Dibetulkan 2026-12-06. */
 assert.ok(
-  /kepalaSekolah: c\.L \|\| '',[\s\S]{0,60}nipKepala: c\.M \|\| '', bendahara: c\.N \|\| '', nipBendahara: c\.O \|\| ''/.test(server),
+  /kepalaSekolah: String\(cells\.L \|\| ''\)\.trim\(\),[\s\S]{0,140}nipKepala: String\(cells\.M \|\| ''\)\.trim\(\),[\s\S]{0,140}bendahara: String\(cells\.N \|\| ''\)\.trim\(\),[\s\S]{0,140}nipBendahara: String\(cells\.O \|\| ''\)\.trim\(\),/.test(server),
   'peta kolom DAFTAR SEKOLAH harus tetap: L kepala, M NIP kepala, N bendahara, O NIP bendahara'
 );
 assert.ok(

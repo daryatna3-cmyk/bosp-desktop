@@ -52,7 +52,11 @@ function routeBlock(source, declaration) {
 }
 
 const getSessionSrc = sliceBetween(server, 'function getSession(req)', 'function activeSessionConflict', 'getSession');
-const setSessionSrc = sliceBetween(server, 'function setSession(res, user)', 'function clearSession', 'setSession');
+/* Penanda awal sengaja HANYA sampai nama parameter: sejak 2026-11-xx
+ * setSession punya parameter ketiga `options = {}` (mis. untuk "ingat saya"),
+ * sehingga penanda lama `function setSession(res, user)` tidak lagi cocok dan
+ * uji ini merah padahal isi fungsinya tidak berubah. Dibetulkan 2026-12-06. */
+const setSessionSrc = sliceBetween(server, 'function setSession(res, user', 'function clearSession', 'setSession');
 const clearSessionSrc = sliceBetween(server, 'function clearSession(req, res)', 'function createPendingGoogleSession', 'clearSession');
 const conflictSrc = sliceBetween(server, 'function activeSessionConflict(user, req)', 'function appendSetCookie', 'activeSessionConflict');
 const consumeSrc = sliceBetween(server, 'function consumePendingGoogleSession(token)', '/* Kategori R1', 'consumePendingGoogleSession');
@@ -177,8 +181,17 @@ assert.ok(
 );
 
 const loginSrc = routeBlock(server, "app.post('/api/auth/login'");
+/* Sejak ada cabang "pendaftaran masih MENUNGGU" (403 PENDAFTARAN_MENUNGGU), jawaban
+ * 401 tidak lagi sebaris tepat sesudah `if (!user)` — uji lama menuntut bentuk
+ * sebaris itu sehingga selalu merah. Yang dijaga sekarang tetap sama intinya:
+ * kredensial salah WAJIB 401 dengan pesan seragam, dan tidak boleh ada pesan yang
+ * membocorkan bagian mana yang salah. Dibetulkan 2026-12-06. */
 assert.ok(
-  /if \(!user\) return res\.status\(401\)\.json\(\{ error: 'Username atau Password tidak cocok\.' \}\);/.test(loginSrc),
+  /return res\.status\(401\)\.json\(\{ error: 'Username atau Password tidak cocok\.' \}\)/.test(loginSrc),
+  'kredensial salah harus 401 dengan pesan seragam'
+);
+assert.ok(
+  !/Password salah|Username tidak (ada|ditemukan|terdaftar)|akun tidak ditemukan|user tidak ditemukan/i.test(loginSrc),
   'kredensial salah harus 401 tanpa membocorkan bagian mana yang salah'
 );
 assert.ok(
@@ -199,9 +212,18 @@ assert.ok(/user: session \? session\.user : null/.test(statusSrc), 'google-statu
 
 /* 3b. Cookie sesi + tidak ada kebocoran kata sandi di badan jawaban. */
 assert.ok(/SESSION_TTL_MS = 7 \* 24 \* 60 \* 60 \* 1000/.test(server), 'TTL sesi harus 7 hari');
+/* Max-Age tidak lagi dihitung langsung dari SESSION_TTL_MS, tetapi dari `ttlMs`
+ * yang bisa diperpanjang opsi "ingat saya" (options.days). Uji lama menuntut
+ * SESSION_TTL_MS sehingga merah. Yang dijaga sekarang: atribut keamanan cookie
+ * tetap lengkap, Max-Age tetap diturunkan dari TTL, dan bawaannya tetap 7 hari.
+ * Dibetulkan 2026-12-06. */
 assert.ok(
-  /\$\{SESSION_COOKIE\}=\$\{encodeURIComponent\(token\)\}; HttpOnly; SameSite=Lax; Path=\/; Max-Age=\$\{Math\.floor\(SESSION_TTL_MS \/ 1000\)\}/.test(setSessionSrc),
+  /HttpOnly; SameSite=Lax; Path=\/; Max-Age=\$\{Math\.floor\([A-Za-z]+ \/ 1000\)\}/.test(setSessionSrc),
   'cookie sesi harus HttpOnly, SameSite=Lax, Path=/, dan ber-Max-Age dari TTL'
+);
+assert.ok(
+  /const ttlMs = \(Number\(options\.days\) > 0 \? Number\(options\.days\) : 7\) \* 24 \* 60 \* 60 \* 1000/.test(setSessionSrc),
+  'umur sesi harus bawaan 7 hari bila options.days tidak diisi'
 );
 assert.ok(!/res\.(json|send)\([^\n]*password_hash/.test(server), 'jawaban JSON tidak boleh memuat password_hash');
 assert.ok(!/res\.(json|send)\(\{[^}]*\bpassword\s*:/.test(server), 'jawaban JSON tidak boleh memuat kata sandi');

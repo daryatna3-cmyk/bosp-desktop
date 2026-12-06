@@ -20,9 +20,26 @@ const server = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
 
 /* ---------- 1. Tab BKU: tabel penuh, kolom URAIAN dipangkas ---------- */
 
-const blok = /\/\/ Tab BKU: kolom URAIAN dipangkas[\s\S]*?\n    \}/.exec(app);
-assert.ok(blok, 'blok penyesuaian lebar tab BKU harus ada');
-const kode = blok[0];
+/* Dulu blok dicari dengan regex `...[\s\S]*?\n    \}` yang berhenti di kurung tutup
+ * PERTAMA. Sejak ada blok rincian-barang tepat sesudah komentar itu, regex lama
+ * berhenti terlalu cepat sehingga `if (state.current === 'bku')` tidak ikut
+ * terambil dan uji merah padahal tab BKU tetap seperti rancangan.
+ * Sekarang akhir blok dicari dengan mencocokkan kurung kurawal. Dibetulkan 2026-12-06. */
+const posKomentar = app.indexOf('// Tab BKU: kolom URAIAN dipangkas');
+assert.ok(posKomentar > 0, 'blok penyesuaian lebar tab BKU harus ada');
+const posBku = app.indexOf("if (state.current === 'bku') {", posKomentar);
+assert.ok(posBku > 0, 'blok BKU harus ada setelah komentarnya');
+let kedalaman = 0;
+let akhirBlok = -1;
+for (let i = app.indexOf('{', posBku); i < app.length; i += 1) {
+  if (app[i] === '{') kedalaman += 1;
+  else if (app[i] === '}') {
+    kedalaman -= 1;
+    if (kedalaman === 0) { akhirBlok = i + 1; break; }
+  }
+}
+assert.ok(akhirBlok > 0, 'akhir blok BKU harus ketemu');
+const kode = app.slice(posKomentar, akhirBlok);
 
 // Hanya tab BKU. Tab arkas dan bhp tidak boleh ikut tersentuh.
 assert.ok(kode.includes("if (state.current === 'bku')"), 'penyesuaian lebar hanya untuk tab BKU');

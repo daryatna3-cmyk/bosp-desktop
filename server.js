@@ -1042,7 +1042,13 @@ app.post('/api/auth/release-device-binding', async (req, res) => {
   if (req.body && Object.prototype.hasOwnProperty.call(req.body, 'challenge')) {
     return res.status(400).json({ error: 'Format challenge lama tidak didukung. Gunakan kode yang dibuat berdasarkan NPSN.', code: 'FORMAT_CHALLENGE_LAMA' });
   }
-    const kode = String(req.body?.kode || '').trim().replace(/\s+/g, '').toUpperCase();
+    /* JANGAN di-uppercase. Kode pelepasan ditandatangani lalu ditulis sebagai
+     * base64url (lib/pro-license.js: b64urlEncode), dan base64url PEKA huruf
+     * besar/kecil. Dengan `.toUpperCase()` di sini, kode yang sah selalu gagal
+     * diurai ("KODE_TIDAK_VALID") sehingga SEMUA kode pelepasan dari alat PRO
+     * ditolak 403 — ditemukan lewat scripts/test-ikatan-akun.js 2026-12-06.
+     * Yang dibuang hanya spasi/baris baru dan tanda kutip sisa salin-tempel. */
+    const kode = String(req.body?.kode || '').trim().replace(/[\s"'`]+/g, '');
   if (!kode) return res.status(400).json({ error: 'Kode pelepasan wajib diisi.', code: 'DEVICE_RELEASE_CODE_REQUIRED' });
 
   let nonce;

@@ -9,7 +9,19 @@ const SKRIP = 'scripts/deploy/pindah-produksi.sh';
 const DIR = 'tmp/uji-env';
 fs.mkdirSync(DIR, { recursive: true });
 
-const isi = fs.readFileSync(SKRIP, 'utf8');
+/* Uji ini menjalankan program awk ASLI dari skrip deploy Linux, jadi butuh bash +
+ * awk. Di Windows (tanpa WSL) keduanya tidak ada — dulu uji ini gagal dengan
+ * pesan menyesatkan "program awk tidak ketemu di skrip" padahal masalahnya
+ * lingkungan. Sekarang dilewati dengan jelas, bukan dinyatakan lulus diam-diam. */
+const adaAwk = spawnSync('bash', ['-c', 'command -v awk'], { encoding: 'utf8' });
+if (adaAwk.error || adaAwk.status !== 0) {
+  console.log('DILEWATI: uji ini butuh bash + awk (skrip deploy Linux). Jalankan di WSL/Linux.');
+  process.exit(0);
+}
+
+/* Berkas .sh di Windows sering ber-CRLF; penanda di bawah memakai "\n" sehingga
+ * pencarian gagal walau isinya benar. Dibetulkan 2026-12-06. */
+const isi = fs.readFileSync(SKRIP, 'utf8').replace(/\r\n/g, '\n');
 const mulai = isi.indexOf("awk '\n");
 if (mulai < 0) { console.error('GAGAL: program awk tidak ketemu di skrip'); process.exit(1); }
 const akhir = isi.indexOf("' \"$ENVFILE\" > \"$BAKDIR/.env-baru\"", mulai);

@@ -89,12 +89,6 @@ async function call(method, url, body, cookie) {
   ];
   check('scope kode admin sesuai kabupaten/kecamatan/super admin', adminVerifyChecks.every(Boolean));
   const { privateKey, publicKey } = crypto.generateKeyPairSync('ed25519');
-  await ikatan.lepas();
-  const loginAdminUji = await call('POST', '/api/auth/login', { username: 'adminkec@uji', password: 'AdminKec123' });
-  equal('login admin kecamatan mengikat role dan cakupan', loginAdminUji.status, 200);
-  const ikatanAdmin = await ikatan.baca();
-  equal('role admin tersimpan dalam ikatan', ikatanAdmin.role, 'ADMIN_KECAMATAN');
-  equal('wilayah admin kecamatan tersimpan dalam ikatan', ikatanAdmin.kecamatanId, 'kec-i');
   const payloadKodePro = JSON.stringify({ v: 1, npsn: '20238881', sampai: '2099-12-31', plan: 'PRO' });
   const kodeProUji = proLicense.b64urlEncode(Buffer.from(payloadKodePro)) + '.' + proLicense.b64urlEncode(crypto.sign(null, Buffer.from(payloadKodePro), privateKey));
   const verifyDeviceReleaseCodeAsTest = proLicense.verifyDeviceReleaseCode;
@@ -102,8 +96,13 @@ async function call(method, url, body, cookie) {
   const backupCalls = [];
   const realBackup = localBackup.runBackup;
   const releaseLedger = path.join(TMP, 'data', 'device-release-codes-used.json');
-  const releaseCode = (npsn, expiresAt = Date.now() + 15 * 60 * 1000, nonce = crypto.randomBytes(24).toString('base64url')) =>
-    signReleaseCode({ npsn, expiresAt, nonce }, privateKey);
+  /* signReleaseCode sekarang MENOLAK kode yang masa berlakunya bukan 15 menit
+   * (RELEASE_TTL_MS). Dulu uji membuat kode kedaluwarsa dengan cara mengirim
+   * expiresAt di masa lalu — itu ditolak saat PENANDATANGANAN, bukan saat
+   * verifikasi, sehingga uji gagal total. Kode kedaluwarsa kini dibuat dengan
+   * issuedAt di masa lalu + selisih 15 menit yang sah. Dibetulkan 2026-12-06. */
+  const releaseCode = (npsn, expiresAt = Date.now() + 15 * 60 * 1000, nonce = crypto.randomBytes(24).toString('base64url'), issuedAt = undefined) =>
+    signReleaseCode(issuedAt ? { npsn, expiresAt, nonce, issuedAt } : { npsn, expiresAt, nonce }, privateKey);
   localBackup.runBackup = async (options) => {
     backupCalls.push({ binding: await ikatan.baca(), options });
     return { ok: true, created: true, dir: path.join(TMP, 'backup-test'), dbBytes: fs.statSync(process.env.BOSP_LOCAL_DB).size };
@@ -115,6 +114,15 @@ async function call(method, url, body, cookie) {
     try { const r = await fetch(base + '/healthz'); if (r.ok) break; } catch (_) {}
     await new Promise(r => setTimeout(r, 400));
   }
+
+  console.log('[0] Login admin kecamatan mengikat role & cakupan');
+  await ikatan.lepas();
+  const loginAdminUji = await call('POST', '/api/auth/login', { username: 'adminkec@uji', password: 'AdminKec123' });
+  equal('login admin kecamatan mengikat role dan cakupan', loginAdminUji.status, 200);
+  const ikatanAdmin = await ikatan.baca();
+  equal('role admin tersimpan dalam ikatan', ikatanAdmin.role, 'ADMIN_KECAMATAN');
+  equal('wilayah admin kecamatan tersimpan dalam ikatan', ikatanAdmin.kecamatanId, 'kec-i');
+  await ikatan.lepas(); // bagian [1] menguji perangkat yang belum terikat
 
   console.log('[1] Login pertama mengikat perangkat');
   equal('sebelum login belum terikat', await ikatan.baca(), null);
@@ -150,7 +158,16 @@ async function call(method, url, body, cookie) {
   process.env.BOSP_DESKTOP = '1';
   const statusPerangkat = await call('GET', '/api/auth/google-status');
   equal('status login memberi NPSN ikatan untuk admin', statusPerangkat.data && statusPerangkat.data.ikatan && statusPerangkat.data.ikatan.npsn, '20238881');
-  equal('endpoint permintaan lama sudah dihapus', (await call('POST', '/api/auth/device-binding-release-request', {})).status, 404);
+  /* Rute lama memang sudah tidak ada di server.js. Tetapi rute /api yang tidak
+   * dikenal sekarang dijawab 401 (bukan 404) supaya daftar rute tidak bocor —
+   * jadi menuntut angka 404 membuat uji merah padahal rutenya benar-benar hilang.
+   * Sekarang diperiksa dua-duanya: tidak ada di sumber, dan tidak bisa dipakai.
+   * Dibetulkan 2026-12-06. */
+  check('endpoint permintaan lama sudah dihapus dari server.js',
+    !fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8').includes('device-binding-release-request'));
+  const ruteLama = await call('POST', '/api/auth/device-binding-release-request', {});
+  check('endpoint permintaan lama tidak bisa dipakai',
+    ruteLama.status !== 200 && !(ruteLama.data && ruteLama.data.ok === true), 'dapat ' + ruteLama.status);
   const challengeLama = await call('POST', '/api/auth/release-device-binding', { kode: releaseCode('20238881'), challenge: 'x' });
   equal('format challenge lama ditolak eksplisit', challengeLama.status, 400);
   const kodePalsu = await call('POST', '/api/auth/release-device-binding', { kode: 'palsu' });
@@ -161,7 +178,8 @@ async function call(method, url, body, cookie) {
   const kodeNpsnLain = releaseCode('20238882');
   const pinjam = await call('POST', '/api/auth/release-device-binding', { kode: kodeNpsnLain });
   equal('kode untuk NPSN lain ditolak', pinjam.status, 403);
-  const kodeKedaluwarsa = releaseCode('20238881', Date.now() - 1000);
+  const terbitKedaluwarsa = Date.now() - 60 * 60 * 1000;
+  const kodeKedaluwarsa = releaseCode('20238881', terbitKedaluwarsa + 15 * 60 * 1000, undefined, terbitKedaluwarsa);
   const expiredRelease = await call('POST', '/api/auth/release-device-binding', { kode: kodeKedaluwarsa });
   equal('kode pelepasan kedaluwarsa ditolak', expiredRelease.status, 403);
   const kode = releaseCode('20238881');
