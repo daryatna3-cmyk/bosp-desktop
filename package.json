@@ -88,6 +88,7 @@
     "nsis:patch": "node scripts/patch-nsis-installer.js",
     "dist:dir": "electron-builder --win dir",
     "uji:paket": "node scripts/uji-paket.js",
+    "test-asar-paket": "node scripts/test-asar-paket.js",
     "test-persediaan-admin": "node scripts/test-persediaan-admin-contract.js",
     "test-rekap-regional-kode": "node scripts/test-rekap-regional-kode-rekening.js",
     "test-pembaruan-pasang": "node scripts/test-pembaruan-pasang-contract.js",
@@ -137,7 +138,12 @@
     "npmRebuild": false,
     "productName": "Kertas Kerja BOSP",
     "copyright": "Copyright © 2026 Kertas Kerja BOSP",
-    "asar": false,
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/pdfjs-dist/**",
+      "seed/**",
+      "template/**"
+    ],
     "directories": {
       "output": "dist"
     },

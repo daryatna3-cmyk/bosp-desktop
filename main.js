@@ -190,14 +190,26 @@ function spawnServer(port, token) {
    * terdeteksi saat menekan Ambil dari ARKAS (laporan pemilik 2026-12-05). */
   try { env.BOSP_DOKUMEN_DIR = app.getPath('documents'); }
   catch (_) { /* biarkan server memakai tebakan cadangannya */ }
+  /* Folder kerja proses server TIDAK boleh berada DI DALAM arsip. Sejak `asar: true`
+   * (item 6) APP_ROOT berakhiran app.asar — folder yang tidak benar-benar ada di
+   * Windows, sehingga `spawn` dengan cwd itu gagal dan servernya tidak pernah siap
+   * (gejalanya: jendela menggantung di halaman tunggu, tanpa pesan galat). Untuk
+   * keadaan itu dipakai folder induknya (resources). */
+  const cwdServer = /\.asar$/i.test(APP_ROOT) ? path.dirname(APP_ROOT) : APP_ROOT;
   const child = spawn(process.execPath, [path.join(APP_ROOT, 'server.js')], {
-    cwd: APP_ROOT,
+    cwd: cwdServer,
     env,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true
   });
   child.stdout.on('data', pushServerLog);
   child.stderr.on('data', pushServerLog);
+  /* Tanpa penangan ini, kegagalan menjalankan proses (mis. ENOENT/ENOTDIR) hanya
+   * muncul sebagai galat tak tertangani dan aplikasi tampak menggantung. */
+  child.on('error', error => {
+    log('server gagal dijalankan: ' + error.message);
+    pushServerLog(Buffer.from('server gagal dijalankan: ' + error.message));
+  });
   child.on('exit', (code, signal) => {
     if (quitting || serverProcess !== child) return;
     log('server berhenti tak terduga: code=' + code + ' signal=' + signal);
@@ -278,23 +290,32 @@ function stopServer() {
 
 /* ---------- backup dari menu ---------- */
 
-function jalankanBackup() {
-  return new Promise(resolve => {
-    const env = shellHelpers.serverEnv({
-      port: serverPort || 3100,
-      appRoot: APP_ROOT,
-      resourceRoot: RESOURCE_ROOT,
-      electronAsNode: true,
-      baseEnv: process.env
-    });
-    const child = spawn(process.execPath, [path.join(APP_ROOT, 'scripts', 'backup-now.js')], {
-      cwd: APP_ROOT, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true
-    });
-    let out = '';
-    child.stdout.on('data', chunk => { out += chunk; });
-    child.stderr.on('data', chunk => { out += chunk; });
-    child.on('exit', () => resolve(out.trim()));
-  });
+/* Dulu menu ini menjalankan `scripts/backup-now.js` sebagai proses terpisah. Itu TIDAK
+ * PERNAH bisa bekerja pada aplikasi terpasang: `build.files` memuat `!scripts/**`, jadi
+ * berkas itu tidak ikut dipaket. Akibatnya menu Backup Sekarang selalu menjawab
+ * "Tidak ada keluaran." sekarang cadangan dibuat langsung di proses utama memakai
+ * lib/local-backup, modul yang sama dengan yang dipakai skrip itu. */
+async function jalankanBackup() {
+  try {
+    const appPaths = require('./lib/app-paths');
+    const backup = require('./lib/local-backup');
+    const dbFile = path.join(appPaths.DATA_DIR, 'bosp.db');
+    if (!fs.existsSync(dbFile)) return 'Basis data belum ada: ' + dbFile;
+    const result = await backup.runBackup({ force: true });
+    if (!result.ok) return 'Cadangan GAGAL: ' + (result.error || result.reason || 'sebab tidak diketahui');
+    const baris = [
+      'Cadangan dibuat: ' + result.dir,
+      '  ukuran bosp.db : ' + (result.dbBytes / 1024 / 1024).toFixed(2) + ' MB',
+      '  berkas data    : ' + result.dataFiles,
+      '  total baris    : ' + result.totalRows
+    ];
+    if (result.cekCadangan) baris.push('  pemeriksaan    : ' + result.cekCadangan);
+    if (result.pruned && result.pruned.length) baris.push('  cadangan lama dihapus: ' + result.pruned.join(', '));
+    baris.push('  jumlah cadangan tersimpan: ' + result.backups);
+    return baris.join('\n');
+  } catch (error) {
+    return 'Cadangan GAGAL: ' + error.message;
+  }
 }
 
 /* ---------- jendela ---------- */

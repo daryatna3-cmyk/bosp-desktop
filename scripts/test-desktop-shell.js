@@ -67,8 +67,21 @@ async function main() {
   }
   console.log('\n[2] Folder resources');
   check('mode pengembangan memakai folder aplikasi', helpers.resolveResourceRoot({ isPackaged: false, appPath: ROOT }) === ROOT);
-  const packaged = helpers.resolveResourceRoot({ isPackaged: true, resourcesPath: 'C:\\Program Files\\BOSP\\resources', appPath: ROOT });
-  check('mode terpaket memakai resources/app', packaged === path.join('C:\\Program Files\\BOSP\\resources', 'app'), packaged);
+  /* Sejak asar diaktifkan, bundel aplikasi bernama resources\app.asar. Folder
+   * resources\app hanya dipakai kalau benar-benar ada (asar dimatikan). */
+  const paketAsar = helpers.resolveResourceRoot({
+    isPackaged: true,
+    resourcesPath: path.join(ROOT, 'tidak-ada-folder-resources'),
+    appPath: path.join(ROOT, 'dist', 'win-unpacked', 'resources', 'app.asar')
+  });
+  check('mode terpaket tanpa resources/app memakai jalur bundel (app.asar)',
+    paketAsar === path.join(ROOT, 'dist', 'win-unpacked', 'resources', 'app.asar'), paketAsar);
+
+  const folderApp = path.join(ROOT, 'temp', 'uji-ada-app', 'app');
+  fs.mkdirSync(folderApp, { recursive: true });
+  const paketFolder = helpers.resolveResourceRoot({ isPackaged: true, resourcesPath: path.dirname(folderApp), appPath: 'D:\\lain\\app.asar' });
+  check('mode terpaket yang masih punya folder resources/app memakai folder itu',
+    paketFolder === folderApp, paketFolder);
 
   console.log('\n[3] Env proses server');
   const env = helpers.serverEnv({
