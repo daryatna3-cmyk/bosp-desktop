@@ -6528,4 +6528,10 @@ app.listen(PORT, HOST, () => {
       console.error('[local-backup] gagal memulai cadangan otomatis: ' + error.message);
     }
   }, 6000);
+
+  /* Panaskan pembaca PDF (usulan no. 6): pdfjs menyiapkan worker/font/CMap pada
+   * pembacaan PERTAMA (±1,1 detik, terukur). Tanpa pemanasan, biaya itu dibayar
+   * pengguna saat menekan "Unggah PDF" untuk pertama kali. Ditunda 2 detik supaya
+   * tidak berebut dengan pembuatan jendela; gagal pun tidak menggagalkan start. */
+  require('./lib/parser-panas').hangatkan().catch(() => null);
 });

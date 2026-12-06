@@ -42,7 +42,7 @@ function sha256(berkas) {
 
 const exe = arg('exe');
 const versi = arg('versi');
-const catatan = arg('catatan', '');
+let catatan = arg('catatan', '');
 let dasar = arg('dasar', '').replace(/\/+$/, '');
 const repo = arg('repo').trim();
 if (!dasar && repo) dasar = 'https://github.com/' + repo.replace(/^\/+|\/+$/g, '') + '/releases/latest/download';
@@ -57,8 +57,47 @@ if (!/^\d+\.\d+\.\d+$/.test(versi)) {
   process.exit(1);
 }
 
+/* Catatan rilis diambil dari git: docs/rilis/v<versi>.md (lihat docs/rilis/README.md).
+ * Dulu teksnya hanya dari --catatan, sehingga riwayat "versi ini berubah apa" hilang
+ * bersama folder rilis. Bila berkas versi itu belum ada, perintah BERHENTI — lebih baik
+ * gagal di sini daripada mengirim pembaruan tanpa keterangan. --catatan tetap menang
+ * bila diberikan (untuk keadaan darurat). */
+if (!catatan) {
+  const berkasCatatan = path.join(__dirname, '..', 'docs', 'rilis', 'v' + versi + '.md');
+  if (!fs.existsSync(berkasCatatan)) {
+    console.error('Catatan rilis belum ada: docs/rilis/v' + versi + '.md');
+    console.error('Buat kerangkanya dulu: node scripts/catat-rilis.js --versi ' + versi);
+    process.exit(1);
+  }
+  const isi = fs.readFileSync(berkasCatatan, 'utf8').trim();
+  if (!/^\s*[-*]\s+\S/m.test(isi)) {
+    console.error('Catatan rilis kosong (belum ada butir): docs/rilis/v' + versi + '.md');
+    process.exit(1);
+  }
+  catatan = isi.slice(0, 4000);
+  console.log('Catatan rilis diambil dari docs/rilis/v' + versi + '.md');
+}
+
 const namaBerkas = path.basename(exe);
 const tujuanFolder = path.resolve('rilis');
+
+/* --kering: hitung semuanya, cetak hasilnya, tapi JANGAN menulis apa pun ke rilis\.
+ * Alasannya nyata: menjalankan skrip ini untuk mencoba-coba pernah menimpa
+ * rilis\latest.json milik versi yang sudah terbit. Dengan mode kering, percobaan
+ * aman. */
+const kering = process.argv.includes('--kering');
+if (kering) {
+  const isi = fs.readFileSync(exe);
+  const hashKering = crypto.createHash('sha256').update(isi).digest('hex');
+  console.log('[KERING] Versi      : ' + versi);
+  console.log('[KERING] Berkas     : ' + namaBerkas + '  (' + (isi.length / 1048576).toFixed(1) + ' MB)');
+  console.log('[KERING] sha256     : ' + hashKering);
+  console.log('[KERING] url        : ' + (arg('dasar', 'https://kertas-kerja.my.id/update/bosp') + '/' + encodeURIComponent(namaBerkas)));
+  console.log('[KERING] catatan    : ' + catatan.length + ' karakter (dari docs/rilis/v' + versi + '.md)');
+  console.log('[KERING] Tidak ada berkas yang ditulis. Jalankan tanpa --kering untuk membuat rilis\\latest.json.');
+  process.exit(0);
+}
+
 fs.mkdirSync(tujuanFolder, { recursive: true });
 const tujuanExe = path.join(tujuanFolder, namaBerkas);
 fs.copyFileSync(exe, tujuanExe);

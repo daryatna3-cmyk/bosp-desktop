@@ -100,7 +100,11 @@
     "test-xlsx-ringan": "node scripts/test-xlsx-ringan.js",
     "test-template-bersih": "node scripts/test-template-bersih.js",
     "test-kelola-akun": "node scripts/test-kelola-akun-kecamatan.js",
-    "test-api-flow": "node scripts/test-api-flow.js"
+    "test-api-flow": "node scripts/test-api-flow.js",
+    "test-parser-panas": "node scripts/test-parser-panas.js",
+    "diagnostik": "node scripts/ekspor-diagnostik.js",
+    "catat-rilis": "node scripts/catat-rilis.js",
+    "rapikan-pemasang": "node scripts/bersihkan-pemasang.js"
   },
   "engines": {
     "node": ">=22"
