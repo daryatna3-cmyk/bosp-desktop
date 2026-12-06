@@ -27,6 +27,16 @@ const { parsePdf } = require('../lib/parser');
 const ROOT = path.resolve(__dirname, '..');
 const TMP = path.join(ROOT, 'data', `.tmp-golden-${process.pid}`);
 
+/* `sample/*.pdf` adalah dokumen sekolah NYATA dan sengaja tidak ikut repo (.gitignore).
+ * Uji ini membaca dua PDF contoh; tanpa keduanya tidak ada yang bisa diuji. Di klon
+ * baru/GitHub Actions berhenti dengan kode 0 + alasan, bukan gagal. */
+const PDF_DIPAKAI = ['sample-bku-bhp.pdf', 'BKU KORANJI.pdf'];
+const PDF_HILANG = PDF_DIPAKAI.filter(n => !fs.existsSync(path.join(ROOT, 'sample', n)));
+if (PDF_HILANG.length) {
+  require('./_fixture').lewatiUji('test-desktop-golden', PDF_HILANG);
+  process.exit(0);
+}
+
 process.env.BOSP_APPDATA = TMP;
 delete process.env.BOSP_DATA_DIR;
 delete process.env.BOSP_TEMPLATE_DIR;

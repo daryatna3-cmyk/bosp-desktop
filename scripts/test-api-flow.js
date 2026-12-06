@@ -28,6 +28,14 @@ const PORT = Number(process.env.BOSP_TEST_PORT || 3197);
 const BASE = 'http://127.0.0.1:' + PORT;
 const SAMPLE_PDF = path.join(ROOT, 'sample', 'SAMPEL BKU SIDA.pdf');
 
+/* `sample/*.pdf` adalah dokumen sekolah NYATA dan sengaja tidak ikut repo (.gitignore).
+ * Di klon baru/GitHub Actions berkasnya tidak ada, jadi uji ini tidak bisa dijalankan —
+ * bukan karena kodenya salah. Berhenti dengan kode 0 dan alasan yang jelas. */
+if (!fs.existsSync(SAMPLE_PDF)) {
+  require('./_fixture').lewatiUji('test-api-flow', 'SAMPEL BKU SIDA.pdf');
+  process.exit(0);
+}
+
 /* Lingkungan uji: basis data & appdata sementara, tanpa Supabase. */
 /* Sapu sisa jalankan sebelumnya: di Windows berkas SQLite masih terkunci saat proses
  * keluar, jadi folder .tmp-apiflow-* biasanya baru bisa dihapus pada jalankan berikutnya. */

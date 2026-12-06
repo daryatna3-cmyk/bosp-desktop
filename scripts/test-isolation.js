@@ -30,6 +30,14 @@ const { viewSheet } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
 
+/* `sample/*.pdf` adalah dokumen sekolah NYATA dan sengaja tidak ikut repo (.gitignore).
+ * Di klon baru/GitHub Actions berkasnya tidak ada, jadi uji ini tidak bisa dijalankan —
+ * bukan karena kodenya salah. Berhenti dengan kode 0 dan alasan yang jelas. */
+if (!fs.existsSync(path.join(ROOT, 'sample', 'SAMPEL BKU SIDA.pdf'))) {
+  require('./_fixture').lewatiUji('test-isolation', 'SAMPEL BKU SIDA.pdf');
+  process.exit(0);
+}
+
 /* ---------- Lingkungan uji terisolasi ----------
  * Akun, sesi, dan ikatan perangkat hidup di basis data (arsitektur DB-first). Uji ini
  * memakai berkas SQLite SEMENTARA supaya (a) data/bosp.db milik instalasi pengguna
