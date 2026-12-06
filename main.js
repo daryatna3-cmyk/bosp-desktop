@@ -692,6 +692,62 @@ function pasangPenangananUnduhan() {
   });
 }
 
+/* ---------- laporan masalah (item 9) ----------
+ * Satu langkah untuk pengguna: menu Aplikasi → "Kirim Laporan Masalah…". Paket
+ * diagnostik disusun lib/diagnostik.js (modul yang sama dengan skrip CLI), disimpan di
+ * %APPDATA%\BOSP\laporan, lalu dikirim ke server laporan bila dikonfigurasi. Apa pun
+ * hasilnya, pengguna menerima KODE TIKET dan jalur berkasnya — jadi laporan tidak
+ * pernah hilang diam-diam walau perangkat sedang luring. */
+async function kirimLaporanMasalah() {
+  if (laporanBerjalan) {
+    await tanyaPengguna({
+      judul: 'Laporan sedang disiapkan',
+      pesan: 'Paket diagnostik masih disusun.',
+      rincian: 'Tunggu sampai selesai — prosesnya hanya beberapa detik.'
+    });
+    return;
+  }
+  laporanBerjalan = true;
+  try {
+    log('laporan masalah: mulai menyusun paket diagnostik');
+    const hasil = await require('./lib/diagnostik').laporanMasalah();
+    log('laporan masalah: kode=' + hasil.kode + ' terkirim=' + hasil.terkirim + ' berkas=' + (hasil.berkas || '-'));
+
+    const rincian = [];
+    rincian.push('Kode tiket: ' + hasil.kode);
+    rincian.push('Ukuran paket: ' + (hasil.bytes / 1024).toFixed(1) + ' KB');
+    if (hasil.terkirim) rincian.push('Status: terkirim ke server laporan.');
+    else rincian.push('Status: BELUM terkirim (' + (hasil.alasan || 'server laporan tidak tersedia') + ').');
+    if (hasil.berkas) rincian.push('Berkas: ' + hasil.berkas);
+    rincian.push('');
+    rincian.push('Berkas ini tidak memuat isi BKU/BHP dan tidak memuat sandi, jadi aman dikirim.');
+    if (!hasil.terkirim) rincian.push('Kirim berkas di atas lewat WhatsApp/email ke pendamping, dan sertakan kode tiketnya.');
+
+    const pilihan = await tanyaPengguna({
+      jenis: hasil.ok ? 'info' : 'galat',
+      judul: hasil.terkirim ? 'Laporan terkirim' : 'Laporan disiapkan',
+      pesan: hasil.terkirim
+        ? 'Laporan masalah sudah dikirim.'
+        : (hasil.ok ? 'Laporan masalah siap dikirim.' : 'Laporan masalah gagal disiapkan.'),
+      rincian: rincian.join('\n\n'),
+      tombol: hasil.berkas ? ['Buka Folder', 'Tutup'] : ['Tutup'],
+      bawaan: 0,
+      batal: hasil.berkas ? 1 : 0
+    });
+    if (hasil.berkas && pilihan === 0) shell.showItemInFolder(hasil.berkas);
+  } catch (error) {
+    log('laporan masalah gagal: ' + error.message);
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Laporan masalah gagal',
+      pesan: 'Paket diagnostik tidak bisa disusun.',
+      rincian: pesanGalatPembaruan(error)
+    });
+  } finally {
+    laporanBerjalan = false;
+  }
+}
+
 /* ---------- menu ---------- */
 
 function alamatManifest() {
@@ -779,6 +835,8 @@ function jadwalkanCekPembaruanOtomatis() {
  * sebagai cadangan supaya proses pembaruan tidak pernah menggantung. */
 let tanyaAktif = null;
 let tanyaSerial = 0;
+/* Penjaga agar "Kirim Laporan Masalah…" tidak dijalankan dua kali bersamaan. */
+let laporanBerjalan = false;
 
 /* Galat pembaruan hampir selalu soal sambungan, bukan aplikasi rusak. Pesan asli
  * (mis. "connect ETIMEDOUT 103.55.37.172:443") tetap ditampilkan sebagai rincian
@@ -1053,6 +1111,8 @@ function susunMenu() {
           }
         },
         { label: 'Cek Pembaruan…', click: () => { cekPembaruan(); } },
+        { type: 'separator' },
+        { label: 'Kirim Laporan Masalah…', click: () => { kirimLaporanMasalah(); } },
         { type: 'separator' },
         { label: 'Keluar', accelerator: 'Alt+F4', role: 'quit' }
       ]
