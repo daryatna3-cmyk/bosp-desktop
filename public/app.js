@@ -1632,7 +1632,8 @@
       arkas: 'RKAS', bku: 'BKU', pajak: 'PAJAK', rekap: 'REKAP SEMESTER', ro: 'RO',
       belanja: 'REKAP BELANJA', barekon: 'BA REKON', lam: 'LAM BA REKON', sptjm: 'SPTJM',
       bhp: 'BHP', unduh: 'UNDUH', pengaturan: 'PENGATURAN',
-      'impor-paket': 'IMPOR PAKET', 'rincian-barang': 'PERSEDIAAN', persediaan: 'SPPD'
+      'impor-paket': 'IMPOR PAKET', 'rincian-barang': 'PERSEDIAAN', persediaan: 'SPPD',
+      'kelola-akun': 'KELOLA AKUN'
     };
     document.querySelectorAll('.nav-item[data-module]').forEach(button => {
       const label = labels[button.dataset.module] || button.textContent.trim();
@@ -1712,6 +1713,13 @@
     //    alur admin (BKU/BHP masuk dari paket sekolah), jadi menunya hanya menyesatkan.
     const imporPaketTab = document.querySelector('.nav-item[data-module="impor-paket"]');
     if (imporPaketTab) imporPaketTab.classList.toggle('hidden', user.role !== 'ADMIN_KECAMATAN');
+    // Kelola Akun (usulan no. 4): hanya Admin Kecamatan, dan hanya bila akunnya punya
+    // wilayah — tanpa kecamatanId server menolak, jadi menunya tidak perlu ditawarkan.
+    pastikanPanelKelolaAkun();
+    const kelolaAkunTab = document.querySelector('.nav-item[data-module="kelola-akun"]');
+    if (kelolaAkunTab) {
+      kelolaAkunTab.classList.toggle('hidden', !(user.role === 'ADMIN_KECAMATAN' && (user.kecamatanId || user.kecamatan)));
+    }
     const sppdTab = document.querySelector('.nav-item[data-module="persediaan"]');
     if (sppdTab) sppdTab.classList.toggle('hidden', admin);
     if (admin) {
@@ -4023,6 +4031,10 @@
       // menumpang di atas tabel BKU/BHP. Info kelengkapan dimuat saat tab dibuka.
       $('#panel-impor-paket').classList.add('active');
       muatInfoPaket();
+    } else if (mod === 'kelola-akun') {
+      // Panel KELOLA AKUN dibuat dari JS (lihat pastikanPanelKelolaAkun) dan datanya
+      // dimuat saat tab dibuka, sama seperti tab impor paket.
+      bukaKelolaAkun();
     } else if (mod === 'persediaan') {
       aktifkanPersediaan();
     }
@@ -5768,6 +5780,228 @@
     catch (e) { toast(e.message, true); }
     btn.disabled = false;
   });
+
+  /* ========== KELOLA AKUN ADMIN KECAMATAN (usulan no. 4) ==========
+   * Satu layar untuk admin kecamatan, mengikuti wilayahnya sendiri:
+   *   - daftar sekolah di kecamatannya beserta status akunnya,
+   *   - setujui / tolak pendaftaran yang menunggu,
+   *   - aktifkan / nonaktifkan akun, beri sandi sementara,
+   *   - lepas ikatan perangkat bila akun itu yang mengikat perangkat ini.
+   *
+   * Seluruh pembatasan wilayah ada di server (lib/akun-kecamatan.js); layar ini hanya
+   * menampilkan apa yang dikirim dan tidak pernah mengirim kecamatanId sendiri.
+   *
+   * Panel + tombol menu dibuat dari JS (pola yang sudah dipakai untuk tab lain) supaya
+   * public/index.html yang masuk zona beku tidak perlu disentuh. Kelas CSS yang dipakai
+   * juga kelas yang sudah ada (paket-impor-*, btn-*), jadi style.css pun tidak berubah. */
+  let kelolaAkunData = null;
+  let kelolaAkunSibuk = false;
+
+  function pastikanPanelKelolaAkun() {
+    if (document.getElementById('panel-kelola-akun')) return;
+    // Tombol menu: menumpang setelah IMPOR PAKET, hanya tampil untuk ADMIN_KECAMATAN.
+    const navImpor = document.getElementById('nav-impor-paket');
+    if (navImpor && navImpor.parentNode && !document.getElementById('nav-kelola-akun')) {
+      const nav = document.createElement('button');
+      nav.className = 'nav-item hidden';
+      nav.type = 'button';
+      nav.id = 'nav-kelola-akun';
+      nav.dataset.module = 'kelola-akun';
+      nav.title = 'KELOLA AKUN';
+      nav.setAttribute('aria-label', 'KELOLA AKUN');
+      nav.innerHTML = '<svg class="nav-ico"><use href="#i-user"/></svg>KELOLA AKUN';
+      navImpor.parentNode.insertBefore(nav, navImpor.nextSibling);
+    }
+    const anchor = document.getElementById('panel-impor-paket');
+    if (!anchor || !anchor.parentNode) return;
+    const panel = document.createElement('section');
+    panel.id = 'panel-kelola-akun';
+    panel.className = 'panel';
+    panel.innerHTML = `
+      <div class="page-head">
+        <h2>KELOLA AKUN</h2>
+        <p class="period" id="kelola-akun-wilayah">Akun sekolah di wilayah kecamatan Anda</p>
+      </div>
+      <div class="paket-impor-card" aria-label="Kelola akun sekolah kecamatan">
+        <div class="paket-impor-head">
+          <div class="paket-impor-copy">
+            <h3>Akun Sekolah</h3>
+            <p id="kelola-akun-ringkasan">Memuat data akun…</p>
+          </div>
+          <button class="btn-outline" id="btn-kelola-akun-muat" type="button">Muat Ulang</button>
+        </div>
+        <div class="paket-impor-tabel-wrap">
+          <table class="paket-impor-tabel" id="kelola-akun-tabel">
+            <thead>
+              <tr>
+                <th scope="col">Sekolah</th>
+                <th scope="col">NPSN</th>
+                <th scope="col">Akun</th>
+                <th scope="col">Status</th>
+                <th scope="col">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="kelola-akun-tbody"></tbody>
+          </table>
+        </div>
+        <p class="paket-impor-status" id="kelola-akun-status" role="status"></p>
+        <div class="paket-impor-ringkasan hidden" id="kelola-akun-hasil"></div>
+      </div>`;
+    anchor.parentNode.insertBefore(panel, anchor.nextSibling);
+    document.getElementById('btn-kelola-akun-muat')?.addEventListener('click', () => muatKelolaAkun());
+    document.getElementById('kelola-akun-tbody')?.addEventListener('click', tanganiAksiKelolaAkun);
+  }
+
+  function setKelolaAkunStatus(teks, jenis) {
+    const el = document.getElementById('kelola-akun-status');
+    if (!el) return;
+    el.textContent = teks || '';
+    el.classList.toggle('galat', jenis === 'galat');
+    el.classList.toggle('ok', jenis === 'ok');
+  }
+
+  function statusAkunBaris(baris) {
+    if (baris.akun) {
+      return baris.akun.aktif ? 'Aktif' : 'Nonaktif';
+    }
+    if (baris.pengajuan) return 'Menunggu persetujuan';
+    return 'Belum ada akun';
+  }
+
+  function tombolAksiKelolaAkun(baris) {
+    if (!baris.akun && !baris.pengajuan) return '<span class="paket-impor-status">—</span>';
+    const tombol = [];
+    if (baris.pengajuan) {
+      tombol.push(`<button class="btn-blue" type="button" data-aksi="setujui" data-id="${escAttr(baris.pengajuan.id)}">Setujui</button>`);
+      tombol.push(`<button class="btn-outline" type="button" data-aksi="tolak" data-id="${escAttr(baris.pengajuan.id)}">Tolak</button>`);
+    }
+    if (baris.akun) {
+      tombol.push(`<button class="btn-outline" type="button" data-aksi="sandi" data-id="${escAttr(baris.akun.id)}">Sandi Sementara</button>`);
+      tombol.push(baris.akun.aktif
+        ? `<button class="btn-outline" type="button" data-aksi="nonaktif" data-id="${escAttr(baris.akun.id)}">Nonaktifkan</button>`
+        : `<button class="btn-blue" type="button" data-aksi="aktifkan" data-id="${escAttr(baris.akun.id)}">Aktifkan</button>`);
+      if (baris.akun.terikatDiPerangkatIni) {
+        tombol.push(`<button class="btn-ghost" type="button" data-aksi="lepas" data-id="${escAttr(baris.akun.id)}">Lepas Ikatan</button>`);
+      }
+    }
+    return tombol.join(' ');
+  }
+
+  function renderKelolaAkun(data) {
+    const tbody = document.getElementById('kelola-akun-tbody');
+    const ringkasan = document.getElementById('kelola-akun-ringkasan');
+    const wilayah = document.getElementById('kelola-akun-wilayah');
+    if (!tbody) return;
+    kelolaAkunData = data;
+    const w = data.wilayah || {};
+    if (wilayah) {
+      wilayah.textContent = 'Kec. ' + (w.kecamatan || '-') + (w.kabupaten ? ' · ' + w.kabupaten : '');
+    }
+    if (ringkasan) {
+      ringkasan.textContent = data.jumlahSekolah + ' sekolah di wilayah ini · '
+        + data.sudahPunyaAkun + ' sudah punya akun · ' + data.menunggu + ' menunggu persetujuan';
+    }
+    const baris = Array.isArray(data.baris) ? data.baris : [];
+    if (!baris.length) {
+      tbody.innerHTML = '<tr><td colspan="5">Belum ada sekolah di wilayah ini. Impor master sekolah dulu.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = baris.map(b => {
+      const namaAkun = b.akun ? esc(b.akun.username) : (b.pengajuan ? esc(b.pengajuan.username) : '—');
+      const status = statusAkunBaris(b);
+      return `<tr>
+        <td>${esc(b.namaSekolah || '-')}</td>
+        <td>${esc(b.npsn || '-')}</td>
+        <td>${namaAkun}</td>
+        <td>${esc(status)}${b.akun && b.akun.terikatDiPerangkatIni ? ' · perangkat ini' : ''}</td>
+        <td>${tombolAksiKelolaAkun(b)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  async function muatKelolaAkun() {
+    pastikanPanelKelolaAkun();
+    setKelolaAkunStatus('Memuat data akun…');
+    try {
+      const res = await fetch('/api/kecamatan/akun');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat data akun.');
+      renderKelolaAkun(data);
+      setKelolaAkunStatus('');
+    } catch (e) {
+      setKelolaAkunStatus(e.message, 'galat');
+    }
+  }
+
+  async function kirimAksiKelolaAkun(aksi, id) {
+    if (kelolaAkunSibuk) return;
+    const peta = {
+      setujui: { url: '/api/kecamatan/pengajuan/' + encodeURIComponent(id) + '/setujui', body: {}, pesan: 'Pendaftaran disetujui.' },
+      tolak: { url: '/api/kecamatan/pengajuan/' + encodeURIComponent(id) + '/tolak', body: {}, pesan: 'Pendaftaran ditolak.' },
+      sandi: { url: '/api/kecamatan/akun/' + encodeURIComponent(id) + '/sandi-sementara', body: {}, pesan: 'Sandi sementara dibuat.' },
+      aktifkan: { url: '/api/kecamatan/akun/' + encodeURIComponent(id) + '/aktif', body: { aktif: true }, pesan: 'Akun diaktifkan.' },
+      nonaktif: { url: '/api/kecamatan/akun/' + encodeURIComponent(id) + '/aktif', body: { aktif: false }, pesan: 'Akun dinonaktifkan.' },
+      lepas: { url: '/api/kecamatan/akun/' + encodeURIComponent(id) + '/lepas-ikatan', body: {}, pesan: 'Ikatan perangkat dilepas.' }
+    };
+    const rencana = peta[aksi];
+    if (!rencana) return;
+    kelolaAkunSibuk = true;
+    setKelolaAkunStatus('Memproses…');
+    try {
+      const res = await fetch(rencana.url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(rencana.body)
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Tindakan gagal.');
+      const hasil = document.getElementById('kelola-akun-hasil');
+      if (hasil) {
+        // Sandi sementara hanya ditampilkan SEKALI di layar ini; tidak disimpan di server
+        // dalam bentuk terbaca dan tidak pernah dikirim lewat jaringan luar.
+        hasil.innerHTML = data.sandiSementara
+          ? `<span class="terima">Sandi sementara <b>${esc(data.username)}</b> · <code>${esc(data.sandiSementara)}</code></span>`
+            + `<span>${esc(data.catatan || '')}</span>`
+          : '';
+        hasil.classList.toggle('hidden', !data.sandiSementara);
+      }
+      setKelolaAkunStatus(rencana.pesan, 'ok');
+      toast(rencana.pesan);
+      await muatKelolaAkun();
+    } catch (e) {
+      setKelolaAkunStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      kelolaAkunSibuk = false;
+    }
+  }
+
+  function tanganiAksiKelolaAkun(ev) {
+    const tombol = ev.target.closest('button[data-aksi]');
+    if (!tombol) return;
+    const aksi = tombol.dataset.aksi;
+    const id = tombol.dataset.id;
+    if (aksi === 'tolak') {
+      const yakin = window.confirm('Tolak pendaftaran ini? Sekolah harus mendaftar ulang.');
+      if (!yakin) return;
+    }
+    if (aksi === 'lepas') {
+      const yakin = window.confirm('Lepas ikatan perangkat dari akun ini? Perangkat ini bisa dipakai akun lain setelahnya.');
+      if (!yakin) return;
+    }
+    kirimAksiKelolaAkun(aksi, id);
+  }
+
+  async function bukaKelolaAkun() {
+    pastikanPanelKelolaAkun();
+    const panel = document.getElementById('panel-kelola-akun');
+    if (!panel) {
+      toast('Panel Kelola Akun gagal disiapkan.', true);
+      return;
+    }
+    panel.classList.add('active');
+    await muatKelolaAkun();
+  }
 
   /* ========== IMPOR PAKET .bosp DI KECAMATAN (F4) ==========
    * Panel ini hanya tampil untuk ADMIN_KECAMATAN. Alurnya sengaja dua langkah

@@ -1796,6 +1796,202 @@ function requireRegionalRead(req, res, next) {
   req.currentUser = user;
   next();
 }
+/* ========== KELOLA AKUN ADMIN KECAMATAN (usulan no. 4) ==========
+ * Satu layar untuk admin kecamatan: lihat sekolah di wilayahnya beserta status akunnya,
+ * setujui/tolak pendaftaran yang menunggu, aktif/nonaktifkan akun, beri sandi sementara,
+ * dan lepas ikatan perangkat.
+ *
+ * Aturan wilayah dipegang lib/akun-kecamatan.js: setiap akun yang diubah WAJIB
+ * sekolahnya berada di kecamatanId milik SESI (tidak pernah dari isian pengguna).
+ * Akun di luar wilayah dijawab 404 — sama seperti akun yang tidak ada, supaya admin
+ * kecamatan lain tidak bisa memancing keberadaan akun lewat kode status.
+ * Rute ini tidak menyentuh jalur unduhan/mapping (zona beku). */
+const akunKecamatan = require('./lib/akun-kecamatan');
+
+function requireKelolaAkunKecamatan(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (user.role !== 'ADMIN_KECAMATAN') {
+    return res.status(403).json({ error: 'Kelola Akun hanya untuk Admin Kecamatan.', code: 'ROLE_FORBIDDEN' });
+  }
+  if (!user.kecamatanId) {
+    return res.status(403).json({ error: 'Scope kecamatan akun tidak tersedia.', code: 'REGIONAL_SCOPE_REQUIRED' });
+  }
+  req.currentUser = user;
+  next();
+}
+
+/* Sandi sementara: mudah dibacakan lewat telepon (tanpa 0/O dan 1/I) tapi tetap acak. */
+function buatSandiSementara() {
+  const huruf = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const angka = '23456789';
+  const ambil = (sumber, n) => Array.from({ length: n }, () => sumber[crypto.randomInt(sumber.length)]).join('');
+  return 'Bosp-' + ambil(angka, 4) + '-' + ambil(huruf, 4);
+}
+
+app.get('/api/kecamatan/akun', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const user = req.currentUser;
+    const data = await akunKecamatan.daftarAkun(user.kecamatanId);
+    const wilayah = await getRegionNames({ kecamatanId: user.kecamatanId, kabupatenId: user.kabupatenId });
+    return res.json({ ok: true, wilayah, ...data });
+  } catch (e) {
+    console.error('[kecamatan/akun]', e);
+    res.status(500).json({ error: 'Gagal memuat daftar akun: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/akun/:id/aktif', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const target = await akunKecamatan.cariAkunWilayah(req.currentUser.kecamatanId, req.params.id);
+    if (!target) return res.status(404).json({ error: 'Akun tidak ditemukan di wilayah Anda.', code: 'AKUN_TIDAK_ADA' });
+    const aktif = Boolean((req.body || {}).aktif);
+    const rows = await dbRequest('users', { id: 'eq.' + target.akun.id }, { method: 'PATCH', body: { active: aktif ? 1 : 0 } });
+    const hasil = Array.isArray(rows) ? rows[0] : rows;
+    createAuditLog({
+      actorUserId: req.currentUser.id || req.currentUser.adminId || null,
+      action: aktif ? 'KECAMATAN_AKUN_DIAKTIFKAN' : 'KECAMATAN_AKUN_DINONAKTIFKAN',
+      entityType: 'user',
+      entityId: target.akun.id,
+      schoolId: target.sekolah.id,
+      metadata: { npsn: target.sekolah.npsn, username: target.akun.username, kecamatan_id: req.currentUser.kecamatanId, source: 'desktop-offline' }
+    }).catch(() => null);
+    return res.json({ ok: true, akun: { id: target.akun.id, username: target.akun.username, aktif: Boolean(hasil && Number(hasil.active) === 1) } });
+  } catch (e) {
+    console.error('[kecamatan/akun/aktif]', e);
+    res.status(500).json({ error: 'Gagal mengubah status akun: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/akun/:id/sandi-sementara', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const target = await akunKecamatan.cariAkunWilayah(req.currentUser.kecamatanId, req.params.id);
+    if (!target) return res.status(404).json({ error: 'Akun tidak ditemukan di wilayah Anda.', code: 'AKUN_TIDAK_ADA' });
+    const sandi = buatSandiSementara();
+    /* must_change_password = 1: sandi ini hanya untuk masuk sekali, sekolah wajib
+     * menggantinya sendiri — admin tidak perlu tahu sandi permanen sekolah. */
+    await dbRequest('users', { id: 'eq.' + target.akun.id }, {
+      method: 'PATCH',
+      body: { password_hash: await hashPassword(sandi), must_change_password: 1 }
+    });
+    createAuditLog({
+      actorUserId: req.currentUser.id || req.currentUser.adminId || null,
+      action: 'KECAMATAN_SANDI_SEMENTARA',
+      entityType: 'user',
+      entityId: target.akun.id,
+      schoolId: target.sekolah.id,
+      metadata: { npsn: target.sekolah.npsn, username: target.akun.username, kecamatan_id: req.currentUser.kecamatanId, source: 'desktop-offline' }
+    }).catch(() => null);
+    return res.json({
+      ok: true,
+      username: target.akun.username,
+      sandiSementara: sandi,
+      catatan: 'Sampaikan sandi ini ke sekolah. Saat login, sekolah diminta membuat sandi baru.'
+    });
+  } catch (e) {
+    console.error('[kecamatan/akun/sandi]', e);
+    res.status(500).json({ error: 'Gagal membuat sandi sementara: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/akun/:id/lepas-ikatan', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const target = await akunKecamatan.cariAkunWilayah(req.currentUser.kecamatanId, req.params.id);
+    if (!target) return res.status(404).json({ error: 'Akun tidak ditemukan di wilayah Anda.', code: 'AKUN_TIDAK_ADA' });
+    const sekarang = await ikatanAkun.baca();
+    if (!sekarang) return res.status(409).json({ error: 'Perangkat ini belum terikat ke akun mana pun.', code: 'DEVICE_NOT_BOUND' });
+    if (String(sekarang.username || '').toLowerCase() !== String(target.akun.username || '').toLowerCase()) {
+      return res.status(409).json({
+        error: 'Perangkat ini terikat ke akun ' + sekarang.username + ', bukan akun yang dipilih.',
+        code: 'IKATAN_AKUN_LAIN'
+      });
+    }
+    await ikatanAkun.lepas();
+    createAuditLog({
+      actorUserId: req.currentUser.id || req.currentUser.adminId || null,
+      action: 'KECAMATAN_LEPAS_IKATAN_PERANGKAT',
+      entityType: 'user',
+      entityId: target.akun.id,
+      schoolId: target.sekolah.id,
+      metadata: { npsn: target.sekolah.npsn, username: target.akun.username, kecamatan_id: req.currentUser.kecamatanId, source: 'desktop-offline' }
+    }).catch(() => null);
+    return res.json({ ok: true, dilepas: true, username: target.akun.username });
+  } catch (e) {
+    console.error('[kecamatan/akun/lepas-ikatan]', e);
+    res.status(500).json({ error: 'Gagal melepas ikatan perangkat: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/pengajuan/:id/setujui', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const found = await akunKecamatan.cariPengajuanWilayah(req.currentUser.kecamatanId, req.params.id);
+    if (!found) return res.status(404).json({ error: 'Pengajuan tidak ditemukan di wilayah Anda.', code: 'PENGAJUAN_TIDAK_ADA' });
+    const { pengajuan, sekolah } = found;
+    if (String(pengajuan.status || '').toUpperCase() !== 'MENUNGGU') {
+      return res.status(409).json({ error: 'Pengajuan ini sudah diputus sebelumnya.', code: 'PENGAJUAN_SUDAH_DIPUTUS' });
+    }
+    const akunLama = await getSchoolUserBySchoolId(sekolah.id);
+    if (akunLama) {
+      return res.status(409).json({ error: 'Sekolah ini sudah punya akun. Gunakan sandi sementara bila sekolah lupa sandi.', code: 'SCHOOL_ACCOUNT_ALREADY_EXISTS' });
+    }
+    const saved = await registerSchoolAccount({
+      schoolId: sekolah.id,
+      username: pengajuan.username,
+      passwordHash: pengajuan.password_hash,
+      namaKepala: pengajuan.kepala_sekolah,
+      nipKepala: pengajuan.nip_kepala,
+      namaBendahara: pengajuan.bendahara,
+      nipBendahara: pengajuan.nip_bendahara
+    });
+    await dbRequest('pendaftaran_menunggu', { id: pengajuan.id }, {
+      method: 'PATCH',
+      body: { status: 'DISETUJUI', disetujui: new Date().toISOString(), kode_persetujuan: 'KECAMATAN:' + String(req.currentUser.username || '') }
+    });
+    createAuditLog({
+      actorUserId: req.currentUser.id || req.currentUser.adminId || null,
+      action: 'KECAMATAN_SETUJUI_PENDAFTARAN',
+      entityType: 'school',
+      entityId: sekolah.id,
+      schoolId: sekolah.id,
+      metadata: { npsn: sekolah.npsn, username: pengajuan.username, kode_pengajuan: pengajuan.kode_pengajuan, kecamatan_id: req.currentUser.kecamatanId, source: 'desktop-offline' }
+    }).catch(() => null);
+    return res.json({ ok: true, disetujui: true, akun: { id: saved.user.id, username: saved.user.username }, npsn: sekolah.npsn, namaSekolah: sekolah.nama_sekolah });
+  } catch (e) {
+    const code = String((e && e.message) || '');
+    if (code === 'USERNAME_ALREADY_USED') return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.', code });
+    if (code === 'SCHOOL_ACCOUNT_ALREADY_EXISTS') return res.status(409).json({ error: 'Sekolah ini sudah punya akun.', code });
+    console.error('[kecamatan/pengajuan/setujui]', e);
+    res.status(500).json({ error: 'Gagal menyetujui pengajuan: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/pengajuan/:id/tolak', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const found = await akunKecamatan.cariPengajuanWilayah(req.currentUser.kecamatanId, req.params.id);
+    if (!found) return res.status(404).json({ error: 'Pengajuan tidak ditemukan di wilayah Anda.', code: 'PENGAJUAN_TIDAK_ADA' });
+    if (String(found.pengajuan.status || '').toUpperCase() !== 'MENUNGGU') {
+      return res.status(409).json({ error: 'Pengajuan ini sudah diputus sebelumnya.', code: 'PENGAJUAN_SUDAH_DIPUTUS' });
+    }
+    const alasan = String((req.body || {}).alasan || '').trim().slice(0, 240) || null;
+    await dbRequest('pendaftaran_menunggu', { id: found.pengajuan.id }, {
+      method: 'PATCH',
+      body: { status: 'DITOLAK', disetujui: new Date().toISOString(), kode_persetujuan: alasan }
+    });
+    createAuditLog({
+      actorUserId: req.currentUser.id || req.currentUser.adminId || null,
+      action: 'KECAMATAN_TOLAK_PENDAFTARAN',
+      entityType: 'school',
+      entityId: found.sekolah.id,
+      schoolId: found.sekolah.id,
+      metadata: { npsn: found.sekolah.npsn, username: found.pengajuan.username, alasan, kecamatan_id: req.currentUser.kecamatanId, source: 'desktop-offline' }
+    }).catch(() => null);
+    return res.json({ ok: true, ditolak: true, npsn: found.sekolah.npsn });
+  } catch (e) {
+    console.error('[kecamatan/pengajuan/tolak]', e);
+    res.status(500).json({ error: 'Gagal menolak pengajuan: ' + e.message });
+  }
+});
+
 function requireSchoolPayloadSelf(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });

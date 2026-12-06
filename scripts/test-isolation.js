@@ -2,9 +2,13 @@
  * scripts/test-isolation.js — uji isolasi payload per sekolah (pending Fase 2A / Fase 2B).
  *
  * Cara kerja:
- *  - Membuat SALINAN current.xlsx di temp + menyuntikkan 2 akun sekolah test (A & B).
+ *  - Membuat SALINAN current.xlsx di temp sebagai berkas kerja server uji.
+ *  - Membuat basis data SQLite SEMENTARA (BOSP_LOCAL_DB) dan mengisi 2 akun sekolah
+ *    test (A & B) di sana — sejak arsitektur DB-first, akun tidak lagi dibaca dari
+ *    sheet DAFTAR SEKOLAH.
  *  - Menjalankan server sendiri di port 3199 dengan file kerja = salinan tsb
- *    (env BOSP_CURRENT_XLSX) — tidak menyentuh current.xlsx asli / server produksi.
+ *    (env BOSP_CURRENT_XLSX) — tidak menyentuh current.xlsx asli / server produksi,
+ *    dan tidak menyentuh data/bosp.db milik instalasi pengguna.
  *  - User A upload PDF sample (payload A); User B sync-payload sintetis (payload B).
  *  - Memverifikasi sheet dependen (RO) User A hanya menampilkan data A dan User B
  *    hanya data B, termasuk setelah User A sinkronisasi ulang.
@@ -22,9 +26,32 @@ const { promisify } = require('util');
 
 const scryptAsync = promisify(crypto.scrypt);
 const { parsePdf } = require('../lib/parser');
-const { viewSheet, applyEdits } = require('../lib/xlsx-ops');
+const { viewSheet } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
+
+/* ---------- Lingkungan uji terisolasi ----------
+ * Akun, sesi, dan ikatan perangkat hidup di basis data (arsitektur DB-first). Uji ini
+ * memakai berkas SQLite SEMENTARA supaya (a) data/bosp.db milik instalasi pengguna
+ * tidak tersentuh, dan (b) ikatan perangkat asli tidak menolak akun uji dengan 403.
+ * Dulu akun disuntikkan ke sheet DAFTAR SEKOLAH, cara itu sudah tidak berlaku.
+ * Dibetulkan 2026-12-06. */
+/* Sapu sisa jalankan sebelumnya (berkas SQLite baru lepas kunci setelah proses keluar). */
+const DIR_DATA = path.join(ROOT, 'data');
+try {
+  for (const nama of fs.readdirSync(DIR_DATA)) {
+    if (nama.startsWith('.tmp-isolasi-')) {
+      try { fs.rmSync(path.join(DIR_DATA, nama), { recursive: true, force: true }); } catch (_) { /* masih terkunci */ }
+    }
+  }
+} catch (_) { /* folder data belum ada */ }
+const SANDI_UJI = fs.mkdtempSync(path.join(DIR_DATA, '.tmp-isolasi-'));
+process.env.BOSP_LOCAL_DB = path.join(SANDI_UJI, 'isolasi.db');
+process.env.BOSP_APPDATA = path.join(SANDI_UJI, 'appdata');
+process.env.BOSP_AKUN_CLOUD = 'mati';
+process.env.BOSP_AUTH_RATE_LIMIT = '1000';
+process.env.BOSP_WAJIB_PERSETUJUAN = 'false';
+
 const REAL_XLSX = path.join(ROOT, 'template', 'current.xlsx');
 const SAMPLE_PDF = path.join(ROOT, 'sample', 'SAMPEL BKU SIDA.pdf');
 const PORT = 3199;
@@ -111,13 +138,16 @@ async function waitForServer(timeoutMs = 15000) {
   const schoolA = { npsn: String(rowA.c.B).trim(), nama: String(rowA.c.C).trim() };
   const schoolB = { npsn: String(rowB.c.B).trim(), nama: String(rowB.c.C).trim() };
 
-  // 4. Suntikkan akun test ke salinan
+  // 4. Siapkan akun uji di basis data SEMENTARA (bukan di salinan xlsx).
   const hashA = await hashPassword(userA.password);
   const hashB = await hashPassword(userB.password);
-  await applyEdits('DAFTAR SEKOLAH', {
-    ['P' + rowA.r.r]: userA.username, ['Q' + rowA.r.r]: hashA, ['R' + rowA.r.r]: 'USER',
-    ['P' + rowB.r.r]: userB.username, ['Q' + rowB.r.r]: hashB, ['R' + rowB.r.r]: 'USER'
-  }, [], tmpXlsx, tmpXlsx);
+  const db = require('../lib/db-local');
+  await db.request('kabupaten', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kab-iso', nama: 'Subang', nama_normalized: 'subang' } });
+  await db.request('kecamatan', { on_conflict: 'id' }, { method: 'POST', body: { id: 'kec-iso', kabupaten_id: 'kab-iso', nama: 'Kec. Isolasi', nama_normalized: 'kec isolasi' } });
+  await db.request('schools', { on_conflict: 'id' }, { method: 'POST', body: { id: 'sc-iso-a', npsn: schoolA.npsn, nama_sekolah: schoolA.nama, nama_normalized: schoolA.nama.toLowerCase(), kecamatan_id: 'kec-iso', provinsi: 'Jawa Barat', active: 1 } });
+  await db.request('schools', { on_conflict: 'id' }, { method: 'POST', body: { id: 'sc-iso-b', npsn: schoolB.npsn, nama_sekolah: schoolB.nama, nama_normalized: schoolB.nama.toLowerCase(), kecamatan_id: 'kec-iso', provinsi: 'Jawa Barat', active: 1 } });
+  await db.request('users', { on_conflict: 'id' }, { method: 'POST', body: { id: 'u-iso-a', username: userA.username, password_hash: hashA, role: 'SEKOLAH', school_id: 'sc-iso-a', active: 1 } });
+  await db.request('users', { on_conflict: 'id' }, { method: 'POST', body: { id: 'u-iso-b', username: userB.username, password_hash: hashB, role: 'SEKOLAH', school_id: 'sc-iso-b', active: 1 } });
 
   // 5. Jalankan server test in-process (hindari spawn EPERM di Windows).
   //    server.js memanggil app.listen saat di-require; env test diset sebelum require.
@@ -134,6 +164,7 @@ async function waitForServer(timeoutMs = 15000) {
 
   const cleanup = () => {
     try { fs.unlinkSync(tmpXlsx); } catch (_) { /* sudah terhapus */ }
+    try { fs.rmSync(SANDI_UJI, { recursive: true, force: true }); } catch (_) { /* sudah terhapus */ }
   };
   process.on('exit', cleanup);
 
@@ -141,8 +172,14 @@ async function waitForServer(timeoutMs = 15000) {
     // Tunggu listener aktif (biasanya instan setelah require)
     await waitForServer();
 
-    // 6. Login dua user sekolah berbeda
+    // 6. Login dua user sekolah berbeda.
+    //    Satu instalasi hanya boleh terikat ke satu akun (lib/ikatan-akun.js), sedangkan
+    //    uji ini sengaja memerankan dua akun pada satu perangkat untuk menguji isolasi
+    //    data — jadi ikatan dilepas sebelum tiap login.
+    const ikatan = require('../lib/ikatan-akun');
+    await ikatan.lepas();
     const cookieA = await login(userA.username, userA.password);
+    await ikatan.lepas();
     const cookieB = await login(userB.username, userB.password);
     check(Boolean(cookieA), 'Login User A (' + schoolA.nama + ') berhasil');
     check(Boolean(cookieB), 'Login User B (' + schoolB.nama + ') berhasil');

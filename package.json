@@ -98,7 +98,9 @@
     "test-arkas-folder": "node scripts/test-arkas-folder-sekolah.js",
     "test-pembaruan-otomatis": "node scripts/test-pembaruan-otomatis.js",
     "test-xlsx-ringan": "node scripts/test-xlsx-ringan.js",
-    "test-template-bersih": "node scripts/test-template-bersih.js"
+    "test-template-bersih": "node scripts/test-template-bersih.js",
+    "test-kelola-akun": "node scripts/test-kelola-akun-kecamatan.js",
+    "test-api-flow": "node scripts/test-api-flow.js"
   },
   "engines": {
     "node": ">=22"
