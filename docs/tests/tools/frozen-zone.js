@@ -138,6 +138,33 @@ function checkStructural() {
 }
 
 // ---- File yang tidak boleh berubah sama sekali ----
+//
+// DIBUKA SEKALI, 2026-12-06, atas permintaan pemilik untuk dua hal yang keduanya
+// BUG di jalur unduhan (jadi syarat "buka kunci hanya bila ada bug" terpenuhi):
+//
+//   1. "hasil unduhan di kartu unduhan ketiga ini jadi lama membuka file excelnya …
+//       setiap ditutup suka muncul popup simpan/tidak padahal tidak mengedit apapun".
+//      Penyebabnya 52 tautan workbook LUAR sisa template 2017. Perbaikannya di
+//      sumber: keenam template dibersihkan lewat scripts/bersihkan-template.js
+//      (lib/xlsx-ringan.js). Tiga template besar ada di daftar ini, jadi hash-nya
+//      berubah — wajar, bukan penyimpangan.
+//
+//   2. "NPSN nya tidak terisi dihasil unduhan, harusnya NPSN dikolom pertama"
+//      → lib/xlsx-ops.js: kolom A tabel BKU diisi NPSN, TAPI hanya lewat penanda
+//      opt-in `dependentOverrides.npsnPerBaris` yang dikirim lib/pajak-export.js
+//      (jalur kartu 1). Kartu 3 dan ekspor admin tidak mengirim penanda itu,
+//      jadi hasilnya tidak berubah sama sekali.
+//
+// BUKTI hasil unduhan lain tidak berubah (diukur 2026-12-06, lihat catatan rilis
+// 3.0.20): template lama vs baru dibandingkan sel per sel — 11 sheet
+// current.xlsx, 3 sheet template-bku-pajak-bhp, dan 3 template admin: 0 sel
+// berbeda pada nilai maupun rumus. Satu-satunya beda rumus: BHP!C8/C9 pada
+// template PAJAK, dari `[53]BKU!C8` (workbook luar) menjadi `BKU!C8` (lokal) —
+// nilai tersimpannya sama, dan sesudah Excel menghitung ulang hasilnya justru
+// benar (dulu mencetak cache basi "SUBANG", sekarang "Subang" sesuai BKU!C8).
+//
+// Template PAJAK juga DIMASUKKAN ke daftar ini: keduanya dipakai kartu 1 dan
+// ternyata tidak pernah terjaga, persis celah yang membuat bug di atas lolos.
 const FROZEN_FILES = [
   'lib/engine.js',
   'lib/xlsx-ops.js',
@@ -159,7 +186,11 @@ const FROZEN_FILES = [
   'template/Template Kertas Kerja BOSP Admin Lengkap.xlsx',
   'template/Template Kertas Kerja BOSP Admin Persekolah.xlsx',
   'template/template RKAS.xlsx',
-  'template/template-bku-bhp.xlsx'
+  'template/template-bku-bhp.xlsx',
+  // Dua template di bawah ini dipakai unduhan card 1 ("Excel BKU, PAJAK & BHP")
+  // lewat lib/pajak-export.js. Sebelumnya TIDAK terjaga sama sekali.
+  'template/template-bku-pajak-bhp.xlsx',
+  'template/template-bku-pajak-bhp-Admin.xlsx'
 ];
 
 // ---- Potongan kritis di dalam file yang akan diedit ----

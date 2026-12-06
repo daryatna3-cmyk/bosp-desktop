@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-05T19:49:14.988Z",
+  "createdAt": "2026-12-06T03:30:07.069Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -8,7 +8,7 @@
     },
     {
       "path": "lib/xlsx-ops.js",
-      "sha256": "4cc0de75f656b6703b0c319edddc01f19c4e7848fbba3e538fee8721a16cec99"
+      "sha256": "e4eeaf5b460d091c529be3e63834a5eef5821ac897da9f3a58945b9c8635ee06"
     },
     {
       "path": "lib/exporter.js",
@@ -56,15 +56,15 @@
     },
     {
       "path": "template/Template Kertas Kerja BOSP.xlsx",
-      "sha256": "72243cb8e1fb64edbb0e217d95a54a6e34224bbe3b52b363fdd94bdfdac99cbb"
+      "sha256": "c56b1b99fdb096279333b4ba56e4a39003fe2b1648b7185a5c54f5152ecc9570"
     },
     {
       "path": "template/Template Kertas Kerja BOSP Admin Lengkap.xlsx",
-      "sha256": "e33224afe592738c96731abf4a07ae88c9f74fcafe14c6007066b7a6563d1191"
+      "sha256": "bf6b10d470bc57dacda8ae96213fcf2caa457ddb66a4c3a342661419fcf723b6"
     },
     {
       "path": "template/Template Kertas Kerja BOSP Admin Persekolah.xlsx",
-      "sha256": "127c38bd1885a12cbacae720d773065580c6fbf476f9f12bdbad1dfc5fe50eca"
+      "sha256": "1615b1afccddc0bb7dec81e4f028dbbffc82b13c554b58bb68f3172735e8f447"
     },
     {
       "path": "template/template RKAS.xlsx",
@@ -73,6 +73,14 @@
     {
       "path": "template/template-bku-bhp.xlsx",
       "sha256": "5e2601d915ba8c06bfd8c1b80690cd896fcf1a6cc2c1784dd77f20e73c0aa693"
+    },
+    {
+      "path": "template/template-bku-pajak-bhp.xlsx",
+      "sha256": "1abd2cfc6ca49ecdfcf38a61d5c59244df7ac3a18724e8d565ccab957a5dda81"
+    },
+    {
+      "path": "template/template-bku-pajak-bhp-Admin.xlsx",
+      "sha256": "f433d98ff7011e535b6537700cc484dc53493902e367a5f09ecd86eb38924658"
     }
   ],
   "regions": [
