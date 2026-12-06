@@ -9,7 +9,7 @@ const path = require('path');
 const { fullExport } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
-const baseFile = path.join(ROOT, 'template', 'current.xlsx');
+const baseFile = require('./_fixture').pastikanCurrentXlsx();
 const payload = {
   periode: 'Januari s/d Juni 2026',
   meta: {

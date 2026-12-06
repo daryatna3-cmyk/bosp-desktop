@@ -9,7 +9,7 @@ const { compute } = require('../lib/engine');
 const { fullExport, viewSheet } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
-const baseFile = path.join(ROOT, 'template', 'current.xlsx');
+const baseFile = require('./_fixture').pastikanCurrentXlsx();
 const masterRows = [{ r: 10, cells: [
   { c: 'B', v: '20999999' }, { c: 'C', v: 'SD NEGERI TEST EXPORT' }, { c: 'F', v: 'Kecamatan Uji' }
 ] }];

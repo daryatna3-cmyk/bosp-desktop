@@ -52,7 +52,7 @@ process.env.BOSP_AKUN_CLOUD = 'mati';
 process.env.BOSP_AUTH_RATE_LIMIT = '1000';
 process.env.BOSP_WAJIB_PERSETUJUAN = 'false';
 
-const REAL_XLSX = path.join(ROOT, 'template', 'current.xlsx');
+const REAL_XLSX = require('./_fixture').pastikanCurrentXlsx();
 const SAMPLE_PDF = path.join(ROOT, 'sample', 'SAMPEL BKU SIDA.pdf');
 const PORT = 3199;
 const BASE = `http://127.0.0.1:${PORT}`;

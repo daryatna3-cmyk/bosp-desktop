@@ -184,7 +184,7 @@ async function main() {
   /* ---------- Workbook nyata: isi rekap harus memuat data paket ---------- */
   const { viewSheet, fullExport } = require('../lib/xlsx-ops');
   const { compute } = require('../lib/engine');
-  const TEMPLATE = path.join(__dirname, '..', 'template', 'current.xlsx');
+  const TEMPLATE = require('./_fixture').pastikanCurrentXlsx();
   const berkasXlsx = path.join(os.tmpdir(), 'bosp-uji-rekap-' + process.pid + '.xlsx');
 
   // Payload disusun persis seperti resolveAdminExportPayload() mode KECAMATAN.

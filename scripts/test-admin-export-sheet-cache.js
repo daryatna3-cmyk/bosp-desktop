@@ -27,7 +27,7 @@ const ROOT = path.join(__dirname, '..');
 const { fullExport, viewSheet } = require('../lib/xlsx-ops');
 
 const ADMIN_TEMPLATE = path.join(ROOT, 'template', 'template-bku-pajak-bhp-Admin.xlsx');
-const OTHER_WORKBOOK = path.join(ROOT, 'template', 'current.xlsx');
+const OTHER_WORKBOOK = require('./_fixture').pastikanCurrentXlsx();
 
 function cellValues(xml) {
   const out = {};

@@ -8,7 +8,7 @@ const path = require('path');
 const { fullExport } = require('../lib/xlsx-ops');
 
 const ROOT = path.join(__dirname, '..');
-const baseFile = path.join(ROOT, 'template', 'current.xlsx');
+const baseFile = require('./_fixture').pastikanCurrentXlsx();
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'tests', 'golden', 'fixtures', 'bosp-2026-sample.json'), 'utf8'));
 const payload = {
   ...fixture.payload,

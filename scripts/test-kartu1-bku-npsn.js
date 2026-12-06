@@ -117,14 +117,14 @@ async function bukaSheet(jalur, namaSheet) {
   cek('ukuran wajar (< 4 MB)', ukuran1 < 4 * 1024 * 1024, (ukuran1 / 1048576).toFixed(2) + ' MB');
 
   console.log('\n3. Unduhan card 3 — TIDAK berubah (kolom A tetap kosong)');
-  await fullExport(payload, tmp3, path.join(ROOT, 'template', 'current.xlsx'), {});
+  await fullExport(payload, tmp3, require('./_fixture').pastikanCurrentXlsx(), {});
   const bku3 = await bukaSheet(tmp3, 'BKU');
   cek('kepala BKU C5 = NPSN (seperti sebelumnya)', bku3.sel.get('C5') === NPSN, JSON.stringify(bku3.sel.get('C5')));
   /* Pembanding yang jujur: template/current.xlsx sendiri menyimpan isi kolom A
    * (mis. A12 = 0), dan clearDataRows() memang mempertahankannya. Jadi yang
    * dibuktikan di sini: isi kolom A hasil card 3 SAMA PERSIS dengan template,
    * bukan diisi NPSN. */
-  const tpl = await bukaSheet(path.join(ROOT, 'template', 'current.xlsx'), 'BKU');
+  const tpl = await bukaSheet(require('./_fixture').pastikanCurrentXlsx(), 'BKU');
   const a3 = [12, 13, 14].map(r => bku3.sel.get('A' + r) || '');
   const aTpl = [12, 13, 14].map(r => tpl.sel.get('A' + r) || '');
   cek('kolom A sheet BKU card 3 tetap sama dengan template (tidak diisi NPSN)',
