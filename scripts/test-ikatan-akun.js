@@ -205,8 +205,17 @@ async function call(method, url, body, cookie) {
   equal('backup dipanggil sebelum ikatan dilepas', backupCalls[0] && backupCalls[0].binding && backupCalls[0].binding.username, 'ikat1@uji');
   equal('ikatan perangkat kosong sesudah endpoint', await ikatan.baca(), null);
   const releaseUlang = await call('POST', '/api/auth/release-device-binding', { kode });
-  equal('kode yang sama tidak dapat dipakai ulang', releaseUlang.status, 410);
-  equal('nonce pemakaian tersimpan persisten di ledger', JSON.parse(fs.readFileSync(releaseLedger, 'utf8')).some(item => item.nonce === proLicense.uraiKode(kode).payload.nonce), true);
+  /* Urutan pemeriksaan di server: 'belum terikat' (409) lebih dulu daripada
+   * 'kode sudah dipakai' (410). Jadi percobaan ulang TEPAT sesudah pelepasan
+   * memang 409 DEVICE_NOT_BOUND; replay yang sebenarnya diuji di bawah, sesudah
+   * perangkat terikat ulang, dan di sana jawabannya 410. Dibetulkan 2026-12-06. */
+  equal('percobaan ulang sesudah dilepas ditolak (perangkat belum terikat)', releaseUlang.status, 409);
+  equal('kode penolakannya DEVICE_NOT_BOUND', releaseUlang.data && releaseUlang.data.code, 'DEVICE_NOT_BOUND');
+  /* Ledger menyimpan nonce berawalan 'school:' (server.js: penggunaanKunci =
+   * 'school:' + payload.nonce). Uji lama membandingkan nonce MENTAH sehingga
+   * selalu false walau ledger-nya benar. Dibetulkan 2026-12-06. */
+  const nonceKunci = 'school:' + proLicense.uraiKode(kode).payload.nonce;
+  equal('nonce pemakaian tersimpan persisten di ledger', JSON.parse(fs.readFileSync(releaseLedger, 'utf8')).some(item => item.nonce === nonceKunci), true);
   const masukUlangUntukReplay = await call('POST', '/api/auth/login', { username: 'ikat1@uji', password: 'SandiUji123' });
   equal('akun lama bisa mengikat ulang sebelum uji replay lintas ikatan', masukUlangUntukReplay.status, 200);
   const replaySetelahRebind = await call('POST', '/api/auth/release-device-binding', { kode });
