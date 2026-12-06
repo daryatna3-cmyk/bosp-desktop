@@ -30,6 +30,10 @@ const http = require('http');
 const { spawn, execFile } = require('child_process');
 const shellHelpers = require('./lib/desktop-shell');
 const updater = require('./lib/updater');
+/* Catatan rilis datang sebagai markdown dari docs/rilis/v<versi>.md; modul ini
+ * memisahkan judul/butir/paragraf supaya dialog pembaruan tidak menampilkan "#" dan
+ * "**" mentah. */
+const catatanRilis = require('./lib/catatan-rilis');
 /* Jalur A (tambahan): folder tempat user menaruh cetakan BKU/BHP dari ARKAS. */
 const arkasFolder = require('./lib/berkas-arkas');
 
@@ -744,15 +748,107 @@ function jadwalkanCekPembaruanOtomatis() {
  * dibuka. Dalam mode itu aplikasi TIDAK pernah menampilkan pesan gagal jaringan
  * (internet mati bukan kesalahan pengguna) dan tidak mengulang tawaran untuk
  * versi yang sudah dijawab "Nanti". */
+/* ---------- dialog pembaruan yang dirender di dalam halaman ----------
+ * Dulu semua tanya-jawab pembaruan memakai dialog bawaan Windows: tampilannya beda
+ * sendiri (putih polos, judul teks mentah, catatan rilis berisi "#" dan "**"), dan
+ * tidak mengikuti tema aplikasi. Sekarang pertanyaan dikirim ke halaman (preload →
+ * public/app.js) yang membangun modal dengan kelas CSS yang sama seperti popup lain.
+ *
+ * Kalau halaman belum siap atau tidak menjawab dalam 5 menit, dialog bawaan dipakai
+ * sebagai cadangan supaya proses pembaruan tidak pernah menggantung. */
+let tanyaAktif = null;
+let tanyaSerial = 0;
+
+/* Galat pembaruan hampir selalu soal sambungan, bukan aplikasi rusak. Pesan asli
+ * (mis. "connect ETIMEDOUT 103.55.37.172:443") tetap ditampilkan sebagai rincian
+ * teknis, tapi didahului penjelasan yang bisa ditindaklanjuti pengguna. */
+function pesanGalatPembaruan(error) {
+  const asli = String((error && error.message) || error || '');
+  const kode = String((error && error.code) || '');
+  const jaringan = /ETIMEDOUT|ENOTFOUND|ECONNRESET|ECONNREFUSED|EAI_AGAIN|EHOSTUNREACH|ENETUNREACH|socket hang up|network/i.test(asli + ' ' + kode);
+  if (jaringan) {
+    return 'Sambungan ke server pembaruan terputus atau diblokir. Periksa internet, '
+      + 'lalu coba lagi lewat menu Aplikasi → Cek Pembaruan.\n\n'
+      + 'Rincian teknis: ' + asli;
+  }
+  if (/HTTP 404/i.test(asli)) {
+    return 'Berkas pembaruan tidak ditemukan di server (404). Versi ini mungkin belum diterbitkan.\n\n'
+      + 'Rincian teknis: ' + asli;
+  }
+  if (/sha256|tidak cocok/i.test(asli)) {
+    return 'Berkas pembaruan rusak atau tidak utuh saat diunduh, jadi dibatalkan demi keamanan. Coba unduh ulang.\n\n'
+      + 'Rincian teknis: ' + asli;
+  }
+  return asli;
+}
+
+async function tanyaPengguna(opsi = {}) {
+  const {
+    jenis = 'info',
+    judul = 'Pembaruan',
+    pesan = '',
+    rincian = '',
+    tombol = ['OK'],
+    bawaan = 0,
+    batal = tombol.length - 1
+  } = opsi;
+
+  const halamanSiap = Boolean(mainWindow && !mainWindow.isDestroyed() && !mainWindow.webContents.isLoading());
+  if (halamanSiap) {
+    const id = 'tanya-' + (++tanyaSerial);
+    const jawab = await new Promise(resolve => {
+      let sudah = false;
+      const selesaikan = nilai => {
+        if (sudah) return;
+        sudah = true;
+        clearTimeout(jam);
+        if (tanyaAktif && tanyaAktif.id === id) tanyaAktif = null;
+        resolve(nilai);
+      };
+      /* Batas waktu: kalau halaman tidak menjawab (mis. sedang memuat ulang), jangan
+       * biarkan alur pembaruan menggantung. */
+      const jam = setTimeout(() => selesaikan(null), 5 * 60 * 1000);
+      tanyaAktif = { id, selesai: selesaikan };
+      try {
+        mainWindow.webContents.send('pembaruan:tanya', {
+          id,
+          jenis,
+          judul,
+          pesan,
+          catatan: rincian ? catatanRilis.rapikan(rincian) : null,
+          tombol,
+          bawaan,
+          batal
+        });
+      } catch (error) {
+        log('dialog pembaruan: gagal mengirim ke halaman (' + error.message + '), memakai dialog bawaan');
+        selesaikan(null);
+      }
+    });
+    if (jawab !== null && jawab !== undefined) return jawab;
+    log('dialog pembaruan: halaman tidak menjawab, memakai dialog bawaan');
+  }
+
+  const hasil = await dialog.showMessageBox(mainWindow, {
+    type: jenis === 'galat' ? 'error' : jenis === 'tanya' ? 'question' : 'info',
+    title: judul,
+    message: pesan,
+    detail: rincian || undefined,
+    buttons: tombol,
+    defaultId: bawaan,
+    cancelId: batal
+  });
+  return hasil.response;
+}
+
 async function cekPembaruan(opsi = {}) {
   const otomatis = Boolean(opsi && opsi.otomatis);
   if (unduhBerjalan) {
     if (otomatis) return;
-    dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Unduhan masih berjalan',
-      message: 'Pembaruan sedang diunduh.',
-      detail: 'Lihat jendela progres unduhan. Tunggu sampai selesai atau tekan Batal di jendela itu.'
+    await tanyaPengguna({
+      judul: 'Unduhan masih berjalan',
+      pesan: 'Pembaruan sedang diunduh.',
+      rincian: 'Lihat jendela progres unduhan. Tunggu sampai selesai atau tekan Batal di jendela itu.'
     });
     return;
   }
@@ -760,12 +856,11 @@ async function cekPembaruan(opsi = {}) {
   const url = alamatManifest();
   if (!url) {
     if (otomatis) { log('cek pembaruan otomatis dilewati: alamat manifest kosong'); return; }
-    dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Sumber pembaruan belum diatur',
-      message: 'Aplikasi belum tahu harus mencari pembaruan ke mana.',
-      detail: 'Buat berkas:\n' + path.join(folderAppPath(), 'update.json')
-        + '\n\nIsinya:\n{ "url": "https://github.com/<user>/<repo>/releases/latest/download/latest.json" }'
+    await tanyaPengguna({
+      judul: 'Sumber pembaruan belum diatur',
+      pesan: 'Aplikasi belum tahu harus mencari pembaruan ke mana.',
+      rincian: 'Buat berkas ' + path.join(folderAppPath(), 'update.json')
+        + ' berisi { "url": "https://github.com/<user>/<repo>/releases/latest/download/latest.json" }'
     });
     return;
   }
@@ -778,20 +873,23 @@ async function cekPembaruan(opsi = {}) {
     /* Luring atau server tidak terjangkau: diam saja pada mode otomatis. */
     if (otomatis) { log('cek pembaruan otomatis dilewati: ' + error.message); return; }
     log('pembaruan gagal: ' + error.message);
-    dialog.showMessageBox(mainWindow, {
-      type: 'error', title: 'Pembaruan gagal',
-      message: 'Pembaruan tidak bisa dilanjutkan.', detail: error.message
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Pembaruan gagal',
+      pesan: 'Pembaruan tidak bisa dilanjutkan.',
+      /* Pesan jaringan diterjemahkan supaya pengguna tahu ini soal sambungan, bukan
+       * aplikasi rusak — kegagalan "connect ETIMEDOUT" dulu terasa seperti bug. */
+      rincian: pesanGalatPembaruan(error)
     });
     return;
   }
 
   if (!info.adaPembaruan) {
     if (otomatis) { log('cek pembaruan otomatis: sudah versi terbaru (' + app.getVersion() + ')'); return; }
-    dialog.showMessageBox(mainWindow, {
-      type: 'info',
-      title: 'Pembaruan',
-      message: 'Aplikasi sudah memakai versi terbaru.',
-      detail: 'Versi terpasang: ' + app.getVersion()
+    await tanyaPengguna({
+      judul: 'Pembaruan',
+      pesan: 'Aplikasi sudah memakai versi terbaru.',
+      rincian: 'Versi terpasang: ' + app.getVersion()
     });
     return;
   }
@@ -802,18 +900,20 @@ async function cekPembaruan(opsi = {}) {
   }
 
   try {
-    const konfirmasi = await dialog.showMessageBox(mainWindow, {
-      type: 'question',
-      buttons: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti'],
-      defaultId: 0,
-      cancelId: 1,
-      title: 'Pembaruan tersedia',
-      message: 'Versi ' + info.versiBaru + ' tersedia (terpasang ' + app.getVersion() + ').',
-      detail: (info.manifest.notes ? info.manifest.notes + '\n\n' : '')
+    const pilihan = await tanyaPengguna({
+      jenis: 'tanya',
+      judul: 'Pembaruan tersedia',
+      pesan: 'Versi ' + info.versiBaru + ' tersedia (terpasang ' + app.getVersion() + ').',
+      /* Catatan rilis + keterangan alur; dipisah baris kosong supaya terurai jadi
+       * butir dan paragraf di dialog. */
+      rincian: (info.manifest.notes ? info.manifest.notes + '\n\n' : '')
         + 'Setelah selesai diunduh, aplikasi menawarkan pemasangan otomatis.'
-        + (otomatis ? '\n\nTekan "Nanti" bila belum ingin diperbarui — tawaran ini tidak muncul lagi untuk versi tersebut.' : '')
+        + (otomatis ? '\n\nTekan "Nanti" bila belum ingin diperbarui — tawaran ini tidak muncul lagi untuk versi tersebut.' : ''),
+      tombol: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti'],
+      bawaan: 0,
+      batal: 1
     });
-    if (konfirmasi.response !== 0) {
+    if (pilihan !== 0) {
       if (otomatis) tandaiDilewati(info.versiBaru);
       return;
     }
@@ -873,11 +973,11 @@ async function cekPembaruan(opsi = {}) {
     if (!siapPasang) {
       /* Pemasangan otomatis gagal disiapkan: jangan tinggalkan pengguna tanpa
        * jalan keluar. Berkas pembaruannya tetap ada dan bisa diklik manual. */
-      dialog.showMessageBox(mainWindow, {
-        type: 'warning',
-        title: 'Pemasangan tidak bisa dijalankan otomatis',
-        message: 'Berkas pembaruan sudah diunduh, tetapi pemasangnya tidak bisa dijalankan dari aplikasi.',
-        detail: 'Jalankan berkas ini untuk memperbarui:\n' + tujuan
+      await tanyaPengguna({
+        jenis: 'galat',
+        judul: 'Pemasangan tidak bisa dijalankan otomatis',
+        pesan: 'Berkas pembaruan sudah diunduh, tetapi pemasangnya tidak bisa dijalankan dari aplikasi.',
+        rincian: 'Jalankan berkas ini untuk memperbarui:\n' + tujuan
       });
       return;
     }
@@ -896,11 +996,11 @@ async function cekPembaruan(opsi = {}) {
     kirimUnduh('unduh:gagal', { pesan: error.message });
     tutupJendelaUnduh();
     log('pembaruan gagal: ' + error.message);
-    dialog.showMessageBox(mainWindow, {
-      type: 'error',
-      title: 'Pembaruan gagal',
-      message: 'Pembaruan tidak bisa dilanjutkan.',
-      detail: error.message
+    await tanyaPengguna({
+      jenis: 'galat',
+      judul: 'Pembaruan gagal',
+      pesan: 'Pembaruan tidak bisa dilanjutkan.',
+      rincian: pesanGalatPembaruan(error)
     });
   }
 }
@@ -1070,6 +1170,16 @@ function pasangIpc() {
   ipcMain.handle('app:cek-pembaruan', async () => {
     await cekPembaruan();
     return { ok: true };
+  });
+
+  /* Jawaban dialog pembaruan dari halaman. Dikaitkan lewat `id` supaya jawaban lama
+   * (mis. dialog yang sudah kedaluwarsa) tidak menyelesaikan pertanyaan yang baru. */
+  ipcMain.on('pembaruan:jawab', (_event, pesan) => {
+    const data = pesan || {};
+    if (!tanyaAktif || String(data.id) !== String(tanyaAktif.id)) return;
+    const { selesai } = tanyaAktif;
+    tanyaAktif = null;
+    try { selesai(Math.max(0, Number(data.pilihan) || 0)); } catch (_) { /* abaikan */ }
   });
 
   /* Halaman pembayaran Midtrans dibuka di peramban bawaan, bukan di dalam jendela aplikasi:

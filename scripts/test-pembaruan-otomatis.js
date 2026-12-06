@@ -62,13 +62,18 @@ const blokTidakAda = potong('if (!info.adaPembaruan) {', 'if (otomatis && versiD
 cek('sudah versi terbaru: mode otomatis diam',
   /if \(otomatis\) \{ log\('cek pembaruan otomatis: sudah versi terbaru/.test(blokTidakAda), blokTidakAda.slice(0, 120));
 cek('mode manual tetap menampilkan "sudah versi terbaru"',
-  /message: 'Aplikasi sudah memakai versi terbaru\.'/.test(blokTidakAda));
+  /* Sejak popup pembaruan dirender di dalam halaman, kuncinya bernama pesan
+   * (bukan message milik dialog bawaan Windows). */
+  blokTidakAda.includes("pesan: 'Aplikasi sudah memakai versi terbaru."));
 
 const blokPeriksa = potong('let info;', 'if (!info.adaPembaruan) {');
 cek('gagal jaringan/ luring tidak memunculkan kotak galat di mode otomatis',
   /if \(otomatis\) \{ log\('cek pembaruan otomatis dilewati: ' \+ error\.message\); return; \}/.test(blokPeriksa));
 cek('mode manual tetap memberi tahu kegagalan',
-  /message: 'Pembaruan tidak bisa dilanjutkan\.', detail: error\.message/.test(blokPeriksa));
+  /* Rinciannya diterjemahkan lebih dulu: "connect ETIMEDOUT 1.2.3.4:443" tidak
+   * berarti apa pun bagi pengguna. */
+  blokPeriksa.includes("pesan: 'Pembaruan tidak bisa dilanjutkan.") &&
+  blokPeriksa.includes('rincian: pesanGalatPembaruan(error)'));
 
 console.log('\n4. "Nanti" diingat per versi');
 
@@ -77,14 +82,14 @@ cek('versi yang dilewati disimpan ke berkas',
 cek('tidak menawarkan ulang versi yang sama',
   /if \(otomatis && versiDilewati\(\) === String\(info\.versiBaru\)\)/.test(main));
 cek('jawaban "Nanti" dicatat saat mode otomatis',
-  /if \(konfirmasi\.response !== 0\) \{\s*\n\s*if \(otomatis\) tandaiDilewati\(info\.versiBaru\);/.test(main));
+  main.includes('if (pilihan !== 0) {') && main.includes('if (otomatis) tandaiDilewati(info.versiBaru);'));
 cek('menu manual tidak terhalang riwayat "Nanti"',
   /ipcMain\.handle\('app:cek-pembaruan', async \(\) => \{\s*\n\s*await cekPembaruan\(\);/.test(main));
 
 console.log('\n5. Unduhan tetap sama seperti sebelumnya');
 
 cek('tombol unduh tersedia di kotak tawaran',
-  /buttons: otomatis \? \['Unduh sekarang', 'Nanti'\] : \['Unduh pembaruan', 'Nanti'\]/.test(main));
+  main.includes("tombol: otomatis ? ['Unduh sekarang', 'Nanti'] : ['Unduh pembaruan', 'Nanti']"));
 cek('setelah unduh, pemasangan otomatis tetap ditawarkan',
   /jalankanPemasangan\(\{ installer: tujuan, versi: info\.versiBaru, tema, ukuranByte: hasil\.bytes \}\)/.test(main));
 

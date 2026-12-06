@@ -46,7 +46,11 @@ let catatan = arg('catatan', '');
 let dasar = arg('dasar', '').replace(/\/+$/, '');
 const repo = arg('repo').trim();
 if (!dasar && repo) dasar = 'https://github.com/' + repo.replace(/^\/+|\/+$/g, '') + '/releases/latest/download';
-if (!dasar) dasar = 'https://kertas-kerja.my.id/update/bosp';
+/* Bawaan = GitHub Releases repo ini. Dulu bawaannya hosting kertas-kerja.my.id,
+ * dan hosting itu akhirnya mati: aplikasi berhasil membaca manifest lalu GAGAL
+ * mengunduh installer dengan "connect ETIMEDOUT 103.55.37.172:443". Alamat unduhan
+ * sekarang harus selalu menunjuk tempat berkasnya benar-benar ada. */
+if (!dasar) dasar = 'https://github.com/daryatna3-cmyk/bosp-desktop/releases/latest/download';
 
 if (!exe || !fs.existsSync(exe)) {
   console.error('Wajib: --exe "path installer.exe" (berkas tidak ditemukan).');
@@ -92,17 +96,21 @@ if (kering) {
   console.log('[KERING] Versi      : ' + versi);
   console.log('[KERING] Berkas     : ' + namaBerkas + '  (' + (isi.length / 1048576).toFixed(1) + ' MB)');
   console.log('[KERING] sha256     : ' + hashKering);
-  console.log('[KERING] url        : ' + (arg('dasar', 'https://kertas-kerja.my.id/update/bosp') + '/' + encodeURIComponent(namaBerkas)));
+  console.log('[KERING] url        : ' + (dasar + '/' + encodeURIComponent(namaBerkas)));
   console.log('[KERING] catatan    : ' + catatan.length + ' karakter (dari docs/rilis/v' + versi + '.md)');
   console.log('[KERING] Tidak ada berkas yang ditulis. Jalankan tanpa --kering untuk membuat rilis\\latest.json.');
   process.exit(0);
 }
 
 fs.mkdirSync(tujuanFolder, { recursive: true });
+/* --tanpa-salin: hanya menulis latest.json. Dipakai ketika installer sudah diunggah
+ * sebagai aset rilis (GitHub) dan menyalin 200+ MB ke rilis\ cuma memakan ruang —
+ * kebijakan pemilik: project cukup menyimpan dua versi pemasang. */
+const tanpaSalin = process.argv.includes('--tanpa-salin');
 const tujuanExe = path.join(tujuanFolder, namaBerkas);
-fs.copyFileSync(exe, tujuanExe);
+if (!tanpaSalin) fs.copyFileSync(exe, tujuanExe);
 
-const hash = sha256(tujuanExe);
+const hash = sha256(tanpaSalin ? exe : tujuanExe);
 const manifest = {
   version: versi,
   url: dasar + '/' + encodeURIComponent(namaBerkas),
@@ -111,9 +119,9 @@ const manifest = {
 };
 fs.writeFileSync(path.join(tujuanFolder, 'latest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8');
 
-const mb = (fs.statSync(tujuanExe).size / 1048576).toFixed(1);
+const mb = (fs.statSync(tanpaSalin ? exe : tujuanExe).size / 1048576).toFixed(1);
 console.log('Folder siap unggah: ' + tujuanFolder);
-console.log('  ' + namaBerkas + '  (' + mb + ' MB)');
+console.log('  ' + namaBerkas + '  (' + mb + ' MB)' + (tanpaSalin ? '  [tidak disalin, memakai berkas di ' + path.dirname(exe) + ']' : ''));
 console.log('  latest.json');
 console.log('');
 console.log('sha256 : ' + hash);

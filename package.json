@@ -102,6 +102,8 @@
     "test-kelola-akun": "node scripts/test-kelola-akun-kecamatan.js",
     "test-api-flow": "node scripts/test-api-flow.js",
     "test-parser-panas": "node scripts/test-parser-panas.js",
+    "test-dialog-pembaruan": "node scripts/test-dialog-pembaruan.js",
+    "test-catatan-rilis": "node scripts/test-catatan-rilis.js",
     "diagnostik": "node scripts/ekspor-diagnostik.js",
     "catat-rilis": "node scripts/catat-rilis.js",
     "rapikan-pemasang": "node scripts/bersihkan-pemasang.js"

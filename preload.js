@@ -30,5 +30,10 @@ contextBridge.exposeInMainWorld('bospDesktop', {
    * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */
   cetakPdf: (opsi) => ipcRenderer.invoke('cetak:pdf', opsi || {}),
   /* Ctrl+P / menu "Pratinjau Cetak…" meminta halaman menjalankan alur cetak. */
-  onMintaPratinjau: (cb) => ipcRenderer.on('cetak:minta-pratinjau', () => cb())
+  onMintaPratinjau: (cb) => ipcRenderer.on('cetak:minta-pratinjau', () => cb()),
+  /* Dialog pembaruan dirender di dalam halaman (bukan kotak bawaan Windows) supaya
+   * tampilannya sama dengan popup aplikasi yang lain. Halaman menerima pertanyaan,
+   * menampilkannya, lalu mengirim balik indeks tombol yang dipilih. */
+  onTanyaPembaruan: (cb) => ipcRenderer.on('pembaruan:tanya', (_event, data) => cb(data)),
+  jawabPembaruan: (pesan) => ipcRenderer.send('pembaruan:jawab', pesan)
 });

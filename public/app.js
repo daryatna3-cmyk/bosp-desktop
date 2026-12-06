@@ -2682,6 +2682,101 @@
     tutupMenuPengaturanSidebar();
     openTemplateUploadModal();
   });
+  /* ========== DIALOG PEMBARUAN DI DALAM HALAMAN ==========
+   * Dulu "Pembaruan tersedia" memakai kotak bawaan Windows: putih polos, tidak ikut
+   * tema, dan catatan rilisnya tampil mentah ("# v3.0.20", "**tebal**"). Sekarang
+   * pertanyaannya datang dari main.js lewat preload dan dirender sebagai modal yang
+   * memakai kelas CSS yang sama dengan popup lain (.history-modal + kartu + tombol
+   * btn-blue/btn-outline). index.html & style.css tetap tidak disentuh (zona beku).
+   *
+   * Catatan dari server sudah diurai (lib/catatan-rilis.js) menjadi judul/butir/paragraf,
+   * jadi di sini tinggal menata — tidak ada markdown yang ditampilkan apa adanya. */
+  let pembaruanJawab = null;
+
+  function pastikanDialogPembaruan() {
+    if (document.getElementById('pembaruan-dialog')) return;
+    const modal = document.createElement('div');
+    modal.id = 'pembaruan-dialog';
+    modal.className = 'history-modal centered-modal hidden';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'pembaruan-judul');
+    modal.innerHTML = `
+      <div class="history-modal-card">
+        <div class="history-modal-head">
+          <div>
+            <h3 id="pembaruan-judul">Pembaruan</h3>
+            <p id="pembaruan-pesan"></p>
+          </div>
+          <button class="history-close" id="pembaruan-tutup" type="button" aria-label="Tutup">×</button>
+        </div>
+        <div class="history-modal-body" id="pembaruan-isi"></div>
+        <div class="admin-export-actions" id="pembaruan-aksi" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));padding:0 18px 18px;"></div>
+      </div>`;
+    document.body.appendChild(modal);
+    document.getElementById('pembaruan-tutup')?.addEventListener('click', () => jawabPembaruan(-1));
+  }
+
+  function tutupDialogPembaruan(pilihan) {
+    const modal = document.getElementById('pembaruan-dialog');
+    modal?.classList.add('hidden');
+    const kirim = pembaruanJawab;
+    pembaruanJawab = null;
+    if (typeof kirim === 'function') kirim(pilihan);
+  }
+
+  function jawabPembaruan(pilihan) {
+    tutupDialogPembaruan(pilihan);
+  }
+
+  function renderIsiPembaruan(data) {
+    const isi = document.getElementById('pembaruan-isi');
+    if (!isi) return;
+    const catatan = data.catatan || null;
+    const bagian = [];
+    if (catatan && Array.isArray(catatan.butir) && catatan.butir.length) {
+      bagian.push('<ul class="pembaruan-butir">' + catatan.butir.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>');
+    }
+    if (catatan && Array.isArray(catatan.paragraf) && catatan.paragraf.length) {
+      bagian.push(catatan.paragraf.map(p => '<p>' + esc(p) + '</p>').join(''));
+    }
+    /* Judul catatan rilis tidak diulang: sudah menjadi judul modal + baris pesan. */
+    isi.innerHTML = bagian.join('<div style="height:8px"></div>') || '<p>Tidak ada rincian.</p>';
+  }
+
+  function tayangkanDialogPembaruan(data) {
+    pastikanDialogPembaruan();
+    const modal = document.getElementById('pembaruan-dialog');
+    if (!modal) return Promise.resolve(-1);
+    document.getElementById('pembaruan-judul').textContent = data.judul || 'Pembaruan';
+    document.getElementById('pembaruan-pesan').textContent = data.pesan || '';
+    renderIsiPembaruan(data);
+    const aksi = document.getElementById('pembaruan-aksi');
+    aksi.innerHTML = '';
+    (data.tombol || ['OK']).forEach((label, i) => {
+      const tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = i === (Number(data.bawaan) || 0) ? 'btn-blue' : 'btn-outline';
+      tombol.textContent = label;
+      tombol.addEventListener('click', () => jawabPembaruan(i));
+      aksi.appendChild(tombol);
+    });
+    modal.classList.remove('hidden');
+    return new Promise(resolve => { pembaruanJawab = resolve; });
+  }
+
+  function pasangDialogPembaruan() {
+    if (!window.bospDesktop || typeof window.bospDesktop.onTanyaPembaruan !== 'function') return;
+    window.bospDesktop.onTanyaPembaruan(async data => {
+      if (!data || !data.id) return;
+      const pilihan = await tayangkanDialogPembaruan(data);
+      /* -1 (tombol ×) dianggap tombol batal, bukan "setuju". */
+      const akhir = pilihan < 0 ? Number(data.batal != null ? data.batal : 0) : pilihan;
+      window.bospDesktop.jawabPembaruan({ id: data.id, pilihan: akhir });
+    });
+  }
+  pasangDialogPembaruan();
+
   $('#settings-update-open')?.addEventListener('click', async () => {
     tutupMenuPengaturanSidebar();
     if (!window.bospDesktop || typeof window.bospDesktop.cekPembaruan !== 'function') {
