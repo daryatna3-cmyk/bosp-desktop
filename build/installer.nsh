@@ -93,6 +93,17 @@
     !ifdef SHORTCUT_NAME
       CreateShortCut "$DESKTOP\${SHORTCUT_NAME}.lnk" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" "" "$INSTDIR\${APP_EXECUTABLE_FILENAME}" 0 "" "" "${APP_DESCRIPTION}"
       ClearErrors
+      /* AppUserModelID WAJIB dipasang juga di pintasan desktop.
+       * electron-builder hanya menuliskannya pada pintasan Start Menu
+       * (WinShell::SetLnkAUMI di templates/nsis/installer.nsh). Pintasan desktop
+       * dibuat ulang di sini tanpa atribut itu, sehingga saat disematkan ke
+       * taskbar Windows menganggapnya program LAIN daripada jendela aplikasi
+       * yang sedang berjalan -> muncul dua ikon taskbar (laporan pemilik
+       * 2026-12-06). Nilainya sama dengan app.setAppUserModelId di main.js. */
+      !ifdef APP_ID
+        WinShell::SetLnkAUMI "$DESKTOP\${SHORTCUT_NAME}.lnk" "${APP_ID}"
+        ClearErrors
+      !endif
     !endif
   !endif
 !macroend

@@ -192,7 +192,7 @@ const FROZEN_REGIONS = [
   { path: 'public/app.js', from: 4728, to: 4766, label: 'download: fetch, blob, nama file, lampiran (HASIL unduhan)', mustInclude: 'URL.createObjectURL(blob)' },
   { path: 'public/app.js', from: 4836, to: 4854, label: 'updateDownloadProgress: persentase ke lebar bar', mustInclude: 'function updateDownloadProgress' },
   { path: 'server.js', from: 3773, to: 3833, label: 'export routes akun sekolah (export-excel + export-arkas + export-pdf)', mustInclude: "app.post('/api/export-arkas'" },
-  { path: 'server.js', from: 4915, to: 5016, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
+  { path: 'server.js', from: 6050, to: 6161, label: 'export routes admin + /api/export-full', mustInclude: 'async function sendAdminExport' },
 
   // ---- JALUR UNDUHAN TAB UNDUH (3 card) — DIKUNCI 2026-09-12 atas permintaan pemilik ----
   //
@@ -210,7 +210,13 @@ const FROZEN_REGIONS = [
   // terkunci sempat menunjuk kode yang bukan sasarannya.
   { path: 'server.js', from: 3761, to: 3783, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
   { path: 'server.js', from: 3807, to: 3820, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
-  { path: 'server.js', from: 4986, to: 5016, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
+  // DIBUKA SEKALI, 2026-12-06, atas permintaan pemilik: "hasil unduhan di kartu unduhan
+  // ketiga ini jadi lama membuka file excelnya … setiap ditutup suka muncul popup
+  // simpan/tidak padahal tidak mengedit apapun". Itu BUG di jalur ini, jadi kuncinya
+  // dibuka persis seperti aturan di atas. Yang ditambahkan hanya satu langkah SETELAH
+  // ekspor selesai (lib/xlsx-ringan.js membuang 52 tautan workbook luar sisa template);
+  // payload, perhitungan, nama berkas, dan kuota tidak berubah. Baseline direkam ulang.
+  { path: 'server.js', from: 6136, to: 6161, label: 'TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)', mustInclude: "app.post('/api/export-full'" },
   { path: 'public/app.js', from: 4816, to: 4829, label: 'TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya', mustInclude: "bindTopDownload('#dl-excel'" },
   { path: 'public/app.js', from: 5010, to: 5020, label: 'TERKUNCI — UNDUH card 3: penangan tombol dl-full', mustInclude: "$('#dl-full').addEventListener('click'" }
 ];

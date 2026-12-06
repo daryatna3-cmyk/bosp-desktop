@@ -149,6 +149,11 @@ const localBackup = require('./lib/local-backup');
 const recoveryCode = require('./lib/recovery-code');
 const persetujuanAkun = require('./lib/persetujuan-akun');
 const proOnline = require('./lib/pro-online');
+/* Membuang tautan workbook LUAR sisa template (52 bagian externalLink + 197 nama
+ * rentang mati) dari berkas hasil unduhan. Tanpa ini Excel selalu menyegarkan
+ * tautan saat dibuka — lambat beberapa detik dan terus menanyakan "simpan?"
+ * walau tidak diedit (laporan pemilik 2026-12-06). Lihat lib/xlsx-ringan.js. */
+const xlsxRingan = require('./lib/xlsx-ringan');
 /* Kode pemulihan akun: sekali pakai. Nonce yang sudah dipakai dicatat di berkas
  * kecil terpisah supaya tidak perlu mengubah skema basis data. */
 const pemulihanAkunBerjalan = new Set();
@@ -6094,6 +6099,11 @@ async function sendAdminExport(req, res, kind) {
         pajakBySchool: adminPajak,
         recapBySchool: adminRecap
       });
+      // Buang tautan workbook luar sisa template supaya Excel tidak lambat dibuka
+      // dan tidak terus menanyakan simpan. Kegagalan di sini TIDAK boleh
+      // menggagalkan unduhan — berkas asli tetap dikirim apa adanya.
+      try { await xlsxRingan.ringankanBerkas(tmpOut); }
+      catch (e) { console.error('[admin/export-' + kind + '][ringan]', e.message); }
       const buf = fs.readFileSync(tmpOut);
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
           const downloadName = kind === 'excel'
@@ -6132,6 +6142,11 @@ app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {
     const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);
     const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');
     await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });
+    /* Kartu unduhan ketiga (Template Lengkap): 52 tautan workbook luar sisa
+     * template dibuang di sini. Terukur pada berkas unduhan nyata 2026-12-06:
+     * 8,86 MB → 3,52 MB, buka pertama 4,47 dtk → 1,78 dtk, tautan luar 52 → 0. */
+    try { await xlsxRingan.ringankanBerkas(tmpOut); }
+    catch (e) { console.error('[export-full][ringan]', e.message); }
     const buf = fs.readFileSync(tmpOut);
     fs.unlinkSync(tmpOut);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

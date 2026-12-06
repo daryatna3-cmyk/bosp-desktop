@@ -33,8 +33,18 @@ const updater = require('./lib/updater');
 /* Jalur A (tambahan): folder tempat user menaruh cetakan BKU/BHP dari ARKAS. */
 const arkasFolder = require('./lib/berkas-arkas');
 
-// Wajib di Windows agar aplikasi dikenali sistem (taskbar, notifikasi).
-app.setAppUserModelId('id.kertas-kerja.bosp.desktop');
+/* Identitas aplikasi untuk Windows (AppUserModelID). Nilainya HARUS sama dengan
+ * build.appId di package.json: electron-builder menulis nilai itulah ke atribut
+ * AppUserModelID pintasan Start Menu (WinShell::SetLnkAUMI di templates/nsis/
+ * installer.nsh). Dulu di sini ditulis 'id.kertas-kerja.bosp.desktop' — BEDA
+ * satu akhiran dari build.appId — sehingga jendela aplikasi dan pintasan yang
+ * disematkan dianggap dua program berbeda dan taskbar menampilkan DUA ikon
+ * (laporan pemilik 2026-12-06). Dibaca dari package.json supaya tidak bisa
+ * menyimpang lagi kalau appId diubah. */
+const APP_AUMID = (() => {
+  try { return String(require('./package.json').build.appId || '').trim(); } catch (_) { return ''; }
+})() || 'id.kertas-kerja.bosp';
+app.setAppUserModelId(APP_AUMID);
 
 const LOOPBACK = shellHelpers.LOOPBACK;
 const APP_ROOT = app.getAppPath();
@@ -304,7 +314,10 @@ function buatSplash() {
     maximizable: false,
     minimizable: false,
     fullscreenable: false,
-    skipTaskbar: false,
+    /* Splash TIDAK masuk taskbar: satu aplikasi cukup satu tombol taskbar, dan
+     * tombol itu milik jendela utama. Dulu splash memunculkan tombol sendiri
+     * selama beberapa detik pertama (terlihat sebagai ikon kedua). */
+    skipTaskbar: true,
     center: true,
     hasShadow: false,
     title: 'Kertas Kerja BOSP',
@@ -1140,44 +1153,72 @@ if (!kunciInstance) {
     }
   });
 
-  /* Pintasan desktop bisa tertinggal menunjuk folder kerja sementara NSIS
-   * (%TEMP%\nsyXXXX.tmp\old-install). Itu terjadi kalau pemasangan berjalan
-   * selagi aplikasi masih terbuka: versi lama dipindahkan ke folder temp, lalu
-   * pintasan sempat ditulis dengan jalur temp itu. Setelah temp dibersihkan,
-   * Windows menolak membukanya dengan pesan "telah diubah atau dipindahkan".
-   * Di sini pintasan seperti itu ditulis ulang ke lokasi aplikasi yang sedang
-   * berjalan. Hanya berkas .lnk di Desktop yang targetnya bernama sama dengan
-   * aplikasi ini yang disentuh; pintasan lain tidak diusik. */
-  function rapikanPintasanDesktop() {
-    if (!app.isPackaged || SMOKE) return;
-    let folder;
-    try { folder = app.getPath('desktop'); } catch (error) { return; }
-    let daftar = [];
+  /* Semua pintasan milik aplikasi ini diselaraskan di setiap aplikasi dibuka.
+   *
+   * Dua masalah yang diperbaiki di sini:
+   *  1. Target tertinggal. Pintasan bisa menunjuk folder kerja sementara NSIS
+   *     (%TEMP%\nsyXXXX.tmp\old-install) kalau pemasangan berjalan selagi
+   *     aplikasi masih terbuka; setelah temp dibersihkan, Windows menolak
+   *     membukanya ("telah diubah atau dipindahkan").
+   *  2. Identitas taskbar. Pintasan tanpa atribut AppUserModelID dianggap
+   *     program yang berbeda dari jendela aplikasi, sehingga taskbar
+   *     menampilkan DUA ikon saat pintasan disematkan (laporan pemilik
+   *     2026-12-06). Ini yang terjadi sekarang: pintasan desktop dibuat ulang
+   *     oleh build/installer.nsh tanpa atribut itu, lalu user menyematkannya.
+   *
+   * Yang disentuh hanya .lnk yang targetnya bernama sama dengan aplikasi ini
+   * (Desktop, Start Menu, dan folder sematan taskbar). Pintasan lain — termasuk
+   * milik aplikasi lain — tidak diusik. */
+  function daftarFolderPintasan() {
+    const folder = [];
+    try { folder.push(app.getPath('desktop')); } catch (error) {}
     try {
-      daftar = fs.readdirSync(folder).filter((nama) => nama.toLowerCase().endsWith('.lnk'));
-    } catch (error) { return; }
+      folder.push(path.join(app.getPath('appData'), 'Microsoft', 'Windows', 'Start Menu', 'Programs'));
+    } catch (error) {}
+    try {
+      folder.push(path.join(app.getPath('appData'), 'Microsoft', 'Internet Explorer',
+        'Quick Launch', 'User Pinned', 'TaskBar'));
+    } catch (error) {}
+    return folder.filter((item, i, semua) => item && semua.indexOf(item) === i);
+  }
+
+  function rapikanPintasan() {
+    if (!app.isPackaged || SMOKE) return;
     const namaExe = path.basename(process.execPath).toLowerCase();
-    const exeKini = path.resolve(process.execPath).toLowerCase();
-    for (const nama of daftar) {
-      const jalur = path.join(folder, nama);
-      let tautan;
-      try { tautan = shell.readShortcutLink(jalur); } catch (error) { continue; }
-      if (!tautan || !tautan.target) continue;
-      if (path.basename(tautan.target).toLowerCase() !== namaExe) continue;
-      if (path.resolve(tautan.target).toLowerCase() === exeKini) continue;
+    const exeKini = path.resolve(process.execPath);
+    let diubah = 0;
+    for (const folder of daftarFolderPintasan()) {
+      let daftar = [];
       try {
-        shell.writeShortcutLink(jalur, 'update', {
-          target: process.execPath,
-          cwd: path.dirname(process.execPath),
-          icon: process.execPath,
-          iconIndex: 0,
-          description: 'Kertas Kerja BOSP'
-        });
-        log('pintasan desktop diperbaiki: ' + nama + ' -> ' + process.execPath);
-      } catch (error) {
-        log('pintasan desktop tidak bisa diperbaiki (' + nama + '): ' + error.message);
+        daftar = fs.readdirSync(folder).filter((nama) => nama.toLowerCase().endsWith('.lnk'));
+      } catch (error) { continue; }
+      for (const nama of daftar) {
+        const jalur = path.join(folder, nama);
+        let tautan;
+        try { tautan = shell.readShortcutLink(jalur); } catch (error) { continue; }
+        if (!tautan || !tautan.target) continue;
+        if (path.basename(tautan.target).toLowerCase() !== namaExe) continue;
+        const targetBenar = path.resolve(tautan.target) === exeKini;
+        const idBenar = String(tautan.appUserModelId || '') === APP_AUMID;
+        if (targetBenar && idBenar) continue;
+        try {
+          shell.writeShortcutLink(jalur, 'update', {
+            target: process.execPath,
+            cwd: path.dirname(process.execPath),
+            icon: process.execPath,
+            iconIndex: 0,
+            description: 'Kertas Kerja BOSP',
+            appUserModelId: APP_AUMID
+          });
+          diubah += 1;
+          log('pintasan diselaraskan: ' + nama + ' (' + path.basename(folder) + ')'
+            + ' target_benar=' + targetBenar + ' id_benar=' + idBenar);
+        } catch (error) {
+          log('pintasan tidak bisa diselaraskan (' + nama + '): ' + error.message);
+        }
       }
     }
+    if (diubah) log('pintasan diselaraskan: ' + diubah + ' berkas, identitas=' + APP_AUMID);
   }
 
   app.whenReady().then(async () => {
@@ -1185,7 +1226,7 @@ if (!kunciInstance) {
     log('aplikasi desktop mulai; versi ' + app.getVersion() + '; paket=' + app.isPackaged
       + '; boot=' + Math.round(process.uptime() * 1000) + 'ms'
       + (process.argv.includes('--updated') ? '; dibuka ulang setelah pembaruan' : ''));
-    rapikanPintasanDesktop();
+    rapikanPintasan();
     /* Jendela dibuat SEBELUM menunggu server lokal, dengan halaman tunggu ringan.
      * Uji otomatis tetap memakai halaman asli saja supaya pemeriksaannya tidak
      * membaca halaman tunggu. */

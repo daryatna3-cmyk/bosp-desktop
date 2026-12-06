@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-04T13:54:47.521Z",
+  "createdAt": "2026-12-05T19:49:14.988Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -78,8 +78,8 @@
   "regions": [
     {
       "path": "public/app.js",
-      "from": 840,
-      "to": 914,
+      "from": 849,
+      "to": 923,
       "label": "definisi kolom & mapping tabel (NOWRAP_FIELDS + MODULES + SHEET_MODULES + DOC_SHEETS)",
       "mustInclude": "const DOC_SHEETS = new Set(",
       "sha256": "33421fc2c24012664d7ebed70ef344b7ad0820541c8ddb1866fbe741a2e629c8",
@@ -87,8 +87,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 4951,
-      "to": 4970,
+      "from": 4931,
+      "to": 4950,
       "label": "render sel tabel (cell renderer)",
       "mustInclude": "NOWRAP_FIELDS.has(f[0])",
       "sha256": "5d638dc8afbdf3c39d9e6ee54aa961a9971bed7f93509c6a0dd3eb6ded6408dc",
@@ -96,8 +96,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5454,
-      "to": 5480,
+      "from": 5434,
+      "to": 5460,
       "label": "payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim",
       "mustInclude": "function payloadArkas()",
       "sha256": "a133d10fbd919be18dcb8269ca0ce60ad1dc8204349af0ca68a8ea37c7d37c90",
@@ -105,8 +105,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5494,
-      "to": 5532,
+      "from": 5474,
+      "to": 5512,
       "label": "download: fetch, blob, nama file, lampiran (HASIL unduhan)",
       "mustInclude": "URL.createObjectURL(blob)",
       "sha256": "fa5d42c38513acf67bc2bf9b53a4a01ec12691ae2af9d32997c00de08a2471e7",
@@ -114,8 +114,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5602,
-      "to": 5620,
+      "from": 5582,
+      "to": 5600,
       "label": "updateDownloadProgress: persentase ke lebar bar",
       "mustInclude": "function updateDownloadProgress",
       "sha256": "4daa70bbacdec6f4ad89e2399c45dcab8ed1941c293590773183a014380dddb2",
@@ -123,8 +123,8 @@
     },
     {
       "path": "server.js",
-      "from": 4730,
-      "to": 4790,
+      "from": 4891,
+      "to": 4951,
       "label": "export routes akun sekolah (export-excel + export-arkas + export-pdf)",
       "mustInclude": "app.post('/api/export-arkas'",
       "sha256": "9f76e5709b5dbd25bde1040dcbdb02f30ba731f632fd3b90cdf255d1fb433243",
@@ -132,17 +132,17 @@
     },
     {
       "path": "server.js",
-      "from": 5879,
-      "to": 5980,
+      "from": 6050,
+      "to": 6161,
       "label": "export routes admin + /api/export-full",
       "mustInclude": "async function sendAdminExport",
-      "sha256": "179fda55bb319e818f505a66cb698e55d147c03383f33510fd3593b7a39aa8c0",
-      "snippet": "\napp.get('/api/admin/export-options', requireRegionalRead, async (req, res) => {\n  try {\n    res.json(await adminExportCatalog(req.currentUser));\n  } catch (e) {\n    console.error('[admin/export-options]', e.message);\n    res.status(e.status || 502).json({ error: e.message || 'Pilihan export admin tidak dapat dimuat.', code: e.code || 'ADMIN_EXPORT_OPTIONS_FAILED' });\n  }\n});\n\nasync function sendAdminExport(req, res, kind) {\n  let tmpOut = null;\n  try {\n    const payload = await resolveAdminExportPayload(req, req.body || {});\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());\n    // 'excel' memakai loop perhitungan yang sama dengan 'full' — bedanya hanya\n    // template yang dipakai (gabungan BKU+PAJAK+BHP) dan nama berkasnya.\n    if (kind === 'full' || kind === 'excel') {\n      tmpOut = path.join(os.tmpdir(), 'bosp-admin-' + kind + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');\n      const adminPajak = [];\n      const adminRecap = [];\n      let pajakOffset = 0;\n      const adminMaster = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n      // PAJAK dan Rekap Semester admin memakai perhitungan yang sama dengan akun sekolah.\n      for (const entry of payload.adminEntries || []) {\n        const entryPayload = { ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan } };\n        const entrySnapshot = entryPayload.derivedSnapshot || entryPayload.metadata && entryPayload.metadata.derived_snapshot || null;\n        const computed = await computedForEntry({ payload: entryPayload, derivedSnapshot: entrySnapshot }, adminMaster.rows || []);\n        const pajak = computed.overrides && computed.overrides.PAJAK || {};\n        adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });\n        adminRecap.push({ npsn: entry.npsn, overrides: computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n        const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);\n        pajakOffset += Math.max(1, maxPajakRow - 3 + 1);\n      }\n      // PAJAK memakai template gabungan BKU+PAJAK+BHP; sheet BKU wajib ada karena\n      // fullExport() membacanya lebih dulu sebelum bagian lain (yang opsional).\n      const bawaanTemplate = kind === 'excel'\n        ? PAJAK_ADMIN_TEMPLATE_XLSX\n        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'\n          ? ADMIN_SCHOOL_TEMPLATE_XLSX\n          : ADMIN_TEMPLATE_XLSX;\n      // Template hasil unggahan admin yang sudah diikat ke periode dipakai lebih dulu.\n      // Bila belum ada ikatan (atau periodenya tidak terbaca), unduhan jatuh ke template\n      // bawaan sehingga perilaku lama tetap aman.\n      const periodeRef = String((payload && payload.periode) || (payload && payload.meta && payload.meta.periode) || '');\n      const periodeMatch = /^(\\d{4})-S([12])$/.exec(periodeRef);\n      const jenisTemplate = (kind === 'excel' || String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL')\n        ? 'ADMIN_PERSEKOLAH'\n        : 'ADMIN_LENGKAP';\n      const templateTerikat = periodeMatch\n        ? templateRegistry.resolveTemplatePath({\n            jenis: jenisTemplate,\n            tahunAnggaran: Number(periodeMatch[1]),\n            semester: Number(periodeMatch[2])\n          })\n        : null;\n      const exportTemplate = templateTerikat || bawaanTemplate;\n      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, {\n        pajakBySchool: adminPajak,\n        recapBySchool: adminRecap\n      });\n      const buf = fs.readFileSync(tmpOut);\n      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n          const downloadName = kind === 'excel'\n        ? 'BKU_PAJAK_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx'\n        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'\n        ? schoolFullExportFilename(payload)\n        : String(req.body && req.body.mode || '').toUpperCase() === 'KECAMATAN'\n          ? adminFullExportFilename(payload)\n          : adminKabupatenFilename(req.currentUser);\n      res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n      res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));\n      return res.send(buf);\n    }\n    const buf = await exportPdf(payload);\n    res.setHeader('Content-Type', 'application/pdf');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.pdf\"');\n    return res.send(Buffer.from(buf));\n  } catch (e) {\n    console.error('[admin/export-' + kind + ']', e.message);\n    return res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor admin.', code: e.code || 'ADMIN_EXPORT_FAILED' });\n  } finally {\n    if (tmpOut) { try { fs.unlinkSync(tmpOut); } catch (_) {} }\n  }\n}\napp.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));\napp.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));\napp.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));\n\n/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */\napp.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);"
+      "sha256": "f7567870b5658ba5bd1f041eba9561163522701d2d5ce468137ab2e23f7d421f",
+      "snippet": "async function sendAdminExport(req, res, kind) {\n  let tmpOut = null;\n  try {\n    const payload = await resolveAdminExportPayload(req, req.body || {});\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const mode = adminExportModeLabel(String(req.body && req.body.mode || '').toUpperCase());\n    // 'excel' memakai loop perhitungan yang sama dengan 'full' — bedanya hanya\n    // template yang dipakai (gabungan BKU+PAJAK+BHP) dan nama berkasnya.\n    if (kind === 'full' || kind === 'excel') {\n      tmpOut = path.join(os.tmpdir(), 'bosp-admin-' + kind + '-' + Date.now() + '-' + Math.random().toString(36).slice(2) + '.xlsx');\n      const adminPajak = [];\n      const adminRecap = [];\n      let pajakOffset = 0;\n      const adminMaster = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n      // PAJAK dan Rekap Semester admin memakai perhitungan yang sama dengan akun sekolah.\n      for (const entry of payload.adminEntries || []) {\n        const entryPayload = { ...entry.payload, meta: { ...(entry.payload.meta || {}), npsn: entry.npsn, namaSekolah: entry.school && entry.school.nama, kecamatan: entry.school && entry.school.kecamatan } };\n        const entrySnapshot = entryPayload.derivedSnapshot || entryPayload.metadata && entryPayload.metadata.derived_snapshot || null;\n        const computed = await computedForEntry({ payload: entryPayload, derivedSnapshot: entrySnapshot }, adminMaster.rows || []);\n        const pajak = computed.overrides && computed.overrides.PAJAK || {};\n        adminPajak.push({ overrides: pajak, rowOffset: pajakOffset });\n        adminRecap.push({ npsn: entry.npsn, overrides: computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n        const maxPajakRow = Object.keys(pajak).reduce((max, key) => { const m = /^(\\d+):/.exec(key); return m ? Math.max(max, Number(m[1])) : max; }, 3);\n        pajakOffset += Math.max(1, maxPajakRow - 3 + 1);\n      }\n      // PAJAK memakai template gabungan BKU+PAJAK+BHP; sheet BKU wajib ada karena\n      // fullExport() membacanya lebih dulu sebelum bagian lain (yang opsional).\n      const bawaanTemplate = kind === 'excel'\n        ? PAJAK_ADMIN_TEMPLATE_XLSX\n        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'\n          ? ADMIN_SCHOOL_TEMPLATE_XLSX\n          : ADMIN_TEMPLATE_XLSX;\n      // Template hasil unggahan admin yang sudah diikat ke periode dipakai lebih dulu.\n      // Bila belum ada ikatan (atau periodenya tidak terbaca), unduhan jatuh ke template\n      // bawaan sehingga perilaku lama tetap aman.\n      const periodeRef = String((payload && payload.periode) || (payload && payload.meta && payload.meta.periode) || '');\n      const periodeMatch = /^(\\d{4})-S([12])$/.exec(periodeRef);\n      const jenisTemplate = (kind === 'excel' || String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL')\n        ? 'ADMIN_PERSEKOLAH'\n        : 'ADMIN_LENGKAP';\n      const templateTerikat = periodeMatch\n        ? templateRegistry.resolveTemplatePath({\n            jenis: jenisTemplate,\n            tahunAnggaran: Number(periodeMatch[1]),\n            semester: Number(periodeMatch[2])\n          })\n        : null;\n      const exportTemplate = templateTerikat || bawaanTemplate;\n      await fullExport({ ...payload, adminSchools: payload.adminSchools || [], metadata: payload.metadata || {} }, tmpOut, exportTemplate, {}, {\n        pajakBySchool: adminPajak,\n        recapBySchool: adminRecap\n      });\n      // Buang tautan workbook luar sisa template supaya Excel tidak lambat dibuka\n      // dan tidak terus menanyakan simpan. Kegagalan di sini TIDAK boleh\n      // menggagalkan unduhan — berkas asli tetap dikirim apa adanya.\n      try { await xlsxRingan.ringankanBerkas(tmpOut); }\n      catch (e) { console.error('[admin/export-' + kind + '][ringan]', e.message); }\n      const buf = fs.readFileSync(tmpOut);\n      res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n          const downloadName = kind === 'excel'\n        ? 'BKU_PAJAK_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.xlsx'\n        : String(req.body && req.body.mode || '').toUpperCase() === 'SCHOOL'\n        ? schoolFullExportFilename(payload)\n        : String(req.body && req.body.mode || '').toUpperCase() === 'KECAMATAN'\n          ? adminFullExportFilename(payload)\n          : adminKabupatenFilename(req.currentUser);\n      res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n      res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));\n      return res.send(buf);\n    }\n    const buf = await exportPdf(payload);\n    res.setHeader('Content-Type', 'application/pdf');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.pdf\"');\n    return res.send(Buffer.from(buf));\n  } catch (e) {\n    console.error('[admin/export-' + kind + ']', e.message);\n    return res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor admin.', code: e.code || 'ADMIN_EXPORT_FAILED' });\n  } finally {\n    if (tmpOut) { try { fs.unlinkSync(tmpOut); } catch (_) {} }\n  }\n}\napp.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));\napp.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));\napp.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));\n\n/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */\napp.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    /* Kartu unduhan ketiga (Template Lengkap): 52 tautan workbook luar sisa\n     * template dibuang di sini. Terukur pada berkas unduhan nyata 2026-12-06:\n     * 8,86 MB → 3,52 MB, buka pertama 4,47 dtk → 1,78 dtk, tautan luar 52 → 0. */\n    try { await xlsxRingan.ringankanBerkas(tmpOut); }\n    catch (e) { console.error('[export-full][ringan]', e.message); }\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const downloadName = schoolFullExportFilename(payload);\n    res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-full]', e.message);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor template lengkap.', code: e.code || 'EXPORT_FULL_FAILED' });\n  }\n});"
     },
     {
       "path": "server.js",
-      "from": 4718,
-      "to": 4740,
+      "from": 4879,
+      "to": 4901,
       "label": "TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)",
       "mustInclude": "app.post('/api/export-excel'",
       "sha256": "f16f8898da78716912ce5c2809f6f30e4063d8af8a4346a4c6d963c579781936",
@@ -150,8 +150,8 @@
     },
     {
       "path": "server.js",
-      "from": 4764,
-      "to": 4777,
+      "from": 4925,
+      "to": 4938,
       "label": "TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)",
       "mustInclude": "app.post('/api/export-pdf'",
       "sha256": "042a8c1f491fab137df2e6a671df7b6dab9d5b1db408f04a16a4f210bdd7c7f8",
@@ -159,17 +159,17 @@
     },
     {
       "path": "server.js",
-      "from": 5950,
-      "to": 5980,
+      "from": 6136,
+      "to": 6161,
       "label": "TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)",
       "mustInclude": "app.post('/api/export-full'",
-      "sha256": "1a3fbeb20d2e3b8d30f0a28f301a4fa7d37229ea78862784241ca78b013edbf6",
-      "snippet": "      res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n      res.setHeader('X-Admin-Export-Schools', String((payload.schools || []).length || 1));\n      return res.send(buf);\n    }\n    const buf = await exportPdf(payload);\n    res.setHeader('Content-Type', 'application/pdf');\n    res.setHeader('Content-Disposition', 'attachment; filename=\"BKU_BHP_Admin ' + mode.replace(/[^A-Z0-9 _-]/gi, '') + '.pdf\"');\n    return res.send(Buffer.from(buf));\n  } catch (e) {\n    console.error('[admin/export-' + kind + ']', e.message);\n    return res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor admin.', code: e.code || 'ADMIN_EXPORT_FAILED' });\n  } finally {\n    if (tmpOut) { try { fs.unlinkSync(tmpOut); } catch (_) {} }\n  }\n}\napp.post('/api/admin/export-excel', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'excel'));\napp.post('/api/admin/export-pdf', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'pdf'));\napp.post('/api/admin/export-full', requireRegionalRead, (req, res) => sendAdminExport(req, res, 'full'));\n\n/* Unduh Template Kertas Kerja BOSP lengkap (semua sheet + formula) — jalur sekolah/Super Admin lama dipertahankan */\napp.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);"
+      "sha256": "ee2cdc25da7bfe0b63ee34856f10feac001b9e3f6957eaa58f8bde2fd78dd431",
+      "snippet": "app.post('/api/export-full', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    const body = req.body || {};\n    const payload = await resolveSchoolExportPayload(req, body);\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);\n    const tmpOut = path.join(os.tmpdir(), 'bosp-full-' + Date.now() + '.xlsx');\n    await fullExport(payload, tmpOut, CURRENT_XLSX, computed.overrides && computed.overrides.PAJAK || {}, { 'Rekap_Semester I': computed.overrides && computed.overrides['Rekap_Semester I'] || {} });\n    /* Kartu unduhan ketiga (Template Lengkap): 52 tautan workbook luar sisa\n     * template dibuang di sini. Terukur pada berkas unduhan nyata 2026-12-06:\n     * 8,86 MB → 3,52 MB, buka pertama 4,47 dtk → 1,78 dtk, tautan luar 52 → 0. */\n    try { await xlsxRingan.ringankanBerkas(tmpOut); }\n    catch (e) { console.error('[export-full][ringan]', e.message); }\n    const buf = fs.readFileSync(tmpOut);\n    fs.unlinkSync(tmpOut);\n    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');\n    await consumeActionQuota(req, 'DOWNLOAD');\n    const downloadName = schoolFullExportFilename(payload);\n    res.setHeader('Content-Disposition', `attachment; filename=\"${downloadName.replace(/\"/g, '')}\"`);\n    res.send(buf);\n  } catch (e) {\n    console.error('[export-full]', e.message);\n    res.status(e.status || 500).json({ error: e.message || 'Gagal ekspor template lengkap.', code: e.code || 'EXPORT_FULL_FAILED' });\n  }\n});"
     },
     {
       "path": "public/app.js",
-      "from": 5582,
-      "to": 5595,
+      "from": 5562,
+      "to": 5575,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
       "mustInclude": "bindTopDownload('#dl-excel'",
       "sha256": "e9f835c5d4602d8472a9a537f2eb555a8066da58d89aa178d80af8228307efaa",
@@ -177,8 +177,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5780,
-      "to": 5790,
+      "from": 5760,
+      "to": 5770,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
       "mustInclude": "$('#dl-full').addEventListener('click'",
       "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",
