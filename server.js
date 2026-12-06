@@ -6508,6 +6508,166 @@ try {
   console.error('[local-admin-reset]', error.message);
 }
 
+/* ---------- Kelola Akun: aksi massal + audit per wilayah (item 7) ----------
+ *
+ * Untuk kecamatan dengan 30+ sekolah, menyetujui atau mengaktifkan satu per satu
+ * melelahkan. Tiga rute di bawah menambahkan:
+ *   - POST /api/kecamatan/pengajuan/setujui-massal   setujui semua yang menunggu
+ *   - POST /api/kecamatan/akun/aktif-massal          aktifkan/nonaktifkan sekaligus
+ *   - GET  /api/kecamatan/audit-log                  jejak audit WILAYAH SENDIRI
+ *
+ * Batas wilayah tetap dipegang sesi, bukan isian pengguna: daftar sasaran selalu
+ * berasal dari akunKecamatan.daftarAkun(user.kecamatanId). Tidak ada id yang diterima
+ * dari badan permintaan, jadi admin tidak bisa menyentuh sekolah kecamatan lain
+ * sekalipun menebak id-nya.
+ *
+ * Aksi massal TIDAK pernah menggagalkan seluruh permintaan karena satu item: setiap
+ * sekolah dicatat hasilnya sendiri ({ ok, code }) supaya admin tahu mana yang perlu
+ * ditangani manual. Setiap item juga menulis satu jejak audit, sama seperti aksi tunggal.
+ * Rute ini tidak menyentuh jalur unduhan/mapping (zona beku).
+ */
+const BATAS_MASSAL = 200;
+
+app.post('/api/kecamatan/pengajuan/setujui-massal', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const user = req.currentUser;
+    const data = await akunKecamatan.daftarAkun(user.kecamatanId);
+    const sasaran = data.baris.filter(b => b.pengajuan && b.pengajuan.id).slice(0, BATAS_MASSAL);
+    const hasil = [];
+    for (const baris of sasaran) {
+      try {
+        /* Dicek ulang per item: bisa saja akunnya sudah dibuat di antara pemuatan
+         * daftar dan penyetujuan (dua admin bekerja bersamaan). */
+        const akunLama = await getSchoolUserBySchoolId(baris.schoolId);
+        if (akunLama) { hasil.push({ npsn: baris.npsn, ok: false, code: 'SCHOOL_ACCOUNT_ALREADY_EXISTS' }); continue; }
+        const found = await akunKecamatan.cariPengajuanWilayah(user.kecamatanId, baris.pengajuan.id);
+        if (!found) { hasil.push({ npsn: baris.npsn, ok: false, code: 'PENGAJUAN_TIDAK_ADA' }); continue; }
+        if (String(found.pengajuan.status || '').toUpperCase() !== 'MENUNGGU') {
+          hasil.push({ npsn: baris.npsn, ok: false, code: 'PENGAJUAN_SUDAH_DIPUTUS' }); continue;
+        }
+        const saved = await registerSchoolAccount({
+          schoolId: found.sekolah.id,
+          username: found.pengajuan.username,
+          passwordHash: found.pengajuan.password_hash,
+          namaKepala: found.pengajuan.kepala_sekolah,
+          nipKepala: found.pengajuan.nip_kepala,
+          namaBendahara: found.pengajuan.bendahara,
+          nipBendahara: found.pengajuan.nip_bendahara
+        });
+        await dbRequest('pendaftaran_menunggu', { id: found.pengajuan.id }, {
+          method: 'PATCH',
+          body: { status: 'DISETUJUI', disetujui: new Date().toISOString(), kode_persetujuan: 'KECAMATAN:' + String(user.username || '') }
+        });
+        createAuditLog({
+          actorUserId: user.id || user.adminId || null,
+          action: 'KECAMATAN_SETUJUI_PENDAFTARAN_MASSAL',
+          entityType: 'school',
+          entityId: found.sekolah.id,
+          schoolId: found.sekolah.id,
+          metadata: { npsn: found.sekolah.npsn, username: found.pengajuan.username, kecamatan_id: user.kecamatanId, source: 'desktop-offline' }
+        }).catch(() => null);
+        hasil.push({ npsn: baris.npsn, ok: true, akun: saved.user.username });
+      } catch (e) {
+        const code = String((e && e.message) || 'GAGAL');
+        if (!['USERNAME_ALREADY_USED', 'SCHOOL_ACCOUNT_ALREADY_EXISTS'].includes(code)) {
+          console.error('[kecamatan/setujui-massal]', baris.npsn, code);
+        }
+        hasil.push({ npsn: baris.npsn, ok: false, code });
+      }
+    }
+    return res.json({
+      ok: true,
+      diperiksa: sasaran.length,
+      berhasil: hasil.filter(h => h.ok).length,
+      gagal: hasil.filter(h => !h.ok).length,
+      sisa: Math.max(0, data.baris.filter(b => b.pengajuan && b.pengajuan.id).length - sasaran.length),
+      hasil
+    });
+  } catch (e) {
+    console.error('[kecamatan/setujui-massal]', e);
+    res.status(500).json({ error: 'Gagal menyetujui massal: ' + e.message });
+  }
+});
+
+app.post('/api/kecamatan/akun/aktif-massal', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const user = req.currentUser;
+    const aktif = Boolean((req.body || {}).aktif);
+    const data = await akunKecamatan.daftarAkun(user.kecamatanId);
+    /* Hanya akun yang statusnya BERBEDA — tidak ada gunanya menulis ulang akun yang
+     * sudah aktif, dan jejak audit tidak boleh dipenuhi peristiwa kosong. */
+    const sasaran = data.baris.filter(b => b.akun && Boolean(b.akun.aktif) !== aktif).slice(0, BATAS_MASSAL);
+    const hasil = [];
+    for (const baris of sasaran) {
+      try {
+        const target = await akunKecamatan.cariAkunWilayah(user.kecamatanId, baris.akun.id);
+        if (!target) { hasil.push({ npsn: baris.npsn, ok: false, code: 'AKUN_TIDAK_ADA' }); continue; }
+        await dbRequest('users', { id: 'eq.' + target.akun.id }, { method: 'PATCH', body: { active: aktif ? 1 : 0 } });
+        createAuditLog({
+          actorUserId: user.id || user.adminId || null,
+          action: aktif ? 'KECAMATAN_AKUN_DIAKTIFKAN_MASSAL' : 'KECAMATAN_AKUN_DINONAKTIFKAN_MASSAL',
+          entityType: 'user',
+          entityId: target.akun.id,
+          schoolId: target.sekolah.id,
+          metadata: { npsn: target.sekolah.npsn, username: target.akun.username, kecamatan_id: user.kecamatanId, source: 'desktop-offline' }
+        }).catch(() => null);
+        hasil.push({ npsn: baris.npsn, ok: true });
+      } catch (e) {
+        console.error('[kecamatan/aktif-massal]', baris.npsn, e.message);
+        hasil.push({ npsn: baris.npsn, ok: false, code: String(e.message || 'GAGAL') });
+      }
+    }
+    return res.json({
+      ok: true,
+      aktif,
+      diperiksa: sasaran.length,
+      berhasil: hasil.filter(h => h.ok).length,
+      gagal: hasil.filter(h => !h.ok).length,
+      hasil
+    });
+  } catch (e) {
+    console.error('[kecamatan/aktif-massal]', e);
+    res.status(500).json({ error: 'Gagal mengubah status massal: ' + e.message });
+  }
+});
+
+app.get('/api/kecamatan/audit-log', requireKelolaAkunKecamatan, async (req, res) => {
+  try {
+    const user = req.currentUser;
+    const batas = Math.min(200, Math.max(1, Number((req.query || {}).batas) || 50));
+    /* Wilayah dikenali dari dua tanda: metadata.kecamatan_id (ditulis rute di atas) dan
+     * school_id yang berada di daftar sekolah wilayah ini (menangkap jejak lama yang
+     * tidak menyimpan kecamatan_id). Keduanya harus diambil dari SESI. */
+    const { sekolah } = await akunKecamatan.akunWilayah(user.kecamatanId);
+    const sekolahWilayah = new Set((sekolah || []).map(s => String(s.id)));
+    const namaSekolahById = new Map((sekolah || []).map(s => [String(s.id), String(s.nama_sekolah || '')]));
+    const rows = await dbRequest('audit_log', { order: 'id.desc', limit: String(Math.min(1000, batas * 8)) });
+    const daftar = (Array.isArray(rows) ? rows : []).filter(r => {
+      const meta = r.metadata && typeof r.metadata === 'object' ? r.metadata : {};
+      if (String(meta.kecamatan_id || '') === String(user.kecamatanId)) return true;
+      return r.school_id ? sekolahWilayah.has(String(r.school_id)) : false;
+    }).slice(0, batas).map(r => {
+      const meta = r.metadata && typeof r.metadata === 'object' ? r.metadata : {};
+      return {
+        id: r.id,
+        action: r.action,
+        entityType: r.entity_type,
+        entityId: r.entity_id,
+        schoolId: r.school_id,
+        namaSekolah: r.school_id ? (namaSekolahById.get(String(r.school_id)) || null) : null,
+        npsn: meta.npsn || null,
+        username: meta.username || null,
+        waktu: r.created_at || r.waktu || null,
+        aktor: r.actor_user_id || null
+      };
+    });
+    return res.json({ ok: true, batas, jumlah: daftar.length, audit: daftar });
+  } catch (e) {
+    console.error('[kecamatan/audit-log]', e);
+    res.status(500).json({ error: 'Gagal memuat jejak audit: ' + e.message });
+  }
+});
+
 app.listen(PORT, HOST, () => {
   console.log('Aplikasi BOSP PDF Mapper berjalan di http://' + HOST + ':' + PORT);
   console.log('  data   : ' + appPaths.DATA_DIR);

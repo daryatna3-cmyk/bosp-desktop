@@ -5923,7 +5923,12 @@
             <h3>Akun Sekolah</h3>
             <p id="kelola-akun-ringkasan">Memuat data akun…</p>
           </div>
-          <button class="btn-outline" id="btn-kelola-akun-muat" type="button">Muat Ulang</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn-outline" id="btn-kelola-akun-muat" type="button">Muat Ulang</button>
+            <button class="btn-blue" id="btn-kelola-akun-setujui-semua" type="button">Setujui Semua yang Menunggu</button>
+            <button class="btn-outline" id="btn-kelola-akun-aktifkan-semua" type="button">Aktifkan Semua</button>
+            <button class="btn-ghost" id="btn-kelola-akun-audit" type="button">Jejak Audit Wilayah</button>
+          </div>
         </div>
         <div class="paket-impor-tabel-wrap">
           <table class="paket-impor-tabel" id="kelola-akun-tabel">
@@ -5941,10 +5946,102 @@
         </div>
         <p class="paket-impor-status" id="kelola-akun-status" role="status"></p>
         <div class="paket-impor-ringkasan hidden" id="kelola-akun-hasil"></div>
+      </div>
+      <div class="paket-impor-card hidden" id="kelola-akun-audit-card" aria-label="Jejak audit wilayah">
+        <div class="paket-impor-head">
+          <div class="paket-impor-copy">
+            <h3>Jejak Audit Wilayah</h3>
+            <p id="kelola-akun-audit-ringkasan">Perubahan akun terakhir di kecamatan Anda.</p>
+          </div>
+          <button class="btn-outline" id="btn-kelola-akun-audit-tutup" type="button">Tutup</button>
+        </div>
+        <div class="paket-impor-tabel-wrap">
+          <table class="paket-impor-tabel" id="kelola-akun-audit-tabel">
+            <thead>
+              <tr>
+                <th scope="col">Waktu</th>
+                <th scope="col">Tindakan</th>
+                <th scope="col">Sekolah</th>
+              </tr>
+            </thead>
+            <tbody id="kelola-akun-audit-tbody"></tbody>
+          </table>
+        </div>
       </div>`;
     anchor.parentNode.insertBefore(panel, anchor.nextSibling);
     document.getElementById('btn-kelola-akun-muat')?.addEventListener('click', () => muatKelolaAkun());
     document.getElementById('kelola-akun-tbody')?.addEventListener('click', tanganiAksiKelolaAkun);
+    document.getElementById('btn-kelola-akun-setujui-semua')?.addEventListener('click', () => aksiMassalKelolaAkun('setujui'));
+    document.getElementById('btn-kelola-akun-aktifkan-semua')?.addEventListener('click', () => aksiMassalKelolaAkun('aktifkan'));
+    document.getElementById('btn-kelola-akun-audit')?.addEventListener('click', () => muatAuditKelolaAkun());
+    document.getElementById('btn-kelola-akun-audit-tutup')?.addEventListener('click', () => {
+      document.getElementById('kelola-akun-audit-card')?.classList.add('hidden');
+    });
+  }
+
+  /* ---------- Kelola Akun: aksi massal + jejak audit (item 7) ----------
+   * Dua tombol di atas tabel untuk kecamatan dengan banyak sekolah. Hasilnya per
+   * sekolah ditampilkan apa adanya: yang berhasil dan yang perlu ditangani manual,
+   * supaya admin tidak menebak-nebak. */
+  function tampilkanHasilMassal(hasil) {
+    const el = document.getElementById('kelola-akun-hasil');
+    if (!el) return;
+    const gagal = (hasil.hasil || []).filter(h => !h.ok);
+    el.classList.remove('hidden');
+    el.innerHTML = '<strong>' + esc(String(hasil.berhasil || 0)) + ' berhasil</strong>'
+      + (hasil.gagal ? ' · ' + esc(String(hasil.gagal)) + ' perlu ditangani manual' : '')
+      + (hasil.sisa ? ' · ' + esc(String(hasil.sisa)) + ' belum diproses (ulangi tombolnya)' : '')
+      + (gagal.length ? '<ul>' + gagal.slice(0, 20).map(g => '<li>' + esc(g.npsn || '-') + ' — ' + esc(g.code || 'GAGAL') + '</li>').join('') + '</ul>' : '');
+  }
+
+  async function aksiMassalKelolaAkun(jenis) {
+    const setujui = jenis === 'setujui';
+    const teks = setujui
+      ? 'Setujui SEMUA pendaftaran yang menunggu di wilayah ini?'
+      : 'Aktifkan SEMUA akun sekolah yang masih nonaktif di wilayah ini?';
+    if (!window.confirm(teks)) return;
+    setKelolaAkunStatus(setujui ? 'Menyetujui massal…' : 'Mengaktifkan massal…');
+    try {
+      const res = await fetch(setujui ? '/api/kecamatan/pengajuan/setujui-massal' : '/api/kecamatan/akun/aktif-massal', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(setujui ? {} : { aktif: true })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menjalankan aksi massal.');
+      tampilkanHasilMassal(data);
+      setKelolaAkunStatus(setujui ? 'Penyetujuan massal selesai.' : 'Pengaktifan massal selesai.', 'ok');
+      await muatKelolaAkun();
+    } catch (error) {
+      setKelolaAkunStatus(error.message, 'galat');
+    }
+  }
+
+  async function muatAuditKelolaAkun() {
+    const kartu = document.getElementById('kelola-akun-audit-card');
+    const tbody = document.getElementById('kelola-akun-audit-tbody');
+    const ringkas = document.getElementById('kelola-akun-audit-ringkasan');
+    if (!kartu || !tbody) return;
+    kartu.classList.remove('hidden');
+    tbody.innerHTML = '<tr><td colspan="3">Memuat jejak audit…</td></tr>';
+    try {
+      const res = await fetch('/api/kecamatan/audit-log?batas=50');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memuat jejak audit.');
+      const baris = Array.isArray(data.audit) ? data.audit : [];
+      if (ringkas) ringkas.textContent = baris.length + ' peristiwa terakhir di kecamatan Anda.';
+      if (!baris.length) {
+        tbody.innerHTML = '<tr><td colspan="3">Belum ada jejak audit di wilayah ini.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = baris.map(a => '<tr>'
+        + '<td>' + esc(String(a.waktu || '-').replace('T', ' ').slice(0, 19)) + '</td>'
+        + '<td>' + esc(String(a.action || '-')) + '</td>'
+        + '<td>' + esc((a.namaSekolah || a.npsn || '-')) + '</td>'
+        + '</tr>').join('');
+    } catch (error) {
+      tbody.innerHTML = '<tr><td colspan="3">' + esc(error.message) + '</td></tr>';
+    }
   }
 
   function setKelolaAkunStatus(teks, jenis) {
