@@ -86,8 +86,19 @@ async function ujiDenganBasisDataNyata() {
   try {
     db = require('../lib/db-local');
     const sekolah = await db.listSchoolsInScope({ regionalRole: 'ADMIN_KECAMATAN' });
-    cek('FUNGSI daftar sekolah dalam scope tidak kosong', sekolah.length > 0,
-      'listSchoolsInScope mengembalikan 0 sekolah');
+    /* Basis data kosong = artefak uji lain di CI (di sana tidak ada berkas seed, jadi
+     * skemanya terbentuk tanpa satu pun sekolah). Itu bukan regresi kode: jaminan
+     * kodenya sudah dipegang pemeriksaan WIRING di atas. Dulu keadaan ini dihitung
+     * GAGAL, sehingga CI merah hanya karena basis datanya kosong. */
+    if (!sekolah.length) {
+      lewati('FUNGSI daftar sekolah dalam scope tidak kosong',
+        'basis data ini tidak berisi sekolah (bukan data asli laptop)');
+      lewati('FUNGSI setiap sekolah membawa kecamatan {id,nama}', 'idem — tidak ada sekolah');
+      lewati('FUNGSI katalog kecamatan unduhan admin terisi', 'idem — tidak ada sekolah');
+      lewati('FUNGSI bank/tunai terisi dari rekap_edits', 'idem — tidak ada sekolah');
+      return;
+    }
+    cek('FUNGSI daftar sekolah dalam scope tidak kosong', true);
 
     /* Basis data yang ditemukan belum tentu DATA ASLI laptop. Di GitHub Actions, berkas
      * %APPDATA%\BOSP\data\bosp.db bisa saja baru dibuat oleh uji lain, sehingga berisi
