@@ -11,7 +11,11 @@ berarti menunda rilis berikutnya; jangan mencatat hal yang tidak akan dikerjakan
 Butir 4 (code signing) dibatalkan atas keputusan pemilik 2026-12-06 — tidak dihitung
 sebagai penghalang rilis.
 
-**Keadaan 2026-12-06 malam: 7 dari 9 butir SELESAI. Butir 3 masih terbuka.**
+Butir 3 (update diferensial) dilewati atas keputusan pemilik 2026-12-06 ("lewat saja dulu")
+— juga tidak dihitung sebagai penghalang rilis. Alasannya ada di butir 3.
+
+**Keadaan 2026-12-06 malam: 7 dari 9 butir SELESAI, 1 dibatalkan, 1 dilewati. Tidak ada
+butir terbuka — rilis boleh jalan.**
 
 ## 1. Skrip verifikasi rilis — SELESAI
 
@@ -62,7 +66,10 @@ Aturan privasi tidak dilonggarkan: bahan itu tetap tidak boleh masuk repo.
 `temp/sapu-semua.ps1` yang hanya ada di laptop dan kolom ringkasannya pernah menyesatkan.
 Flag: `--hanya`, `--lewati`, `--semua`, `--verbose`.
 
-## 3. Update diferensial (blockmap) — BELUM, sengaja ditahan
+## 3. Update diferensial (blockmap) — DILEWATI (keputusan pemilik 2026-12-06)
+
+Pemilik memilih "lewat saja dulu". Butir ini **tidak menghalangi rilis** dan tidak boleh
+dikerjakan setengah jalan. Bila nanti diambil lagi, mulai dari catatan di bawah.
 
 Installer 215,8 MB dan setiap pembaruan mengunduh seluruhnya. `electron-builder` sudah
 menghasilkan `BOSP-Setup-<versi>.exe.blockmap`, tetapi belum dipakai karena pengunduh kita

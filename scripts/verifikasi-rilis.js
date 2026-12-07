@@ -233,6 +233,11 @@ async function utama() {
       wajib(/^https:\/\//.test(String(s.url)), 'sebelumnya.url harus https');
       wajib(String(s.url).includes('BOSP-Setup-' + s.version + '.exe'),
         'sebelumnya.url tidak menunjuk installer versi ' + s.version);
+      /* ".../releases/latest/download/..." selalu menunjuk rilis TERBARU, jadi berkas
+       * versi lama tidak akan ada di sana dan tombol kembali versi berakhir 404.
+       * Alamatnya harus memakai rilis bertag: /releases/download/v<versi>/... */
+      wajib(!/\/releases\/latest\/download\//.test(String(s.url)),
+        'sebelumnya.url memakai jalur "releases/latest" — berkas versi lama tidak ada di sana, pakai /releases/download/v' + s.version + '/');
       wajib(/^[0-9a-f]{64}$/.test(String(s.sha256)), 'sebelumnya.sha256 bukan 64 heksadesimal');
       wajib(String(s.version) !== String(manifest.version), 'sebelumnya.version sama dengan versi rilis');
       catatan.push('sebelumnya=' + s.version);

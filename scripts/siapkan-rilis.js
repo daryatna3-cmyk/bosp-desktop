@@ -165,9 +165,18 @@ if (versiSebelumnya) {
     console.error('Ambil dengan: node scripts/siapkan-rilis.js --exe <installer-lama> --versi x --kering');
     process.exit(1);
   }
+  /* Alamat versi sebelumnya TIDAK boleh memakai ".../releases/latest/download/...".
+   * Jalur itu selalu menunjuk rilis TERBARU, jadi begitu versi baru terbit, berkas versi
+   * lama tidak ada lagi di sana dan tombol "Pasang Versi Sebelumnya…" mengunduh 404 —
+   * persis kegagalan "connect/latest" yang pernah membuat pembaruan mati. Karena itu
+   * alamatnya diarahkan ke rilis BERTAG: /releases/download/v<versi>/<berkas>. */
+  const berkasSebelumnya = 'BOSP-Setup-' + versiSebelumnya + '.exe';
+  const urlSebelumnya = /\/releases\/latest\/download$/.test(dasar)
+    ? dasar.replace(/\/releases\/latest\/download$/, '/releases/download/v' + versiSebelumnya) + '/' + encodeURIComponent(berkasSebelumnya)
+    : dasar + '/' + encodeURIComponent(berkasSebelumnya);
   sebelumnya = {
     version: versiSebelumnya,
-    url: dasar + '/' + encodeURIComponent('BOSP-Setup-' + versiSebelumnya + '.exe'),
+    url: urlSebelumnya,
     sha256: shaSebelumnya.toLowerCase()
   };
 }
