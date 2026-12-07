@@ -145,6 +145,12 @@ async function utama() {
     gagal.forEach((h) => {
       console.log('  ✗ ' + h.nama + ' (exit ' + h.kode + ')');
       console.log('    ' + h.ringkas);
+      /* Baris terakhir saja tidak cukup untuk mendiagnosa: yang menentukan justru
+       * pemeriksaan mana yang gagal. Dulu ini hanya muncul dengan --verbose, sehingga
+       * log GitHub Actions berhenti di "GAGAL: 1" tanpa petunjuk apa pun. */
+      String(h.keluaran).split(/\r?\n/).filter(b => b.trim()).slice(-12).forEach((b) => {
+        console.log('      ' + b.trim());
+      });
     });
     process.exit(1);
   }
