@@ -137,13 +137,16 @@ Data uji sudah dibersihkan: `pro_until` sekolah uji dikembalikan ke
   bukan lagi `https://kertas-kerja.my.id/api/midtrans/notification`
   di VPS lama. Alamat ini adalah pengaturan **dasbor**, bukan kode — perubahan berikutnya tidak
   akan terlihat di repo, jadi catat di sini setiap kali diubah.
-- **Redirection URL Snap — BELUM BERES.** Diperiksa 2026-12-08 di dashboard **Production**
-  (`/settings/snap-preference`): `payment_settings.finish_url` dan `payment_settings.error_url`
-  masih `http://example.com`. Nilai ini tersimpan di panel **sub-tab "Sistem"**, bukan tampil
-  di tab bawaan. Fungsi tidak mengirim `callbacks.finish`, jadi satu-satunya sumber nilai ini
-  adalah dasbor. Artinya pembeli masih dilempar ke `example.com` setelah membayar.
-  Tindakan yang benar: kosongkan kedua nilai (Snap memakai halaman selesai bawaannya) atau isi
-  URL halaman selesai milik sendiri — **jangan** `example.com`.
+- **Redirection URL Snap — SELESAI (dikosongkan) 2026-12-08.** Di dashboard **Production**
+  (`/settings/snap-preference`), `payment_settings.finish_url` dan `payment_settings.error_url`
+  sebelumnya `http://example.com`; keduanya diubah menjadi kosong lalu **Simpan perubahan**
+  (dialog "Terdapat 2 perubahan") dijalankan. Verifikasi setelah reload penuh: keduanya `""`
+  dan tombol simpan kembali `disabled`. Efeknya Snap memakai halaman selesai bawaannya —
+  pembeli tidak lagi dilempar ke `example.com`.
+  Catatan letak: kedua field ada di panel **sub-tab "Sistem"**, bukan tab bawaan halaman
+  (sebelumnya terbaca dari input tersembunyi 0×0). Fungsi tidak mengirim `callbacks.finish`,
+  jadi satu-satunya sumber nilai ini adalah dasbor. Kalau nanti diisi URL halaman selesai
+  sendiri, isi yang benar — jangan `example.com`.
 - **Verify JWT keempat fungsi = OFF** (dibaca dari `Functions → <nama> → Settings`, 2026-12-08).
   Ini bukan kelalaian: desktop memanggil fungsi **tanpa** header `Authorization`/`apikey`
   (`lib/pro-online.js`, `lib/pro-status-sync.js`), jadi fungsi harus menerima tanpa JWT.
