@@ -105,7 +105,9 @@ dan status aktif.
 
 ## 6. Sudah dikerjakan dan diuji 2026-12-01
 
-Tiga fungsi ter-deploy ke `srjvzhywfpsqeoczddnx`. Hasil uji yang benar-benar dijalankan:
+Empat fungsi ter-deploy ke `srjvzhywfpsqeoczddnx`. Daftar ini diverifikasi ulang langsung
+dari dashboard 2026-12-08 ("Viewing 4 functions in total"): `midtrans-notifikasi` (5 deployment),
+`pro-buat-pesanan` (7), `pro-pesanan` (1), `pro-status` (5). Hasil uji yang benar-benar dijalankan:
 
 | Uji | Hasil |
 |---|---|
@@ -135,10 +137,26 @@ Data uji sudah dibersihkan: `pro_until` sekolah uji dikembalikan ke
   bukan lagi `https://kertas-kerja.my.id/api/midtrans/notification`
   di VPS lama. Alamat ini adalah pengaturan **dasbor**, bukan kode — perubahan berikutnya tidak
   akan terlihat di repo, jadi catat di sini setiap kali diubah.
-- **Redirection URL Snap** juga diatur di dasbor (fungsi ini tidak mengirim
-  `callbacks.finish`; lihat objek `muatan` di `pro-buat-pesanan/index.ts`). Dikonfirmasi pemilik
-  2026-12-08 sudah beres. Yang perlu dijaga: jangan sampai kembali ke `http://example.com`
-  ketika berganti lingkungan sandbox ↔ production.
+- **Redirection URL Snap — BELUM BERES.** Diperiksa 2026-12-08 di dashboard **Production**
+  (`/settings/snap-preference`): `payment_settings.finish_url` dan `payment_settings.error_url`
+  masih `http://example.com`. Nilai ini tersimpan di panel **sub-tab "Sistem"**, bukan tampil
+  di tab bawaan. Fungsi tidak mengirim `callbacks.finish`, jadi satu-satunya sumber nilai ini
+  adalah dasbor. Artinya pembeli masih dilempar ke `example.com` setelah membayar.
+  Tindakan yang benar: kosongkan kedua nilai (Snap memakai halaman selesai bawaannya) atau isi
+  URL halaman selesai milik sendiri — **jangan** `example.com`.
+- **Verify JWT keempat fungsi = OFF** (dibaca dari `Functions → <nama> → Settings`, 2026-12-08).
+  Ini bukan kelalaian: desktop memanggil fungsi **tanpa** header `Authorization`/`apikey`
+  (`lib/pro-online.js`, `lib/pro-status-sync.js`), jadi fungsi harus menerima tanpa JWT.
+  Konsekuensinya: siapa pun yang tahu URL bisa memanggil `pro-buat-pesanan`/`pro-status`.
+  Yang menjaga uang tetap `midtrans-notifikasi` (verifikasi tanda tangan) dan
+  `activate_pro` yang sudah dicabut dari `anon`/`authenticated`.
+- **Belum ada satu pun pembayaran sukses di Production.** Diperiksa 2026-12-08:
+  `midtrans-notifikasi` mencatat **0 invocation**, dan 5 baris terakhir `pro_orders`
+  semuanya `CANCELED` dengan `pro_until_after = NULL`. Jadi alur bayar → notifikasi →
+  `pro_until` belum pernah terbukti di Production, hanya di uji sandbox 2026-12-01.
+  Catatan data: sekolah `20233250` berstatus `PRO` dengan `pro_until 2027-09-22 11:27:05+00`
+  adalah sisa data uji, bukan hasil pembayaran. `subscription_plan` dan `pro_until` ada di
+  tabel **`public.users`**, bukan di tabel sekolah.
 - **Belum ada pembatasan laju.** Siapa pun yang tahu URL bisa membuat banyak pesanan
   `PENDING`. Tidak berbahaya untuk uang (tidak ada yang aktif tanpa pembayaran sah),
   tetapi mengotori tabel.

@@ -6,7 +6,14 @@
 
 **Status per 2026-12-08 — diperiksa ulang terhadap kode, git, dan keterangan pemilik.** Sebagian rencana ini sudah dijalankan di luar urutan tahap karena kebutuhan rilis desktop:
 
-- **PRO lewat Midtrans — SELESAI dan ter-deploy.** Tiga Edge Function (`pro-buat-pesanan`, `midtrans-notifikasi`, `pro-status`) terpasang di project `srjvzhywfpsqeoczddnx` dan lulus uji sandbox 2026-12-01 (rincian hasil ukur: `supabase/functions/README-DEPLOY.md` §6). **URL notifikasi di dasbor Midtrans sudah diarahkan ke Edge Function** — dikonfirmasi pemilik 2026-12-08; URL VPS lama `kertas-kerja.my.id` tidak lagi menjadi tujuan notifikasi. Catatan penting: alamat notifikasi dan redirect Snap adalah pengaturan **dasbor Midtrans**, bukan kode, jadi keadaannya tidak bisa dibuktikan dari repo — yang bisa dibuktikan dari sini hanya fungsi penerimanya.
+- **PRO lewat Midtrans — ter-deploy, tetapi BELUM terbukti jalan di Production.** Keadaan yang dibaca langsung dari dashboard 2026-12-08 (bukan dari README):
+  - **Empat** fungsi ter-deploy di project `srjvzhywfpsqeoczddnx` (NextS Studio Project, branch `main`, badge PRODUCTION): `midtrans-notifikasi` (5 deployment), `pro-buat-pesanan` (7), `pro-pesanan` (1), `pro-status` (5). Lulus uji sandbox 2026-12-01 — rincian `supabase/functions/README-DEPLOY.md` §6.
+  - **Verify JWT keempat fungsi = OFF.** Ini yang membuat desktop bisa memanggil tanpa header `Authorization`. Konsekuensi: siapa pun yang tahu URL bisa membuat pesanan `PENDING` atau membaca status per NPSN. Uang tetap aman karena aktivasi hanya lewat `midtrans-notifikasi` (tanda tangan) dan `activate_pro` (khusus `service_role`).
+  - **URL notifikasi Production sudah benar:** `https://srjvzhywfpsqeoczddnx.supabase.co/functions/v1/midtrans-notifikasi`. URL VPS lama tidak lagi dipakai. Notifikasi berulang & notifikasi menghubungkan akun: kosong.
+  - **Redirect Snap MASIH `http://example.com`** (`payment_settings.finish_url` dan `error_url`, panel sub-tab "Sistem"), dan Finish Redirect URL kosong. Ini belum beres.
+  - **Hak `EXECUTE` sudah aman** (dibaca dari SQL Editor 2026-12-08): `activate_pro`, `consume_lifetime_quota`, `approve_email_reset_request`, `reject_email_reset_request` = `false` untuk `anon` dan `authenticated`, `true` hanya untuk `service_role`. Pencabutan ini dilakukan langsung di project — **tidak ada di berkas SQL repo**, jadi hilang kalau project dibangun ulang dari migrasi.
+  - `rls_auto_enable()` masih `true` untuk `anon`/`authenticated` (helper bawaan Supabase; risikonya bukan baca data).
+  - **Belum ada pembayaran sukses:** `midtrans-notifikasi` 0 invocation; 5 baris terakhir `pro_orders` semuanya `CANCELED` dengan `pro_until_after = NULL`. PRO pada NPSN `20233250` (`pro_until 2027-09-22 11:27:05+00`) adalah sisa data uji 2026-12-01, bukan hasil bayar. `subscription_plan`/`pro_until` berada di `public.users`, bukan tabel sekolah.
 - **Klaim akun "satu NPSN satu akun" lintas perangkat — SELESAI** 2026-12-04/05: `lib/akun-cloud.js` + `supabase/migrations/2026-12-04-klaim-akun-sekolah.sql`, memakai kunci **anon** (bukan service_role) dan tiga fungsi `security definer`.
 - **Sinkron dataset BKU/BHP ke Supabase (Tahap 1–4) — BELUM DIMULAI.** Desktop masih menulis ke SQLite (`lib/db-local.js`, `replaceTransactionDataset`) dan layar admin masih membaca SQLite; fungsi `sesi` dan `sinkron` belum ada. Inilah sisa pekerjaan inti dokumen ini.
 - **Baris "belum ada Edge Function" di Temuan audit #7 sudah basi** — lihat koreksinya di temuan itu.
@@ -45,7 +52,7 @@ Desktop tidak mengubah makna alur bisnis web. Perbedaannya adalah **lokasi mesin
    - **Kueri 3 → 2 baris:** `postgres` dan `service_role` boleh, tidak ada baris `anon`/`authenticated`. **Kueri 4:** `proacl` hanya `postgres=X/postgres` dan `service_role=X/postgres`, tanpa entri `=X/...` (PUBLIC tidak ikut).
    - **Akibatnya:** aturan cloud sekarang **sama** dengan adapter lokal desktop (`lib/db-local.js`, hanya `LOCKED` yang immutable). Blocker Tahap 2 yang tercatat di draf sebelumnya **sudah tidak ada**.
    - **Catatan kenapa sebelumnya sempat terbaca "belum terpasang":** (a) organisasi punya **dua project** — `Nexts Studio Cadangan` (`wntljohztlxzndynjyqm`, **paused**) dan `NextS Studio Project` (`srjvzhywfpsqeoczddnx`, aktif); mudah tertukar; (b) berkas phase6 dibungkus `begin`/`commit`, jadi **satu galat saja membatalkan seluruh berkas** dan `ALTER TABLE` ikut batal sementara skrip tampak "sudah dijalankan". Pelajarannya tetap berlaku: **setelah menjalankan migrasi, periksa keadaan dengan kueri, jangan percaya banner.**
-7. **Belum ada Edge Function dibuat.** `D:\tes\supabase` berisi 24 berkas `.sql` + `schema.sql`; tidak ada direktori `functions/`. Gerbang Tahap 1 benar-benar dari nol. — **BASI per 2026-12-08:** repo desktop sekarang punya `supabase/functions/` berisi empat fungsi (`pro-buat-pesanan`, `midtrans-notifikasi`, `pro-status`, `pro-pesanan`); tiga ter-deploy dan teruji 2026-12-01. Yang masih benar-benar dari nol hanyalah gerbang **sinkron dataset**: fungsi `sesi` + `sinkron`.
+7. **Belum ada Edge Function dibuat.** `D:\tes\supabase` berisi 24 berkas `.sql` + `schema.sql`; tidak ada direktori `functions/`. Gerbang Tahap 1 benar-benar dari nol. — **BASI per 2026-12-08:** repo desktop sekarang punya `supabase/functions/` berisi empat fungsi (`pro-buat-pesanan`, `midtrans-notifikasi`, `pro-status`, `pro-pesanan`), dan **keempatnya terbukti ter-deploy** di project (dibaca dari dashboard: "Viewing 4 functions in total"). Yang masih benar-benar dari nol hanyalah gerbang **sinkron dataset**: fungsi `sesi` + `sinkron`.
 8. **`supabase/**/*` ikut dipaketkan ke installer** (`package.json`, blok `files`). Tidak berisi rahasia, tetapi salinannya akan menyimpang dari cloud dan tidak dipakai runtime. Perlu diputuskan: tetap dibawa atau dikeluarkan.
 
 ## Peta kesetaraan alur web ↔ desktop
@@ -313,7 +320,17 @@ Artinya rencana "PRO lewat Supabase saja" bukan membangun ulang fitur, melainkan
 
 Karena itu urutan kerjanya tidak boleh dibalik: **cabut dulu `EXECUTE` dari `anon`/`authenticated` untuk `activate_pro` (dan `consume_lifetime_quota`), baru bangun alurnya.** Sesudah dicabut, hanya `service_role` — yaitu Edge Function — yang bisa mengaktifkan PRO.
 
-**Diperiksa 2026-12-08:** tidak ada satu pun pernyataan `revoke ... from anon, authenticated` untuk `activate_pro`/`consume_lifetime_quota` di berkas SQL repo desktop maupun di `D:\tes\supabase`; yang ada hanya `grant execute ... to service_role`, dan itu **tidak** mencabut hak bawaan `PUBLIC`. Karena pembayaran sekarang sudah hidup, ini bukan lagi cacat izin teoretis. Tindakan yang benar tetap seperti di atas, tetapi harus dijalankan dan diverifikasi di project (kueri hak akses), bukan diasumsikan selesai karena fungsinya sudah dipakai Edge Function.
+**Diperiksa 2026-12-08 di SQL Editor project — SUDAH DICABUT, tetapi belum tercatat di repo.** Hasil `has_function_privilege` per 2026-12-08:
+
+| Fungsi | anon | authenticated | service_role |
+|---|---|---|---|
+| `activate_pro(uuid,integer)` | false | false | true |
+| `consume_lifetime_quota(uuid,text)` | false | false | true |
+| `approve_email_reset_request` | false | false | true |
+| `reject_email_reset_request` | false | false | true |
+| `rls_auto_enable()` | **true** | **true** | true |
+
+Jadi lubang uang yang dikhawatirkan di atas **sudah tertutup di project**. Yang belum: pencabutan itu **tidak ada di berkas migrasi** repo desktop maupun `D:\tes\supabase` (di sana hanya ada `grant execute ... to service_role`, yang tidak mencabut hak bawaan `PUBLIC`). Kalau project dibangun ulang dari migrasi, lubangnya terbuka lagi tanpa jejak. Tindakan yang benar sekarang: **tulis satu migrasi idempoten** berisi `revoke execute ... from anon, authenticated` untuk keempat fungsi bisnis itu, supaya keadaan project dan repo tidak lagi berbeda. `rls_auto_enable()` boleh dibiarkan (helper bawaan, bukan pembaca data).
 
 ### Urutan pelaksanaan yang diusulkan
 
