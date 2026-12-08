@@ -976,6 +976,44 @@
     const info = resolvePeriode(rows);
     return info.valid ? info.rangeLabel : null;
   }
+  /* Periode yang DITAMPILKAN di header editor. Sumbernya sama dengan yang dipakai
+   * mesin ekspor (lib/engine.js, periodeInfo): tanggal data BKU/BHP lebih dulu, lalu
+   * periode aktif admin sebagai cadangan. Konstanta MODULES.*.period hanya dipakai
+   * sebagai cadangan terakhir supaya subjudul tidak pernah kosong saat belum ada data.
+   *
+   * Kenapa perlu: header dulu menulis konstanta itu apa adanya, sehingga data Juli–
+   * Desember 2026 tetap terbaca "Periode Januari s/d Juni 2026" padahal berkas ekspor
+   * (PDF/Excel) sudah memakai periode yang benar. */
+  function infoPeriodeTampilan() {
+    const resolver = window.BospPeriodeResolver;
+    if (!resolver) return null;
+    const dariData = resolver.resolve({ bku: state.bku || [], bhp: state.bhp || [] });
+    if (dariData && dariData.valid) return dariData;
+    /* Cadangan: tanggal periode aktif admin (YYYY-MM-DD) dipakai seperti periodeInfo()
+     * di server, jadi layar dan dokumen memakai sumber yang sama. */
+    const aktif = state.activeAdminPeriod;
+    if (aktif && aktif.tanggal_mulai && aktif.tanggal_akhir) {
+      const keTanggal = nilai => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(nilai || '').trim());
+        return m ? m[3] + '-' + m[2] + '-' + m[1] : String(nilai || '').trim();
+      };
+      const dariAdmin = resolver.resolve({
+        bku: [{ tanggal: keTanggal(aktif.tanggal_mulai) }, { tanggal: keTanggal(aktif.tanggal_akhir) }],
+        bhp: []
+      });
+      if (dariAdmin && dariAdmin.valid) return dariAdmin;
+    }
+    return null;
+  }
+  /* "Kertas Kerja <tahun> Semester II" / "... Triwulan II" / "... <tahun>" saja.
+   * Dihitung dari periode yang sama dengan subjudul, bukan dari konstanta. */
+  function judulKertasKerja(info) {
+    const tahun = info && info.tahun ? info.tahun : new Date().getFullYear();
+    if (info && info.periodKind === 'TRIWULAN' && info.triwulan && info.triwulan[0]) return 'Kertas Kerja ' + tahun + ' Triwulan ' + info.triwulan[0];
+    if (info && info.periodKind === 'SEMESTER' && info.semester && info.semester[0]) return 'Kertas Kerja ' + tahun + ' Semester ' + info.semester[0];
+    if (info && info.periodKind === 'TAHUN') return 'Kertas Kerja ' + tahun;
+    return 'Kertas Kerja ' + tahun + ' Semester I';
+  }
   let toastTimer = null;
   let pdfObjectUrl = null;
   function notificationScopeKey() { return storageKeyFor(state.currentUser || null) + ':' + NOTIFICATION_KEY; }
@@ -4681,8 +4719,15 @@
     const rows = state[state.current] || [];
     const dataRows = state.current === 'arkas' ? rows.filter(r => r.rowType !== 'total') : rows;
 
+    /* Periode header dihitung SEKALI di sini dan dipakai judul + subjudul, supaya
+     * bar atas dan subjudul tidak pernah bertentangan. */
+    const infoPeriode = infoPeriodeTampilan();
     $('#page-title').textContent = mod.title;
-    $('#page-subtitle').textContent = mod.period;
+    // ARKAS selalu satu tahun anggaran (Januari–Desember), jadi tahunnya saja yang ikut;
+    // BKU/BHP memakai rentang bulan periode datanya.
+    $('#page-subtitle').textContent = state.current === 'arkas'
+      ? 'Periode Januari s/d Desember ' + (infoPeriode && infoPeriode.tahun ? infoPeriode.tahun : new Date().getFullYear())
+      : (infoPeriode ? 'Periode ' + infoPeriode.rangeLabel : mod.period);
     const admin = isAdminUser(state.currentUser);
     const regionalEditor = admin && (state.current === 'bku' || state.current === 'bhp');
     const exportOnlyEditor = state.current === 'rincian-barang';
@@ -4731,7 +4776,8 @@
     const displayName = admin ? adminDisplayName(state.currentUser) : (state.meta.namaSekolah || 'SD NEGERI SIDAMEKAR');
     const displayScope = admin ? adminDisplayScope(state.currentUser) : displayName;
     document.querySelectorAll('[data-school]').forEach(el => { el.textContent = displayScope; });
-    $('#brand-title').textContent = admin ? displayName : 'Kertas Kerja 2026 Semester I';
+    // Judul bar atas memakai tahun/semester periode yang sedang dibuka (bukan konstanta).
+    $('#brand-title').textContent = admin ? displayName : judulKertasKerja(infoPeriode);
     $('#brand-school').textContent = displayScope;
     const avatarLabel = $('#avatar');
     if (avatarLabel) avatarLabel.textContent = (admin ? displayName : (state.meta.namaSekolah || 'SD')).slice(0, 2).toUpperCase();
