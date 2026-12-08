@@ -132,6 +132,9 @@ const regionalUpload = require('./lib/regional-upload-contract');
 const paketEkspor = require('./lib/paket-ekspor');
 const paketImpor = require('./lib/paket-impor');
 const paketSekolah = require('./lib/paket-sekolah');
+/* Pemutar musik: hanya membaca %APPDATA%\BOSP\musik lewat HTTP, karena halaman
+ * tidak boleh membuka file:// (contextIsolation aktif). Lihat lib/musik.js. */
+const musik = require('./lib/musik');
 const APLIKASI_VERSI = require('./package.json').version;
 
 // Paket PRO: harga, mesin Midtrans, dan lapisan pesanan. Ketiganya di lib/ (bukan zona beku).
@@ -6666,6 +6669,31 @@ app.get('/api/kecamatan/audit-log', requireKelolaAkunKecamatan, async (req, res)
     console.error('[kecamatan/audit-log]', e);
     res.status(500).json({ error: 'Gagal memuat jejak audit: ' + e.message });
   }
+});
+
+/* ── Pemutar musik (mini player) ────────────────────────────────────────────
+ * Dua rute saja, dan keduanya hanya menyentuh %APPDATA%\BOSP\musik:
+ *   GET /api/musik/daftar        → nama + ukuran berkas yang bisa diputar
+ *   GET /api/musik/berkas/:nama  → aliran berkas (Range didukung sendFile,
+ *                                  jadi geser posisi/seek di player bekerja)
+ *
+ * Keduanya berada setelah requireAuth di atas, jadi tetap wajib sesi login.
+ * Tidak ada rahasia di sini: isi folder adalah berkas musik milik user sendiri,
+ * dan nama berkas selalu dicuci lib/musik.js (basename + daftar putih ekstensi).
+ */
+app.get('/api/musik/daftar', (req, res) => {
+  try {
+    res.json({ ok: true, ...musik.daftar() });
+  } catch (e) {
+    console.error('[musik/daftar]', e.message);
+    res.status(500).json({ error: 'Daftar musik tidak dapat dibaca: ' + e.message, code: 'MUSIK_GAGAL' });
+  }
+});
+
+app.get('/api/musik/berkas/:nama', (req, res) => {
+  const penuh = musik.resolusi(req.params.nama);
+  if (!penuh) return res.status(404).json({ error: 'Berkas musik tidak ditemukan.', code: 'MUSIK_TIDAK_ADA' });
+  res.sendFile(penuh);
 });
 
 app.listen(PORT, HOST, () => {

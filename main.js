@@ -1470,6 +1470,23 @@ function pasangIpc() {
     return { ok: true, folder: hasil.tahunDir };
   });
 
+  /* Membuka folder musik supaya user bisa menaruh/mengganti lagunya sendiri.
+   * Sama seperti folder ARKAS: tanpa ini user hanya melihat tulisan jalur di layar
+   * dan harus mencari foldernya manual di Explorer. Lagu tidak pernah dipaketkan
+   * ke installer (ukuran + lisensi), jadi folder inilah satu-satunya sumbernya. */
+  ipcMain.handle('app:buka-folder-musik', async () => {
+    try {
+      const musik = require('./lib/musik');
+      const dir = musik.pastikanFolder();
+      const galat = await shell.openPath(dir);
+      if (galat) { log('buka-folder-musik gagal: ' + galat); return { ok: false, error: galat }; }
+      return { ok: true, folder: dir };
+    } catch (error) {
+      log('buka-folder-musik gagal: ' + error.message);
+      return { ok: false, error: error.message };
+    }
+  });
+
   /* Tombol Batal di jendela progres unduhan. */
   ipcMain.on('unduh:batal', () => {
     if (!pembatalUnduh) return;

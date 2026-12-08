@@ -25,6 +25,8 @@ contextBridge.exposeInMainWorld('bospDesktop', {
   /* Membuka folder cetakan ARKAS yang sedang dipakai, supaya user meletakkan PDF
    * di folder yang benar-benar dipindai aplikasi. */
   bukaFolderArkas: () => ipcRenderer.invoke('app:buka-folder-arkas'),
+  /* Membuka folder musik milik aplikasi (%APPDATA%\BOSP\musik) di Explorer. */
+  bukaFolderMusik: () => ipcRenderer.invoke('app:buka-folder-musik'),
   /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena
    * Electron tidak punya pratinjau cetak bawaan. OPSI WAJIB diteruskan — tanpanya
    * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */

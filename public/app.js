@@ -1761,12 +1761,18 @@
      loadAdminPeriods().catch(() => {});
      applyTheme(localStorage.getItem(THEME_KEY) || 'system');
      loadNotifications();
+     /* Pemutar musik baru dipasang setelah sesi siap: rute /api/musik/* wajib login,
+        dan tombol ♪ tidak boleh muncul di layar masuk. */
+     pastikanPemutarMusik();
      /* Modul yang dimuat sebelum login perlu diberi tahu setelah sesi siap.
         Event ini membuat tab PERSEDIAAN tidak bergantung pada refresh. */
      window.dispatchEvent(new CustomEvent('bosp:login-ready', { detail: { user } }));
   }
   function showLoggedOut() {
     kontrolSesiTutup();
+    /* Player disembunyikan DAN dijeda saat keluar: rute musik wajib login, jadi
+     * membiarkannya berbunyi di layar masuk hanya akan menghasilkan galat 401. */
+    sembunyikanPemutarMusik();
     // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
     applyTheme('light', false);
     $('#app-shell').classList.add('hidden');
@@ -8446,6 +8452,44 @@ const viewLoading = new Set();
      metaSekolah: () => ({ ...(state.meta || {}) }),
     userAktif: () => state.currentUser || null
   };
+
+  /* ========== PEMUTAR MUSIK — modulnya di public/musik-ui.js ==========
+   * Modul UI dipisah mengikuti pola kwitansi-ui.js / sppd-ui.js / arkas-folder.js:
+   * public/index.html dan public/style.css masuk ZONA BEKU, jadi tombol topbar, judul
+   * di tengah header, panel popup, dan seluruh gayanya dibuat dari berkas itu.
+   * Di sini hanya penyalur: dipasang setelah sesi siap, dijeda saat keluar akun.
+   */
+  function pastikanPemutarMusik() {
+    function pasangKalauSiap() { if (window.bospMusik) window.bospMusik.pasang(); }
+    if (window.bospMusik) { pasangKalauSiap(); return; }
+    var skrip = document.getElementById("bosp-musik-js");
+    if (skrip) {
+      // Skrip sudah disuntik tetapi belum selesai dimuat: tunggu, jangan pasang ganda.
+      var coba = 0;
+      var tunggu = setInterval(function () {
+        coba += 1;
+        if (window.bospMusik) { clearInterval(tunggu); pasangKalauSiap(); }
+        else if (coba > 50) clearInterval(tunggu);
+      }, 100);
+      return;
+    }
+    skrip = document.createElement("script");
+    skrip.id = "bosp-musik-js";
+    skrip.src = "musik-ui.js?v=2";
+    skrip.defer = true;
+    skrip.addEventListener("load", pasangKalauSiap);
+    document.head.appendChild(skrip);
+  }
+
+  function sembunyikanPemutarMusik() {
+    if (window.bospMusik) { window.bospMusik.lepas(); return; }
+    var akar = document.getElementById("bosp-musik");
+    if (akar) akar.classList.add("bm-sembunyi");
+    var info = document.getElementById("bosp-musik-info");
+    if (info) info.classList.add("bm-sembunyi");
+    var tb = document.getElementById("btn-musik-topbar");
+    if (tb) tb.classList.remove("bm-jalan");
+  }
 
   (function muatModulPersediaan() {
     if (document.getElementById('bosp-kwitansi-js')) return;

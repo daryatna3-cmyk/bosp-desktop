@@ -107,6 +107,7 @@
     "test-api-flow": "node scripts/test-api-flow.js",
     "test-parser-panas": "node scripts/test-parser-panas.js",
     "test-dialog-pembaruan": "node scripts/test-dialog-pembaruan.js",
+    "test-musik": "node scripts/test-musik-player.js",
     "test-catatan-rilis": "node scripts/test-catatan-rilis.js",
     "test-verifikasi-rilis": "node scripts/test-verifikasi-rilis.js",
     "test-cek-backup": "node scripts/test-cek-backup.js",
