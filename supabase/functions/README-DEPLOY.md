@@ -130,12 +130,15 @@ Data uji sudah dibersihkan: `pro_until` sekolah uji dikembalikan ke
 
 ## 7. Yang belum dikerjakan
 
-- **URL notifikasi di dasbor Midtrans belum dipindahkan.** Nilainya masih
-  `https://kertas-kerja.my.id/api/midtrans/notification` (VPS lama). Tambahkan URL fungsi
-  ini sebagai entri **kedua** (Midtrans menerima beberapa URL dipisah koma), jangan hapus
-  yang lama sebelum alur baru terbukti di produksi.
-- **Redirection URL Snap sandbox masih `http://example.com`** untuk pembayaran sukses dan
-  gagal. Pembeli akan dilempar ke sana setelah membayar.
+- **URL notifikasi di dasbor Midtrans — SELESAI.** Dikonfirmasi pemilik 2026-12-08: tujuan
+  notifikasi sudah `https://srjvzhywfpsqeoczddnx.supabase.co/functions/v1/midtrans-notifikasi`,
+  bukan lagi `https://kertas-kerja.my.id/api/midtrans/notification`
+  di VPS lama. Alamat ini adalah pengaturan **dasbor**, bukan kode — perubahan berikutnya tidak
+  akan terlihat di repo, jadi catat di sini setiap kali diubah.
+- **Redirection URL Snap** juga diatur di dasbor (fungsi ini tidak mengirim
+  `callbacks.finish`; lihat objek `muatan` di `pro-buat-pesanan/index.ts`). Dikonfirmasi pemilik
+  2026-12-08 sudah beres. Yang perlu dijaga: jangan sampai kembali ke `http://example.com`
+  ketika berganti lingkungan sandbox ↔ production.
 - **Belum ada pembatasan laju.** Siapa pun yang tahu URL bisa membuat banyak pesanan
   `PENDING`. Tidak berbahaya untuk uang (tidak ada yang aktif tanpa pembayaran sah),
   tetapi mengotori tabel.

@@ -1,10 +1,17 @@
 # Rencana bertahap: sinkronisasi aplikasi desktop ke Supabase
 
-**Status:** Rencana arsitektur terdokumentasi; **pelaksanaan ditunda** sampai pemilik menyatakan tampilan dan fitur desktop stabil. Belum ada perubahan kode atau konfigurasi cloud.
+**Status:** Rencana arsitektur terdokumentasi; **pelaksanaan sinkron dataset ditunda** sampai pemilik menyatakan tampilan dan fitur desktop stabil. Sejak 2026-12-01 sebagian rencana sudah jalan di luar urutan tahap (PRO/Midtrans dan klaim akun) — lihat **Status per 2026-12-08** di bawah; kalimat "belum ada perubahan kode atau konfigurasi cloud" di baris ini berlaku untuk audit 2026-12-01 saja, bukan keadaan sekarang.
 
 **Audit ulang 2026-12-01:** dokumen ini diperiksa terhadap kode web (`D:\tes`) dan desktop (`D:\bosp-desktop`) yang berjalan hari ini. Hasilnya: alur sinkron kedua aplikasi **sudah identik**; yang berbeda hanya adapter tujuan dan pemegang kredensial. Tahap 0 dinyatakan selesai, dan bagian "Peta kesetaraan alur" ditambahkan di bawah. Tidak ada satu pun perubahan kode atau konfigurasi cloud yang dilakukan dalam audit ini.
 
-**Pemicu mulai:** lanjutkan pekerjaan sinkronisasi hanya setelah pemilik menyatakan perubahan tampilan dan fitur tambahan desktop sudah selesai/stabil. Sampai saat itu, dokumen ini menjadi rencana saja—jangan mengubah project Supabase, membuat Edge Function, menjalankan migrasi, mengubah konfigurasi Midtrans, atau membuat project cloud baru.
+**Status per 2026-12-08 — diperiksa ulang terhadap kode, git, dan keterangan pemilik.** Sebagian rencana ini sudah dijalankan di luar urutan tahap karena kebutuhan rilis desktop:
+
+- **PRO lewat Midtrans — SELESAI dan ter-deploy.** Tiga Edge Function (`pro-buat-pesanan`, `midtrans-notifikasi`, `pro-status`) terpasang di project `srjvzhywfpsqeoczddnx` dan lulus uji sandbox 2026-12-01 (rincian hasil ukur: `supabase/functions/README-DEPLOY.md` §6). **URL notifikasi di dasbor Midtrans sudah diarahkan ke Edge Function** — dikonfirmasi pemilik 2026-12-08; URL VPS lama `kertas-kerja.my.id` tidak lagi menjadi tujuan notifikasi. Catatan penting: alamat notifikasi dan redirect Snap adalah pengaturan **dasbor Midtrans**, bukan kode, jadi keadaannya tidak bisa dibuktikan dari repo — yang bisa dibuktikan dari sini hanya fungsi penerimanya.
+- **Klaim akun "satu NPSN satu akun" lintas perangkat — SELESAI** 2026-12-04/05: `lib/akun-cloud.js` + `supabase/migrations/2026-12-04-klaim-akun-sekolah.sql`, memakai kunci **anon** (bukan service_role) dan tiga fungsi `security definer`.
+- **Sinkron dataset BKU/BHP ke Supabase (Tahap 1–4) — BELUM DIMULAI.** Desktop masih menulis ke SQLite (`lib/db-local.js`, `replaceTransactionDataset`) dan layar admin masih membaca SQLite; fungsi `sesi` dan `sinkron` belum ada. Inilah sisa pekerjaan inti dokumen ini.
+- **Baris "belum ada Edge Function" di Temuan audit #7 sudah basi** — lihat koreksinya di temuan itu.
+
+**Pemicu mulai:** lanjutkan pekerjaan sinkronisasi hanya setelah pemilik menyatakan perubahan tampilan dan fitur tambahan desktop sudah selesai/stabil. Sampai saat itu, untuk **jalur sinkron dataset** dokumen ini menjadi rencana saja — jangan menjalankan migrasi dataset, membuat gerbang `sesi`/`sinkron`, atau membuat project cloud baru sebelum audit keadaan cloud saat itu. Larangan lama "membuat Edge Function / mengubah konfigurasi Midtrans" **tidak lagi berlaku untuk jalur PRO**, karena jalur itu sudah berjalan dan teruji (lihat Status per 2026-12-08).
 
 **Keputusan platform:** gunakan project Supabase yang saat ini dipakai versi web; tidak membuat project baru dan tidak memindahkan database dari nol. Desktop tetap memakai SQLite lokal untuk kerja/offline, sementara Supabase menjadi lapisan berbagi dataset.
 
@@ -38,7 +45,7 @@ Desktop tidak mengubah makna alur bisnis web. Perbedaannya adalah **lokasi mesin
    - **Kueri 3 → 2 baris:** `postgres` dan `service_role` boleh, tidak ada baris `anon`/`authenticated`. **Kueri 4:** `proacl` hanya `postgres=X/postgres` dan `service_role=X/postgres`, tanpa entri `=X/...` (PUBLIC tidak ikut).
    - **Akibatnya:** aturan cloud sekarang **sama** dengan adapter lokal desktop (`lib/db-local.js`, hanya `LOCKED` yang immutable). Blocker Tahap 2 yang tercatat di draf sebelumnya **sudah tidak ada**.
    - **Catatan kenapa sebelumnya sempat terbaca "belum terpasang":** (a) organisasi punya **dua project** — `Nexts Studio Cadangan` (`wntljohztlxzndynjyqm`, **paused**) dan `NextS Studio Project` (`srjvzhywfpsqeoczddnx`, aktif); mudah tertukar; (b) berkas phase6 dibungkus `begin`/`commit`, jadi **satu galat saja membatalkan seluruh berkas** dan `ALTER TABLE` ikut batal sementara skrip tampak "sudah dijalankan". Pelajarannya tetap berlaku: **setelah menjalankan migrasi, periksa keadaan dengan kueri, jangan percaya banner.**
-7. **Belum ada Edge Function dibuat.** `D:\tes\supabase` berisi 24 berkas `.sql` + `schema.sql`; tidak ada direktori `functions/`. Gerbang Tahap 1 benar-benar dari nol.
+7. **Belum ada Edge Function dibuat.** `D:\tes\supabase` berisi 24 berkas `.sql` + `schema.sql`; tidak ada direktori `functions/`. Gerbang Tahap 1 benar-benar dari nol. — **BASI per 2026-12-08:** repo desktop sekarang punya `supabase/functions/` berisi empat fungsi (`pro-buat-pesanan`, `midtrans-notifikasi`, `pro-status`, `pro-pesanan`); tiga ter-deploy dan teruji 2026-12-01. Yang masih benar-benar dari nol hanyalah gerbang **sinkron dataset**: fungsi `sesi` + `sinkron`.
 8. **`supabase/**/*` ikut dipaketkan ke installer** (`package.json`, blok `files`). Tidak berisi rahasia, tetapi salinannya akan menyimpang dari cloud dan tidak dipakai runtime. Perlu diputuskan: tetap dibawa atau dikeluarkan.
 
 ## Peta kesetaraan alur web ↔ desktop
@@ -205,6 +212,7 @@ Dibaca dari `D:\tes`. **Keadaan VPS yang sebenarnya tidak diperiksa dari sini** 
 ### Tahap 1 — Sediakan gerbang cloud yang aman bagi desktop
 
 **Belum dimulai; ditahan sampai pemicu stabilitas pada bagian Status terpenuhi.**
+Gerbang di tahap ini **khusus sinkron dataset**. Fungsi PRO yang sudah ter-deploy tidak dihitung sebagai kemajuan tahap ini, walaupun ia memakai pola yang sama (Function memegang `service_role`).
 
 - Login lokal desktop dan identitas Supabase adalah dua hal berbeda. Tetapkan cara desktop membuktikan sesi pengguna ke gerbang cloud tanpa menanam `service_role` di installer.
 - Pola pilihan untuk diuji terlebih dahulu: Supabase Edge Function pada project yang sama sebagai gerbang backend desktop. Simpan `service_role`/secret hanya di secrets Edge Function; Function memverifikasi identitas, role, NPSN, dan scope sebelum membaca/menulis. Alternatif akses langsung dengan public key + Supabase Auth/RLS hanya dipilih jika audit RLS membuktikan semua aturan aman. Jangan gunakan anon/public key sebagai bukti identitas.
@@ -304,6 +312,8 @@ Artinya rencana "PRO lewat Supabase saja" bukan membangun ulang fitur, melainkan
 **`activate_pro` sekarang bisa dipanggil siapa saja.** Dari audit RLS 2026-12-01: fungsinya `security definer`, `anon` boleh `EXECUTE`, dan di dalamnya tidak ada pemeriksaan `auth.uid()` maupun role — hanya `if p_user_id is null`. Selama ini dibiarkan karena belum ada uang yang mengalir. Begitu pembayaran hidup, lubang ini berubah dari "cacat izin" menjadi **kebocoran uang langsung**: siapa pun yang memegang kunci anon (antara lain tersimpan di cron-job.org) bisa menjadikan akun mana pun PRO tanpa membayar.
 
 Karena itu urutan kerjanya tidak boleh dibalik: **cabut dulu `EXECUTE` dari `anon`/`authenticated` untuk `activate_pro` (dan `consume_lifetime_quota`), baru bangun alurnya.** Sesudah dicabut, hanya `service_role` — yaitu Edge Function — yang bisa mengaktifkan PRO.
+
+**Diperiksa 2026-12-08:** tidak ada satu pun pernyataan `revoke ... from anon, authenticated` untuk `activate_pro`/`consume_lifetime_quota` di berkas SQL repo desktop maupun di `D:\tes\supabase`; yang ada hanya `grant execute ... to service_role`, dan itu **tidak** mencabut hak bawaan `PUBLIC`. Karena pembayaran sekarang sudah hidup, ini bukan lagi cacat izin teoretis. Tindakan yang benar tetap seperti di atas, tetapi harus dijalankan dan diverifikasi di project (kueri hak akses), bukan diasumsikan selesai karena fungsinya sudah dipakai Edge Function.
 
 ### Urutan pelaksanaan yang diusulkan
 
