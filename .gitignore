@@ -143,3 +143,20 @@ bosp-serve.*
 /build/nsis/node-compile-cache/
 /build/*.bak-*
 /outputs/
+
+# ------------------------------------------------- sampah uji yang mendarat di akar
+# Sama sebabnya dengan /bosp-uji-*/ di atas: TEMP/TMP kadang menunjuk ke akar proyek,
+# sehingga uji yang memakai folder sementara meninggalkan sisanya di sini. Ditemukan
+# 2026-12-10 setelah penyapuan 133 uji: bosp-rilis-* (salinan installer 100+ MB),
+# bosp-penanda-* (skrip uji penanda tangan), dan gh-cli-cache/ (log Actions .zip).
+/bosp-rilis-*/
+/bosp-penanda-*/
+/bosp-rekap-*/
+/gh-cli-cache/
+/bosp-uji-*.db
+
+# Template contoh berkas reset darurat (lib/local-admin-reset.js CONTOH_BERKAS).
+# Isinya HANYA baris komentar, tapi berkas ini milik folder data pengguna
+# (%APPDATA%\BOSP), bukan akar repo — kalau mendarat di sini berarti cuma sisa uji.
+/reset-password.txt
+/reset-password.applied-*.txt

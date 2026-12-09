@@ -1,0 +1,99 @@
+/* Uji kontrak popup peringatan hak cipta lagu.
+ *
+ * Yang dijaga:
+ *   - popup dibuat dari JS, BUKAN dari index.html / style.css (zona beku);
+ *   - muncul saat sesi siap dan ikut ditutup saat keluar;
+ *   - ada centang "Jangan ingatkan lagi" yang benar-benar menyimpan penanda;
+ *   - gambar ilustrasi ada dan tidak membengkakkan paket.
+ *
+ * Jalankan: node scripts/test-peringatan-hak-cipta.js
+ */
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.join(__dirname, '..');
+let lulus = 0;
+let gagal = 0;
+
+function check(syarat, nama, info) {
+  if (syarat) { lulus += 1; console.log('LULUS  ' + nama); }
+  else { gagal += 1; console.log('GAGAL  ' + nama + (info ? '  [' + info + ']' : '')); }
+}
+
+const berkasModul = path.join(ROOT, 'public', 'peringatan-hak-cipta.js');
+check(fs.existsSync(berkasModul), 'modul peringatan ada', berkasModul);
+const modul = fs.readFileSync(berkasModul, 'utf8');
+
+const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
+const styleCss = fs.readFileSync(path.join(ROOT, 'public', 'style.css'), 'utf8');
+
+/* ---------- 1. Zona beku dihormati ---------- */
+check(!indexHtml.includes('bosp-peringatan-hak-cipta'), 'index.html tidak disentuh (zona beku)', '');
+check(!indexHtml.includes('peringatan-hak-cipta.js'), 'index.html tidak menyuntik modul', '');
+check(!styleCss.includes('hc-kartu'), 'style.css tidak disentuh (zona beku)', '');
+
+/* ---------- 2. Dipasang dari app.js ---------- */
+check(appJs.includes('pastikanPeringatanHakCipta();'), 'popup dipasang setelah sesi siap', '');
+check(appJs.includes('sembunyikanPeringatanHakCipta();'), 'popup ditutup saat keluar', '');
+check(appJs.includes('peringatan-hak-cipta.js?v=3'), 'app.js menyuntik modul peringatan', '');
+
+/* ---------- 3b. Tombol X dihapus total ---------- */
+// Tombol X selalu terpotong (menempel keluar bingkai) walau guliran sudah
+// dipindah, jadi pemilik minta dihapus. Menutup cukup lewat "Mengerti".
+check(!modul.includes('hc-tutup'), 'tombol X benar-benar dihapus', 'masih ada sisa .hc-tutup');
+check(!modul.includes('&times;'), 'tidak ada karakter X tersisa', '');
+check(/\.hc-ok'\)\.addEventListener\('click'/.test(modul), 'Mengerti yang menutup popup', '');
+check(/width:min\(600px,100%\)/.test(modul), 'lebar kartu 600px (diperkecil dari 760px)', '');
+check(!/\.hc-kartu\{[^}]*overflow:\s*auto/.test(modul), 'kartu tidak memotong apa pun', 'overflow:auto masih di .hc-kartu');
+check(/\.hc-dalam\{[^}]*overflow:\s*auto/.test(modul), 'gulir tetap di .hc-dalam', '');
+
+/* ---------- 3c. Ikon segitiga dari folder ref ---------- */
+check(modul.includes("IKON_SEGITIGA = 'assets/peringatan-segitiga.png'"), 'modul merujuk ikon segitiga', '');
+check(/class=\\?"hc-segitiga\\?"[^>]*src=/.test(modul) || /<img class="hc-segitiga"/.test(modul), 'ikon segitiga dipasang sebagai gambar', '');
+check(!/<span class="hc-segitiga">!<\/span>/.test(modul), 'kotak putih bertanda seru sudah diganti', '');
+const segitiga = path.join(ROOT, 'public', 'assets', 'peringatan-segitiga.png');
+check(fs.existsSync(segitiga), 'berkas ikon segitiga ada', segitiga);
+if (fs.existsSync(segitiga)) {
+  check(fs.statSync(segitiga).size < 60000, 'ikon segitiga di bawah 60 KB', fs.statSync(segitiga).size + ' byte');
+}
+
+/* ---------- 3. Bentuk yang diminta pemilik ---------- */
+check(modul.includes('window.bospPeringatan'), 'modul mengekspor bospPeringatan', '');
+check(modul.includes("ID_AKAR = 'bosp-peringatan-hak-cipta'"), 'id akar sesuai', '');
+check(modul.includes('Jangan ingatkan lagi'), 'ada centang "Jangan ingatkan lagi"', '');
+check(modul.includes('id="hc-jangan-ingatkan"') || modul.includes("id=\\\"hc-jangan-ingatkan\\\""), 'centang punya id', '');
+check(modul.includes('hc-jangan-ingatkan') && modul.includes('checked'), 'centang dibaca saat ditutup', '');
+check(/Mengerti/.test(modul), 'tombol Mengerti ada', '');
+check(/Dilarang Memublikasikan/.test(modul), 'judul peringatan ada', '');
+check(/berhak cipta/i.test(modul), 'uraian hak cipta ada', '');
+check(/secara bijak dan sesuai dengan ketentuan/.test(modul), 'kalimat penutup ada', '');
+check(/Peringatan/.test(modul), 'lencana Peringatan ada', '');
+
+/* ---------- 4. Penanda "jangan ingatkan lagi" benar-benar dipakai ---------- */
+check(modul.includes("KUNCI_SIMPAN = 'bosp.peringatanHakCipta.tutup'"), 'kunci localStorage tetap', '');
+check(/localStorage\.setItem\(KUNCI_SIMPAN/.test(modul), 'centang menyimpan penanda', '');
+check(/localStorage\.getItem\(KUNCI_SIMPAN\)/.test(modul), 'penanda dibaca sebelum tampil', '');
+check(/sudahDisembunyikan\(\)\) return false/.test(modul), 'tidak tampil bila sudah ditandai', '');
+// Menutup lewat X / Esc / latar TIDAK boleh dianggap "jangan ingatkan lagi".
+check(/if \(centang && centang\.checked\) tandaiDisembunyikan\(\);/.test(modul),
+  'hanya centang yang menyimpan penanda', '');
+
+/* ---------- 5. Tidak muncul di layar masuk ---------- */
+check(/app-shell/.test(modul), 'patokan tampil = #app-shell', '');
+check(/'bosp:login-ready'/.test(modul), 'mendengar event login siap', '');
+
+/* ---------- 6. Gambar ilustrasi ---------- */
+const gambar = path.join(ROOT, 'public', 'assets', 'peringatan-musik-3d.png');
+check(fs.existsSync(gambar), 'ilustrasi peringatan ada', gambar);
+check(modul.includes("GAMBAR = 'assets/peringatan-musik-3d.png'"), 'modul merujuk ilustrasi itu', '');
+if (fs.existsSync(gambar)) {
+  const ukuran = fs.statSync(gambar).size;
+  check(ukuran < 900000, 'ilustrasi di bawah 900 KB', ukuran + ' byte');
+}
+
+console.log('');
+console.log('HASIL: ' + (gagal ? 'GAGAL ' : 'LULUS ') + lulus + '/' + (lulus + gagal));
+process.exit(gagal ? 1 : 0);

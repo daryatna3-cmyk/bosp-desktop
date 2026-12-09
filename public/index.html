@@ -609,7 +609,7 @@
             </button>
           </div>
         </div>
-        <button class="icon-btn" id="btn-sync" title="Sinkron" aria-label="Sinkron"><img src="/ref-assets/Penggantian%20Icon/2.png" class="icon-img icon-img-3d" alt="Sinkron" /></button>
+        <button class="icon-btn" id="btn-sync" title="Simpan" aria-label="Simpan"><img src="/assets/ikon-simpan.png" class="icon-img icon-img-3d" alt="Simpan" /></button>
         <button class="icon-btn topbar-exit-btn hidden" id="topbar-exit" type="button" title="Keluar dari aplikasi" aria-label="Keluar dari aplikasi"><img class="icon-img icon-img-3d" src="/ref-assets/Icon%20Mode%20User/Keluar.png" alt="Keluar" /></button>
       </div>
       <div id="notification-panel" class="notification-panel hidden" role="dialog" aria-modal="false" aria-labelledby="notification-title">
@@ -678,8 +678,13 @@
           <div class="admin-export-body">
             <label class="admin-export-field" id="paket-ekspor-periode-field">Periode<select id="paket-ekspor-periode"></select></label>
             <p id="paket-ekspor-info" class="admin-export-status" role="status"></p>
+            <!-- Status perangkat + kotak aktivasi dibuat dari public/app.js supaya
+                 index.html dan style.css tetap tidak bertambah gayanya. -->
+            <p id="sinkron-perangkat-info" class="admin-export-status" role="status"></p>
+            <div id="sinkron-aktivasi-kotak" class="admin-export-actions hidden"></div>
             <div class="admin-export-actions">
               <button id="paket-ekspor-unduh" type="button" class="btn-blue">Unduh Paket</button>
+              <button id="paket-ekspor-kirim" type="button" class="btn-green">Kirim ke Admin</button>
             </div>
           </div>
         </div>
@@ -1073,13 +1078,37 @@
               <h3>Kelengkapan Paket</h3>
               <p id="paket-kelengkapan-angka">0 dari 0 sekolah masuk</p>
             </div>
-            <button class="btn-outline" id="btn-paket-teruskan" type="button" disabled>Teruskan ke Kabupaten</button>
+            <div class="paket-impor-actions">
+              <button class="btn-blue" id="btn-paket-tarik" type="button">Tarik dari Server</button>
+              <button class="btn-outline" id="btn-paket-teruskan" type="button" disabled>Teruskan ke Kabupaten</button>
+            </div>
           </div>
           <div class="paket-kelengkapan-bar" id="paket-kelengkapan-bar" role="progressbar" aria-label="Kelengkapan paket" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <span id="paket-kelengkapan-isi"></span>
           </div>
           <div class="paket-kelengkapan-belum" id="paket-kelengkapan-belum"></div>
           <p class="paket-impor-status" id="paket-kelengkapan-status" role="status"></p>
+        </div>
+
+        <!-- Perangkat sekolah: menampilkan perangkat yang menunggu persetujuan.
+             Selama belum disetujui, sekolah tidak bisa mengirim data
+             (PERANGKAT_MENUNGGU), jadi bagian ini yang membuka jalannya.
+             Datanya dibaca dari Edge Function `aktivasi-sekolah`; tidak ada
+             tabel baru dan alur buat akun tidak berubah. -->
+        <div id="paket-perangkat" class="paket-kelengkapan-card" aria-label="Perangkat sekolah terdaftar">
+          <div class="paket-kelengkapan-head">
+            <div class="paket-impor-copy">
+              <h3>Perangkat Sekolah</h3>
+              <p id="paket-perangkat-angka">Belum dimuat</p>
+            </div>
+            <div class="paket-impor-actions">
+              <button class="btn-outline" id="btn-perangkat-muat" type="button">Muat Ulang</button>
+              <button class="btn-outline" id="btn-perangkat-cabut" type="button" disabled>Cabut Terpilih</button>
+              <button class="btn-blue" id="btn-perangkat-setujui" type="button" disabled>Setujui Terpilih</button>
+            </div>
+          </div>
+          <div class="paket-kelengkapan-belum" id="paket-perangkat-isi"></div>
+          <p class="paket-impor-status" id="paket-perangkat-status" role="status"></p>
         </div>
       </section>
 

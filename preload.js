@@ -27,6 +27,10 @@ contextBridge.exposeInMainWorld('bospDesktop', {
   bukaFolderArkas: () => ipcRenderer.invoke('app:buka-folder-arkas'),
   /* Membuka folder musik milik aplikasi (%APPDATA%\BOSP\musik) di Explorer. */
   bukaFolderMusik: () => ipcRenderer.invoke('app:buka-folder-musik'),
+  /* Membuka folder musik yang sedang dipilih (boleh folder mana saja). */
+  bukaFolderMusikDi: (jalur) => ipcRenderer.invoke('app:buka-folder-musik', jalur),
+  /* Memilih folder musik lewat dialog Explorer — user tidak perlu mengetik jalur. */
+  pilihFolderMusik: () => ipcRenderer.invoke('app:pilih-folder-musik'),
   /* Cetak: halaman dirender ke PDF lalu dibuka di penampil PDF Windows (Edge), karena
    * Electron tidak punya pratinjau cetak bawaan. OPSI WAJIB diteruskan — tanpanya
    * preferCSSPageSize selalu false dan kwitansi F4 ikut tercetak A4. */

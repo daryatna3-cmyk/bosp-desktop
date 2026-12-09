@@ -478,7 +478,7 @@
       validationToggle?.setAttribute('aria-expanded', 'false');
     }
   });
-  // Tombol Sinkron tetap dipakai akun sekolah dan Admin Kecamatan.
+  // Tombol Simpan (dulu bernama Sinkron) tetap dipakai akun sekolah dan Admin Kecamatan.
   $('#btn-sync')?.addEventListener('click', () => {
     if (state.currentUser?.role === 'ADMIN_KABUPATEN') return;
     syncPayload().catch(() => {});
@@ -1801,7 +1801,11 @@
      loadNotifications();
      /* Pemutar musik baru dipasang setelah sesi siap: rute /api/musik/* wajib login,
         dan tombol ♪ tidak boleh muncul di layar masuk. */
-     pastikanPemutarMusik();
+      pastikanPemutarMusik();
+      /* Peringatan hak cipta lagu: modulnya di public/peringatan-hak-cipta.js.
+         Muncul tiap aplikasi dibuka / setelah masuk, dan berhenti muncul bila
+         pengguna sudah mencentang "Jangan ingatkan lagi". */
+      pastikanPeringatanHakCipta();
      /* Modul yang dimuat sebelum login perlu diberi tahu setelah sesi siap.
         Event ini membuat tab PERSEDIAAN tidak bergantung pada refresh. */
      window.dispatchEvent(new CustomEvent('bosp:login-ready', { detail: { user } }));
@@ -1811,6 +1815,9 @@
     /* Player disembunyikan DAN dijeda saat keluar: rute musik wajib login, jadi
      * membiarkannya berbunyi di layar masuk hanya akan menghasilkan galat 401. */
     sembunyikanPemutarMusik();
+    /* Popup peringatan hak cipta ikut ditutup saat keluar, supaya tidak
+     * menggantung di atas layar masuk. */
+    sembunyikanPeringatanHakCipta();
     // Halaman login selalu memakai skin terang, jadi favicon harus mengikuti tampilan login.
     applyTheme('light', false);
     $('#app-shell').classList.add('hidden');
@@ -4170,6 +4177,9 @@
       // menumpang di atas tabel BKU/BHP. Info kelengkapan dimuat saat tab dibuka.
       $('#panel-impor-paket').classList.add('active');
       muatInfoPaket();
+      // Perangkat yang menunggu persetujuan ikut dimuat: tanpa persetujuan,
+      // kiriman sekolah ditolak, jadi keadaannya harus terlihat dari tab ini.
+      muatPerangkat();
     } else if (mod === 'kelola-akun') {
       // Panel KELOLA AKUN dibuat dari JS (lihat pastikanPanelKelolaAkun) dan datanya
       // dimuat saat tab dibuka, sama seperti tab impor paket.
@@ -5863,6 +5873,9 @@
     tombolUnduh.disabled = true;
     info.textContent = 'Membaca data tersinkron…';
     modal.classList.remove('hidden');
+    /* Keadaan perangkat dibaca bersamaan: menentukannya tidak bergantung pada
+     * daftar periode, jadi tidak perlu ditunggu berurutan. */
+    muatStatusSinkron().catch(() => {});
     try {
       const res = await fetch('/api/sekolah/paket-periode');
       const data = await res.json();
@@ -5870,7 +5883,7 @@
       paketEksporPeriode = data.periode || [];
       if (!paketEksporPeriode.length) {
         select.innerHTML = '<option value="">Belum ada data</option>';
-        info.textContent = 'Belum ada data tersinkron. Klik Sinkron dulu, baru ekspor paket.';
+        info.textContent = 'Belum ada data tersimpan. Klik Simpan dulu, baru ekspor atau kirim paket.';
         return;
       }
       select.innerHTML = paketEksporPeriode
@@ -5878,7 +5891,7 @@
         .join('');
       select.disabled = false;
       tombolUnduh.disabled = false;
-      info.textContent = 'Pilih periode, lalu klik Unduh Paket. Berkasnya kecil dan aman dikirim lewat WhatsApp.';
+      info.textContent = 'Pilih periode, lalu Unduh Paket untuk berkasnya, atau Kirim ke Admin untuk mengirim langsung.';
     } catch (e) {
       info.textContent = e.message;
     }
@@ -5915,6 +5928,155 @@
   });
   $('#paket-ekspor-close')?.addEventListener('click', () => $('#paket-ekspor-modal')?.classList.add('hidden'));
   $('#paket-ekspor-unduh')?.addEventListener('click', unduhPaketSekolah);
+
+  /* ===== SINKRON LANGSUNG KE ADMIN =====
+   * Ditaruh di dalam tab Ekspor Paket karena tab itu memang sudah mengurus
+   * periode yang sama. Bedanya cuma tujuan: "Unduh Paket" menaruh berkas di
+   * komputer, "Kirim ke Admin" mengirim isi yang sama ke Supabase.
+   *
+   * Perangkat harus diaktifkan SEKALI dengan kode aktivasi 8 karakter — kode
+   * yang sama seperti saat membuat akun. Sesudah itu tokennya tersimpan
+   * terenkripsi dan tidak perlu dimasukkan lagi.
+   */
+  let sinkronStatus = null;
+
+  function gayaSinkronSekali() {
+    if (document.getElementById('bosp-sinkron-style')) return;
+    const s = document.createElement('style');
+    s.id = 'bosp-sinkron-style';
+    s.textContent = [
+      '#sinkron-aktivasi-kotak{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
+      '#sinkron-aktivasi-kotak.hidden{display:none}',
+      '#sinkron-kode{flex:1 1 200px;min-width:160px;padding:9px 12px;border-radius:9px;',
+      'border:1px solid #b9cbe4;font:inherit;letter-spacing:2px;text-transform:uppercase}',
+      '#sinkron-kode:focus{outline:2px solid #2f8fe6;outline-offset:1px}',
+      '#sinkron-perangkat-info.sinkron-aktif{color:#1c6b3f}',
+      '#sinkron-perangkat-info.sinkron-tunggu{color:#9a6209}',
+    ].join('');
+    document.head.appendChild(s);
+  }
+
+  function kabarSinkron(teks, jenis) {
+    const p = $('#sinkron-perangkat-info');
+    if (!p) return;
+    p.textContent = teks || '';
+    p.classList.toggle('sinkron-aktif', jenis === 'aktif');
+    p.classList.toggle('sinkron-tunggu', jenis === 'tunggu');
+  }
+
+  function gambarkanStatusSinkron() {
+    const kotak = $('#sinkron-aktivasi-kotak');
+    const d = sinkronStatus;
+    if (!d || !d.terpasang) {
+      if (kotak) kotak.classList.add('hidden');
+      kabarSinkron('Sinkron ke admin belum aktif di perangkat ini. Tekan "Kirim ke Admin" untuk memasukkan kode aktivasi.');
+      return;
+    }
+    if (d.status === 'AKTIF') {
+      if (kotak) kotak.classList.add('hidden');
+      kabarSinkron('Perangkat aktif' + (d.namaSekolah ? ' — ' + d.namaSekolah : '') + '. Data siap dikirim ke admin.', 'aktif');
+    } else if (d.status === 'MENUNGGU') {
+      if (kotak) kotak.classList.add('hidden');
+      kabarSinkron('Perangkat terdaftar. Menunggu persetujuan admin kecamatan sekali saja.', 'tunggu');
+    } else {
+      if (kotak) kotak.classList.add('hidden');
+      kabarSinkron('Perangkat ini dicabut admin. Aktifkan ulang dengan kode aktivasi.');
+    }
+  }
+
+  async function muatStatusSinkron() {
+    try {
+      const res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      sinkronStatus = res.ok ? data : null;
+    } catch (_) { sinkronStatus = null; }
+    gambarkanStatusSinkron();
+    return sinkronStatus;
+  }
+
+  function tampilkanKotakAktivasi() {
+    gayaSinkronSekali();
+    const kotak = $('#sinkron-aktivasi-kotak');
+    if (!kotak) return;
+    if (!document.getElementById('sinkron-kode')) {
+      kotak.innerHTML = ''
+        + '<input id="sinkron-kode" type="text" maxlength="8" autocomplete="off" spellcheck="false" '
+        + 'placeholder="Kode aktivasi 8 karakter" aria-label="Kode aktivasi" />'
+        + '<button id="sinkron-aktifkan" type="button" class="btn-green">Aktifkan</button>';
+      $('#sinkron-aktifkan').addEventListener('click', aktifkanPerangkat);
+      $('#sinkron-kode').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); aktifkanPerangkat(); }
+      });
+    }
+    kotak.classList.remove('hidden');
+    $('#sinkron-kode').focus();
+  }
+
+  async function aktifkanPerangkat() {
+    const input = $('#sinkron-kode');
+    const tombol = $('#sinkron-aktifkan');
+    const kode = String((input && input.value) || '').trim().toUpperCase();
+    if (kode.length !== 8) { toast('Kode aktivasi harus 8 karakter.', true); if (input) input.focus(); return; }
+    if (tombol) tombol.disabled = true;
+    kabarSinkron('Mengaktifkan perangkat…');
+    try {
+      const res = await fetch('/api/sinkron/aktifkan', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Aktivasi gagal');
+      if (input) input.value = '';
+      await muatStatusSinkron();
+      toast(data.status === 'AKTIF'
+        ? 'Perangkat aktif. Silakan kirim lagi.'
+        : 'Perangkat terdaftar. Menunggu persetujuan admin kecamatan.');
+    } catch (e) {
+      kabarSinkron(e.message, 'tunggu');
+      toast(e.message, true);
+    } finally {
+      if (tombol) tombol.disabled = false;
+    }
+  }
+
+  async function kirimPaketKeAdmin() {
+    const select = $('#paket-ekspor-periode');
+    const info = $('#paket-ekspor-info');
+    const tombol = $('#paket-ekspor-kirim');
+    const periodeId = select && select.value;
+    if (!periodeId) return;
+
+    if (!sinkronStatus) await muatStatusSinkron();
+    if (!sinkronStatus || !sinkronStatus.terpasang) { tampilkanKotakAktivasi(); return; }
+    if (sinkronStatus.status !== 'AKTIF') {
+      tampilkanKotakAktivasi();
+      return;
+    }
+
+    if (tombol) tombol.disabled = true;
+    if (info) info.textContent = 'Mengirim ke admin…';
+    try {
+      const res = await fetch('/api/sinkron/kirim', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ periodeId })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Kirim ke admin gagal');
+      const jumlah = data.jumlahBaris ? ' (' + data.jumlahBaris + ' baris)' : '';
+      if (info) info.textContent = 'Terkirim ke admin' + jumlah + '.';
+      toast('Data terkirim ke admin kecamatan' + jumlah + '.');
+      addNotification('Terkirim ke admin', 'Data periode terpilih sudah diterima admin kecamatan.', 'success');
+    } catch (e) {
+      if (info) info.textContent = e.message;
+      toast(e.message, true);
+      /* Token bisa saja dicabut admin di tengah jalan. */
+      if (/dicabut|Menunggu|tidak dikenal/i.test(e.message)) muatStatusSinkron();
+    } finally {
+      if (tombol) tombol.disabled = false;
+    }
+  }
+
+  $('#paket-ekspor-kirim')?.addEventListener('click', kirimPaketKeAdmin);
 
   $('#dl-full').addEventListener('click', async () => {
     if (isAdminScopedExportUser()) {
@@ -6388,6 +6550,234 @@
     }
   }
   $('#btn-paket-teruskan')?.addEventListener('click', teruskanPaket);
+
+  /* ---------- tarik data sekolah dari server ----------
+   * Panel Kelengkapan Paket membaca basis data LOKAL. Data sekolah berakhir di
+   * Supabase, jadi tanpa tombol ini panelnya selalu "0 dari N sekolah masuk".
+   * Server yang menyusun daftar NPSN dari master kecamatan; halaman ini tidak
+   * mengirim daftar sekolah sendiri.
+   */
+  let paketTersibukTarik = false;
+  async function tarikDariServer() {
+    if (paketTersibukTarik) return;
+    const tombol = $('#btn-paket-tarik');
+    const status = $('#paket-kelengkapan-status');
+    paketTersibukTarik = true;
+    if (tombol) { tombol.disabled = true; tombol.textContent = 'Menarik…'; }
+    if (status) { status.textContent = 'Menarik data sekolah dari server. Untuk kecamatan besar ini bisa lama.'; status.classList.remove('galat', 'ok'); }
+    try {
+      const res = await fetch('/api/admin/region/tarik', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Penarikan gagal.');
+      const b = data.baris || { bku: 0, bhp: 0 };
+      let pesan = data.sekolah + ' sekolah diperbarui · ' + data.ditulis + ' dataset · '
+        + b.bku + ' baris BKU, ' + b.bhp + ' baris BHP.';
+      if (data.dilewati && data.dilewati.length) pesan += ' ' + data.dilewati.length + ' NPSN dilewati.';
+      if (data.gagal && data.gagal.length) pesan += ' ' + data.gagal.length + ' dataset gagal ditulis.';
+      if (data.dipotong) pesan += ' Sebagian baris dipotong karena melebihi batas server.';
+      if (!data.ditulis) pesan = 'Server belum punya data untuk periode aktif ini. ' + pesan;
+      if (status) { status.textContent = pesan; status.classList.add(data.ditulis ? 'ok' : 'galat'); }
+      toast(data.ditulis ? data.sekolah + ' sekolah ditarik' : 'Belum ada data di server', !data.ditulis);
+      await muatInfoPaket();
+      renderPerangkat();
+    } catch (e) {
+      if (status) { status.textContent = e.message; status.classList.add('galat'); }
+      toast(e.message, true);
+    } finally {
+      paketTersibukTarik = false;
+      const sekarang = $('#btn-paket-tarik');
+      if (sekarang) { sekarang.disabled = false; sekarang.textContent = 'Tarik dari Server'; }
+    }
+  }
+  $('#btn-paket-tarik')?.addEventListener('click', tarikDariServer);
+
+  /* ---------- perangkat sekolah (persetujuan admin kecamatan) ----------
+   * Kenapa ada di tab Impor: tab ini yang mengurus "data masuk dari sekolah".
+   * Perangkat yang belum disetujui membuat kiriman sekolah ditolak, jadi
+   * persetujuannya satu paket dengan pekerjaan impor, bukan menu terpisah.
+   *
+   * Datanya dari Edge Function `aktivasi-sekolah` lewat /api/admin/region/perangkat.
+   * Kalau BOSP_KUNCI_ADMIN belum diisi di .env, server menjawab 503 dan pesannya
+   * ditampilkan apa adanya — bukan gagal diam-diam. */
+  let paketPerangkat = [];
+  let paketPerangkatSibuk = false;
+
+  function setPerangkatStatus(teks, jenis) {
+    const el = $('#paket-perangkat-status');
+    if (!el) return;
+    el.textContent = teks || '';
+    el.classList.toggle('galat', jenis === 'galat');
+    el.classList.toggle('ok', jenis === 'ok');
+  }
+
+  function labelStatusPerangkat(status) {
+    if (status === 'AKTIF') return 'Aktif';
+    if (status === 'MENUNGGU') return 'Menunggu persetujuan';
+    if (status === 'DICABUT') return 'Dicabut';
+    return status || '-';
+  }
+
+  function tanggalPendek(nilai) {
+    if (!nilai) return '-';
+    const d = new Date(nilai);
+    if (Number.isNaN(d.getTime())) return '-';
+    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+
+  function renderPerangkat() {
+    const isi = $('#paket-perangkat-isi');
+    const angka = $('#paket-perangkat-angka');
+    const tombol = $('#btn-perangkat-setujui');
+    if (!isi) return;
+
+    const menunggu = paketPerangkat.filter(p => p.status === 'MENUNGGU');
+    const aktif = paketPerangkat.filter(p => p.status === 'AKTIF');
+    if (angka) {
+      angka.textContent = paketPerangkat.length
+        ? menunggu.length + ' menunggu persetujuan · ' + aktif.length + ' aktif · ' + paketPerangkat.length + ' total'
+        : 'Belum ada perangkat terdaftar di kecamatan ini.';
+    }
+
+    if (!paketPerangkat.length) {
+      isi.innerHTML = '<span class="lengkap">Sekolah belum ada yang mengaktifkan sinkron. Perangkat muncul di sini setelah sekolah memasukkan kode aktivasi di tab Ekspor Paket.</span>';
+    } else {
+      isi.innerHTML = paketPerangkat.map(p => {
+        const bisaPilih = p.status === 'MENUNGGU';
+        return '<span class="paket-perangkat-baris">'
+          + '<input type="checkbox" class="pilih-perangkat" value="' + esc(p.id) + '"' + (bisaPilih ? '' : ' disabled') + ' aria-label="Pilih perangkat ' + esc(p.npsn) + '" />'
+          + '<b>' + esc(p.npsn || '-') + '</b>'
+          + ' · ' + esc(p.nama || '-')
+          + ' · <i>' + esc(labelStatusPerangkat(p.status)) + '</i>'
+          + ' · ' + esc(p.perangkat || 'tanpa nama perangkat')
+          + ' · ' + esc(tanggalPendek(p.dibuat_pada))
+          + '</span>';
+      }).join('');
+    }
+
+    if (tombol) {
+      tombol.disabled = paketPerangkatSibuk || !menunggu.length;
+      tombol.textContent = menunggu.length ? 'Setujui ' + menunggu.length + ' Perangkat' : 'Setujui Terpilih';
+    }
+    segarkanPilihanPerangkat();
+  }
+
+  async function muatPerangkat() {
+    if (paketPerangkatSibuk) return;
+    paketPerangkatSibuk = true;
+    setPerangkatStatus('Memuat daftar perangkat…');
+    try {
+      const res = await fetch('/api/admin/region/perangkat');
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Daftar perangkat gagal dimuat.');
+      paketPerangkat = Array.isArray(data.perangkat) ? data.perangkat : [];
+      renderPerangkat();
+      const r = data.ringkasan || {};
+      setPerangkatStatus(r.menunggu
+        ? r.menunggu + ' perangkat menunggu persetujuan. Selama belum disetujui, kiriman sekolah ditolak.'
+        : 'Tidak ada perangkat yang menunggu persetujuan.', r.menunggu ? undefined : 'ok');
+    } catch (e) {
+      paketPerangkat = [];
+      renderPerangkat();
+      setPerangkatStatus(e.message, 'galat');
+    } finally {
+      paketPerangkatSibuk = false;
+      renderPerangkat();
+    }
+  }
+
+  async function setujuiPerangkat() {
+    if (paketPerangkatSibuk) return;
+    const dipilih = Array.from(document.querySelectorAll('.pilih-perangkat:checked')).map(el => el.value);
+    const ids = dipilih.length
+      ? dipilih
+      : paketPerangkat.filter(p => p.status === 'MENUNGGU').map(p => p.id);
+    if (!ids.length) { setPerangkatStatus('Tidak ada perangkat yang menunggu persetujuan.', 'galat'); return; }
+
+    paketPerangkatSibuk = true;
+    const tombol = $('#btn-perangkat-setujui');
+    if (tombol) tombol.disabled = true;
+    setPerangkatStatus('Menyetujui ' + ids.length + ' perangkat…');
+    try {
+      const res = await fetch('/api/admin/region/setujui-perangkat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Persetujuan perangkat gagal.');
+      const jumlah = Number(data.disetujui || 0);
+      setPerangkatStatus(jumlah + ' perangkat disetujui' + (data.gagal ? ', ' + data.gagal + ' ditolak server' : '') + '.', 'ok');
+      toast(jumlah + ' perangkat disetujui');
+      paketPerangkatSibuk = false;
+      await muatPerangkat();
+    } catch (e) {
+      setPerangkatStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      paketPerangkatSibuk = false;
+      renderPerangkat();
+    }
+  }
+
+  /* Pencabutan: tombol ini yang membuat token perangkat berhenti berlaku.
+   * Dipakai saat laptop sekolah hilang atau bendahara berganti mesin.
+   * Sengaja HANYA perangkat yang dipilih — tidak ada "cabut semua", karena
+   * tindakan ini langsung memutus sinkron seluruh sekolah kalau salah tekan. */
+  async function cabutPerangkat() {
+    if (paketPerangkatSibuk) return;
+    const ids = Array.from(document.querySelectorAll('.pilih-perangkat:checked')).map(el => el.value);
+    if (!ids.length) { setPerangkatStatus('Pilih dulu perangkat yang mau dicabut.', 'galat'); return; }
+
+    paketPerangkatSibuk = true;
+    const tombol = $('#btn-perangkat-cabut');
+    if (tombol) tombol.disabled = true;
+    setPerangkatStatus('Mencabut ' + ids.length + ' perangkat…');
+    try {
+      const res = await fetch('/api/admin/region/cabut-perangkat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Pencabutan perangkat gagal.');
+      const jumlah = Number(data.dicabut || 0);
+      setPerangkatStatus(jumlah + ' perangkat dicabut. Perangkat itu harus aktivasi ulang untuk bisa mengirim lagi.', 'ok');
+      toast(jumlah + ' perangkat dicabut');
+      paketPerangkatSibuk = false;
+      await muatPerangkat();
+    } catch (e) {
+      setPerangkatStatus(e.message, 'galat');
+      toast(e.message, true);
+    } finally {
+      paketPerangkatSibuk = false;
+      renderPerangkat();
+    }
+  }
+
+  function segarkanPilihanPerangkat() {
+    const dipilih = document.querySelectorAll('.pilih-perangkat:checked').length;
+    const setujui = $('#btn-perangkat-setujui');
+    const cabut = $('#btn-perangkat-cabut');
+    const menunggu = paketPerangkat.filter(p => p.status === 'MENUNGGU').length;
+    if (setujui) {
+      setujui.disabled = paketPerangkatSibuk || !menunggu;
+      const n = dipilih || menunggu;
+      setujui.textContent = n ? 'Setujui ' + n + ' Perangkat' : 'Setujui Terpilih';
+    }
+    if (cabut) {
+      cabut.disabled = paketPerangkatSibuk || !dipilih;
+      cabut.textContent = dipilih ? 'Cabut ' + dipilih + ' Perangkat' : 'Cabut Terpilih';
+    }
+  }
+
+  document.addEventListener('change', e => {
+    if (e.target && e.target.classList && e.target.classList.contains('pilih-perangkat')) segarkanPilihanPerangkat();
+  });
+
+  $('#btn-perangkat-muat')?.addEventListener('click', muatPerangkat);
+  $('#btn-perangkat-setujui')?.addEventListener('click', setujuiPerangkat);
+  $('#btn-perangkat-cabut')?.addEventListener('click', cabutPerangkat);
+
   function renderLaporanPaket(data) {
     const laporan = $('#paket-impor-laporan');
     const tbody = $('#paket-impor-tbody');
@@ -8521,7 +8911,7 @@ const viewLoading = new Set();
     }
     skrip = document.createElement("script");
     skrip.id = "bosp-musik-js";
-    skrip.src = "musik-ui.js?v=2";
+    skrip.src = "musik-ui.js?v=4";
     skrip.defer = true;
     skrip.addEventListener("load", pasangKalauSiap);
     document.head.appendChild(skrip);
@@ -8535,6 +8925,35 @@ const viewLoading = new Set();
     if (info) info.classList.add("bm-sembunyi");
     var tb = document.getElementById("btn-musik-topbar");
     if (tb) tb.classList.remove("bm-jalan");
+  }
+
+  /* ===== PERINGATAN HAK CIPTA LAGU — modulnya di public/peringatan-hak-cipta.js =====
+   * Pola sama dengan pemutar musik: index.html dan style.css ZONA BEKU, jadi
+   * popup, gayanya, dan penanda "jangan ingatkan lagi" semuanya dibuat modul itu.
+   */
+  function pastikanPeringatanHakCipta() {
+    function pasangKalauSiap() { if (window.bospPeringatan) window.bospPeringatan.pasang(); }
+    if (window.bospPeringatan) { pasangKalauSiap(); return; }
+    var skrip = document.getElementById("bosp-peringatan-js");
+    if (skrip) {
+      var coba = 0;
+      var tunggu = setInterval(function () {
+        coba += 1;
+        if (window.bospPeringatan) { clearInterval(tunggu); pasangKalauSiap(); }
+        else if (coba > 50) clearInterval(tunggu);
+      }, 100);
+      return;
+    }
+    skrip = document.createElement("script");
+    skrip.id = "bosp-peringatan-js";
+    skrip.src = "peringatan-hak-cipta.js?v=3";
+    skrip.defer = true;
+    skrip.addEventListener("load", pasangKalauSiap);
+    document.head.appendChild(skrip);
+  }
+
+  function sembunyikanPeringatanHakCipta() {
+    if (window.bospPeringatan) window.bospPeringatan.lepas();
   }
 
   (function muatModulPersediaan() {

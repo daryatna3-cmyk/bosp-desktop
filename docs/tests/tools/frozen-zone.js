@@ -248,7 +248,14 @@ const FROZEN_REGIONS = [
   // sehingga region menunjuk kode yang SALAH, --init akan MENOLAK merekamnya. Ini ditambahkan
   // setelah kejadian nyata: perubahan kuota menggeser baris server.js sebanyak 27, dan region
   // terkunci sempat menunjuk kode yang bukan sasarannya.
-  { path: 'server.js', from: 3761, to: 3783, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
+  /* 2026-12-10: rentang dipersempit supaya TEPAT mulai dari rute unduhannya, bukan dari
+   * ekor rute di atasnya. Rentang lama (4879-4901) memasukkan ekor `/api/sekolah/ekspor-paket`;
+   * akibatnya setiap penambahan rute di atasnya — rute itu sendiri sah dan tidak menyentuh
+   * unduhan — membuat penjaga MERAH dengan pesan "ISI region berubah", padahal isi
+   * `/api/export-excel` byte-identik (dibuktikan region "export routes akun sekolah" yang
+   * tetap OK). Dengan dipatok mulai komentar rute, penjaga hanya bergantung pada kode yang
+   * memang dijaga. */
+  { path: 'server.js', from: 5405, to: 5415, label: 'TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)', mustInclude: "app.post('/api/export-excel'" },
   { path: 'server.js', from: 3807, to: 3820, label: 'TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)', mustInclude: "app.post('/api/export-pdf'" },
   // DIBUKA SEKALI, 2026-12-06, atas permintaan pemilik: "hasil unduhan di kartu unduhan
   // ketiga ini jadi lama membuka file excelnya … setiap ditutup suka muncul popup

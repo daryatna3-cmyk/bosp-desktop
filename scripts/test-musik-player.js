@@ -154,9 +154,15 @@ async function login(username, password) {
     const musikJs = fs.readFileSync(path.join(ROOT, 'public', 'musik-ui.js'), 'utf8');
     check(appJs.includes('pastikanPemutarMusik();'), 'player dipasang setelah sesi siap', '');
     check(appJs.includes('sembunyikanPemutarMusik();'), 'player dijeda & disembunyikan saat keluar', '');
-    check(appJs.includes("skrip.src = \"musik-ui.js?v=2\""), 'app.js menyuntik modul musik-ui.js', '');
+    check(appJs.includes("skrip.src = \"musik-ui.js?v=4\""), 'app.js menyuntik modul musik-ui.js', '');
     check(musikJs.includes("id = 'bosp-musik'"), 'panel player dibuat dari JS (bukan index.html)', '');
-    check(musikJs.includes("IKON = '/ref-assets/Ikon%20Musik.png'"), 'ikon memakai berkas di folder ref', '');
+    /* Ikon pemutar: berkas asli pemilik 1254x1254 (1,7 MB) diperkecil ke 144x144
+     * di public/assets supaya tombol 36px tidak menarik 1,7 MB tiap panel dibuka. */
+    check(musikJs.includes("IKON = '/assets/ikon-musik-berkilau.png'"), 'ikon memakai berkas di public/assets', '');
+    const berkasIkon = path.join(ROOT, 'public', 'assets', 'ikon-musik-berkilau.png');
+    check(fs.existsSync(berkasIkon), 'berkas ikon pemutar benar-benar ada', berkasIkon);
+    check(fs.existsSync(berkasIkon) && fs.statSync(berkasIkon).size < 200000, 'ikon pemutar di bawah 200 KB', '');
+    check(!musikJs.includes('/ref-assets/Ikon%20Musik.png'), 'ikon lama tidak dipakai lagi', '');
     check(musikJs.includes('id = \'btn-musik-topbar\''), 'tombol pemutar dipasang di topbar', '');
     check(musikJs.includes('aksi.insertBefore(tombol, aksi.firstElementChild)'), 'tombol topbar ditaruh paling kiri', '');
     check(musikJs.includes('MutationObserver'), 'urutan topbar dijaga terhadap modul lain (ARKAS)', '');

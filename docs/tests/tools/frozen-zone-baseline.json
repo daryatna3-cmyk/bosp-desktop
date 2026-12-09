@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-06T03:30:07.069Z",
+  "createdAt": "2026-12-09T20:19:15.353Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "1a9419bb01312457a752798efec8e6015789687ee06b463b3098287abdee3078"
+      "sha256": "4e881c360f905782c2ae2c10ecbc298a4d80803b145ae0630f18d35216acb48e"
     },
     {
       "path": "public/style.css",
@@ -95,8 +95,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 4931,
-      "to": 4950,
+      "from": 5100,
+      "to": 5119,
       "label": "render sel tabel (cell renderer)",
       "mustInclude": "NOWRAP_FIELDS.has(f[0])",
       "sha256": "5d638dc8afbdf3c39d9e6ee54aa961a9971bed7f93509c6a0dd3eb6ded6408dc",
@@ -104,8 +104,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5434,
-      "to": 5460,
+      "from": 5603,
+      "to": 5629,
       "label": "payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim",
       "mustInclude": "function payloadArkas()",
       "sha256": "a133d10fbd919be18dcb8269ca0ce60ad1dc8204349af0ca68a8ea37c7d37c90",
@@ -113,8 +113,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5474,
-      "to": 5512,
+      "from": 5643,
+      "to": 5681,
       "label": "download: fetch, blob, nama file, lampiran (HASIL unduhan)",
       "mustInclude": "URL.createObjectURL(blob)",
       "sha256": "fa5d42c38513acf67bc2bf9b53a4a01ec12691ae2af9d32997c00de08a2471e7",
@@ -122,8 +122,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5582,
-      "to": 5600,
+      "from": 5751,
+      "to": 5769,
       "label": "updateDownloadProgress: persentase ke lebar bar",
       "mustInclude": "function updateDownloadProgress",
       "sha256": "4daa70bbacdec6f4ad89e2399c45dcab8ed1941c293590773183a014380dddb2",
@@ -131,8 +131,8 @@
     },
     {
       "path": "server.js",
-      "from": 4891,
-      "to": 4951,
+      "from": 5405,
+      "to": 5465,
       "label": "export routes akun sekolah (export-excel + export-arkas + export-pdf)",
       "mustInclude": "app.post('/api/export-arkas'",
       "sha256": "9f76e5709b5dbd25bde1040dcbdb02f30ba731f632fd3b90cdf255d1fb433243",
@@ -140,8 +140,8 @@
     },
     {
       "path": "server.js",
-      "from": 6050,
-      "to": 6161,
+      "from": 6564,
+      "to": 6675,
       "label": "export routes admin + /api/export-full",
       "mustInclude": "async function sendAdminExport",
       "sha256": "f7567870b5658ba5bd1f041eba9561163522701d2d5ce468137ab2e23f7d421f",
@@ -149,17 +149,17 @@
     },
     {
       "path": "server.js",
-      "from": 4879,
-      "to": 4901,
+      "from": 5405,
+      "to": 5415,
       "label": "TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)",
       "mustInclude": "app.post('/api/export-excel'",
-      "sha256": "f16f8898da78716912ce5c2809f6f30e4063d8af8a4346a4c6d963c579781936",
-      "snippet": "        metadata: { berkas: hasil.namaBerkas, periode: hasil.periode, counts: hasil.manifest.counts, totalRows: hasil.manifest.totalRows }\n      });\n    } catch (_) {}\n  } catch (e) {\n    console.error('[sekolah/ekspor-paket]', e);\n    if (!res.headersSent) {\n      const status = e.code === 'PAKET_KOSONG' ? 422 : e.code === 'PERIODE_TIDAK_DITEMUKAN' ? 404 : e.code === 'SCHOOL_NOT_FOUND' ? 404 : 500;\n      res.status(status).json({ error: e.message || 'Ekspor paket gagal.', code: e.code || 'PAKET_EKSPOR_GAGAL' });\n    }\n  }\n});\n\n/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // preferStaged: pakai hasil upload terakhir walau belum Sinkron (permintaan pemilik 2026-11-24).\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);"
+      "sha256": "936251ee77e6bb071bf7882bb686a98749d13ee6d23e312dcce56e4727773930",
+      "snippet": "/* Ekspor Excel dengan format menyerupai template */\napp.post('/api/export-excel', requireSchoolPayloadSelf, async (req, res) => {\n  try {\n    // preferStaged: pakai hasil upload terakhir walau belum Sinkron (permintaan pemilik 2026-11-24).\n    const payload = await resolveSchoolExportPayload(req, req.body || {}, { preferStaged: true });\n    // 2026-09-11: unduhan Excel ini kini menghasilkan BKU + PAJAK + BHP memakai\n    // template gabungan, menggantikan hasil BKU+BHP saja. Sheet PAJAK diisi dari\n    // hasil engine (overrides), bukan dari formula BKU di template.\n    const ds = await viewSheet('DAFTAR SEKOLAH', 3000, null, viewFile('DAFTAR SEKOLAH'));\n    const existingEntry = getLatestPayloadEntry(payload.meta && payload.meta.npsn, payloadOwnerKey(req), false);\n    const computed = await computedForEntry({ payload: attachDerivedSnapshot(payload, payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot), derivedSnapshot: payload.derivedSnapshot || payload.metadata && payload.metadata.derived_snapshot, engineCache: existingEntry && existingEntry.engineCache }, ds.rows || []);"
     },
     {
       "path": "server.js",
-      "from": 4925,
-      "to": 4938,
+      "from": 5439,
+      "to": 5452,
       "label": "TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)",
       "mustInclude": "app.post('/api/export-pdf'",
       "sha256": "042a8c1f491fab137df2e6a671df7b6dab9d5b1db408f04a16a4f210bdd7c7f8",
@@ -167,8 +167,8 @@
     },
     {
       "path": "server.js",
-      "from": 6136,
-      "to": 6161,
+      "from": 6650,
+      "to": 6675,
       "label": "TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)",
       "mustInclude": "app.post('/api/export-full'",
       "sha256": "ee2cdc25da7bfe0b63ee34856f10feac001b9e3f6957eaa58f8bde2fd78dd431",
@@ -176,8 +176,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5562,
-      "to": 5575,
+      "from": 5731,
+      "to": 5744,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
       "mustInclude": "bindTopDownload('#dl-excel'",
       "sha256": "e9f835c5d4602d8472a9a537f2eb555a8066da58d89aa178d80af8228307efaa",
@@ -185,8 +185,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5760,
-      "to": 5770,
+      "from": 6081,
+      "to": 6091,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
       "mustInclude": "$('#dl-full').addEventListener('click'",
       "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",

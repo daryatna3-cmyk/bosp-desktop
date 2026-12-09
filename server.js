@@ -135,6 +135,21 @@ const paketSekolah = require('./lib/paket-sekolah');
 /* Pemutar musik: hanya membaca %APPDATA%\BOSP\musik lewat HTTP, karena halaman
  * tidak boleh membuka file:// (contextIsolation aktif). Lihat lib/musik.js. */
 const musik = require('./lib/musik');
+/* Pustaka lagu dari Google Drive (service account, folder tetap privat).
+ * Modul ini hanya membaca: files.list + files.get?alt=media. */
+const musikDrive = require('./lib/musik-drive');
+/* Sinkron langsung ke Supabase lewat token perangkat. Modul ini hanya memegang
+ * kunci anon + token perangkat; service_role TIDAK pernah ada di komputer sekolah. */
+const sinkronSekolah = require('./lib/sinkron-sekolah');
+/* Persetujuan perangkat sekolah dari laptop kecamatan. Tabel `perangkat_sekolah`
+ * ada di Supabase, sedangkan aplikasi ini hanya punya SQLite lokal — jadi modul
+ * ini memakai Edge Function `aktivasi-sekolah` (anon key + BOSP_KUNCI_ADMIN),
+ * bukan dbRequest. Lihat lib/perangkat-admin.js. */
+const perangkatAdmin = require('./lib/perangkat-admin');
+/* Penarik data sekolah dari Supabase ke SQLite laptop kecamatan. Tanpa ini
+ * panel Kelengkapan Paket selalu kosong, karena semua panel admin membaca
+ * basis data lokal (lib/db-local.js). Lihat lib/tarik-sekolah.js. */
+const tarikSekolah = require('./lib/tarik-sekolah');
 const APLIKASI_VERSI = require('./package.json').version;
 
 // Paket PRO: harga, mesin Midtrans, dan lapisan pesanan. Ketiganya di lib/ (bukan zona beku).
@@ -4199,6 +4214,211 @@ app.get('/api/admin/region/status-paket', requireRegionalRead, async (req, res) 
   }
 });
 
+/* ---------- Perangkat sekolah yang menunggu persetujuan ----------
+ *
+ * Kenapa ini perlu: sekolah menukar kode aktivasi jadi token lewat
+ * `aktivasi-sekolah`, dan perangkatnya lahir berstatus MENUNGGU. Selama belum
+ * disetujui, setiap kiriman ditolak (PERANGKAT_MENUNGGU). Dua rute ini yang
+ * memberi jalan keluarnya tanpa harus membuka dasbor Supabase.
+ *
+ * Saklar yang dipakai tetap sama: anon key + BOSP_KUNCI_ADMIN, lewat Edge
+ * Function yang SUDAH terpasang. Tidak ada tabel, rute, atau alur baru di sisi
+ * sekolah — alur buat akun dengan kode aktivasi tidak disentuh sama sekali.
+ *
+ * Cakupan: daftar dari server disaring ulang di sini memakai sekolah yang ada di
+ * kecamatan akun ini, jadi kunci admin yang bocor pun tidak membuka sekolah lain.
+ */
+app.get('/api/admin/region/perangkat', requireRegionalRead, async (req, res) => {
+  try {
+    const kesiapan = perangkatAdmin.siap();
+    if (!kesiapan.siap) {
+      return res.status(503).json({ error: kesiapan.alasan, code: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    if (!schools.length) return res.json({ ok: true, ringkasan: { menunggu: 0, aktif: 0, total: 0 }, perangkat: [] });
+
+    const byNpsn = new Map(schools.map(s => [String(s.npsn || '').trim(), s]));
+    const semua = await perangkatAdmin.daftar();
+
+    const perangkat = semua
+      .filter(r => byNpsn.has(r.npsn))
+      .map(r => {
+        const s = byNpsn.get(r.npsn) || {};
+        return {
+          id: r.id,
+          npsn: r.npsn,
+          nama: s.nama_sekolah || '',
+          status: r.status,
+          perangkat: r.sidik || '',
+          dibuat_pada: r.dibuat_pada,
+          disetujui_pada: r.disetujui_pada,
+          terakhir_lihat: r.terakhir_lihat
+        };
+      });
+
+    const menunggu = perangkat.filter(p => p.status === 'MENUNGGU').length;
+    const aktif = perangkat.filter(p => p.status === 'AKTIF').length;
+    res.json({ ok: true, ringkasan: { menunggu, aktif, total: perangkat.length }, perangkat });
+  } catch (e) {
+    console.error('[admin/region/perangkat]', e.message);
+    res.status(502).json({ error: e.message || 'Daftar perangkat tidak dapat dimuat.', code: 'PERANGKAT_GAGAL' });
+  }
+});
+
+app.post('/api/admin/region/setujui-perangkat', requireRegionalUpload, async (req, res) => {
+  try {
+    const kesiapan = perangkatAdmin.siap();
+    if (!kesiapan.siap) {
+      return res.status(503).json({ error: kesiapan.alasan, code: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    const body = req.body || {};
+    const diminta = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(v => String(v || '').trim()).filter(Boolean))];
+    if (!diminta.length) return res.status(422).json({ error: 'Tidak ada perangkat yang dipilih.', code: 'PERANGKAT_KOSONG' });
+
+    /* Id dari klien diperiksa dulu terhadap daftar yang benar-benar di cakupan.
+     * Yang tidak lolos dibuang tanpa memberi tahu mana yang ada — supaya id
+     * sekolah lain tidak bisa dipakai menebak. */
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    if (!schools.length) return res.status(403).json({ error: 'Tidak ada sekolah dalam cakupan akun ini.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
+    const npsnCakupan = new Set(schools.map(s => String(s.npsn || '').trim()));
+    const milikCakupan = new Set((await perangkatAdmin.daftar()).filter(r => npsnCakupan.has(r.npsn)).map(r => r.id));
+
+    let disetujui = 0;
+    const gagal = [];
+    for (const id of diminta) {
+      if (!milikCakupan.has(id)) { gagal.push(id); continue; }
+      try {
+        disetujui += (await perangkatAdmin.setujui({ id })).diubah;
+      } catch (e) {
+        gagal.push(id);
+        console.error('[admin/region/setujui-perangkat]', id, e.message);
+      }
+    }
+
+    try {
+      await createAuditLog({
+        actorUserId: req.currentUser.id,
+        action: 'SETUJUI_PERANGKAT_SEKOLAH',
+        entityType: 'perangkat_sekolah',
+        entityId: null,
+        schoolId: null,
+        metadata: { diminta: diminta.length, disetujui, ditolak: gagal.length }
+      });
+    } catch (_) { /* jejak audit tidak boleh menggagalkan persetujuan */ }
+
+    res.json({ ok: true, disetujui, gagal: gagal.length });
+  } catch (e) {
+    console.error('[admin/region/setujui-perangkat]', e.message);
+    res.status(502).json({ error: e.message || 'Persetujuan perangkat gagal.', code: 'SETUJUI_PERANGKAT_GAGAL' });
+  }
+});
+
+/* ---------- Tarik data sekolah dari server ----------
+ *
+ * Kenapa perlu: aplikasi ini membaca basis data LOKAL. Data yang dikirim
+ * sekolah berakhir di Supabase, jadi tanpa penarikan panel Kelengkapan Paket
+ * selalu "0 dari N sekolah masuk" dan tombol Teruskan tidak meneruskan apa pun.
+ *
+ * Yang dikirim hanya NPSN sekolah di kecamatan akun ini. Daftarnya disusun dari
+ * master lokal, bukan dari klien, jadi tarikan tidak bisa melebar ke kecamatan
+ * lain. Penulisan memakai replaceTransactionDataset yang sama dengan impor
+ * paket, sehingga semua panel admin yang sudah ada langsung melihat datanya.
+ */
+app.post('/api/admin/region/tarik', requireRegionalUpload, async (req, res) => {
+  try {
+    const kesiapan = tarikSekolah.siap();
+    if (!kesiapan.siap) {
+      return res.status(503).json({ error: kesiapan.alasan, code: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    const aktif = await activePeriodForAdmin(req.currentUser);
+    if (!aktif) {
+      return res.status(409).json({
+        error: 'Periode aktif kecamatan belum diset. Tetapkan periode dulu supaya tarikan tahu periode mana yang diambil.',
+        code: 'PERIODE_AKTIF_KOSONG'
+      });
+    }
+
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    if (!schools.length) return res.status(409).json({ error: 'Tidak ada sekolah dalam cakupan akun ini.', code: 'SCOPE_KOSONG' });
+
+    const npsn = schools.map(s => String(s.npsn || '').trim()).filter(Boolean);
+    if (npsn.length > tarikSekolah.MAKS_SEKOLAH) {
+      return res.status(413).json({
+        error: 'Cakupan kecamatan ini ' + npsn.length + ' sekolah, sedangkan satu tarikan dibatasi ' + tarikSekolah.MAKS_SEKOLAH + '.',
+        code: 'TERLALU_BANYAK_SEKOLAH'
+      });
+    }
+
+    const data = await tarikSekolah.tarik({
+      tahun: aktif.tahun_anggaran,
+      semester: aktif.semester,
+      npsn
+    });
+    const hasil = await tarikSekolah.simpanLokal(data, { userId: req.currentUser.id });
+
+    try {
+      await createAuditLog({
+        actorUserId: req.currentUser.id,
+        action: 'TARIK_SEKOLAH_DARI_SERVER',
+        entityType: 'transaction_dataset',
+        entityId: null,
+        schoolId: null,
+        metadata: { periode: aktif.id, sekolah: hasil.sekolah, ditulis: hasil.ditulis, dilewati: hasil.dilewati.length, gagal: hasil.gagal.length }
+      });
+    } catch (_) { /* jejak audit tidak boleh menggagalkan tarikan */ }
+
+    res.json({ ok: true, ...hasil, diperiksa: npsn.length, ringkasanServer: { sekolahDariServer: (data.sekolah || []).length } });
+  } catch (e) {
+    console.error('[admin/region/tarik]', e.message);
+    res.status(502).json({ error: e.message || 'Penarikan data gagal.', code: 'TARIK_GAGAL' });
+  }
+});
+
+app.post('/api/admin/region/cabut-perangkat', requireRegionalUpload, async (req, res) => {
+  try {
+    const kesiapan = perangkatAdmin.siap();
+    if (!kesiapan.siap) {
+      return res.status(503).json({ error: kesiapan.alasan, code: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    const body = req.body || {};
+    const diminta = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(v => String(v || '').trim()).filter(Boolean))];
+    if (!diminta.length) return res.status(422).json({ error: 'Tidak ada perangkat yang dipilih.', code: 'PERANGKAT_KOSONG' });
+
+    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
+    if (!schools.length) return res.status(403).json({ error: 'Tidak ada sekolah dalam cakupan akun ini.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
+    const npsnCakupan = new Set(schools.map(s => String(s.npsn || '').trim()));
+    const milikCakupan = new Set((await perangkatAdmin.daftar()).filter(r => npsnCakupan.has(r.npsn)).map(r => r.id));
+
+    let dicabut = 0;
+    const gagal = [];
+    for (const id of diminta) {
+      if (!milikCakupan.has(id)) { gagal.push(id); continue; }
+      try {
+        dicabut += (await perangkatAdmin.cabut({ id })).diubah;
+      } catch (e) {
+        gagal.push(id);
+        console.error('[admin/region/cabut-perangkat]', id, e.message);
+      }
+    }
+
+    try {
+      await createAuditLog({
+        actorUserId: req.currentUser.id,
+        action: 'CABUT_PERANGKAT_SEKOLAH',
+        entityType: 'perangkat_sekolah',
+        entityId: null,
+        schoolId: null,
+        metadata: { diminta: diminta.length, dicabut, ditolak: gagal.length }
+      });
+    } catch (_) { /* jejak audit tidak boleh menggagalkan pencabutan */ }
+
+    res.json({ ok: true, dicabut, gagal: gagal.length });
+  } catch (e) {
+    console.error('[admin/region/cabut-perangkat]', e.message);
+    res.status(502).json({ error: e.message || 'Pencabutan perangkat gagal.', code: 'CABUT_PERANGKAT_GAGAL' });
+  }
+});
+
 /* Impor paket `.bosp` dari sekolah (F3). Laporan per berkas: satu paket rusak
  * tidak menggagalkan paket lain dalam batch yang sama. */
 app.post('/api/admin/region/impor-paket', requireRegionalUpload, paketUploadMiddleware.array('pakets', 50), async (req, res) => {
@@ -5090,6 +5310,95 @@ app.post('/api/sekolah/ekspor-paket', requireSchoolSession, async (req, res) => 
       const status = e.code === 'PAKET_KOSONG' ? 422 : e.code === 'PERIODE_TIDAK_DITEMUKAN' ? 404 : e.code === 'SCHOOL_NOT_FOUND' ? 404 : 500;
       res.status(status).json({ error: e.message || 'Ekspor paket gagal.', code: e.code || 'PAKET_EKSPOR_GAGAL' });
     }
+  }
+});
+
+/* ── SINKRON LANGSUNG KE ADMIN ────────────────────────────────────────────────
+ *
+ * Kenapa terpisah dari /api/sekolah/ekspor-paket: ekspor hanya membuat berkas di
+ * komputer, sedangkan tiga rute ini mengirim isi yang sama ke Supabase. NPSN
+ * SELALU diambil dari sesi (req.currentUser), tidak pernah dari isi kiriman,
+ * supaya sekolah tidak bisa mengirim atas nama sekolah lain.
+ */
+app.get('/api/sinkron/status', requireSchoolSession, async (req, res) => {
+  try {
+    const lokal = sinkronSekolah.status();
+    if (!lokal.terpasang) return res.json({ ok: true, ...lokal });
+    /* Ada token: tanyakan keadaan sebenarnya supaya status "Menunggu" berubah
+     * sendiri menjadi "Aktif" begitu admin kecamatan menyetujui. Kalau jaringan
+     * sedang mati, jawab dengan keadaan terakhir — bukan galat. */
+    let terbaru = lokal;
+    try { terbaru = await sinkronSekolah.segarkanStatus(); } catch (_) {}
+    res.json({ ok: true, ...terbaru });
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Status sinkron tidak dapat dibaca.', code: 'SINKRON_STATUS_GAGAL' });
+  }
+});
+
+app.post('/api/sinkron/aktifkan', requireSchoolSession, async (req, res) => {
+  try {
+    const kode = String((req.body && req.body.kode) || '').trim().toUpperCase();
+    if (!kode) return res.status(400).json({ error: 'Kode aktivasi wajib diisi.', code: 'KODE_KOSONG' });
+    const hasil = await sinkronSekolah.aktifkan({
+      npsn: req.currentUser.npsn,
+      kode,
+      namaSekolah: req.currentUser.namaSekolah || null
+    });
+    res.json({ ok: true, ...hasil });
+  } catch (e) {
+    const kode = e.kodeAlasan || e.code || 'SINKRON_AKTIVASI_GAGAL';
+    const status = kode === 'KODE_SALAH' ? 403 : kode === 'NPSN_TIDAK_DITEMUKAN' ? 404 : 502;
+    res.status(status).json({ error: e.message || 'Aktivasi perangkat gagal.', code: kode });
+  }
+});
+
+app.post('/api/sinkron/kirim', requireSchoolSession, async (req, res) => {
+  try {
+    const periodeId = String((req.body && req.body.periodeId) || '').trim();
+    if (!periodeId) return res.status(400).json({ error: 'Periode wajib dipilih.', code: 'PERIODE_KOSONG' });
+
+    /* Baris diambil dari paketEkspor, bukan disusun ulang di sini: isi yang
+     * terkirim harus identik dengan isi berkas .bosp untuk periode yang sama. */
+    const paket = await paketEkspor.susunPaketSekolah({
+      schoolId: req.currentUser.schoolId,
+      periodeId,
+      appVersion: APLIKASI_VERSI
+    });
+
+    const tahun = Number(paket.periode && paket.periode.tahun);
+    const semester = Number(paket.periode && paket.periode.semester);
+    if (!tahun || !semester) {
+      return res.status(422).json({ error: 'Periode paket tidak lengkap.', code: 'PERIODE_TIDAK_LENGKAP' });
+    }
+
+    const hasil = await sinkronSekolah.kirim({
+      tahun,
+      semester,
+      bku: paket.bku || [],
+      bhp: paket.bhp || [],
+      sumber: { berkas: paket.namaBerkas, jumlahBaris: paket.manifest && paket.manifest.totalRows }
+    });
+
+    try {
+      await createAuditLog({
+        actorUserId: req.currentUser.id,
+        action: 'SINKRON_KIRIM_SEKOLAH',
+        entityType: 'transaction_datasets',
+        entityId: periodeId,
+        schoolId: req.currentUser.schoolId,
+        metadata: { periode: paket.periode, berkas: paket.namaBerkas, hasil }
+      });
+    } catch (_) {}
+
+    res.json({ ok: true, ...hasil });
+  } catch (e) {
+    const kode = e.kodeAlasan || e.code || 'SINKRON_KIRIM_GAGAL';
+    const status = kode === 'PERANGKAT_MENUNGGU' || kode === 'PERANGKAT_DICABUT' ? 403
+      : kode === 'PAKET_KOSONG' || kode === 'PERIODE_TIDAK_LENGKAP' ? 422
+      : kode === 'TOKEN_TIDAK_DIKENAL' ? 401
+      : kode === 'PERIODE_TIDAK_DITEMUKAN' ? 404
+      : 502;
+    res.status(status).json({ error: e.message || 'Kirim ke admin gagal.', code: kode });
   }
 });
 
@@ -6672,28 +6981,165 @@ app.get('/api/kecamatan/audit-log', requireKelolaAkunKecamatan, async (req, res)
 });
 
 /* ── Pemutar musik (mini player) ────────────────────────────────────────────
- * Dua rute saja, dan keduanya hanya menyentuh %APPDATA%\BOSP\musik:
- *   GET /api/musik/daftar        → nama + ukuran berkas yang bisa diputar
- *   GET /api/musik/berkas/:nama  → aliran berkas (Range didukung sendFile,
- *                                  jadi geser posisi/seek di player bekerja)
+ * Dua jenis sumber, satu daftar:
+ *   lokal → folder pilihan user (D:\Lagu, flashdisk, drive jaringan). Daftarnya
+ *           di lib/musik.js; folder bawaan %APPDATA%\BOSP\musik hanya titik awal.
+ *   drive → folder Google Drive pemilik (lib/musik-drive.js, service account).
  *
- * Keduanya berada setelah requireAuth di atas, jadi tetap wajib sesi login.
- * Tidak ada rahasia di sini: isi folder adalah berkas musik milik user sendiri,
- * dan nama berkas selalu dicuci lib/musik.js (basename + daftar putih ekstensi).
+ *   GET  /api/musik/sumber               → folder mana saja yang bisa dipilih
+ *   GET  /api/musik/daftar?sumber=…      → lagu pada sumber itu ('semua' = semua)
+ *   GET  /api/musik/berkas/:sumber/:nama → aliran berkas lokal (Range didukung)
+ *   POST /api/musik/lokal                → daftarkan folder musik baru
+ *   POST /api/musik/lokal/hapus          → lepaskan folder dari daftar
+ *   GET  /api/musik/drive/status         → ringkasan pemasangan Drive (tanpa rahasia)
+ *   GET  /api/musik/drive/berkas/:id     → aliran berkas Drive (proxy, Range diteruskan)
+ *
+ * Semuanya berada setelah requireAuth di atas, jadi tetap wajib sesi login.
+ * Yang keluar ke halaman hanya id opak + judul. URL Drive, webViewLink, dan
+ * webContentLink tidak pernah dikirim; id Drive yang tidak ada di hasil
+ * pemindaian terakhir ditolak 404 oleh lib/musik-drive.js.
+ * Rute lama /api/musik/daftar (tanpa sumber) dan /api/musik/berkas/:nama tetap
+ * dipertahankan supaya pemasangan lama dan uji kontrak tidak patah.
  */
-app.get('/api/musik/daftar', (req, res) => {
+app.get('/api/musik/daftar', async (req, res) => {
   try {
-    res.json({ ok: true, ...musik.daftar() });
+    const sumber = String(req.query.sumber || '').trim() || 'semua';
+    const paksa = String(req.query.segarkan || '') === '1';
+    const lokal = sumber.startsWith('drive:')
+      ? { folder: '', berkas: [], jumlah: 0, terpotong: false, galat: '' }
+      : musik.daftarDi(sumber);
+    let drive = { terpasang: false, berkas: [], folder: [], galat: '', terpotong: false };
+    if (sumber === 'semua' || sumber.startsWith('drive:')) {
+      try {
+        drive = await musikDrive.daftar({ paksa });
+      } catch (e) {
+        drive.galat = e.message;
+      }
+    }
+    const idDrive = sumber.startsWith('drive:') ? sumber.slice(6) : '';
+    const berkasDrive = (drive.berkas || [])
+      .filter((b) => !idDrive || b.folderId === idDrive)
+      .map((b) => ({
+        nama: b.nama, id: b.id, ukuran: b.ukuran, diubah: b.diubah, judul: b.judul,
+        folder: b.folder, sumber: 'drive:' + b.folderId
+      }));
+    const berkas = (lokal.berkas || []).concat(berkasDrive);
+    if (sumber === 'semua') {
+      berkas.sort((a, b) => String(a.judul || '').localeCompare(String(b.judul || ''), 'id', { sensitivity: 'base', numeric: true }));
+    }
+    res.json({
+      ok: true,
+      sumber,
+      folder: lokal.folder,
+      berkas,
+      jumlah: berkas.length,
+      terpotong: Boolean(lokal.terpotong || drive.terpotong),
+      lokal: { jumlah: lokal.jumlah || 0, terpotong: Boolean(lokal.terpotong), galat: lokal.galat || '' },
+      drive: {
+        terpasang: Boolean(drive.terpasang),
+        jumlah: berkasDrive.length,
+        galat: drive.galat || '',
+        folder: (drive.folder || []).map((f) => ({ id: 'drive:' + f.id, nama: f.nama }))
+      }
+    });
   } catch (e) {
     console.error('[musik/daftar]', e.message);
     res.status(500).json({ error: 'Daftar musik tidak dapat dibaca: ' + e.message, code: 'MUSIK_GAGAL' });
   }
 });
 
+/* Folder mana saja yang bisa dipilih: satu entri "Semua", folder lokal
+ * terdaftar, lalu folder Drive. Halaman memakai ini untuk menu pilihan. */
+app.get('/api/musik/sumber', async (req, res) => {
+  try {
+    const lokal = musik.daftarFolder().map((f) => ({
+      id: f.id, jenis: 'lokal', nama: f.nama, jalur: f.jalur, ada: f.ada, jumlah: f.jumlah, galat: f.galat || ''
+    }));
+    let drive = { terpasang: false, folder: [], galat: '' };
+    try {
+      const d = await musikDrive.daftar();
+      drive = {
+        terpasang: Boolean(d.terpasang),
+        galat: d.galat || '',
+        folder: (d.folder || []).map((f) => ({
+          id: 'drive:' + f.id,
+          jenis: 'drive',
+          nama: f.nama,
+          jumlah: (d.berkas || []).filter((b) => b.folderId === f.id).length
+        }))
+      };
+    } catch (e) {
+      drive.galat = e.message;
+    }
+    const total = lokal.reduce((a, f) => a + (f.jumlah || 0), 0) + drive.folder.reduce((a, f) => a + (f.jumlah || 0), 0);
+    res.json({
+      ok: true,
+      sumber: [{ id: 'semua', jenis: 'semua', nama: 'Semua', jumlah: total }].concat(lokal, drive.folder),
+      drive: { terpasang: drive.terpasang, galat: drive.galat },
+      folderBawaan: musik.FOLDER_BAWAAN
+    });
+  } catch (e) {
+    console.error('[musik/sumber]', e.message);
+    res.status(500).json({ error: 'Daftar folder musik tidak terbaca: ' + e.message, code: 'MUSIK_SUMBER_GAGAL' });
+  }
+});
+
+app.post('/api/musik/lokal', (req, res) => {
+  try {
+    const hasil = musik.tambahFolder((req.body || {}).jalur);
+    res.json({ ok: true, jalur: hasil.folder, sudahAda: Boolean(hasil.sudahAda), folder: musik.daftarFolder() });
+  } catch (e) {
+    res.status(400).json({ error: e.message, code: 'MUSIK_FOLDER_GAGAL' });
+  }
+});
+
+app.post('/api/musik/lokal/hapus', (req, res) => {
+  try {
+    const hasil = musik.hapusFolder((req.body || {}).id);
+    res.json({ ok: true, ...hasil, folder: musik.daftarFolder() });
+  } catch (e) {
+    res.status(400).json({ error: e.message, code: 'MUSIK_FOLDER_GAGAL' });
+  }
+});
+
+/* Rute lama: hanya folder pertama. Dipertahankan untuk pemasangan lama. */
 app.get('/api/musik/berkas/:nama', (req, res) => {
   const penuh = musik.resolusi(req.params.nama);
   if (!penuh) return res.status(404).json({ error: 'Berkas musik tidak ditemukan.', code: 'MUSIK_TIDAK_ADA' });
   res.sendFile(penuh);
+});
+
+/* Rute baru: sumber wajib id folder yang terdaftar (lib/musik.js). Id karangan
+ * tidak akan cocok, jadi tidak bisa dipakai membaca folder sembarangan. */
+app.get('/api/musik/berkas/:sumber/:nama', (req, res) => {
+  const penuh = musik.resolusiDi(req.params.sumber, req.params.nama);
+  if (!penuh) return res.status(404).json({ error: 'Berkas musik tidak ditemukan.', code: 'MUSIK_TIDAK_ADA' });
+  res.sendFile(penuh);
+});
+
+app.get('/api/musik/drive/status', (req, res) => {
+  try {
+    res.json({ ok: true, ...musikDrive.status() });
+  } catch (e) {
+    res.status(500).json({ error: 'Status musik Drive tidak terbaca: ' + e.message, code: 'MUSIK_DRIVE_GAGAL' });
+  }
+});
+
+app.get('/api/musik/drive/berkas/:id', async (req, res) => {
+  try {
+    const hasil = await musikDrive.alirkan(req.params.id, req.headers.range);
+    res.status(hasil.status);
+    res.setHeader('Content-Type', hasil.tipe);
+    res.setHeader('Accept-Ranges', 'bytes');
+    res.setHeader('Cache-Control', 'no-store');
+    if (hasil.panjang) res.setHeader('Content-Length', hasil.panjang);
+    if (hasil.rentang) res.setHeader('Content-Range', hasil.rentang);
+    hasil.stream.on('error', () => { try { res.destroy(); } catch (_) {} });
+    hasil.stream.pipe(res);
+  } catch (e) {
+    const kode = e.kode === 'DRIVE_TIDAK_ADA' ? 404 : 502;
+    res.status(kode).json({ error: e.message, code: e.kode || 'MUSIK_DRIVE_GAGAL' });
+  }
 });
 
 app.listen(PORT, HOST, () => {

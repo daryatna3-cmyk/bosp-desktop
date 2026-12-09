@@ -1474,15 +1474,37 @@ function pasangIpc() {
    * Sama seperti folder ARKAS: tanpa ini user hanya melihat tulisan jalur di layar
    * dan harus mencari foldernya manual di Explorer. Lagu tidak pernah dipaketkan
    * ke installer (ukuran + lisensi), jadi folder inilah satu-satunya sumbernya. */
-  ipcMain.handle('app:buka-folder-musik', async () => {
+  ipcMain.handle('app:buka-folder-musik', async (_event, jalur) => {
     try {
       const musik = require('./lib/musik');
-      const dir = musik.pastikanFolder();
+      /* Sejak folder musik boleh dipilih user, tombol Folder membuka folder yang
+       * sedang dipilih — bukan selalu folder bawaan aplikasi. */
+      const diminta = String(jalur || '').trim();
+      const dir = diminta && path.isAbsolute(diminta) ? diminta : musik.pastikanFolder();
       const galat = await shell.openPath(dir);
       if (galat) { log('buka-folder-musik gagal: ' + galat); return { ok: false, error: galat }; }
       return { ok: true, folder: dir };
     } catch (error) {
       log('buka-folder-musik gagal: ' + error.message);
+      return { ok: false, error: error.message };
+    }
+  });
+
+  /* Memilih folder musik di mana saja lewat dialog Explorer. Tanpa ini user harus
+   * mengetik jalur folder sendiri, dan folder lagunya tidak bisa dipakai kalau
+   * tidak dipindahkan ke %APPDATA%\BOSP\musik. */
+  ipcMain.handle('app:pilih-folder-musik', async () => {
+    try {
+      const jendela = mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined;
+      const hasil = await dialog.showOpenDialog(jendela, {
+        title: 'Pilih folder musik',
+        buttonLabel: 'Pakai folder ini',
+        properties: ['openDirectory']
+      });
+      if (hasil.canceled || !hasil.filePaths || !hasil.filePaths.length) return { ok: false, batal: true };
+      return { ok: true, folder: hasil.filePaths[0] };
+    } catch (error) {
+      log('pilih-folder-musik gagal: ' + error.message);
       return { ok: false, error: error.message };
     }
   });
