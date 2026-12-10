@@ -3,12 +3,12 @@
  * Satu kode 8 karakter dari admin kecamatan melakukan tiga hal sekaligus:
  *   1. mengaktifkan perangkat (sinkron ke admin),
  *   2. menyiapkan token yang dipakai "Kirim ke Admin",
- *   3. menarik konfigurasi musik Drive dari server, lalu menyimpannya
- *      terenkripsi di komputer ini.
+ *   3. menyiapkan musik Drive untuk perangkat ini.
  *
- * Kunci Google tidak pernah diketik di sini dan tidak pernah dikirim ke halaman:
- * server yang mengirimkannya ke perangkat yang sudah AKTIF, sekali, saat
- * aktivasi. */
+ * Kunci Google tidak pernah diketik di sini dan tidak pernah dikirim ke halaman.
+ * Kalau `workerMusik` diisi, lagu diputar lewat Worker dan kunci tetap di server;
+ * kalau kosong, aplikasi kembali ke cara 3.1.0 (kunci diunduh sekali saat
+ * aktivasi, lalu disimpan terenkripsi di komputer ini). */
 (function () {
   'use strict';
 
@@ -56,7 +56,9 @@
       if (!r.ok) { pesan(d.error || 'Aktivasi gagal.', true); return; }
       if (kodeEl) kodeEl.value = '';
       var musik = d.musikDrive || null;
-      if (musik && musik.terpasang) {
+      if (musik && musik.terpasang && musik.mode === 'worker') {
+        pesan('Perangkat aktif. Musik Drive siap lewat server, tanpa kunci di komputer ini.', false);
+      } else if (musik && musik.terpasang) {
         pesan('Perangkat aktif. Musik Drive siap (' + musik.folder + ' folder).', false);
       } else if (musik && musik.galat) {
         pesan('Perangkat aktif, tetapi musik Drive belum siap: ' + musik.galat, true);
