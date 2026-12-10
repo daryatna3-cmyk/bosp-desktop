@@ -5342,6 +5342,12 @@ app.get('/api/sinkron/status', requireSchoolSession, async (req, res) => {
  * di Pengaturan Akun. Kegagalan di sini TIDAK PERNAH membatalkan aktivasi —
  * sekolah harus tetap bisa kirim data walau Drive belum siap. */
 async function pasangMusikDariServer(token) {
+  /* Mode Worker: kunci Google TIDAK boleh diunduh dan disimpan di laptop,
+   * karena itu justru yang mau dihindari. Cukup laporkan bahwa musik siap
+   * lewat perantara; token perangkat sudah tersimpan oleh aktifkan(). */
+  if (musikDrive.modeWorker()) {
+    return { terpasang: true, mode: 'worker', clientEmail: '', folder: 0, galat: '' };
+  }
   try {
     const { kunci, folderIds } = await sinkronSekolah.konfigurasiMusik({ token });
     const simpan = musikDrive.pasangDariIsi(kunci, folderIds);
@@ -7143,8 +7149,7 @@ app.get('/api/musik/drive/status', (req, res) => {
   }
 });
 
-/* Tombol "Perbarui" dan "Lepas" di Pengaturan Akun → Kode Aktivasi. */
-/* Tombol "Uji Sambungan" di Pengaturan Akun.
+/* Tombol "Uji Sambungan" di Pengaturan Akun → Kode Aktivasi.
  *
  * Dua mode:
  *   - Worker (kunci Google di server): cukup menanyakan keadaan perangkat ke
