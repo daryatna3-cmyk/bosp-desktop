@@ -5335,6 +5335,22 @@ app.get('/api/sinkron/status', requireSchoolSession, async (req, res) => {
   }
 });
 
+/* Ambil konfigurasi musik Drive dari server lalu simpan di mesin ini.
+ *
+ * Dipanggil dari dua tempat: sesudah aktivasi perangkat berhasil (satu kode
+ * aktivasi langsung menghidupkan sinkron DAN musik), dan dari tombol "Perbarui"
+ * di Pengaturan Akun. Kegagalan di sini TIDAK PERNAH membatalkan aktivasi —
+ * sekolah harus tetap bisa kirim data walau Drive belum siap. */
+async function pasangMusikDariServer(token) {
+  try {
+    const { kunci, folderIds } = await sinkronSekolah.konfigurasiMusik({ token });
+    const simpan = musikDrive.pasangDariIsi(kunci, folderIds);
+    return { terpasang: true, clientEmail: simpan.client_email, folder: (simpan.folder_ids || []).length, galat: '' };
+  } catch (e) {
+    return { terpasang: false, clientEmail: '', folder: 0, galat: (e && e.message) || String(e) };
+  }
+}
+
 app.post('/api/sinkron/aktifkan', requireSchoolSession, async (req, res) => {
   try {
     const kode = String((req.body && req.body.kode) || '').trim().toUpperCase();
@@ -5344,7 +5360,9 @@ app.post('/api/sinkron/aktifkan', requireSchoolSession, async (req, res) => {
       kode,
       namaSekolah: req.currentUser.namaSekolah || null
     });
-    res.json({ ok: true, ...hasil });
+    /* Satu kode aktivasi = sinkron aktif + musik Drive siap. */
+    const musikDriveHasil = await pasangMusikDariServer(hasil.token);
+    res.json({ ok: true, ...hasil, musikDrive: musikDriveHasil });
   } catch (e) {
     const kode = e.kodeAlasan || e.code || 'SINKRON_AKTIVASI_GAGAL';
     const status = kode === 'KODE_SALAH' ? 403 : kode === 'NPSN_TIDAK_DITEMUKAN' ? 404 : 502;
@@ -7122,6 +7140,28 @@ app.get('/api/musik/drive/status', (req, res) => {
     res.json({ ok: true, ...musikDrive.status() });
   } catch (e) {
     res.status(500).json({ error: 'Status musik Drive tidak terbaca: ' + e.message, code: 'MUSIK_DRIVE_GAGAL' });
+  }
+});
+
+/* Tombol "Perbarui" dan "Lepas" di Pengaturan Akun → Kode Aktivasi. */
+app.post('/api/musik/drive/segarkan', async (req, res) => {
+  const musik = await pasangMusikDariServer(null);
+  if (!musik.terpasang) {
+    const belumAktif = /belum diaktifkan/i.test(musik.galat);
+    return res.status(belumAktif ? 409 : 502).json({
+      error: musik.galat,
+      code: belumAktif ? 'BELUM_AKTIF' : 'MUSIK_SEGARKAN_GAGAL'
+    });
+  }
+  res.json({ ok: true, musikDrive: musik });
+});
+
+app.post('/api/musik/drive/lepas', (req, res) => {
+  try {
+    musikDrive.lepas();
+    res.json({ ok: true });
+  } catch (e) {
+    res.status(500).json({ error: 'Gagal melepas musik Drive: ' + e.message, code: 'MUSIK_LEPAS_GAGAL' });
   }
 });
 

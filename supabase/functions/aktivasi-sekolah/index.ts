@@ -285,6 +285,48 @@ async function aksiAdmin(body: Record<string, unknown>): Promise<Response> {
   return json({ ok: false, alasan: 'Aksi tidak dikenal.' }, 400);
 }
 
+/* Konfigurasi musik Drive untuk perangkat yang sudah AKTIF.
+ *
+ * Kunci service account hidup sebagai secret Supabase (MUSIK_SA_JSON dan
+ * MUSIK_FOLDER_IDS) — tidak pernah masuk repo, installer, atau halaman web.
+ * Yang boleh menerima hanya perangkat berstatus AKTIF; MENUNGGU dan DICABUT
+ * ditolak, jadi membongkar aplikasi saja tidak cukup untuk mendapatkannya.
+ * Kalau kunci bocor, cukup ganti secret di server lalu tekan "Perbarui" di
+ * laptop sekolah: tidak perlu memasang ulang aplikasi. */
+async function konfigurasiMusik(body: Record<string, unknown>): Promise<Response> {
+  const token = String(body.token || '').trim();
+  if (!token) return json({ ok: false, alasan: 'Token perangkat kosong.', kodeAlasan: 'TOKEN_KOSONG' }, 400);
+
+  const hash = await sha256Hex(token);
+  const baris = await rest('perangkat_sekolah?select=id,npsn,status&token_hash=eq.' + hash + '&limit=1');
+  const perangkat = Array.isArray(baris) && baris.length ? baris[0] : null;
+  if (!perangkat) {
+    return json({ ok: false, alasan: 'Perangkat tidak dikenal.', kodeAlasan: 'TOKEN_TIDAK_DIKENAL' }, 401);
+  }
+  if (perangkat.status !== 'AKTIF') {
+    return json({
+      ok: false,
+      alasan: 'Perangkat belum disetujui admin (' + String(perangkat.status || '') + ').',
+      kodeAlasan: 'PERANGKAT_' + String(perangkat.status || 'TIDAK_AKTIF'),
+    }, 403);
+  }
+
+  let kunci: unknown = null;
+  try {
+    kunci = JSON.parse(env('MUSIK_SA_JSON'));
+  } catch (_) {
+    kunci = null;
+  }
+  if (!kunci || typeof kunci !== 'object') {
+    return json({ ok: false, alasan: 'Musik Drive belum diatur di server.', kodeAlasan: 'MUSIK_BELUM_DIATUR' }, 503);
+  }
+  const folderIds = env('MUSIK_FOLDER_IDS').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!folderIds.length) {
+    return json({ ok: false, alasan: 'Folder Drive belum diatur di server.', kodeAlasan: 'FOLDER_KOSONG' }, 503);
+  }
+  return json({ ok: true, folder_ids: folderIds, kunci });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return json({ ok: true });
   if (req.method !== 'POST') return json({ ok: false, alasan: 'Gunakan POST.' }, 405);
@@ -299,6 +341,7 @@ Deno.serve(async (req: Request) => {
   const aksi = String(body.aksi || 'daftar');
   try {
     if (aksi === 'daftar') return await daftar(body);
+    if (aksi === 'konfigurasi-musik') return await konfigurasiMusik(body);
     if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat' || aksi === 'hapus') {
       return await aksiAdmin(body);
     }

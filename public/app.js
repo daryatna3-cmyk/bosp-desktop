@@ -1436,9 +1436,13 @@
     const admin = isAdminUser(user);
     const school = Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
     const email = user && (user.googleEmail || user.username || user.email) || state.googleEmail || '-';
-    $('#settings-account-open')?.classList.toggle('hidden', !admin);
+    // 2026-12-10: menu "Pengaturan Akun" dibuka juga untuk akun sekolah, karena
+    // bagian "Kode Aktivasi" ada di popup itu (bukaPengaturanAkunPopup sendiri
+    // memang sudah menerima peran sekolah).
+    $('#settings-account-open')?.classList.toggle('hidden', !(admin || school));
     $('#account-password-section')?.classList.toggle('hidden', !admin);
     $('#account-settings-divider')?.classList.toggle('hidden', !admin);
+    $('#account-aktivasi-section')?.classList.toggle('hidden', !school);
     $('#settings-logout-open')?.classList.toggle('hidden', !(admin || school));
     $('#settings-school-profile-open')?.classList.toggle('hidden', !school);
     $('#settings-pro-open')?.classList.toggle('hidden', !school);
@@ -1729,7 +1733,10 @@
     const settingsToggle = document.querySelector('[data-nav-toggle="settings"]');
     settingsTemplateOpen?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess));
     settingsUpdateOpen?.classList.toggle('hidden', !Boolean(window.bospDesktop));
-    $('#settings-account-open')?.classList.toggle('hidden', !admin);
+    // 2026-12-10: sama seperti setAccountMenuUser — akun sekolah perlu membuka
+    // popup ini untuk memasukkan Kode Aktivasi.
+    $('#settings-account-open')?.classList.toggle('hidden', !(admin || isSchoolRole(user)));
+    $('#account-aktivasi-section')?.classList.toggle('hidden', !isSchoolRole(user));
     $('#settings-logout-open')?.classList.toggle('hidden', !(admin || isSchoolRole(user)));
     $('#settings-school-profile-open')?.classList.toggle('hidden', !isSchoolRole(user));
     $('#settings-pro-open')?.classList.toggle('hidden', !isSchoolRole(user));

@@ -8,6 +8,31 @@
   <link id="browser-favicon-dark" rel="icon" type="image/png" href="/ref-assets/Web/Icon%20Web%20Mode%20Gelap.png?browser=dark-v10" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="style.css?v=87" />
   <link rel="stylesheet" href="account-settings.css?v=4" />
+  <!-- Gaya khusus bagian "Kode Aktivasi". Ditulis di sini supaya style.css dan
+       account-settings.css tidak perlu disentuh. -->
+  <style>
+    #account-aktivasi-section .aktivasi-status {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4b5563;
+    }
+    #account-aktivasi-section .aktivasi-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    #account-aktivasi-section .aktivasi-aksi .account-green-button,
+    #account-aktivasi-section .aktivasi-aksi .session-control-refresh {
+      margin: 0;
+    }
+    #account-aktivasi-section #aktivasi-kode {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
 </head>
 <body class="role-pending">
   <!-- `role-pending` = peran BELUM diketahui saat paint pertama (B.1 nomor 1, 2026-09-18).
@@ -886,8 +911,25 @@
               <ul id="session-control-list" class="session-control-list" aria-label="Daftar akun yang sedang login"><li class="session-control-empty">Memuat daftar akun…</li></ul>
               <p id="session-control-note" class="session-control-note hidden" role="alert"></p>
             </div>
-            <div id="admin-account-message" class="login-message hidden" role="alert"></div>
-            </section>
+             <div class="account-settings-section" id="account-aktivasi-section">
+               <div class="account-settings-section-head">
+                 <div class="account-settings-mini-icon"><svg class="ico"><use href="#i-shield"/></svg></div>
+                 <div><h3>Kode Aktivasi</h3><p>Satu kode 8 karakter dari admin kecamatan untuk akun ini. Setelah aktif, kirim data ke admin dan musik Drive langsung siap.</p></div>
+               </div>
+               <p id="aktivasi-status" class="aktivasi-status" role="status" aria-live="polite">Memeriksa status…</p>
+               <div class="account-field">
+                 <label for="aktivasi-kode">Kode Aktivasi</label>
+                 <input id="aktivasi-kode" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Contoh: D5CA552K" />
+               </div>
+               <div class="aktivasi-aksi">
+                 <button id="aktivasi-simpan" class="account-green-button" type="button">Aktifkan Sekarang</button>
+                 <button id="aktivasi-perbarui" class="session-control-refresh" type="button">Perbarui Musik</button>
+                 <button id="aktivasi-lepas" class="session-control-refresh" type="button">Lepas Musik</button>
+               </div>
+               <p id="aktivasi-note" class="session-control-note hidden" role="alert"></p>
+             </div>
+             <div id="admin-account-message" class="login-message hidden" role="alert"></div>
+             </section>
           </div>
         </div>
         <div id="stab-logout" class="spanel">
@@ -1273,6 +1315,8 @@
   <script src="arkas-folder.js?v=4" defer></script>
   <script src="pemulihan-akun.js?v=7" defer></script>
 <script src="label-pro-unduh.js?v=2" defer></script>
+  <!-- Bagian "Kode Aktivasi" di Pengaturan Akun. Berkas terpisah; app.js tidak diubah. -->
+  <script src="aktivasi-kode-ui.js?v=1" defer></script>
 </body>
 </html>
 
