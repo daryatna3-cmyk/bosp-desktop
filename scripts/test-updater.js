@@ -43,6 +43,11 @@ function equal(nama, dapat, harus) {
   /* Berkas besar yang dikirim bertahap: dipakai untuk menguji pembatalan. */
   const isiBesar = crypto.randomBytes(4 * 1024 * 1024);
   const shaBesar = crypto.createHash('sha256').update(isiBesar).digest('hex');
+  /* Bahan uji sambung-ulang: permintaan pertama diputus di tengah, sisanya
+   * harus diambil dengan header Range. */
+  const isiSambung = crypto.randomBytes(256 * 1024);
+  const shaSambung = crypto.createHash('sha256').update(isiSambung).digest('hex');
+  let adaRange = false;
 
   const srv = http.createServer((req, res) => {
     if (req.url === '/latest.json') {
@@ -80,6 +85,35 @@ function equal(nama, dapat, harus) {
         setTimeout(kirim, 30);
       };
       kirim();
+      return;
+    }
+    if (req.url === '/sambung.json') {
+      const manifest = { version: '1.3.0', url: base + '/BOSP-Setup-1.3.0.exe', sha256: shaSambung, notes: 'Uji sambung.' };
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify(manifest));
+    }
+    if (req.url === '/BOSP-Setup-1.3.0.exe') {
+      const rentang = String(req.headers.range || '');
+      if (rentang) {
+        /* Permintaan lanjutan: kirim sisanya sebagai 206. */
+        adaRange = true;
+        const cocok = /bytes=(\d+)-/.exec(rentang);
+        const dari = cocok ? Number(cocok[1]) : 0;
+        const sisa = isiSambung.subarray(Math.min(dari, isiSambung.length));
+        res.writeHead(206, {
+          'Content-Type': 'application/octet-stream',
+          'Content-Length': sisa.length,
+          'Content-Range': 'bytes ' + dari + '-' + (isiSambung.length - 1) + '/' + isiSambung.length
+        });
+        return res.end(sisa);
+      }
+      /* Permintaan pertama: kirim separuh, lalu putuskan sambungan seperti
+       * jaringan sekolah yang tersendat. */
+      const separuh = Math.floor(isiSambung.length / 2);
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Content-Length': isiSambung.length });
+      res.write(isiSambung.subarray(0, separuh), () => {
+        setTimeout(() => { try { res.destroy(); } catch (_) {} }, 60);
+      });
       return;
     }
     res.writeHead(404);
@@ -177,6 +211,24 @@ function equal(nama, dapat, harus) {
   }
   check('signal yang sudah batal langsung menolak', Boolean(galatAwal && galatAwal.dibatalkan === true));
   check('tidak ada berkas dari unduhan yang dibatalkan', !fs.existsSync(path.join(folder, 'batal-awal.exe')));
+
+  /* [5] Sambung ulang — inti keluhan "unduhan berhenti karena waktu habis" di
+   * laptop lain. Dulu sambungan yang putus di tengah menghapus berkas setengah
+   * jadi, sehingga unduhan 220 MB selalu mulai dari nol dan tidak pernah selesai
+   * di sambungan lambat. */
+  console.log('\n[5] Sambung ulang setelah sambungan putus');
+  const tujuanSambung = path.join(folder, 'sambung.exe');
+  const persenSambung = [];
+  const infoSambung = await updater.periksa({ url: base + '/sambung.json', versiSekarang: '1.0.0' });
+  const hasilSambung = await updater.unduhDanVerifikasi(infoSambung.manifest, tujuanSambung, {
+    onProgress: p => persenSambung.push(p.persen)
+  });
+  equal('berkas hasil sambung utuh', hasilSambung.bytes, isiSambung.length);
+  equal('sha256 hasil sambung cocok', hasilSambung.sha256, shaSambung);
+  check('percobaan lanjutan memakai header Range', adaRange === true);
+  check('progres tidak pernah mundur',
+    persenSambung.every((p, i) => i === 0 || p === null || p >= persenSambung[i - 1]),
+    JSON.stringify(persenSambung.slice(0, 8)));
 
   srv.close();
   fs.rmSync(folder, { recursive: true, force: true });

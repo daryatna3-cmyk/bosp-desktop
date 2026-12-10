@@ -259,6 +259,29 @@ async function aksiAdmin(body: Record<string, unknown>): Promise<Response> {
     return json({ ok: true, diubah: jumlah });
   }
 
+  /* Hapus baris perangkat. Sengaja HANYA untuk perangkat yang tidak sedang
+   * dipakai: MENUNGGU (salah daftar atau sisa uji) dan DICABUT (tokennya sudah
+   * mati). Perangkat AKTIF harus dicabut lebih dulu — tanpa batas ini satu klik
+   * salah bisa menghapus perangkat sekolah yang sedang dipakai, dan sekolah itu
+   * harus aktivasi ulang tanpa penjelasan. */
+  if (aksi === 'hapus') {
+    const id = String(body.id || '').trim();
+    if (!id) return json({ ok: false, alasan: 'Isi id perangkat.' }, 400);
+    const sisa = await rest(
+      'perangkat_sekolah?id=eq.' + encodeURIComponent(id) + '&status=in.(MENUNGGU,DICABUT)',
+      { method: 'DELETE', headers: { Prefer: 'return=representation' } },
+    );
+    const jumlah = Array.isArray(sisa) ? sisa.length : 0;
+    if (!jumlah) {
+      return json({
+        ok: false,
+        alasan: 'Tidak ada perangkat yang cocok, atau perangkat masih AKTIF (cabut dulu).',
+        kodeAlasan: 'TIDAK_ADA',
+      }, 404);
+    }
+    return json({ ok: true, dihapus: jumlah });
+  }
+
   return json({ ok: false, alasan: 'Aksi tidak dikenal.' }, 400);
 }
 
@@ -276,7 +299,7 @@ Deno.serve(async (req: Request) => {
   const aksi = String(body.aksi || 'daftar');
   try {
     if (aksi === 'daftar') return await daftar(body);
-    if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat') {
+    if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat' || aksi === 'hapus') {
       return await aksiAdmin(body);
     }
     return json({ ok: false, alasan: 'Aksi tidak dikenal.' }, 400);

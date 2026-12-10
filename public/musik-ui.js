@@ -728,7 +728,11 @@
       /* Daftar lagu tidak lagi ditampilkan di panel, jadi petunjuk folder
        * kosong dipindah ke baris pesan supaya tombol Folder tetap masuk akal. */
       if (manual && !daftar.length) {
-        var sebab = infoDrive && infoDrive.galat ? (' Drive: ' + infoDrive.galat) : '';
+        /* Pemasangan Drive bersifat PER KOMPUTER: kunci service account disimpan
+         * terenkripsi di %APPDATA%\BOSP\data dan tidak pernah ikut installer.
+         * Tanpa keterangan ini, laptop kedua terlihat "Drive-nya hilang". */
+        var sebab = infoDrive && infoDrive.galat ? (' Drive: ' + infoDrive.galat)
+          : (infoDrive && infoDrive.terpasang === false ? ' Folder Drive belum dipasang di komputer ini.' : '');
         kabar('Belum ada lagu. Taruh MP3/OGG/WAV di folder musik, atau pasang folder Drive.' + sebab, false);
       }
       if (state.nama && !daftar.some(function (b) { return b.nama === state.nama; })) {
