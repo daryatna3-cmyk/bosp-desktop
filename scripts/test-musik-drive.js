@@ -25,7 +25,16 @@ const musikDrive = require('../lib/musik-drive');
   }
 
   const d = await musikDrive.daftar({ paksa: true });
+  console.log('mode        : ' + (d.mode || 'lokal'));
   console.log('pindai      : ' + d.berkas.length + ' lagu | galat: ' + (d.galat || '-'));
+  /* Mode Worker + perangkat belum AKTIF: penolakan itu MEMANG hasil yang benar.
+   * Server tidak boleh memberi daftar lagu ke perangkat yang belum disetujui,
+   * jadi tidak ada kontrak Drive yang bisa diuji di sini. */
+  if (d.perluAktivasi) {
+    console.log('LEWATI: perangkat belum disetujui admin (' + (d.kodeGalat || '-') + ').');
+    console.log('        Penolakan ini sesuai harapan; uji Drive butuh perangkat AKTIF.');
+    process.exit(0);
+  }
   if (d.galat) gagal += 1;
   if (!d.berkas.length) gagal += 1;
 

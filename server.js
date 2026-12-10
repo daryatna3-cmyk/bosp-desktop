@@ -7144,7 +7144,22 @@ app.get('/api/musik/drive/status', (req, res) => {
 });
 
 /* Tombol "Perbarui" dan "Lepas" di Pengaturan Akun → Kode Aktivasi. */
+/* Tombol "Uji Sambungan" di Pengaturan Akun.
+ *
+ * Dua mode:
+ *   - Worker (kunci Google di server): cukup menanyakan keadaan perangkat ke
+ *     Worker. Tidak ada kunci yang perlu ditarik ke laptop.
+ *   - Lokal (3.1.0): menarik ulang konfigurasi musik dari server seperti dulu.
+ * Mode ditentukan oleh `workerMusik` di config/supabase-publik.json. */
 app.post('/api/musik/drive/segarkan', async (req, res) => {
+  if (musikDrive.modeWorker()) {
+    const uji = await musikDrive.ujiSambungan();
+    if (!uji.ok) {
+      return res.status(uji.statusPerangkat && uji.statusPerangkat !== 'AKTIF' ? 409 : 502)
+        .json({ error: uji.pesan, code: 'MUSIK_UJI_GAGAL', mode: uji.mode });
+    }
+    return res.json({ ok: true, mode: uji.mode, pesan: uji.pesan, musikDrive: { terpasang: true, folder: 0 } });
+  }
   const musik = await pasangMusikDariServer(null);
   if (!musik.terpasang) {
     const belumAktif = /belum diaktifkan/i.test(musik.galat);
@@ -7153,7 +7168,7 @@ app.post('/api/musik/drive/segarkan', async (req, res) => {
       code: belumAktif ? 'BELUM_AKTIF' : 'MUSIK_SEGARKAN_GAGAL'
     });
   }
-  res.json({ ok: true, musikDrive: musik });
+  res.json({ ok: true, mode: 'lokal', musikDrive: musik });
 });
 
 app.post('/api/musik/drive/lepas', (req, res) => {

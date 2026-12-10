@@ -327,6 +327,30 @@ async function konfigurasiMusik(body: Record<string, unknown>): Promise<Response
   return json({ ok: true, folder_ids: folderIds, kunci });
 }
 
+/* Keadaan perangkat dari tokennya saja — dipakai Worker musik sebagai pintu
+ * masuk. Balasannya sengaja sangat kecil: tidak ada kunci, tidak ada data
+ * sekolah, hanya status perangkat. Worker memanggil ini di setiap permintaan
+ * lagu, jadi egress Supabase tetap hampir nol. */
+async function cekToken(body: Record<string, unknown>): Promise<Response> {
+  const token = String(body.token || '').trim();
+  if (!token) return json({ ok: false, alasan: 'Token perangkat kosong.', kodeAlasan: 'TOKEN_KOSONG' }, 400);
+
+  const hash = await sha256Hex(token);
+  const baris = await rest('perangkat_sekolah?select=npsn,status&token_hash=eq.' + hash + '&limit=1');
+  const perangkat = Array.isArray(baris) && baris.length ? (baris[0] as Record<string, unknown>) : null;
+  if (!perangkat) {
+    return json({ ok: false, alasan: 'Perangkat tidak dikenal.', kodeAlasan: 'TOKEN_TIDAK_DIKENAL' }, 401);
+  }
+  const status = String(perangkat.status || '');
+  return json({
+    ok: status === 'AKTIF',
+    status,
+    npsn: String(perangkat.npsn || ''),
+    alasan: status === 'AKTIF' ? '' : 'Perangkat belum disetujui admin (' + status + ').',
+    kodeAlasan: status === 'AKTIF' ? '' : 'PERANGKAT_' + status,
+  }, status === 'AKTIF' ? 200 : 403);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return json({ ok: true });
   if (req.method !== 'POST') return json({ ok: false, alasan: 'Gunakan POST.' }, 405);
@@ -342,6 +366,7 @@ Deno.serve(async (req: Request) => {
   try {
     if (aksi === 'daftar') return await daftar(body);
     if (aksi === 'konfigurasi-musik') return await konfigurasiMusik(body);
+    if (aksi === 'cek-token') return await cekToken(body);
     if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat' || aksi === 'hapus') {
       return await aksiAdmin(body);
     }

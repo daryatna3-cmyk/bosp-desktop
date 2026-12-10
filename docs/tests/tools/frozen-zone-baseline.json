@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-10T10:54:49.310Z",
+  "createdAt": "2026-12-10T19:29:01.363Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "0329d785927ee03ac81ab21dfe8e82c4be6bbded3ed218d7657617a7698c5a61"
+      "sha256": "734e7a5f3548f5466b4bf497c1c3d1f9ff80d73df5907742fdd3971e0313bfb9"
     },
     {
       "path": "public/style.css",

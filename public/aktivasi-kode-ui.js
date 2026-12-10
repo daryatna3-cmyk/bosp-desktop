@@ -32,9 +32,9 @@
       var r = await fetch('/api/musik/drive/status');
       var d = await r.json();
       if (d && d.terpasang) {
-        setStatus('Musik Drive: terpasang' + (d.clientEmail ? ' (' + d.clientEmail + ')' : '') + '.');
+        setStatus('Musik Drive: siap' + (d.mode === 'worker' ? ' (lewat server, tanpa kunci di komputer ini)' : ' (kunci tersimpan di komputer ini)') + '.');
       } else {
-        setStatus('Musik Drive: belum terpasang di perangkat ini. Masukkan Kode Aktivasi untuk mengaktifkan.');
+        setStatus('Musik Drive: belum aktif di perangkat ini. Masukkan Kode Aktivasi untuk mengaktifkan.');
       }
     } catch (_) {
       setStatus('Status musik Drive belum bisa dibaca.');
@@ -69,29 +69,23 @@
     }
   }
 
-  async function perbarui() {
-    pesan('Menarik konfigurasi musik…', false);
+  /* "Uji Sambungan": memastikan jalur musik benar-benar hidup sekarang.
+   * Di mode Worker, ini menanyakan keadaan perangkat ke server — tidak ada kunci
+   * yang perlu ditarik ke komputer ini lagi. */
+  async function ujiSambungan() {
+    pesan('Menguji sambungan musik…', false);
     try {
       var r = await fetch('/api/musik/drive/segarkan', { method: 'POST' });
       var d = await r.json();
       if (!r.ok) {
         pesan(d.code === 'BELUM_AKTIF'
           ? 'Perangkat ini belum diaktifkan. Masukkan Kode Aktivasi dulu, lalu tekan Aktifkan Sekarang.'
-          : (d.error || 'Gagal memperbarui musik Drive.'), true);
+          : (d.error || 'Sambungan musik belum berhasil.'), true);
         return;
       }
-      pesan('Musik Drive diperbarui (' + ((d.musikDrive && d.musikDrive.folder) || 0) + ' folder).', false);
-      await bacaStatus();
-    } catch (e) {
-      pesan('Tidak bisa menghubungi server: ' + (e && e.message ? e.message : e), true);
-    }
-  }
-
-  async function lepas() {
-    try {
-      var r = await fetch('/api/musik/drive/lepas', { method: 'POST' });
-      if (!r.ok) { pesan('Gagal melepas musik Drive.', true); return; }
-      pesan('Musik Drive dilepas dari perangkat ini.', false);
+      pesan(d.mode === 'worker'
+        ? 'Sambungan siap. Lagu diputar lewat server; kunci tidak ada di komputer ini.'
+        : 'Sambungan siap. Musik memakai kunci yang tersimpan di komputer ini.', false);
       await bacaStatus();
     } catch (e) {
       pesan('Tidak bisa menghubungi server: ' + (e && e.message ? e.message : e), true);
@@ -120,8 +114,7 @@
       });
     }
     el('aktivasi-simpan').addEventListener('click', aktifkan);
-    el('aktivasi-perbarui').addEventListener('click', perbarui);
-    el('aktivasi-lepas').addEventListener('click', lepas);
+    el('aktivasi-perbarui').addEventListener('click', ujiSambungan);
   }
 
   /* Status hanya ditanyakan saat bagian ini benar-benar terlihat. Sebelum

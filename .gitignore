@@ -160,3 +160,9 @@ bosp-serve.*
 # (%APPDATA%\BOSP), bukan akar repo — kalau mendarat di sini berarti cuma sisa uji.
 /reset-password.txt
 /reset-password.applied-*.txt
+
+# Folder kerja perkakas browser dan Edge Function saat menyiapkan Worker musik.
+# Isinya skrip bantu, bukan sumber aplikasi, dan tidak boleh ikut ter-commit.
+/.browser-work/
+/.tmp-edge/
+
