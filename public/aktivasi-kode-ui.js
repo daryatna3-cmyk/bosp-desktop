@@ -31,8 +31,16 @@
     try {
       var r = await fetch('/api/musik/drive/status');
       var d = await r.json();
-      if (d && d.terpasang) {
-        setStatus('Musik Drive: siap' + (d.mode === 'worker' ? ' (lewat server, tanpa kunci di komputer ini)' : ' (kunci tersimpan di komputer ini)') + '.');
+      if (d && d.terpasang && d.mode === 'worker') {
+        /* Jangan menjanjikan "siap": di mode Worker kesiapan bergantung pada
+         * persetujuan perangkat di server, dan itu hanya bisa dipastikan lewat
+         * "Uji Sambungan". Yang bisa dipastikan dari sini: kuncinya tidak ada
+         * di komputer ini. */
+        setStatus(d.galat
+          ? 'Musik Drive: lewat server, tetapi belum siap — ' + d.galat
+          : 'Musik Drive: lewat server, kunci tidak ada di komputer ini. Tekan "Uji Sambungan" untuk memastikan perangkat sudah disetujui.');
+      } else if (d && d.terpasang) {
+        setStatus('Musik Drive: siap (kunci tersimpan di komputer ini).');
       } else {
         setStatus('Musik Drive: belum aktif di perangkat ini. Masukkan Kode Aktivasi untuk mengaktifkan.');
       }
