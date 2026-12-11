@@ -87,11 +87,15 @@ Langkah aman bila nanti dikerjakan: terbitkan satu rilis uji di kanal `beta` (it
 menyediakan kanalnya), pasang di satu laptop, lalu ukur unduhan dan pemasangannya sebelum
 kanal `stable` disentuh.
 
-## 4. Code signing — DIBATALKAN (keputusan pemilik 2026-12-06)
+## 4. Code signing — DIBATALKAN 2026-12-06, DIBUKA LAGI 2026-12-11 (menunggu sertifikat)
 
 Tanpa sertifikat, setiap guru melihat "Windows melindungi PC Anda" dan harus memilih
-More info → Run anyway. Sertifikat OV berbayar tahunan dan pemilik memutuskan melewatinya.
-**Jangan dikerjakan lagi** kecuali diminta ulang.
+More info → Run anyway. Sertifikat OV berbayar tahunan dan pemilik memutuskan melewatinya
+pada 2026-12-06. Pada 2026-12-11 pemilik meminta dikerjakan lagi, tetapi **belum ada
+sertifikat**, jadi tidak ada yang bisa ditandatangani: build 3.1.2 masih `NotSigned`
+(dibuktikan `node scripts/cek-tanda-tangan.js`). Langkah yang sudah disiapkan ada di
+`docs/PENANDATANGANAN-INSTALLER.md`; pekerjaan baru bisa lanjut setelah `.pfx` atau akun
+Azure Trusted Signing tersedia.
 
 Yang bisa dilakukan tanpa sertifikat: menyebutkan di halaman unduhan bahwa peringatan itu
 muncul karena penerbit belum membeli sertifikat, bukan karena berkasnya berbahaya.
