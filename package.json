@@ -85,6 +85,8 @@
     "ikatan:lepas": "node scripts/lepas-ikatan-akun.js",
     "ikatan:lihat": "node scripts/lepas-ikatan-akun.js",
     "dist": "electron-builder --win nsis --publish never",
+    "predist": "node scripts/siapkan-skin.js",
+    "skin": "node scripts/siapkan-skin.js --paksa",
     "nsis:patch": "node scripts/patch-nsis-installer.js",
     "dist:dir": "electron-builder --win dir",
     "uji:paket": "node scripts/uji-paket.js",

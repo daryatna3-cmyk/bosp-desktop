@@ -1097,7 +1097,7 @@
     var tabel = document.createElement('table');
     var thead = document.createElement('thead');
     var tr = document.createElement('tr');
-    ['NPSN', 'Status', 'Terdaftar', 'Disetujui', 'Terakhir terlihat'].forEach(function (judul) {
+    ['Sekolah', 'Kecamatan', 'NPSN', 'Status', 'Terdaftar', 'Disetujui', 'Terakhir terlihat'].forEach(function (judul) {
       var th = document.createElement('th');
       th.textContent = judul;
       tr.appendChild(th);
@@ -1106,6 +1106,15 @@
     var tbody = document.createElement('tbody');
     baris.forEach(function (p) {
       var r = document.createElement('tr');
+      /* Nama sekolah & kecamatan datang dari basis data lokal aplikasi. Kalau
+       * sekolahnya belum ada di master sekolah laptop ini, kolomnya diisi tanda
+       * hubung — NPSN tetap bisa dipakai untuk mengenali. */
+      var nama = document.createElement('td');
+      nama.textContent = p.namaSekolah || '-';
+      if (!p.namaSekolah) { nama.className = 'waktu'; }
+      var kec = document.createElement('td');
+      kec.textContent = p.kecamatan || '-';
+      if (!p.kecamatan) { kec.className = 'waktu'; }
       var npsn = document.createElement('td');
       npsn.className = 'angka';
       npsn.textContent = p.npsn || '-';
@@ -1120,6 +1129,8 @@
       var lihat = document.createElement('td');
       lihat.className = 'waktu';
       lihat.textContent = p.terakhir_lihat ? new Date(p.terakhir_lihat).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      r.appendChild(nama);
+      r.appendChild(kec);
       r.appendChild(npsn);
       r.appendChild(status);
       r.appendChild(dibuat);

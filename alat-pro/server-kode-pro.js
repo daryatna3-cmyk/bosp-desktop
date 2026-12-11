@@ -41,6 +41,9 @@ const persetujuanAkun = require('../lib/persetujuan-akun');
  * layar admin aplikasi ke alat ini. Modulnya membaca BOSP_KUNCI_ADMIN dari
  * lingkungan proses, jadi .env proyek dimuat lebih dulu di bawah. */
 const perangkatAdmin = require('../lib/perangkat-admin');
+/* Nama sekolah + kecamatan untuk kartu perangkat, dibaca dari bosp.db lokal
+ * (hanya-baca). Tanpa ini admin hanya melihat NPSN dan harus menghafalnya. */
+const perangkatSekolah = require('../lib/perangkat-sekolah');
 
 /* Muat .env proyek sebelum apa pun membaca process.env.
  *
@@ -662,7 +665,28 @@ const server = http.createServer(async (req, res) => {
         else if (p.status === 'AKTIF') hitung.aktif += 1;
         else if (p.status === 'DICABUT') hitung.dicabut += 1;
       }
-      return kirimJson(res, 200, { ok: true, perangkat, ringkasan: hitung, total: perangkat.length });
+      /* Nama sekolah + kecamatan diambil dari basis data lokal aplikasi (hanya
+       * baca). Daftar NPSN saja tidak bisa dibaca manusia saat menyetujui. */
+      const peta = perangkatSekolah.petaSekolah(perangkat.map(p => p.npsn));
+      let adaNama = 0;
+      for (const p of perangkat) {
+        const s = peta.get(p.npsn) || null;
+        p.namaSekolah = s ? s.nama : '';
+        p.kecamatan = s ? s.kecamatan : '';
+        p.kabupaten = s ? s.kabupaten : '';
+        if (p.namaSekolah) adaNama += 1;
+      }
+      return kirimJson(res, 200, {
+        ok: true,
+        perangkat,
+        ringkasan: hitung,
+        total: perangkat.length,
+        keterangan: {
+          namaTerbaca: adaNama,
+          basisData: adaNama ? 'lokal' : '',
+          sumber: perangkatSekolah.jalurBasisData()
+        }
+      });
     } catch (error) {
       return kirimJson(res, 502, { ok: false, error: error.message, kodeAlasan: 'DAFTAR_PERANGKAT_GAGAL' });
     }
