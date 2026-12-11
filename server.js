@@ -4265,53 +4265,6 @@ app.get('/api/admin/region/perangkat', requireRegionalRead, async (req, res) => 
   }
 });
 
-app.post('/api/admin/region/setujui-perangkat', requireRegionalUpload, async (req, res) => {
-  try {
-    const kesiapan = perangkatAdmin.siap();
-    if (!kesiapan.siap) {
-      return res.status(503).json({ error: kesiapan.alasan, code: 'KUNCI_ADMIN_BELUM_DIISI' });
-    }
-    const body = req.body || {};
-    const diminta = [...new Set((Array.isArray(body.ids) ? body.ids : []).map(v => String(v || '').trim()).filter(Boolean))];
-    if (!diminta.length) return res.status(422).json({ error: 'Tidak ada perangkat yang dipilih.', code: 'PERANGKAT_KOSONG' });
-
-    /* Id dari klien diperiksa dulu terhadap daftar yang benar-benar di cakupan.
-     * Yang tidak lolos dibuang tanpa memberi tahu mana yang ada — supaya id
-     * sekolah lain tidak bisa dipakai menebak. */
-    const schools = await listSchoolsInScope({ ...regionScopeFor(req.currentUser), regionalRole: req.currentUser.role });
-    if (!schools.length) return res.status(403).json({ error: 'Tidak ada sekolah dalam cakupan akun ini.', code: 'REGIONAL_SCOPE_FORBIDDEN' });
-    const npsnCakupan = new Set(schools.map(s => String(s.npsn || '').trim()));
-    const milikCakupan = new Set((await perangkatAdmin.daftar()).filter(r => npsnCakupan.has(r.npsn)).map(r => r.id));
-
-    let disetujui = 0;
-    const gagal = [];
-    for (const id of diminta) {
-      if (!milikCakupan.has(id)) { gagal.push(id); continue; }
-      try {
-        disetujui += (await perangkatAdmin.setujui({ id })).diubah;
-      } catch (e) {
-        gagal.push(id);
-        console.error('[admin/region/setujui-perangkat]', id, e.message);
-      }
-    }
-
-    try {
-      await createAuditLog({
-        actorUserId: req.currentUser.id,
-        action: 'SETUJUI_PERANGKAT_SEKOLAH',
-        entityType: 'perangkat_sekolah',
-        entityId: null,
-        schoolId: null,
-        metadata: { diminta: diminta.length, disetujui, ditolak: gagal.length }
-      });
-    } catch (_) { /* jejak audit tidak boleh menggagalkan persetujuan */ }
-
-    res.json({ ok: true, disetujui, gagal: gagal.length });
-  } catch (e) {
-    console.error('[admin/region/setujui-perangkat]', e.message);
-    res.status(502).json({ error: e.message || 'Persetujuan perangkat gagal.', code: 'SETUJUI_PERANGKAT_GAGAL' });
-  }
-});
 
 /* ---------- Tarik data sekolah dari server ----------
  *

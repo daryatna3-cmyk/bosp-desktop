@@ -259,6 +259,30 @@ async function aksiAdmin(body: Record<string, unknown>): Promise<Response> {
     return json({ ok: true, diubah: jumlah });
   }
 
+  /* Setujui SEMUA perangkat yang masih MENUNGGU, sekali klik.
+   *
+   * Dipakai alat pembuat kode aktivasi di laptop kecamatan, bukan aplikasi
+   * (keputusan pemilik 2026-12-10: persetujuan perangkat hanya di alat itu).
+   * Tanpa saringan NPSN karena tujuannya membereskan seluruh antrean sekaligus.
+   * Hanya baris MENUNGGU yang disentuh: AKTIF tidak diusik, DICABUT tetap
+   * dicabut — mencabut bukan membatalkan pencabutan. */
+  if (aksi === 'setujui-semua') {
+    const hasil = await rest('perangkat_sekolah?status=eq.MENUNGGU', {
+      method: 'PATCH',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        status: 'AKTIF',
+        disetujui_pada: new Date().toISOString(),
+        dicabut_pada: null,
+      }),
+    });
+    const jumlah = Array.isArray(hasil) ? hasil.length : 0;
+    if (!jumlah) {
+      return json({ ok: false, alasan: 'Tidak ada perangkat yang menunggu persetujuan.', kodeAlasan: 'TIDAK_ADA' }, 404);
+    }
+    return json({ ok: true, diubah: jumlah });
+  }
+
   /* Hapus baris perangkat. Sengaja HANYA untuk perangkat yang tidak sedang
    * dipakai: MENUNGGU (salah daftar atau sisa uji) dan DICABUT (tokennya sudah
    * mati). Perangkat AKTIF harus dicabut lebih dulu — tanpa batas ini satu klik
@@ -367,7 +391,8 @@ Deno.serve(async (req: Request) => {
     if (aksi === 'daftar') return await daftar(body);
     if (aksi === 'konfigurasi-musik') return await konfigurasiMusik(body);
     if (aksi === 'cek-token') return await cekToken(body);
-    if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat' || aksi === 'hapus') {
+    if (aksi === 'setujui' || aksi === 'cabut' || aksi === 'daftar-perangkat' || aksi === 'hapus'
+      || aksi === 'setujui-semua') {
       return await aksiAdmin(body);
     }
     return json({ ok: false, alasan: 'Aksi tidak dikenal.' }, 400);

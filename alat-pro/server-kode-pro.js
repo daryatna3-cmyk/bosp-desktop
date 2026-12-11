@@ -37,6 +37,29 @@ const deviceReleaseCode = require('../lib/device-release-code');
  * dibuat lewat `scripts/buat-kode-persetujuan.js` di terminal; sejak 2026-12-03 alat ini
  * memuatnya juga, karena kuncinya memang kunci yang sama dengan kode PRO. */
 const persetujuanAkun = require('../lib/persetujuan-akun');
+/* Persetujuan perangkat sekolah (keputusan pemilik 2026-12-10): dipindah dari
+ * layar admin aplikasi ke alat ini. Modulnya membaca BOSP_KUNCI_ADMIN dari
+ * lingkungan proses, jadi .env proyek dimuat lebih dulu di bawah. */
+const perangkatAdmin = require('../lib/perangkat-admin');
+
+/* Muat .env proyek sebelum apa pun membaca process.env.
+ *
+ * Kenapa perlu: persetujuan perangkat memakai BOSP_KUNCI_ADMIN dari .env, dan
+ * modul perangkat-admin hanya membaca process.env (tidak membaca berkas
+ * sendiri). Tanpa ini alat akan melapor "kunci admin belum diisi" walau .env
+ * sudah lengkap. Nilai yang sudah ada di lingkungan TIDAK ditimpa, supaya
+ * pengujian bisa menyuntik nilai sendiri. */
+(function muatEnvProyek() {
+  const berkas = path.join(__dirname, '..', '.env');
+  let isi;
+  try { isi = fs.readFileSync(berkas, 'utf8'); } catch (_) { return; }
+  for (const baris of isi.split(/\r?\n/)) {
+    const cocok = /^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/.exec(baris);
+    if (!cocok) continue;
+    if (process.env[cocok[1]] !== undefined) continue;
+    process.env[cocok[1]] = cocok[2].trim().replace(/^["']|["']$/g, '');
+  }
+})();
 
 const HOST = '127.0.0.1';
 const PORT_DIMINTA = Number(argNilai('--port', '0')) || 0;
@@ -618,6 +641,60 @@ const server = http.createServer(async (req, res) => {
   /* Persetujuan pendaftaran akun sekolah (kartu keempat alat ini). */
   if (req.method === 'POST' && url.pathname === '/api/buat-persetujuan') {
     return tanganiBuatPersetujuan(req, res);
+  }
+
+  /* ---------- Perangkat sekolah (keputusan pemilik 2026-12-10) ----------
+   *
+   * Persetujuan perangkat HANYA ada di alat ini, bukan di layar admin aplikasi:
+   * satu tempat kerja untuk kecamatan, dan tombol sekali klik untuk membereskan
+   * seluruh antrean. Datanya lewat lib/perangkat-admin.js → Edge Function
+   * `aktivasi-sekolah`, dengan kunci admin dari .env. */
+  if (req.method === 'GET' && url.pathname === '/api/perangkat') {
+    const kesiapan = perangkatAdmin.siap();
+    if (!kesiapan.siap) {
+      return kirimJson(res, 503, { ok: false, error: kesiapan.alasan, kodeAlasan: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    try {
+      const perangkat = await perangkatAdmin.daftar();
+      const hitung = { menunggu: 0, aktif: 0, dicabut: 0 };
+      for (const p of perangkat) {
+        if (p.status === 'MENUNGGU') hitung.menunggu += 1;
+        else if (p.status === 'AKTIF') hitung.aktif += 1;
+        else if (p.status === 'DICABUT') hitung.dicabut += 1;
+      }
+      return kirimJson(res, 200, { ok: true, perangkat, ringkasan: hitung, total: perangkat.length });
+    } catch (error) {
+      return kirimJson(res, 502, { ok: false, error: error.message, kodeAlasan: 'DAFTAR_PERANGKAT_GAGAL' });
+    }
+  }
+
+  if (req.method === 'POST' && url.pathname === '/api/setujui-perangkat') {
+    const kesiapan = perangkatAdmin.siap();
+    if (!kesiapan.siap) {
+      return kirimJson(res, 503, { ok: false, error: kesiapan.alasan, kodeAlasan: 'KUNCI_ADMIN_BELUM_DIISI' });
+    }
+    let badan;
+    try { badan = await bacaBadan(req); }
+    catch (error) { return kirimJson(res, 400, { ok: false, error: error.message }); }
+    const ids = [...new Set((Array.isArray(badan.ids) ? badan.ids : [])
+      .map(v => String(v || '').trim()).filter(Boolean))];
+
+    try {
+      /* Tanpa daftar id = satu klik untuk SEMUA yang menunggu. */
+      if (!ids.length) {
+        const hasil = await perangkatAdmin.setujuiSemua();
+        return kirimJson(res, 200, { ok: true, disetujui: hasil.diubah, semua: true, kosong: Boolean(hasil.kosong) });
+      }
+      let disetujui = 0;
+      const gagal = [];
+      for (const id of ids) {
+        try { disetujui += (await perangkatAdmin.setujui({ id })).diubah; }
+        catch (e) { gagal.push(id); }
+      }
+      return kirimJson(res, 200, { ok: true, disetujui, gagal: gagal.length, semua: false });
+    } catch (error) {
+      return kirimJson(res, 502, { ok: false, error: error.message, kodeAlasan: 'SETUJUI_PERANGKAT_GAGAL' });
+    }
   }
 
   /* Tombol tutup di halaman benar-benar mematikan alat, supaya tidak ada proses

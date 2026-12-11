@@ -1090,11 +1090,10 @@
           <p class="paket-impor-status" id="paket-kelengkapan-status" role="status"></p>
         </div>
 
-        <!-- Perangkat sekolah: menampilkan perangkat yang menunggu persetujuan.
-             Selama belum disetujui, sekolah tidak bisa mengirim data
-             (PERANGKAT_MENUNGGU), jadi bagian ini yang membuka jalannya.
-             Datanya dibaca dari Edge Function `aktivasi-sekolah`; tidak ada
-             tabel baru dan alur buat akun tidak berubah. -->
+        <!-- Perangkat sekolah: daftar keadaan + Cabut untuk perangkat yang hilang.
+             PERSETUJUAN tidak lagi di sini (arahan pemilik 2026-12-10): tombol
+             setujui ada di alat pembuat kode aktivasi (alat-pro), satu klik untuk
+             seluruh antrean. Datanya tetap dari Edge Function `aktivasi-sekolah`. -->
         <div id="paket-perangkat" class="paket-kelengkapan-card" aria-label="Perangkat sekolah terdaftar">
           <div class="paket-kelengkapan-head">
             <div class="paket-impor-copy">
@@ -1104,7 +1103,6 @@
             <div class="paket-impor-actions">
               <button class="btn-outline" id="btn-perangkat-muat" type="button">Muat Ulang</button>
               <button class="btn-outline" id="btn-perangkat-cabut" type="button" disabled>Cabut Terpilih</button>
-              <button class="btn-blue" id="btn-perangkat-setujui" type="button" disabled>Setujui Terpilih</button>
             </div>
           </div>
           <div class="paket-kelengkapan-belum" id="paket-perangkat-isi"></div>

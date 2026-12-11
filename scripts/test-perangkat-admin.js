@@ -19,6 +19,11 @@ const modul = require('../lib/perangkat-admin');
 const html = fs.readFileSync(path.join(AKAR, 'public', 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(AKAR, 'public', 'app.js'), 'utf8');
 const sumberModul = fs.readFileSync(path.join(AKAR, 'lib', 'perangkat-admin.js'), 'utf8');
+/* Persetujuan perangkat pindah ke alat pembuat kode (keputusan pemilik
+ * 2026-12-10), jadi berkas alat itu ikut diperiksa di sini. */
+const alatHtml = fs.readFileSync(path.join(AKAR, 'alat-pro', 'index.html'), 'utf8');
+const alatServer = fs.readFileSync(path.join(AKAR, 'alat-pro', 'server-kode-pro.js'), 'utf8');
+const fnAktivasi = fs.readFileSync(path.join(AKAR, 'supabase', 'functions', 'aktivasi-sekolah', 'index.ts'), 'utf8');
 /* Komentar kepala modul menjelaskan kenapa service_role TIDAK dipakai, jadi
  * kata itu memang muncul sebagai prosa. Yang diperiksa harus kode yang benar-
  * benar jalan: komentar dibuang dulu sebelum diperiksa. */
@@ -38,8 +43,8 @@ async function cekAsync(nama, fn) {
 
 /* ── 1. modul: bentuk API dan penjagaan kunci ─────────────────────────────── */
 
-cek('modul mengekspor siap/daftar/setujui/cabut', () => {
-  for (const nama of ['siap', 'daftar', 'setujui', 'cabut']) {
+cek('modul mengekspor siap/daftar/setujui/setujuiSemua/cabut', () => {
+  for (const nama of ['siap', 'daftar', 'setujui', 'setujuiSemua', 'cabut']) {
     assert.strictEqual(typeof modul[nama], 'function', nama + ' bukan fungsi');
   }
 });
@@ -147,8 +152,14 @@ global.fetch = async (url, opsi) => {
 
   cek('rute perangkat terdaftar dengan penjagaan role yang tepat', () => {
     assert.ok(/app\.get\('\/api\/admin\/region\/perangkat',\s*requireRegionalRead/.test(server), 'GET perangkat tidak ada');
-    assert.ok(/app\.post\('\/api\/admin\/region\/setujui-perangkat',\s*requireRegionalUpload/.test(server), 'POST setujui tidak ada');
     assert.ok(/app\.post\('\/api\/admin\/region\/cabut-perangkat',\s*requireRegionalUpload/.test(server), 'POST cabut tidak ada');
+  });
+
+  cek('rute setujui sudah TIDAK ada lagi di layar admin', () => {
+    // Keputusan pemilik 2026-12-10: persetujuan perangkat hanya di alat pembuat
+    // kode. Kalau rute ini muncul lagi, persetujuan bisa jalan dari dua tempat.
+    assert.ok(!/app\.post\('\/api\/admin\/region\/setujui-perangkat'/.test(server), 'rute setujui masih ada');
+    assert.ok(!/setujui-perangkat/.test(server), 'masih ada sisa jalur setujui-perangkat di server');
   });
 
   cek('server tidak lagi membaca perangkat_sekolah lewat SQLite lokal', () => {
@@ -177,27 +188,68 @@ global.fetch = async (url, opsi) => {
   });
 
   cek('kontrol antarmuka lengkap', () => {
-    for (const id of ['btn-perangkat-muat', 'btn-perangkat-setujui', 'btn-perangkat-cabut', 'paket-perangkat-isi', 'paket-perangkat-angka', 'paket-perangkat-status']) {
+    for (const id of ['btn-perangkat-muat', 'btn-perangkat-cabut', 'paket-perangkat-isi', 'paket-perangkat-angka', 'paket-perangkat-status']) {
       assert.ok(html.includes('id="' + id + '"'), 'hilang: ' + id);
     }
   });
 
+  cek('tombol setujui sudah TIDAK ada di layar admin', () => {
+    assert.ok(!html.includes('btn-perangkat-setujui'), 'tombol setujui masih ada di index.html');
+    assert.ok(!/function setujuiPerangkat/.test(appJs), 'fungsi setujuiPerangkat masih ada di app.js');
+    assert.ok(!appJs.includes("'/api/admin/region/setujui-perangkat'"), 'app.js masih memanggil rute setujui');
+  });
+
   cek('tidak ada handler yang salah nama', () => {
     assert.ok(appJs.includes("$('#btn-perangkat-muat')?.addEventListener('click', muatPerangkat)"), 'tombol muat tidak tersambung');
-    assert.ok(appJs.includes("$('#btn-perangkat-setujui')?.addEventListener('click', setujuiPerangkat)"), 'tombol setujui tidak tersambung');
     assert.ok(appJs.includes("$('#btn-perangkat-cabut')?.addEventListener('click', cabutPerangkat)"), 'tombol cabut tidak tersambung');
   });
 
-  cek('setiap rute server punya tombol pemakainya', () => {
-    // Rute tanpa tombol = kode mati. Tiga rute, tiga pemakai.
+  cek('setiap rute yang tersisa punya tombol pemakainya', () => {
+    // Rute tanpa tombol = kode mati. Dua rute, dua pemakai.
     for (const [rute, penanda] of [
       ['/perangkat', 'muatPerangkat'],
-      ['/setujui-perangkat', 'setujuiPerangkat'],
       ['/cabut-perangkat', 'cabutPerangkat']
     ]) {
       assert.ok(appJs.includes(rute), 'UI tidak memanggil ' + rute);
       assert.ok(appJs.includes('async function ' + penanda), 'fungsi ' + penanda + ' tidak ada');
     }
+  });
+
+  /* ── 4b. persetujuan pindah ke alat pembuat kode ───────────────────────── */
+
+  cek('alat pembuat kode punya rute perangkat dan setujui-semua', () => {
+    assert.ok(/\/api\/perangkat/.test(alatServer), 'rute GET /api/perangkat tidak ada');
+    assert.ok(/\/api\/setujui-perangkat/.test(alatServer), 'rute POST /api/setujui-perangkat tidak ada');
+    assert.ok(/perangkatAdmin\.setujuiSemua\(\)/.test(alatServer), 'alat tidak memanggil setujuiSemua');
+    assert.ok(/KUNCI_ADMIN_BELUM_DIISI/.test(alatServer), 'tidak ada penjagaan kunci admin kosong');
+  });
+
+  cek('alat memuat .env sendiri sebelum membaca kunci admin', () => {
+    // perangkat-admin.js hanya membaca process.env; tanpa ini alat akan
+    // melapor "kunci admin belum diisi" walau .env lengkap.
+    const i = alatServer.indexOf('muatEnvProyek');
+    assert.ok(i > -1, 'tidak ada pemuat .env');
+    const blok = alatServer.slice(i, i + 900);
+    assert.ok(/\.\.',\s*'\.env'/.test(blok) || /'\.\.',\s*'\.env'/.test(blok), 'tidak membaca ../.env');
+    assert.ok(/process\.env\[cocok\[1\]\] !== undefined/.test(blok), 'nilai lingkungan yang sudah ada bisa tertimpa');
+  });
+
+  cek('antarmuka alat punya satu tombol setujui-semua', () => {
+    for (const id of ['muat-perangkat', 'setujui-semua-perangkat', 'isi-perangkat', 'pesan-perangkat']) {
+      assert.ok(alatHtml.includes('id="' + id + '"'), 'hilang di alat: ' + id);
+    }
+    assert.ok(alatHtml.includes("minta('/api/setujui-perangkat'"), 'tombol tidak memanggil rute setujui');
+    assert.ok(/function setujuiSemuaPerangkat/.test(alatHtml), 'fungsi setujuiSemuaPerangkat tidak ada');
+    assert.ok(/function muatPerangkat/.test(alatHtml), 'fungsi muatPerangkat tidak ada');
+  });
+
+  cek('Edge Function punya aksi setujui-semua yang hanya menyentuh MENUNGGU', () => {
+    assert.ok(/aksi === 'setujui-semua'/.test(fnAktivasi), 'aksi setujui-semua tidak dikenal dispatcher');
+    const i = fnAktivasi.indexOf("aksi === 'setujui-semua'");
+    const blok = fnAktivasi.slice(Math.max(0, i - 2200), i + 200);
+    assert.ok(/status=eq\.MENUNGGU/.test(blok), 'tidak membatasi ke status MENUNGGU');
+    assert.ok(/status:\s*'AKTIF'/.test(blok), 'tidak mengubah status jadi AKTIF');
+    assert.ok(/kunciAdminSah/.test(fnAktivasi), 'tidak memakai penjagaan kunci admin');
   });
 
   cek('pencabutan tidak punya "cabut semua"', () => {

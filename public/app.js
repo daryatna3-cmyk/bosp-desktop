@@ -6633,7 +6633,6 @@
   function renderPerangkat() {
     const isi = $('#paket-perangkat-isi');
     const angka = $('#paket-perangkat-angka');
-    const tombol = $('#btn-perangkat-setujui');
     if (!isi) return;
 
     const menunggu = paketPerangkat.filter(p => p.status === 'MENUNGGU');
@@ -6660,10 +6659,6 @@
       }).join('');
     }
 
-    if (tombol) {
-      tombol.disabled = paketPerangkatSibuk || !menunggu.length;
-      tombol.textContent = menunggu.length ? 'Setujui ' + menunggu.length + ' Perangkat' : 'Setujui Terpilih';
-    }
     segarkanPilihanPerangkat();
   }
 
@@ -6685,40 +6680,6 @@
       paketPerangkat = [];
       renderPerangkat();
       setPerangkatStatus(e.message, 'galat');
-    } finally {
-      paketPerangkatSibuk = false;
-      renderPerangkat();
-    }
-  }
-
-  async function setujuiPerangkat() {
-    if (paketPerangkatSibuk) return;
-    const dipilih = Array.from(document.querySelectorAll('.pilih-perangkat:checked')).map(el => el.value);
-    const ids = dipilih.length
-      ? dipilih
-      : paketPerangkat.filter(p => p.status === 'MENUNGGU').map(p => p.id);
-    if (!ids.length) { setPerangkatStatus('Tidak ada perangkat yang menunggu persetujuan.', 'galat'); return; }
-
-    paketPerangkatSibuk = true;
-    const tombol = $('#btn-perangkat-setujui');
-    if (tombol) tombol.disabled = true;
-    setPerangkatStatus('Menyetujui ' + ids.length + ' perangkat…');
-    try {
-      const res = await fetch('/api/admin/region/setujui-perangkat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Persetujuan perangkat gagal.');
-      const jumlah = Number(data.disetujui || 0);
-      setPerangkatStatus(jumlah + ' perangkat disetujui' + (data.gagal ? ', ' + data.gagal + ' ditolak server' : '') + '.', 'ok');
-      toast(jumlah + ' perangkat disetujui');
-      paketPerangkatSibuk = false;
-      await muatPerangkat();
-    } catch (e) {
-      setPerangkatStatus(e.message, 'galat');
-      toast(e.message, true);
     } finally {
       paketPerangkatSibuk = false;
       renderPerangkat();
@@ -6760,16 +6721,14 @@
     }
   }
 
+  /* 2026-12-10: tombol "Setujui" DIHAPUS dari layar ini. Persetujuan perangkat
+   * hanya ada di alat pembuat kode aktivasi (alat-pro), supaya kecamatan kerja
+   * di satu tempat dan bisa membereskan seluruh antrean dengan sekali klik.
+   * Yang tinggal di sini hanya daftar (melihat keadaan) dan Cabut (memutus
+   * perangkat yang hilang), karena pencabutan bukan persetujuan. */
   function segarkanPilihanPerangkat() {
     const dipilih = document.querySelectorAll('.pilih-perangkat:checked').length;
-    const setujui = $('#btn-perangkat-setujui');
     const cabut = $('#btn-perangkat-cabut');
-    const menunggu = paketPerangkat.filter(p => p.status === 'MENUNGGU').length;
-    if (setujui) {
-      setujui.disabled = paketPerangkatSibuk || !menunggu;
-      const n = dipilih || menunggu;
-      setujui.textContent = n ? 'Setujui ' + n + ' Perangkat' : 'Setujui Terpilih';
-    }
     if (cabut) {
       cabut.disabled = paketPerangkatSibuk || !dipilih;
       cabut.textContent = dipilih ? 'Cabut ' + dipilih + ' Perangkat' : 'Cabut Terpilih';
@@ -6781,7 +6740,6 @@
   });
 
   $('#btn-perangkat-muat')?.addEventListener('click', muatPerangkat);
-  $('#btn-perangkat-setujui')?.addEventListener('click', setujuiPerangkat);
   $('#btn-perangkat-cabut')?.addEventListener('click', cabutPerangkat);
 
   function renderLaporanPaket(data) {

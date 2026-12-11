@@ -561,6 +561,32 @@
     </div>
   </section>
 
+  <!-- Persetujuan perangkat (arahan pemilik 2026-12-10). Tempatnya HANYA di alat
+       ini, bukan di layar admin aplikasi, supaya kecamatan kerja di satu tempat.
+       Satu tombol membereskan seluruh antrean. -->
+  <section>
+    <div class="card card-blue">
+      <div class="card-head">
+        <img src="/ikon/sinkron.png" alt="" />
+        <div class="judul">
+          <h2>Perangkat Sekolah</h2>
+          <span class="sub" id="teks-perangkat">Perangkat yang sudah memasukkan kode aktivasi tetapi belum disetujui. Selama menunggu, kiriman data dan musik sekolah itu ditolak.</span>
+        </div>
+        <div class="aksi-kepala">
+          <button class="btn-kecil" type="button" id="muat-perangkat">
+            <img src="/ikon/sinkron.png" alt="" />Muat Ulang
+          </button>
+        </div>
+      </div>
+      <div class="release-input-row">
+        <button class="btn btn-buat" type="button" id="setujui-semua-perangkat">Setujui Semua yang Menunggu</button>
+      </div>
+      <div class="sub" style="margin:6px 0 0">Sekali klik menyetujui semua perangkat berstatus menunggu. Perangkat yang sudah aktif atau sudah dicabut tidak diusik.</div>
+      <div id="pesan-perangkat" class="pesan" role="status"></div>
+      <div id="isi-perangkat" class="kosong">Memuat daftar perangkat…</div>
+    </div>
+  </section>
+
   <section>
     <div class="card card-orange">
       <div class="card-head">
@@ -1031,6 +1057,116 @@
 
   el('muat-riwayat').addEventListener('click', muatRiwayat);
   muatRiwayat();
+
+  /* ------------------------------------------------------------- perangkat */
+
+  function pesanPerangkat(teks, jenis) {
+    var kotak = el('pesan-perangkat');
+    kotak.textContent = teks || '';
+    kotak.className = 'pesan' + (jenis ? ' ' + jenis : '');
+  }
+
+  function labelStatus(status) {
+    if (status === 'AKTIF') return 'Aktif';
+    if (status === 'MENUNGGU') return 'Menunggu';
+    if (status === 'DICABUT') return 'Dicabut';
+    return status || '-';
+  }
+
+  function gambarPerangkat(data) {
+    var wadah = el('isi-perangkat');
+    var baris = (data && data.perangkat) || [];
+    var ringkas = (data && data.ringkasan) || {};
+
+    el('teks-perangkat').textContent = baris.length
+      ? (ringkas.menunggu || 0) + ' menunggu · ' + (ringkas.aktif || 0) + ' aktif · '
+        + (ringkas.dicabut || 0) + ' dicabut. Selama menunggu, kiriman data dan musik sekolah itu ditolak.'
+      : 'Belum ada perangkat yang terdaftar.';
+
+    var tombol = el('setujui-semua-perangkat');
+    if (tombol) tombol.disabled = !(ringkas.menunggu > 0);
+
+    if (!baris.length) {
+      wadah.className = 'kosong';
+      wadah.textContent = 'Belum ada perangkat yang terdaftar.';
+      return;
+    }
+
+    wadah.className = 'isi-riwayat';
+    wadah.textContent = '';
+    var tabel = document.createElement('table');
+    var thead = document.createElement('thead');
+    var tr = document.createElement('tr');
+    ['NPSN', 'Status', 'Terdaftar', 'Disetujui', 'Terakhir terlihat'].forEach(function (judul) {
+      var th = document.createElement('th');
+      th.textContent = judul;
+      tr.appendChild(th);
+    });
+    thead.appendChild(tr);
+    var tbody = document.createElement('tbody');
+    baris.forEach(function (p) {
+      var r = document.createElement('tr');
+      var npsn = document.createElement('td');
+      npsn.className = 'angka';
+      npsn.textContent = p.npsn || '-';
+      var status = document.createElement('td');
+      status.textContent = labelStatus(p.status);
+      var dibuat = document.createElement('td');
+      dibuat.className = 'waktu';
+      dibuat.textContent = p.dibuat_pada ? new Date(p.dibuat_pada).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      var disetujui = document.createElement('td');
+      disetujui.className = 'waktu';
+      disetujui.textContent = p.disetujui_pada ? new Date(p.disetujui_pada).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      var lihat = document.createElement('td');
+      lihat.className = 'waktu';
+      lihat.textContent = p.terakhir_lihat ? new Date(p.terakhir_lihat).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      r.appendChild(npsn);
+      r.appendChild(status);
+      r.appendChild(dibuat);
+      r.appendChild(disetujui);
+      r.appendChild(lihat);
+      tbody.appendChild(r);
+    });
+    tabel.appendChild(thead);
+    tabel.appendChild(tbody);
+    wadah.appendChild(tabel);
+  }
+
+  function muatPerangkat() {
+    var wadah = el('isi-perangkat');
+    wadah.className = 'kosong';
+    wadah.textContent = 'Memuat daftar perangkat…';
+    minta('/api/perangkat').then(function (data) {
+      gambarPerangkat(data);
+      pesanPerangkat('');
+    }).catch(function (e) {
+      wadah.className = 'kosong';
+      wadah.textContent = 'Daftar perangkat belum bisa dibaca.';
+      var tombol = el('setujui-semua-perangkat');
+      if (tombol) tombol.disabled = true;
+      pesanPerangkat(e.message, 'galat');
+    });
+  }
+
+  function setujuiSemuaPerangkat() {
+    var tombol = el('setujui-semua-perangkat');
+    if (tombol.disabled) return;
+    if (!window.confirm('Setujui semua perangkat yang menunggu? Setelah disetujui, sekolah itu bisa mengirim data dan memutar musik.')) return;
+    tombol.disabled = true;
+    pesanPerangkat('Menyetujui semua perangkat yang menunggu…');
+    minta('/api/setujui-perangkat', { method: 'POST', badan: {} }).then(function (data) {
+      if (data.kosong) pesanPerangkat('Tidak ada perangkat yang menunggu persetujuan.', 'ok');
+      else pesanPerangkat((data.disetujui || 0) + ' perangkat disetujui.', 'ok');
+      return muatPerangkat();
+    }).catch(function (e) {
+      pesanPerangkat(e.message, 'galat');
+      if (tombol) tombol.disabled = false;
+    });
+  }
+
+  el('muat-perangkat').addEventListener('click', muatPerangkat);
+  el('setujui-semua-perangkat').addEventListener('click', setujuiSemuaPerangkat);
+  muatPerangkat();
 
   /* --------------------------------------------------------- matikan alat */
 
