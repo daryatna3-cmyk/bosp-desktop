@@ -683,7 +683,14 @@ const server = http.createServer(async (req, res) => {
       /* Tanpa daftar id = satu klik untuk SEMUA yang menunggu. */
       if (!ids.length) {
         const hasil = await perangkatAdmin.setujuiSemua();
-        return kirimJson(res, 200, { ok: true, disetujui: hasil.diubah, semua: true, kosong: Boolean(hasil.kosong) });
+        return kirimJson(res, 200, {
+          ok: true,
+          disetujui: hasil.diubah,
+          semua: true,
+          kosong: Boolean(hasil.kosong),
+          gagal: Number(hasil.gagal || 0),
+          cara: hasil.cara || ''
+        });
       }
       let disetujui = 0;
       const gagal = [];

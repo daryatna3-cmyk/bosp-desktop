@@ -143,6 +143,84 @@ global.fetch = async (url, opsi) => {
     assert.strictEqual(panggilan.length, 0);
   });
 
+  /* Tombol sekali klik harus tetap hidup walau Edge Function belum dideploy
+   * ulang: aksi `setujui` sudah lama ada di server, jadi dipakai sebagai jalur
+   * cadangan. Yang dijaga di sini: antrean benar-benar dibereskan, hanya baris
+   * MENUNGGU yang disentuh, dan galat lain tidak ikut ditelan. */
+  await cekAsync('setujuiSemua() jatuh ke aksi setujui kalau setujui-semua belum ada', async () => {
+    const aksiTerpakai = [];
+    global.fetch = async (url, opsi) => {
+      const badan = JSON.parse(opsi.body);
+      aksiTerpakai.push(badan.aksi);
+      if (badan.aksi === 'daftar-perangkat') {
+        return {
+          ok: true, status: 200,
+          text: async () => JSON.stringify({
+            ok: true,
+            perangkat: [
+              { id: 'w1', npsn: '20233087', status: 'MENUNGGU' },
+              { id: 'w2', npsn: '20233250', status: 'MENUNGGU' },
+              { id: 'a1', npsn: '20217018', status: 'AKTIF' }
+            ]
+          })
+        };
+      }
+      if (badan.aksi === 'setujui-semua') {
+        return { ok: false, status: 400, text: async () => JSON.stringify({ ok: false, alasan: 'aksi tidak dikenal' }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, diubah: 1 }) };
+    };
+
+    const hasil = await modul.setujuiSemua();
+    assert.strictEqual(hasil.cara, 'per-perangkat', 'jalur cadangan tidak dipakai');
+    assert.strictEqual(hasil.diubah, 2, 'jumlah yang disetujui salah');
+    assert.deepStrictEqual(aksiTerpakai, ['daftar-perangkat', 'setujui-semua', 'setujui', 'setujui']);
+  });
+
+  await cekAsync('setujuiSemua() memakai jalur massal kalau server sudah mendukung', async () => {
+    const aksiTerpakai = [];
+    global.fetch = async (url, opsi) => {
+      const badan = JSON.parse(opsi.body);
+      aksiTerpakai.push(badan.aksi);
+      if (badan.aksi === 'daftar-perangkat') {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, perangkat: [{ id: 'w1', npsn: '20233087', status: 'MENUNGGU' }] }) };
+      }
+      return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, diubah: 1 }) };
+    };
+
+    const hasil = await modul.setujuiSemua();
+    assert.strictEqual(hasil.cara, 'massal');
+    assert.strictEqual(hasil.diubah, 1);
+    assert.deepStrictEqual(aksiTerpakai, ['daftar-perangkat', 'setujui-semua']);
+  });
+
+  await cekAsync('setujuiSemua() tidak menyentuh server kalau antrean kosong', async () => {
+    const aksiTerpakai = [];
+    global.fetch = async (url, opsi) => {
+      aksiTerpakai.push(JSON.parse(opsi.body).aksi);
+      return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, perangkat: [{ id: 'a1', npsn: '20217018', status: 'AKTIF' }] }) };
+    };
+
+    const hasil = await modul.setujuiSemua();
+    assert.deepStrictEqual(hasil, { diubah: 0, kosong: true, cara: '' });
+    assert.deepStrictEqual(aksiTerpakai, ['daftar-perangkat']);
+  });
+
+  await cekAsync('setujuiSemua() tidak menelan galat selain "aksi tidak dikenal"', async () => {
+    const aksiTerpakai = [];
+    global.fetch = async (url, opsi) => {
+      const badan = JSON.parse(opsi.body);
+      aksiTerpakai.push(badan.aksi);
+      if (badan.aksi === 'daftar-perangkat') {
+        return { ok: true, status: 200, text: async () => JSON.stringify({ ok: true, perangkat: [{ id: 'w1', npsn: '20233087', status: 'MENUNGGU' }] }) };
+      }
+      return { ok: false, status: 403, text: async () => JSON.stringify({ ok: false, alasan: 'Kunci admin tidak sah.' }) };
+    };
+
+    await assert.rejects(() => modul.setujuiSemua(), /Kunci admin tidak sah/);
+    assert.ok(!aksiTerpakai.includes('setujui'), 'galat kunci malah dicoba satu per satu');
+  });
+
   await cekAsync('penolakan server diteruskan sebagai pesan yang bisa dibaca', async () => {
     global.fetch = async () => ({ ok: false, status: 403, text: async () => JSON.stringify({ ok: false, alasan: 'Kunci admin tidak sah.' }) });
     await assert.rejects(() => modul.daftar(), /Kunci admin tidak sah/);

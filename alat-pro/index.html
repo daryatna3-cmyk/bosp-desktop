@@ -1155,8 +1155,14 @@
     tombol.disabled = true;
     pesanPerangkat('Menyetujui semua perangkat yang menunggu…');
     minta('/api/setujui-perangkat', { method: 'POST', badan: {} }).then(function (data) {
-      if (data.kosong) pesanPerangkat('Tidak ada perangkat yang menunggu persetujuan.', 'ok');
-      else pesanPerangkat((data.disetujui || 0) + ' perangkat disetujui.', 'ok');
+      if (data.kosong) {
+        pesanPerangkat('Tidak ada perangkat yang menunggu persetujuan.', 'ok');
+      } else if (data.gagal) {
+        pesanPerangkat((data.disetujui || 0) + ' perangkat disetujui, ' + data.gagal
+          + ' gagal. Tekan Muat Ulang lalu ulangi untuk sisanya.', 'galat');
+      } else {
+        pesanPerangkat((data.disetujui || 0) + ' perangkat disetujui. Sekarang perangkat itu bisa mengirim data dan memutar musik.', 'ok');
+      }
       return muatPerangkat();
     }).catch(function (e) {
       pesanPerangkat(e.message, 'galat');
