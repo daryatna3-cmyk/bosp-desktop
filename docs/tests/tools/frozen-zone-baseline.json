@@ -1,5 +1,5 @@
 {
-  "createdAt": "2026-12-10T19:29:01.363Z",
+  "createdAt": "2026-12-11T04:42:10.198Z",
   "root": "D:\\bosp-desktop",
   "files": [
     {
@@ -40,7 +40,7 @@
     },
     {
       "path": "public/index.html",
-      "sha256": "734e7a5f3548f5466b4bf497c1c3d1f9ff80d73df5907742fdd3971e0313bfb9"
+      "sha256": "22c906e729973c242050c4c07ec1b711bf1b86c2b632ce45de032a2758b9d4f9"
     },
     {
       "path": "public/style.css",
@@ -95,8 +95,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5107,
-      "to": 5126,
+      "from": 5106,
+      "to": 5125,
       "label": "render sel tabel (cell renderer)",
       "mustInclude": "NOWRAP_FIELDS.has(f[0])",
       "sha256": "5d638dc8afbdf3c39d9e6ee54aa961a9971bed7f93509c6a0dd3eb6ded6408dc",
@@ -104,8 +104,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5610,
-      "to": 5636,
+      "from": 5609,
+      "to": 5635,
       "label": "payload ekspor (payload / payloadArkas / payloadFull) — isi yang dikirim",
       "mustInclude": "function payloadArkas()",
       "sha256": "a133d10fbd919be18dcb8269ca0ce60ad1dc8204349af0ca68a8ea37c7d37c90",
@@ -113,8 +113,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5650,
-      "to": 5688,
+      "from": 5649,
+      "to": 5687,
       "label": "download: fetch, blob, nama file, lampiran (HASIL unduhan)",
       "mustInclude": "URL.createObjectURL(blob)",
       "sha256": "fa5d42c38513acf67bc2bf9b53a4a01ec12691ae2af9d32997c00de08a2471e7",
@@ -122,8 +122,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5758,
-      "to": 5776,
+      "from": 5757,
+      "to": 5775,
       "label": "updateDownloadProgress: persentase ke lebar bar",
       "mustInclude": "function updateDownloadProgress",
       "sha256": "4daa70bbacdec6f4ad89e2399c45dcab8ed1941c293590773183a014380dddb2",
@@ -131,8 +131,8 @@
     },
     {
       "path": "server.js",
-      "from": 5423,
-      "to": 5483,
+      "from": 5429,
+      "to": 5489,
       "label": "export routes akun sekolah (export-excel + export-arkas + export-pdf)",
       "mustInclude": "app.post('/api/export-arkas'",
       "sha256": "9f76e5709b5dbd25bde1040dcbdb02f30ba731f632fd3b90cdf255d1fb433243",
@@ -140,8 +140,8 @@
     },
     {
       "path": "server.js",
-      "from": 6582,
-      "to": 6693,
+      "from": 6588,
+      "to": 6699,
       "label": "export routes admin + /api/export-full",
       "mustInclude": "async function sendAdminExport",
       "sha256": "f7567870b5658ba5bd1f041eba9561163522701d2d5ce468137ab2e23f7d421f",
@@ -149,8 +149,8 @@
     },
     {
       "path": "server.js",
-      "from": 5423,
-      "to": 5433,
+      "from": 5429,
+      "to": 5439,
       "label": "TERKUNCI — UNDUH card 1: /api/export-excel (Excel BKU, PAJAK & BHP)",
       "mustInclude": "app.post('/api/export-excel'",
       "sha256": "936251ee77e6bb071bf7882bb686a98749d13ee6d23e312dcce56e4727773930",
@@ -158,8 +158,8 @@
     },
     {
       "path": "server.js",
-      "from": 5457,
-      "to": 5470,
+      "from": 5463,
+      "to": 5476,
       "label": "TERKUNCI — UNDUH card 2: /api/export-pdf (PDF BKU & BHP)",
       "mustInclude": "app.post('/api/export-pdf'",
       "sha256": "042a8c1f491fab137df2e6a671df7b6dab9d5b1db408f04a16a4f210bdd7c7f8",
@@ -167,8 +167,8 @@
     },
     {
       "path": "server.js",
-      "from": 6668,
-      "to": 6693,
+      "from": 6674,
+      "to": 6699,
       "label": "TERKUNCI — UNDUH card 3: rute /api/admin/export-* + /api/export-full (Template Lengkap)",
       "mustInclude": "app.post('/api/export-full'",
       "sha256": "ee2cdc25da7bfe0b63ee34856f10feac001b9e3f6957eaa58f8bde2fd78dd431",
@@ -176,8 +176,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 5738,
-      "to": 5751,
+      "from": 5737,
+      "to": 5750,
       "label": "TERKUNCI — UNDUH card 1 & 2: bindTopDownload + pemasangannya",
       "mustInclude": "bindTopDownload('#dl-excel'",
       "sha256": "e9f835c5d4602d8472a9a537f2eb555a8066da58d89aa178d80af8228307efaa",
@@ -185,8 +185,8 @@
     },
     {
       "path": "public/app.js",
-      "from": 6088,
-      "to": 6098,
+      "from": 6087,
+      "to": 6097,
       "label": "TERKUNCI — UNDUH card 3: penangan tombol dl-full",
       "mustInclude": "$('#dl-full').addEventListener('click'",
       "sha256": "4098fcb6cc9403e876da73bc2c87e65a4242eb7b4c0788c3fd6d2e969bd02218",

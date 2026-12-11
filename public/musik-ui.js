@@ -731,9 +731,14 @@
         /* Pemasangan Drive bersifat PER KOMPUTER: kunci service account disimpan
          * terenkripsi di %APPDATA%\BOSP\data dan tidak pernah ikut installer.
          * Tanpa keterangan ini, laptop kedua terlihat "Drive-nya hilang". */
-        var sebab = infoDrive && infoDrive.galat ? (' Drive: ' + infoDrive.galat)
-          : (infoDrive && infoDrive.terpasang === false ? ' Folder Drive belum dipasang di komputer ini.' : '');
-        kabar('Belum ada lagu. Taruh MP3/OGG/WAV di folder musik, atau pasang folder Drive.' + sebab, false);
+         /* Perangkat yang belum memasukkan kode aktivasi tidak akan pernah
+          * mendapat lagu. Sejak 2026-12-10 kolom kodenya ada di popup
+          * peringatan musik, jadi petunjuknya menunjuk ke sana. */
+         var belumAktif = Boolean(infoDrive && infoDrive.terpasang === false);
+         var sebab = infoDrive && infoDrive.galat ? (' Drive: ' + infoDrive.galat) : '';
+         kabar(belumAktif
+           ? 'Musik belum aktif di perangkat ini. Masukkan Kode Aktivasi di popup peringatan musik, lalu tekan Mengerti.' + sebab
+           : 'Belum ada lagu. Taruh MP3/OGG/WAV di folder musik, atau pasang folder Drive.' + sebab, false);
       }
       if (state.nama && !daftar.some(function (b) { return b.nama === state.nama; })) {
         state.nama = '';

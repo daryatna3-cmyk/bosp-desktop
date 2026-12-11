@@ -38,7 +38,10 @@ check(!styleCss.includes('hc-kartu'), 'style.css tidak disentuh (zona beku)', ''
 /* ---------- 2. Dipasang dari app.js ---------- */
 check(appJs.includes('pastikanPeringatanHakCipta();'), 'popup dipasang setelah sesi siap', '');
 check(appJs.includes('sembunyikanPeringatanHakCipta();'), 'popup ditutup saat keluar', '');
-check(appJs.includes('peringatan-hak-cipta.js?v=3'), 'app.js menyuntik modul peringatan', '');
+/* Nomor versi ?v= sengaja tidak dipaku: setiap kali modul berubah, angkanya
+ * dinaikkan supaya peramban tidak memakai salinan lama. Yang dijaga di sini
+ * adalah modulnya benar-benar disuntik dari app.js. */
+check(/peringatan-hak-cipta\.js\?v=\d+/.test(appJs), 'app.js menyuntik modul peringatan', '');
 
 /* ---------- 3b. Tombol X dihapus total ---------- */
 // Tombol X selalu terpotong (menempel keluar bingkai) walau guliran sudah
@@ -84,6 +87,24 @@ check(/if \(centang && centang\.checked\) tandaiDisembunyikan\(\);/.test(modul),
 /* ---------- 5. Tidak muncul di layar masuk ---------- */
 check(/app-shell/.test(modul), 'patokan tampil = #app-shell', '');
 check(/'bosp:login-ready'/.test(modul), 'mendengar event login siap', '');
+
+/* ---------- 5b. Kode Aktivasi pindah ke popup ini (2026-12-10) ----------
+ * Satu-satunya tempat memasukkan kode aktivasi adalah popup ini. Yang dijaga:
+ * kolomnya ada, diganti status sesudah kode masuk, dan Pengaturan Akun tidak
+ * lagi menyimpan salinan kedua. */
+check(modul.includes('id="hc-kode"'), 'popup punya kolom kode aktivasi', '');
+check(modul.includes("fetch('/api/sinkron/aktifkan'"), 'kode dikirim ke /api/sinkron/aktifkan', '');
+check(modul.includes("fetch('/api/sinkron/status'"), 'keadaan perangkat dibaca dari /api/sinkron/status', '');
+check(modul.includes('id="hc-aktivasi-status"'), 'ada kotak status pengganti kolom', '');
+check(/function tampilkanStatus/.test(modul), 'status MENUNGGU/AKTIF punya penyaji', '');
+check(/MENUNGGU/.test(modul) && /sudah aktif/.test(modul), 'status menunggu dan aktif dibedakan', '');
+check(!indexHtml.includes('account-aktivasi-section'), 'bagian kode aktivasi di Pengaturan Akun sudah dihapus', '');
+check(!indexHtml.includes('aktivasi-kode-ui.js'), 'index.html tidak memuat skrip aktivasi lama', '');
+check(!fs.existsSync(path.join(ROOT, 'public', 'aktivasi-kode-ui.js')), 'berkas aktivasi-kode-ui.js sudah dihapus', '');
+/* Penanda "jangan ingatkan lagi" tidak boleh mengunci perangkat yang belum
+ * pernah memasukkan kode: tanpa popup, kolomnya tidak bisa dijangkau. */
+check(/tampilkanBilaPerlu/.test(modul) && /terdaftar === false/.test(modul),
+  'perangkat belum terdaftar tetap bisa membuka popup', '');
 
 /* ---------- 6. Gambar ilustrasi ---------- */
 const gambar = path.join(ROOT, 'public', 'assets', 'peringatan-musik-3d.png');

@@ -1436,13 +1436,13 @@
     const admin = isAdminUser(user);
     const school = Boolean(user && ['USER', 'SEKOLAH'].includes(user.role));
     const email = user && (user.googleEmail || user.username || user.email) || state.googleEmail || '-';
-    // 2026-12-10: menu "Pengaturan Akun" dibuka juga untuk akun sekolah, karena
-    // bagian "Kode Aktivasi" ada di popup itu (bukaPengaturanAkunPopup sendiri
-    // memang sudah menerima peran sekolah).
-    $('#settings-account-open')?.classList.toggle('hidden', !(admin || school));
+    /* 2026-12-10: bagian "Kode Aktivasi" DIPINDAH dari popup ini ke popup
+     * peringatan hak cipta (public/peringatan-hak-cipta.js). Karena satu-satunya
+     * alasan membuka popup ini untuk akun sekolah sudah tidak ada, aturannya
+     * dikembalikan seperti semula: menu ini milik admin. */
+    $('#settings-account-open')?.classList.toggle('hidden', !admin);
     $('#account-password-section')?.classList.toggle('hidden', !admin);
     $('#account-settings-divider')?.classList.toggle('hidden', !admin);
-    $('#account-aktivasi-section')?.classList.toggle('hidden', !school);
     $('#settings-logout-open')?.classList.toggle('hidden', !(admin || school));
     $('#settings-school-profile-open')?.classList.toggle('hidden', !school);
     $('#settings-pro-open')?.classList.toggle('hidden', !school);
@@ -1733,10 +1733,9 @@
     const settingsToggle = document.querySelector('[data-nav-toggle="settings"]');
     settingsTemplateOpen?.classList.toggle('hidden', !(admin || desktopSchoolTemplateAccess));
     settingsUpdateOpen?.classList.toggle('hidden', !Boolean(window.bospDesktop));
-    // 2026-12-10: sama seperti setAccountMenuUser — akun sekolah perlu membuka
-    // popup ini untuk memasukkan Kode Aktivasi.
-    $('#settings-account-open')?.classList.toggle('hidden', !(admin || isSchoolRole(user)));
-    $('#account-aktivasi-section')?.classList.toggle('hidden', !isSchoolRole(user));
+    // 2026-12-10: sama seperti setAccountMenuUser — kode aktivasi tidak lagi
+    // di sini, jadi aturannya kembali seperti semula (menu ini milik admin).
+    $('#settings-account-open')?.classList.toggle('hidden', !admin);
     $('#settings-logout-open')?.classList.toggle('hidden', !(admin || isSchoolRole(user)));
     $('#settings-school-profile-open')?.classList.toggle('hidden', !isSchoolRole(user));
     $('#settings-pro-open')?.classList.toggle('hidden', !isSchoolRole(user));
@@ -8953,7 +8952,7 @@ const viewLoading = new Set();
     }
     skrip = document.createElement("script");
     skrip.id = "bosp-peringatan-js";
-    skrip.src = "peringatan-hak-cipta.js?v=3";
+    skrip.src = "peringatan-hak-cipta.js?v=4";
     skrip.defer = true;
     skrip.addEventListener("load", pasangKalauSiap);
     document.head.appendChild(skrip);

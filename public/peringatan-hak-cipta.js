@@ -129,8 +129,41 @@
       '#bosp-peringatan-hak-cipta .hc-ok .hc-centang{display:inline-flex;align-items:center;justify-content:center;',
       'width:18px;height:18px;border-radius:50%;background:#fff;color:#1360c4;font-size:12px;font-weight:900}',
 
+      /* baris Kode Aktivasi (arahan pemilik 2026-12-10): kolomnya pindah dari
+       * Pengaturan Akun ke popup ini, supaya sekolah melihatnya di tempat yang
+       * memang selalu dibuka, bukan di menu yang harus dicari. */
+      '#bosp-peringatan-hak-cipta .hc-aktivasi{display:flex;align-items:center;gap:10px;margin-top:13px;',
+      'padding:8px 12px;border-radius:14px;border:1px solid #b9d6f5;',
+      'background:linear-gradient(180deg,#f4f9ff,#e6f0fd)}',
+      '#bosp-peringatan-hak-cipta .hc-kunci{flex:0 0 auto;display:inline-flex;align-items:center;',
+      'justify-content:center;color:#c9922a}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi label{flex:0 0 auto;font-size:13px;font-weight:800;color:#102a4c}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi input{flex:1 1 auto;min-width:0;height:34px;padding:0 11px;',
+      'border-radius:9px;border:1.5px solid #2f8fe6;background:#fff;font-size:13px;color:#102a4c;',
+      'text-transform:uppercase;letter-spacing:1.7px;font-variant-numeric:tabular-nums}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi input::placeholder{text-transform:none;letter-spacing:0;',
+      'color:#8aa0ba;font-style:italic}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi input:focus{outline:0;box-shadow:0 0 0 3px rgba(47,143,230,.22)}',
+      '/* pengganti kolom sesudah kode masuk: status, bukan kolom kosong */',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi-status{display:flex;align-items:center;gap:9px;margin-top:13px;',
+      'padding:10px 14px;border-radius:14px;border:1px solid #f0cf8b;',
+      'background:linear-gradient(180deg,#fff8e8,#fdeec9);color:#8a5a05;font-size:12.4px;font-weight:700;',
+      'line-height:1.42}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi-status .hc-titik{flex:0 0 auto;width:9px;height:9px;border-radius:50%;',
+      'background:#e8a20c;box-shadow:0 0 0 4px rgba(232,162,12,.18)}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi-status.hc-siap{border-color:#9fd6a8;',
+      'background:linear-gradient(180deg,#f0fbf1,#dff3e2);color:#166534}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi-status.hc-siap .hc-titik{background:#22a244;',
+      'box-shadow:0 0 0 4px rgba(34,162,68,.18)}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi-galat{margin:7px 2px 0;font-size:11.8px;color:#b91c1c;font-weight:700}',
+      /* dipakai untuk menyembunyikan baris; nama kelas sendiri supaya tidak
+       * bergantung pada .hidden milik style.css */
+      '#bosp-peringatan-hak-cipta .hc-off{display:none!important}',
+
       /* layar sempit: ilustrasi di atas */
       '@media (max-width:560px){',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi{flex-wrap:wrap;gap:7px}',
+      '#bosp-peringatan-hak-cipta .hc-aktivasi input{flex:1 1 100%}',
       '#bosp-peringatan-hak-cipta{padding:14px}',
       '#bosp-peringatan-hak-cipta .hc-isi{flex-direction:column;gap:8px}',
       '#bosp-peringatan-hak-cipta .hc-gambar{flex:0 0 auto;max-width:124px}',
@@ -167,8 +200,18 @@
       + '        <div class="hc-info"><span class="hc-bulat">i</span>'
       + '          <span>Mari gunakan aplikasi ini secara bijak dan sesuai dengan ketentuan yang berlaku.</span></div>'
       + '      </div>'
-      + '    </div>'
-      + '    <div class="hc-bawah">'
+       + '    </div>'
+       + '    <div class="hc-aktivasi" id="hc-aktivasi">'
+       + '      <span class="hc-kunci"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"'
+       + '        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+       + '        <circle cx="8" cy="8" r="4"/><path d="M11 11l9 9"/><path d="M17 17l2-2"/><path d="M14 14l2-2"/></svg></span>'
+       + '      <label for="hc-kode">Kode Aktivasi :</label>'
+       + '      <input id="hc-kode" type="text" maxlength="8" autocomplete="off" spellcheck="false"'
+       + '        placeholder="Masukkan kode aktivasi di sini...">'
+       + '    </div>'
+       + '    <div class="hc-aktivasi-status hc-off" id="hc-aktivasi-status"></div>'
+       + '    <p class="hc-aktivasi-galat hc-off" id="hc-aktivasi-galat"></p>'
+       + '    <div class="hc-bawah">'
       + '      <label class="hc-ingat"><input type="checkbox" id="hc-jangan-ingatkan"> Jangan ingatkan lagi</label>'
       + '      <span class="hc-aksi">'
       + '        <span class="hc-garis kiri"></span>'
@@ -180,6 +223,101 @@
       + '</div>';
 
     return akar;
+  }
+
+  /* --------------------------------------------------- kode aktivasi perangkat
+   * Satu kode 8 karakter dari Admin Kecamatan melakukan tiga hal: perangkat
+   * terdaftar, token tersimpan, dan musik Drive siap. Kolomnya HANYA muncul
+   * selama perangkat belum terdaftar; sesudah kode pertama masuk, kolom itu
+   * diganti status supaya tidak ada yang mengira harus mengisi ulang.
+   *
+   * Akun admin tidak punya urusan ini, jadi kalau server menolak (401/403)
+   * seluruh baris disembunyikan — bukan ditampilkan kosong. */
+  function tampilkanKolom(akar) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    var status = akar.querySelector('#hc-aktivasi-status');
+    if (baris) baris.classList.remove('hc-off');
+    if (status) status.classList.add('hc-off');
+  }
+
+  function tampilkanStatus(akar, status) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    var kotak = akar.querySelector('#hc-aktivasi-status');
+    if (!baris || !kotak) return;
+    baris.classList.add('hc-off');
+    kotak.classList.remove('hc-off');
+    kotak.classList.toggle('hc-siap', status === 'AKTIF');
+    kotak.textContent = '';
+    var titik = document.createElement('span');
+    titik.className = 'hc-titik';
+    var teks = document.createElement('span');
+    teks.textContent = status === 'AKTIF'
+      ? 'Perangkat ini sudah aktif. Musik dan kirim data siap dipakai.'
+      : 'Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.';
+    kotak.appendChild(titik);
+    kotak.appendChild(teks);
+  }
+
+  function pesanGalat(akar, teks) {
+    var galat = akar.querySelector('#hc-aktivasi-galat');
+    if (!galat) return;
+    galat.textContent = teks || '';
+    galat.classList.toggle('hc-off', !teks);
+  }
+
+  async function bacaKeadaan(akar) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    if (!baris) return;
+    try {
+      var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
+      /* Bukan akun sekolah: tidak ada yang perlu diaktifkan di sini. */
+      if (res.status === 401 || res.status === 403) {
+        baris.classList.add('hc-off');
+        var kotak = akar.querySelector('#hc-aktivasi-status');
+        if (kotak) kotak.classList.add('hc-off');
+        return;
+      }
+      var d = await res.json();
+      if (d && d.terdaftar && (d.status === 'MENUNGGU' || d.status === 'AKTIF')) {
+        tampilkanStatus(akar, d.status);
+      } else {
+        /* Belum terdaftar, atau sudah dicabut: kolom dibuka lagi supaya kode
+         * baru bisa dimasukkan. */
+        tampilkanKolom(akar);
+      }
+    } catch (_) { /* jaringan mati: biarkan kolom apa adanya */ }
+  }
+
+  /* Mengembalikan { adaKode, ok }. Pemanggil memutuskan menutup atau tidak. */
+  async function kirimKode(akar) {
+    var input = akar.querySelector('#hc-kode');
+    if (!input) return { adaKode: false, ok: true };
+    var kode = String(input.value || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!kode) return { adaKode: false, ok: true };
+    if (kode.length !== 8) {
+      pesanGalat(akar, 'Kode aktivasi harus 8 karakter.');
+      return { adaKode: true, ok: false };
+    }
+    pesanGalat(akar, '');
+    try {
+      var res = await fetch('/api/sinkron/aktifkan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ kode: kode })
+      });
+      var d = {};
+      try { d = await res.json(); } catch (_) { d = {}; }
+      if (!res.ok) {
+        pesanGalat(akar, d.error || d.alasan || 'Kode aktivasi belum bisa dipakai.');
+        return { adaKode: true, ok: false };
+      }
+      input.value = '';
+      tampilkanStatus(akar, String(d.status || 'MENUNGGU'));
+      return { adaKode: true, ok: true };
+    } catch (e) {
+      pesanGalat(akar, 'Tidak bisa menghubungi server: ' + ((e && e.message) || e));
+      return { adaKode: true, ok: false };
+    }
   }
 
   /* -------------------------------------------------------------- kendali */
@@ -198,9 +336,9 @@
     tutup(akar, centang);
   }
 
-  function tampilkan() {
+  function tampilkan(paksa) {
     if (sedangTampil) return false;
-    if (sudahDisembunyikan()) return false;
+    if (!paksa && sudahDisembunyikan()) return false;
 
     pasangGaya();
 
@@ -211,8 +349,36 @@
 
       var centang = akar.querySelector('#hc-jangan-ingatkan');
       /* Satu-satunya tombol penutup: "Mengerti". Tombol X dihapus atas
-       * permintaan pemilik — ia selalu terpotong dan tidak diperlukan. */
-      akar.querySelector('.hc-ok').addEventListener('click', function () { tutup(akar, centang); });
+       * permintaan pemilik — ia selalu terpotong dan tidak diperlukan.
+       *
+       * "Mengerti" sekaligus mengirim kode aktivasi kalau kolomnya diisi, jadi
+       * tidak perlu tombol tambahan di sampingnya. Kalau kode ditolak, popup
+       * TIDAK ditutup supaya pesan galatnya terbaca. */
+      akar.querySelector('.hc-ok').addEventListener('click', async function () {
+        var tombol = akar.querySelector('.hc-ok');
+        if (tombol) tombol.disabled = true;
+        var hasil = await kirimKode(akar);
+        if (tombol) tombol.disabled = false;
+        /* Ada kode yang dikirim: biarkan popup terbuka. Berhasil → status
+         * "menunggu persetujuan" tampil menggantikan kolom; gagal → galatnya
+         * terbaca. Menutup hanya berlaku kalau kolomnya memang kosong. */
+        if (hasil.adaKode) return;
+        tutup(akar, centang);
+      });
+
+      /* Enter di kolom kode = menekan "Mengerti". */
+      var kodeInput = akar.querySelector('#hc-kode');
+      if (kodeInput) {
+        kodeInput.addEventListener('input', function () {
+          kodeInput.value = kodeInput.value.toUpperCase().replace(/[^0-9A-Z]/g, '').slice(0, 8);
+          pesanGalat(akar, '');
+        });
+        kodeInput.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          akar.querySelector('.hc-ok').click();
+        });
+      }
       /* Klik latar gelap juga menutup — tanpa menyimpan centang, karena
        * menutup bukan berarti "jangan ingatkan lagi". */
       akar.addEventListener('click', function (e) {
@@ -224,24 +390,43 @@
     sedangTampil = true;
     document.addEventListener('keydown', onEscape, true);
 
+    /* Keadaan aktivasi dibaca setiap popup dibuka, bukan sekali saat modul
+     * dimuat: status bisa berubah di server (MENUNGGU → AKTIF). */
+    bacaKeadaan(akar);
+
     var tombol = akar.querySelector('.hc-ok');
     if (tombol) { try { tombol.focus({ preventScroll: true }); } catch (_) { tombol.focus(); } }
     return true;
   }
 
   /* ------------------------------------------------------------- pemasangan */
+  /* Penanda "Jangan ingatkan lagi" hanya membungkam PERINGATAN HAK CIPTA.
+   * Ia tidak boleh mengunci sekolah yang belum pernah memasukkan kode
+   * aktivasi: kolom kodenya hanya ada di popup ini, jadi kalau popup-nya
+   * hilang sama sekali, perangkat itu tidak akan pernah bisa dipakai —
+   * kirim data dan musik ikut mati tanpa jalan keluar. */
+  async function tampilkanBilaPerlu() {
+    if (!sudahDisembunyikan()) { tampilkan(); return; }
+    try {
+      var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      var d = await res.json();
+      if (d && d.terdaftar === false) tampilkan(true);
+    } catch (_) { /* tanpa jaringan: hormati penanda */ }
+  }
+
   function pasang() {
-    if (sudahDipasang) { tampilkan(); return; }
+    if (sudahDipasang) { tampilkanBilaPerlu(); return; }
     sudahDipasang = true;
 
     /* Muncul setelah shell aplikasi siap, bukan di layar masuk. */
-    window.addEventListener('bosp:login-ready', function () { tampilkan(); });
+    window.addEventListener('bosp:login-ready', function () { tampilkanBilaPerlu(); });
 
     /* Kalau modul ini dimuat setelah sesi sudah siap (mis. skrip disuntik
      * belakangan), event di atas tidak akan pernah datang lagi. Patokannya
      * #app-shell yang sudah tidak .hidden — bukan layar masuk. */
     var shell = document.getElementById('app-shell');
-    if (shell && !shell.classList.contains('hidden')) tampilkan();
+    if (shell && !shell.classList.contains('hidden')) tampilkanBilaPerlu();
   }
 
   function lepas() {
@@ -256,6 +441,9 @@
   window.bospPeringatan = {
     pasang: pasang,
     tampilkan: tampilkan,
+    /* buka tanpa peduli penanda "jangan ingatkan lagi" — dipakai kalau ada
+     * tempat lain yang perlu menawarkan kolom kode aktivasi */
+    buka: function () { return tampilkan(true); },
     lepas: lepas,
     /* untuk pengujian / pengaturan: paksa muncul lagi */
     lupakan: function () {
