@@ -106,6 +106,19 @@ check(!fs.existsSync(path.join(ROOT, 'public', 'aktivasi-kode-ui.js')), 'berkas 
 check(/tampilkanBilaPerlu/.test(modul) && /terdaftar === false/.test(modul),
   'perangkat belum terdaftar tetap bisa membuka popup', '');
 
+/* ---------- 5b. Pintasan membuka lagi ----------
+ * Popup bisa ditutup, dan setelah itu satu-satunya jalan kembali adalah
+ * Ctrl+Shift+A. Uji ini menjaga pintasannya tetap ada, tetap memaksa tampil
+ * (walau "jangan ingatkan lagi" dicentang), dan tidak bertabrakan dengan
+ * pintasan aplikasi lain. */
+check(/function onPintasan/.test(modul), 'ada pengendali pintasan', '');
+check(/toLowerCase\(\) !== 'a'/.test(modul), 'pintasannya memakai huruf A', '');
+check(/tampilkan\(true\)/.test(modul.slice(modul.indexOf('function onPintasan'))), 'pintasan memaksa popup tampil', '');
+check(/document\.addEventListener\('keydown', onPintasan, true\)/.test(modul), 'pintasan terpasang di fase capture', '');
+check(/e\.ctrlKey \|\| e\.metaKey/.test(modul) && /e\.shiftKey/.test(modul), 'butuh Ctrl (atau Cmd) + Shift', '');
+check(!/tombol === 'a'/.test(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8')),
+  'Ctrl+Shift+A tidak dipakai pintasan aplikasi lain di main.js', '');
+
 /* ---------- 6. Gambar ilustrasi ---------- */
 const gambar = path.join(ROOT, 'public', 'assets', 'peringatan-musik-3d.png');
 check(fs.existsSync(gambar), 'ilustrasi peringatan ada', gambar);

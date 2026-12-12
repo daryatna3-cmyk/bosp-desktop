@@ -418,9 +418,31 @@
     } catch (_) { /* tanpa jaringan: hormati penanda */ }
   }
 
+  /* ------------------------------------------------------------- pintasan
+   * Ctrl+Shift+A memunculkan kembali popup ini setelah ditutup.
+   *
+   * Kenapa berlaku juga saat "Jangan ingatkan lagi" dicentang: popup ini
+   * satu-satunya pintu memasukkan kode aktivasi, jadi tanpa jalan kembali,
+   * perangkat yang belum terdaftar tidak punya cara mengisinya.
+   *
+   * Kenapa Ctrl+Shift+A: pintasan aplikasi yang sudah terpakai adalah
+   * Ctrl+Shift+U (cek pembaruan), Ctrl+Shift+M (perkecil jendela),
+   * Ctrl+Shift+F (perbesar), Ctrl+P (pratinjau cetak), F5, F11, dan
+   * Ctrl+Shift+I (alat pengembang). Huruf A masih bebas. */
+  function onPintasan(e) {
+    if (!e || !(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey) return;
+    if (String(e.key || '').toLowerCase() !== 'a') return;
+    e.preventDefault();
+    tampilkan(true);
+  }
+
   function pasang() {
     if (sudahDipasang) { tampilkanBilaPerlu(); return; }
     sudahDipasang = true;
+
+    /* Dipasang di fase capture: kolom kode, tombol, dan input lain tidak bisa
+     * menelannya lebih dulu. */
+    document.addEventListener('keydown', onPintasan, true);
 
     /* Muncul setelah shell aplikasi siap, bukan di layar masuk. */
     window.addEventListener('bosp:login-ready', function () { tampilkanBilaPerlu(); });
@@ -452,6 +474,8 @@
     lupakan: function () {
       try { localStorage.removeItem(KUNCI_SIMPAN); } catch (_) { }
     },
-    disembunyikan: sudahDisembunyikan
+    disembunyikan: sudahDisembunyikan,
+    /* pintasan untuk membuka popup ini lagi setelah ditutup */
+    pintasan: 'Ctrl+Shift+A'
   };
 })();
