@@ -675,6 +675,13 @@ const server = http.createServer(async (req, res) => {
         p.kecamatan = s ? s.kecamatan : '';
         p.kabupaten = s ? s.kabupaten : '';
         if (p.namaSekolah) adaNama += 1;
+        /* Laptop ADMIN memakai kode aktivasi sekolah yang sama, tetapi mendaftar
+         * dengan penanda "ADMIN:<username>|" di depan sidik perangkat. Tanpa
+         * keterangan ini kecamatan menyetujui tanpa tahu itu laptop siapa. */
+        const sidik = String(p.sidik || '');
+        const cocok = /^ADMIN:([^|]*)\|/.exec(sidik);
+        p.perangkatAdmin = Boolean(cocok);
+        p.adminUsername = cocok ? cocok[1] : '';
       }
       return kirimJson(res, 200, {
         ok: true,

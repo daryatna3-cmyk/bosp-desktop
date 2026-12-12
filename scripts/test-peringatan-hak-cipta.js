@@ -134,22 +134,22 @@ check(/e\.ctrlKey \|\| e\.metaKey/.test(modul) && /e\.shiftKey/.test(modul), 'bu
 check(!/tombol === 'a'/.test(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8')),
   'Ctrl+Shift+A tidak dipakai pintasan aplikasi lain di main.js', '');
 
-/* ---------- 5c. Akun admin: dilewati ikatan, tapi keadaan musiknya dijelaskan ----------
- * Admin tidak punya kode aktivasi (lib/ikatan-akun.js), jadi popup tidak boleh
- * menawarkan kolom kode kepada admin. Yang ditampilkan hanya keadaan musik di
- * laptop itu, karena token perangkat memang milik laptop, bukan akun. */
-check(/function musikSiap/.test(modul) && /\/api\/musik\/drive\/status/.test(modul),
-  'keadaan musik dibaca dari /api/musik/drive/status', '');
-check(/res\.status === 401\) return \{ jenis: 'tanpa-akun' \}/.test(modul),
-  '401 (belum ada sesi) tidak lagi disamakan dengan admin', '');
-check(/res\.status === 403\) return \{ jenis: 'admin', musik: await musikSiap\(\) \}/.test(modul),
-  '403 (akun admin) memakai keadaan musik, bukan kolom kode', '');
-check(/function tampilkanAdmin/.test(modul) && /jenis === 'admin'\) tampilkanAdmin/.test(modul),
-  'keadaan admin punya penyaji sendiri', '');
-check(/akun admin tidak perlu kode aktivasi/.test(modul),
-  'kalimat untuk admin menyebut kode aktivasi tidak diperlukan', '');
-check(/if \(isi && isi\.jenis === 'admin'\) return;/.test(modul),
-  'keadaan admin tidak ikut disimpan (tidak berkedip di layar sekolah)', '');
+/* ---------- 5c. Akun admin memakai jalur kode aktivasi yang sama ----------
+ * Keputusan pemilik 2026-12-12: admin tidak dilewatkan dari kode aktivasi,
+ * melainkan diberi pintu yang SAMA dengan sekolah (kode 8 karakter →
+ * persetujuan kecamatan). Bedanya hanya kolom NPSN, karena akun admin tidak
+ * punya NPSN sendiri. */
+check(/d && d\.peran === 'ADMIN'/.test(modul), 'peran admin dibaca dari rute status', '');
+check(/id="hc-aktivasi-npsn"/.test(modul) && /id="hc-npsn"/.test(modul),
+  'ada baris NPSN untuk akun admin', '');
+check(/npsn\.classList\.toggle\('hc-off', !admin\)/.test(modul),
+  'baris NPSN hanya dibuka untuk admin', '');
+check(/if \(perluNpsn\) isi\.npsn = npsn;/.test(modul),
+  'NPSN ikut dikirim ke /api/sinkron/aktifkan', '');
+check(/NPSN sekolah wajib diisi \(6–12 angka\)/.test(modul),
+  'NPSN kosong ditolak sebelum dikirim', '');
+check(/admin: perluNpsn/.test(modul) && /if \(isi && isi\.admin\) return;/.test(modul),
+  'keadaan milik admin tidak disimpan (tidak berkedip di layar sekolah)', '');
 
 /* ---------- 6. Gambar ilustrasi ---------- */
 const gambar = path.join(ROOT, 'public', 'assets', 'peringatan-musik-3d.png');

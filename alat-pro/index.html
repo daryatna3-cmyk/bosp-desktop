@@ -546,7 +546,7 @@
         <img src="/ikon/pelepasan.png" alt="" />
         <div class="judul">
           <h2>Kode Aktivasi Pendaftaran Akun</h2>
-          <span class="sub" id="teks-persetujuan">Ketik NPSN sekolah, lalu buat kode aktivasinya (8 karakter, berlaku selamanya). Sekolah mengetik kode itu di bilah "Kode Aktivasi" pada formulir pendaftaran.</span>
+          <span class="sub" id="teks-persetujuan">Ketik NPSN sekolah, lalu buat kode aktivasinya (8 karakter, berlaku selamanya). Sekolah mengetik kode itu di bilah "Kode Aktivasi" pada formulir pendaftaran. Kode yang sama juga dipakai laptop admin: admin mengisi NPSN ini + kodenya di popup peringatan musik, lalu perangkatnya menunggu persetujuan Anda di daftar di bawah.</span>
         </div>
       </div>
       <label for="pengajuan-persetujuan">NPSN sekolah</label>
@@ -1112,6 +1112,15 @@
       var nama = document.createElement('td');
       nama.textContent = p.namaSekolah || '-';
       if (!p.namaSekolah) { nama.className = 'waktu'; }
+      /* Laptop admin memakai kode aktivasi sekolah yang sama. Ditandai di sini
+       * supaya kecamatan tahu yang disetujui adalah laptop admin, bukan laptop
+       * sekolah — dan tidak mencabutnya bersama perangkat sekolah. */
+      if (p.perangkatAdmin) {
+        var tanda = document.createElement('div');
+        tanda.className = 'waktu';
+        tanda.textContent = 'Perangkat admin: ' + (p.adminUsername || 'tanpa nama');
+        nama.appendChild(tanda);
+      }
       var kec = document.createElement('td');
       kec.textContent = p.kecamatan || '-';
       if (!p.kecamatan) { kec.className = 'waktu'; }

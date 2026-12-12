@@ -2066,6 +2066,26 @@ function requireSchoolSession(req, res, next) {
   req.currentUser = user;
   next();
 }
+/* Status & aktivasi perangkat boleh dibuka akun sekolah DAN admin.
+ *
+ * Alasannya (keputusan pemilik 2026-12-12): akun admin tidak lagi terikat
+ * perangkat, tetapi tetap perlu bisa memakai musik di laptopnya sendiri. Jalur
+ * yang dipakai sama dengan sekolah — kode aktivasi 8 karakter, lalu menunggu
+ * persetujuan kecamatan — jadi pintunya pun sama, bukan pintu kedua yang lebih
+ * longgar. Bedanya hanya satu: admin harus menyebut NPSN sekolah yang jadi
+ * pangkal kodenya, karena akun admin tidak punya NPSN sendiri. */
+function requireSchoolOrAdminSession(req, res, next) {
+  const user = getCurrentUser(req);
+  if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
+  if (!isSchoolRole(user) && !isAdminRole(user)) {
+    return res.status(403).json({ error: 'Endpoint ini hanya untuk akun sekolah atau admin.', code: 'ROLE_FORBIDDEN' });
+  }
+  if (isSchoolRole(user) && !user.schoolId) {
+    return res.status(403).json({ error: 'Sesi ini tidak terikat ke sekolah mana pun.', code: 'SCHOOL_SCOPE_REQUIRED' });
+  }
+  req.currentUser = user;
+  next();
+}
 function requireSchoolOrSuperAdmin(req, res, next) {
   const user = getCurrentUser(req);
   if (!user) return res.status(401).json({ error: 'Sesi login tidak ditemukan.', code: 'AUTH_REQUIRED' });
@@ -5306,20 +5326,23 @@ app.post('/api/sekolah/ekspor-paket', requireSchoolSession, async (req, res) => 
  * SELALU diambil dari sesi (req.currentUser), tidak pernah dari isi kiriman,
  * supaya sekolah tidak bisa mengirim atas nama sekolah lain.
  */
-app.get('/api/sinkron/status', requireSchoolSession, async (req, res) => {
+app.get('/api/sinkron/status', requireSchoolOrAdminSession, async (req, res) => {
   try {
+    /* `peran` dipakai popup musik: akun admin perlu satu kolom tambahan (NPSN
+     * sekolah pangkal kodenya), akun sekolah tidak. Datanya tetap lokal. */
+    const peran = isAdminRole(req.currentUser) ? 'ADMIN' : 'SEKOLAH';
     const lokal = sinkronSekolah.status();
     /* Kuncinya `terdaftar`, bukan `terpasang`. lib/sinkron-sekolah.status() tidak
      * pernah mengembalikan `terpasang`, jadi pemeriksaan lama SELALU benar dan
      * rute ini tidak pernah menanyakan keadaan ke server — akibatnya perangkat
      * yang sudah disetujui admin tetap terpampang "Menunggu" selamanya. */
-    if (!lokal.terdaftar) return res.json({ ok: true, ...lokal });
+    if (!lokal.terdaftar) return res.json({ ok: true, ...lokal, peran });
     /* Ada token: tanyakan keadaan sebenarnya supaya status "Menunggu" berubah
      * sendiri menjadi "Aktif" begitu admin kecamatan menyetujui. Kalau jaringan
      * sedang mati, jawab dengan keadaan terakhir — bukan galat. */
     let terbaru = lokal;
     try { terbaru = await sinkronSekolah.segarkanStatus(); } catch (_) {}
-    res.json({ ok: true, ...terbaru });
+    res.json({ ok: true, ...terbaru, peran });
   } catch (e) {
     res.status(500).json({ error: e.message || 'Status sinkron tidak dapat dibaca.', code: 'SINKRON_STATUS_GAGAL' });
   }
@@ -5347,15 +5370,39 @@ async function pasangMusikDariServer(token) {
   }
 }
 
-app.post('/api/sinkron/aktifkan', requireSchoolSession, async (req, res) => {
+app.post('/api/sinkron/aktifkan', requireSchoolOrAdminSession, async (req, res) => {
   try {
+    const user = req.currentUser;
     const kode = String((req.body && req.body.kode) || '').trim().toUpperCase();
     if (!kode) return res.status(400).json({ error: 'Kode aktivasi wajib diisi.', code: 'KODE_KOSONG' });
-    const hasil = await sinkronSekolah.aktifkan({
-      npsn: req.currentUser.npsn,
-      kode,
-      namaSekolah: req.currentUser.namaSekolah || null
-    });
+    /* Dua jalur, SATU pintu dan SATU kode:
+     *   - sekolah : NPSN dari sesi, tepat seperti sebelumnya;
+     *   - admin   : NPSN disebut sendiri (akun admin tidak punya NPSN), lalu
+     *               diperiksa ada di master dan masih di wilayahnya.
+     * Keduanya berakhir di Edge Function yang sama, dengan kode 8 karakter yang
+     * sama, dan sama-sama menunggu persetujuan kecamatan di alat-pro. */
+    let npsn = user.npsn;
+    let namaSekolah = user.namaSekolah || null;
+    let penanda = null;
+    if (isAdminRole(user)) {
+      npsn = String((req.body && req.body.npsn) || '').replace(/\D/g, '');
+      if (!npsn) return res.status(400).json({ error: 'NPSN sekolah wajib diisi untuk akun admin.', code: 'NPSN_KOSONG' });
+      const sekolah = await getSchoolByNpsn(npsn).catch(() => null);
+      if (!sekolah) return res.status(404).json({ error: 'NPSN tidak ada di master sekolah aplikasi ini.', code: 'NPSN_TIDAK_ADA' });
+      const kecamatanId = String((sekolah.kecamatan && sekolah.kecamatan.id) || '');
+      const kabupatenId = String((sekolah.kecamatan && sekolah.kecamatan.kabupaten_id) || '');
+      if (user.role === 'ADMIN_KECAMATAN' && kecamatanId !== String(user.kecamatanId || '')) {
+        return res.status(403).json({ error: 'NPSN itu di luar kecamatan Anda.', code: 'NPSN_DI_LUAR_WILAYAH' });
+      }
+      if (user.role === 'ADMIN_KABUPATEN' && kabupatenId !== String(user.kabupatenId || '')) {
+        return res.status(403).json({ error: 'NPSN itu di luar kabupaten Anda.', code: 'NPSN_DI_LUAR_WILAYAH' });
+      }
+      namaSekolah = sekolah.nama_sekolah || null;
+      /* Penanda supaya kecamatan melihat di alat-pro bahwa ini laptop ADMIN,
+       * bukan laptop sekolah, sebelum menyetujuinya. */
+      penanda = 'ADMIN:' + String(user.username || 'admin');
+    }
+    const hasil = await sinkronSekolah.aktifkan({ npsn, kode, namaSekolah, penanda });
     /* Satu kode aktivasi = sinkron aktif + musik Drive siap. */
     const musikDriveHasil = await pasangMusikDariServer(hasil.token);
     res.json({ ok: true, ...hasil, musikDrive: musikDriveHasil });

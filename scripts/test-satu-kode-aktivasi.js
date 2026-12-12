@@ -54,7 +54,7 @@ assert.ok(app.includes('Perangkat belum terikat'),
  * jadi penyaji status dipanggil dengan `k.status`, bukan `d.status`. Kontraknya
  * tetap sama: popup menutup kolom kode kalau perangkat sudah terikat. */
 assert.ok(popup.includes("d.status === 'MENUNGGU' || d.status === 'AKTIF'")
-  && popup.includes("return { jenis: 'status', status: d.status }")
+  && /return \{ jenis: 'status', status: d\.status/.test(popup)
   && popup.includes('tampilkanStatus(akar, k.status)'),
   'popup musik menutup kolom kode kalau perangkat sudah terikat saat registrasi');
 assert.ok(app.includes('kabarSinkron') && app.includes("d.status === 'AKTIF'"),

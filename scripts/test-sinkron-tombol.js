@@ -56,16 +56,23 @@ check(serverJs.includes("app.get('/api/sinkron/status'"), 'rute status ada', '')
 check(serverJs.includes("app.post('/api/sinkron/aktifkan'"), 'rute aktifkan ada', '');
 check(serverJs.includes("app.post('/api/sinkron/kirim'"), 'rute kirim ada', '');
 
-/* NPSN tidak boleh diambil dari body: itu yang mencegah sekolah mengirim atas
- * nama sekolah lain. */
-const blokAktifkan = /app\.post\('\/api\/sinkron\/aktifkan'[\s\S]{0,1500}?\r?\n\}\);/.exec(serverJs);
+/* NPSN akun SEKOLAH tidak boleh diambil dari body: itu yang mencegah sekolah
+ * mengirim atas nama sekolah lain.
+ *
+ * Sejak 2026-12-12 rute ini juga melayani akun ADMIN, yang memang tidak punya
+ * NPSN di sesinya — jadi NPSN dari body hanya sah di dalam cabang admin, dan
+ * wajib lolos pemeriksaan master sekolah + wilayah admin. */
+const blokAktifkan = /app\.post\('\/api\/sinkron\/aktifkan'[\s\S]{0,4000}?\r?\n\}\);/.exec(serverJs);
 check(Boolean(blokAktifkan), 'blok aktifkan terbaca utuh', '');
 if (blokAktifkan) {
-  check(/npsn:\s*req\.currentUser\.npsn/.test(blokAktifkan[0]), 'aktifkan memakai NPSN dari sesi', '');
-  check(!/npsn:\s*(req\.body|body\.)/.test(blokAktifkan[0]), 'aktifkan tidak memakai NPSN kiriman klien', '');
+  check(/let npsn = user\.npsn;/.test(blokAktifkan[0]), 'aktifkan memakai NPSN dari sesi untuk sekolah', '');
+  check(/if \(isAdminRole\(user\)\) \{[\s\S]*?req\.body\.npsn/.test(blokAktifkan[0]),
+    'NPSN dari kiriman hanya dibaca di cabang admin', '');
+  check(/NPSN_DI_LUAR_WILAYAH/.test(blokAktifkan[0]), 'NPSN admin dibatasi wilayahnya', '');
+  check(!/npsn:\s*(req\.body|body\.)/.test(blokAktifkan[0]), 'aktifkan tidak menyerahkan NPSN kiriman apa adanya', '');
 }
-check(/requireSchoolSession/.test(serverJs.slice(serverJs.indexOf('/api/sinkron/status'), serverJs.indexOf('/api/sinkron/status') + 250)),
-  'rute sinkron dijaga sesi sekolah', '');
+check(/requireSchoolOrAdminSession/.test(serverJs.slice(serverJs.indexOf('/api/sinkron/status'), serverJs.indexOf('/api/sinkron/status') + 250)),
+  'rute sinkron dijaga sesi sekolah atau admin', '');
 
 /* ---------- 3. Kirim memakai baris dari paketEkspor ---------- */
 check(paketEksporJs.includes('return { ...hasil, periode, bku, bhp };'), 'paketEkspor mengembalikan bku & bhp', '');

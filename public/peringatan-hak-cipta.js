@@ -161,7 +161,7 @@
       '#bosp-peringatan-hak-cipta .hc-off{display:none!important}',
 
       /* layar sempit: ilustrasi di atas */
-      '@media (max-width:560px){',
+       '@media (max-width:560px){',
       '#bosp-peringatan-hak-cipta .hc-aktivasi{flex-wrap:wrap;gap:7px}',
       '#bosp-peringatan-hak-cipta .hc-aktivasi input{flex:1 1 100%}',
       '#bosp-peringatan-hak-cipta{padding:14px}',
@@ -201,6 +201,16 @@
       + '          <span>Mari gunakan aplikasi ini secara bijak dan sesuai dengan ketentuan yang berlaku.</span></div>'
       + '      </div>'
        + '    </div>'
+       /* Baris NPSN hanya dibuka untuk akun admin: akun sekolah sudah punya NPSN
+        * di sesinya, jadi tidak perlu ditanyakan lagi. */
+       + '    <div class="hc-aktivasi hc-off" id="hc-aktivasi-npsn">'
+       + '      <span class="hc-kunci"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"'
+       + '        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+       + '        <path d="M3 21h18"/><path d="M5 21V8l7-4 7 4v13"/><path d="M10 21v-5h4v5"/></svg></span>'
+       + '      <label for="hc-npsn">NPSN Sekolah :</label>'
+       + '      <input id="hc-npsn" type="text" maxlength="8" inputmode="numeric" autocomplete="off" spellcheck="false"'
+       + '        placeholder="Contoh: 20233250">'
+       + '    </div>'
        + '    <div class="hc-aktivasi" id="hc-aktivasi">'
        + '      <span class="hc-kunci"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"'
        + '        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
@@ -233,11 +243,20 @@
    *
    * Akun admin tidak punya urusan ini, jadi kalau server menolak (401/403)
    * seluruh baris disembunyikan — bukan ditampilkan kosong. */
-  function tampilkanKolom(akar) {
+  function tampilkanKolom(akar, admin) {
     var baris = akar.querySelector('#hc-aktivasi');
     var status = akar.querySelector('#hc-aktivasi-status');
+    var npsn = akar.querySelector('#hc-aktivasi-npsn');
     if (baris) baris.classList.remove('hc-off');
     if (status) status.classList.add('hc-off');
+    /* Akun admin tidak punya NPSN sendiri, jadi NPSN sekolah pangkal kodenya
+     * ditanyakan di sini — memakai kode yang sama, bukan pintu yang lain. */
+    if (npsn) npsn.classList.toggle('hc-off', !admin);
+  }
+
+  function sembunyikanNpsn(akar) {
+    var npsn = akar.querySelector('#hc-aktivasi-npsn');
+    if (npsn) npsn.classList.add('hc-off');
   }
 
   function tampilkanStatus(akar, status) {
@@ -245,6 +264,7 @@
     var kotak = akar.querySelector('#hc-aktivasi-status');
     if (!baris || !kotak) return;
     baris.classList.add('hc-off');
+    sembunyikanNpsn(akar);
     kotak.classList.remove('hc-off');
     kotak.classList.toggle('hc-siap', status === 'AKTIF');
     kotak.textContent = '';
@@ -281,11 +301,11 @@
    * Kalau belum pernah ada jawaban sama sekali, yang tampil "Memeriksa status
    * perangkat…" — bukan kolom kode yang mungkin salah.
    *
-   * Keadaan 'admin' SENGAJA tidak disimpan: akun admin dilewati dari ikatan
-   * perangkat (lib/ikatan-akun.js), jadi kalau akun sekolah memakai laptop yang
-   * sama, jawaban lama milik admin tidak boleh sempat berkedip di layar sekolah.
-   * Membacanya juga tidak perlu jaringan, jadi tidak ada jeda yang perlu ditutup
-   * dengan simpanan. */
+   * Keadaan milik akun ADMIN sengaja tidak disimpan: akun admin tidak terikat
+   * perangkat (lib/ikatan-akun.js) dan tampilannya punya kolom NPSN sendiri, jadi
+   * kalau akun sekolah memakai laptop yang sama, jawaban lama milik admin tidak
+   * boleh sempat berkedip di layar sekolah. Membacanya juga tidak perlu jaringan
+   * — rutenya lokal — sehingga tidak ada jeda yang perlu ditutup dengan simpanan. */
   var KUNCI_KEADAAN = 'bosp.peringatanHakCipta.keadaan';
   var keadaanTerakhir = bacaKeadaanTersimpan();
   var janjiKeadaan = null;
@@ -296,6 +316,7 @@
       if (!mentah) return null;
       var isi = JSON.parse(mentah);
       if (!isi || typeof isi !== 'object') return null;
+      if (isi.admin) return null;
       if (isi.jenis !== 'status' && isi.jenis !== 'kolom' && isi.jenis !== 'tanpa-akun') return null;
       if (isi.jenis === 'status' && isi.status !== 'MENUNGGU' && isi.status !== 'AKTIF') return null;
       return isi;
@@ -304,23 +325,8 @@
 
   function simpanKeadaan(isi) {
     keadaanTerakhir = isi;
-    if (isi && isi.jenis === 'admin') return;   /* lihat catatan di atas */
+    if (isi && isi.admin) return;   /* lihat catatan di atas */
     try { localStorage.setItem(KUNCI_KEADAAN, JSON.stringify(isi)); } catch (_) { /* mode privat */ }
-  }
-
-  /* Apakah musik bisa berbunyi di laptop INI?
-   *
-   * Jalur musik memakai token perangkat — bukan akun. Token itu dibuat sekali
-   * saat perangkat diaktifkan dan disimpan di laptop, lalu dibawa ke Worker
-   * setiap kali lagu diminta. Artinya: akun admin yang masuk di laptop sekolah
-   * yang SUDAH aktif otomatis ikut memakai token itu, tanpa kode apa pun.
-   * Di laptop yang belum pernah diaktifkan, admin tidak punya token — dan memang
-   * tidak ada jalan untuk akun admin mendapatkannya sendiri. */
-  function musikSiap() {
-    return fetch('/api/musik/drive/status', { headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) { return Boolean(d && d.terpasang); })
-      .catch(function () { return false; });
   }
 
   function ambilKeadaan() {
@@ -328,17 +334,20 @@
     janjiKeadaan = (async function () {
       try {
         var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
-        /* Belum ada sesi sama sekali: tidak ada yang perlu diaktifkan di sini. */
-        if (res.status === 401) return { jenis: 'tanpa-akun' };
-        /* Ada sesi tetapi bukan akun sekolah = akun admin. Admin tidak punya
-         * kode aktivasi, jadi yang perlu ditampilkan adalah keadaan musiknya. */
-        if (res.status === 403) return { jenis: 'admin', musik: await musikSiap() };
+        /* Belum ada sesi, atau peran yang tidak berurusan dengan perangkat:
+         * tidak ada yang perlu diaktifkan di sini. */
+        if (res.status === 401 || res.status === 403) return { jenis: 'tanpa-akun' };
         var d = await res.json();
+        /* Akun admin memakai jalur yang SAMA dengan sekolah (kode 8 karakter →
+         * menunggu persetujuan). Bedanya hanya satu kolom: NPSN sekolah pangkal
+         * kodenya, karena akun admin tidak punya NPSN sendiri. `peran` dikirim
+         * rute status supaya popup tahu kolom itu perlu dibuka atau tidak. */
+        var admin = Boolean(d && d.peran === 'ADMIN');
         if (d && d.terdaftar && (d.status === 'MENUNGGU' || d.status === 'AKTIF')) {
-          return { jenis: 'status', status: d.status };
+          return { jenis: 'status', status: d.status, admin: admin };
         }
         /* Belum terdaftar, atau sudah dicabut: kolom dibuka lagi. */
-        return { jenis: 'kolom' };
+        return { jenis: 'kolom', admin: admin };
       } catch (_) {
         /* Jaringan mati: jangan menebak, pakai jawaban terakhir yang tersimpan. */
         return null;
@@ -361,36 +370,17 @@
     var kotak = akar.querySelector('#hc-aktivasi-status');
     if (!baris || !kotak) return;
     baris.classList.add('hc-off');
+    sembunyikanNpsn(akar);
     kotak.classList.remove('hc-off');
     kotak.classList.remove('hc-siap');
     kotak.textContent = 'Memeriksa status perangkat…';
-  }
-
-  /* Akun admin: tidak ada kode aktivasi yang bisa dimasukkan. Yang berguna
-   * hanyalah keterangan apakah musik di laptop ini bisa berbunyi atau tidak —
-   * supaya admin tidak menebak-nebak kenapa pemutarnya diam. */
-  function tampilkanAdmin(akar, siap) {
-    var baris = akar.querySelector('#hc-aktivasi');
-    var kotak = akar.querySelector('#hc-aktivasi-status');
-    if (!baris || !kotak) return;
-    baris.classList.add('hc-off');
-    kotak.classList.remove('hc-off');
-    kotak.classList.toggle('hc-siap', Boolean(siap));
-    kotak.textContent = '';
-    var titik = document.createElement('span');
-    titik.className = 'hc-titik';
-    var teks = document.createElement('span');
-    teks.textContent = siap
-      ? 'Musik siap di laptop ini. Token perangkat sudah ada; akun admin tidak perlu kode aktivasi.'
-      : 'Akun admin tidak memakai kode aktivasi. Musik baru berbunyi di laptop ini setelah perangkatnya diaktifkan lewat akun sekolah.';
-    kotak.appendChild(titik);
-    kotak.appendChild(teks);
   }
 
   function sembunyikanAktivasi(akar) {
     var baris = akar.querySelector('#hc-aktivasi');
     var kotak = akar.querySelector('#hc-aktivasi-status');
     if (baris) baris.classList.add('hc-off');
+    sembunyikanNpsn(akar);
     if (kotak) kotak.classList.add('hc-off');
   }
 
@@ -398,8 +388,7 @@
     if (!k) return;
     if (k.jenis === 'status') tampilkanStatus(akar, k.status);
     else if (k.jenis === 'tanpa-akun') sembunyikanAktivasi(akar);
-    else if (k.jenis === 'admin') tampilkanAdmin(akar, k.musik);
-    else tampilkanKolom(akar);
+    else tampilkanKolom(akar, k.admin);
   }
 
   async function bacaKeadaan(akar) {
@@ -427,17 +416,33 @@
     var input = akar.querySelector('#hc-kode');
     if (!input) return { adaKode: false, ok: true };
     var kode = String(input.value || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (!kode) return { adaKode: false, ok: true };
+    /* Kolom NPSN hanya terbuka untuk akun admin. Kalau terlihat, NPSN wajib —
+     * tanpa NPSN server tidak tahu kode ini pangkalnya sekolah mana. */
+    var barisNpsn = akar.querySelector('#hc-aktivasi-npsn');
+    var kolomNpsn = akar.querySelector('#hc-npsn');
+    var perluNpsn = Boolean(barisNpsn && !barisNpsn.classList.contains('hc-off') && kolomNpsn);
+    var npsn = perluNpsn ? String(kolomNpsn.value || '').replace(/\D/g, '') : '';
+    if (!kode && !npsn) return { adaKode: false, ok: true };
+    if (!kode) {
+      pesanGalat(akar, 'Kode aktivasi wajib diisi.');
+      return { adaKode: true, ok: false };
+    }
     if (kode.length !== 8) {
       pesanGalat(akar, 'Kode aktivasi harus 8 karakter.');
       return { adaKode: true, ok: false };
     }
+    if (perluNpsn && npsn.length < 6) {
+      pesanGalat(akar, 'NPSN sekolah wajib diisi (6–12 angka).');
+      return { adaKode: true, ok: false };
+    }
     pesanGalat(akar, '');
     try {
+      var isi = { kode: kode };
+      if (perluNpsn) isi.npsn = npsn;
       var res = await fetch('/api/sinkron/aktifkan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ kode: kode })
+        body: JSON.stringify(isi)
       });
       var d = {};
       try { d = await res.json(); } catch (_) { d = {}; }
@@ -448,8 +453,9 @@
       input.value = '';
       var statusBaru = String(d.status || 'MENUNGGU');
       tampilkanStatus(akar, statusBaru);
-      /* Simpan: buka popup berikutnya langsung menampilkan status ini. */
-      simpanKeadaan({ jenis: 'status', status: statusBaru });
+      /* Simpan: buka popup berikutnya langsung menampilkan status ini. Hasil
+       * aktivasi jalur admin tidak disimpan (lihat catatan KUNCI_KEADAAN). */
+      simpanKeadaan({ jenis: 'status', status: statusBaru, admin: perluNpsn });
       return { adaKode: true, ok: true };
     } catch (e) {
       pesanGalat(akar, 'Tidak bisa menghubungi server: ' + ((e && e.message) || e));
@@ -503,6 +509,19 @@
         tutup(akar, centang);
       });
 
+      /* Kolom NPSN (admin) hanya menerima angka. */
+      var npsnInput = akar.querySelector('#hc-npsn');
+      if (npsnInput) {
+        npsnInput.addEventListener('input', function () {
+          npsnInput.value = npsnInput.value.replace(/\D/g, '').slice(0, 12);
+          pesanGalat(akar, '');
+        });
+        npsnInput.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter') return;
+          e.preventDefault();
+          akar.querySelector('#hc-kode').focus();
+        });
+      }
       /* Enter di kolom kode = menekan "Mengerti". */
       var kodeInput = akar.querySelector('#hc-kode');
       if (kodeInput) {
