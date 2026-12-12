@@ -47,4 +47,14 @@ const r = rapikan(asli);
 ok('catatan rilis 3.0.20 terurai', r.judul.startsWith('v3.0.20') && r.butir.length >= 5, r.judul + ' / ' + r.butir.length + ' butir');
 ok('catatan rilis 3.0.20 bebas markdown mentah', !/\*\*/.test(r.butir.join(' ')), r.butir[0]);
 
+/* Tebal yang terlipat dua baris: markdown-nya sah, tapi pembersih per baris dulu
+ * meloloskannya dan pengguna melihat "**" di jendela pembaruan. Kasus ini nyata
+ * pada catatan 3.1.2. */
+const lipat = rapikan('# v9.9.9 — uji\n\nParagraf dengan **tebal yang terlipat\ndi baris kedua** lalu selesai.');
+ok('tebal terlipat dua baris dibuang',
+  !/\*\*/.test(lipat.paragraf.join(' ')),
+  JSON.stringify(lipat.paragraf));
+const sisa = rapikan('# v9.9.9 — uji\n\nKalimat dengan ** pembuka tanpa penutup.');
+ok('sisa tanda ** tanpa pasangan dibuang', !/\*\*/.test(sisa.paragraf.join(' ')), JSON.stringify(sisa.paragraf));
+
 console.log('\nCATATAN RILIS: ' + (process.exitCode ? 'ADA YANG GAGAL' : 'LULUS (' + lulus + ' pemeriksaan)'));
