@@ -1328,7 +1328,10 @@ app.post('/api/auth/login', async (req, res) => {
       }
       return res.status(401).json({ error: 'Username atau Password tidak cocok.' });
     }
-    /* Satu instalasi satu akun: akun pertama yang berhasil login mengikat perangkat. */
+    /* Satu instalasi satu akun: akun sekolah pertama yang berhasil login mengikat
+     * perangkat. Akun admin DILEWATI (lib/ikatan-akun.periksa): admin harus bisa
+     * masuk dari laptop sekolah yang sudah terikat, dan laptop admin tidak boleh
+     * mengunci perangkat sehingga akun sekolahnya tidak bisa masuk. */
     const ikatan = await ikatanAkun.periksa(user);
     if (!ikatan.ok) return res.status(403).json({ code: ikatan.kode, error: ikatan.alasan, ikatan: ikatan.ikatan });
     if (activeSessionConflict(user, req)) return res.status(409).json({ code: 'ACCOUNT_ALREADY_ACTIVE', error: 'Akun ini sedang aktif di perangkat atau browser lain.' });

@@ -128,6 +128,17 @@ function panggil(cookie) {
     const masuk = await login(admin.username, admin.password);
     check(masuk.status === 200 && Boolean(masuk.cookie), 'Login Admin Kecamatan A berhasil', 'status ' + masuk.status);
     const api = panggil(masuk.cookie);
+    /* Sejak 2026-12-12 akun admin TIDAK lagi mengikat perangkat saat login
+     * (lib/ikatan-akun.js). Bagian 8 di bawah justru menguji "perangkat terikat
+     * ke ADMIN, lalu akun sekolah meminta lepas" — jadi ikatannya dibuat
+     * eksplisit di sini, bukan lagi sebagai efek samping login. */
+    await require('../lib/ikatan-akun').ikat({
+      id: 'u-admin-a',
+      username: admin.username,
+      role: 'ADMIN_KECAMATAN',
+      kecamatanId: 'kec-a',
+      kabupatenId: 'kab-ka'
+    });
 
     /* ---------- 3. Daftar akun hanya wilayah sendiri ---------- */
     const daftar = await api('GET', '/api/kecamatan/akun');

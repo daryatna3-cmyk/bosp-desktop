@@ -134,6 +134,23 @@ check(/e\.ctrlKey \|\| e\.metaKey/.test(modul) && /e\.shiftKey/.test(modul), 'bu
 check(!/tombol === 'a'/.test(fs.readFileSync(path.join(ROOT, 'main.js'), 'utf8')),
   'Ctrl+Shift+A tidak dipakai pintasan aplikasi lain di main.js', '');
 
+/* ---------- 5c. Akun admin: dilewati ikatan, tapi keadaan musiknya dijelaskan ----------
+ * Admin tidak punya kode aktivasi (lib/ikatan-akun.js), jadi popup tidak boleh
+ * menawarkan kolom kode kepada admin. Yang ditampilkan hanya keadaan musik di
+ * laptop itu, karena token perangkat memang milik laptop, bukan akun. */
+check(/function musikSiap/.test(modul) && /\/api\/musik\/drive\/status/.test(modul),
+  'keadaan musik dibaca dari /api/musik/drive/status', '');
+check(/res\.status === 401\) return \{ jenis: 'tanpa-akun' \}/.test(modul),
+  '401 (belum ada sesi) tidak lagi disamakan dengan admin', '');
+check(/res\.status === 403\) return \{ jenis: 'admin', musik: await musikSiap\(\) \}/.test(modul),
+  '403 (akun admin) memakai keadaan musik, bukan kolom kode', '');
+check(/function tampilkanAdmin/.test(modul) && /jenis === 'admin'\) tampilkanAdmin/.test(modul),
+  'keadaan admin punya penyaji sendiri', '');
+check(/akun admin tidak perlu kode aktivasi/.test(modul),
+  'kalimat untuk admin menyebut kode aktivasi tidak diperlukan', '');
+check(/if \(isi && isi\.jenis === 'admin'\) return;/.test(modul),
+  'keadaan admin tidak ikut disimpan (tidak berkedip di layar sekolah)', '');
+
 /* ---------- 6. Gambar ilustrasi ---------- */
 const gambar = path.join(ROOT, 'public', 'assets', 'peringatan-musik-3d.png');
 check(fs.existsSync(gambar), 'ilustrasi peringatan ada', gambar);

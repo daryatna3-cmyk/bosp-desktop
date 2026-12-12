@@ -279,7 +279,13 @@
    * Sekarang: jawaban terakhir disimpan (ingatan + localStorage), dipakai
    * seketika saat popup dibuka, lalu diperbarui diam-diam di latar belakang.
    * Kalau belum pernah ada jawaban sama sekali, yang tampil "Memeriksa status
-   * perangkat…" — bukan kolom kode yang mungkin salah. */
+   * perangkat…" — bukan kolom kode yang mungkin salah.
+   *
+   * Keadaan 'admin' SENGAJA tidak disimpan: akun admin dilewati dari ikatan
+   * perangkat (lib/ikatan-akun.js), jadi kalau akun sekolah memakai laptop yang
+   * sama, jawaban lama milik admin tidak boleh sempat berkedip di layar sekolah.
+   * Membacanya juga tidak perlu jaringan, jadi tidak ada jeda yang perlu ditutup
+   * dengan simpanan. */
   var KUNCI_KEADAAN = 'bosp.peringatanHakCipta.keadaan';
   var keadaanTerakhir = bacaKeadaanTersimpan();
   var janjiKeadaan = null;
@@ -298,7 +304,23 @@
 
   function simpanKeadaan(isi) {
     keadaanTerakhir = isi;
+    if (isi && isi.jenis === 'admin') return;   /* lihat catatan di atas */
     try { localStorage.setItem(KUNCI_KEADAAN, JSON.stringify(isi)); } catch (_) { /* mode privat */ }
+  }
+
+  /* Apakah musik bisa berbunyi di laptop INI?
+   *
+   * Jalur musik memakai token perangkat — bukan akun. Token itu dibuat sekali
+   * saat perangkat diaktifkan dan disimpan di laptop, lalu dibawa ke Worker
+   * setiap kali lagu diminta. Artinya: akun admin yang masuk di laptop sekolah
+   * yang SUDAH aktif otomatis ikut memakai token itu, tanpa kode apa pun.
+   * Di laptop yang belum pernah diaktifkan, admin tidak punya token — dan memang
+   * tidak ada jalan untuk akun admin mendapatkannya sendiri. */
+  function musikSiap() {
+    return fetch('/api/musik/drive/status', { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { return Boolean(d && d.terpasang); })
+      .catch(function () { return false; });
   }
 
   function ambilKeadaan() {
@@ -306,8 +328,11 @@
     janjiKeadaan = (async function () {
       try {
         var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
-        /* Bukan akun sekolah: tidak ada yang perlu diaktifkan di sini. */
-        if (res.status === 401 || res.status === 403) return { jenis: 'tanpa-akun' };
+        /* Belum ada sesi sama sekali: tidak ada yang perlu diaktifkan di sini. */
+        if (res.status === 401) return { jenis: 'tanpa-akun' };
+        /* Ada sesi tetapi bukan akun sekolah = akun admin. Admin tidak punya
+         * kode aktivasi, jadi yang perlu ditampilkan adalah keadaan musiknya. */
+        if (res.status === 403) return { jenis: 'admin', musik: await musikSiap() };
         var d = await res.json();
         if (d && d.terdaftar && (d.status === 'MENUNGGU' || d.status === 'AKTIF')) {
           return { jenis: 'status', status: d.status };
@@ -341,6 +366,27 @@
     kotak.textContent = 'Memeriksa status perangkat…';
   }
 
+  /* Akun admin: tidak ada kode aktivasi yang bisa dimasukkan. Yang berguna
+   * hanyalah keterangan apakah musik di laptop ini bisa berbunyi atau tidak —
+   * supaya admin tidak menebak-nebak kenapa pemutarnya diam. */
+  function tampilkanAdmin(akar, siap) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    var kotak = akar.querySelector('#hc-aktivasi-status');
+    if (!baris || !kotak) return;
+    baris.classList.add('hc-off');
+    kotak.classList.remove('hc-off');
+    kotak.classList.toggle('hc-siap', Boolean(siap));
+    kotak.textContent = '';
+    var titik = document.createElement('span');
+    titik.className = 'hc-titik';
+    var teks = document.createElement('span');
+    teks.textContent = siap
+      ? 'Musik siap di laptop ini. Token perangkat sudah ada; akun admin tidak perlu kode aktivasi.'
+      : 'Akun admin tidak memakai kode aktivasi. Musik baru berbunyi di laptop ini setelah perangkatnya diaktifkan lewat akun sekolah.';
+    kotak.appendChild(titik);
+    kotak.appendChild(teks);
+  }
+
   function sembunyikanAktivasi(akar) {
     var baris = akar.querySelector('#hc-aktivasi');
     var kotak = akar.querySelector('#hc-aktivasi-status');
@@ -352,6 +398,7 @@
     if (!k) return;
     if (k.jenis === 'status') tampilkanStatus(akar, k.status);
     else if (k.jenis === 'tanpa-akun') sembunyikanAktivasi(akar);
+    else if (k.jenis === 'admin') tampilkanAdmin(akar, k.musik);
     else tampilkanKolom(akar);
   }
 

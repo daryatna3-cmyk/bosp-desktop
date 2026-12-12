@@ -115,14 +115,13 @@ async function call(method, url, body, cookie) {
     await new Promise(r => setTimeout(r, 400));
   }
 
-  console.log('[0] Login admin kecamatan mengikat role & cakupan');
+  console.log('[0] Akun admin tidak ikut ikatan perangkat (keputusan 2026-12-12)');
   await ikatan.lepas();
   const loginAdminUji = await call('POST', '/api/auth/login', { username: 'adminkec@uji', password: 'AdminKec123' });
-  equal('login admin kecamatan mengikat role dan cakupan', loginAdminUji.status, 200);
-  const ikatanAdmin = await ikatan.baca();
-  equal('role admin tersimpan dalam ikatan', ikatanAdmin.role, 'ADMIN_KECAMATAN');
-  equal('wilayah admin kecamatan tersimpan dalam ikatan', ikatanAdmin.kecamatanId, 'kec-i');
-  await ikatan.lepas(); // bagian [1] menguji perangkat yang belum terikat
+  equal('login admin kecamatan di perangkat bebas tetap 200', loginAdminUji.status, 200);
+  equal('akun admin TIDAK mengikat perangkat', await ikatan.baca(), null);
+  check('peran admin dikenali modul ikatan',
+    ikatan.peranAdmin({ role: 'ADMIN_KECAMATAN' }) === true && ikatan.peranAdmin({ role: 'SEKOLAH' }) === false);
 
   console.log('[1] Login pertama mengikat perangkat');
   equal('sebelum login belum terikat', await ikatan.baca(), null);
@@ -131,6 +130,15 @@ async function call(method, url, body, cookie) {
   const setelah = await ikatan.baca();
   equal('perangkat terikat ke akun pertama', setelah && setelah.username, 'ikat1@uji');
   equal('nama sekolah tersimpan di ikatan', setelah && setelah.namaSekolah, 'SD IKAT 1');
+
+  console.log('\n[1b] Admin tetap masuk di laptop yang sudah terikat akun sekolah');
+  const adminDiLaptopSekolah = await call('POST', '/api/auth/login', { username: 'adminkec@uji', password: 'AdminKec123' });
+  equal('admin masuk di perangkat terikat 200', adminDiLaptopSekolah.status, 200);
+  const ikatanTetap = await ikatan.baca();
+  equal('ikatan perangkat tidak berpindah ke admin', ikatanTetap && ikatanTetap.username, 'ikat1@uji');
+  const adminSuperDiLaptopSekolah = await call('POST', '/api/auth/login', { username: 'admin@uji', password: 'AdminUji123' });
+  equal('super admin juga masuk di perangkat terikat 200', adminSuperDiLaptopSekolah.status, 200);
+  equal('ikatan masih milik akun sekolah sesudah super admin', (await ikatan.baca()).username, 'ikat1@uji');
 
   console.log('\n[2] Akun lain ditolak');
   const masuk2 = await call('POST', '/api/auth/login', { username: 'ikat2@uji', password: 'SandiUji123' });

@@ -50,8 +50,12 @@ assert.ok(app.includes('Perangkat belum terikat'),
   'kalau gagal, sekolah diberi tahu bahwa kode masih perlu diisi sekali lagi');
 
 /* ---------- dua pintu lama tidak menagih lagi ---------- */
+/* Sejak 3.1.3 populasi status dipindah ke satu tempat (`terapkanKeadaan`),
+ * jadi penyaji status dipanggil dengan `k.status`, bukan `d.status`. Kontraknya
+ * tetap sama: popup menutup kolom kode kalau perangkat sudah terikat. */
 assert.ok(popup.includes("d.status === 'MENUNGGU' || d.status === 'AKTIF'")
-  && popup.includes('tampilkanStatus(akar, d.status)'),
+  && popup.includes("return { jenis: 'status', status: d.status }")
+  && popup.includes('tampilkanStatus(akar, k.status)'),
   'popup musik menutup kolom kode kalau perangkat sudah terikat saat registrasi');
 assert.ok(app.includes('kabarSinkron') && app.includes("d.status === 'AKTIF'"),
   'tab Kirim ke Admin memakai status yang sama, jadi kotak kode tidak muncul lagi');
