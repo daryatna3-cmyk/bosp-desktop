@@ -103,8 +103,23 @@ check(!indexHtml.includes('aktivasi-kode-ui.js'), 'index.html tidak memuat skrip
 check(!fs.existsSync(path.join(ROOT, 'public', 'aktivasi-kode-ui.js')), 'berkas aktivasi-kode-ui.js sudah dihapus', '');
 /* Penanda "jangan ingatkan lagi" tidak boleh mengunci perangkat yang belum
  * pernah memasukkan kode: tanpa popup, kolomnya tidak bisa dijangkau. */
-check(/tampilkanBilaPerlu/.test(modul) && /terdaftar === false/.test(modul),
+check(/tampilkanBilaPerlu/.test(modul) && /jenis === 'kolom'/.test(modul),
   'perangkat belum terdaftar tetap bisa membuka popup', '');
+
+/* ---------- 5a. Status tampil tanpa jeda ----------
+ * Popup tidak boleh menampilkan kolom kode lebih dulu lalu berganti status:
+ * sekolah yang perangkatnya sudah aktif sempat melihat kolom kosong. */
+check(/function ambilKeadaan/.test(modul), 'keadaan perangkat punya penjemput', '');
+check(/function siapkanKeadaan/.test(modul), 'keadaan dijemput lebih awal (prefetch)', '');
+check(/KUNCI_KEADAAN = 'bosp\.peringatanHakCipta\.keadaan'/.test(modul), 'jawaban terakhir disimpan di localStorage', '');
+check(/siapkanKeadaan\(\);\s*\n\s*tampilkanBilaPerlu\(\);/.test(modul), 'prefetch dijalankan sebelum popup diputuskan tampil', '');
+const badanBaca = modul.slice(modul.indexOf('async function bacaKeadaan'));
+check(badanBaca.indexOf('keadaanTerakhir') < badanBaca.indexOf('await ambilKeadaan'),
+  'jawaban tersimpan dipakai SEBELUM menunggu jaringan', '');
+check(/function tampilkanMemeriksa/.test(modul) && /Memeriksa status perangkat/.test(modul),
+  'ada keadaan "Memeriksa status perangkat…" saat jawaban belum ada', '');
+const badanLepas = modul.slice(modul.indexOf('function lepas() {'), modul.indexOf('window.bospPeringatan = {'));
+check(/removeItem\(KUNCI_KEADAAN\)/.test(badanLepas), 'jawaban tersimpan dibuang saat keluar akun', '');
 
 /* ---------- 5b. Pintasan membuka lagi ----------
  * Popup bisa ditutup, dan setelah itu satu-satunya jalan kembali adalah

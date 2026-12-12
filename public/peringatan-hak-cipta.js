@@ -268,27 +268,111 @@
     galat.classList.toggle('hc-off', !teks);
   }
 
+  /* ------------------------------------------------------- keadaan perangkat
+   *
+   * Kenapa tidak lagi membaca langsung di dalam tampilkan(): membaca
+   * /api/sinkron/status butuh perjalanan ke server (yang sekaligus menanyakan
+   * keadaan ke Supabase). Kalau popup menunggu jawaban itu sambil menampilkan
+   * kolom kode, sekolah yang perangkatnya SUDAH aktif sempat melihat kolom
+   * kosong lebih dulu — persis kedipan yang dikeluhkan pemilik 2026-12-12.
+   *
+   * Sekarang: jawaban terakhir disimpan (ingatan + localStorage), dipakai
+   * seketika saat popup dibuka, lalu diperbarui diam-diam di latar belakang.
+   * Kalau belum pernah ada jawaban sama sekali, yang tampil "Memeriksa status
+   * perangkat…" — bukan kolom kode yang mungkin salah. */
+  var KUNCI_KEADAAN = 'bosp.peringatanHakCipta.keadaan';
+  var keadaanTerakhir = bacaKeadaanTersimpan();
+  var janjiKeadaan = null;
+
+  function bacaKeadaanTersimpan() {
+    try {
+      var mentah = localStorage.getItem(KUNCI_KEADAAN);
+      if (!mentah) return null;
+      var isi = JSON.parse(mentah);
+      if (!isi || typeof isi !== 'object') return null;
+      if (isi.jenis !== 'status' && isi.jenis !== 'kolom' && isi.jenis !== 'tanpa-akun') return null;
+      if (isi.jenis === 'status' && isi.status !== 'MENUNGGU' && isi.status !== 'AKTIF') return null;
+      return isi;
+    } catch (_) { return null; }
+  }
+
+  function simpanKeadaan(isi) {
+    keadaanTerakhir = isi;
+    try { localStorage.setItem(KUNCI_KEADAAN, JSON.stringify(isi)); } catch (_) { /* mode privat */ }
+  }
+
+  function ambilKeadaan() {
+    if (janjiKeadaan) return janjiKeadaan;
+    janjiKeadaan = (async function () {
+      try {
+        var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
+        /* Bukan akun sekolah: tidak ada yang perlu diaktifkan di sini. */
+        if (res.status === 401 || res.status === 403) return { jenis: 'tanpa-akun' };
+        var d = await res.json();
+        if (d && d.terdaftar && (d.status === 'MENUNGGU' || d.status === 'AKTIF')) {
+          return { jenis: 'status', status: d.status };
+        }
+        /* Belum terdaftar, atau sudah dicabut: kolom dibuka lagi. */
+        return { jenis: 'kolom' };
+      } catch (_) {
+        /* Jaringan mati: jangan menebak, pakai jawaban terakhir yang tersimpan. */
+        return null;
+      } finally {
+        janjiKeadaan = null;
+      }
+    })();
+    return janjiKeadaan;
+  }
+
+  /* Dipanggil lebih awal — saat shell aplikasi siap — supaya saat popup muncul
+   * jawabannya biasanya sudah ada di tangan, bukan baru mulai dijemput. */
+  function siapkanKeadaan() {
+    if (janjiKeadaan) return;
+    ambilKeadaan().then(function (k) { if (k) simpanKeadaan(k); }).catch(function () { });
+  }
+
+  function tampilkanMemeriksa(akar) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    var kotak = akar.querySelector('#hc-aktivasi-status');
+    if (!baris || !kotak) return;
+    baris.classList.add('hc-off');
+    kotak.classList.remove('hc-off');
+    kotak.classList.remove('hc-siap');
+    kotak.textContent = 'Memeriksa status perangkat…';
+  }
+
+  function sembunyikanAktivasi(akar) {
+    var baris = akar.querySelector('#hc-aktivasi');
+    var kotak = akar.querySelector('#hc-aktivasi-status');
+    if (baris) baris.classList.add('hc-off');
+    if (kotak) kotak.classList.add('hc-off');
+  }
+
+  function terapkanKeadaan(akar, k) {
+    if (!k) return;
+    if (k.jenis === 'status') tampilkanStatus(akar, k.status);
+    else if (k.jenis === 'tanpa-akun') sembunyikanAktivasi(akar);
+    else tampilkanKolom(akar);
+  }
+
   async function bacaKeadaan(akar) {
     var baris = akar.querySelector('#hc-aktivasi');
     if (!baris) return;
-    try {
-      var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
-      /* Bukan akun sekolah: tidak ada yang perlu diaktifkan di sini. */
-      if (res.status === 401 || res.status === 403) {
-        baris.classList.add('hc-off');
-        var kotak = akar.querySelector('#hc-aktivasi-status');
-        if (kotak) kotak.classList.add('hc-off');
-        return;
-      }
-      var d = await res.json();
-      if (d && d.terdaftar && (d.status === 'MENUNGGU' || d.status === 'AKTIF')) {
-        tampilkanStatus(akar, d.status);
-      } else {
-        /* Belum terdaftar, atau sudah dicabut: kolom dibuka lagi supaya kode
-         * baru bisa dimasukkan. */
-        tampilkanKolom(akar);
-      }
-    } catch (_) { /* jaringan mati: biarkan kolom apa adanya */ }
+
+    /* 1. Tampilkan apa yang sudah diketahui — tanpa menunggu jaringan. */
+    if (keadaanTerakhir) terapkanKeadaan(akar, keadaanTerakhir);
+    else tampilkanMemeriksa(akar);
+
+    /* 2. Perbarui diam-diam; kalau berubah, tampilan ikut berubah. */
+    var k = await ambilKeadaan();
+    if (!k) {
+      /* Tidak bisa menghubungi server: kalau belum ada jawaban tersimpan,
+       * buka kolom kode supaya perangkat baru tetap punya jalan masuk. */
+      if (!keadaanTerakhir) tampilkanKolom(akar);
+      return;
+    }
+    simpanKeadaan(k);
+    terapkanKeadaan(akar, k);
   }
 
   /* Mengembalikan { adaKode, ok }. Pemanggil memutuskan menutup atau tidak. */
@@ -315,7 +399,10 @@
         return { adaKode: true, ok: false };
       }
       input.value = '';
-      tampilkanStatus(akar, String(d.status || 'MENUNGGU'));
+      var statusBaru = String(d.status || 'MENUNGGU');
+      tampilkanStatus(akar, statusBaru);
+      /* Simpan: buka popup berikutnya langsung menampilkan status ini. */
+      simpanKeadaan({ jenis: 'status', status: statusBaru });
       return { adaKode: true, ok: true };
     } catch (e) {
       pesanGalat(akar, 'Tidak bisa menghubungi server: ' + ((e && e.message) || e));
@@ -410,12 +497,11 @@
    * kirim data dan musik ikut mati tanpa jalan keluar. */
   async function tampilkanBilaPerlu() {
     if (!sudahDisembunyikan()) { tampilkan(); return; }
-    try {
-      var res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
-      if (!res.ok) return;
-      var d = await res.json();
-      if (d && d.terdaftar === false) tampilkan(true);
-    } catch (_) { /* tanpa jaringan: hormati penanda */ }
+    /* Memakai hasil jemputan yang sama dengan popup — satu permintaan, bukan dua. */
+    var k = await ambilKeadaan();
+    if (!k) return;                       /* tanpa jaringan: hormati penanda */
+    simpanKeadaan(k);
+    if (k.jenis === 'kolom') tampilkan(true);   /* perangkat belum terdaftar */
   }
 
   /* ------------------------------------------------------------- pintasan
@@ -444,14 +530,22 @@
      * menelannya lebih dulu. */
     document.addEventListener('keydown', onPintasan, true);
 
-    /* Muncul setelah shell aplikasi siap, bukan di layar masuk. */
-    window.addEventListener('bosp:login-ready', function () { tampilkanBilaPerlu(); });
+    /* Muncul setelah shell aplikasi siap, bukan di layar masuk.
+     * Keadaan perangkat dijemput LEBIH DULU: saat popup muncul, jawabannya
+     * biasanya sudah ada sehingga status tampil tanpa jeda. */
+    window.addEventListener('bosp:login-ready', function () {
+      siapkanKeadaan();
+      tampilkanBilaPerlu();
+    });
 
     /* Kalau modul ini dimuat setelah sesi sudah siap (mis. skrip disuntik
      * belakangan), event di atas tidak akan pernah datang lagi. Patokannya
      * #app-shell yang sudah tidak .hidden — bukan layar masuk. */
     var shell = document.getElementById('app-shell');
-    if (shell && !shell.classList.contains('hidden')) tampilkanBilaPerlu();
+    if (shell && !shell.classList.contains('hidden')) {
+      siapkanKeadaan();
+      tampilkanBilaPerlu();
+    }
   }
 
   function lepas() {
@@ -461,6 +555,11 @@
     }
     sedangTampil = false;
     document.removeEventListener('keydown', onEscape, true);
+    /* Keluar akun: buang jawaban tersimpan. Satu instalasi satu akun, tapi
+     * kalau admin masuk lalu keluar lagi, status sekolah sebelumnya tidak boleh
+     * terbawa ke akun berikutnya. */
+    keadaanTerakhir = null;
+    try { localStorage.removeItem(KUNCI_KEADAAN); } catch (_) { }
   }
 
   window.bospPeringatan = {
