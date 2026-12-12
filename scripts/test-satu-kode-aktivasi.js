@@ -56,10 +56,27 @@ assert.ok(popup.includes("d.status === 'MENUNGGU' || d.status === 'AKTIF'")
 assert.ok(app.includes('kabarSinkron') && app.includes("d.status === 'AKTIF'"),
   'tab Kirim ke Admin memakai status yang sama, jadi kotak kode tidak muncul lagi');
 
+/* ---------- status yang nyangkut "menunggu" ---------- */
+/* lib/sinkron-sekolah.status() mengembalikan `terdaftar`, bukan `terpasang`.
+ * Pemeriksaan yang salah kunci membuat rute status tidak pernah bertanya ke
+ * server, sehingga perangkat yang sudah disetujui admin tetap "Menunggu". */
+const ruteStatus = server.slice(server.indexOf("app.get('/api/sinkron/status'"));
+const badanStatus = ruteStatus.slice(0, ruteStatus.indexOf('});') + 3);
+assert.ok(badanStatus.includes('lokal.terdaftar') && !badanStatus.includes('lokal.terpasang'),
+  'rute status memakai kunci yang benar (terdaftar) supaya mau bertanya ke server');
+assert.ok(!app.includes('.terpasang'),
+  'halaman tidak lagi memakai kunci `terpasang` yang tidak pernah dikirim server');
+
+/* ---------- kalimat status di popup ---------- */
+assert.ok(popup.includes('Kode aktivasi sudah masuk dan perangkat ini sudah aktif'),
+  'status AKTIF menyebut kode sudah masuk DAN perangkat aktif');
+assert.ok(popup.includes('Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.'),
+  'status MENUNGGU menyebut kode sudah masuk');
+
 /* ---------- kode di dua tempat itu memang kode yang sama ---------- */
 assert.ok(persetujuan.includes("'AKTIVASI-' + PANJANG_KODE_SINGKAT + '|'"),
   'kode 8 karakter diturunkan dari NPSN + rahasia di aplikasi');
 assert.ok(fungsi.includes("'AKTIVASI-' + PANJANG_KODE + '|'"),
   'server memakai turunan yang identik, jadi kode registrasi = kode perangkat');
 
-console.log('\nSATU KODE AKTIVASI: LULUS (13 pemeriksaan)');
+console.log('\nSATU KODE AKTIVASI: LULUS (17 pemeriksaan)');

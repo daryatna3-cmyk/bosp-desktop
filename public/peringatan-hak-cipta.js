@@ -251,8 +251,11 @@
     var titik = document.createElement('span');
     titik.className = 'hc-titik';
     var teks = document.createElement('span');
+    /* Dua kalimat ini yang dibaca sekolah setelah kode masuk (arahan pemilik
+     * 2026-12-12): AKTIF harus menyebut kode sudah masuk DAN perangkat aktif;
+     * MENUNGGU cukup menyebut kode sudah masuk. */
     teks.textContent = status === 'AKTIF'
-      ? 'Perangkat ini sudah aktif. Musik dan kirim data siap dipakai.'
+      ? 'Kode aktivasi sudah masuk dan perangkat ini sudah aktif. Musik dan kirim data siap dipakai.'
       : 'Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.';
     kotak.appendChild(titik);
     kotak.appendChild(teks);

@@ -2488,7 +2488,7 @@
           ? 'Perangkat langsung aktif: sinkron dan musik siap dipakai.'
           : 'Perangkat terdaftar. Sinkron dan musik menyala setelah admin kecamatan menyetujui.');
       } else if (ikatPerangkat && ikatPerangkat.alasan) {
-        toast('Perangkat belum terikat: ' + ikatPerangkat.alasan + ' Isi kode aktivasi sekali di tab Kirim ke Admin.', true);
+        toast('Perangkat belum terikat: ' + ikatPerangkat.alasan + ' Masukkan kode aktivasi sekali di popup peringatan musik.', true);
       }
       await bootApplication(false);
     } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
@@ -5958,16 +5958,13 @@
    */
   let sinkronStatus = null;
 
+  /* Gaya untuk kolom kode di tab Ekspor Paket ikut dihapus bersama kolomnya
+   * (2026-12-12). Yang tersisa hanya warna teks status. */
   function gayaSinkronSekali() {
     if (document.getElementById('bosp-sinkron-style')) return;
     const s = document.createElement('style');
     s.id = 'bosp-sinkron-style';
     s.textContent = [
-      '#sinkron-aktivasi-kotak{display:flex;align-items:center;gap:8px;flex-wrap:wrap}',
-      '#sinkron-aktivasi-kotak.hidden{display:none}',
-      '#sinkron-kode{flex:1 1 200px;min-width:160px;padding:9px 12px;border-radius:9px;',
-      'border:1px solid #b9cbe4;font:inherit;letter-spacing:2px;text-transform:uppercase}',
-      '#sinkron-kode:focus{outline:2px solid #2f8fe6;outline-offset:1px}',
       '#sinkron-perangkat-info.sinkron-aktif{color:#1c6b3f}',
       '#sinkron-perangkat-info.sinkron-tunggu{color:#9a6209}',
     ].join('');
@@ -5982,27 +5979,31 @@
     p.classList.toggle('sinkron-tunggu', jenis === 'tunggu');
   }
 
+  /* Sejak 2026-12-12 kolom kode aktivasi TIDAK ADA LAGI di tab ini. Satu-satunya
+   * pintu memasukkan kode adalah popup peringatan musik: di situ kode dipakai
+   * sekali, dan statusnya ikut tampil. Tab ini hanya memberi tahu hasilnya.
+   * Kuncinya juga `terdaftar` (bukan `terpasang`): server tidak pernah mengirim
+   * `terpasang`, sehingga dulu tab ini selalu mengaku "belum aktif" walau
+   * perangkat sudah disetujui admin. */
   function gambarkanStatusSinkron() {
     const kotak = $('#sinkron-aktivasi-kotak');
+    if (kotak) kotak.classList.add('hidden');
     const d = sinkronStatus;
-    if (!d || !d.terpasang) {
-      if (kotak) kotak.classList.add('hidden');
-      kabarSinkron('Sinkron ke admin belum aktif di perangkat ini. Tekan "Kirim ke Admin" untuk memasukkan kode aktivasi.');
+    if (!d || !d.terdaftar) {
+      kabarSinkron('Perangkat ini belum terdaftar. Masukkan kode aktivasi di popup peringatan musik yang muncul saat aplikasi dibuka.');
       return;
     }
     if (d.status === 'AKTIF') {
-      if (kotak) kotak.classList.add('hidden');
-      kabarSinkron('Perangkat aktif' + (d.namaSekolah ? ' — ' + d.namaSekolah : '') + '. Data siap dikirim ke admin.', 'aktif');
+      kabarSinkron('Kode aktivasi sudah masuk — perangkat ini aktif' + (d.namaSekolah ? ' (' + d.namaSekolah + ')' : '') + '. Data siap dikirim ke admin.', 'aktif');
     } else if (d.status === 'MENUNGGU') {
-      if (kotak) kotak.classList.add('hidden');
-      kabarSinkron('Perangkat terdaftar. Menunggu persetujuan admin kecamatan sekali saja.', 'tunggu');
+      kabarSinkron('Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.', 'tunggu');
     } else {
-      if (kotak) kotak.classList.add('hidden');
-      kabarSinkron('Perangkat ini dicabut admin. Aktifkan ulang dengan kode aktivasi.');
+      kabarSinkron('Perangkat ini dicabut admin. Minta kode aktivasi baru, lalu masukkan di popup peringatan musik.');
     }
   }
 
   async function muatStatusSinkron() {
+    gayaSinkronSekali();
     try {
       const res = await fetch('/api/sinkron/status', { headers: { Accept: 'application/json' } });
       const data = await res.json();
@@ -6012,50 +6013,11 @@
     return sinkronStatus;
   }
 
-  function tampilkanKotakAktivasi() {
-    gayaSinkronSekali();
-    const kotak = $('#sinkron-aktivasi-kotak');
-    if (!kotak) return;
-    if (!document.getElementById('sinkron-kode')) {
-      kotak.innerHTML = ''
-        + '<input id="sinkron-kode" type="text" maxlength="8" autocomplete="off" spellcheck="false" '
-        + 'placeholder="Kode aktivasi 8 karakter" aria-label="Kode aktivasi" />'
-        + '<button id="sinkron-aktifkan" type="button" class="btn-green">Aktifkan</button>';
-      $('#sinkron-aktifkan').addEventListener('click', aktifkanPerangkat);
-      $('#sinkron-kode').addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); aktifkanPerangkat(); }
-      });
-    }
-    kotak.classList.remove('hidden');
-    $('#sinkron-kode').focus();
-  }
-
-  async function aktifkanPerangkat() {
-    const input = $('#sinkron-kode');
-    const tombol = $('#sinkron-aktifkan');
-    const kode = String((input && input.value) || '').trim().toUpperCase();
-    if (kode.length !== 8) { toast('Kode aktivasi harus 8 karakter.', true); if (input) input.focus(); return; }
-    if (tombol) tombol.disabled = true;
-    kabarSinkron('Mengaktifkan perangkat…');
-    try {
-      const res = await fetch('/api/sinkron/aktifkan', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kode })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Aktivasi gagal');
-      if (input) input.value = '';
-      await muatStatusSinkron();
-      toast(data.status === 'AKTIF'
-        ? 'Perangkat aktif. Silakan kirim lagi.'
-        : 'Perangkat terdaftar. Menunggu persetujuan admin kecamatan.');
-    } catch (e) {
-      kabarSinkron(e.message, 'tunggu');
-      toast(e.message, true);
-    } finally {
-      if (tombol) tombol.disabled = false;
-    }
-  }
+  /* Catatan 2026-12-12: fungsi tampilkanKotakAktivasi() dan aktifkanPerangkat()
+   * DIHAPUS. Kolom "kode aktivasi 8 karakter" beserta tombol "Aktifkan" tidak
+   * boleh ada di tab Ekspor Paket — satu-satunya pintu memasukkan kode adalah
+   * popup peringatan musik (public/peringatan-hak-cipta.js), yang memakai rute
+   * /api/sinkron/aktifkan yang sama dan sekalian menampilkan statusnya. */
 
   async function kirimPaketKeAdmin() {
     const select = $('#paket-ekspor-periode');
@@ -6065,9 +6027,20 @@
     if (!periodeId) return;
 
     if (!sinkronStatus) await muatStatusSinkron();
-    if (!sinkronStatus || !sinkronStatus.terpasang) { tampilkanKotakAktivasi(); return; }
+    /* Tanpa kolom kode di sini: arahkan ke popup peringatan musik, jangan
+     * memunculkan isian yang sama untuk kedua kalinya. */
+    if (!sinkronStatus || !sinkronStatus.terdaftar) {
+      const pesan = 'Perangkat ini belum terdaftar. Masukkan kode aktivasi di popup peringatan musik, lalu coba lagi.';
+      if (info) info.textContent = pesan;
+      toast(pesan, true);
+      return;
+    }
     if (sinkronStatus.status !== 'AKTIF') {
-      tampilkanKotakAktivasi();
+      const pesan = sinkronStatus.status === 'MENUNGGU'
+        ? 'Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan sebelum data bisa dikirim.'
+        : 'Perangkat ini dicabut admin. Minta kode aktivasi baru, lalu masukkan di popup peringatan musik.';
+      if (info) info.textContent = pesan;
+      toast(pesan, true);
       return;
     }
 

@@ -5306,7 +5306,11 @@ app.post('/api/sekolah/ekspor-paket', requireSchoolSession, async (req, res) => 
 app.get('/api/sinkron/status', requireSchoolSession, async (req, res) => {
   try {
     const lokal = sinkronSekolah.status();
-    if (!lokal.terpasang) return res.json({ ok: true, ...lokal });
+    /* Kuncinya `terdaftar`, bukan `terpasang`. lib/sinkron-sekolah.status() tidak
+     * pernah mengembalikan `terpasang`, jadi pemeriksaan lama SELALU benar dan
+     * rute ini tidak pernah menanyakan keadaan ke server — akibatnya perangkat
+     * yang sudah disetujui admin tetap terpampang "Menunggu" selamanya. */
+    if (!lokal.terdaftar) return res.json({ ok: true, ...lokal });
     /* Ada token: tanyakan keadaan sebenarnya supaya status "Menunggu" berubah
      * sendiri menjadi "Aktif" begitu admin kecamatan menyetujui. Kalau jaringan
      * sedang mati, jawab dengan keadaan terakhir — bukan galat. */

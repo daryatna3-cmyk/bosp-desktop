@@ -26,6 +26,7 @@ const appJs = fs.readFileSync(path.join(ROOT, 'public', 'app.js'), 'utf8');
 const serverJs = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
 const paketEksporJs = fs.readFileSync(path.join(ROOT, 'lib', 'paket-ekspor.js'), 'utf8');
 const sinkronJs = fs.readFileSync(path.join(ROOT, 'lib', 'sinkron-sekolah.js'), 'utf8');
+const popupJs = fs.readFileSync(path.join(ROOT, 'public', 'peringatan-hak-cipta.js'), 'utf8');
 
 /* ---------- 1. Tombol topbar ---------- */
 const tombol = /<button[^>]*id="btn-sync"[^>]*>/.exec(indexHtml);
@@ -81,9 +82,12 @@ check(/id="paket-ekspor-kirim"/.test(indexHtml), 'tombol Kirim ke Admin ada di m
 check(/id="paket-ekspor-kirim"[\s\S]{0,200}Kirim ke Admin/.test(indexHtml), 'label tombol benar', '');
 check(appJs.includes("$('#paket-ekspor-kirim')?.addEventListener('click', kirimPaketKeAdmin)"), 'tombol terhubung ke pengirim', '');
 check(appJs.includes('async function kirimPaketKeAdmin'), 'fungsi pengirim ada', '');
-check(appJs.includes('async function aktifkanPerangkat'), 'fungsi aktivasi ada', '');
 check(appJs.includes("fetch('/api/sinkron/kirim'"), 'klien memanggil rute kirim', '');
-check(appJs.includes("fetch('/api/sinkron/aktifkan'"), 'klien memanggil rute aktifkan', '');
+/* Sejak 2026-12-12 kolom kode aktivasi TIDAK ADA di tab ini: satu-satunya pintu
+ * adalah popup peringatan musik. Rute aktifkan tetap dipakai, tapi dari popup. */
+check(!appJs.includes('async function aktifkanPerangkat'), 'tab Ekspor Paket tidak punya fungsi aktivasi sendiri', '');
+check(!/id=\\?"sinkron-kode\\?"/.test(appJs), 'tab Ekspor Paket tidak menyisipkan kolom kode', '');
+check(popupJs.includes("fetch('/api/sinkron/aktifkan'"), 'popup peringatan musik yang memanggil rute aktifkan', '');
 /* Tombol topbar TIDAK boleh ikut mengirim ke cloud — itu yang bikin bingung. */
 check(!/\$\('#btn-sync'\)\?\.addEventListener\('click',\s*\(\)\s*=>\s*\{[\s\S]{0,200}sinkron/i.test(appJs),
   'tombol topbar tidak dipakai untuk sinkron cloud', '');
