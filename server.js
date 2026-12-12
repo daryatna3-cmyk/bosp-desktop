@@ -1542,8 +1542,38 @@ app.post('/api/auth/register', async (req, res) => {
       console.error('[auth/register][audit]', auditError.message);
     }
     try { await ikatanAkun.ikat(user); } catch (ikatanError) { console.error('[auth/register][ikatan]', ikatanError.message); }
+    /* ── Satu kode, satu kali isi (keputusan pemilik 2026-12-12) ─────────────
+     * Kode 8 karakter yang sah di sini adalah kode yang SAMA dengan yang
+     * diperiksa Edge Function `aktivasi-sekolah` (lib/persetujuan-akun.js dan
+     * function itu memakai HMAC yang identik). Jadi begitu akun lahir, perangkat
+     * langsung didaftarkan: sinkron aktif + musik Drive siap. Sekolah tidak
+     * diminta mengetik kode yang sama lagi di tab Ekspor Paket maupun di popup
+     * musik — dua tempat itu hanya tersisa untuk akun yang sudah ada.
+     *
+     * Gagal mengikat TIDAK membatalkan akun: jaringan mati atau server menolak
+     * hanya berarti kode masih perlu diisi sekali lagi lewat jalur lama. */
+    let perangkat = { terikat: false, alasan: '' };
+    if (aktivasi && aktivasi.ok) {
+      try {
+        const ikat = await sinkronSekolah.aktifkan({
+          npsn: school.npsn,
+          kode: kodeAktivasiTeks,
+          namaSekolah: school.nama_sekolah || null
+        });
+        const musikDrive = await pasangMusikDariServer(ikat.token);
+        perangkat = {
+          terikat: true,
+          status: ikat.status,
+          namaSekolah: ikat.namaSekolah || '',
+          musikDrive: musikDrive || null
+        };
+      } catch (perangkatError) {
+        perangkat = { terikat: false, alasan: (perangkatError && perangkatError.message) || String(perangkatError) };
+        console.error('[auth/register][perangkat]', perangkat.alasan);
+      }
+    }
     setSession(res, user);
-    return res.json({ registered: true, authenticated: true, user });
+    return res.json({ registered: true, authenticated: true, user, perangkat });
   } catch (e) {
     const code = String((e && e.message) || '');
     if (code === 'USERNAME_ALREADY_USED') return res.status(409).json({ error: 'Username/email sudah dipakai sekolah lain.', code });

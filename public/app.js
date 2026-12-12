@@ -2478,6 +2478,18 @@
         if (!aktifSimpan) localStorage.removeItem('bosp:lastUser');
       } catch (_) { /* penyimpanan kredensial tidak boleh menggagalkan login */ }
       showLoggedIn(data.user);
+      /* Satu kode dipakai sekali (keputusan pemilik 2026-12-12): server sudah
+       * mengikat perangkat begitu akun lahir. Kalau pengikatan gagal — misalnya
+       * luring — sekolah diberi tahu bahwa kode masih perlu diisi sekali di tab
+       * Kirim ke Admin, bukan dibiarkan menebak. */
+      const ikatPerangkat = data.perangkat || null;
+      if (ikatPerangkat && ikatPerangkat.terikat) {
+        toast(ikatPerangkat.status === 'AKTIF'
+          ? 'Perangkat langsung aktif: sinkron dan musik siap dipakai.'
+          : 'Perangkat terdaftar. Sinkron dan musik menyala setelah admin kecamatan menyetujui.');
+      } else if (ikatPerangkat && ikatPerangkat.alasan) {
+        toast('Perangkat belum terikat: ' + ikatPerangkat.alasan + ' Isi kode aktivasi sekali di tab Kirim ke Admin.', true);
+      }
       await bootApplication(false);
     } catch (err) { message.textContent = err.message; message.className = 'login-message error'; }
   }

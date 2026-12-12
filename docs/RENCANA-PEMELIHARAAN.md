@@ -219,3 +219,8 @@ tanpa langkah itu, rilis bisa terbit sementara semua pengguna gagal memperbarui.
 Job `verifikasi-rilis` di workflow GitHub **belum** ditambahkan — berkas workflow hanya
 bisa diubah lewat web GitHub (lihat butir 2), dan `npm run rilis:cek` tetap dijalankan
 manual sesudah aset diunggah.
+
+Blok YAML yang siap ditempel ada di `docs/ci-job-verifikasi-rilis.yml` (dibuat
+2026-12-12). Ia menjalankan `verifikasi-rilis.js --tanpa-exe`, sebab di runner tidak ada
+`dist/`. Perlu ditempel lewat web GitHub karena token `gh` di laptop ini tidak punya
+cakupan `workflow`.
