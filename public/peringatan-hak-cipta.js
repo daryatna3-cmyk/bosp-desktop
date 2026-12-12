@@ -255,8 +255,8 @@
      * 2026-12-12): AKTIF harus menyebut kode sudah masuk DAN perangkat aktif;
      * MENUNGGU cukup menyebut kode sudah masuk. */
     teks.textContent = status === 'AKTIF'
-      ? 'Kode aktivasi sudah masuk dan perangkat ini sudah aktif. Musik dan kirim data siap dipakai.'
-      : 'Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.';
+      ? 'Kode aktivasi sudah masuk dan perangkat ini sudah aktif.'
+      : 'Kode aktivasi sudah masuk. Menunggu persetujuan.';
     kotak.appendChild(titik);
     kotak.appendChild(teks);
   }

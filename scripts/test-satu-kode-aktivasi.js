@@ -68,10 +68,14 @@ assert.ok(!app.includes('.terpasang'),
   'halaman tidak lagi memakai kunci `terpasang` yang tidak pernah dikirim server');
 
 /* ---------- kalimat status di popup ---------- */
-assert.ok(popup.includes('Kode aktivasi sudah masuk dan perangkat ini sudah aktif'),
-  'status AKTIF menyebut kode sudah masuk DAN perangkat aktif');
-assert.ok(popup.includes('Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.'),
-  'status MENUNGGU menyebut kode sudah masuk');
+/* Kalimat tetap, bukan parafrase: sekolah membaca dua kalimat ini di popup dan
+ * di tab Ekspor Paket, jadi keduanya harus sama kata per kata. */
+const KALIMAT_AKTIF = 'Kode aktivasi sudah masuk dan perangkat ini sudah aktif.';
+const KALIMAT_MENUNGGU = 'Kode aktivasi sudah masuk. Menunggu persetujuan.';
+assert.ok(popup.includes(KALIMAT_AKTIF), 'status AKTIF: "kode sudah masuk dan perangkat aktif"');
+assert.ok(popup.includes(KALIMAT_MENUNGGU), 'status MENUNGGU: "kode sudah masuk, menunggu persetujuan"');
+assert.ok(app.includes(KALIMAT_AKTIF) && app.includes(KALIMAT_MENUNGGU),
+  'tab Ekspor Paket memakai kalimat yang sama persis');
 
 /* ---------- kode di dua tempat itu memang kode yang sama ---------- */
 assert.ok(persetujuan.includes("'AKTIVASI-' + PANJANG_KODE_SINGKAT + '|'"),
@@ -79,4 +83,4 @@ assert.ok(persetujuan.includes("'AKTIVASI-' + PANJANG_KODE_SINGKAT + '|'"),
 assert.ok(fungsi.includes("'AKTIVASI-' + PANJANG_KODE + '|'"),
   'server memakai turunan yang identik, jadi kode registrasi = kode perangkat');
 
-console.log('\nSATU KODE AKTIVASI: LULUS (17 pemeriksaan)');
+console.log('\nSATU KODE AKTIVASI: LULUS (18 pemeriksaan)');

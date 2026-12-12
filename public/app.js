@@ -2485,8 +2485,8 @@
       const ikatPerangkat = data.perangkat || null;
       if (ikatPerangkat && ikatPerangkat.terikat) {
         toast(ikatPerangkat.status === 'AKTIF'
-          ? 'Perangkat langsung aktif: sinkron dan musik siap dipakai.'
-          : 'Perangkat terdaftar. Sinkron dan musik menyala setelah admin kecamatan menyetujui.');
+          ? 'Kode aktivasi sudah masuk dan perangkat ini sudah aktif.'
+          : 'Kode aktivasi sudah masuk. Menunggu persetujuan.');
       } else if (ikatPerangkat && ikatPerangkat.alasan) {
         toast('Perangkat belum terikat: ' + ikatPerangkat.alasan + ' Masukkan kode aktivasi sekali di popup peringatan musik.', true);
       }
@@ -5994,9 +5994,9 @@
       return;
     }
     if (d.status === 'AKTIF') {
-      kabarSinkron('Kode aktivasi sudah masuk — perangkat ini aktif' + (d.namaSekolah ? ' (' + d.namaSekolah + ')' : '') + '. Data siap dikirim ke admin.', 'aktif');
+      kabarSinkron('Kode aktivasi sudah masuk dan perangkat ini sudah aktif.', 'aktif');
     } else if (d.status === 'MENUNGGU') {
-      kabarSinkron('Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan.', 'tunggu');
+      kabarSinkron('Kode aktivasi sudah masuk. Menunggu persetujuan.', 'tunggu');
     } else {
       kabarSinkron('Perangkat ini dicabut admin. Minta kode aktivasi baru, lalu masukkan di popup peringatan musik.');
     }
@@ -6037,7 +6037,7 @@
     }
     if (sinkronStatus.status !== 'AKTIF') {
       const pesan = sinkronStatus.status === 'MENUNGGU'
-        ? 'Kode aktivasi sudah masuk. Menunggu persetujuan admin kecamatan sebelum data bisa dikirim.'
+        ? 'Kode aktivasi sudah masuk. Menunggu persetujuan.'
         : 'Perangkat ini dicabut admin. Minta kode aktivasi baru, lalu masukkan di popup peringatan musik.';
       if (info) info.textContent = pesan;
       toast(pesan, true);
