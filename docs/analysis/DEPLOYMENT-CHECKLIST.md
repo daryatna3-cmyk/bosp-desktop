@@ -51,7 +51,7 @@
 | `phase4-workflow-forwarded.sql` | `phase3a`, `phase4-admin-active-period.sql` | kolom `forwarded_by`, `forwarded_at`; batasan status `('DRAFT','SYNCED','FORWARDED','VERIFIED','LOCKED')` | ? |
 | `phase5-arkas-dataset.sql` | `phase3a` | dataset ARKAS | ? |
 | `lifetime-quota.sql` | `schema.sql` | kolom kuota seumur hidup | ? |
-| `phase6-free-excel-quota-pro.sql` | `lifetime-quota.sql` | fungsi `activate_pro`, kolom `subscription_plan` | ⚠️ **bertentangan** — lihat catatan di bawah |
+| `phase6-free-excel-quota-pro.sql` | `lifetime-quota.sql` | fungsi `activate_pro`, kolom `subscription_plan` | ✅ tercatat selesai 2026-09-17 — lihat catatan di bawah |
 | `phase6-verified-boleh-diperbaiki.sql` | `phase4-workflow-forwarded.sql` | RPC `replace_transaction_dataset` dengan gerbang `DATASET_IMMUTABLE` | ? |
 | `phase7-pro-orders.sql` | `phase6-free-excel-quota-pro.sql` | tabel pesanan PRO | ? |
 | `phase8-akun-sekolah-dari-template.sql` | `schema.sql` | akun sekolah dari template | ? |
@@ -83,7 +83,13 @@ from pg_constraint
 where conrelid = 'public.transaction_datasets'::regclass and contype = 'c';
 ```
 
-**Catatan pertentangan (belum tertutup).** `CHECKLIST-RILIS.md:154` menyatakan migrasi kuota PRO **"sudah dijalankan 2026-09-17 (keputusan 94/95)"**, sedangkan `SCOPE-GABUNGAN-BOSP.md:5265` menyatakan migrasi yang sama **"belum dijalankan di mana pun"**. Keduanya tidak bisa benar bersamaan. Yang berlaku: **hasil blok Periksa di atas**. Sampai blok itu dijalankan, baris `phase6-free-excel-quota-pro.sql` tetap `?` — jangan dikutip sebagai sudah jalan.
+**Catatan soal migrasi kuota PRO — satu-satunya baris yang statusnya sudah tercatat.** Tiga dokumen menyebut berkas yang sama dengan dua kesimpulan berbeda:
+
+- `DAFTAR-BUTUH-KEPUTUSAN-2026-09-12.md` **B.7 baris 1** → ✅ **SELESAI** (keputusan **94/95**, commit `3b59467`). Ini sumber status yang sah menurut `README.md` §6.0.
+- `CHECKLIST-RILIS.md:154` → "**sudah dijalankan 2026-09-17** (keputusan 94/95)" — sejalan.
+- `SCOPE-GABUNGAN-BOSP.md:5265` → "**belum dijalankan di mana pun**" — pernyataan ini **basi** (mendahului 2026-09-17) dan tidak boleh dikutip sebagai keadaan sekarang.
+
+Yang berlaku: **SELESAI sejak 2026-09-17**. Blok Periksa di atas tetap dianjurkan sekali untuk mendapat bukti langsung dari produksi, bukan dari dokumen. Baris lain di tabel memang belum punya catatan status sama sekali — bukan berarti belum dijalankan, hanya belum pernah dibukukan.
 
 ## Rollback
 
