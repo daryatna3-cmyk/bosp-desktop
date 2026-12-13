@@ -42,6 +42,24 @@ ok('null aman', nol.ringkas === '');
 const butirSaja = rapikan('- satu\n- dua');
 ok('tanpa judul tetap terbaca', butirSaja.butir.length === 2 && butirSaja.judul === '', JSON.stringify(butirSaja));
 
+/* Sub-bagian tidak boleh ikut jadi judul. Dulu seluruh heading digabung dengan
+ * " — ", sehingga judul 3.1.1/3.1.2 keluar 96–113 karakter di jendela pembaruan
+ * (public/app.js:2820 memakainya sebagai <h3>). Diperbaiki 2026-12-14. */
+const bersubBagian = rapikan([
+  '# v1.0.0 — satu versi',
+  '',
+  '## Bagian A',
+  '',
+  '- butir pertama',
+  '',
+  '## Bagian B',
+  '',
+  '- butir kedua'
+].join('\n'));
+ok('judul hanya heading pertama', bersubBagian.judul === 'v1.0.0 — satu versi', JSON.stringify(bersubBagian.judul));
+ok('judul tidak menyerap sub-bagian', !/Bagian [AB]/.test(bersubBagian.judul), bersubBagian.judul);
+ok('butir dari semua sub-bagian tetap terbaca', bersubBagian.butir.length === 2, JSON.stringify(bersubBagian.butir));
+
 const asli = require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'rilis', 'v3.0.20.md'), 'utf8');
 const r = rapikan(asli);
 ok('catatan rilis 3.0.20 terurai', r.judul.startsWith('v3.0.20') && r.butir.length >= 5, r.judul + ' / ' + r.butir.length + ' butir');
