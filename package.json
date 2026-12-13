@@ -69,6 +69,7 @@
     "cari-region": "node scripts/deploy/cari-region.js",
     "banding-hash": "node scripts/deploy/banding-hash.js",
     "test-export-staged": "node scripts/test-export-staged-contract.js",
+    "test-ekspor-wajib-periode": "node scripts/test-ekspor-wajib-periode.js",
     "desktop": "electron .",
     "desktop:debug": "electron . --enable-logging",
     "test-desktop": "node scripts/test-desktop-auth.js && node scripts/test-desktop-paths.js && node scripts/test-desktop-shell.js && node scripts/test-bosp-migration.js && node scripts/test-ekspor-mock.js && node scripts/test-supabase-diag.js && node scripts/test-period-desktop.js && node scripts/test-desktop-golden.js && node scripts/test-pro-license.js && node scripts/test-kredensial.js && node scripts/test-ikatan-akun.js && node scripts/test-updater.js",
