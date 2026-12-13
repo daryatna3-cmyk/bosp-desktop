@@ -224,6 +224,21 @@ async function ujiPerilaku() {
 
   const html = isi ? isi.innerHTML : '';
   periksa('catatan rilis jadi daftar butir', /<ul class="pembaruan-butir">/.test(html) && (html.match(/<li>/g) || []).length === 2);
+
+  /* Laporan pemilik 2026-12-14: "tombolnya kepotong". Sebabnya kartu modal
+   * (max-height + overflow:hidden) sementara isinya punya max-height sendiri,
+   * sehingga baris tombol terdorong keluar kartu. Perbaikannya: kartu jadi kolom
+   * flex, isi yang bergulir, tombol selalu terlihat. style.css zona beku, jadi
+   * aturannya disuntik dari app.js dan wajib ada. */
+  const gaya = dom.document.getElementById('pembaruan-gaya');
+  const aturanGaya = gaya ? String(gaya.textContent) : '';
+  periksa('gaya pembaruan disuntik sekali ke halaman', Boolean(gaya));
+  periksa('kartu modal jadi kolom flex', /#pembaruan-dialog \.history-modal-card\{[^}]*flex-direction:column/.test(aturanGaya), aturanGaya.slice(0, 80));
+  periksa('isi modal yang mengecil (bukan memotong tombol)',
+    /#pembaruan-dialog \.history-modal-body\{[^}]*min-height:0/.test(aturanGaya)
+    && /#pembaruan-dialog \.history-modal-body\{[^}]*max-height:none/.test(aturanGaya), aturanGaya.slice(0, 200));
+  periksa('baris tombol tidak ikut mengecil', /#pembaruan-dialog #pembaruan-aksi\{[^}]*flex:0 0 auto/.test(aturanGaya));
+  periksa('aturan gaya dibatasi pada dialog pembaruan', !/(^|\})\s*\.history-modal-card\{/.test(aturanGaya));
   periksa('catatan rilis di-escape (tidak ada <b> mentah)', html.includes('&lt;b&gt;') && !/<b>percobaan<\/b>/.test(html));
   periksa('tidak ada markdown mentah di dialog', !/\*\*|^\s*#/m.test(html));
 
@@ -247,6 +262,36 @@ async function ujiPerilaku() {
   periksa('tombol × memakai data.batal',
     Boolean(jawabKedua && jawabKedua.id === 'uji-2' && jawabKedua.pilihan === 0),
     JSON.stringify(jawabKedua));
+
+  /* Sub-judul catatan rilis (##) dulu hilang: hanya heading pertama yang disimpan,
+   * jadi isi tampil sebagai satu dinding teks tanpa judul bagian (laporan pemilik
+   * 2026-12-14 pada catatan 3.1.3). */
+  const tanyaKetiga = {
+    id: 'uji-3',
+    judul: 'Pembaruan tersedia',
+    pesan: 'Versi 3.1.3 tersedia (terpasang 3.1.2).',
+    tombol: ['Unduh sekarang', 'Nanti'],
+    bawaan: 0,
+    batal: 1,
+    catatan: {
+      judul: 'v3.1.3',
+      bagian: [
+        { judul: '', butir: [], paragraf: ['Pembuka tanpa sub-judul.'] },
+        { judul: 'Kode aktivasi', butir: ['Satu kode dipakai sekali.'], paragraf: [] },
+        { judul: 'Catatan', butir: [], paragraf: ['Hasil unduhan tidak berubah.'] }
+      ],
+      butir: ['Satu kode dipakai sekali.'],
+      paragraf: ['Pembuka tanpa sub-judul.', 'Hasil unduhan tidak berubah.']
+    }
+  };
+  if (typeof tanyaHandler === 'function') tanyaHandler(tanyaKetiga);
+  await new Promise((r) => setImmediate(r));
+  const htmlKetiga = isi ? isi.innerHTML : '';
+  periksa('tiap sub-judul jadi judul bagian', (htmlKetiga.match(/<h4>/g) || []).length === 2, htmlKetiga.slice(0, 160));
+  periksa('nama sub-judul ikut terbaca',
+    htmlKetiga.includes('<h4>Kode aktivasi</h4>') && htmlKetiga.includes('<h4>Catatan</h4>'), htmlKetiga.slice(0, 160));
+  periksa('butir menempel pada bagiannya', htmlKetiga.includes('<h4>Kode aktivasi</h4><ul class="pembaruan-butir"><li>Satu kode dipakai sekali.</li></ul>'));
+  periksa('bagian pembuka tanpa judul tidak memaksa <h4> kosong', !htmlKetiga.includes('<h4></h4>'));
 
   /* Tanpa jembatan desktop, modul harus diam (halaman web biasa). */
   const domKedua = buatDom();

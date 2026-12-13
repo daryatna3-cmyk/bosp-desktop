@@ -60,6 +60,27 @@ ok('judul hanya heading pertama', bersubBagian.judul === 'v1.0.0 — satu versi'
 ok('judul tidak menyerap sub-bagian', !/Bagian [AB]/.test(bersubBagian.judul), bersubBagian.judul);
 ok('butir dari semua sub-bagian tetap terbaca', bersubBagian.butir.length === 2, JSON.stringify(bersubBagian.butir));
 
+/* Sub-judul tidak boleh HILANG dari isi: dulu hanya heading pertama yang disimpan,
+ * sehingga "## Akun admin di laptop sekolah" dan kawan-kawan tidak pernah tampil di
+ * jendela pembaruan dan isinya menumpuk jadi satu dinding teks (laporan pemilik
+ * 2026-12-14). Sekarang isi dikelompokkan per sub-judul. */
+ok('isi terbagi per sub-judul', bersubBagian.bagian.length === 2, JSON.stringify(bersubBagian.bagian.map(b => b.judul)));
+ok('sub-judul ikut terbaca', bersubBagian.bagian[0].judul === 'Bagian A' && bersubBagian.bagian[1].judul === 'Bagian B',
+  JSON.stringify(bersubBagian.bagian.map(b => b.judul)));
+ok('butir menempel ke bagiannya sendiri',
+  bersubBagian.bagian[0].butir.length === 1 && bersubBagian.bagian[1].butir.length === 1,
+  JSON.stringify(bersubBagian.bagian.map(b => b.butir)));
+ok('tanpa sub-judul tetap satu bagian',
+  h.bagian.length === 1 && h.bagian[0].judul === '' && h.bagian[0].butir.length === 2,
+  JSON.stringify(h.bagian.map(b => b.judul)));
+ok('bagian kosong tidak ikut', rapikan('# v1.0.0 — x\n\n## A\n\n## B\n\n- b').bagian.length === 1,
+  JSON.stringify(rapikan('# v1.0.0 — x\n\n## A\n\n## B\n\n- b').bagian.map(b => b.judul)));
+const catatanAsli = rapikan(require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'rilis', 'v3.1.3.md'), 'utf8'));
+ok('catatan 3.1.3 terbagi per sub-judul (pembuka tanpa judul ikut)',
+  catatanAsli.bagian.length === 5
+  && catatanAsli.bagian.map(b => b.judul).join('|') === '|Akun admin di laptop sekolah|Kode aktivasi|Tampilan popup musik|Catatan',
+  JSON.stringify(catatanAsli.bagian.map(b => b.judul)));
+
 const asli = require('fs').readFileSync(path.join(__dirname, '..', 'docs', 'rilis', 'v3.0.20.md'), 'utf8');
 const r = rapikan(asli);
 ok('catatan rilis 3.0.20 terurai', r.judul.startsWith('v3.0.20') && r.butir.length >= 5, r.judul + ' / ' + r.butir.length + ' butir');

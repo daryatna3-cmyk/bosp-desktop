@@ -2762,8 +2762,44 @@
    * jadi di sini tinggal menata — tidak ada markdown yang ditampilkan apa adanya. */
   let pembaruanJawab = null;
 
+  /* Gaya khusus jendela pembaruan, ditulis di sini karena public/style.css
+   * termasuk zona beku. Semua aturan dibatasi dengan #pembaruan-dialog supaya
+   * popup lain yang memakai .history-modal tidak ikut berubah.
+   *
+   * Kenapa perlu (laporan pemilik 2026-12-14: "tombolnya kepotong"): kartu modal
+   * dibatasi max-height:calc(100vh - 110px) DAN overflow:hidden, sedangkan isinya
+   * (.history-modal-body) punya max-height:calc(100vh - 190px) sendiri. Judul
+   * (±76px) + isi (100vh−190px) + baris tombol (±54px) melebihi tinggi kartu,
+   * jadi bagian paling bawah — baris tombol — dipotong. Di sini kartu dijadikan
+   * kolom flex: hanya isi yang mengecil dan bergulir, tombol selalu terlihat. */
+  function pasangGayaPembaruan() {
+    if (document.getElementById('pembaruan-gaya')) return;
+    const gaya = document.createElement('style');
+    gaya.id = 'pembaruan-gaya';
+    gaya.textContent = [
+      '#pembaruan-dialog .history-modal-card{display:flex;flex-direction:column;}',
+      '#pembaruan-dialog .history-modal-head{flex:0 0 auto;}',
+      '#pembaruan-dialog .history-modal-body{flex:1 1 auto;min-height:0;max-height:none;}',
+      '#pembaruan-dialog #pembaruan-aksi{flex:0 0 auto;margin-top:0;align-content:start;}',
+      '#pembaruan-dialog #pembaruan-aksi button{min-height:38px;padding:8px 12px;}',
+      /* Catatan rilis: dulu satu blok teks tanpa jarak karena butir memakai <ul>
+       * bawaan yang kehilangan gaya daftar di aplikasi. */
+      '#pembaruan-dialog .pembaruan-butir{margin:0;padding-left:20px;list-style:disc outside;display:grid;gap:7px;}',
+      '#pembaruan-dialog .pembaruan-butir li{margin:0;line-height:1.55;}',
+      '#pembaruan-dialog .history-modal-body p{margin:0;line-height:1.55;}',
+      '#pembaruan-dialog .pembaruan-bagian{display:grid;gap:8px;}',
+      '#pembaruan-dialog .pembaruan-bagian + .pembaruan-bagian{margin-top:14px;}',
+      '#pembaruan-dialog .pembaruan-bagian h4{margin:0;font-size:13px;line-height:1.4;color:#173b78;}',
+      'body[data-theme="dark"] #pembaruan-dialog .pembaruan-bagian h4{color:#9dc8ff;}'
+    ].join('');
+    /* document.head bisa tidak ada pada DOM tiruan di uji; jatuh ke body. */
+    const induk = document.head || document.body;
+    if (induk && typeof induk.appendChild === 'function') induk.appendChild(gaya);
+  }
+
   function pastikanDialogPembaruan() {
     if (document.getElementById('pembaruan-dialog')) return;
+    pasangGayaPembaruan();
     const modal = document.createElement('div');
     modal.id = 'pembaruan-dialog';
     modal.className = 'history-modal centered-modal hidden';
@@ -2802,15 +2838,32 @@
     const isi = document.getElementById('pembaruan-isi');
     if (!isi) return;
     const catatan = data.catatan || null;
+    const daftarButir = daftar => '<ul class="pembaruan-butir">'
+      + daftar.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>';
+    const daftarParagraf = daftar => daftar.map(p => '<p>' + esc(p) + '</p>').join('');
     const bagian = [];
-    if (catatan && Array.isArray(catatan.butir) && catatan.butir.length) {
-      bagian.push('<ul class="pembaruan-butir">' + catatan.butir.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul>');
-    }
-    if (catatan && Array.isArray(catatan.paragraf) && catatan.paragraf.length) {
-      bagian.push(catatan.paragraf.map(p => '<p>' + esc(p) + '</p>').join(''));
+
+    /* Sub-judul catatan rilis ("## Kode aktivasi", …) dulu hilang sama sekali:
+     * lib/catatan-rilis.js hanya menyimpan heading pertama sebagai judul, jadi
+     * isinya tampil sebagai satu dinding teks. Sekarang tiap bagian dirender
+     * dengan sub-judulnya sendiri. */
+    const daftarBagian = catatan && Array.isArray(catatan.bagian)
+      ? catatan.bagian.filter(b => b && ((Array.isArray(b.butir) && b.butir.length)
+        || (Array.isArray(b.paragraf) && b.paragraf.length)))
+      : [];
+    if (daftarBagian.length) {
+      daftarBagian.forEach(b => {
+        const sub = (b.judul ? '<h4>' + esc(b.judul) + '</h4>' : '')
+          + (b.butir.length ? daftarButir(b.butir) : '')
+          + (b.paragraf.length ? daftarParagraf(b.paragraf) : '');
+        bagian.push('<div class="pembaruan-bagian">' + sub + '</div>');
+      });
+    } else {
+      if (catatan && Array.isArray(catatan.butir) && catatan.butir.length) bagian.push(daftarButir(catatan.butir));
+      if (catatan && Array.isArray(catatan.paragraf) && catatan.paragraf.length) bagian.push(daftarParagraf(catatan.paragraf));
     }
     /* Judul catatan rilis tidak diulang: sudah menjadi judul modal + baris pesan. */
-    isi.innerHTML = bagian.join('<div style="height:8px"></div>') || '<p>Tidak ada rincian.</p>';
+    isi.innerHTML = bagian.join('') || '<p>Tidak ada rincian.</p>';
   }
 
   function tayangkanDialogPembaruan(data) {

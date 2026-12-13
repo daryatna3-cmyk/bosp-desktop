@@ -34,6 +34,8 @@ const updater = require('./lib/updater');
  * memisahkan judul/butir/paragraf supaya dialog pembaruan tidak menampilkan "#" dan
  * "**" mentah. */
 const catatanRilis = require('./lib/catatan-rilis');
+/* Masa tenang jawaban "Nanti" pada tawaran pembaruan otomatis (lib/lewati-pembaruan.js). */
+const lewatiPembaruan = require('./lib/lewati-pembaruan');
 /* Jalur A (tambahan): folder tempat user menaruh cetakan BKU/BHP dari ARKAS. */
 const arkasFolder = require('./lib/berkas-arkas');
 
@@ -910,15 +912,22 @@ function kanalAplikasi() {
 
 /* Satu versi yang sudah ditolak pengguna ("Nanti") disimpan, supaya aplikasi
  * tidak menanyakan hal yang sama pada setiap kali dibuka. Menu "Cek Pembaruan"
- * tetap bisa dipakai kapan saja. */
+ * tetap bisa dipakai kapan saja.
+ *
+ * Sejak 2026-12-14 catatan itu BERBATAS WAKTU (masa tenang 24 jam, lihat
+ * lib/lewati-pembaruan.js). Dulu berlaku selamanya: sekali menekan "Nanti" pada
+ * satu versi, tawaran versi itu tidak pernah muncul lagi — termasuk pada
+ * pembukaan berikutnya berhari-hari kemudian. Dari sisi pengguna itu terlihat
+ * seperti "popup pembaruan otomatis hilang" (laporan pemilik 2026-12-14, bukti
+ * di desktop.log: "pembaruan 3.1.3 sudah dijawab Nanti sebelumnya"). */
 function berkasDilewati() {
   return path.join(folderAppPath(), 'update-dilewati.json');
 }
+function bacaDilewati() {
+  try { return JSON.parse(fs.readFileSync(berkasDilewati(), 'utf8')); } catch (_) { return null; }
+}
 function versiDilewati() {
-  try {
-    const isi = JSON.parse(fs.readFileSync(berkasDilewati(), 'utf8'));
-    return String(isi && isi.versi || '');
-  } catch (_) { return ''; }
+  return lewatiPembaruan.masihDilewati(bacaDilewati());
 }
 function tandaiDilewati(versi) {
   try {
@@ -1138,7 +1147,11 @@ async function cekPembaruan(opsi = {}) {
   /* "Nanti" dihormati per versi, TETAPI tidak berlaku bila versi terpasang sudah di
    * bawah batas minimum: pembaruan seperti itu wajib, bukan pilihan. */
   if (!info.wajibPerbarui && otomatis && versiDilewati() === String(info.versiBaru)) {
-    log('pembaruan ' + info.versiBaru + ' sudah dijawab "Nanti" sebelumnya; tidak ditawarkan lagi');
+    /* Masa tenang masih berjalan. Sesudahnya tawaran muncul lagi dengan sendiri —
+     * bukan disimpan selamanya seperti sebelum 2026-12-14. */
+    log('pembaruan ' + lewatiPembaruan.keterangan(bacaDilewati())
+      + ' baru saja dijawab "Nanti"; tawaran diulang setelah masa tenang '
+      + Math.round(lewatiPembaruan.MASA_TENANG_MS / 3600000) + ' jam');
     return;
   }
 
