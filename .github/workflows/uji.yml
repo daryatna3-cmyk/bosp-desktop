@@ -7,8 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       versi:
-        description: 'Versi untuk verifikasi rilis (mis. 3.0.21). Kosongkan = pakai package.json'
+        description: 'Versi untuk verifikasi rilis (mis. 3.0.21). Kosongkan = versi yang sedang terbit'
         required: false
+  # 01.00 UTC = 08.00 WIB. Cron hanya dijalankan dari branch DEFAULT repo (main),
+  # dan main sudah dibawa ke ujung desktop-offline pada 2026-12-12.
+  schedule:
+    - cron: '0 1 * * *'
 
 concurrency:
   group: uji-${{ github.ref }}
@@ -38,36 +42,35 @@ jobs:
 
   # Dipindahkan dari docs/ci-job-verifikasi-rilis.yml pada 2026-12-12.
   #
-  # Alasan keberadaannya tetap: `npm run rilis:cek` adalah satu-satunya penjaga
-  # setelah aset diunggah, dan ia hanya dijalankan MANUAL. Pada 2026-12-12
-  # penggantian aset 3.1.2 terbit tanpa pemeriksaan itu dan gagal 1 dari 9
-  # (tanda `**` di catatan rilis lolos ke jendela pembaruan).
+  # Alasan keberadaannya: `npm run rilis:cek` adalah satu-satunya penjaga setelah
+  # aset diunggah, dan ia hanya dijalankan MANUAL. Pada 2026-12-12 penggantian aset
+  # 3.1.2 terbit tanpa pemeriksaan itu dan gagal 1 dari 9 (tanda `**` di catatan
+  # rilis lolos ke jendela pembaruan).
   verifikasi-rilis:
     name: Verifikasi rilis (unduhan publik)
     runs-on: windows-latest
-    # SENGAJA belum memakai `schedule`.
-    #   Cron hanya dijalankan dari branch DEFAULT repo, dan branch default repo ini
-    #   adalah `main` — yang belum memuat berkas workflow ini. Menambah cron sekarang
-    #   hanya menghasilkan jadwal yang tidak pernah memeriksa apa pun. Pasang sesudah
-    #   butir "main" dibereskan:
-    #     schedule:
-    #       - cron: '0 1 * * *'   # 08.00 WIB setiap hari
-    # SENGAJA juga tidak dipasang di `push`: verifikasi-rilis.js membandingkan versi
-    # di package.json dengan manifest yang SUDAH terbit. Selama jeda antara menaikkan
-    # versi dan menerbitkan rilis, setiap dorongan akan merah padahal tidak ada yang
-    # rusak.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # Versi yang diperiksa adalah versi yang SEDANG TERBIT, bukan versi di
+      # package.json. Sebabnya: scripts/verifikasi-rilis.js:145-151 menolak jalan
+      # kalau versi manifest != versi yang diminta. Kalau di sini dipakai versi
+      # lokal, seluruh jadwal harian akan merah selama jeda antara menaikkan versi
+      # dan menerbitkannya — padahal tidak ada yang rusak.
+      # Pencocokan versi lokal tetap terjadi saat `npm run rilis:cek` dijalankan
+      # sesudah aset diunggah; itu bagian dari prosedur rilis, bukan jadwal harian.
+      - name: Baca versi yang sedang terbit
+        id: terbit
+        shell: pwsh
+        run: |
+          $m = Invoke-RestMethod -Uri 'https://github.com/daryatna3-cmyk/bosp-desktop/releases/latest/download/latest.json'
+          "versi=$($m.version)" >> $env:GITHUB_OUTPUT
       - name: Periksa manifest + installer di tempat publik
         shell: pwsh
         run: |
           $versi = '${{ inputs.versi }}'
-          if ($versi) {
-            node scripts/verifikasi-rilis.js --tanpa-exe --versi $versi
-          } else {
-            node scripts/verifikasi-rilis.js --tanpa-exe
-          }
+          if (-not $versi) { $versi = '${{ steps.terbit.outputs.versi }}' }
+          node scripts/verifikasi-rilis.js --tanpa-exe --versi $versi
