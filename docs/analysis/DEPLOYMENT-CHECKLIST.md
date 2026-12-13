@@ -33,6 +33,58 @@
 - [ ] Rollback commit/image dan database recovery point sudah ditentukan.
 - [ ] Soft launch dengan akun/dataset uji selesai. *(B.7 baris 17)*
 
+## Migrasi Supabase — mana yang sudah dijalankan
+
+> Dibuat **2026-12-12** atas temuan bahwa tidak ada satu tempat pun yang mencatat migrasi mana yang benar-benar sudah dijalankan di produksi. Status di bawah **BUKAN** hasil pemeriksaan produksi — repo tidak bisa membuktikannya. Kolom **Status** hanya memuat apa yang **tercatat di dokumen**; tanda `?` berarti **belum ada bukti**, dan hanya SQL Editor Supabase yang bisa mengubahnya menjadi ✅.
+>
+> Cara menutupnya: jalankan blok **Periksa** di bawah di **SQL Editor** project produksi, lalu ganti setiap `?` dengan `✅ <tanggal>` atau `❌` beserta tanggalnya. Sekali jalan, tidak perlu diulang tiap rilis.
+
+| Berkas | Prasyarat (dari berkasnya) | Penanda yang menandakan sudah jalan | Status |
+|---|---|---|---|
+| `schema.sql` | — (fondasi) | tabel `kabupaten`, `kecamatan`, `schools`, `users` | ? |
+| `email-reset-requests.sql` | `schema.sql` | tabel `email_reset_requests` | ? |
+| `phase3a-period-dataset.sql` | `schema.sql` | tabel `bosp_periods`, `admin_period_settings`, `transaction_datasets` | ? |
+| `phase3b-schema-fix.sql` | `phase3a` | kolom perbaikan skema | ? |
+| `phase3b-rpc-fix.sql` | `phase3a` | fungsi RPC | ? |
+| `phase3b-deploy-grants.sql` | `phase3a` | grant untuk service role | ? |
+| `phase4-admin-active-period.sql` | `phase3a` | fungsi periode aktif admin | ? |
+| `phase4-workflow-forwarded.sql` | `phase3a`, `phase4-admin-active-period.sql` | kolom `forwarded_by`, `forwarded_at`; batasan status `('DRAFT','SYNCED','FORWARDED','VERIFIED','LOCKED')` | ? |
+| `phase5-arkas-dataset.sql` | `phase3a` | dataset ARKAS | ? |
+| `lifetime-quota.sql` | `schema.sql` | kolom kuota seumur hidup | ? |
+| `phase6-free-excel-quota-pro.sql` | `lifetime-quota.sql` | fungsi `activate_pro`, kolom `subscription_plan` | ⚠️ **bertentangan** — lihat catatan di bawah |
+| `phase6-verified-boleh-diperbaiki.sql` | `phase4-workflow-forwarded.sql` | RPC `replace_transaction_dataset` dengan gerbang `DATASET_IMMUTABLE` | ? |
+| `phase7-pro-orders.sql` | `phase6-free-excel-quota-pro.sql` | tabel pesanan PRO | ? |
+| `phase8-akun-sekolah-dari-template.sql` | `schema.sql` | akun sekolah dari template | ? |
+| `admin-account-columns.sql`, `backup-cadangan.sql`, `check-google-linked-accounts.sql`, `constraints-school-account.sql`, `grants-school-auto-account.sql`, `grants-service-role-readonly.sql`, `validate-history-readonly.sql`, `verify-row-counts.sql` | bervariasi (grant/pemeriksa) | tidak membuat objek baru — **tidak perlu dicatat**, aman dijalankan berulang | — |
+
+### Periksa (satu blok, jalankan di SQL Editor produksi)
+
+```sql
+-- Satu baris per penanda. true = objeknya ADA di produksi.
+select 'bosp_periods' as penanda, to_regclass('public.bosp_periods') is not null as ada
+union all select 'admin_period_settings', to_regclass('public.admin_period_settings') is not null
+union all select 'transaction_datasets', to_regclass('public.transaction_datasets') is not null
+union all select 'email_reset_requests', to_regclass('public.email_reset_requests') is not null
+union all select 'bku', to_regclass('public.bku') is not null
+union all select 'bhp', to_regclass('public.bhp') is not null
+order by penanda;
+
+-- Kolom yang hanya ada kalau migrasi tertentu sudah jalan.
+select table_name, column_name
+from information_schema.columns
+where table_schema = 'public'
+  and ((table_name = 'transaction_datasets' and column_name in ('forwarded_by','forwarded_at','correction_state'))
+    or (table_name = 'users' and column_name in ('subscription_plan','lifetime_quota_used')))
+order by table_name, column_name;
+
+-- Batasan status: harus memuat kelima nilai.
+select pg_get_constraintdef(oid) as batasan
+from pg_constraint
+where conrelid = 'public.transaction_datasets'::regclass and contype = 'c';
+```
+
+**Catatan pertentangan (belum tertutup).** `CHECKLIST-RILIS.md:154` menyatakan migrasi kuota PRO **"sudah dijalankan 2026-09-17 (keputusan 94/95)"**, sedangkan `SCOPE-GABUNGAN-BOSP.md:5265` menyatakan migrasi yang sama **"belum dijalankan di mana pun"**. Keduanya tidak bisa benar bersamaan. Yang berlaku: **hasil blok Periksa di atas**. Sampai blok itu dijalankan, baris `phase6-free-excel-quota-pro.sql` tetap `?` — jangan dikutip sebagai sudah jalan.
+
 ## Rollback
 
 1. Hentikan rollout instance baru.
