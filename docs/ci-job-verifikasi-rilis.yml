@@ -1,21 +1,19 @@
-# Job "verifikasi-rilis" — SIAP TEMPEL, belum bisa didorong lewat git.
+# Job "verifikasi-rilis" — SUDAH DIPASANG 2026-12-12.
 #
-# Kenapa berkas ini ada di docs/ dan bukan di .github/workflows/: token `gh` di
-# laptop ini hanya punya cakupan `gist, read:org, repo` — tanpa `workflow` — jadi
-# setiap dorongan yang menyentuh .github/workflows/* ditolak GitHub.
+# Berkas ini bukan lagi bahan tempel. Isinya kini hidup di
+# .github/workflows/uji.yml sebagai job `verifikasi-rilis`. Disimpan hanya sebagai
+# catatan asal-usul: kenapa job ini ada, dan kenapa dulu tidak bisa didorong lewat
+# git (token `gh` di laptop pemilik hanya punya cakupan `gist, read:org, repo` —
+# tanpa `workflow`).
 #
-# Cara memasang (pilih satu):
-#   1. Buka https://github.com/daryatna3-cmyk/bosp-desktop → branch desktop-offline
-#      → .github/workflows/uji.yml → Edit → tempel job di bawah ini setelah job `uji`
-#      (perhatikan indentasi: `verifikasi-rilis:` sejajar dengan `uji:`).
-#   2. Atau jalankan sekali `gh auth refresh -s workflow`, lalu pindahkan blok ini
-#      ke .github/workflows/uji.yml dan dorong seperti biasa.
+# JANGAN tempel ulang dari sini: versi yang berlaku ada di uji.yml, dan versi di
+# berkas ini belum memuat pemilih `--versi` maupun alasan kenapa `schedule:` dan
+# `push:` sengaja belum dipasang.
 #
 # Kenapa perlu: `npm run rilis:cek` adalah satu-satunya penjaga setelah aset
 # diunggah, dan ia dijalankan MANUAL. Pada 2026-12-12 penggantian aset 3.1.2
 # terbit tanpa pemeriksaan itu dan ternyata gagal 1 dari 9 (tanda `**` di catatan
-# rilis lolos ke jendela pembaruan). Job ini menjalankannya pada setiap dorongan
-# dan sekali sehari, jadi kegagalan seperti itu tidak bergantung pada ingatan.
+# rilis lolos ke jendela pembaruan).
 
 verifikasi-rilis:
   name: Verifikasi rilis (unduhan publik)
