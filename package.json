@@ -105,6 +105,7 @@
     "test-arkas-folder": "node scripts/test-arkas-folder-sekolah.js",
     "test-pembaruan-otomatis": "node scripts/test-pembaruan-otomatis.js",
     "test-lewati-pembaruan": "node scripts/test-lewati-pembaruan.js",
+    "test-kunci-admin": "node scripts/test-kunci-admin.js && node scripts/test-kunci-admin-kontrak.js",
     "test-xlsx-ringan": "node scripts/test-xlsx-ringan.js",
     "test-template-bersih": "node scripts/test-template-bersih.js",
     "test-kelola-akun": "node scripts/test-kelola-akun-kecamatan.js",

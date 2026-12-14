@@ -20,7 +20,11 @@ const expected = [
   { route: "app.post('/api/sheet/:name/save'", guard: 'requireSuperAdmin' },
   { route: "app.get('/api/settings'", guard: 'requireSuperAdmin' },
   { route: "app.get('/api/admin/region/schools'", guard: 'requireRegionalRead' },
-  { route: "app.get('/api/admin/region/summary'", guard: 'requireRegionalRead' }
+  { route: "app.get('/api/admin/region/summary'", guard: 'requireRegionalRead' },
+  /* Isian Kunci Admin Server: kunci itu membuka daftar perangkat sekolah, jadi
+   * hanya peran admin yang boleh membacanya maupun menyimpannya. */
+  { route: "app.get('/api/admin/kunci'", guard: 'requireRegionalRead' },
+  { route: "app.post('/api/admin/kunci'", guard: 'requireRegionalRead' }
 ];
 
 const failures = [];

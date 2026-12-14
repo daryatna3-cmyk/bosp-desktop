@@ -8537,11 +8537,125 @@ const viewLoading = new Set();
     });
   }
 
+  /* ---------- Kunci admin server (khusus peran admin) ----------
+   *
+   * Kenapa ada: kartu Perangkat Sekolah dan tombol Tarik dari Server butuh
+   * BOSP_KUNCI_ADMIN. Kunci itu sengaja tidak ditanam di installer, dan dulu
+   * satu-satunya jalan mengisinya adalah .env di folder aplikasi (dilindungi
+   * Windows) atau variabel lingkungan. Sekarang admin menempelkannya sekali di
+   * sini; tersimpan di %APPDATA%\BOSP\.env dan dipakai lagi setiap aplikasi
+   * mulai, jadi akun admin lain yang login di laptop ini tidak perlu mengisi.
+   *
+   * Hanya peran admin yang melihat kartu ini. Akun sekolah tidak.
+   */
+  function pasangKartuKunciAdmin() {
+    const panel = $('#panel-settings');
+    if (!panel) return;
+    /* Tiga syarat, semuanya harus benar:
+     *  1. aplikasi desktop — kunci disimpan di %APPDATA%\BOSP\.env laptop ini,
+     *     jadi tidak ada artinya di versi web;
+     *  2. peran admin — akun sekolah tidak boleh melihat apalagi mengisi kunci ini;
+     *  3. bukan peran sekolah (penjagaan ganda terhadap peran campuran). */
+    const admin = Boolean(window.bospDesktop) && isAdminUser(state.currentUser) && !isSchoolRole(state.currentUser);
+    const lama = $('#kartu-kunci-admin');
+    if (!admin) { if (lama) lama.remove(); return; }
+    if (lama) return;
+    if (!document.getElementById('kunci-admin-gaya')) {
+      const gaya = document.createElement('style');
+      gaya.id = 'kunci-admin-gaya';
+      gaya.textContent = [
+        '#kartu-kunci-admin{margin:0 0 16px;padding:16px 18px;border:1px solid rgba(29,78,137,.18);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,42,67,.06)}',
+        '#kartu-kunci-admin h3{margin:0 0 4px;font-size:15px;color:#123a63}',
+        '#kartu-kunci-admin p{margin:0;font-size:12.5px;line-height:1.5;color:#41566b}',
+        '#kartu-kunci-admin .kunci-baris{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}',
+        '#kartu-kunci-admin input{flex:1 1 260px;min-width:0;padding:9px 12px;border:1px solid #c3d2e2;border-radius:9px;font-size:13px}',
+        '#kartu-kunci-admin button{padding:9px 18px;border:0;border-radius:9px;background:#1f6feb;color:#fff;font-weight:600;font-size:13px;cursor:pointer}',
+        '#kartu-kunci-admin button:disabled{opacity:.6;cursor:default}',
+        '#kunci-admin-status{margin-top:10px;font-size:12.5px;font-weight:600;color:#41566b}',
+        '#kunci-admin-status.galat{color:#b42318}',
+        '#kunci-admin-status.beres{color:#067647}',
+        'body[data-theme="dark"] #kartu-kunci-admin{background:#162b40;border-color:rgba(120,170,220,.25)}',
+        'body[data-theme="dark"] #kartu-kunci-admin h3{color:#dbe9f7}',
+        'body[data-theme="dark"] #kartu-kunci-admin p,body[data-theme="dark"] #kunci-admin-status{color:#a9c2d8}'
+      ].join('');
+      document.head.appendChild(gaya);
+    }
+    const kartu = document.createElement('section');
+    kartu.id = 'kartu-kunci-admin';
+    kartu.innerHTML = [
+      '<h3>Kunci Admin Server</h3>',
+      '<p>Dipakai untuk membaca daftar perangkat sekolah dan menarik data dari server. ',
+      'Kuncinya sama dengan secret <strong>BOSP_KUNCI_ADMIN</strong> di Supabase. ',
+      'Isi sekali di tiap laptop; setelah itu akun admin mana pun yang login di laptop ini tidak perlu mengisi lagi.</p>',
+      '<div class="kunci-baris">',
+      '<input id="kunci-admin-input" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci admin" aria-label="Kunci admin server" />',
+      '<button id="kunci-admin-simpan" type="button">Simpan &amp; Uji</button>',
+      '</div>',
+      '<p id="kunci-admin-status" role="status" aria-live="polite">Memeriksa kunci…</p>'
+    ].join('');
+    const tabs = panel.querySelector('.tabs');
+    if (tabs && tabs.parentNode === panel) panel.insertBefore(kartu, tabs);
+    else panel.appendChild(kartu);
+
+    function tulisStatus(teks, jenis) {
+      const el = $('#kunci-admin-status');
+      if (!el) return;
+      el.textContent = teks;
+      el.className = jenis || '';
+    }
+    async function muatStatus() {
+      try {
+        const res = await fetch('/api/admin/kunci', { headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (!data.terisi) {
+          tulisStatus('Belum diisi. Daftar perangkat sekolah tidak bisa dibaca sampai kunci ini diisi.');
+        } else if (data.sumber === 'lingkungan') {
+          tulisStatus('Sudah terisi dari variabel Windows (' + data.panjang + ' karakter).');
+        } else {
+          tulisStatus('Sudah terisi (' + data.panjang + ' karakter).', 'beres');
+        }
+      } catch (_) {
+        tulisStatus('Status kunci tidak bisa dibaca. Coba buka ulang halaman ini.');
+      }
+    }
+    $('#kunci-admin-simpan').addEventListener('click', async () => {
+      const input = $('#kunci-admin-input');
+      const tombol = $('#kunci-admin-simpan');
+      const nilai = String(input ? input.value : '').trim();
+      if (!nilai) { tulisStatus('Tempel dulu kuncinya.', 'galat'); return; }
+      tombol.disabled = true;
+      tulisStatus('Menguji kunci ke server…');
+      try {
+        const res = await fetch('/api/admin/kunci', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kunci: nilai })
+        });
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || 'Kunci tidak diterima.');
+        if (input) input.value = '';
+        tulisStatus('Kunci diterima. ' + Number(data.jumlah || 0) + ' perangkat terbaca dari server.', 'beres');
+        toast('Kunci admin disimpan');
+        if (typeof muatPerangkat === 'function' && $('#perangkat-isi')) muatPerangkat();
+      } catch (e) {
+        tulisStatus(e.message, 'galat');
+      } finally {
+        tombol.disabled = false;
+      }
+    });
+    muatStatus();
+  }
+
   async function loadSettings() {
     // Panel PENGATURAN kini terbuka untuk seluruh role admin, tetapi /api/settings
     // tetap khusus SUPER_ADMIN (lihat scripts/verify-authorization.js). Kartu kode
     // referensi disembunyikan untuk role lain supaya tidak menampilkan "-" kosong
     // atau memicu toast error.
+    /* Dipanggil SEBELUM cabang peran sekolah: fungsinya juga MELEPAS kartu bila
+     * akun yang login bukan admin. Kalau ditaruh sesudah cabang itu, kartu milik
+     * admin sebelumnya bisa tertinggal di layar setelah akun sekolah masuk. */
+    pasangKartuKunciAdmin();
     if (Boolean(window.bospDesktop) && state.currentUser && ['USER', 'SEKOLAH'].includes(state.currentUser.role)) {
       pasangPengaturanSekolah();
       await loadTemplates();

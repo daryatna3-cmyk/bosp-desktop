@@ -10,6 +10,13 @@ require('dotenv').config();
  * modul lain di-require, karena beberapa modul membaca folder dari env/env saat load. */
 const appPaths = require('./lib/app-paths');
 appPaths.applyEnvDefaults();
+
+/* Kunci admin yang pernah diisi lewat Pengaturan dipakai lebih dulu daripada
+ * variabel lingkungan (lib/kunci-admin.js). Ditaruh sesudah appPaths supaya
+ * folder datanya sudah pasti. */
+const kunciAdmin = require('./lib/kunci-admin');
+kunciAdmin.muatKeLingkungan();
+
 const appLayout = appPaths.ensureLayout();
 if (appLayout.migration && appLayout.migration.migrated) {
   console.log('[app-paths] data lama dipindahkan ke folder APPDATA: ' + (appLayout.migration.files || []).join(', '));
@@ -4318,6 +4325,53 @@ app.get('/api/admin/region/perangkat', requireRegionalRead, async (req, res) => 
   }
 });
 
+
+/* ---------- Kunci admin server: isian sekali dari Pengaturan ----------
+ *
+ * Kenapa ada: kartu Perangkat Sekolah (dan Tarik dari Server) butuh
+ * BOSP_KUNCI_ADMIN. Kunci itu sengaja tidak ditanam di installer, dan dulu satu-
+ * satunya jalan mengisinya adalah .env di folder aplikasi (dilindungi Windows)
+ * atau variabel lingkungan lewat setx. Di laptop yang belum diisi, kartunya
+ * kosong dan pemilik membacanya sebagai "belum ada perangkat" (laporan
+ * 2026-12-14).
+ *
+ * HANYA peran admin: rute memakai requireRegionalRead, dan halaman hanya
+ * menampilkan isian ini untuk peran admin. Akun sekolah tidak pernah melihat
+ * maupun bisa memanggilnya.
+ *
+ * Nilai kunci tidak pernah dikirim balik ke halaman. Simpan hanya dilakukan
+ * setelah kunci diuji benar-benar bisa membaca daftar perangkat lewat Edge
+ * Function yang SUDAH terpasang — tidak ada rute, tabel, atau alur baru.
+ */
+app.get('/api/admin/kunci', requireRegionalRead, (req, res) => {
+  res.json({ ok: true, ...kunciAdmin.status() });
+});
+
+app.post('/api/admin/kunci', requireRegionalRead, async (req, res) => {
+  const kandidat = String((req.body && req.body.kunci) || '').trim();
+  if (!kandidat) return res.status(400).json({ error: 'Kunci admin masih kosong.' });
+  const lama = process.env.BOSP_KUNCI_ADMIN || '';
+  process.env.BOSP_KUNCI_ADMIN = kandidat;
+  let jumlah = 0;
+  try {
+    const semua = await perangkatAdmin.daftar();
+    jumlah = Array.isArray(semua) ? semua.length : 0;
+  } catch (e) {
+    /* Kunci tidak dipakai: kembalikan yang lama supaya kegagalan uji tidak
+     * mematikan kunci yang sudah bekerja. */
+    if (lama) process.env.BOSP_KUNCI_ADMIN = lama;
+    else delete process.env.BOSP_KUNCI_ADMIN;
+    return res.status(400).json({ error: 'Kunci ditolak: ' + (e.message || 'tidak bisa membaca daftar perangkat.') });
+  }
+  const hasil = kunciAdmin.simpan(kandidat);
+  if (!hasil.ok) {
+    if (lama) process.env.BOSP_KUNCI_ADMIN = lama;
+    else delete process.env.BOSP_KUNCI_ADMIN;
+    return res.status(500).json({ error: hasil.alasan });
+  }
+  log('kunci admin disimpan lewat Pengaturan oleh ' + (req.currentUser && req.currentUser.username) + ' (' + jumlah + ' perangkat terbaca)');
+  res.json({ ok: true, jumlah, ...hasil.status });
+});
 
 /* ---------- Tarik data sekolah dari server ----------
  *
