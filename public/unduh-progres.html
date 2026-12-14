@@ -363,8 +363,11 @@
     <div class="kaki">
       <div class="info" id="info">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/></svg>
-        <p id="teks-info">Jangan tutup aplikasi selama proses pengunduhan.</p>
+        <p id="teks-info">Boleh diperkecil — unduhan tetap berjalan. Jangan tutup aplikasi sampai selesai.</p>
       </div>
+      <button class="ubah-tema" id="kecilkan" type="button" title="Perkecil — unduhan tetap berjalan" aria-label="Perkecil jendela unduhan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>
+      </button>
       <button class="ubah-tema" id="ubah-tema" type="button" title="Ganti mode terang / gelap" aria-label="Ganti mode terang atau gelap">
         <svg id="ikon-tema" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="4"/>
@@ -533,7 +536,7 @@
       elUkuran.textContent = 'Menghubungi server…';
       elLaju.textContent = '';
       elSisa.textContent = '';
-      aturInfo('Jangan tutup aplikasi selama proses pengunduhan.');
+      aturInfo('Boleh diperkecil — unduhan tetap berjalan. Jangan tutup aplikasi sampai selesai.');
       tombol.classList.remove('samar');
       tombol.disabled = false;
       labelBatal.textContent = 'Batal';
@@ -609,6 +612,16 @@
       labelBatal.textContent = 'Tutup';
       ikonBatal.style.display = 'none';
     });
+
+    /* Perkecil: kartu pindah ke taskbar, unduhan tetap berjalan di proses utama.
+     * Jendela ini tanpa bingkai (frame:false), jadi tanpa tombol ini tidak ada
+     * cara memperkecilnya saat pengguna ingin membuka aplikasi lain. */
+    var elKecilkan = document.getElementById('kecilkan');
+    if (elKecilkan) {
+      elKecilkan.addEventListener('click', function () {
+        if (window.bospUnduh && typeof window.bospUnduh.kecilkan === 'function') window.bospUnduh.kecilkan();
+      });
+    }
 
     tombol.addEventListener('click', function () {
       var label = labelBatal.textContent;

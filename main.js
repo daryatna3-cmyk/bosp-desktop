@@ -472,12 +472,19 @@ function bukaJendelaUnduh(versi, tema) {
     height: 206,
     useContentSize: true,
     resizable: false,
-    minimizable: false,
+    /* Boleh diperkecil sejak 2026-12-14 (laporan pemilik: "tidak bisa diminimis/hide
+     * kartunya saat buka aplikasi lain"). Unduhan berjalan di proses utama, jadi
+     * memperkecil kartu tidak menghentikan apa pun — yang membatalkan hanya tombol
+     * Batal atau menutup jendela. */
+    minimizable: true,
     maximizable: false,
     fullscreenable: false,
     frame: false,
     show: false,
-    alwaysOnTop: true,
+    /* Dulu alwaysOnTop:true, sehingga kartu menutupi aplikasi lain sampai unduhan
+     * selesai (220 MB ± 3,5 menit). Sekarang kartu berperilaku seperti jendela
+     * biasa: di atas saat dipakai, bisa ditinggal, dan tetap ada di taskbar. */
+    alwaysOnTop: false,
     skipTaskbar: false,
     title: 'Mengunduh pembaruan',
     backgroundColor: '#00000000',
@@ -1534,6 +1541,15 @@ function pasangIpc() {
   ipcMain.on('unduh:tutup', () => {
     log('unduh: jendela progres ditutup pengguna');
     tutupJendelaUnduh();
+  });
+
+  /* Tombol Perkecil: kartu disembunyikan ke taskbar, unduhan TETAP berjalan.
+   * Tanpa ini kartu tanpa bingkai (frame:false) tidak punya tombol perkecil sama
+   * sekali, jadi pengguna harus menunggu di depan kartu sampai selesai. */
+  ipcMain.on('unduh:kecilkan', () => {
+    if (!jendelaUnduh || jendelaUnduh.isDestroyed()) return;
+    log('unduh: kartu progres diperkecil (unduhan tetap berjalan)');
+    jendelaUnduh.minimize();
   });
 
   /* ---------- Cetak PDF lalu buka melalui aplikasi default Windows. ---------- */

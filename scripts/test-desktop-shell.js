@@ -198,6 +198,25 @@ async function main() {
     /unduh:batal/.test(preloadUnduh) && /AbortController/.test(main) && /pembatalUnduh\.abort\(\)/.test(main)
       && /dibatalkan/.test(require('fs').readFileSync(path.join(ROOT, 'lib', 'updater.js'), 'utf8')));
   check('unduhan ganda dicegah saat progres berjalan', /if \(unduhBerjalan\)/.test(main) && /unduhBerjalan = true/.test(main));
+  /* Laporan pemilik 2026-12-14: "proses mengunduh jadi lama dan tidak bisa
+   * diminimis/hide kartunya saat buka aplikasi lain". Kartu progres dulu
+   * alwaysOnTop:true + minimizable:false dan tanpa bingkai, jadi tidak ada cara
+   * menyingkirkannya selama ±3,5 menit. Unduhan berjalan di proses utama, jadi
+   * memperkecil kartu tidak membatalkan apa pun. */
+  const blokUnduh = (function () {
+    const i = main.indexOf('function bukaJendelaUnduh');
+    return i < 0 ? '' : main.slice(i, main.indexOf('\n}', i));
+  })();
+  check('kartu progres tidak lagi selalu di atas aplikasi lain',
+    /alwaysOnTop: false/.test(blokUnduh) && !/alwaysOnTop: true/.test(blokUnduh), blokUnduh.slice(0, 80));
+  check('kartu progres boleh diperkecil', /minimizable: true/.test(blokUnduh) && !/minimizable: false/.test(blokUnduh));
+  check('tombol Perkecil ada di kartu progres',
+    /id="kecilkan"/.test(progresHtml) && /bospUnduh\.kecilkan\(\)/.test(progresHtml));
+  check('Perkecil diteruskan ke proses utama lewat preload',
+    /kecilkan: \(\) => ipcRenderer\.send\('unduh:kecilkan'\)/.test(preloadUnduh)
+      && /ipcMain\.on\('unduh:kecilkan'/.test(main) && /jendelaUnduh\.minimize\(\)/.test(main));
+  check('keterangan kartu menyebut unduhan tetap berjalan saat diperkecil',
+    /Boleh diperkecil/.test(progresHtml) && !/Jangan tutup aplikasi selama proses pengunduhan/.test(progresHtml));
   check('preload jendela progres ikut dipaketkan', (function () {
     const p = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     return Boolean(p.build && Array.isArray(p.build.files) && p.build.files.includes('lib/**/*'));
