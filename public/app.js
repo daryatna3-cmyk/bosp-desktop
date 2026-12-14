@@ -6645,6 +6645,16 @@
    * ditampilkan apa adanya — bukan gagal diam-diam. */
   let paketPerangkat = [];
   let paketPerangkatSibuk = false;
+  /* Alasan daftar perangkat gagal dimuat ('' = tidak ada galat).
+   *
+   * Kenapa perlu dipisah dari daftar kosong: rute /api/admin/region/perangkat
+   * menjawab 503 KUNCI_ADMIN_BELUM_DIISI kalau BOSP_KUNCI_ADMIN belum ada di .env
+   * laptop ini. Dulu kegagalan itu tetap dirender sebagai "Belum ada perangkat
+   * terdaftar di kecamatan ini" + "Sekolah belum ada yang mengaktifkan sinkron",
+   * padahal daftarnya memang tidak pernah terbaca. Pemilik membacanya sebagai
+   * "laptop admin belum terikat\" (laporan 2026-12-14). Sekarang kegagalan
+   * dikatakan sebagai kegagalan. */
+  let paketPerangkatGalat = '';
 
   function setPerangkatStatus(teks, jenis) {
     const el = $('#paket-perangkat-status');
@@ -6676,13 +6686,17 @@
     const menunggu = paketPerangkat.filter(p => p.status === 'MENUNGGU');
     const aktif = paketPerangkat.filter(p => p.status === 'AKTIF');
     if (angka) {
-      angka.textContent = paketPerangkat.length
-        ? menunggu.length + ' menunggu persetujuan · ' + aktif.length + ' aktif · ' + paketPerangkat.length + ' total'
-        : 'Belum ada perangkat terdaftar di kecamatan ini.';
+      if (paketPerangkatGalat) angka.textContent = 'Daftar perangkat tidak bisa dimuat.';
+      else if (paketPerangkat.length) angka.textContent = menunggu.length + ' menunggu persetujuan · ' + aktif.length + ' aktif · ' + paketPerangkat.length + ' total';
+      else angka.textContent = 'Belum ada perangkat terdaftar di kecamatan ini.';
     }
 
     if (!paketPerangkat.length) {
-      isi.innerHTML = '<span class="lengkap">Sekolah belum ada yang mengaktifkan sinkron. Perangkat muncul di sini setelah sekolah memasukkan kode aktivasi di tab Ekspor Paket.</span>';
+      /* Gagal memuat ≠ tidak ada perangkat. Menampilkan "belum ada" saat daftarnya
+       * tidak terbaca membuat admin mengira laptopnya tidak terikat. */
+      isi.innerHTML = paketPerangkatGalat
+        ? '<span class="lengkap">Daftar perangkat tidak bisa dibaca: ' + esc(paketPerangkatGalat) + '</span>'
+        : '<span class="lengkap">Sekolah belum ada yang mengaktifkan sinkron. Perangkat muncul di sini setelah sekolah memasukkan kode aktivasi di tab Ekspor Paket.</span>';
     } else {
       isi.innerHTML = paketPerangkat.map(p => {
         const bisaPilih = p.status === 'MENUNGGU';
@@ -6709,6 +6723,7 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Daftar perangkat gagal dimuat.');
       paketPerangkat = Array.isArray(data.perangkat) ? data.perangkat : [];
+      paketPerangkatGalat = '';
       renderPerangkat();
       const r = data.ringkasan || {};
       setPerangkatStatus(r.menunggu
@@ -6716,6 +6731,7 @@
         : 'Tidak ada perangkat yang menunggu persetujuan.', r.menunggu ? undefined : 'ok');
     } catch (e) {
       paketPerangkat = [];
+      paketPerangkatGalat = e.message || 'Daftar perangkat gagal dimuat.';
       renderPerangkat();
       setPerangkatStatus(e.message, 'galat');
     } finally {

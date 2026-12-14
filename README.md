@@ -2,6 +2,18 @@
 
 Aplikasi web lokal untuk memetakan PDF Kertas Kerja BOSP ke template Excel, mengolah BKU/BHP, dan menghasilkan sheet turunan seperti PAJAK, RO, rekap, BA Rekon, LAM BA Rekon, SPTJM, serta export Excel/PDF.
 
+## Merilis versi — aturan tetap
+
+Ringkasnya (lengkapnya di [`docs/rilis/README.md`](docs/rilis/README.md)):
+
+1. **Tidak ada build dan tidak ada rilis tanpa perintah pemilik.** `npm run dist` dan
+   `gh release create` menunggu aba-aba, walau perbaikannya kecil.
+2. **Sisakan dua versi saja** — versi sebelumnya dan versi terbaru — di `dist/`,
+   `rilis/`, dan GitHub Releases (beserta tag-nya). Sisa build lama dibersihkan
+   setelah setiap build.
+3. **Nama rilis = judul catatan rilis:** `vX.Y.Z — <ringkas satu baris>`, sama dengan
+   baris pertama `docs/rilis/v<versi>.md`.
+
 ## Status saat ini
 
 > **Dua dokumen resmi, pembagiannya jelas:**

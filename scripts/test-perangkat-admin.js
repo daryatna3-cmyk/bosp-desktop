@@ -343,6 +343,22 @@ global.fetch = async (url, opsi) => {
     assert.ok(blok.slice(0, 500).includes('muatPerangkat()'), 'tab impor tidak memuat perangkat');
   });
 
+  /* Laporan pemilik 2026-12-14: "admin login di laptop yang sama masih terdeteksi
+   * belum terikat". Yang dibacanya adalah kartu Perangkat Sekolah yang menulis
+   * "Belum ada perangkat terdaftar di kecamatan ini", padahal rutenya menjawab 503
+   * KUNCI_ADMIN_BELUM_DIISI — daftarnya memang tidak pernah terbaca. Gagal memuat
+   * harus dikatakan sebagai gagal, bukan sebagai "tidak ada perangkat". */
+  cek('gagal memuat daftar perangkat tidak dilaporkan sebagai "belum ada perangkat"', () => {
+    const mulai = appJs.indexOf('function renderPerangkat');
+    assert.ok(mulai > -1, 'renderPerangkat tidak ada');
+    const blok = appJs.slice(mulai, appJs.indexOf('async function muatPerangkat'));
+    assert.ok(/paketPerangkatGalat/.test(blok), 'renderPerangkat tidak memakai penanda galat');
+    assert.ok(/Daftar perangkat tidak bisa dibaca/.test(blok), 'tidak ada pesan galat yang jujur');
+    const muat = appJs.slice(appJs.indexOf('async function muatPerangkat'), appJs.indexOf('async function muatPerangkat') + 1600);
+    assert.ok(/paketPerangkatGalat = e\.message/.test(muat), 'kegagalan tidak menandai galat');
+    assert.ok(/paketPerangkatGalat = ''/.test(muat), 'penanda galat tidak dibersihkan saat berhasil');
+  });
+
   cek('tidak memakai window.alert/confirm untuk keputusan admin', () => {
     const mulai = appJs.indexOf('let paketPerangkat = []');
     const blok = appJs.slice(mulai, mulai + 6000);
