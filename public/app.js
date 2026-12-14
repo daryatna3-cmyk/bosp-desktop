@@ -6696,7 +6696,9 @@
        * tidak terbaca membuat admin mengira laptopnya tidak terikat. */
       isi.innerHTML = paketPerangkatGalat
         ? '<span class="lengkap">Daftar perangkat tidak bisa dibaca: ' + esc(paketPerangkatGalat) + '</span>'
-        : '<span class="lengkap">Sekolah belum ada yang mengaktifkan sinkron. Perangkat muncul di sini setelah sekolah memasukkan kode aktivasi di tab Ekspor Paket.</span>';
+        /* "tab Ekspor Paket" sudah tidak berlaku sejak 2026-12-10: satu-satunya
+         * pintu kode aktivasi sekarang popup peringatan musik. */
+        : '<span class="lengkap">Sekolah belum ada yang mengaktifkan sinkron. Perangkat muncul di sini setelah sekolah memasukkan kode aktivasi di popup peringatan musik (bisa dibuka lagi dengan Ctrl+Shift+A).</span>';
     } else {
       isi.innerHTML = paketPerangkat.map(p => {
         const bisaPilih = p.status === 'MENUNGGU';
@@ -8587,8 +8589,14 @@ const viewLoading = new Set();
       '<p>Dipakai untuk membaca daftar perangkat sekolah dan menarik data dari server. ',
       'Kuncinya sama dengan secret <strong>BOSP_KUNCI_ADMIN</strong> di Supabase. ',
       'Isi sekali di tiap laptop; setelah itu akun admin mana pun yang login di laptop ini tidak perlu mengisi lagi.</p>',
+      /* Ditulis terang-terangan supaya tidak tertukar: BOSP_KUNCI_ADMIN dan kode
+       * aktivasi 8 karakter adalah dua benda berbeda. Kode aktivasi yang ditempel
+       * di sini akan DITOLAK (diuji ke server), dan satu-satunya tempat memasukkan
+       * kode aktivasi tetap popup peringatan musik. */
+      '<p style="margin-top:6px;">Ini <strong>bukan</strong> kode aktivasi. Kode aktivasi 8 karakter tetap dimasukkan di ',
+      'popup peringatan musik (bisa dibuka lagi dengan Ctrl+Shift+A).</p>',
       '<div class="kunci-baris">',
-      '<input id="kunci-admin-input" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci admin" aria-label="Kunci admin server" />',
+      '<input id="kunci-admin-input" type="password" autocomplete="off" spellcheck="false" placeholder="Tempel kunci admin (bukan kode aktivasi)" aria-label="Kunci admin server" />',
       '<button id="kunci-admin-simpan" type="button">Simpan &amp; Uji</button>',
       '</div>',
       '<p id="kunci-admin-status" role="status" aria-live="polite">Memeriksa kunci…</p>'
